@@ -25,7 +25,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   (`run.sh`, langage Gekko, scripts d'import, de noms et d'export).
 - `tools/match/` : apparieur GC ↔ DC (`match.py`, `evaluate.py`, `fields.py`).
 - `tools/convert/` : convertisseurs GC → DC (PRS, AFS, GSL, BML, NJ, NJM, GVM → PVM, ItemPMT,
-  textes, GJ → chunk, cartes), CLI `cli.py`, tests `tests/` (F1 à F7).
+  textes, GJ → chunk, cartes, bruitages MusyX → MLT), CLI `cli.py`, tests `tests/` (F1 à F8).
 - `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
 - `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
   `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra ; `gc-dc-match.tsv` : 8 360
@@ -40,7 +40,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [06-appariement-gc-dc](docs/06-appariement-gc-dc.md) : fonctions et champs GC ↔ DC (M2, M3) ;
   - [07-convertisseurs](docs/07-convertisseurs.md) : convertisseurs GC → DC (F1 à F5) ;
   - [08-gj](docs/08-gj.md) : format GJ (Ninja GC) et conversion en Ninja chunk (F6) ;
-  - [09-cartes](docs/09-cartes.md) : cartes `n.rel`, `d.rel`, `c.rel`, `t.rel`, `r.rel`, `.tam` (F7).
+  - [09-cartes](docs/09-cartes.md) : cartes `n.rel`, `d.rel`, `c.rel`, `t.rel`, `r.rel`, `.tam` (F7) ;
+  - [10-sons](docs/10-sons.md) : bruitages MusyX (GC) → banques MLT (DC) (F8).
 
 ## Reproduire l'extraction
 
@@ -81,6 +82,9 @@ python3 -I tools/convert/cli.py gj2nj MODÈLE.gj SORTIE.nj --png contrôle.png  
 python3 -I tools/convert/tests/test_gj.py disc/extract/files DOSSIER_DC BROUILLON
 python3 -I tools/convert/cli.py map disc/extract/files/Scene map_jungle01_00 SORTIE/   # carte (F7)
 python3 -I tools/convert/tests/test_maps.py disc/extract/files DOSSIER_DC BROUILLON
+python3 -I tools/convert/cli.py se-add DC/SE_DUEL01.MLT GC/sound.bin GC/PsoV3.dol SORTIE.MLT \
+    --set 16 --ids 0x4003AD00,0x4003A801       # bruitages GC -> banque DC (F8)
+python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUILLON
 ```
 
-Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md) et [docs/09-cartes.md](docs/09-cartes.md).
+Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).

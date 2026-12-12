@@ -24,6 +24,13 @@ Commandes :
   text-set PR2 PR3 SORTIE2 SORTIE3 --col N (--index K | --append) --text TEXTE [--enc ...]
   text-add-names PR2 PR3 SORTIE2 SORTIE3 RAPPORT.json   ajoute les noms des nouveaux ids
                                       (rapport de `itempmt`) à la collection 3
+  mlt-list FICHIER.MLT [-v]           unités d'une banque DC ; -v : entrées SOSP (F8)
+  mlt-wav FICHIER.MLT DOSSIER [--bank N]   entrées SOSP -> WAV (contrôle)
+  musyx-list sound.bin PsoV3.dol [--set N]  groupes, jeux de sons, effets d'un jeu
+  musyx-wav sound.bin DOSSIER (--sfx ID,... | --group K)   effets GC -> WAV (contrôle)
+  se-add BASE.MLT sound.bin PsoV3.dol SORTIE.MLT --set N --ids 0x4003AD00,... [--bank 3]
+                                      [--pitch 0x7800] [--json CORRESPONDANCE.json]
+                                      ajoute des effets GC à la fin d'une banque SOSB
 """
 import argparse
 import json
@@ -33,6 +40,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from convert import maps  # noqa
+from convert import mlt, musyx, sebank, aica  # noqa
 from convert import prs, afs, gsl, bml, nj, njm, gvr, pvr, gvm2pvm, png, itempmt, text, auto, gj, gj2nj  # noqa
 
 
@@ -313,6 +321,114 @@ def cmd_text_add_names(a):
     print('%d noms ajoutés ; collection 3 : %d entrées' % (n, ts.count(3)))
 
 
+def cmd_mlt_list(a):
+    m = mlt.parse(rd(a.file))
+    for u in m.units:
+        extra = ''
+        if u.sosb:
+            extra = ' entrées %d, échantillons %d' % (len(u.sosb.entries), len(u.sosb.chunks))
+        print('%-4s %d  AICA %#08x +%#07x  fichier %#09x +%#07x%s' % (
+            u.tag, u.bank, u.aica_addr, u.aica_size, u.file_off & 0xFFFFFFFF, u.file_size & 0xFFFFFFFF,
+            extra))
+        if a.verbose and u.sosb:
+            for i, e in enumerate(u.sosb.entries):
+                if e.chunk is None:
+                    print('   %#07x  (vide)' % ((u.bank << 16) | i))
+                    continue
+                print('   %#07x  éch. %3d  %s  %6d éch.  %7.1f Hz  boucle %s' % (
+                    (u.bank << 16) | i, e.chunk, ('PCM16', 'PCM8', 'ADPCM', '?')[e.fmt], e.lea, e.rate,
+                    '%d-%d' % (e.lsa, e.lea) if e.loop else 'non'))
+    print('fin AICA %#x (RAM son : %#x)' % (mlt.aica_end(m), mlt.AICA_RAM))
+
+
+def cmd_mlt_wav(a):
+    m = mlt.parse(rd(a.file))
+    os.makedirs(a.dir, exist_ok=True)
+    n = 0
+    for u in m.units:
+        if not u.sosb or (a.bank is not None and u.bank != a.bank):
+            continue
+        for i, e in enumerate(u.sosb.entries):
+            if e.chunk is None:
+                continue
+            pcm, rate = u.sosb.decode(i)
+            aica.write_wav(os.path.join(a.dir, 'b%d_%03d.wav' % (u.bank, i)), pcm, round(rate))
+            n += 1
+    print('%d WAV' % n)
+
+
+def cmd_musyx_list(a):
+    groups = musyx.read_sound_bin(rd(a.soundbin))
+    gt = musyx.GameTables(rd(a.dol))
+    if a.set is None:
+        for g in groups:
+            ids = sorted(g.sfx)
+            print('groupe %2d (id %2d) : %3d effets %s, %3d échantillons, %d macros' % (
+                g.index, g.id, len(ids), '%d..%d' % (ids[0], ids[-1]) if ids else '', len(g.samples),
+                len(g.macros)))
+        print('banques fixes :', gt.fixed)
+        for i, gl in enumerate(gt.set_groups):
+            zones = [z for z, s in enumerate(gt.area_set) if s == i]
+            print('jeu %2d : groupes %s, zones %s, banque 3 %s, banque 4 %s' % (
+                i, gl, zones, gt.per_set[3][i], gt.per_set[4][i]))
+        return
+    for bank in (0, 1, 2, 3, 4, 5, 6):
+        r = gt.bank_range(bank, a.set)
+        if not r:
+            continue
+        for num in range(r[1] - r[0] + 1):
+            sid = r[0] + num
+            res = musyx.resolve(groups, sid)
+            if not res or not res[2]:
+                print('%#07x  MusyX %4d  (sans échantillon)' % ((bank << 16) | num, sid))
+                continue
+            g, s, samps, ops = res
+            sm = g.samples[samps[0]]
+            print('%#07x  MusyX %4d  groupe %2d  macro %4d  éch. %4d  %5d Hz  %6d éch. (%.3f s)%s' % (
+                (bank << 16) | num, sid, g.index, s.macro, samps[0], sm.rate, sm.nsamples,
+                sm.nsamples / sm.rate, '  boucle' if sm.loop_len else ''))
+
+
+def cmd_musyx_wav(a):
+    groups = musyx.read_sound_bin(rd(a.soundbin))
+    os.makedirs(a.dir, exist_ok=True)
+    if a.sfx:
+        ids = [int(x, 0) for x in a.sfx.split(',')]
+    else:
+        ids = sorted(groups[a.group].sfx)
+    n = 0
+    for sid in ids:
+        try:
+            pcm, rate, info = sebank.gc_sfx_pcm(groups, sid)
+        except KeyError:
+            continue
+        aica.write_wav(os.path.join(a.dir, 'sfx_%04d.wav' % sid), pcm, round(rate))
+        n += 1
+    print('%d WAV' % n)
+
+
+def cmd_se_add(a):
+    m = mlt.parse(rd(a.base))
+    groups = musyx.read_sound_bin(rd(a.soundbin))
+    gt = musyx.GameTables(rd(a.dol))
+    ids = [int(x, 0) for x in a.ids.split(',')]
+    rows = sebank.add_gc_sounds(m, a.bank, groups, gt, ids, a.set, pitch=int(a.pitch, 0))
+    out = mlt.build(m)
+    mlt.parse(out)  # relecture
+    wr(a.output, out)
+    end = mlt.aica_end(m)
+    for r in rows:
+        print('GC %s -> MusyX %d -> DC %s  (%d éch. à %.0f Hz, %d octets)' % (
+            r['game_id'], r['sfx'], r['dc_id'], r['dc_samples'], r['dc_rate'], r['dc_bytes']))
+    print('%s : %d octets ; fin AICA %#x (RAM son %#x : %s)' % (
+        a.output, len(out), end, mlt.AICA_RAM, 'tient' if end <= mlt.AICA_RAM else 'DÉPASSE'))
+    if a.json:
+        wr(a.json, json.dumps({'base': os.path.basename(a.base), 'bank': a.bank, 'set': a.set,
+                               'aica_end': end, 'sounds': rows}, indent=1).encode())
+    if end > mlt.AICA_RAM:
+        raise SystemExit(1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Convertisseurs PSO GC -> DC')
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -382,6 +498,30 @@ def main(argv=None):
     p = sp.add_parser('text-add-names')
     for n in ('pr2', 'pr3', 'out2', 'out3', 'report'):
         p.add_argument(n)
+    p = sp.add_parser('mlt-list')
+    p.add_argument('file')
+    p.add_argument('-v', '--verbose', action='store_true')
+    p = sp.add_parser('mlt-wav')
+    p.add_argument('file')
+    p.add_argument('dir')
+    p.add_argument('--bank', type=int)
+    p = sp.add_parser('musyx-list')
+    p.add_argument('soundbin')
+    p.add_argument('dol')
+    p.add_argument('--set', type=int)
+    p = sp.add_parser('musyx-wav')
+    p.add_argument('soundbin')
+    p.add_argument('dir')
+    p.add_argument('--sfx')
+    p.add_argument('--group', type=int)
+    p = sp.add_parser('se-add')
+    for n in ('base', 'soundbin', 'dol', 'output'):
+        p.add_argument(n)
+    p.add_argument('--set', type=int, required=True)
+    p.add_argument('--ids', required=True)
+    p.add_argument('--bank', type=int, default=3)
+    p.add_argument('--pitch', default='0x7800')
+    p.add_argument('--json')
     a = ap.parse_args(argv)
     if a.cmd == 'prs-d':
         wr(a.output, prs.decompress(rd(a.input)))
@@ -396,7 +536,8 @@ def main(argv=None):
         return {'list': cmd_list, 'unpack': cmd_unpack, 'conv': cmd_conv, 'tex2png': cmd_tex2png,
                 'gj2nj': cmd_gj2nj, 'gj-info': cmd_gj_info, 'map': cmd_map,
                 'itempmt': cmd_itempmt, 'text-dump': cmd_text_dump, 'text-set': cmd_text_set,
-                'text-add-names': cmd_text_add_names}[a.cmd](a)
+                'text-add-names': cmd_text_add_names, 'mlt-list': cmd_mlt_list, 'mlt-wav': cmd_mlt_wav,
+                'musyx-list': cmd_musyx_list, 'musyx-wav': cmd_musyx_wav, 'se-add': cmd_se_add}[a.cmd](a)
 
 
 if __name__ == '__main__':

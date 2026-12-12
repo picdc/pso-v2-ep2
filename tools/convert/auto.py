@@ -4,12 +4,12 @@ Règles :
   - NJCM/NJTL (.nj)            -> nj.convert (permutation guidée)
   - NMDM (.njm)                -> njm.convert (clés d'angle élargies)
   - GVMH / GBIX+GVRT / GVRT    -> gvm2pvm (nom .gvm -> .pvm, .gvr -> .pvr)
-  - GJCM/GJTL (.gj)            -> non converti (F6) : signalé
+  - GJCM/GJTL (.gj)            -> gj2nj.convert (listes GX -> bandes chunk, F6)
   - flux PRS                   -> décompressé, converti, recompressé
   - le reste                   -> recopié tel quel (signalé : un REL ou un .bin demande un schéma)
 """
 import os
-from . import prs, nj, njm, gvm2pvm, afs, gsl, bml
+from . import prs, nj, njm, gvm2pvm, afs, gsl, bml, gj2nj
 
 
 class Unsupported(ValueError):
@@ -45,14 +45,17 @@ def rename(name):
 
 
 def convert_blob(b, opts=None, depth=0):
-    """Rend (octets convertis, type, rapport). Lève Unsupported pour GJ."""
+    """Rend (octets convertis, type, rapport)."""
     opts = opts or {}
     kind = sniff(b)
     if kind == 'nj':
         out, rep = nj.convert(b, nj.detect_be(b))
         return out, kind, rep
     if kind == 'gj':
-        raise Unsupported('modèle GJ : convertisseur F6 à écrire')
+        o = gj2nj.Opts(uv=opts.get('uv', 'uvn'), ambient=opts.get('ambient'),
+                       double_side=opts.get('double_side', False))
+        out, rep = gj2nj.convert(b, o)
+        return out, kind, rep
     if kind == 'njm':
         out, rep = njm.convert(b, True)
         return out, kind, rep

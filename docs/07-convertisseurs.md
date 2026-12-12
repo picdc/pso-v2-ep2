@@ -161,7 +161,7 @@ Ces points sont **signalés, pas corrigés** : agrandir le tampon (8C1583D4 `ite
   (signalé). Pas de PVP produit.
 - Conteneurs : sortie DC (AFS à index de 0x80000 sans table de noms, GSL et BML LE) ; `.gvm` →
   `.pvm` dans les noms de GSL. Les entrées PRS sont recompressées.
-- GJ (GJCM/GJTL), REL, `.bin` : recopiés tels quels et signalés (`unsupported` ou `copy` dans le
+- GJ (GJCM/GJTL) : convertis en chunk depuis F6 ([08](08-gj.md)). REL, `.bin` : recopiés tels quels et signalés (`unsupported` ou `copy` dans le
   journal). Un REL GC reste gros-boutiste : il faut un schéma par type (F7).
 
 ## 6. Limites

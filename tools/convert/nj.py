@@ -343,3 +343,39 @@ def strip_triangles(blob, be, plist_off):
                         a, b = b, a
                     tris.append((t, (a, b, c)))
         o = end
+
+
+# Nombre de mots de 32 bits par sommet (types 32..50) ; la position est toujours en tête.
+_VTX_WORDS = {32: 4, 33: 8, 34: 3, 35: 4, 36: 4, 37: 4, 38: 4, 39: 4, 40: 4, 41: 6, 42: 7, 43: 7, 44: 7,
+              45: 7, 46: 7, 47: 7, 48: 4, 49: 5, 50: 5}
+_VTX_NORMAL = {33: 4, 41: 3, 42: 3, 43: 3, 44: 3, 45: 3, 46: 3, 47: 3}   # position de la normale (mots)
+_VTX_D8 = {35: 3, 42: 6}                                                 # couleur ARGB (mot)
+
+
+def cnk_vertices(blob, be, vlist_off):
+    """Sommets d'une liste de sommets chunk : {indice: (position, normale ou None, couleur ARGB ou None)}."""
+    e = '>' if be else '<'
+    o = vlist_off
+    out = {}
+    while True:
+        h = struct.unpack_from(e + 'I', blob, o)[0]
+        t = h & 0xFF
+        if t == 0xFF:
+            return out
+        if t not in _VTX_WORDS:
+            raise NjError('type de sommets %d non décodé' % t)
+        w1 = struct.unpack_from(e + 'I', blob, o + 4)[0]
+        base, n = w1 & 0xFFFF, w1 >> 16
+        nw = _VTX_WORDS[t]
+        p = o + 8
+        for k in range(n):
+            pos = struct.unpack_from(e + '3f', blob, p)
+            nr = None
+            if t in _VTX_NORMAL:
+                nr = struct.unpack_from(e + '3f', blob, p + 4 * _VTX_NORMAL[t])
+            col = None
+            if t in _VTX_D8:
+                col = struct.unpack_from(e + 'I', blob, p + 4 * _VTX_D8[t])[0]
+            out[base + k] = (pos, nr, col)
+            p += 4 * nw
+        o += 4 + 4 * (h >> 16)

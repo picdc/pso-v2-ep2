@@ -1,0 +1,384 @@
+"""GJ (Ninja GC, listes d'affichage GX) -> Ninja chunk Dreamcast (NJCM petit-boutiste).
+
+Choix (voir docs/08-gj.md) :
+  - arbre d'objets : recopié (mêmes drapeaux, positions, angles, échelles) ;
+  - sommets : un sommet chunk par triplet (position, normale, couleur) utilisé ; type 41 (VN) si
+    normales, 42 (VN_D8) avec couleurs, 35 (D8) couleurs seules, 34 position seule ;
+  - UV dans les bandes : type 65 (UVN, 1.0 = 255) ou 66 (UVH, 1.0 = 1023 ; option uv='uvh') ;
+    type 64 sans UV (maillage sans texture, ou texture d'environnement) ;
+  - par maillage : texture (chunk 8), matériau (17 diffuse, 19 diffuse + ambiante), bande(s) ;
+  - bandes GX gardées telles quelles, triangles et éventails recousus en bandes (gloutonnement) ;
+  - drapeaux de bande : 0x01 sans lumière, 0x02 sans spéculaire (bits 8-9 du paramètre GX 2),
+    0x08 alpha (maillage transparent ou mélange actif), 0x40 environnement (générateur sur la normale).
+"""
+import struct
+from . import gj, nj
+
+CNK_TINY = 8
+CNK_MAT_D = 17
+CNK_MAT_DA = 19
+CNK_STRIP = 64
+CNK_STRIP_UVN = 65
+CNK_STRIP_UVH = 66
+CNK_END = 0xFF
+
+STRIP_IGNORE_LIGHT = 0x01
+STRIP_IGNORE_SPEC = 0x02
+STRIP_USE_ALPHA = 0x08
+STRIP_DOUBLE_SIDE = 0x10
+STRIP_ENV = 0x40
+
+
+class Opts:
+    def __init__(self, uv='uvn', ambient=None, mip_adjust=4, double_side=False, flip=True,
+                 stitch=True, max_strip_words=0x7FF0):
+        self.uv = uv                    # 'uvn' (1.0 = 255) ou 'uvh' (1.0 = 1023)
+        self.ambient = ambient          # couleur ARGB ambiante (None : chunk 17, diffuse seule)
+        self.mip_adjust = mip_adjust    # ajustement D des mipmaps du chunk 8 (le DC met 4)
+        self.double_side = double_side  # ajoute 0x10 à toutes les bandes
+        self.flip = flip                # GX et chunk ont des sens opposés (mesuré) : True par défaut
+        self.stitch = stitch            # recoud les triangles isolés en bandes
+        self.max_strip_words = max_strip_words
+
+
+class _Out:
+    """Tampon LE avec relevé des pointeurs (pour POF0)."""
+
+    def __init__(self):
+        self.b = bytearray()
+        self.ptrs = []
+
+    def tell(self):
+        return len(self.b)
+
+    def align(self, a=4):
+        while len(self.b) % a:
+            self.b.append(0)
+
+    def put(self, fmt, *v):
+        o = len(self.b)
+        self.b += struct.pack('<' + fmt, *v)
+        return o
+
+    def patch_ptr(self, at, value):
+        struct.pack_into('<I', self.b, at, value)
+        if value:
+            self.ptrs.append(at)
+
+
+def _argb(rgba):
+    r, g, b, a = rgba
+    return (a << 24) | (r << 16) | (g << 8) | b
+
+
+def _wrap_flags(v):
+    """Bords GX (S en 0xC0000, T en 0x30000 ; 0 bloqué, 1 répété, 2 miroir) -> drapeaux du chunk 8
+    (0x80 miroir U, 0x40 miroir V, 0x20 bloqué U, 0x10 bloqué V)."""
+    s, t = (v >> 18) & 3, (v >> 16) & 3
+    f = 0
+    if s == 0:
+        f |= 0x20
+    elif s == 2:
+        f |= 0x80
+    if t == 0:
+        f |= 0x10
+    elif t == 2:
+        f |= 0x40
+    return f
+
+
+def _stitch(tris):
+    """Recoud une liste de triangles orientés (a, b, c) en bandes : [[v0, v1, v2, ...]] où le triangle
+    k est (v[k], v[k+1], v[k+2]) si k pair, (v[k+1], v[k], v[k+2]) si k impair."""
+    strips = []
+    if not tris:
+        return strips
+    edge = {}
+    for i, (a, b, c) in enumerate(tris):
+        for e in ((a, b), (b, c), (c, a)):
+            edge.setdefault(e, []).append(i)
+    used = [False] * len(tris)
+
+    def find(u, v):
+        # triangle non utilisé qui contient l'arête orientée (u, v) ; rend son troisième sommet
+        for j in edge.get((u, v), ()):
+            if not used[j]:
+                a, b, c = tris[j]
+                w = {(a, b): c, (b, c): a, (c, a): b}[(u, v)]
+                return j, w
+        return None, None
+
+    for i in range(len(tris)):
+        if used[i]:
+            continue
+        used[i] = True
+        a, b, c = tris[i]
+        s = [a, b, c]
+        while True:
+            k = len(s) - 2            # rang du triangle suivant
+            u, v = s[-2], s[-1]
+            # triangle k pair : (s[k], s[k+1], x) ; impair : (s[k+1], s[k], x)
+            if k % 2 == 0:
+                j, w = find(u, v)
+            else:
+                j, w = find(v, u)
+            if j is None:
+                break
+            used[j] = True
+            s.append(w)
+        strips.append(s)
+    return strips
+
+
+def _gx_strips(prims, flip, key):
+    """Primitives GX -> (bandes [(sommets, inversée)], triangles isolés) au sens chunk.
+
+    Une bande GX (0x98) forme ses triangles comme une bande chunk ; le sens visible est opposé
+    (mesuré sur ItemModel : 9 840 triangles sur 9 841 retrouvés inversés). Une bande inversée
+    s'écrit avec une longueur négative. Triangles (0x90), éventails (0xA0) et quads sont recousus."""
+    strips, loose = [], []
+    for kind, verts in prims:
+        verts = [key(v) for v in verts]
+        if kind == 0x98:
+            strips.append((verts, flip))
+        else:
+            for t in gj.prim_triangles(kind, verts):
+                loose.append((t[0], t[2], t[1]) if flip else t)
+    return strips, loose
+
+
+class _ModelBuilder:
+    def __init__(self, md, opts, report):
+        self.md = md
+        self.o = opts
+        self.rep = report
+        self.vkey = {}
+        self.vlist = []
+        has = set(md.arrays)
+        self.has_nrm = gj.ATTR_NRM in has
+        self.has_clr = gj.ATTR_CLR0 in has
+
+    def key(self, v):
+        """Sommet GX (dict) -> (position, normale, couleur, uv) en indices."""
+        return (v.get(gj.ATTR_POS), v.get(gj.ATTR_NRM) if self.has_nrm else None,
+                v.get(gj.ATTR_CLR0) if self.has_clr else None, v.get(gj.ATTR_TEX0))
+
+    def vindex(self, v):
+        key = v[:3]
+        i = self.vkey.get(key)
+        if i is None:
+            i = len(self.vlist)
+            self.vkey[key] = i
+            self.vlist.append(key)
+        return i
+
+    def value(self, attr, idx, default):
+        if idx is None:
+            return default
+        if isinstance(idx, tuple):          # attribut direct (non vu sur le disque)
+            raise gj.GjError('attribut direct non converti')
+        vals = self.md.values.get(attr)
+        if vals is None or idx >= len(vals):
+            raise gj.GjError('indice %d hors du tableau %s (%d)' % (idx, gj.ATTR_NAMES[attr],
+                                                                     len(vals or ())))
+        return vals[idx]
+
+    def uv(self, v):
+        idx = v[3]
+        u, w = self.value(gj.ATTR_TEX0, idx, (0.0, 0.0))
+        k = 1024.0 if self.o.uv == 'uvh' else 256.0
+        U, V = int(round(u * k)), int(round(w * k))
+        if not (-32768 <= U <= 32767 and -32768 <= V <= 32767):
+            self.rep['uv_clamped'] = self.rep.get('uv_clamped', 0) + 1
+            U, V = max(-32768, min(32767, U)), max(-32768, min(32767, V))
+        return U & 0xFFFF, V & 0xFFFF
+
+    def mesh_chunks(self, me, transparent):
+        """Mots de 16 bits de la liste de polygones pour un maillage."""
+        st = me.state
+        words = []
+        desc = st.get(1, 0)
+        tev = st.get(9, 4)
+        texgen = st.get(10, 0x104A)
+        light = st.get(2, 0)
+        blend = st.get(4, 0x2500)
+        textured = ((tev >> 4) & 0xF) != 8 and 8 in st
+        env = textured and ((texgen >> 4) & 0xFF) == 1          # GX_TG_NRM
+        has_uv = textured and not env and ((desc >> (2 * gj.ATTR_TEX0)) & 3) != 0
+        # texture
+        if textured:
+            tv = st[8]
+            fl = (self.o.mip_adjust & 0xF) | _wrap_flags(tv)
+            words += [CNK_TINY | (fl << 8), (tv & 0x1FFF) | 0x4000]
+        # matériau : mélange dans l'octet haut (bits 8-13 du paramètre GX 4, même disposition)
+        bl = (blend >> 8) & 0x3F
+        dif = _argb(struct.pack('>I', st.get(5, 0xFFFFFFFF)))
+        cols = [dif]
+        mt = CNK_MAT_D
+        if self.o.ambient is not None:
+            cols.append(self.o.ambient)
+            mt = CNK_MAT_DA
+        words += [mt | (bl << 8), 2 * len(cols)]
+        for c in cols:
+            words += [c & 0xFFFF, c >> 16]
+        # bandes
+        flags = 0
+        if light & 0x100:
+            flags |= STRIP_IGNORE_LIGHT
+        if light & 0x200:
+            flags |= STRIP_IGNORE_SPEC
+        if transparent or (blend >> 14) & 3:
+            flags |= STRIP_USE_ALPHA
+        if env:
+            flags |= STRIP_ENV
+        if self.o.double_side:
+            flags |= STRIP_DOUBLE_SIDE
+        stype = (CNK_STRIP_UVH if self.o.uv == 'uvh' else CNK_STRIP_UVN) if has_uv else CNK_STRIP
+        strips, loose = _gx_strips(me.prims, self.o.flip, self.key)
+        if self.o.stitch:
+            strips += [(x, False) for x in _stitch(loose)]
+        else:
+            strips += [(list(t), False) for t in loose]
+        self.rep['strips'] = self.rep.get('strips', 0) + len(strips)
+        self.rep['triangles'] = self.rep.get('triangles', 0) + sum(len(x) - 2 for x, _ in strips)
+        # découpe en chunks de taille bornée
+        body, nstrip = [], 0
+        out = []
+
+        def flush():
+            if nstrip:
+                out.extend([stype | (flags << 8), len(body) + 1, nstrip] + body)
+
+        for s, neg in strips:
+            sw = [(-len(s) if neg else len(s)) & 0xFFFF]
+            for v in s:
+                sw.append(self.vindex(v))
+                if has_uv:
+                    sw += list(self.uv(v))
+            if nstrip and (len(body) + len(sw) + 1 > self.o.max_strip_words or nstrip >= 0x3FFF):
+                flush()
+                body, nstrip = [], 0
+            body += sw
+            nstrip += 1
+        flush()
+        return words + out
+
+    def build(self, out):
+        """Écrit liste de polygones puis liste de sommets ; rend (vlist, plist)."""
+        md = self.md
+        pw = []
+        for me in md.opaque:
+            pw += self.mesh_chunks(me, False)
+        for me in md.trans:
+            pw += self.mesh_chunks(me, True)
+        pw.append(CNK_END)
+        n = len(self.vlist)
+        if n > 0xFFFF:
+            raise gj.GjError('trop de sommets (%d)' % n)
+        self.rep['vertices'] = self.rep.get('vertices', 0) + n
+        self.rep['max_vertices'] = max(self.rep.get('max_vertices', 0), n)
+        out.align(4)
+        plist = out.tell()
+        for w in pw:
+            out.put('H', w & 0xFFFF)
+        out.align(4)
+        vlist = out.tell()
+        if n:
+            if self.has_nrm and self.has_clr:
+                vt, nw = 42, 7
+            elif self.has_nrm:
+                vt, nw = 41, 6
+            elif self.has_clr:
+                vt, nw = 35, 4
+            else:
+                vt, nw = 34, 3
+            self.rep.setdefault('vtypes', {})
+            self.rep['vtypes'][vt] = self.rep['vtypes'].get(vt, 0) + 1
+            out.put('I', vt | ((1 + nw * n) << 16))
+            out.put('I', n << 16)
+            for (pi, ni, ci) in self.vlist:
+                out.put('3f', *self.value(gj.ATTR_POS, pi, (0.0, 0.0, 0.0)))
+                if self.has_nrm:
+                    out.put('3f', *self.value(gj.ATTR_NRM, ni, (0.0, 1.0, 0.0)))
+                if self.has_clr:
+                    out.put('I', _argb(self.value(gj.ATTR_CLR0, ci, (255, 255, 255, 255))))
+        out.put('I', CNK_END)
+        return vlist, plist
+
+
+def convert_tree(root, opts=None, report=None):
+    """Arbre GJ (gj.Obj) -> bloc NJCM LE (octets, positions des pointeurs). Racine en 0."""
+    opts = opts or Opts()
+    report = report if report is not None else {}
+    objs = gj.walk(root)
+    out = _Out()
+    pos = {}
+    for ob in objs:
+        pos[id(ob)] = out.tell()
+        out.put('I', ob.flags)
+        out.put('I', 0)
+        out.put('3f', *ob.pos)
+        out.put('3i', *ob.ang)
+        out.put('3f', *ob.scl)
+        out.put('II', 0, 0)
+    mpos = {}
+    for ob in objs:
+        md = ob.model
+        if md is None or md.off in mpos:
+            continue
+        b = _ModelBuilder(md, opts, report)
+        vl, pl = b.build(out)
+        out.align(4)
+        m = out.tell()
+        out.put('II', 0, 0)
+        out.put('3f', *md.center)
+        out.put('f', md.radius)
+        out.patch_ptr(m, vl)
+        out.patch_ptr(m + 4, pl)
+        mpos[md.off] = m
+        report['models'] = report.get('models', 0) + 1
+    for ob in objs:
+        o = pos[id(ob)]
+        if ob.model is not None:
+            out.patch_ptr(o + 4, mpos[ob.model.off])
+        if ob.child is not None:
+            out.patch_ptr(o + 0x2C, pos[id(ob.child)])
+        if ob.sibling is not None:
+            out.patch_ptr(o + 0x30, pos[id(ob.sibling)])
+    report['objects'] = report.get('objects', 0) + len(objs)
+    out.align(4)
+    return bytes(out.b), sorted(out.ptrs)
+
+
+def _iff(tag, blob):
+    return tag.encode() + struct.pack('<I', len(blob)) + blob
+
+
+def convert(data, opts=None):
+    """Fichier GJ (GJTL, GJCM, POF0...) -> fichier NJ DC (NJTL, POF0, NJCM, POF0...). Rend (octets, rapport)."""
+    chunks, end = nj.iff_chunks(data)
+    g = gj.read(data)
+    rep = {'chunks': [c[0] for c in chunks], 'parts': []}
+    out = bytearray()
+    k = 0
+    for i, (tag, p, sz) in enumerate(chunks):
+        blob = data[p:p + sz]
+        if tag == 'GJTL':
+            sw, _ = nj.swap_njtl(blob, True)
+            out += _iff('NJTL', sw)
+            if i + 1 < len(chunks) and chunks[i + 1][0] == 'POF0':
+                q = chunks[i + 1]
+                out += _iff('POF0', data[q[1]:q[1] + q[2]])
+        elif tag == 'GJCM':
+            prep = {}
+            cnk, ptrs = convert_tree(g.parts[k].root, opts, prep)
+            k += 1
+            rep['parts'].append(prep)
+            out += _iff('NJCM', cnk)
+            out += _iff('POF0', nj.pof0_encode(ptrs))
+        elif tag == 'POF0':
+            continue
+        else:
+            rep.setdefault('copied', []).append(tag)
+            out += _iff(tag, blob)
+    return bytes(out), rep

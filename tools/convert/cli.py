@@ -6,9 +6,12 @@ Commandes :
   prs-c ENTRÉE SORTIE                 compresse en PRS (vérifie la relecture)
   list FICHIER                        liste un AFS, une GSL, un BML, un GVM ou un PVM
   unpack FICHIER DOSSIER              extrait un AFS, une GSL ou un BML (entrées décompressées)
-  conv ENTRÉE SORTIE [options]        conversion GC -> DC selon le type (.nj .njm .gvm .gvr .bml .gsl
-                                      .afs) ; options : --tex-mode auto|tw|vq, --mips keep|always|never,
+  conv ENTRÉE SORTIE [options]        conversion GC -> DC selon le type (.nj .gj .njm .gvm .gvr .bml
+                                      .gsl .afs) ; options : --tex-mode auto|tw|vq, --mips keep|always|never,
                                       --iters N, --log FICHIER.json
+  gj2nj ENTRÉE.gj SORTIE.nj           GJ (GC) -> Ninja chunk (DC) ; --uv uvn|uvh, --double-side,
+                                      --ambient AARRGGBB, --no-stitch, --png CONTRÔLE.png
+  gj-info FICHIER                     arbre, modèles, paramètres et primitives d'un GJ (ou d'un n.rel)
   tex2png FICHIER DOSSIER             décode GVM/GVR/PVM/PVR (ou PRS de ceux-ci) en PNG
   itempmt GC.prs DC.prs SORTIE.prs    ItemPMT V3 -> V2 (ids, bouche-trous et champs V2 pris au DC) ;
                                       --gc-text TextEnglish.pr2 --dc-text TEXTENGLISH.PR2 (+ .pr3),
@@ -25,7 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from convert import prs, afs, gsl, bml, nj, njm, gvr, pvr, gvm2pvm, png, itempmt, text, auto  # noqa
+from convert import prs, afs, gsl, bml, nj, njm, gvr, pvr, gvm2pvm, png, itempmt, text, auto, gj, gj2nj  # noqa
 
 
 def rd(p):
@@ -122,6 +125,64 @@ def cmd_conv(a):
     print('%s -> %s : %d octets ; %s' % (a.input, a.output, len(out), kinds))
     if a.log:
         wr(a.log, json.dumps(log, indent=1, default=str).encode())
+
+
+def _gj_opts(a):
+    amb = int(a.ambient, 16) if getattr(a, 'ambient', None) else None
+    return gj2nj.Opts(uv=a.uv, ambient=amb, double_side=a.double_side, stitch=not getattr(a, 'no_stitch', False))
+
+
+def cmd_gj2nj(a):
+    d = rd(a.input)
+    if auto.sniff(d) != 'gj':
+        d = prs.decompress(d)
+    out, rep = gj2nj.convert(d, _gj_opts(a))
+    nj.convert(out, False)      # relecture de contrôle
+    wr(a.output, out)
+    for k, p in enumerate(rep['parts']):
+        print('bloc %d : %d objets, %d modèles, %d sommets, %d triangles en %d bandes' % (
+            k, p.get('objects', 0), p.get('models', 0), p.get('vertices', 0), p.get('triangles', 0),
+            p.get('strips', 0)))
+    print('%s -> %s : %d octets' % (a.input, a.output, len(out)))
+    if a.png:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
+        import render
+        g = gj.read(d)
+        cn = [(p, s) for t, p, s in nj.iff_chunks(out)[0] if t == 'NJCM'][0]
+        render.side_by_side(a.png, render.gj_world_triangles(g.root),
+                            render.nj_world_triangles(out[cn[0]:cn[0] + cn[1]]))
+        print('rendu :', a.png)
+
+
+def cmd_gj_info(a):
+    d = rd(a.file)
+    if d[:4] not in (b'GJCM', b'GJTL') and not a.file.lower().endswith('.rel'):
+        d = prs.decompress(d)
+    if a.file.lower().endswith('.rel'):
+        r, roots, _ = gj.read_map_nrel(d)
+        print('%d entrées, %d objets, %d modèles, %d entrées indirectes' % (
+            len(roots), len(r.objects), len(r.models), r.stats['map_indirect']))
+        parts = []
+    else:
+        g = gj.read(d)
+        print('textures :', g.textures)
+        parts = g.parts
+    for k, part in enumerate(parts):
+        r = part.reader
+        print('bloc %d : %d objets, %d modèles' % (k, len(r.objects), len(r.models)))
+        for o in gj.walk(part.root):
+            md = o.model
+            line = '  objet 0x%05x drapeaux 0x%02x' % (o.off, o.flags)
+            if md is not None:
+                arrs = ' '.join('%s:%d' % (gj.ATTR_NAMES.get(x, x), v.count) for x, v in md.arrays.items())
+                line += ' modèle 0x%05x [%s] opaques %d transparents %d rayon %.3f' % (
+                    md.off, arrs, len(md.opaque), len(md.trans), md.radius)
+            print(line)
+            if md is not None and a.verbose:
+                for me in md.opaque + md.trans:
+                    ps = ' '.join('%s=%x' % (gj.PARAM_NAMES.get(t, t), v) for t, v in me.params)
+                    pr = ' '.join('%s:%d' % (gj.PRIM_NAMES[kd], len(vs)) for kd, vs in me.prims)
+                    print('    maillage : %s | %s' % (ps, pr))
 
 
 def _textures_of(d):
@@ -255,6 +316,17 @@ def main(argv=None):
     p.add_argument('--mips', default='keep', choices=['keep', 'always', 'never'])
     p.add_argument('--iters', type=int, default=12)
     p.add_argument('--log')
+    p = sp.add_parser('gj2nj')
+    p.add_argument('input')
+    p.add_argument('output')
+    p.add_argument('--uv', default='uvn', choices=['uvn', 'uvh'])
+    p.add_argument('--double-side', action='store_true')
+    p.add_argument('--ambient')
+    p.add_argument('--no-stitch', action='store_true')
+    p.add_argument('--png')
+    p = sp.add_parser('gj-info')
+    p.add_argument('file')
+    p.add_argument('-v', '--verbose', action='store_true')
     p = sp.add_parser('tex2png')
     p.add_argument('file')
     p.add_argument('dir')
@@ -294,6 +366,7 @@ def main(argv=None):
         print('%d -> %d octets (relu identique)' % (len(src), len(c)))
     else:
         return {'list': cmd_list, 'unpack': cmd_unpack, 'conv': cmd_conv, 'tex2png': cmd_tex2png,
+                'gj2nj': cmd_gj2nj, 'gj-info': cmd_gj_info,
                 'itempmt': cmd_itempmt, 'text-dump': cmd_text_dump, 'text-set': cmd_text_set,
                 'text-add-names': cmd_text_add_names}[a.cmd](a)
 

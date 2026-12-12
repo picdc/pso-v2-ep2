@@ -4,7 +4,8 @@ python3 -I tools/ghidra_gc/prepare_names.py <PsoV3.dol> <analysis dir> <out dir>
 
 Inputs (analysis/, versioned):
   pso-gc-us-vers-eu.tsv            pso-gc names (US) placed in EU
-  gc-dc-fonctions-correspondance   GC functions matched to a DC name by the prototype matcher
+  gc-dc-match.tsv                  GC functions matched to a DC function (M2, tools/match/);
+                                   gc-dc-fonctions-correspondance.tsv (M1 prototype) if absent
   gc-vtables.tsv                   vtables, classes, ctors, dtors, parents
   gc-tables-creation.tsv           creation tables (factory of each enemy / object class)
 The DOL is read only for the vtable slots (function pointers).
@@ -15,7 +16,7 @@ Outputs (out dir, outside the repository):
 
 One name per address, by priority:
   1. pso-gc        pso-gc name placed with the same size (anchor, block offset, identical)
-  2. apparieur     DC name from the prototype matcher, prefixed "dc_" (method in the provenance)
+  2. dc_match      DC name from the M2 matcher, prefixed "dc_" (method in the provenance)
   3. vtable        Class_ctor / Class_dtor (installer of the vtable, gc-vtables.tsv)
   4. creation      Class_create (factory in a creation table)
   5. vtable-slot   Class_vtN: slot N of the vtable of the most basic class that holds it, only if
@@ -83,11 +84,18 @@ def main():
         cands[a].append((1, clean(r['name']), 'pso-gc'))
         seeds.add(a)
 
-    # 2. prototype matcher
-    for r in read_tsv(os.path.join(adir, 'gc-dc-fonctions-correspondance.tsv')):
-        a = int(r['gc_addr'], 16)
-        cands[a].append((2, 'dc_' + clean(r['dc_name']), 'apparieur-' + r['methode']))
-        seeds.add(a)
+    # 2. GC<->DC matcher (M2, tools/match/match.py); the M1 prototype table only if absent
+    full = os.path.join(adir, 'gc-dc-match.tsv')
+    if os.path.exists(full):
+        for r in read_tsv(full):
+            a = int(r['gc_addr'], 16)
+            cands[a].append((2, 'dc_' + clean(r['dc_name']), 'dc_match-' + r['methode']))
+            seeds.add(a)
+    else:
+        for r in read_tsv(os.path.join(adir, 'gc-dc-fonctions-correspondance.tsv')):
+            a = int(r['gc_addr'], 16)
+            cands[a].append((2, 'dc_' + clean(r['dc_name']), 'apparieur-' + r['methode']))
+            seeds.add(a)
 
     # 3. vtables: labels, ctors, dtors; slots
     vts = read_tsv(os.path.join(adir, 'gc-vtables.tsv'))

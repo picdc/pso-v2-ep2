@@ -1,0 +1,9 @@
+classe	gc_off	n_acces	remarque
+TObjAction	0x011A	4	entre deux champs apparies
+TObjAction	0x02A8	12	entre deux champs apparies
+TObjAction	0x02F8	3	entre deux champs apparies
+TObjAction	0x02FA	2	entre deux champs apparies
+TObjAction	0x0308	3	entre deux champs apparies
+TObjAction	0x0310	3	entre deux champs apparies
+TObjAction	0x0330	9	entre deux champs apparies
+TWindowBase	0x0020	4	entre deux champs apparies

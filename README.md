@@ -23,11 +23,13 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - `disc/` (hors dépôt) : `rvz/` (dump), `GPOP8P.iso` (GCM décodé), `extract/sys`, `extract/files`.
 - `tools/` : `rvz_extract.py`, `gcm_extract.py` ; `ghidra_gc/` : export Ghidra de `PsoV3.dol`
   (`run.sh`, langage Gekko, scripts d'import, de noms et d'export).
+- `tools/match/` : apparieur GC ↔ DC (`match.py`, `evaluate.py`, `fields.py`).
 - `tools/convert/` : convertisseurs GC → DC (PRS, AFS, GSL, BML, NJ, NJM, GVM → PVM, ItemPMT,
   textes), CLI `cli.py`, tests `tests/` (F1 à F5).
 - `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
 - `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
-  `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra…).
+  `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra ; `gc-dc-match.tsv` : 8 360
+  paires de fonctions GC ↔ DC ; `gc-dc-fields.tsv` : offsets de champs GC → DC…).
 - `docs/` :
   - [00-plan](docs/00-plan.md) : les chantiers et leur ordre ;
   - [01-disque-gc](docs/01-disque-gc.md) : dump, décodage, contenu ;
@@ -35,6 +37,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [03-code-gc-dc](docs/03-code-gc-dc.md) : code GC, code DC, décompilations existantes ;
   - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation ;
   - [05-export-ghidra-gc](docs/05-export-ghidra-gc.md) : export Ghidra de `PsoV3.dol` (M1) ;
+  - [06-appariement-gc-dc](docs/06-appariement-gc-dc.md) : fonctions et champs GC ↔ DC (M2, M3) ;
   - [07-convertisseurs](docs/07-convertisseurs.md) : convertisseurs GC → DC (F1 à F5).
 
 ## Reproduire l'extraction
@@ -52,6 +55,17 @@ tools/ghidra_gc/run.sh   # ~2 min : analysis/gc-functions.tsv et build/decomp/ (
 ```
 
 Voir [docs/05-export-ghidra-gc.md](docs/05-export-ghidra-gc.md).
+
+## Appariement GC ↔ DC (M2, M3)
+
+```sh
+python3 -I tools/match/match.py      # ~45 s : analysis/gc-dc-match.tsv
+python3 -I tools/match/evaluate.py   # contrôle par les noms pso-gc
+python3 -I tools/match/fields.py     # analysis/gc-dc-fields.tsv
+tools/ghidra_gc/run.sh               # applique les noms dc_match à l'export
+```
+
+Voir [docs/06-appariement-gc-dc.md](docs/06-appariement-gc-dc.md).
 
 ## Convertisseurs GC → DC (F1 à F5)
 

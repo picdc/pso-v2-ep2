@@ -1,0 +1,9 @@
+{
+  "name": "zone154",
+  "comment": "Phase 154, intégration (docs/dc/256-ennemis-ep2-2.md) : les deux lots et leur table commune, paramètres de combat DC (bp_dc.cpp des lots), sans branchement : sert à vérifier la liaison et la taille. La zone complète est construite par tools/dc/zone154.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["../enemy154a/bp_dc.cpp", "../enemy154b/bp_dc.cpp"],
+  "include": ["core.json"]
+}

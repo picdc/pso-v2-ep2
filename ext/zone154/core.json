@@ -1,0 +1,9 @@
+{
+  "name": "zone154-core",
+  "comment": "Phase 154, intégration (docs/dc/256-ennemis-ep2-2.md) : tables d'ennemis de la zone 0x12 (zone154.cpp) avec les deux lots (enemy154a : Gibbon, Gibbles ; enemy154b : Merillia, Gee, Sinow Berill). Il faut aussi les sources qui définissent ext154a_bp_table et ext154b_bp_table (bp_dc.cpp des lots, ou les tables générées par tools/dc/zone154.py). Le code de zone (init, objets, carte, musique) est celui de ext/zone152/zone152.cpp sans le Dolmolm, copié par tools/dc/zone154.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone154.cpp"],
+  "include": ["../enemy154a/core.json", "../enemy154b/core.json"]
+}

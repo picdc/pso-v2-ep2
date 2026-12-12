@@ -39,13 +39,13 @@ séance. Les essais Flycast et console sont faits par l'utilisateur.
 
 C'est le socle : sans lui, chaque ajout passe par un détour dans 10 Ko de zone libre.
 
-| # | Étape | Critère | Lots |
-|---|---|---|---:|
-| L1 | Relink A complet : objets mwshc, SHC et bibliothèques ; morceaux de l'image pour les fonctions `near`, l'assembleur et les données ; 27 conflits de noms réglés ; addend des `R_SH_DIR32` | sha1 identique ; outil versionné | 2 |
-| L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 |
-| L3 | Extension B : code lié à une adresse fixe en haut de la RAM, réserve prise au tas, branchements par détour, vtable ou table | Flycast : une fonction d'extension active, tas sain | 2 |
-| L4 | Table des pointeurs complète (0 mot non classé) | contre-épreuve sur un vidage | 2–3 |
-| L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 |
+| # | Étape | Critère | Lots | État |
+|---|---|---|---:|---|
+| L1 | Relink A complet : objets mwshc, SHC et bibliothèques ; morceaux de l'image pour les fonctions `near`, l'assembleur et les données ; 27 conflits de noms réglés ; addend des `R_SH_DIR32` | sha1 identique ; outil versionné | 2 | **fait** (phase 141, `decomp/docs/246-relink-1.md` : `tools/relink.sh`, 77,17 % d'octets d'objets, `--keep-differ` pour patcher) |
+| L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 | **fait sauf essai** (phase 142, `decomp/docs/247-extension-1.md` : pas de somme, `tools/cdi_iso.py`, 167 secteurs libres) |
+| L3 | Extension B : code lié à une adresse fixe en haut de la RAM, réserve prise au tas, branchements par détour, vtable ou table | Flycast : une fonction d'extension active, tas sain | 2 | **fait sauf essai** (phase 142 : extension en 8CF80000, 512 Ko, `tools/extension.py`, démo `ext/demo142` ; essai Flycast par l'utilisateur) |
+| L4 | Table des pointeurs complète (0 mot non classé) | contre-épreuve sur un vidage | 2–3 | |
+| L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 | |
 
 L6 (tout le code déplaçable) et L7 (les données aussi) ne servent que si L5 ne suffit plus.
 

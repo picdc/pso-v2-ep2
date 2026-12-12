@@ -45,7 +45,7 @@ C'est le socle : sans lui, chaque ajout passe par un détour dans 10 Ko de zone 
 | L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 | **fait sauf essai** (phase 142, `decomp/docs/247-extension-1.md` : pas de somme, `tools/cdi_iso.py`, 167 secteurs libres) |
 | L3 | Extension B : code lié à une adresse fixe en haut de la RAM, réserve prise au tas, branchements par détour, vtable ou table | Flycast : une fonction d'extension active, tas sain | 2 | **fait sauf essai** (phase 142 : extension en 8CF80000, 512 Ko, `tools/extension.py`, démo `ext/demo142` ; essai Flycast par l'utilisateur) |
 | L4 | Table des pointeurs complète (0 mot non classé) | contre-épreuve sur un vidage | 2–3 | **fait** (phase 147, `decomp/docs/252-pointeurs-1.md` : 136 185 mots classés, 0 non classé, 0 désaccord sur `pso-ram.bin` ; `tools/pointers.py refs` ; 1 678 pointeurs reposent sur une seule règle, vérifiée par échantillons) |
-| L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 | |
+| L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 | **fait sauf essai** (phase 148 : `tools/relocate.py`, tables de données ; `.bss` essayé en brouillon) |
 
 L6 (tout le code déplaçable) et L7 (les données aussi) ne servent que si L5 ne suffit plus.
 
@@ -99,7 +99,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
 | Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) — **fait sauf essai** (phase 144, `decomp/docs/249-zones-vr-1.md` : quête hors ligne générée, aucun patch de code) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
-| Z2 | Tables de zones et d'étages au-delà de 18 entrées | L4 ou L5 | 2 |
+| Z2 | Tables de zones et d'étages au-delà de 18 entrées — **fait sauf essai** (phase 148, `decomp/docs/253-zones-19-1.md` : zone 0x12 par déplacement de 15 tables, 39 références ; étages gardés à 18 comme sur GC ; `tools/relocate.py`) | L4 ou L5 | 2 |
 | Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) — **fait sauf essai** (phase 145, `decomp/docs/250-ennemi-ep2-1.md` : Dolmolm/Dolmdarl au Vaisseau ; stats, sons et butin du Gobooma) | M2, M3, F2, F3, L3 | 2 |
 | Z4 | Une zone Ep2 complète (Jungle Nord, par exemple) : carte, objets, ennemis, son | Z2, Z3, F6, F7, F8 | 6–10 |
 | Z5 | Un boss Ep2 | Z4 | 4–6 par boss |

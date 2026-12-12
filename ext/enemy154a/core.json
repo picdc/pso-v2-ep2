@@ -1,0 +1,9 @@
+{
+  "name": "enemy154a-core",
+  "comment": "Phase 154, lot A (docs/dc/256a-gibbon.md) : Ul Gibbon / Zol Gibbon (0xD7) et Gibbles (0xD8) de la GC. Pas de crochet : la zone qui les reçoit appelle ext154a_gibbon_create / ext154a_gibbles_create et leurs fonctions de ressources. Il faut une source qui définit ext154a_bp_table : bp_dc.cpp (ext.json) ou gc_bp.cpp généré par tools/dc/enemy154a.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["gibbon.cpp", "gibbles.cpp"],
+  "hooks": []
+}

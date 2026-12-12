@@ -35,3 +35,22 @@ Demande de l'utilisateur : « J'aimerais que toute la partie import de l'épisod
   Budget (mesuré) : tas 3,11 Mo, VRAM 2,03 Mo, RAM son 0x1F08A0 (au-dessus de toute MLT du disque : à surveiller).
 - Contrôle `../scratch/p150/verify.sh` : zone144, enemy145, weapon146, space147, zones148, GDI de base et de
   démonstration **identiques**. Essai Flycast et console : l'utilisateur. Doc : `docs/dc/255-zone-ep2-1.md`.
+
+## 2026-12-12 — Vrais ennemis de l'épisode II dans la Montagne (phase 154, Z4 lot 2)
+
+Demande de l'utilisateur : importer les ennemis au lieu de les remplacer par ceux de l'Ep1.
+- Lot A (worktree, `ext/enemy154a/`, `docs/dc/256a-gibbon.md`) : Ul / Zol Gibbon (0xD7), Gibbles (0xD8).
+  Lot B (worktree, `ext/enemy154b/`, `docs/dc/256b-merillia-gee-berill.md`) : Merillia / Meriltas (0xD5), Gee
+  (0xD9), Sinow Berill / Spigell (0xD4). Classes réécrites en C++ mwshc, essais qemu-sh4 (35, 40, 30, 36 cas).
+- Intégration (`tools/dc/zone154.py`, `ext/zone154/`) : une table de création commune, les deux lots liés, BattleParam
+  GC des deux lots ; les 69 ennemis du jeu GC hors ligne à leur vrai type, paramètres GC gardés (Gee en l'air).
+  Plus de Dolmolm dans la zone 0x12 (il reste à la zone 16). Extension 98 560 + 2 560 octets.
+- **RAM son (mesuré)** : 0x1EBEC0..0x1FFFC0 est pris par 5 anneaux de flux ADX (`mwSndOpenPort` du SDK, 23 vidages).
+  La phase 152 et les démos des lots débordaient dessus. MLT commune : sons des ennemis de l'épisode I du Temple →
+  un muet partagé (623 472 octets libérés), effet commun 0x30043 gardé, lots en 0x30050.. et 0x30060.., sons
+  entiers à 11 025 Hz. Fin AICA 0x172040, marge 499 328. Docs 10, 11 et 255 corrigés.
+- Budget (mesuré, modèle de docs/11) : tas 3,58 Mo (marge 149 748 avec la réserve), VRAM 2,28 Mo (marge 671 200).
+- GDI `pso/scratch/p154/gdi/`, piste 3 `6cbffc19…` ; deux constructions, mêmes sha1. GDI de démo des lots supprimés.
+- Contrôle `../scratch/p150/verify.sh` : zone144, enemy145, weapon146, space147, zones148, GDI de base et de
+  démonstration, zone152 `ab55a6e1…` **identiques**. Selftests `enemy154a`, `enemy154b`, `zone152`, `zone154` : OK.
+  Essai Flycast et console : l'utilisateur. Doc : `docs/dc/256-ennemis-ep2-2.md`.

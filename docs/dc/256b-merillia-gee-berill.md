@@ -1,5 +1,10 @@
 # 256b — Merillia, Gee et Sinow Berill sur le DC (phase 154, lot B)
 
+> **Intégration (phase 154, `docs/dc/256-ennemis-ep2-2.md`).** Les deux lots sont liés dans la zone 0x12 par
+> `tools/dc/zone154.py`. Les § RAM son et démo ci-dessous sont **dépassés** : au-dessus de 0x1EBEC0, la RAM son
+> n'est pas libre (anneaux de flux ADX, mesuré) ; la démo du lot finissait dessus. Voir 256 §5.
+
+
 _2026-12-12. Lot B de la phase 154 : vrais ennemis Ep2 dans la Montagne (zone 0x12 de la phase 152).
 Outil : `tools/dc/enemy154b.py`. Extension : `ext/enemy154b/`. Brouillon : `pso/scratch/p154/b/`._
 

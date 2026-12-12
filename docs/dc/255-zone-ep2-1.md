@@ -142,6 +142,9 @@ Modifiés : `DP_ADDRESS.JPN` (extension), 5 `QTOFFTITLELIST_*.REL` (entrée `que
 - **mesuré** : fin AICA 0x1F08A0 ; plus haute MLT du disque 0x1EBCA0 ; fin de la RAM son 0x200000.
   **supposé** : les 63 328 octets au-dessus sont libres. À vérifier à l'essai (sons coupés, musique abîmée).
   Repli : retirer des sons du Temple inutiles ici, ou descendre à 8 kHz.
+- **Correction (phase 154, mesuré)** : 0x1EBEC0..0x1FFFC0 est pris par les anneaux de flux ADX. Cette MLT
+  déborde de 18 912 octets (fin de la banque 5 écrasée par la musique, **supposé**). La phase 154 la remplace
+  (`docs/dc/256-ennemis-ep2-2.md` §5).
 - Musique : `jungle.adx` (ADX v3, stéréo, 32 000 Hz) copiée. **mesuré** : la musique de quête 12 n'est utilisée par
   aucune quête du disque. Son nom (mot `8C336874`) vise `ext152_bgm_name` (« jungle.adx »).
   **supposé** : le lecteur ADX du DC accepte 32 000 Hz.

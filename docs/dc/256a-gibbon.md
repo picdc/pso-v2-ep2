@@ -1,5 +1,10 @@
 # 256a — Gibbon et Gibbles sur le DC (phase 154, lot A)
 
+> **Intégration (phase 154, `docs/dc/256-ennemis-ep2-2.md`).** Les deux lots sont liés dans la zone 0x12 par
+> `tools/dc/zone154.py`. Les § RAM son et démo ci-dessous sont **dépassés** : au-dessus de 0x1EBEC0, la RAM son
+> n'est pas libre (anneaux de flux ADX, mesuré) ; la démo du lot finissait dessus. Voir 256 §5.
+
+
 Lot A de la phase 154 : **Ul Gibbon / Zol Gibbon** (type GC 0xD7, deux variantes par `param6`) et **Gibbles**
 (type GC 0xD8). Code dans `ext/enemy154a/`, outil `tools/dc/enemy154a.py`. Démo : la zone 0x12 de la phase 152
 (Montagne, jungle04), où les 52 Gibbon et le Gibbles du placement GC restent eux-mêmes.

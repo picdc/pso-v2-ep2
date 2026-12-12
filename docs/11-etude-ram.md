@@ -201,6 +201,11 @@ Sortie de `zone_model.py dc` (octets ; « pic » = pointe passagère) :
 zone 3 et 4 jusqu'à 0x200000 : **866 208 à 907 616 octets** (fin de RAM son supposée libre,
 docs/10 §6). Banques de zone DC actuelles : 244 704 (De Rol Le) à 812 544 (VERSUS1).
 
+**Correction (phase 154, mesuré ; `docs/dc/256-ennemis-ep2-2.md` §5).** La fin de la RAM son n'est pas libre :
+les anneaux de flux ADX prennent 0x1EBEC0..0x1FFFC0 (5 × 0x4000, dans les 23 vidages). Place réelle pour les banques
+de zone : 82 240 octets de moins que ci-dessus, soit **783 968 à 825 376 octets**. La plus haute MLT du disque finit
+544 octets sous le premier anneau.
+
 ## 3. Budget GC (mesuré)
 
 ### 3.1 Carte mémoire

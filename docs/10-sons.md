@@ -200,6 +200,10 @@ Fichier : `../scratch/p141/sound/demo/SE_DUEL01.MLT` (1 882 784 octets, +45 Ko) 
 du disque finit à 0x1EBCA0 (`SE_BOSS04`). Au-delà, rien ne dit si la RAM son est libre (flux ADX,
 tampons du pilote) : **supposé** libre jusqu'à 0x200000, à vérifier en premier dans Flycast.
 
+**Correction (phase 154, mesuré : C décompilé du SDK et 23 vidages ; `docs/dc/256-ennemis-ep2-2.md` §5).**
+Ce n'est pas libre : 5 anneaux de flux ADX de 0x4000 octets (`mwSndOpenPort`, adresse 0x200000 − (16 − n) × 0x4040,
+n = 15..11) occupent 0x1EBEC0..0x1FFFC0. Une MLT de zone doit finir sous **0x1EBEC0**.
+
 ### À brancher (phase `decomp`, pas ici)
 
 1. Remplacer `/PSO/SE_DUEL01.MLT` dans l'image (+45 Ko sur le CD-R), ou ajouter un fichier et

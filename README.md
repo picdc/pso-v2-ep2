@@ -94,7 +94,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149, 152, 154)
+## Images DC (phases 140, 142–149, 152, 154, 155)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -108,7 +108,8 @@ python3 -I tools/dc/weapon146.py build --cdi $CDI --gc disc/GPOP8P.iso --gdi GDI
 python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                        # zone 0x12 (148)
 python3 -I tools/dc/zone152.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # jungle04 GC en zone 0x12 (152)
 python3 -I tools/dc/zone154.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Montagne avec ses vrais ennemis Ep2 (154)
+python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2…).
-`zone152.py` et `zone154.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque.
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée…).
+`zone152.py` et `zone154.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque. `progress155.py --selftest DIR` : idem.

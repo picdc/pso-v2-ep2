@@ -1,0 +1,11 @@
+{
+  "name": "progress155",
+  "comment": "Phase 155 (docs/dc/257-progression-1.md) : les drapeaux de progression posés en ligne (boss, zones, Dark Falz) sont recopiés dans la fiche sauvegardée (char_file_part2 + 0x44), avec leur équivalent hors ligne (0x17->0x18, 0x20->0x21, 0x2A->0x30). Branchement : entrée 0x75 de la table des sous-commandes.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["progress155.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C2F91F0", "expect": "8C1A75E4", "target": "ext155_sub6x75"}
+  ]
+}

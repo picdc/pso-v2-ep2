@@ -54,3 +54,20 @@ Demande de l'utilisateur : importer les ennemis au lieu de les remplacer par ceu
 - Contrôle `../scratch/p150/verify.sh` : zone144, enemy145, weapon146, space147, zones148, GDI de base et de
   démonstration, zone152 `ab55a6e1…` **identiques**. Selftests `enemy154a`, `enemy154b`, `zone152`, `zone154` : OK.
   Essai Flycast et console : l'utilisateur. Doc : `docs/dc/256-ennemis-ep2-2.md`.
+
+## 2026-12-13 — Progression partagée multijoueur → solo (phase 155, I6)
+
+Demande de l'utilisateur : « ce qui est débloqué en multijoueur (quêtes et accès aux zones supérieures) doit
+s'appliquer également au solo. »
+- **Drapeaux (mesuré)** : un seul tableau `quest_flags` (8C4EC1E0, 4 difficultés × 0x80 octets) pour les deux modes,
+  sauvé dans `char_file_part2` + 0x44. En ligne (séquence 16), `quest_flags_save_to_char_file` sort, la sauvegarde
+  en ligne écrit la fiche telle quelle et le retour au salon recharge l'ancienne copie : **rien n'est jamais sauvé**.
+- Le téléporteur principal lit 0x17/0x20/0x2A en ligne, 0x18/0x21/0x30 hors ligne (comptes rendus au Principal,
+  lus dans `map_city_off_e.bin` ; entrée des Ruines). Quêtes hors ligne (8C22F250) et difficultés (8C0EC750)
+  dépendent des mêmes drapeaux. La liste des quêtes en ligne vient du serveur.
+- Solution : `ext/progress155/` (576 octets, mot 8C2F91F0 de la table des sous-commandes). Chaque 6x75 posée par ce
+  client en ligne, hors défi et bataille, recopie 18 drapeaux de progression dans la fiche, plus 0x17→0x18,
+  0x20→0x21, 0x2A→0x30. Format de sauvegarde inchangé ; le serveur ne reçoit pas ces drapeaux (61/98 du DC v2).
+- `tools/dc/progress155.py` : essai `qemu-sh4` 15/15, GDI `pso/scratch/p155/gdi/`, piste 3 `efe3315d…` ; deux
+  constructions, même sha1. Aucun outil partagé modifié (pas de `verify.sh`). Essai Flycast et console :
+  l'utilisateur. Doc : `docs/dc/257-progression-1.md`.

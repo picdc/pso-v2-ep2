@@ -147,6 +147,17 @@ class TextSet:
                 else:
                     flags.append(v < len(self.pool))
             self.is_ptr.append(flags)
+        # Quelques entrées du DC pointent dans les tableaux eux-mêmes (fin de la collection 9,
+        # collection 12). Elles doivent suivre leur tableau quand le réservoir grandit.
+        self._array_refs = []
+        for c in range(ncollections):
+            for k, v in enumerate(self.collections[c]):
+                if self.is_ptr[c][k] and v >= len(self.pool):
+                    hit = [i for i in range(ncollections)
+                           if cols[i] <= v < cols[i] + 4 * len(self.collections[i])]
+                    if len(hit) != 1:
+                        raise ValueError('entrée %d/%d : pointeur 0x%X hors des tableaux' % (c, k, v))
+                    self._array_refs.append((c, k, v, hit[0], v - cols[hit[0]]))
 
     def get_bytes(self, c, k):
         if not self.is_ptr[c][k]:
@@ -188,6 +199,14 @@ class TextSet:
         out = bytearray(self.pool)
         ptrs = []
         cols = [0] * self.n
+        pos = len(out)
+        for i in self.array_order:
+            cols[i] = pos
+            pos += 4 * len(self.collections[i])
+        for c, k, old, i, d in self._array_refs:
+            if self.collections[c][k] == old:      # entrée non remplacée : elle suit son tableau
+                self.collections[c][k] = cols[i] + d
+        self._array_refs = [(c, k, self.collections[c][k], i, d) for c, k, old, i, d in self._array_refs]
         for i in self.array_order:
             cols[i] = len(out)
             for v, isp in zip(self.collections[i], self.is_ptr[i]):

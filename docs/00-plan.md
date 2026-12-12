@@ -75,16 +75,16 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 
 ### F — Convertisseurs de données (ici)
 
-| # | Outil | Difficulté | Lots |
-|---|---|---|---:|
-| F1 | PRS, AFS, GSL, BML : lecture et écriture, boutisme | faible | 1 |
-| F2 | `nj-swap`, `njm-swap` (modèles chunk, mouvements) | faible | 1 |
-| F3 | `gvm2pvm` (CMPR → VQ ou 16 bits, twiddle) | moyenne | 1–2 |
-| F4 | ItemPMT, ItemPT, ItemRT : V3 → V2 | moyenne | 1 |
-| F5 | Textes PR2/PR3 : ajouter des noms d'objets côté DC | faible | 1 |
-| F6 | `gj2nj` (listes d'affichage GX → bandes chunk, matériaux) | forte | 3–4 |
-| F7 | Cartes : `n.rel` (avec F6), `c.rel`, `.tam` | forte | 3 |
-| F8 | Bruitages MusyX → banques MLT | forte | 2–3 |
+| # | Outil | Difficulté | Lots | État |
+|---|---|---|---:|---|
+| F1 | PRS, AFS, GSL, BML : lecture et écriture, boutisme | faible | 1 | **fait** (2026-12-12, [07](07-convertisseurs.md) : tous les conteneurs DC réécrits à l'octet) |
+| F2 | `nj-swap`, `njm-swap` (modèles chunk, mouvements) | faible | 1 | **fait** ([07](07-convertisseurs.md) : 198 `.nj` GC, POF0 vérifié ; NCAM non pris en charge) |
+| F3 | `gvm2pvm` (CMPR → VQ ou 16 bits, twiddle) | moyenne | 1–2 | **fait** ([07](07-convertisseurs.md) : VQ/SVQ/16 bits, mipmaps ; pas de PAL/PVP) |
+| F4 | ItemPMT, ItemPT, ItemRT : V3 → V2 | moyenne | 1 | **partiel** : ItemPMT fait ; ItemPT/ItemRT non étudiés ; sortie de 37 Ko > tampon 0x6800 (signalé) |
+| F5 | Textes PR2/PR3 : ajouter des noms d'objets côté DC | faible | 1 | **fait** ([07](07-convertisseurs.md) : 5 textes réécrits à l'octet, ajout de noms) |
+| F6 | `gj2nj` (listes d'affichage GX → bandes chunk, matériaux) | forte | 3–4 | |
+| F7 | Cartes : `n.rel` (avec F6), `c.rel`, `.tam` | forte | 3 | |
+| F8 | Bruitages MusyX → banques MLT | forte | 2–3 | |
 
 ### O — Objets
 

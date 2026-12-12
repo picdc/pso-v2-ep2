@@ -23,6 +23,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - `disc/` (hors dépôt) : `rvz/` (dump), `GPOP8P.iso` (GCM décodé), `extract/sys`, `extract/files`.
 - `tools/` : `rvz_extract.py`, `gcm_extract.py` ; `ghidra_gc/` : export Ghidra de `PsoV3.dol`
   (`run.sh`, langage Gekko, scripts d'import, de noms et d'export).
+- `tools/convert/` : convertisseurs GC → DC (PRS, AFS, GSL, BML, NJ, NJM, GVM → PVM, ItemPMT,
+  textes), CLI `cli.py`, tests `tests/` (F1 à F5).
 - `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
 - `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
   `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra…).
@@ -32,7 +34,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [02-formats-gc-dc](docs/02-formats-gc-dc.md) : formats de données et conversion ;
   - [03-code-gc-dc](docs/03-code-gc-dc.md) : code GC, code DC, décompilations existantes ;
   - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation ;
-  - [05-export-ghidra-gc](docs/05-export-ghidra-gc.md) : export Ghidra de `PsoV3.dol` (M1).
+  - [05-export-ghidra-gc](docs/05-export-ghidra-gc.md) : export Ghidra de `PsoV3.dol` (M1) ;
+  - [07-convertisseurs](docs/07-convertisseurs.md) : convertisseurs GC → DC (F1 à F5).
 
 ## Reproduire l'extraction
 
@@ -49,3 +52,12 @@ tools/ghidra_gc/run.sh   # ~2 min : analysis/gc-functions.tsv et build/decomp/ (
 ```
 
 Voir [docs/05-export-ghidra-gc.md](docs/05-export-ghidra-gc.md).
+
+## Convertisseurs GC → DC (F1 à F5)
+
+```sh
+python3 -I tools/convert/cli.py conv GC.bml SORTIE.BML        # .nj .njm .gvm .gvr .bml .gsl .afs
+python3 -I tools/convert/tests/test_roundtrip.py DOSSIER_DC   # allers-retours à l'octet
+```
+
+Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md).

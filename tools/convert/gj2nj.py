@@ -31,14 +31,21 @@ STRIP_ENV = 0x40
 
 class Opts:
     def __init__(self, uv='uvn', ambient=None, mip_adjust=4, double_side=False, flip=True,
-                 stitch=True, max_strip_words=0x7FF0):
+                 stitch=True, max_strip_words=0x7FF0, mat_first=False, max_vertices=0):
         self.uv = uv                    # 'uvn' (1.0 = 255) ou 'uvh' (1.0 = 1023)
         self.ambient = ambient          # couleur ARGB ambiante (None : chunk 17, diffuse seule)
         self.mip_adjust = mip_adjust    # ajustement D des mipmaps du chunk 8 (le DC met 4)
         self.double_side = double_side  # ajoute 0x10 à toutes les bandes
         self.flip = flip                # GX et chunk ont des sens opposés (mesuré) : True par défaut
-        self.stitch = stitch            # recoud les triangles isolés en bandes
+        self.stitch = stitch            # recoud les triangles isolés en bandes ('best' : départ
+                                        # sur le triangle le moins voisin, 3 rotations essayées)
         self.max_strip_words = max_strip_words
+        # mat_first : matériau puis texture puis bande, et chunk 8 répété devant chaque chunk de
+        # bandes (ordre des cartes DC ; requis par le défilement UV du DC, qui lit la bande juste
+        # après le chunk 8 : cnk_scroll_uv_by_texture_id, docs/09-cartes.md).
+        self.mat_first = mat_first
+        # max_vertices : découpe un modèle en plusieurs parties d'au plus N sommets (0 : jamais).
+        self.max_vertices = max_vertices
 
 
 class _Out:
@@ -130,6 +137,70 @@ def _stitch(tris):
     return strips
 
 
+def _stitch_best(tris):
+    """Comme _stitch, mais chaque bande part du triangle libre qui a le moins de voisins libres, et
+    garde la meilleure des trois rotations de ce triangle (bandes plus longues, donc moins de
+    sommets répétés : le coût de la compilation directe DC est proportionnel à leur somme)."""
+    n = len(tris)
+    if not n:
+        return []
+    edge = {}
+    for i, (a, b, c) in enumerate(tris):
+        for e in ((a, b), (b, c), (c, a)):
+            edge.setdefault(e, []).append(i)
+    used = [False] * n
+
+    def neighbours(i):
+        a, b, c = tris[i]
+        k = 0
+        for u, v in ((a, b), (b, c), (c, a)):
+            k += any(not used[j] and j != i for j in edge.get((v, u), ()))
+        return k
+
+    def find(u, v, taken):
+        for j in edge.get((u, v), ()):
+            if not used[j] and j not in taken:
+                a, b, c = tris[j]
+                return j, {(a, b): c, (b, c): a, (c, a): b}[(u, v)]
+        return None, None
+
+    def grow(s, first):
+        taken = {first}
+        order = [first]
+        while True:
+            k = len(s) - 2
+            u, v = s[-2], s[-1]
+            j, w = find(u, v, taken) if k % 2 == 0 else find(v, u, taken)
+            if j is None:
+                return s, order
+            taken.add(j)
+            order.append(j)
+            s.append(w)
+
+    import heapq
+    heap = [(neighbours(i), i) for i in range(n)]
+    heapq.heapify(heap)
+    strips = []
+    while heap:
+        d, i = heapq.heappop(heap)
+        if used[i]:
+            continue
+        nd = neighbours(i)
+        if nd != d:
+            heapq.heappush(heap, (nd, i))
+            continue
+        a, b, c = tris[i]
+        best = None
+        for rot in ((a, b, c), (b, c, a), (c, a, b)):
+            s, order = grow(list(rot), i)
+            if best is None or len(s) > len(best[0]):
+                best = (s, order)
+        for j in best[1]:
+            used[j] = True
+        strips.append(best[0])
+    return strips
+
+
 def _gx_strips(prims, flip, key):
     """Primitives GX -> (bandes [(sommets, inversée)], triangles isolés) au sens chunk.
 
@@ -147,16 +218,28 @@ def _gx_strips(prims, flip, key):
     return strips, loose
 
 
+class _Part:
+    """Une partie de modèle : ses sommets et sa liste de polygones (mots de 16 bits)."""
+
+    def __init__(self):
+        self.vkey = {}
+        self.vlist = []
+        self.pw = []
+
+
 class _ModelBuilder:
     def __init__(self, md, opts, report):
         self.md = md
         self.o = opts
         self.rep = report
-        self.vkey = {}
-        self.vlist = []
+        self.parts = [_Part()]
         has = set(md.arrays)
         self.has_nrm = gj.ATTR_NRM in has
         self.has_clr = gj.ATTR_CLR0 in has
+
+    @property
+    def cur(self):
+        return self.parts[-1]
 
     def key(self, v):
         """Sommet GX (dict) -> (position, normale, couleur, uv) en indices."""
@@ -165,11 +248,12 @@ class _ModelBuilder:
 
     def vindex(self, v):
         key = v[:3]
-        i = self.vkey.get(key)
+        p = self.cur
+        i = p.vkey.get(key)
         if i is None:
-            i = len(self.vlist)
-            self.vkey[key] = i
-            self.vlist.append(key)
+            i = len(p.vlist)
+            p.vkey[key] = i
+            p.vlist.append(key)
         return i
 
     def value(self, attr, idx, default):
@@ -194,9 +278,8 @@ class _ModelBuilder:
         return U & 0xFFFF, V & 0xFFFF
 
     def mesh_chunks(self, me, transparent):
-        """Mots de 16 bits de la liste de polygones pour un maillage."""
+        """Ajoute à la partie courante (ou aux suivantes) les chunks d'un maillage."""
         st = me.state
-        words = []
         desc = st.get(1, 0)
         tev = st.get(9, 4)
         texgen = st.get(10, 0x104A)
@@ -206,10 +289,11 @@ class _ModelBuilder:
         env = textured and ((texgen >> 4) & 0xFF) == 1          # GX_TG_NRM
         has_uv = textured and not env and ((desc >> (2 * gj.ATTR_TEX0)) & 3) != 0
         # texture
+        tex = []
         if textured:
             tv = st[8]
             fl = (self.o.mip_adjust & 0xF) | _wrap_flags(tv)
-            words += [CNK_TINY | (fl << 8), (tv & 0x1FFF) | 0x4000]
+            tex = [CNK_TINY | (fl << 8), (tv & 0x1FFF) | 0x4000]
         # matériau : mélange dans l'octet haut (bits 8-13 du paramètre GX 4, même disposition)
         bl = (blend >> 8) & 0x3F
         dif = _argb(struct.pack('>I', st.get(5, 0xFFFFFFFF)))
@@ -218,9 +302,10 @@ class _ModelBuilder:
         if self.o.ambient is not None:
             cols.append(self.o.ambient)
             mt = CNK_MAT_DA
-        words += [mt | (bl << 8), 2 * len(cols)]
+        mat = [mt | (bl << 8), 2 * len(cols)]
         for c in cols:
-            words += [c & 0xFFFF, c >> 16]
+            mat += [c & 0xFFFF, c >> 16]
+        head = (mat + tex) if self.o.mat_first else (tex + mat)
         # bandes
         flags = 0
         if light & 0x100:
@@ -236,43 +321,61 @@ class _ModelBuilder:
         stype = (CNK_STRIP_UVH if self.o.uv == 'uvh' else CNK_STRIP_UVN) if has_uv else CNK_STRIP
         strips, loose = _gx_strips(me.prims, self.o.flip, self.key)
         if self.o.stitch:
-            strips += [(x, False) for x in _stitch(loose)]
+            strips += [(x, False) for x in (_stitch_best(loose) if self.o.stitch == 'best'
+                                            else _stitch(loose))]
         else:
             strips += [(list(t), False) for t in loose]
         self.rep['strips'] = self.rep.get('strips', 0) + len(strips)
         self.rep['triangles'] = self.rep.get('triangles', 0) + sum(len(x) - 2 for x, _ in strips)
-        # découpe en chunks de taille bornée
-        body, nstrip = [], 0
-        out = []
+        # découpe en chunks de taille bornée, et en parties si le nombre de sommets est borné
+        st_ = {'body': [], 'n': 0}
+        self.cur.pw += head
+        lim = self.o.max_vertices
 
         def flush():
-            if nstrip:
-                out.extend([stype | (flags << 8), len(body) + 1, nstrip] + body)
+            if st_['n']:
+                self.cur.pw.extend([stype | (flags << 8), len(st_['body']) + 1, st_['n']] + st_['body'])
+            st_['body'], st_['n'] = [], 0
 
         for s, neg in strips:
+            if lim:
+                new = len({v[:3] for v in s} - self.cur.vkey.keys())
+                if new > lim:
+                    raise gj.GjError('bande de %d sommets > limite %d' % (new, lim))
+                if self.cur.vlist and len(self.cur.vlist) + new > lim:
+                    flush()
+                    self.parts.append(_Part())
+                    self.cur.pw += head
+                    self.rep['split_parts'] = self.rep.get('split_parts', 0) + 1
             sw = [(-len(s) if neg else len(s)) & 0xFFFF]
             for v in s:
                 sw.append(self.vindex(v))
                 if has_uv:
                     sw += list(self.uv(v))
-            if nstrip and (len(body) + len(sw) + 1 > self.o.max_strip_words or nstrip >= 0x3FFF):
+            if st_['n'] and (len(st_['body']) + len(sw) + 1 > self.o.max_strip_words
+                             or st_['n'] >= 0x3FFF):
                 flush()
-                body, nstrip = [], 0
-            body += sw
-            nstrip += 1
+                if self.o.mat_first:
+                    self.cur.pw += tex
+            st_['body'] += sw
+            st_['n'] += 1
         flush()
-        return words + out
 
     def build(self, out):
-        """Écrit liste de polygones puis liste de sommets ; rend (vlist, plist)."""
+        """Écrit, pour chaque partie, liste de polygones puis liste de sommets ; rend [(vlist, plist)]."""
         md = self.md
-        pw = []
         for me in md.opaque:
-            pw += self.mesh_chunks(me, False)
+            self.mesh_chunks(me, False)
         for me in md.trans:
-            pw += self.mesh_chunks(me, True)
-        pw.append(CNK_END)
-        n = len(self.vlist)
+            self.mesh_chunks(me, True)
+        res = []
+        for part in self.parts:
+            res.append(self._write_part(out, part))
+        return res
+
+    def _write_part(self, out, part):
+        pw = part.pw + [CNK_END]
+        n = len(part.vlist)
         if n > 0xFFFF:
             raise gj.GjError('trop de sommets (%d)' % n)
         self.rep['vertices'] = self.rep.get('vertices', 0) + n
@@ -296,7 +399,7 @@ class _ModelBuilder:
             self.rep['vtypes'][vt] = self.rep['vtypes'].get(vt, 0) + 1
             out.put('I', vt | ((1 + nw * n) << 16))
             out.put('I', n << 16)
-            for (pi, ni, ci) in self.vlist:
+            for (pi, ni, ci) in part.vlist:
                 out.put('3f', *self.value(gj.ATTR_POS, pi, (0.0, 0.0, 0.0)))
                 if self.has_nrm:
                     out.put('3f', *self.value(gj.ATTR_NRM, ni, (0.0, 1.0, 0.0)))
@@ -307,45 +410,92 @@ class _ModelBuilder:
 
 
 def convert_tree(root, opts=None, report=None):
-    """Arbre GJ (gj.Obj) -> bloc NJCM LE (octets, positions des pointeurs). Racine en 0."""
+    """Arbre GJ (gj.Obj) -> bloc NJCM LE (octets, positions des pointeurs). Racine en 0.
+
+    Un modèle découpé en parties (opts.max_vertices) garde la première ; les autres vont dans des
+    objets ajoutés en tête des enfants (position, angles et échelle unitaires : drapeaux 0x7). Ne pas
+    découper un arbre animé : les nœuds ajoutés décaleraient le mouvement."""
     opts = opts or Opts()
     report = report if report is not None else {}
     objs = gj.walk(root)
     out = _Out()
-    pos = {}
-    for ob in objs:
-        pos[id(ob)] = out.tell()
-        out.put('I', ob.flags)
-        out.put('I', 0)
-        out.put('3f', *ob.pos)
-        out.put('3i', *ob.ang)
-        out.put('3f', *ob.scl)
-        out.put('II', 0, 0)
-    mpos = {}
+    built = {}
+    # modèles d'abord (le nombre de parties décide des objets ajoutés)
+    models_out = _Out()
     for ob in objs:
         md = ob.model
-        if md is None or md.off in mpos:
+        if md is None or md.off in built:
             continue
         b = _ModelBuilder(md, opts, report)
-        vl, pl = b.build(out)
-        out.align(4)
-        m = out.tell()
-        out.put('II', 0, 0)
-        out.put('3f', *md.center)
-        out.put('f', md.radius)
-        out.patch_ptr(m, vl)
-        out.patch_ptr(m + 4, pl)
-        mpos[md.off] = m
+        parts = b.build(models_out)
+        mposs = []
+        for vl, pl in parts:
+            models_out.align(4)
+            m = models_out.tell()
+            models_out.put('II', 0, 0)
+            models_out.put('3f', *md.center)
+            models_out.put('f', md.radius)
+            # positions relevées même si la valeur relative est 0 (relogées plus bas)
+            struct.pack_into('<II', models_out.b, m, vl, pl)
+            models_out.ptrs += [m, m + 4]
+            mposs.append(m)
+        built[md.off] = mposs
         report['models'] = report.get('models', 0) + 1
+    # objets : (objet GJ ou None pour un objet ajouté, modèle, enfant, frère)
+    nodes = []
+    index = {}
     for ob in objs:
-        o = pos[id(ob)]
-        if ob.model is not None:
-            out.patch_ptr(o + 4, mpos[ob.model.off])
-        if ob.child is not None:
-            out.patch_ptr(o + 0x2C, pos[id(ob.child)])
-        if ob.sibling is not None:
-            out.patch_ptr(o + 0x30, pos[id(ob.sibling)])
-    report['objects'] = report.get('objects', 0) + len(objs)
+        index[id(ob)] = len(nodes)
+        nodes.append([ob, None, None, None])
+    extra = []
+    for ob in objs:
+        k = index[id(ob)]
+        mp = built.get(ob.model.off) if ob.model is not None else None
+        nodes[k][1] = mp[0] if mp else None
+        child = index[id(ob.child)] if ob.child is not None else None
+        if mp and len(mp) > 1:
+            prev = child if not (ob.flags & 0x10) else None
+            for m in reversed(mp[1:]):
+                nodes.append([None, m, None, prev])
+                prev = len(nodes) - 1
+                extra.append(prev)
+            child = prev
+        nodes[k][2] = child
+        nodes[k][3] = index[id(ob.sibling)] if ob.sibling is not None else None
+    pos = []
+    for ob, m, c, s in nodes:
+        pos.append(out.tell())
+        if ob is not None:
+            fl = ob.flags & ~0x10 if (c is not None and ob.model is not None
+                                       and len(built.get(ob.model.off, ())) > 1) else ob.flags
+            out.put('I', fl)
+            out.put('I', 0)
+            out.put('3f', *ob.pos)
+            out.put('3i', *ob.ang)
+            out.put('3f', *ob.scl)
+        else:
+            out.put('I', 0x7)
+            out.put('I', 0)
+            out.put('3f', 0.0, 0.0, 0.0)
+            out.put('3i', 0, 0, 0)
+            out.put('3f', 1.0, 1.0, 1.0)
+        out.put('II', 0, 0)
+    base = out.tell()
+    out.b += models_out.b
+    for p in models_out.ptrs:
+        v = struct.unpack_from('<I', out.b, base + p)[0]
+        out.patch_ptr(base + p, v + base)
+    for k, (ob, m, c, s) in enumerate(nodes):
+        o = pos[k]
+        if m is not None:
+            out.patch_ptr(o + 4, base + m)
+        if c is not None:
+            out.patch_ptr(o + 0x2C, pos[c])
+        if s is not None:
+            out.patch_ptr(o + 0x30, pos[s])
+    report['objects'] = report.get('objects', 0) + len(nodes)
+    if extra:
+        report['split_objects'] = report.get('split_objects', 0) + len(extra)
     out.align(4)
     return bytes(out.b), sorted(out.ptrs)
 

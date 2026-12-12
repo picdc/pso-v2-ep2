@@ -83,7 +83,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | F4 | ItemPMT, ItemPT, ItemRT : V3 → V2 | moyenne | 1 | **partiel** : ItemPMT fait ; ItemPT/ItemRT non étudiés ; sortie de 37 Ko > tampon 0x6800 (signalé) |
 | F5 | Textes PR2/PR3 : ajouter des noms d'objets côté DC | faible | 1 | **fait** ([07](07-convertisseurs.md) : 5 textes réécrits à l'octet, ajout de noms) |
 | F6 | `gj2nj` (listes d'affichage GX → bandes chunk, matériaux) | forte | 3–4 | **fait sauf essai** (2026-12-12, [08](08-gj.md) : tous les GJ du disque lus et convertis, cartes comprises ; 183 armes appariées au DC : mêmes sommets et triangles orientés ; double face et ambiante perdues sur GC) |
-| F7 | Cartes : `n.rel` (avec F6), `c.rel`, `.tam` | forte | 3 | |
+| F7 | Cartes : `n.rel` (avec F6), `c.rel`, `.tam` | forte | 3 | **fait sauf essai** (2026-12-12, [09](09-cartes.md) : 158 cartes GC converties ; forêt 1 : 16 sections sur 16, `c.rel` 1 455 triangles et même boîte que le DC, `d.rel` dans le tampon de zone ; Jungle Nord convertie, tampon `d.rel` à choisir en Z4) |
 | F8 | Bruitages MusyX → banques MLT | forte | 2–3 | |
 
 ### O — Objets

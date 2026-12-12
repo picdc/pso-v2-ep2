@@ -12,6 +12,10 @@ Commandes :
   gj2nj ENTRÉE.gj SORTIE.nj           GJ (GC) -> Ninja chunk (DC) ; --uv uvn|uvh, --double-side,
                                       --ambient AARRGGBB, --no-stitch, --png CONTRÔLE.png
   gj-info FICHIER                     arbre, modèles, paramètres et primitives d'un GJ (ou d'un n.rel)
+  map SCENE BASE DOSSIER              carte GC complète -> fichiers DC (n.rel, d.rel, c.rel, t.rel, r.rel,
+                                      .tam, PVM, ciel) ; BASE ex. map_jungle01_00 ; --budget OCTETS
+                                      (tampon d.rel de la zone), --no-direct, --no-tex, --tex-mode,
+                                      --max-vertices N, --log FICHIER.json
   tex2png FICHIER DOSSIER             décode GVM/GVR/PVM/PVR (ou PRS de ceux-ci) en PNG
   itempmt GC.prs DC.prs SORTIE.prs    ItemPMT V3 -> V2 (ids, bouche-trous et champs V2 pris au DC) ;
                                       --gc-text TextEnglish.pr2 --dc-text TEXTENGLISH.PR2 (+ .pr3),
@@ -28,6 +32,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from convert import maps  # noqa
 from convert import prs, afs, gsl, bml, nj, njm, gvr, pvr, gvm2pvm, png, itempmt, text, auto, gj, gj2nj  # noqa
 
 
@@ -219,6 +224,19 @@ def _textures_of(d):
         raise SystemExit('pas une texture reconnue')
 
 
+def cmd_map(a):
+    o = maps.Opts(direct=not a.no_direct, max_vertices=a.max_vertices,
+                  direct_budget=int(a.budget, 0) if a.budget else None)
+    rep = maps.convert_map(a.scene, a.base, a.outdir, opts=o, textures=not a.no_tex, tex_mode=a.tex_mode)
+    n = rep.get('n_rel', {})
+    print('sections %s, statiques n.rel %s, d.rel %s, animés %s, compilation directe estimée %s octets'
+          % (n.get('sections'), n.get('n_statics'), n.get('d_statics'), n.get('anims'),
+             n.get('direct_compile_estimate')))
+    if a.log:
+        with open(a.log, 'w') as f:
+            json.dump(rep, f, indent=1, ensure_ascii=False, default=str)
+
+
 def cmd_tex2png(a):
     os.makedirs(a.dir, exist_ok=True)
     for k, (name, w, h, rgba) in enumerate(_textures_of(rd(a.file))):
@@ -327,6 +345,16 @@ def main(argv=None):
     p = sp.add_parser('gj-info')
     p.add_argument('file')
     p.add_argument('-v', '--verbose', action='store_true')
+    p = sp.add_parser('map')
+    p.add_argument('scene')
+    p.add_argument('base')
+    p.add_argument('outdir')
+    p.add_argument('--budget')
+    p.add_argument('--no-direct', action='store_true')
+    p.add_argument('--no-tex', action='store_true')
+    p.add_argument('--tex-mode', default='auto')
+    p.add_argument('--max-vertices', type=int, default=maps.VERTEX_LIMIT)
+    p.add_argument('--log')
     p = sp.add_parser('tex2png')
     p.add_argument('file')
     p.add_argument('dir')
@@ -366,7 +394,7 @@ def main(argv=None):
         print('%d -> %d octets (relu identique)' % (len(src), len(c)))
     else:
         return {'list': cmd_list, 'unpack': cmd_unpack, 'conv': cmd_conv, 'tex2png': cmd_tex2png,
-                'gj2nj': cmd_gj2nj, 'gj-info': cmd_gj_info,
+                'gj2nj': cmd_gj2nj, 'gj-info': cmd_gj_info, 'map': cmd_map,
                 'itempmt': cmd_itempmt, 'text-dump': cmd_text_dump, 'text-set': cmd_text_set,
                 'text-add-names': cmd_text_add_names}[a.cmd](a)
 

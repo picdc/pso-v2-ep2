@@ -21,14 +21,18 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 ## Arborescence
 
 - `disc/` (hors dépôt) : `rvz/` (dump), `GPOP8P.iso` (GCM décodé), `extract/sys`, `extract/files`.
-- `tools/` : `rvz_extract.py`, `gcm_extract.py`.
-- `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`…).
+- `tools/` : `rvz_extract.py`, `gcm_extract.py` ; `ghidra_gc/` : export Ghidra de `PsoV3.dol`
+  (`run.sh`, langage Gekko, scripts d'import, de noms et d'export).
+- `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
+- `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
+  `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra…).
 - `docs/` :
   - [00-plan](docs/00-plan.md) : les chantiers et leur ordre ;
   - [01-disque-gc](docs/01-disque-gc.md) : dump, décodage, contenu ;
   - [02-formats-gc-dc](docs/02-formats-gc-dc.md) : formats de données et conversion ;
   - [03-code-gc-dc](docs/03-code-gc-dc.md) : code GC, code DC, décompilations existantes ;
-  - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation.
+  - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation ;
+  - [05-export-ghidra-gc](docs/05-export-ghidra-gc.md) : export Ghidra de `PsoV3.dol` (M1).
 
 ## Reproduire l'extraction
 
@@ -37,3 +41,11 @@ mkdir -p disc/rvz && unzip "Phantasy Star Online Episode I II (Europe) (EnJaFrDe
 python3 -I tools/rvz_extract.py disc/rvz/*.rvz disc/GPOP8P.iso
 python3 -I tools/gcm_extract.py disc/GPOP8P.iso disc/extract
 ```
+
+## Export Ghidra GC (M1)
+
+```sh
+tools/ghidra_gc/run.sh   # ~2 min : analysis/gc-functions.tsv et build/decomp/ (hors dépôt)
+```
+
+Voir [docs/05-export-ghidra-gc.md](docs/05-export-ghidra-gc.md).

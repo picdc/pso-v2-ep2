@@ -1,0 +1,109 @@
+// Decompile every function and write one C file per 64 KiB block: <outdir>/8001xxxx.c, ...
+// Each function is preceded by "// ADDR  size N  name-source S". A failure is written as a
+// comment ("// DECOMPILATION FAILED: ..."), never skipped. Several decompiler processes run in
+// parallel (threads argument); the files are written in address order.
+//
+// The output holds the logic of the GameCube game: it stays outside the repository (build/).
+//
+// Headless: -postScript ExportDecomp.java <outdir> [threads] [timeout seconds]
+//@category PSO-GC
+
+import ghidra.app.decompiler.DecompInterface;
+import ghidra.app.decompiler.DecompileOptions;
+import ghidra.app.decompiler.DecompileResults;
+import ghidra.app.script.GhidraScript;
+import ghidra.program.model.listing.Function;
+import ghidra.util.task.TaskMonitor;
+
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class ExportDecomp extends GhidraScript {
+    @Override
+    protected void run() throws Exception {
+        String[] args = getScriptArgs();
+        Path out = Path.of(args[0]);
+        int threads = args.length > 1 ? Integer.parseInt(args[1]) : 4;
+        int timeout = args.length > 2 ? Integer.parseInt(args[2]) : 60;
+        Files.createDirectories(out);
+        try (var old = Files.list(out)) {
+            for (Path p : (Iterable<Path>) old::iterator) {
+                if (p.getFileName().toString().endsWith(".c")) Files.delete(p);
+            }
+        }
+        List<Function> fs = new ArrayList<>();
+        for (Function f : currentProgram.getFunctionManager().getFunctions(true)) fs.add(f);
+
+        Map<Long, String> text = new ConcurrentHashMap<>();
+        AtomicInteger ok = new AtomicInteger(), failed = new AtomicInteger(), done = new AtomicInteger();
+        List<String> failures = java.util.Collections.synchronizedList(new ArrayList<>());
+        List<DecompInterface> all = java.util.Collections.synchronizedList(new ArrayList<>());
+        ThreadLocal<DecompInterface> local = ThreadLocal.withInitial(() -> {
+            DecompInterface d = new DecompInterface();
+            DecompileOptions o = new DecompileOptions();
+            d.setOptions(o);
+            d.openProgram(currentProgram);
+            all.add(d);
+            return d;
+        });
+        long t0 = System.currentTimeMillis();
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        for (Function f : fs) {
+            pool.submit(() -> {
+                String addr = f.getEntryPoint().toString().toUpperCase();
+                StringBuilder sb = new StringBuilder();
+                sb.append(String.format("// %s  size %d  name-source %s%n", addr,
+                    f.getBody().getNumAddresses(), f.getSymbol().getSource()));
+                try {
+                    DecompileResults r = local.get().decompileFunction(f, timeout, TaskMonitor.DUMMY);
+                    if (r.decompileCompleted() && r.getDecompiledFunction() != null) {
+                        sb.append(r.getDecompiledFunction().getC());
+                        ok.incrementAndGet();
+                    } else {
+                        String m = r.getErrorMessage() == null ? "?" : r.getErrorMessage().replace('\n', ' ');
+                        sb.append("// DECOMPILATION FAILED: ").append(m).append("\n\n");
+                        failed.incrementAndGet();
+                        failures.add(addr + " " + f.getName() + ": " + m.trim());
+                    }
+                } catch (Exception e) {
+                    sb.append("// DECOMPILATION FAILED: ").append(e).append("\n\n");
+                    failed.incrementAndGet();
+                    failures.add(addr + " " + f.getName() + ": " + e);
+                }
+                text.put(f.getEntryPoint().getOffset(), sb.toString());
+                int k = done.incrementAndGet();
+                if (k % 2000 == 0) println("ExportDecomp: " + k + " / " + fs.size());
+            });
+        }
+        pool.shutdown();
+        pool.awaitTermination(7, TimeUnit.DAYS);
+        for (DecompInterface d : all) d.dispose();
+
+        Map<String, PrintWriter> files = new TreeMap<>();
+        for (Map.Entry<Long, String> e : new TreeMap<>(text).entrySet()) {
+            String block = String.format("%04Xxxxx", e.getKey() >>> 16);
+            PrintWriter w = files.get(block);
+            if (w == null) {
+                w = new PrintWriter(out.resolve(block + ".c").toFile());
+                w.println("// PSO Ep1&2 GameCube EU (GPOP8P), PsoV3.dol - Ghidra decompilation of " + block);
+                w.println("// Generated by pso-v2-ep2/tools/ghidra_gc/ExportDecomp.java - not versioned.\n");
+                files.put(block, w);
+            }
+            w.println(e.getValue());
+        }
+        files.values().forEach(PrintWriter::close);
+        for (String s : failures) println("ExportDecomp failed: " + s);
+        println(String.format("ExportDecomp: %d decompiled, %d failed, %d files, %d threads, %.0f s",
+            ok.get(), failed.get(), files.size(), threads, (System.currentTimeMillis() - t0) / 1000.0));
+    }
+}

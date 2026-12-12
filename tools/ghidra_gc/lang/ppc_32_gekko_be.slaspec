@@ -1,0 +1,12 @@
+# PowerPC 32-bit big endian for the GameCube Gekko (and Wii Broadway): the common PowerPC
+# instructions of Ghidra (ppc_common.sinc, copied from the Ghidra installation at build time by
+# tools/ghidra_gc/run.sh), without AltiVec (primary opcode 4 belongs to the paired singles), plus
+# gekko.sinc (written for pso-v2-ep2).
+
+@define ENDIAN "big"
+@define REGISTER_SIZE "4"
+@define EATRUNC "ea"
+@define CTR_OFFSET "32"
+
+@include "ppc_common.sinc"
+@include "gekko.sinc"

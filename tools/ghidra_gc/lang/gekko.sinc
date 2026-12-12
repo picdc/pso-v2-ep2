@@ -1,0 +1,162 @@
+# Gekko / Broadway paired-single instructions, for the GameCube DOL of pso-v2-ep2.
+# Written from the public instruction encodings (IBM Gekko user's manual); no third-party file.
+#
+# Model (approximation, see docs/05-export-ghidra-gc.md):
+#  - a floating-point register holds ps0 as a double; ps1 is not modelled;
+#  - psq_l / psq_st with W=0 and I=0 (pair of singles, GQR0 = float, the CodeWarrior save and
+#    restore of f14..f31 in prologues and epilogues) move 8 bytes, like lfd / stfd: the decompiler
+#    sees an ordinary callee-saved register spill;
+#  - W=1, I=0: one single, converted like lfs / stfs;
+#  - I != 0 (quantized through GQR1..7): user operations psq_load / psq_store;
+#  - paired arithmetic, merges, compares: user operations named after the instruction
+#    (ps_mr, ps_neg, ps_abs, ps_nabs act on ps0 only).
+
+define token gekko(32)
+	gk_op=(26,31)
+	gk_d=(21,25)
+	gk_s=(21,25)
+	gk_crfd=(23,25)
+	gk_a=(16,20)
+	gk_ra=(16,20)
+	gk_rb=(11,15)
+	gk_fa=(16,20)
+	gk_fb=(11,15)
+	gk_fc=(6,10)
+	gk_w=(15,15)
+	gk_i=(12,14)
+	gk_d12=(0,11) signed
+	gk_wx=(10,10)
+	gk_ix=(7,9)
+	gk_xo5=(1,5)
+	gk_xo6=(1,6)
+	gk_xo10=(1,10)
+	gk_rc=(0,0)
+	gk_b21_22=(21,22)
+;
+
+attach variables [ gk_ra gk_rb ]
+    [ r0  r1  r2  r3  r4  r5  r6  r7  r8  r9  r10 r11 r12 r13 r14 r15
+      r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 ];
+
+attach variables [ gk_d gk_s gk_fa gk_fb gk_fc ]
+    [ f0  f1  f2  f3  f4  f5  f6  f7  f8  f9  f10 f11 f12 f13 f14 f15
+      f16 f17 f18 f19 f20 f21 f22 f23 f24 f25 f26 f27 f28 f29 f30 f31 ];
+
+attach variables [ gk_crfd ] [ cr0 cr1 cr2 cr3 cr4 cr5 cr6 cr7 ];
+
+define pcodeop psq_load;
+define pcodeop psq_store;
+define pcodeop ps_div;
+define pcodeop ps_sub;
+define pcodeop ps_add;
+define pcodeop ps_sel;
+define pcodeop ps_res;
+define pcodeop ps_mul;
+define pcodeop ps_rsqrte;
+define pcodeop ps_msub;
+define pcodeop ps_madd;
+define pcodeop ps_nmsub;
+define pcodeop ps_nmadd;
+define pcodeop ps_sum0;
+define pcodeop ps_sum1;
+define pcodeop ps_muls0;
+define pcodeop ps_muls1;
+define pcodeop ps_madds0;
+define pcodeop ps_madds1;
+define pcodeop ps_cmpu0;
+define pcodeop ps_cmpo0;
+define pcodeop ps_cmpu1;
+define pcodeop ps_cmpo1;
+define pcodeop ps_merge00;
+define pcodeop ps_merge01;
+define pcodeop ps_merge10;
+define pcodeop ps_merge11;
+define pcodeop dcbz_l;
+
+# record bit of the paired arithmetic (ignored)
+RCg: ""  is gk_rc=0 { }
+RCg: "." is gk_rc=1 { }
+
+# d(rA) with rA = 0 meaning 0
+gkEA: gk_d12(gk_ra)  is gk_d12 & gk_ra          { tmp:4 = gk_ra + gk_d12; export tmp; }
+gkEA: gk_d12(0)      is gk_d12 & gk_a=0         { tmp:4 = gk_d12; export tmp; }
+# d(rA), update form
+gkEAU: gk_d12(gk_ra) is gk_d12 & gk_ra          { tmp:4 = gk_ra + gk_d12; export tmp; }
+# rA,rB with rA = 0 meaning 0
+gkX: gk_ra, gk_rb    is gk_ra & gk_rb           { tmp:4 = gk_ra + gk_rb; export tmp; }
+gkX: 0, gk_rb        is gk_a=0 & gk_rb          { tmp:4 = gk_rb; export tmp; }
+gkXU: gk_ra, gk_rb   is gk_ra & gk_rb           { tmp:4 = gk_ra + gk_rb; export tmp; }
+
+# ---- quantized loads and stores, D-form (opcodes 56, 57, 60, 61)
+:psq_l gk_d, gkEA, 0, 0   is $(NOTVLE) & gk_op=56 & gk_d & gkEA & gk_w=0 & gk_i=0
+{ gk_d = *:8 gkEA; }
+:psq_l gk_d, gkEA, 1, 0   is $(NOTVLE) & gk_op=56 & gk_d & gkEA & gk_w=1 & gk_i=0
+{ gk_d = float2float(*:4 gkEA); }
+:psq_l gk_d, gkEA, gk_w, gk_i   is $(NOTVLE) & gk_op=56 & gk_d & gkEA & gk_w & gk_i
+{ gk_d = psq_load(gkEA, gk_w:1, gk_i:1); }
+
+:psq_lu gk_d, gkEAU, 0, 0  is $(NOTVLE) & gk_op=57 & gk_d & gkEAU & gk_ra & gk_w=0 & gk_i=0
+{ ea:4 = gkEAU; gk_d = *:8 ea; gk_ra = ea; }
+:psq_lu gk_d, gkEAU, 1, 0  is $(NOTVLE) & gk_op=57 & gk_d & gkEAU & gk_ra & gk_w=1 & gk_i=0
+{ ea:4 = gkEAU; gk_d = float2float(*:4 ea); gk_ra = ea; }
+:psq_lu gk_d, gkEAU, gk_w, gk_i  is $(NOTVLE) & gk_op=57 & gk_d & gkEAU & gk_ra & gk_w & gk_i
+{ ea:4 = gkEAU; gk_d = psq_load(ea, gk_w:1, gk_i:1); gk_ra = ea; }
+
+:psq_st gk_s, gkEA, 0, 0  is $(NOTVLE) & gk_op=60 & gk_s & gkEA & gk_w=0 & gk_i=0
+{ *:8 gkEA = gk_s; }
+:psq_st gk_s, gkEA, 1, 0  is $(NOTVLE) & gk_op=60 & gk_s & gkEA & gk_w=1 & gk_i=0
+{ *:4 gkEA = float2float(gk_s); }
+:psq_st gk_s, gkEA, gk_w, gk_i  is $(NOTVLE) & gk_op=60 & gk_s & gkEA & gk_w & gk_i
+{ psq_store(gkEA, gk_s, gk_w:1, gk_i:1); }
+
+:psq_stu gk_s, gkEAU, 0, 0 is $(NOTVLE) & gk_op=61 & gk_s & gkEAU & gk_ra & gk_w=0 & gk_i=0
+{ ea:4 = gkEAU; *:8 ea = gk_s; gk_ra = ea; }
+:psq_stu gk_s, gkEAU, 1, 0 is $(NOTVLE) & gk_op=61 & gk_s & gkEAU & gk_ra & gk_w=1 & gk_i=0
+{ ea:4 = gkEAU; *:4 ea = float2float(gk_s); gk_ra = ea; }
+:psq_stu gk_s, gkEAU, gk_w, gk_i is $(NOTVLE) & gk_op=61 & gk_s & gkEAU & gk_ra & gk_w & gk_i
+{ ea:4 = gkEAU; psq_store(ea, gk_s, gk_w:1, gk_i:1); gk_ra = ea; }
+
+# ---- quantized loads and stores, X-form (opcode 4)
+:psq_lx gk_d, gkX, gk_wx, gk_ix   is $(NOTVLE) & gk_op=4 & gk_d & gkX & gk_wx & gk_ix & gk_xo6=6 & gk_rc=0
+{ gk_d = psq_load(gkX, gk_wx:1, gk_ix:1); }
+:psq_stx gk_s, gkX, gk_wx, gk_ix  is $(NOTVLE) & gk_op=4 & gk_s & gkX & gk_wx & gk_ix & gk_xo6=7 & gk_rc=0
+{ psq_store(gkX, gk_s, gk_wx:1, gk_ix:1); }
+:psq_lux gk_d, gkXU, gk_wx, gk_ix is $(NOTVLE) & gk_op=4 & gk_d & gkXU & gk_ra & gk_wx & gk_ix & gk_xo6=38 & gk_rc=0
+{ ea:4 = gkXU; gk_d = psq_load(ea, gk_wx:1, gk_ix:1); gk_ra = ea; }
+:psq_stux gk_s, gkXU, gk_wx, gk_ix is $(NOTVLE) & gk_op=4 & gk_s & gkXU & gk_ra & gk_wx & gk_ix & gk_xo6=39 & gk_rc=0
+{ ea:4 = gkXU; psq_store(ea, gk_s, gk_wx:1, gk_ix:1); gk_ra = ea; }
+
+# ---- paired arithmetic, A-form (XO in bits 1-5); the record bit (Rc) is ignored
+:ps_div^RCg gk_d, gk_fa, gk_fb        is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo5=18 & RCg { gk_d = ps_div(gk_fa, gk_fb); }
+:ps_sub^RCg gk_d, gk_fa, gk_fb        is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo5=20 & RCg { gk_d = ps_sub(gk_fa, gk_fb); }
+:ps_add^RCg gk_d, gk_fa, gk_fb        is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo5=21 & RCg { gk_d = ps_add(gk_fa, gk_fb); }
+:ps_sel^RCg gk_d, gk_fa, gk_fc, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=23 & RCg { gk_d = ps_sel(gk_fa, gk_fc, gk_fb); }
+:ps_res^RCg gk_d, gk_fb               is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo5=24 & RCg { gk_d = ps_res(gk_fb); }
+:ps_mul^RCg gk_d, gk_fa, gk_fc        is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fc & gk_xo5=25 & RCg { gk_d = ps_mul(gk_fa, gk_fc); }
+:ps_rsqrte^RCg gk_d, gk_fb            is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo5=26 & RCg { gk_d = ps_rsqrte(gk_fb); }
+:ps_msub^RCg gk_d, gk_fa, gk_fc, gk_fb  is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=28 & RCg { gk_d = ps_msub(gk_fa, gk_fc, gk_fb); }
+:ps_madd^RCg gk_d, gk_fa, gk_fc, gk_fb  is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=29 & RCg { gk_d = ps_madd(gk_fa, gk_fc, gk_fb); }
+:ps_nmsub^RCg gk_d, gk_fa, gk_fc, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=30 & RCg { gk_d = ps_nmsub(gk_fa, gk_fc, gk_fb); }
+:ps_nmadd^RCg gk_d, gk_fa, gk_fc, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=31 & RCg { gk_d = ps_nmadd(gk_fa, gk_fc, gk_fb); }
+:ps_sum0^RCg gk_d, gk_fa, gk_fc, gk_fb  is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=10 & RCg { gk_d = ps_sum0(gk_fa, gk_fc, gk_fb); }
+:ps_sum1^RCg gk_d, gk_fa, gk_fc, gk_fb  is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=11 & RCg { gk_d = ps_sum1(gk_fa, gk_fc, gk_fb); }
+:ps_muls0^RCg gk_d, gk_fa, gk_fc      is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fc & gk_xo5=12 & RCg { gk_d = ps_muls0(gk_fa, gk_fc); }
+:ps_muls1^RCg gk_d, gk_fa, gk_fc      is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fc & gk_xo5=13 & RCg { gk_d = ps_muls1(gk_fa, gk_fc); }
+:ps_madds0^RCg gk_d, gk_fa, gk_fc, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=14 & RCg { gk_d = ps_madds0(gk_fa, gk_fc, gk_fb); }
+:ps_madds1^RCg gk_d, gk_fa, gk_fc, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_fc & gk_xo5=15 & RCg { gk_d = ps_madds1(gk_fa, gk_fc, gk_fb); }
+
+# ---- X-form (XO in bits 1-10)
+:ps_cmpu0 gk_crfd, gk_fa, gk_fb  is $(NOTVLE) & gk_op=4 & gk_crfd & gk_b21_22=0 & gk_fa & gk_fb & gk_xo10=0 & gk_rc=0   { gk_crfd = ps_cmpu0(gk_fa, gk_fb); }
+:ps_cmpo0 gk_crfd, gk_fa, gk_fb  is $(NOTVLE) & gk_op=4 & gk_crfd & gk_b21_22=0 & gk_fa & gk_fb & gk_xo10=32 & gk_rc=0  { gk_crfd = ps_cmpo0(gk_fa, gk_fb); }
+:ps_cmpu1 gk_crfd, gk_fa, gk_fb  is $(NOTVLE) & gk_op=4 & gk_crfd & gk_b21_22=0 & gk_fa & gk_fb & gk_xo10=64 & gk_rc=0  { gk_crfd = ps_cmpu1(gk_fa, gk_fb); }
+:ps_cmpo1 gk_crfd, gk_fa, gk_fb  is $(NOTVLE) & gk_op=4 & gk_crfd & gk_b21_22=0 & gk_fa & gk_fb & gk_xo10=96 & gk_rc=0  { gk_crfd = ps_cmpo1(gk_fa, gk_fb); }
+:ps_neg^RCg gk_d, gk_fb          is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo10=40 & RCg   { gk_d = f- gk_fb; }
+:ps_mr^RCg gk_d, gk_fb           is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo10=72 & RCg   { gk_d = gk_fb; }
+:ps_nabs^RCg gk_d, gk_fb         is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo10=136 & RCg  { gk_d = f- abs(gk_fb); }
+:ps_abs^RCg gk_d, gk_fb          is $(NOTVLE) & gk_op=4 & gk_d & gk_fb & gk_xo10=264 & RCg  { gk_d = abs(gk_fb); }
+:ps_merge00^RCg gk_d, gk_fa, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo10=528 & RCg { gk_d = ps_merge00(gk_fa, gk_fb); }
+:ps_merge01^RCg gk_d, gk_fa, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo10=560 & RCg { gk_d = ps_merge01(gk_fa, gk_fb); }
+:ps_merge10^RCg gk_d, gk_fa, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo10=592 & RCg { gk_d = ps_merge10(gk_fa, gk_fb); }
+:ps_merge11^RCg gk_d, gk_fa, gk_fb is $(NOTVLE) & gk_op=4 & gk_d & gk_fa & gk_fb & gk_xo10=624 & RCg { gk_d = ps_merge11(gk_fa, gk_fb); }
+:dcbz_l gkX                       is $(NOTVLE) & gk_op=4 & gk_d=0 & gkX & gk_xo10=1014 & gk_rc=0 { dcbz_l(gkX); }
+

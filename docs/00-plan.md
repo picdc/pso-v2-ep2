@@ -1,7 +1,7 @@
 # 00 — Plan : porter du contenu Ep1&2 vers Ver.2 et lier un binaire complet
 
 Ce plan s'appuie sur trois études : [02 formats](02-formats-gc-dc.md), [03 code](03-code-gc-dc.md),
-[04 édition des liens](04-edition-des-liens.md). Un **lot** est le travail d'un sous-agent Opus en une
+[04 édition des liens](04-edition-des-liens.md). M1 est fait : [05 export Ghidra GC](05-export-ghidra-gc.md). Un **lot** est le travail d'un sous-agent Opus en une
 séance. Les essais Flycast et console sont faits par l'utilisateur.
 
 ## 1. Ce que les études établissent
@@ -51,11 +51,11 @@ L6 (tout le code déplaçable) et L7 (les données aussi) ne servent que si L5 n
 
 ### M — Correspondance GC ↔ DC (ici)
 
-| # | Étape | Critère | Lots |
-|---|---|---|---:|
-| M1 | Export Ghidra 12.1.2 de `PsoV3.dol` (projet dans `../scratch/`), avec les noms pso-gc portés en EU (`analysis/pso-gc-us-vers-eu.tsv`) | export rejouable par script | 1 |
-| M2 | Apparieur complet (vtables, chaînes, appels, constantes) | 8 000 fonctions GC nommées ou plus ; contrôle par les noms pso-gc | 2 |
-| M3 | Table des champs GC ↔ DC, tirée des accès dans les fonctions appariées | `TObject`, `TObjEnemy`, `TObjEneDD_ST`, `TWindowBase` complets | 1–2 |
+| # | Étape | Critère | Lots | État |
+|---|---|---|---:|---|
+| M1 | Export Ghidra 12.1.2 de `PsoV3.dol` (projet dans `../scratch/`), avec les noms pso-gc portés en EU (`analysis/pso-gc-us-vers-eu.tsv`) | export rejouable par script | 1 | **fait** (2026-12-12, [05](05-export-ghidra-gc.md) : 27 278 fonctions, 99,58 % du texte, 0 échec) |
+| M2 | Apparieur complet (vtables, chaînes, appels, constantes) | 8 000 fonctions GC nommées ou plus ; contrôle par les noms pso-gc | 2 | |
+| M3 | Table des champs GC ↔ DC, tirée des accès dans les fonctions appariées | `TObject`, `TObjEnemy`, `TObjEneDD_ST`, `TWindowBase` complets | 1–2 | |
 
 ### I — Interface (code seulement, peu de données)
 

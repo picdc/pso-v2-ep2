@@ -9,3 +9,5 @@ disc/
 # Brouillon
 scratch/
 __pycache__/
+# Export Ghidra GC (C décompilé du jeu GC) : jamais versionné.
+build/

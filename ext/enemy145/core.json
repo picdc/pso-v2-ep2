@@ -1,0 +1,14 @@
+{
+  "name": "enemy145-core",
+  "comment": "Phase 145 (docs/250-ennemi-ep2-1.md) : Dolmolm et Dolmdarl (type 0xDD, GC) dans la zone 16 (Spaceship). Il faut aussi une source qui définit ext145_move_table : move_dc.cpp (ext.json) ou la table générée par tools/enemy145.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["dolmolm.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C2FA348", "expect": "8C2FA228", "target": "ext145_create_ship",
+     "comment": "enemy_create_tables[16] (8C2FA308 + 0x40) : table de création de la zone 16 + Dolmolm 0xDD"},
+    {"kind": "word", "at": "8C2FA934", "expect": "8C2FA854", "target": "ext145_assets_ship",
+     "comment": "table des ressources de la zone 16 (8C2FA8F4 + 0x40) : paires d'origine + Dolmolm"}
+  ]
+}

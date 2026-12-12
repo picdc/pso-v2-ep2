@@ -1,0 +1,24 @@
+{
+  "name": "demo142",
+  "comment": "Démonstration de la phase 142 (docs/247-extension-1.md) : texte au titre et expérience x10.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["title_text.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TObjAction_8C012008.cpp",
+      "func": "enemy_award_experience",
+      "orig": "8C012884",
+      "label": "ext_enemy_award_experience",
+      "edits": [
+        {"find": "        p->add_exp(exp);\n",
+         "replace": "        exp = exp * 10;                  // extension phase 142 : experience x10\n        p->add_exp(exp);\n"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C012884", "target": "ext_enemy_award_experience"},
+    {"kind": "word", "at": "8C26D0EC", "expect": "8C03F718", "target": "ext_title_render"}
+  ]
+}

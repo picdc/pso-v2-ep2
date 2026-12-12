@@ -1,0 +1,12 @@
+{
+  "name": "ui143-demo",
+  "comment": "Phase 143, I2 (docs/248-interface-gc-1.md) : TWindowMessageScroll et TWindowMessageYesNo montrées à l'écran titre. Utilisable seul.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["messages.cpp", "demo.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C26D0E8", "expect": "8C03F678", "target": "ext_title_run_task",
+     "comment": "slot 1 (run_task) de la vtable TAdTitleMenu 8C26D0DC"}
+  ]
+}

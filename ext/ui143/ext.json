@@ -1,0 +1,8 @@
+{
+  "name": "ui143",
+  "comment": "Phase 143 (docs/248-interface-gc-1.md) : les trois améliorations ensemble (I1 fenêtres d'équipe ; I2 défilement et oui/non au titre, prix en boutique). Chaque manifeste inclus marche seul.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "include": ["party.json", "demo.json", "cost.json"]
+}

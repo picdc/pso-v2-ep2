@@ -22,13 +22,25 @@ Porter du contenu de PSO Ep1&2 GameCube (GPOP8P) vers PSO Ver.2 Dreamcast. Lis d
   (voir `decomp/CLAUDE.md`).
 - N'ouvre pas de fenêtre (Flycast, Dolphin) sur l'écran de l'utilisateur sans lui demander.
 - Ne lance pas de nouveau chantier sans demande de l'utilisateur.
-- Ne modifie `decomp/` (pso-v2-decomp) que dans le cadre d'une phase de ce dépôt-là, avec ses
-  propres règles (`decomp/CLAUDE.md`).
+- Ne modifie `decomp/` (pso-v2-decomp) que pour de la décompilation, avec ses propres règles (`decomp/CLAUDE.md`).
 - Dumps RAM : seul `pso-ram.bin` a un code vierge (les autres viennent d'un serveur avec patchs).
 
 ## Outils
 
 - `tools/rvz_extract.py` : RVZ → GCM (bourrage mis à zéro).
 - `tools/gcm_extract.py` : GCM → `sys/`, `files/`, `files.tsv`.
-- Côté DC : `decomp/tools/make_patch.py` (fonction recompilée, détour) et `decomp/tools/cdi_patch.py`
-  (réécrit l'exécutable dans le CDI de l'EP). Voir `decomp/docs/244-image-1.md`.
+- `tools/convert/` : convertisseurs GC → DC (docs 07 à 10).
+- **Côté DC, `tools/dc/`** (déplacés de pso-v2-decomp le 2026-12-12 ; docs dans `docs/dc/`, numéros d'origine) :
+  `make_patch.py` et `cdi_patch.py` (phase 140, docs/dc/244), `extension.py` + `ext_stub.s` et `cdi_iso.py`
+  (phase 142, docs/dc/247 ; place sur le CD-R : docs/dc/252-place-cdr.md), `zone144.py` (144), `enemy145.py` (145),
+  `weapon146.py` (146), `relocate.py` et `zone148.py` (148), `gdi_build.py` (149, sortie GDI de référence).
+  Manifestes d'extension : `ext/`. Les outils lisent pso-v2-decomp par le lien `decomp/` (preuves, `symbols/`,
+  `build/disc/`, `build/relink/` : lancer `decomp/tools/relink.sh` d'abord). Commandes depuis la racine de ce dépôt.
+
+## Périmètre (décision de l'utilisateur, 2026-12-12)
+
+- pso-v2-decomp est dédié à la décompilation. Toute modification du jeu (extension, patchs, contenu importé,
+  images CDI/GDI) se fait ici. Une phase de ce chantier se numérote à la suite (150, 151…) ; sa spec va dans
+  `specs/`, son doc dans `docs/dc/`, son journal dans `docs/journal.md`.
+- Ce qu'on apprend sur le jeu d'origine (adresses, structures) peut être reversé à decomp (`docs/arch/`,
+  `symbols/`) dans le cadre de ses règles.

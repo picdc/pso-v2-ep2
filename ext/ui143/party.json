@@ -1,0 +1,20 @@
+{
+  "name": "ui143-party",
+  "comment": "Phase 143, I1 (docs/248-interface-gc-1.md) : fenêtres d'équipe à la manière de TWindowPartyStatus (GC). Utilisable seul.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["party.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C0E3654", "expect": "8C313274", "target": "ext_party_def",
+     "comment": "littéral de TWindowSimpleStatus_ctor 8C0E35F8 : définition de fenêtre"},
+    {"kind": "word", "at": "8C272D0C", "expect": "8C0E36EC", "target": "ext_party_run_task",
+     "comment": "slot 1 (run_task) de la vtable TWindowSimpleStatus 8C272D00"},
+    {"kind": "word", "at": "8C272D10", "expect": "8C0E37E4", "target": "ext_party_render",
+     "comment": "slot 2 (render) de la vtable TWindowSimpleStatus 8C272D00"},
+    {"kind": "word", "at": "8C0DD470", "expect": "42CE0000", "value": "42E80000",
+     "comment": "8C0DD37C update_simple_status_windows : premier y 103.0 -> 116.0 (GC)"},
+    {"kind": "word", "at": "8C0DD49C", "expect": "422C0000", "value": "425C0000",
+     "comment": "8C0DD37C update_simple_status_windows : pas 43.0 -> 55.0 (GC)"}
+  ]
+}

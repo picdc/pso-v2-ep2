@@ -1,0 +1,14 @@
+{
+  "name": "ui143-cost",
+  "comment": "Phase 143, I2 (docs/248-interface-gc-1.md) : TWindowCost (prix de l'article) dans la liste d'achat de la boutique d'outils. Utilisable seul.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["messages.cpp", "cost_shop.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C27D6C0", "expect": "8C188B08", "target": "ext_shop_item_list_dtor",
+     "comment": "slot 0 (destructeur) de la vtable TShopItemListWindow 8C27D6B8"},
+    {"kind": "word", "at": "8C27D6D4", "expect": "8C188BA8", "target": "ext_shop_item_list_update_state",
+     "comment": "slot 5 (update_state) de la vtable TShopItemListWindow 8C27D6B8"}
+  ]
+}

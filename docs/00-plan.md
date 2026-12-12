@@ -42,7 +42,7 @@ C'est le socle : sans lui, chaque ajout passe par un détour dans 10 Ko de zone 
 | # | Étape | Critère | Lots | État |
 |---|---|---|---:|---|
 | L1 | Relink A complet : objets mwshc, SHC et bibliothèques ; morceaux de l'image pour les fonctions `near`, l'assembleur et les données ; 27 conflits de noms réglés ; addend des `R_SH_DIR32` | sha1 identique ; outil versionné | 2 | **fait** (phase 141, `decomp/docs/246-relink-1.md` : `tools/relink.sh`, 77,17 % d'octets d'objets, `--keep-differ` pour patcher) |
-| L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 | **fait sauf essai** (phase 142, `decomp/docs/247-extension-1.md` : pas de somme, `tools/cdi_iso.py`, 167 secteurs libres) |
+| L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 | **fait sauf essai** (phase 142, `docs/dc/247-extension-1.md` : pas de somme, `tools/dc/cdi_iso.py`, 167 secteurs libres) |
 | L3 | Extension B : code lié à une adresse fixe en haut de la RAM, réserve prise au tas, branchements par détour, vtable ou table | Flycast : une fonction d'extension active, tas sain | 2 | **fait sauf essai** (phase 142 : extension en 8CF80000, 512 Ko, `tools/extension.py`, démo `ext/demo142` ; essai Flycast par l'utilisateur) |
 | L4 | Table des pointeurs complète (0 mot non classé) | contre-épreuve sur un vidage | 2–3 | **fait** (phase 147, `decomp/docs/252-pointeurs-1.md` : 136 185 mots classés, 0 non classé, 0 désaccord sur `pso-ram.bin` ; `tools/pointers.py refs` ; 1 678 pointeurs reposent sur une seule règle, vérifiée par échantillons) |
 | L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 | **fait sauf essai** (phase 148 : `tools/relocate.py`, tables de données ; `.bss` essayé en brouillon) |
@@ -64,7 +64,7 @@ logique. On écrit en C++ mwshc. Chaque amélioration est une option qu'on peut 
 
 | # | Amélioration | ≈ SH-4 | Dépend de | Lots | État |
 |---|---|---:|---|---:|---|
-| I1 | Statut d'équipe détaillé (`TWindowPartyStatus`) | 0,5 Ko | M1 ; détour possible sans L3 | 1 | **fait sauf essai** (phase 143, `decomp/docs/248-interface-gc-1.md`) : ce n'est que la fenêtre de coéquipier DC avec une autre disposition ; portée |
+| I1 | Statut d'équipe détaillé (`TWindowPartyStatus`) | 0,5 Ko | M1 ; détour possible sans L3 | 1 | **fait sauf essai** (phase 143, `docs/dc/248-interface-gc-1.md`) : ce n'est que la fenêtre de coéquipier DC avec une autre disposition ; portée |
 | I2 | Messages défilants, oui/non, coût | 0,6 Ko | M1 | 1 | **fait sauf essai** (phase 143) : sans usage DC (contenu GC seulement) ; portés et montrés au titre et en boutique |
 | I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 | |
 | I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 | |
@@ -90,7 +90,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
-| O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom — **fait sauf essai** (phase 146, `decomp/docs/251-arme-gc-1.md` : DARK BRIDGE en boutique d'armes) | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
+| O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom — **fait sauf essai** (phase 146, `docs/dc/251-arme-gc-1.md` : DARK BRIDGE en boutique d'armes) | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
 | O2 | Armes dont le modèle est en GJ | F6 | 1 par famille |
 | O3 | Objets dont l'effet est du code (spéciaux, effets d'arme) | M2, L3 | au cas par cas |
 
@@ -98,9 +98,9 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
-| Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) — **fait sauf essai** (phase 144, `decomp/docs/249-zones-vr-1.md` : quête hors ligne générée, aucun patch de code) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
-| Z2 | Tables de zones et d'étages au-delà de 18 entrées — **fait sauf essai** (phase 148, `decomp/docs/253-zones-19-1.md` : zone 0x12 par déplacement de 15 tables, 39 références ; étages gardés à 18 comme sur GC ; `tools/relocate.py`) | L4 ou L5 | 2 |
-| Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) — **fait sauf essai** (phase 145, `decomp/docs/250-ennemi-ep2-1.md` : Dolmolm/Dolmdarl au Vaisseau ; stats, sons et butin du Gobooma) | M2, M3, F2, F3, L3 | 2 |
+| Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) — **fait sauf essai** (phase 144, `docs/dc/249-zones-vr-1.md` : quête hors ligne générée, aucun patch de code) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
+| Z2 | Tables de zones et d'étages au-delà de 18 entrées — **fait sauf essai** (phase 148, `docs/dc/253-zones-19-1.md` : zone 0x12 par déplacement de 15 tables, 39 références ; étages gardés à 18 comme sur GC ; `tools/relocate.py`) | L4 ou L5 | 2 |
+| Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) — **fait sauf essai** (phase 145, `docs/dc/250-ennemi-ep2-1.md` : Dolmolm/Dolmdarl au Vaisseau ; stats, sons et butin du Gobooma) | M2, M3, F2, F3, L3 | 2 |
 | Z4 | Une zone Ep2 complète (Jungle Nord, par exemple) : carte, objets, ennemis, son | Z2, Z3, F6, F7, F8 | 6–10 |
 | Z5 | Un boss Ep2 | Z4 | 4–6 par boss |
 
@@ -125,8 +125,8 @@ Total jusqu'à Z3 : environ 20 lots. Une zone Ep2 complète ajoute 20 à 30 lots
 - **Place sur le CD-R** (mesuré, phases 142–149) : la piste du jeu n'a que 167 secteurs libres (65 après
   la phase 145). La phase 147 libère **56 289 secteurs (115 Mo) en piste 1**, que le jeu lit déjà (film,
   musiques) : film réduit à 1 s (`--sfd-keep`), `DUMMY.TXT` réduit (`--free-dummy`), fichiers placés là par
-  `--low`/`--move` de `tools/cdi_iso.py`. Essai Flycast à faire (`PSOV2_EP_space147.cdi`).
-  **Image GDI (phase 149, docs/254 de pso-v2-decomp)** : la Dreamcast accepte un GD-ROM (Flycast, émulateur de
+  `--low`/`--move` de `tools/dc/cdi_iso.py`. Essai Flycast à faire (`PSOV2_EP_space147.cdi`).
+  **Image GDI (phase 149, `docs/dc/254-gdi-1.md`)** : la Dreamcast accepte un GD-ROM (Flycast, émulateur de
   lecteur). Zone haute densité utilisable : **504 000 secteurs** (LBA 45000..548999, ~1 Go ; mesuré sur 8 GD-ROM).
   Tout le CDI (deux sessions, film complet) y tient en 347 273 secteurs : **156 727 secteurs libres (321 Mo)** sans
   rien retirer, 212 866 (436 Mo) avec `--free-dummy --sfd-keep 256`. Sortie de référence : `tools/gdi_build.py` et

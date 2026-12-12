@@ -12,7 +12,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 
 | Lien | Cible | Contenu utile |
 |---|---|---|
-| [`decomp/`](decomp/) | `../pso-v2-decomp` | décompilation DC : `CLAUDE.md`, `docs/243-bilan-projet.md`, `symbols/`, `tools/make_patch.py`, `tools/cdi_patch.py` |
+| [`decomp/`](decomp/) | `../pso-v2-decomp` | décompilation DC : `CLAUDE.md`, `docs/243-bilan-projet.md`, `symbols/`, `tools/relink.sh`, `tools/pointers.py` |
 | [`arch/`](arch/) | `../pso-v2-decomp/docs/arch` | architecture du jeu DC pour patcher : [index](arch/00-index-modifier.md), [moteur](arch/10-moteur.md), [fichiers](arch/11-fichiers.md), [rendu](arch/12-rendu.md), [ennemis](arch/32-ennemis.md), [objets](arch/33-objets.md), [cartes](arch/35-cartes.md), [menus](arch/37-menus.md), [patch SH-4](arch/40-patch-sh4.md), [recette](arch/41-patch-recette.md) |
 | [`solo/`](solo/) | `../pso-v2-solo-playground` | mod solo : [project.md](solo/project.md), [carte mémoire](solo/docs/pso-v2-memory-layout.md), [CDI perso](solo/docs/build-custom-cdi.md), patchs [NoWeaponDrop](solo/docs/no-weapon-drop-patch-writeup.md) et [ExpShare](solo/docs/exp-share-patch-session.md), [PNJ](solo/docs/pso-v2-npc-full-reference.md) |
 | `decomp/tools/external/pso-gc` | décompilation GC (US, sans licence) | noms de classes et de fonctions GC : **faits seulement** |
@@ -26,6 +26,11 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - `tools/match/` : apparieur GC ↔ DC (`match.py`, `evaluate.py`, `fields.py`).
 - `tools/convert/` : convertisseurs GC → DC (PRS, AFS, GSL, BML, NJ, NJM, GVM → PVM, ItemPMT,
   textes, GJ → chunk, cartes, bruitages MusyX → MLT), CLI `cli.py`, tests `tests/` (F1 à F8).
+- `tools/dc/` : outils du côté DC (déplacés de pso-v2-decomp le 2026-12-12) : patch et CDI (`make_patch.py`,
+  `cdi_patch.py`, `cdi_iso.py`), extension de code (`extension.py`, `ext_stub.s`), contenu (`zone144.py`,
+  `enemy145.py`, `weapon146.py`), déplacement de tables (`relocate.py`, `zone148.py`), image GDI (`gdi_build.py`).
+- `ext/` : manifestes et sources C++ des extensions (`demo142`, `ui143`, `enemy145`, `weapon146`, `zones148`).
+- `docs/dc/` : docs des phases 140 et 142–149 (numéros d'origine de pso-v2-decomp) ; `specs/` : leurs specs.
 - `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
 - `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
   `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra ; `gc-dc-match.tsv` : 8 360
@@ -88,3 +93,19 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 ```
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
+
+## Images DC (phases 140, 142–149)
+
+Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
+
+```sh
+CDI=~/disques/IVES_PSOV2_US_R2_EP/IVES_PSOV2_US_R2_EP.cdi
+python3 -I tools/dc/gdi_build.py build --cdi $CDI --out ../scratch/pNNN/base          # GDI de base (phase 149)
+python3 -I tools/dc/extension.py ext/demo142/ext.json --out DIR --cdi $CDI --gdi GDI_DIR  # extension (142)
+python3 -I tools/dc/zone144.py build --cdi $CDI --gdi GDI_DIR                        # Temple et Vaisseau (144)
+python3 -I tools/dc/enemy145.py --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Dolmolm (145)
+python3 -I tools/dc/weapon146.py build --cdi $CDI --gc disc/GPOP8P.iso --gdi GDI_DIR   # DARK BRIDGE (146)
+python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                        # zone 0x12 (148)
+```
+
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI…).

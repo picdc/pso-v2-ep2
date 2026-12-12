@@ -1,0 +1,9 @@
+{
+  "name": "enemy145",
+  "comment": "Phase 145 (docs/250-ennemi-ep2-1.md) : Dolmolm seul, mouvement du Gobooma DC (move_dc.cpp). La version complète est construite par tools/enemy145.py (table de mouvement GC générée, BML converti, quête).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["move_dc.cpp"],
+  "include": ["core.json"]
+}

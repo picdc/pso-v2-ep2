@@ -1,0 +1,44 @@
+{
+  "name": "zones148-code",
+  "comment": "Phase 148 (docs/253-zones-19-1.md) : code de la zone 0x12. Une quête désigne une zone >= 0x12 pour un étage (qop F80D) ; quest_floor_maps_active = 2 marque ce mode, effacé au début de la quête suivante. La lumière de la zone 0x12 est celle de la zone 0x11 (fichier lightentry.bin à 0x36 entrées, pas d'entrée propre). Les tables déplacées et les bornes sont dans zones.json (tools/relocate.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/str_SET.cpp",
+      "func": "quest_map_designate_ex",
+      "orig": "8C150438",
+      "label": "ext148_quest_map_designate_ex",
+      "edits": [
+        {"find": "// @addr 8C150438 quest_map_designate_ex\nextern \"C\" void quest_map_designate_ex(short type, long area, long a, long b, long c) {\n    if (area > 17 || a > 17) return;\n",
+         "replace": "extern \"C\" long quest_floor_maps_active;      // 8C527F44 (extension phase 148)\n// @addr 8C150438 quest_map_designate_ex\nextern \"C\" void quest_map_designate_ex(short type, long area, long a, long b, long c) {\n    if (area > 17 || a > 18) return;              // extension phase 148 : zones 0..0x12\n    if (a > 17 && !quest_floor_maps_active)       // zone nouvelle : carte par etage active (2 = phase 148)\n        quest_floor_maps_active = 2;\n"}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TQuestThread.cpp",
+      "func": "quest_floor_handlers_reset",
+      "orig": "8C1738E4",
+      "label": "ext148_quest_floor_handlers_reset",
+      "edits": [
+        {"find": "// @addr 8C1738E4 _quest_floor_handlers_reset\nextern \"C\" void quest_floor_handlers_reset(void) {\n",
+         "replace": "extern \"C\" long quest_floor_maps_active;      // 8C527F44 (extension phase 148)\n// @addr 8C1738E4 _quest_floor_handlers_reset\nextern \"C\" void quest_floor_handlers_reset(void) {\n    if (quest_floor_maps_active == 2)             // extension phase 148 : debut de quete, mode efface\n        quest_floor_maps_active = 0;\n"}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TLightCnkEasy.cpp",
+      "func": "area_apply_light_params",
+      "orig": "8C013FC8",
+      "label": "ext148_area_apply_light_params",
+      "edits": [
+        {"find": "extern \"C\" void area_apply_light_params(void) {\n    if (light_entries) {\n        long a = get_current_map_area();\n",
+         "replace": "extern \"C\" void area_apply_light_params(void) {\n    if (light_entries) {\n        long a = get_current_map_area();\n        if (a > 17) a = 17;                       // extension phase 148 : zone 0x12 = lumiere de la zone 0x11\n"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C150438", "target": "ext148_quest_map_designate_ex"},
+    {"kind": "detour", "at": "8C1738E4", "target": "ext148_quest_floor_handlers_reset"},
+    {"kind": "detour", "at": "8C013FC8", "target": "ext148_area_apply_light_params"}
+  ]
+}

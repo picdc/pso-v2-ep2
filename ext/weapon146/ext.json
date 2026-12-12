@@ -1,0 +1,54 @@
+{
+  "name": "weapon146",
+  "comment": "Phase 146 (docs/251-arme-gc-1.md) : DARK BRIDGE (GC) en groupe 0x0B (canne, TItemWpnRod), variante 7, id 0x254 ; modèle 0xE4 d'ItemModel.afs, texture 0xEB d'ItemTexture.afs ; en vente à la boutique d'armes. Les constantes sont contrôlées par tools/weapon146.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TItemWeapon.cpp",
+      "func": "activate",
+      "orig": "8C0759A8",
+      "label": "ext146_weapon_activate",
+      "edits": [
+        {"find": "        texture_request = item_texture_request(owner->char_class, 0, item_data1_1, forced_texture_index);\n",
+         "replace": "        if (item_data1_1 == 0x0B && item_data1_2 == 7)     // extension phase 146 : modele 0xE4, texture 0xEB\n            texture_request = item_texture_request(owner->char_class, 0, 0xE5, 0xEB);\n        else\n            texture_request = item_texture_request(owner->char_class, 0, item_data1_1, forced_texture_index);\n"}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemWeapon.cpp",
+      "func": "load_model_data",
+      "orig": "8C076238",
+      "label": "ext146_weapon_load_model_data",
+      "edits": [
+        {"find": "        if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n",
+         "replace": "        if (item_data1_1 < 0x89 && !(item_data1_1 == 0x0B && item_data1_2 == 7)) {   // extension phase 146 : pas de noeud photon\n            long t = item_data1_1;\n"}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/str_TWeaponRandom.cpp",
+      "func": "shop_generate_equipment_list",
+      "orig": "8C18B540",
+      "label": "ext146_shop_generate_equipment_list",
+      "edits": [
+        {"find": "    shop_items_sort(shop_items, shop_equipment_count, 2);\n",
+         "replace": "    if (shop_equipment_count >= 16)                       // extension phase 146 : DARK BRIDGE en vente\n        shop_equipment_count = 15;\n    ItemData_clear(&it);\n    it.type = 0;\n    it.group = 0x0B;\n    it.b2 = 7;\n    shop_items[shop_equipment_count++] = it;\n    shop_items_sort(shop_items, shop_equipment_count, 2);\n"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C0759A8", "target": "ext146_weapon_activate"},
+    {"kind": "detour", "at": "8C076238", "target": "ext146_weapon_load_model_data"},
+    {"kind": "detour", "at": "8C18B540", "target": "ext146_shop_generate_equipment_list"},
+    {"kind": "word", "at": "8C15894C", "expect": "00000214", "value": "00000254",
+     "comment": "item_pmt_get_star_value 8C15892C : dernier id lu 0x214 -> 0x254 (étoiles du nouvel id)"},
+    {"kind": "word", "at": "8C1941F8", "expect": "000000EB", "value": "000000EC",
+     "comment": "item_texture_afs_create 8C194160 : ItemTexture.afs, 235 -> 236 fichiers (tampon de partition ADXF)"},
+    {"kind": "word", "at": "8C194214", "expect": "000000E4", "value": "000000E5",
+     "comment": "item_texture_afs_create 8C194160 : ItemModel.afs, 228 -> 229 fichiers (tampon de partition ADXF)"},
+    {"kind": "word", "at": "8C194224", "expect": "00015000", "value": "00018000",
+     "comment": "item_texture_afs_create 8C194160 : tampon des modèles 12 x 0x1C00 -> 12 x 0x2000"},
+    {"kind": "word", "at": "8C194548", "expect": "00001C00", "value": "00002000",
+     "comment": "TItemTextureRequest_run_task 8C194428 : place d'un modèle 0x1C00 -> 0x2000 (DARK BRIDGE : 0x1D20)"}
+  ]
+}

@@ -1,0 +1,256 @@
+# analysis/zone-floor-index.csv -- tools/dc/relocate.py inventory (phase 148, docs/dc/253-zones-19-1.md).
+# Ce que la zone (get_current_map_area) ou l'étage (current_floor) indexe : tables (refs = mots P qui visent
+# la table, tools/pointers.py), fichiers, bornes et switch du code (flux de données linéaire par fonction,
+# relu à la main pour les tables ; sur-déclaration possible pour le code). plus_zone / plus_floor : ce qu'il
+# faut pour une 19e zone, pour un 19e étage.
+kind,address,name,index,entry,count,refs,function,detail,plus_zone,plus_floor
+table_zone,8C313A80,area_table,zone,0xc,18,3 : 8C0E7980 8C0E79E0 8C0E7A34,,"{nom, init, release} ; area_dispatch_init/release",déplacer +1 entrée,-
+table_zone,8C2F7920,object_create_tables,zone,0x4,18,8 : 8C08DB48 8C08DBB8 8C08DC04 8C08DE04 8C09DCB0 8C09E1A4 8C09E208 8C09ECF0,,tables de création des objets,déplacer +1 entrée,-
+table_zone,8C2FA308,enemy_create_tables,zone,0x4,18,6 : 8C09013C 8C090200 8C090258 8C090458 8C09E3B0 8C09ECF4,,tables de création des ennemis et PNJ,déplacer +1 entrée,-
+table_zone,8C2F8CA8,area_object_asset_lists,zone,0x4,18,2 : 8C033F38 8C033F98,,"paires {charge, libère} des objets",déplacer +1 entrée,-
+table_zone,8C2FA8F4,area_enemy_asset_lists,zone,0x4,18,2 : 8C03C754 8C03C794,,"paires {charge, libère} des ennemis",déplacer +1 entrée,-
+table_zone,8C32FCB8,map_variations_normal,zone,0x8,18,2 : 8C1A9F64 8C1AA0F4,,"{paires de noms, nombre} ; aussi lue par map_variations_randomize pour les étages 0..0x11",déplacer +1 entrée ; borne de map_variations_get_pairs,-
+table_zone,8C32FEB8,map_variations_ultimate,zone,0x8,18,1 : 8C1A9F60,,idem en Ultimate,déplacer +1 entrée,-
+table_zone,8C32F8B4,area_gsl_file_names,zone,0x4,18,1 : 8C1A8C30,,archive GSL ouverte par area_open_gsl_archive,déplacer +1 entrée,-
+table_zone,8C293AD6,area_footstep_sounds,zone,0x8,18,3 : 8C1A7A4C 8C1A7A70 8C1A7A94,,"AreaSoundConfig (pas, herbe, eau)",déplacer +1 entrée,-
+table_zone,8C28FC28,area_direct_compile_buffer_sizes,zone,0x4,18,3 : 8C030CA4 8C030FE4 8C032B0C,,tampon du d.rel,déplacer +1 entrée,-
+table_zone,8C290048,area_name_index_table,zone,0x4,18,1 : 8C04CA00,,indice du nom dans language_text[0xB] (get_area_name_text),déplacer +1 entrée ; texte nouveau dans le fichier de textes,-
+table_zone,8C31D6C0,fog_area_switch_table,zone,0x4,18,1 : 8C121A78,,entrée de fogentry.dat / fogentry_a.dat,déplacer +1 entrée ; entrée de brouillard dans le fichier si nouvelle,-
+table_zone,8C30F2B4,area_load_demo_camera_models_table,zone,0x8,18,2 : 8C0A529C 8C0A585C,,"{liste, nombre} de caméras de démonstration",déplacer +1 entrée,-
+table_zone,8C3169C0,(area_env_sound_tables),zone,0x4,18,1 : 8C100FE4,,"sans nom : TObjEnvSound_ctor 8C100F14, un pointeur par zone (0 = rien)",déplacer +1 entrée,-
+table_zone,8C30E348,(camera_zone_params),zone,0x1c,22,1 : 8C30ECE8,,"sans nom : via le mot 8C30ECE8 ; camera_system_init, TCameraModePlayer_init_view ; 22 entrées, 18..21 = défaut",rien jusqu'à la zone 0x15 (marge de 4),-
+table_zone,8C2F8E18,subcommand_class_flags,zone,0x1,20,3 : 8C036F78 8C037044 8C0370E8,,classes de sous-commandes 6x admises ; octets 18 et 19 = 0 (rien n'est admis),entrée 18 à poser (0x04 comme les zones de combat) ; au-delà de 0x13 déplacer,-
+table_zone,8C3081D8,area_se_bank_names,zone,0x4,16,1 : 8C060618,,"banques se_<zone>.mlt ; lue seulement par les init des grottes, mines et ruines avec leur zone",rien si l'init charge sa banque par son nom (comme VERSUS) ; sinon déplacer,-
+file_zone,8C4294E4,light_entries (lightentry.bin),zone + 18 en Ultimate,0x44,54,,,fichier du disque lu dans le tas ; 0x36 entrées,entrée 0x12 = CITY Ultimate : alias vers une zone d'origine (phase 148) ou fichier agrandi et indice changé,-
+file_zone,8C2912D8,fogentry.dat / fogentry_a.dat,fog_area_switch_table[zone],,,,,fichier du disque ; indice donné par la table,rien pour une copie ; sinon entrée de plus dans le fichier,-
+file_zone,8C32FA78,map_file_names_normal (noms de cartes),variante,0x8,72,,,"{base, variante} ; visées par map_variations_*",nouvelles paires dans l'extension pour une carte nouvelle,-
+code_zone,8C1642C4,item_drop_resolve_area,zone de butin,,,,,"item_drop_resolve_area 8C1642C4 : en quête, zones 16..17 -> zone de TItemDropSub ; sinon zone passée au module d'objets du disque",borne (16..18 en phase 148),-
+table_floor,8C47F758,map_object_set_counts,étage,0x4,18,30 : 8C08D3CC 8C08D55C 8C08D974 8C08DAD0 8C08DC88 8C08DD94 8C08DEEC 8C08DF8C 8C09D584 8C09D750 8C09DE20 8C09E11C 8C09E4D8 8C09E624 8C09EC20 8C09EC7C 8C09EE08 8C09EF9C 8C09F0C4 8C14FCE4 8C14FE1C 8C14FF74 8C150390 8C150648 8C1866A0 8C1868AC 8C186B40 8C186DB8 8C186E14 8C186EB8,,nombre d'objets placés par étage,-,déplacer +1 (bss) ; ~30 bornes 0x11
+table_floor,8C47F7A0,map_enemy_set_counts,étage,0x4,18,31 : 8C08FAA0 8C08FC30 8C08FFBC 8C0900A0 8C0902DC 8C0903E8 8C0904EC 8C09058C 8C09D58C 8C09D754 8C09DF7C 8C09E308 8C09E754 8C09E89C 8C09EA00 8C09EB10 8C09EB74 8C09EE0C 8C09EF90 8C09F014 8C14FCC4 8C14FE34 8C14FF8C 8C15039C 8C15075C 8C186730 8C186A60 8C186C1C 8C186F58 8C2505B4 8C2506BC,,nombre d'ennemis placés par étage,-,déplacer +1 (bss) ; ~30 bornes 0x11
+table_floor,8C47F7E8,map_floor_set_flags,étage,0x2,18,4 : 8C09D590 8C09D758 8C09DE1C 8C09DF78,,drapeaux des fichiers de placements,-,déplacer +1 (bss) ; memset 0x24
+table_floor,8C4F23C0,map_variations,étage,0x8,18,23 : 8C019D58 8C0299C8 8C030A9C 8C0312C4 8C0895F4 8C089684 8C089954 8C08A0DC 8C09F528 8C0B4748 8C0E7C14 8C1503A4 8C150430 8C17060C 8C186680 8C186710 8C1870D8 8C1925C4 8C1A9818 8C1A9EE0 8C1A9FBC 8C1AA0F0 8C1AA1B0,,variante par étage ; commande 64 en ligne : 0x80 octets = 16 étages ; lue aussi par la zone dans TSceneSora_load_assets et TLobby (zone 0x12 -> quest_floor_maps[0]),lecture hors borne sans effet (supposé),déplacer +1 (bss) ; memset 0x90
+table_floor,8C4F2450,quest_floor_maps,étage,0xc,18,8 : 8C030A90 8C0312B8 8C032B38 8C032B6C 8C1504B4 8C1A9EEC 8C1A9F20 8C1A9FB8,,"{zone, variante 1, variante 2} ; actif si quest_floor_maps_active",zone > 0x11 admise par quest_map_designate_ex (phase 148),déplacer +1 (bss) ; memset 0xD8 ; boucles 0x12
+table_floor,8C473540,floor_switch_flags,étage,0x20,18,7 : 8C03D23C 8C03D254 8C03D31C 8C03D3B4 8C03D470 8C03D494 8C03D4A8,,256 drapeaux d'interrupteur par étage,-,déplacer +1 (bss) ; memset 0x240 ; bornes 0x11
+table_floor,8C4EC6A0,set_event_files,étage,0x4,18,15 : 8C187084 8C187190 8C1871C8 8C187248 8C1872C4 8C187334 8C187384 8C1873E4 8C187448 8C187480 8C1874E0 8C187538 8C187560 8C1875A0 8C187A78,,fichiers .evt,-,déplacer +1 (bss) ; boucles 0x12
+table_floor,8C4EC100,quest_floor_handlers,étage,0x4,18,5 : 8C173900 8C173920 8C173938 8C173950 8C173C00,,label de quête par étage,-,déplacer +1 (bss) ; boucles 0x12
+table_floor,8C4EB164,quest_floor_designation,étage,0x2,18,6 : 8C150374 8C1503CC 8C150434 8C1504B8 8C150630 8C150740,,"désignation de quête (0, 1, 2, 3)",-,déplacer +1 (bss) ; memset 0x24
+table_floor,8C4E64E8,rader_map_part_buffers,étage,0x4,18,4 : 8C103588 8C1035E0 8C10365C 8C103694,,parties vues de la carte radar,-,déplacer +1 (bss) ; boucles 0x12
+heap_floor,8C4ECDC4,floor_items_table0 / table1 / array (tas),étage,,,,,"listes d'objets au sol : 0x48 = 18 pointeurs, 0x24 listes ; tailles dans floor_items_system_init",-,tailles d'allocation et bornes 0x12/0x24
+switch_zone,8C013C58,set_entity_cnk_simple_light,zone,,,,set_entity_cnk_simple_light,8C013D14 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C013E74,set_area_cnk_light,zone,,,,set_area_cnk_light,8C013E7C cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C01D728,get_entity_room_id,zone,,,,get_entity_room_id,8C01D754 K hs x 0x2,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C01D778,set_entity_room_id,zone,,,,set_entity_room_id,8C01D798 K hs x 0x2,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C02C194,is_current_area_lobby,zone,,,,is_current_area_lobby,8C02C19C cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C02C1D4,local_player_refresh_warp_lock,zone,,,,local_player_refresh_warp_lock,8C02C24A x gt K 0xf ; 8C02C252 x ge K 0xb,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C02C930,player_set_lobby_arrow_color,zone,,,,player_set_lobby_arrow_color,8C02C940 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C030ACC,scene_load_collision_rel,zone,,,,scene_load_collision_rel,8C030AFA cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C030B94,scene_load_n_rel,zone,,,,scene_load_n_rel,8C030BC2 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C030D3C,scene_load_tam_file,zone,,,,scene_load_tam_file,8C030D66 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C030DC4,scene_patch_online_mine_map_header,zone,,,,scene_patch_online_mine_map_header,8C030DD8 x gt K 0xa ; 8C030DE0 x ge K 0x6,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C0316EC,TScene_render,zone,,,,TScene_render,8C03171C cmp/eq 0x1 ; 8C031720 cmp/eq 0x2 ; 8C031750 cmp/eq 0x1 ; 8C031754 cmp/eq 0x2,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C031790,TScene_draw_sections,zone,,,,TScene_draw_sections,8C0317E6 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C032AD0,is_current_area_field,zone,,,,is_current_area_field,8C032ADC cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C0427E4,screenshot_save_to_vmu,zone,,,,screenshot_save_to_vmu,8C04280A K hs x 0xe,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C048F80,TObjAction_receive_player_attack,zone,,,,TObjAction_receive_player_attack,8C0498C6 cmp/eq 0xb ; 8C0498CA cmp/eq 0xc ; 8C0498CE cmp/eq 0xd ; 8C0498D2 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C04C9D4,get_area_name_text,zone,,,,get_area_name_text,8C04C9D6 cmp/eq 0xb,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C04E3F0,TObjGrass_state_attack_arms,zone,,,,TObjGrass_state_attack_arms,8C04E5CE x gt K 0x10 ; 8C04E5D2 x ge K 0x10 ; 8C04E5F2 x gt K 0x5 ; 8C04E5F8 x ge K 0x3 ; 8C04E5FC cmp/eq 0x3 ; 8C04E600 cmp/eq 0x4 ; 8C04E604 cmp/eq 0x5 ; 8C04E60C cmp/eq 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C04F8FC,TObjGrass_state_death,zone,,,,TObjGrass_state_death,8C04FA04 cmp/eq 0x3 ; 8C04FA08 cmp/eq 0x4 ; 8C04FA0C cmp/eq 0x5,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C04FDA0,TObjGrassWeb_update_lifetime,zone,,,,TObjGrassWeb_update_lifetime,8C04FDAE x gt K 0x10 ; 8C04FDB2 x ge K 0x10 ; 8C04FDBC x gt K 0x5 ; 8C04FDC2 x ge K 0x3 ; 8C04FDC6 cmp/eq 0x3 ; 8C04FDCA cmp/eq 0x4 ; 8C04FDCE cmp/eq 0x5 ; 8C04FDD6 cmp/eq 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C074D88,sub6x61_handler,zone,,,,sub6x61_handler,8C074D96 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C074E20,item_send_activate_effect,zone,,,,item_send_activate_effect,8C074E3A cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C076598,TItemWeapon_attack,zone,,,,TItemWeapon_attack,8C0765CC cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C080A48,TObjParticle_run_task,zone,,,,TObjParticle_run_task,8C080A56 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C08483C,TObjContainerItem_open,zone,,,,TObjContainerItem_open,8C08494A x gt K 0xa ; 8C084952 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C084E2C,TObjContainerEnemy_open,zone,,,,TObjContainerEnemy_open,8C084F3A x gt K 0xa ; 8C084F42 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C08535C,TObjContainerNoItem_open,zone,,,,TObjContainerNoItem_open,8C08546A x gt K 0xa ; 8C085472 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C085730,TObjContainerAbeItem_open,zone,,,,TObjContainerAbeItem_open,8C08583E x gt K 0xa ; 8C085846 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C085DDC,TObjContainerAbeEnemy_open,zone,,,,TObjContainerAbeEnemy_open,8C085EEA x gt K 0xa ; 8C085EF2 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C09F65C,TSceneSora_run_task,zone,,,,TSceneSora_run_task,8C09F668 cmp/eq 0x1 ; 8C09F66C cmp/eq 0x2,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0A207C,camera_cycle_target_player,zone,,,,camera_cycle_target_player,8C0A20DE cmp/eq 0xb ; 8C0A20EC cmp/eq 0xc ; 8C0A20F6 cmp/eq 0xd ; 8C0A2100 cmp/eq 0xe ; 8C0A210A cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0A6A34,TCameraModePlayer_reset_view,zone,,,,TCameraModePlayer_reset_view,8C0A6A42 cmp/eq 0xb,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B3B04,TTecGrantsPulse_render,zone,,,,TTecGrantsPulse_render,8C0B3B1C cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B4D24,area_restore_player_telepipes,zone,,,,area_restore_player_telepipes,8C0B4D38 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B5BAC,tech_collect_entity_hits,zone,,,,tech_collect_entity_hits,8C0B5BCC cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B5E58,tech_collect_enemy_hits,zone,,,,tech_collect_enemy_hits,8C0B5E76 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B62D0,tech_collect_enemies_in_radius,zone,,,,tech_collect_enemies_in_radius,8C0B62EC cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B64D8,tech_collect_entities_in_radius,zone,,,,tech_collect_entities_in_radius,8C0B64F0 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B6CC4,TProximityLight_run_task,zone,,,,TProximityLight_run_task,8C0B6D9A cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0B87B4,TTecRaFoieExplosion_draw_model,zone,,,,TTecRaFoieExplosion_draw_model,8C0B87D6 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0D10E8,TTecZondeEff_render,zone,,,,TTecZondeEff_render,8C0D1118 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0DCD10,TWindowCtrl_ctor,zone,,,,TWindowCtrl_ctor,8C0DCDD0 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0DD160,TWindowCtrl_show_hud_staggered,zone,,,,TWindowCtrl_show_hud_staggered,8C0DD226 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0DD9D4,TWindowCtrl_cycle_lobby_display_option,zone,,,,TWindowCtrl_cycle_lobby_display_option,8C0DD9E0 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0DDD50,simple_status_get_player_name,zone,,,,simple_status_get_player_name,8C0DDD68 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0E2EA4,TWindowStatus_update_chain_marker,zone,,,,TWindowStatus_update_chain_marker,8C0E2EB6 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C0EF1B0,TODoorBase_update_closed,zone,,,,TODoorBase_update_closed,8C0EF1E6 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0EF2C8,TODoorBase_update_opening,zone,,,,TODoorBase_update_opening,8C0EF300 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0EF388,TODoorBase_update_open,zone,,,,TODoorBase_update_open,8C0EF3BE x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0EF4A0,TODoorBase_update_closing,zone,,,,TODoorBase_update_closing,8C0EF4D2 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0EF594,door_play_open_se,zone,,,,door_play_open_se,8C0EF5AC x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C0F1C2C,TOMonumentAncient02_ctor,zone,,,,TOMonumentAncient02_ctor,8C0F1C92 cmp/eq 0x4 ; 8C0F1C96 cmp/eq 0x7,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C0F1E60,TOMonumentAncient02_load_assets,zone,,,,TOMonumentAncient02_load_assets,8C0F1E6A cmp/eq 0x4 ; 8C0F1E6E cmp/eq 0x7,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C0FDD24,TOMine_play_explosion_se,zone,,,,TOMine_play_explosion_se,8C0FDD32 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0FDE04,TOMine_play_activate_se,zone,,,,TOMine_play_activate_se,8C0FDE12 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0FDEE4,TOMine_v94,zone,,,,TOMine_v94,8C0FDEF2 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0FE010,TOMineTrap_ctor,zone,,,,TOMineTrap_ctor,8C0FE0E0 cmp/eq 0xf ; 8C0FE0E8 cmp/eq 0xb ; 8C0FE0F0 cmp/eq 0xc ; 8C0FE0F8 cmp/eq 0xd ; 8C0FE100 cmp/eq 0xe ; 8C0FE188 x gt K 0xa ; 8C0FE190 x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C0FE5BC,battle_place_trap,zone,,,,battle_place_trap,8C0FE634 x gt K 0xf ; 8C0FE63C x ge K 0xb,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C102170,TRaderMapCore_update_orientation,zone,,,,TRaderMapCore_update_orientation,8C1021C4 cmp/eq 0xc ; 8C1021FE cmp/eq 0xc,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C1032B4,area_map_scroll_x,zone,,,,area_map_scroll_x,8C1032CE K hs x 0xe,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C103308,area_map_scroll_z,zone,,,,area_map_scroll_z,8C103324 K hs x 0xe,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C10BD98,TOBarrierEnergy01_play_se,zone,,,,TOBarrierEnergy01_play_se,8C10BDA6 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C1134F8,TOKey_on_switch_on,zone,,,,TOKey_on_switch_on,8C113506 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C1136A8,TOKey_on_switch_off,zone,,,,TOKey_on_switch_off,8C1136B6 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C120550,TObjNpcBase_ctor,zone,,,,TObjNpcBase_ctor,8C120584 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C122EC8,area_load_shared_assets,zone,,,,area_load_shared_assets,8C122EE2 cmp/eq 0xf ; 8C122EF4 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C122F18,area_release_shared_assets,zone,,,,area_release_shared_assets,8C122F20 cmp/eq 0xf ; 8C122F3A cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C122F68,area_create_common_objects,zone,,,,area_create_common_objects,8C12305A cmp/eq 0xf ; 8C12308A cmp/eq 0xb,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C130FDC,TODoorAncient08_update_closed,zone,,,,TODoorAncient08_update_closed,8C131020 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C1310DC,TODoorAncient08_update_open,zone,,,,TODoorAncient08_update_open,8C13111E x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C131AA0,TODoorAncient08_play_door_se,zone,,,,TODoorAncient08_play_door_se,8C131AB8 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C1326E8,TODragonflyCave01_load_assets,zone,,,,TODragonflyCave01_load_assets,8C1326F2 cmp/eq 0x10,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1357F8,TOKeyCave01_on_switch_on,zone,,,,TOKeyCave01_on_switch_on,8C13580C cmp/eq 0x10 ; 8C135816 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C135854,TOKeyCave01_on_switch_off,zone,,,,TOKeyCave01_on_switch_off,8C135868 cmp/eq 0x10 ; 8C135872 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C135C10,TODoorAncient09_update_closed,zone,,,,TODoorAncient09_update_closed,8C135C54 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C135D10,TODoorAncient09_update_open,zone,,,,TODoorAncient09_update_open,8C135D52 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C136368,TODoorAncient09_play_door_se,zone,,,,TODoorAncient09_play_door_se,8C136380 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C13EA90,TOMineIcon04_play_explosion_se,zone,,,,TOMineIcon04_play_explosion_se,8C13EA9E x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C13F524,photon_spawn_particles,zone,,,,photon_spawn_particles,8C13F536 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C141BB0,TOTrapAncient01_update_tracking,zone,,,,TOTrapAncient01_update_tracking,8C141BDA x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C141DBC,TOTrapAncient01_update_holding,zone,,,,TOTrapAncient01_update_holding,8C141E82 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C14D720,TOTrapAncient02_update_always,zone,,,,TOTrapAncient02_update_always,8C14D76A x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C14E418,TPhotonGolla_ctor,zone,,,,TPhotonGolla_ctor,8C14E532 cmp/eq 0xb ; 8C14E536 cmp/eq 0xc ; 8C14E53A cmp/eq 0xd ; 8C14E53E cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C1503D4,quest_map_designate,zone,,,,quest_map_designate,8C1503D6 x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C150438,quest_map_designate_ex,zone,,,,quest_map_designate_ex,8C15043E x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C155BCC,TPhotonLeilla_ctor,zone,,,,TPhotonLeilla_ctor,8C155CB0 cmp/eq 0xb ; 8C155CB4 cmp/eq 0xc ; 8C155CB8 cmp/eq 0xd ; 8C155CBC cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1562A8,TPhotonPilla_ctor,zone,,,,TPhotonPilla_ctor,8C1563AE cmp/eq 0xb ; 8C1563B2 cmp/eq 0xc ; 8C1563B6 cmp/eq 0xd ; 8C1563BA cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C15CDE4,TOSensor_play_on_se,zone,,,,TOSensor_play_on_se,8C15CDF2 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C15CE9C,TOSensor_play_off_se,zone,,,,TOSensor_play_off_se,8C15CEAA x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C162EE8,TOKeyMachine01_on_switch_on,zone,,,,TOKeyMachine01_on_switch_on,8C162EFC cmp/eq 0x10 ; 8C162F06 cmp/eq 0x11 ; 8C162F2A cmp/eq 0x1 ; 8C162F34 cmp/eq 0x2,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C162F78,TOKeyMachine01_on_switch_off,zone,,,,TOKeyMachine01_on_switch_off,8C162F8C cmp/eq 0x10 ; 8C162F96 cmp/eq 0x11 ; 8C162FBA cmp/eq 0x1 ; 8C162FC4 cmp/eq 0x2,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C164104,area_allows_item_drops,zone,,,,area_allows_item_drops,8C16410A K ge x 0xe ; 8C164114 x ge K 0x10 ; 8C16411A K ge x 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C1643BC,TPhotonFarlla_ctor,zone,,,,TPhotonFarlla_ctor,8C1644C0 cmp/eq 0xb ; 8C1644C4 cmp/eq 0xc ; 8C1644C8 cmp/eq 0xd ; 8C1644CC cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C164C08,TPhotonEstlla_ctor,zone,,,,TPhotonEstlla_ctor,8C164CF2 cmp/eq 0xb ; 8C164CF6 cmp/eq 0xc ; 8C164CFA cmp/eq 0xd ; 8C164CFE cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C173658,quest_data_create_for_area,zone,,,,quest_data_create_for_area,8C173664 x gt K 0xf,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C178D3C,TPhotonMylla_ctor,zone,,,,TPhotonMylla_ctor,8C178EAC cmp/eq 0xb ; 8C178EB0 cmp/eq 0xc ; 8C178EB4 cmp/eq 0xd ; 8C178EB8 cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C18055C,char_file_save_to_vmu,zone,,,,char_file_save_to_vmu,8C18057E cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C186A9C,map_object_sets_assign_ids,zone,,,,map_object_sets_assign_ids,8C186AAE x gt K 0x11 ; 8C186AC8 x gt K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C186B5C,map_enemy_sets_assign_ids,zone,,,,map_enemy_sets_assign_ids,8C186B6E x gt K 0x11 ; 8C186B88 x gt K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C186DE4,map_object_sets_get_area,zone,,,,map_object_sets_get_area,8C186DE6 x gt K 0x11 ; 8C186E00 x gt K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C1872DC,set_events_copy_from_buffer,zone,,,,set_events_copy_from_buffer,8C1872EC x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C187344,set_events_alloc_area,zone,,,,set_events_alloc_area,8C18734A x gt K 0x11,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C18CED4,TWindowMainMenu_try_create_command,zone,,,,TWindowMainMenu_try_create_command,8C18CF58 cmp/eq 0xf ; 8C18CF7C cmp/eq 0xf ; 8C18CF8A cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1952C8,alloc_item_id,zone,,,,alloc_item_id,8C1952D4 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C195A24,item_id_note_used,zone,,,,item_id_note_used,8C195A30 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1A2170,TObjNpcCloakroomBase_play_talk_se,zone,,,,TObjNpcCloakroomBase_play_talk_se,8C1A217C cmp/eq 0x5,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1A3DCC,purpose_menu_add_meseta_items,zone,,,,purpose_menu_add_meseta_items,8C1A3DD8 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1A3EAC,purpose_menu_add_item_actions,zone,,,,purpose_menu_add_item_actions,8C1A3EE8 cmp/eq 0xf ; 8C1A3F3A cmp/eq 0xf ; 8C1A3FA0 cmp/eq 0xf ; 8C1A3FDC cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1A79EC,player_get_footstep_sound,zone,,,,player_get_footstep_sound,8C1A7A1E cmp/eq 0xe,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1AA1B8,lobby_is_variation_10_to_14,zone,,,,lobby_is_variation_10_to_14,8C1AA1C0 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1CE370,TORockCave_load_assets,zone,,,,TORockCave_load_assets,8C1CE37A cmp/eq 0x3 ; 8C1CE37E cmp/eq 0x4 ; 8C1CE382 cmp/eq 0x5,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1D3F1C,TWindowSubComCard_create_card_menu,zone,,,,TWindowSubComCard_create_card_menu,8C1D3F4E cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1D481C,TWindowSubComCard_create_card_menu_8C1D481C,zone,,,,TWindowSubComCard_create_card_menu_8C1D481C,8C1D484E cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1E42A0,TOContainerAncient_load_assets,zone,,,,TOContainerAncient_load_assets,8C1E42B2 cmp/eq 0x10 ; 8C1E4326 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1E46F8,TOContainerAncientItem_open,zone,,,,TOContainerAncientItem_open,8C1E482E cmp/eq 0x10 ; 8C1E4838 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C1E50D4,TOContainerAncientEnemy_open,zone,,,,TOContainerAncientEnemy_open,8C1E520A cmp/eq 0x10 ; 8C1E5214 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C1E7C88,TObjWarpBoss_load_assets,zone,,,,TObjWarpBoss_load_assets,8C1E7C9C x ge K 0x8 ; 8C1E7CA2 K ge x 0xa,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_zone,8C1E7DF8,TObjWarpBoss_ctor,zone,,,,TObjWarpBoss_ctor,8C1E7E34 x gt K 0xa,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C209F6C,TItemEquipBase_equip,zone,,,,TItemEquipBase_equip,8C209FBA cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C21A0E8,item_drop_generate_unit,zone,,,,item_drop_generate_unit,8C21A0FC K hi x 0xd,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C242FF8,cmode_create_hud_objects,zone,,,,cmode_create_hud_objects,8C243014 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C2430F4,TChallenge_destroy_outside_stage,zone,,,,TChallenge_destroy_outside_stage,8C243112 cmp/eq 0xf,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C24327C,cmode_create_stage_windows,zone,,,,cmode_create_stage_windows,8C24328C cmp/eq 0xf ; 8C243290 cmp/eq 0x10 ; 8C243294 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C24F77C,TPlayerBattleCtrl_mode_init,zone,,,,TPlayerBattleCtrl_mode_init,8C24F82C cmp/eq 0x10,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C259B68,remap_enemy_se_id,zone,,,,remap_enemy_se_id,8C259B78 cmp/eq 0x10 ; 8C259B7C cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C259BC8,remap_enemy_effect_se,zone,,,,remap_enemy_effect_se,8C259BD4 cmp/eq 0x10 ; 8C259BDA cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C261FB4,player_sonar_create,zone,,,,player_sonar_create,8C261FBE cmp/eq 0x10 ; 8C261FC2 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C2639E8,TODummyKeyCave01_init_from_set_params,zone,,,,TODummyKeyCave01_init_from_set_params,8C263A72 x gt K 0x11 ; 8C263A7E x ge K 0x1,zone 0x12 hors de la plage : branche « autre zone »,-
+switch_zone,8C263CB8,TODummyKeyCave01Sound_play,zone,,,,TODummyKeyCave01Sound_play,8C263D0E cmp/eq 0x10 ; 8C263D12 cmp/eq 0x11 ; 8C263D2C cmp/eq 0x10 ; 8C263D30 cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+switch_zone,8C267BCC,warn_chime_is_enabled,zone,,,,warn_chime_is_enabled,8C267C02 cmp/eq 0xf ; 8C267C06 cmp/eq 0x10 ; 8C267C0A cmp/eq 0x11,zone 0x12 égale à aucune : branche par défaut,-
+bound_zone,8C26A890,TObjSoloPlayWin_area_allows,zone,,,,TObjSoloPlayWin_area_allows,8C26A8A6 x gt K 0xe ; 8C26A8AC x ge K 0xb ; 8C26A8B0 cmp/eq 0xb ; 8C26A8B4 cmp/eq 0xc ; 8C26A8B8 cmp/eq 0xd ; 8C26A8BC cmp/eq 0xe,zone 0x12 hors de la plage : branche « autre zone »,-
+bound_floor,8C03D2A8,switch_flag_set,étage,,,,switch_flag_set,8C03D2B8 x gt K 0x11,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C03D33C,switch_flag_clear,étage,,,,switch_flag_clear,8C03D34C x gt K 0x11,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C03D3F4,switch_flag_get,étage,,,,switch_flag_get,8C03D404 x gt K 0x11,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08D260,TGroupSetEditor_Command_Save,étage,,,,TGroupSetEditor_Command_Save,8C08D2A6 x gt K 0x11 ; 8C08D2C2 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08D3EC,TGroupSetEditor_Command_SaveAll,étage,,,,TGroupSetEditor_Command_SaveAll,8C08D444 x gt K 0x11 ; 8C08D460 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08D81C,TGroupSetEditor_clear_block_objects,étage,,,,TGroupSetEditor_clear_block_objects,8C08D830 x gt K 0x11 ; 8C08D84A x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08D99C,TGroupSetEditor_clear_floor_objects,étage,,,,TGroupSetEditor_clear_floor_objects,8C08D9B0 x gt K 0x11 ; 8C08D9CA x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08DC0C,floor_object_sets_find_free_entry,étage,,,,floor_object_sets_find_free_entry,8C08DC12 x gt K 0x11 ; 8C08DC2C x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08DC98,floor_object_sets_find_nearest,étage,,,,floor_object_sets_find_nearest,8C08DCA6 x gt K 0x11 ; 8C08DCC2 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08DE70,count_object_sets_current_floor,étage,,,,count_object_sets_current_floor,8C08DE76 x gt K 0x11 ; 8C08DE92 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08DEFC,count_object_sets_in_room,étage,,,,count_object_sets_in_room,8C08DF04 x gt K 0x11 ; 8C08DF20 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08F93C,TGroupEnemySetEditor_Command_Save,étage,,,,TGroupEnemySetEditor_Command_Save,8C08F982 x gt K 0x11 ; 8C08F99E x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08FAC0,TGroupEnemySetEditor_Command_SaveAll,étage,,,,TGroupEnemySetEditor_Command_SaveAll,8C08FB18 x gt K 0x11 ; 8C08FB34 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08FED0,TGroupEnemySetEditor_clear_block_enemies,étage,,,,TGroupEnemySetEditor_clear_block_enemies,8C08FEE4 x gt K 0x11 ; 8C08FEFE x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C08FFD8,TGroupEnemySetEditor_clear_floor_enemies,étage,,,,TGroupEnemySetEditor_clear_floor_enemies,8C08FFEC x gt K 0x11 ; 8C090006 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C090260,floor_enemy_sets_find_free_entry,étage,,,,floor_enemy_sets_find_free_entry,8C090266 x gt K 0x11 ; 8C090280 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C0902EC,floor_enemy_sets_find_nearest,étage,,,,floor_enemy_sets_find_nearest,8C0902FA x gt K 0x11 ; 8C090316 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C090470,count_enemy_sets_current_floor,étage,,,,count_enemy_sets_current_floor,8C090476 x gt K 0x11 ; 8C090492 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C0904FC,count_enemy_sets_in_room,étage,,,,count_enemy_sets_in_room,8C090504 x gt K 0x11 ; 8C090520 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09DD58,object_sets_to_world_coords,étage,,,,object_sets_to_world_coords,8C09DD7E x gt K 0x11 ; 8C09DD98 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09DEB4,enemy_sets_to_world_coords,étage,,,,enemy_sets_to_world_coords,8C09DEDA x gt K 0x11 ; 8C09DEF4 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E02C,floor_create_object_sets,étage,,,,floor_create_object_sets,8C09E03A x gt K 0x11 ; 8C09E054 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E20C,floor_create_enemy_sets,étage,,,,floor_create_enemy_sets,8C09E21C x gt K 0x11 ; 8C09E236 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E3C0,map_object_sets_spawn_group,étage,,,,map_object_sets_spawn_group,8C09E3DC x gt K 0x11 ; 8C09E3F8 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E4EC,object_sets_spawn_group,étage,,,,object_sets_spawn_group,8C09E50C x gt K 0x11 ; 8C09E528 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E638,map_enemy_sets_spawn_wave,étage,,,,map_enemy_sets_spawn_wave,8C09E65E x gt K 0x11 ; 8C09E678 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E76C,floor_enemy_sets_unhide,étage,,,,floor_enemy_sets_unhide,8C09E78C x gt K 0x11 ; 8C09E7A8 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09E8B4,map_enemy_sets_spawn_wave_into_list,étage,,,,map_enemy_sets_spawn_wave_into_list,8C09E8DC x gt K 0x11 ; 8C09E8F6 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09EAAC,room_spawned_enemies_cleared,étage,,,,room_spawned_enemies_cleared,8C09EAAE x gt K 0x11 ; 8C09EAC8 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09EB18,is_room_cleared,étage,,,,is_room_cleared,8C09EB1A x gt K 0x11 ; 8C09EB34 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09EBB4,object_sets_update_group_flags,étage,,,,object_sets_update_group_flags,8C09EBBE x gt K 0x11 ; 8C09EBD8 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09EC28,find_object_set_by_index,étage,,,,find_object_set_by_index,8C09EC2A x gt K 0x11 ; 8C09EC44 x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09EFA4,map_enemy_sets_mark_floor_dead,étage,,,,map_enemy_sets_mark_floor_dead,8C09EFB4 x gt K 0x11 ; 8C09EFCE x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C09F024,floor_object_sets_destroy_objects,étage,,,,floor_object_sets_destroy_objects,8C09F032 x gt K 0x11 ; 8C09F04C x gt K 0x1,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C1879D4,TSetEvtDestroy_ctor,étage,,,,TSetEvtDestroy_ctor,8C1879FE K gt x 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C192A28,floor_item_find_by_id,étage,,,,floor_item_find_by_id,8C192A2E x ge K 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C192AC0,floor_item_remove_by_id,étage,,,,floor_item_remove_by_id,8C192AD2 x ge K 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C192BD8,floor_items_respawn_for_area,étage,,,,floor_items_respawn_for_area,8C192BE2 K gt x 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C192C48,floor_item_list_has_room,étage,,,,floor_item_list_has_room,8C192C5A K gt x 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C192F14,floor_item_list_is_full,étage,,,,floor_item_list_is_full,8C192F1A K gt x 0x12,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C1A9F28,map_variations_get_pairs,étage,,,,map_variations_get_pairs,8C1A9F2A x gt K 0x11,-,borne à changer (0x11 -> 0x12)
+bound_floor,8C1A9F68,floor_get_map_assignment,étage,,,,floor_get_map_assignment,8C1A9F6A x gt K 0x11,-,borne à changer (0x11 -> 0x12)
+loop_floor,8C09D460,map_sets_alloc,étage,,,,map_sets_alloc,8C09D4EA #0x24,-,boucle ou taille à changer
+loop_floor,8C09D620,map_sets_clear,étage,,,,map_sets_clear,8C09D69A #0x24,-,boucle ou taille à changer
+loop_floor,8C09EDC8,set_flags_snapshot_size,étage,,,,set_flags_snapshot_size,8C09EDD2 #0x12 ; 8C09EDEC #0x12,-,boucle ou taille à changer
+loop_floor,8C09EEB4,sub6x76_handler,étage,,,,sub6x76_handler,8C09EEC6 #0x11 ; 8C09EF2E #0x11,-,boucle ou taille à changer
+loop_floor,8C10353C,rader_map_part_states_init,étage,,,,rader_map_part_states_init,8C103562 #0x12,-,boucle ou taille à changer
+loop_floor,8C1035AC,floor_buffers_release_all,étage,,,,floor_buffers_release_all,8C1035B4 #0x11,-,boucle ou taille à changer
+loop_floor,8C14FCA8,count_all_enemy_sets,étage,,,,count_all_enemy_sets,8C14FCB0 #0x12,-,boucle ou taille à changer
+loop_floor,8C14FCC8,map_object_sets_total_count,étage,,,,map_object_sets_total_count,8C14FCD0 #0x12,-,boucle ou taille à changer
+loop_floor,8C14FCE8,map_sets_assign_entity_ids,étage,,,,map_sets_assign_entity_ids,8C14FD02 #0x11 ; 8C14FD64 #0x12 ; 8C14FD80 #0x11 ; 8C14FDF2 #0x12,-,boucle ou taille à changer
+loop_floor,8C14FE44,map_sets_assign_entity_ids_any_area,étage,,,,map_sets_assign_entity_ids_any_area,8C14FE5E #0x11 ; 8C14FEC0 #0x12 ; 8C14FEDC #0x11 ; 8C14FF4A #0x12,-,boucle ou taille à changer
+loop_floor,8C1501D4,quest_dat_load_floor_sets,étage,,,,quest_dat_load_floor_sets,8C150338 #0x12,-,boucle ou taille à changer
+loop_floor,8C1503C0,memset_wrap,étage,,,,memset_wrap,8C1503C2 #0x24,-,boucle ou taille à changer
+loop_floor,8C1503D4,quest_map_designate,étage,,,,quest_map_designate,8C1503D4 #0x11,-,boucle ou taille à changer
+loop_floor,8C150438,quest_map_designate_ex,étage,,,,quest_map_designate_ex,8C15043C #0x11,-,boucle ou taille à changer
+loop_floor,8C150584,quest_dat_copy_object_sets,étage,,,,quest_dat_copy_object_sets,8C150614 #0x12,-,boucle ou taille à changer
+loop_floor,8C15064C,quest_dat_copy_enemy_sets,étage,,,,quest_dat_copy_enemy_sets,8C150726 #0x12,-,boucle ou taille à changer
+loop_floor,8C1738E4,quest_floor_handlers_reset,étage,,,,quest_floor_handlers_reset,8C1738EC #0x12,-,boucle ou taille à changer
+loop_floor,8C173904,quest_floor_handlers_release,étage,,,,quest_floor_handlers_release,8C17390C #0x12,-,boucle ou taille à changer
+loop_floor,8C173924,quest_set_floor_handler,étage,,,,quest_set_floor_handler,8C173924 #0x11,-,boucle ou taille à changer
+loop_floor,8C17393C,quest_clear_floor_handler,étage,,,,quest_clear_floor_handler,8C17393C #0x11,-,boucle ou taille à changer
+loop_floor,8C186614,map_load_all_object_set_files,étage,,,,map_load_all_object_set_files,8C18666A #0x12,-,boucle ou taille à changer
+loop_floor,8C1866A4,map_load_all_enemy_set_files,étage,,,,map_load_all_enemy_set_files,8C1866FA #0x12,-,boucle ou taille à changer
+loop_floor,8C186734,load_object_set_file,étage,,,,load_object_set_file,8C18682E #0x12,-,boucle ou taille à changer
+loop_floor,8C1868E8,load_enemy_set_file,étage,,,,load_enemy_set_file,8C1869E4 #0x12,-,boucle ou taille à changer
+loop_floor,8C186A9C,map_object_sets_assign_ids,étage,,,,map_object_sets_assign_ids,8C186AAC #0x11,-,boucle ou taille à changer
+loop_floor,8C186B5C,map_enemy_sets_assign_ids,étage,,,,map_enemy_sets_assign_ids,8C186B6C #0x11,-,boucle ou taille à changer
+loop_floor,8C186DE4,map_object_sets_get_area,étage,,,,map_object_sets_get_area,8C186DE4 #0x11,-,boucle ou taille à changer
+loop_floor,8C18704C,set_events_init,étage,,,,set_events_init,8C187056 #0x12,-,boucle ou taille à changer
+loop_floor,8C187194,set_events_free_all,étage,,,,set_events_free_all,8C18719C #0x11,-,boucle ou taille à changer
+loop_floor,8C1872DC,set_events_copy_from_buffer,étage,,,,set_events_copy_from_buffer,8C1872EA #0x11,-,boucle ou taille à changer
+loop_floor,8C187344,set_events_alloc_area,étage,,,,set_events_alloc_area,8C187348 #0x11,-,boucle ou taille à changer
+loop_floor,8C187484,set_events_export_flags,étage,,,,set_events_export_flags,8C1874A2 #0x12,-,boucle ou taille à changer
+loop_floor,8C1874E4,set_events_import_flags,étage,,,,set_events_import_flags,8C187500 #0x12,-,boucle ou taille à changer
+loop_floor,8C18753C,set_events_flags_size,étage,,,,set_events_flags_size,8C187544 #0x12,-,boucle ou taille à changer
+loop_floor,8C187564,set_events_clear_flags,étage,,,,set_events_clear_flags,8C187572 #0x12,-,boucle ou taille à changer
+loop_floor,8C192698,floor_items_system_init,étage,,,,floor_items_system_init,8C1926C6 #0x24 ; 8C1926FC #0x24,-,boucle ou taille à changer
+loop_floor,8C192808,floor_items_clear_all,étage,,,,floor_items_clear_all,8C19281A #0x24,-,boucle ou taille à changer
+loop_floor,8C1928C8,floor_item_list_insert,étage,,,,floor_item_list_insert,8C1928F8 #0x12 ; 8C192930 #0x24 ; 8C192950 #0x24 ; 8C19296E #0x24 ; 8C1929C8 #0x24,-,boucle ou taille à changer
+loop_floor,8C192CCC,floor_items_export_snapshot,étage,,,,floor_items_export_snapshot,8C192D86 #0x24,-,boucle ou taille à changer
+loop_floor,8C192DBC,floor_items_import_snapshot,étage,,,,floor_items_import_snapshot,8C192E42 #0x24 ; 8C192EA0 #0x24,-,boucle ou taille à changer
+loop_floor,8C192F3C,floor_item_send_destroy_oldest_6x63,étage,,,,floor_item_send_destroy_oldest_6x63,8C192F6C #0x24 ; 8C192F90 #0x24,-,boucle ou taille à changer
+loop_floor,8C1A9EA8,map_variations_reset,étage,,,,map_variations_reset,8C1A9EC6 #0x12,-,boucle ou taille à changer
+loop_floor,8C1A9EF0,quest_floor_maps_reset,étage,,,,quest_floor_maps_reset,8C1A9F04 #0x12,-,boucle ou taille à changer
+loop_floor,8C1A9FC0,map_variations_randomize,étage,,,,map_variations_randomize,8C1AA0D6 #0x12,-,boucle ou taille à changer
+loop_floor,8C2502F0,quest_random_enemies_generate_area,étage,,,,quest_random_enemies_generate_area,8C25058E #0x12,-,boucle ou taille à changer

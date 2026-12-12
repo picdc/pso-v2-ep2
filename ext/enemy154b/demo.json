@@ -1,0 +1,9 @@
+{
+  "name": "enemy154b-demo",
+  "comment": "Phase 154, lot B (docs/dc/256b-merillia-gee-berill.md) : tables de la zone 0x12 avec les ennemis du lot (zone154b.cpp), visées par l'entrée 18 des tables de zone (copie de ext/zone152/zones.json faite par tools/dc/enemy154b.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone154b.cpp"],
+  "include": ["core.json"]
+}

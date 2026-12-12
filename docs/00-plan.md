@@ -122,6 +122,10 @@ Total jusqu'à Z3 : environ 20 lots. Une zone Ep2 complète ajoute 20 à 30 lots
 
 ## 4. Risques
 
+- **RAM** (étude `docs/11-etude-ram.md`, phase 151) : budget d'une zone DC 4,25 Mo de tas (3,73 Mo avec la réserve
+  de l'extension) ; zones Ep2 converties de 1,34 Mo (Barba Ray) à 3,98 Mo (jungle03) ; **Seabed ne tient pas** (5,0 à
+  5,2 Mo) sans leviers. VRAM sans problème ; RAM son : 11 kHz et tri des sons. Ordre recommandé : Barba Ray et Gol
+  Dragon, jungle01/04/07/06, Temple, Vaisseau, Labo, Gal Gryphon, puis jungle02/03/05 et Olga Flow, Seabed en dernier.
 - **Place sur le CD-R** (mesuré, phases 142–149) : la piste du jeu n'a que 167 secteurs libres (65 après
   la phase 145). La phase 147 libère **56 289 secteurs (115 Mo) en piste 1**, que le jeu lit déjà (film,
   musiques) : film réduit à 1 s (`--sfd-keep`), `DUMMY.TXT` réduit (`--free-dummy`), fichiers placés là par

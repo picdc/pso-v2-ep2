@@ -31,6 +31,26 @@ Scripts : `tools/study/` (texte, chemins en argument, `python3 -I`). Brouillon :
 | Code Ep2 | **négligeable** si l'extension suffit ; sinon chargement par zone | ~0,19 Mo SH-4 pour ennemis, boss, objets |
 | 4 joueurs en écran partagé | **coûteux** (hors périmètre conseillé) | le GC lui-même charge des cartes et textures allégées |
 
+### Mise à jour (phase 153, 2026-12-12)
+
+L'estimateur de compilation `d.rel` surestimait (chaque entrée statique n'est compilée qu'une fois, et des
+sections partagent leurs listes) ; corrigé, il tombe juste à l'octet sur 5 vidages (docs/09 §10). Les GSL
+`jungle01` et `seabed01/02` se convertissent maintenant (mouvements NJM 0x2001). Tas remesuré (tampon `d.rel`
+borné à 1 Mo), en Mo :
+
+| Zone | Avant | Après | Marge avec la réserve de l'extension |
+|---|---:|---:|---:|
+| Seabed haut / bas | 5,16* / 4,99* | 4,43 / 4,21 | −0,70 / −0,48 |
+| jungle01 | 3,19* | 3,17 | +0,55 |
+| Temple α/β | 3,32 / 3,33 | 2,94 / 2,94 | +0,78 |
+| Vaisseau α/β | 3,47 / 3,48 | 2,93 / 2,91 | +0,80 / +0,82 |
+| Tour (jungle07) | 3,01 | 2,18 | +1,55 |
+
+`*` : estimé avant la correction. Les autres zones ne changent pas. **Seabed reste la seule famille au-dessus du
+budget**, de 0,5 à 0,7 Mo avec la réserve de l'extension : un levier du §7 suffit (modèles d'ennemis par étage,
+ou géométrie `nm.rel`, −21 %). Première zone portée (phase 152, jungle04) : 3,11 Mo mesurés sur l'image, marge
+0,62 Mo avec la réserve (`docs/dc/255-zone-ep2-1.md`).
+
 ## 1. Matériel et usage réel de chaque mémoire
 
 | | GameCube (mesuré dans PsoV3.dol) | Dreamcast (mesuré dans le code DC) |

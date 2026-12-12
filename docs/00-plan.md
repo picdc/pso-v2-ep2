@@ -69,6 +69,7 @@ logique. On écrit en C++ mwshc. Chaque amélioration est une option qu'on peut 
 | I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 | |
 | I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 | |
 | I5 | Échange entre joueurs | 2,4 Ko + réseau + newserv | M2, L3, protocole | 3 | |
+| I6 | Progression partagée : ce qui est débloqué en multijoueur (quêtes, accès aux zones supérieures, drapeaux de quête) vaut aussi en solo | à mesurer | lecture des drapeaux DC (fiche du personnage, en ligne et hors ligne) | 1–2 | **demandé** (2026-12-12), à lancer après la phase 154 |
 
 Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'écran partagé à
 4 joueurs ne valent pas un portage.

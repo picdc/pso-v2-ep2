@@ -122,10 +122,16 @@ Total jusqu'à Z3 : environ 20 lots. Une zone Ep2 complète ajoute 20 à 30 lots
 
 ## 4. Risques
 
-- **Place sur le CD-R** (mesuré, phases 142–147) : la piste du jeu n'a que 167 secteurs libres (65 après
+- **Place sur le CD-R** (mesuré, phases 142–149) : la piste du jeu n'a que 167 secteurs libres (65 après
   la phase 145). La phase 147 libère **56 289 secteurs (115 Mo) en piste 1**, que le jeu lit déjà (film,
   musiques) : film réduit à 1 s (`--sfd-keep`), `DUMMY.TXT` réduit (`--free-dummy`), fichiers placés là par
   `--low`/`--move` de `tools/cdi_iso.py`. Essai Flycast à faire (`PSOV2_EP_space147.cdi`).
+  **Image GDI (phase 149, docs/254 de pso-v2-decomp)** : la Dreamcast accepte un GD-ROM (Flycast, émulateur de
+  lecteur). Zone haute densité utilisable : **504 000 secteurs** (LBA 45000..548999, ~1 Go ; mesuré sur 8 GD-ROM).
+  Tout le CDI (deux sessions, film complet) y tient en 347 273 secteurs : **156 727 secteurs libres (321 Mo)** sans
+  rien retirer, 212 866 (436 Mo) avec `--free-dummy --sfd-keep 256`. Sortie de référence : `tools/gdi_build.py` et
+  `--gdi DIR` des outils de construction (le GDI corrige l'IP.BIN et `gdg_fs_pvd` du CD-R). Le risque de place
+  n'en est plus un pour un GDI. Essai Flycast et GDEMU à faire.
 
 - **Mémoire** : 16 Mo de RAM et 8 Mo de VRAM. Une zone Ep2 tiendrait en VRAM (environ 1,4 à 2 Mo
   estimés). La RAM disponible pour le code et les modèles d'une zone n'est pas encore mesurée.

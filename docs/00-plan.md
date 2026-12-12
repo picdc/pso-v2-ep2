@@ -62,13 +62,13 @@ L6 (tout le code déplaçable) et L7 (les données aussi) ne servent que si L5 n
 Méthode ([03](03-code-gc-dc.md) §6) : on part de la classe sœur DC prouvée et on lit le PPC pour la
 logique. On écrit en C++ mwshc. Chaque amélioration est une option qu'on peut activer ou non.
 
-| # | Amélioration | ≈ SH-4 | Dépend de | Lots |
-|---|---|---:|---|---:|
-| I1 | Statut d'équipe détaillé (`TWindowPartyStatus`) | 0,5 Ko | M1 ; détour possible sans L3 | 1 |
-| I2 | Messages défilants, oui/non, coût | 0,6 Ko | M1 | 1 |
-| I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 |
-| I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 |
-| I5 | Échange entre joueurs | 2,4 Ko + réseau + newserv | M2, L3, protocole | 3 |
+| # | Amélioration | ≈ SH-4 | Dépend de | Lots | État |
+|---|---|---:|---|---:|---|
+| I1 | Statut d'équipe détaillé (`TWindowPartyStatus`) | 0,5 Ko | M1 ; détour possible sans L3 | 1 | **fait sauf essai** (phase 143, `decomp/docs/248-interface-gc-1.md`) : ce n'est que la fenêtre de coéquipier DC avec une autre disposition ; portée |
+| I2 | Messages défilants, oui/non, coût | 0,6 Ko | M1 | 1 | **fait sauf essai** (phase 143) : sans usage DC (contenu GC seulement) ; portés et montrés au titre et en boutique |
+| I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 | |
+| I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 | |
+| I5 | Échange entre joueurs | 2,4 Ko + réseau + newserv | M2, L3, protocole | 3 | |
 
 Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'écran partagé à
 4 joueurs ne valent pas un portage.
@@ -98,7 +98,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
-| Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
+| Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) — **fait sauf essai** (phase 144, `decomp/docs/249-zones-vr-1.md` : quête hors ligne générée, aucun patch de code) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
 | Z2 | Tables de zones et d'étages au-delà de 18 entrées | L4 ou L5 | 2 |
 | Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) | M2, M3, F2, F3, L3 | 2 |
 | Z4 | Une zone Ep2 complète (Jungle Nord, par exemple) : carte, objets, ennemis, son | Z2, Z3, F6, F7, F8 | 6–10 |

@@ -1,0 +1,9 @@
+{
+  "name": "zone152",
+  "comment": "Phase 152 (docs/dc/255-zone-ep2-1.md) : zone 0x12 sans données GC générées (lumière du Temple, mouvement du Gobooma pour le Dolmolm). La version complète est construite par tools/dc/zone152.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["light_dc.cpp", "../enemy145/move_dc.cpp"],
+  "include": ["core.json"]
+}

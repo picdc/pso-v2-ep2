@@ -94,7 +94,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149)
+## Images DC (phases 140, 142–149, 152)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -106,6 +106,7 @@ python3 -I tools/dc/zone144.py build --cdi $CDI --gdi GDI_DIR                   
 python3 -I tools/dc/enemy145.py --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Dolmolm (145)
 python3 -I tools/dc/weapon146.py build --cdi $CDI --gc disc/GPOP8P.iso --gdi GDI_DIR   # DARK BRIDGE (146)
 python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                        # zone 0x12 (148)
+python3 -I tools/dc/zone152.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # jungle04 GC en zone 0x12 (152)
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI…).
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2…). `zone152.py` n'a que `--gdi`.

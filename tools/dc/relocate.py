@@ -16,6 +16,9 @@ Manifest (JSON, ext/zones148/zones.json):
   prefix                 prefix of the C names of the copies (ext148_)
   tables                 {name, at, entry, count, new_count, entries: {index: {copy: i} | {hex: ".."}},
                           bss: true (zero array, nothing copied), ignore: [word addresses]}
+                         phase 152: an entry may add "words" {word index: "&symbol" | "8 hex digits"}
+                         applied after copy/hex (or alone: zero entry), word-aligned tables only; a
+                         symbol is an extension symbol, its address is written by the linker
   edits                  {at, expect, value}: halfwords (instructions) in hex, "E011 3407" ; "unit": "b"
                          for bytes
 The original tables do not change: the copies hold the old entries plus the new ones.
@@ -455,8 +458,19 @@ def plan(man, say=print):
     return out
 
 
-def table_bytes(t, img):
-    """The copy: the old table, then the new entries (copy of an entry, or bytes)."""
+def table_syms(t):
+    """Phase 152: {byte offset in the copy: symbol} of the "words" of the entries that name a symbol."""
+    out = {}
+    for k, spec in t.get("entries", {}).items():
+        for w, v in spec.get("words", {}).items():
+            if str(v).startswith("&"):
+                out[int(k) * t["entry"] + 4 * int(w)] = str(v)[1:]
+    return out
+
+
+def table_bytes(t, img, sym=None):
+    """The copy: the old table, then the new entries (copy of an entry, or bytes). Phase 152: "words" of an
+    entry (a raw value, or "&symbol": its address in `sym`, 0 without it)."""
     lo = t["_at"]
     old = img[lo - LOAD: lo - LOAD + t["_old"]]
     if t.get("bss"):
@@ -469,10 +483,29 @@ def table_bytes(t, img):
         if "copy" in spec:
             j = int(spec["copy"])
             e = bytes(out[j * t["entry"]:(j + 1) * t["entry"]])
-        else:
+        elif "hex" in spec:
             e = bytes.fromhex(spec["hex"])
+        elif "words" in spec:
+            e = bytes(t["entry"])
+        else:
+            fail(f"{t['name']} : entrée {i} sans copy, hex ni words")
         if len(e) != t["entry"]:
             fail(f"{t['name']} : entrée {i} de {len(e)} octets")
+        if spec.get("words"):
+            if t["_at"] % 4 or t["entry"] % 4:
+                fail(f"{t['name']} : 'words' demande une table alignée sur 4")
+            e = bytearray(e)
+            for w, v in spec["words"].items():
+                w = int(w)
+                if not 0 <= 4 * w < t["entry"]:
+                    fail(f"{t['name']} : mot {w} hors de l'entrée {i}")
+                v = str(v)
+                if v.startswith("&"):
+                    val = (sym or {}).get(v[1:], 0)
+                else:
+                    val = int(v, 16)
+                struct.pack_into("<I", e, 4 * w, val)
+            e = bytes(e)
         out[i * t["entry"]:(i + 1) * t["entry"]] = e
     missing = [i for i in range(t["count"], t["new_count"]) if str(i) not in t.get("entries", {})]
     if missing:
@@ -489,9 +522,14 @@ def c_array(t, data):
     else:
         ty, n, fmt = "unsigned char", 1, "<B"
     vals = [struct.unpack_from(fmt, data, i)[0] for i in range(0, len(data), n)]
-    body = ",\n".join("    " + ", ".join(f"{v:#x}" for v in vals[i:i + 8]) for i in range(0, len(vals), 8))
+    syms = table_syms(t)                       # phase 152: words that hold the address of a symbol
+    if syms and n != 4:
+        fail(f"{t['name']} : symboles dans une table non alignée sur 4")
+    txt = [f"(unsigned long){syms[4 * k]}" if 4 * k in syms else f"{v:#x}" for k, v in enumerate(vals)]
+    body = ",\n".join("    " + ", ".join(txt[i:i + 8]) for i in range(0, len(txt), 8))
+    decl = "".join(f"extern \"C\" char {x}[];\n" for x in sorted(set(syms.values())))
     return (f"// {t['name']} {t['_at']:08X} : {t['count']} -> {t['new_count']} entrées de {t['entry']:#x} octets\n"
-            f"extern \"C\" {ty} {t['_sym']}[{len(vals)}] = {{\n{body}\n}};\n")
+            f"{decl}extern \"C\" {ty} {t['_sym']}[{len(vals)}] = {{\n{body}\n}};\n")
 
 
 def generate(man, p, gen):
@@ -589,7 +627,10 @@ def check(man, out, say=print, p=None):
         new = sym.get(t["_sym"])
         if new is None:
             fail(f"{t['_sym']} absent de ext.map")
-        want = table_bytes(t, img)
+        miss = [x for x in table_syms(t).values() if x not in sym]
+        if miss:
+            fail(f"{t['name']} : symboles absents de ext.map : {miss}")
+        want = table_bytes(t, img, sym)
         got = rd(new, len(want))
         orig = img[t["_at"] - LOAD: t["_at"] - LOAD + t["_old"]]
         kept = [i for i in range(t["count"]) if str(i) not in t.get("entries", {})]   # entries not replaced

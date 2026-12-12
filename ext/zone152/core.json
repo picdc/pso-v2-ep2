@@ -1,0 +1,12 @@
+{
+  "name": "zone152-core",
+  "comment": "Phase 152 (docs/dc/255-zone-ep2-1.md) : code de la zone 0x12 (jungle04 GC) : init, tables de création, Dolmolm et ses sons, musique. Il faut aussi une source qui définit ext152_light (light_dc.cpp ou la table générée par tools/dc/zone152.py) et ext145_move_table (ext/enemy145/move_dc.cpp ou la table générée). Les tables de zone sont déplacées par zones.json (tools/dc/relocate.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone152.cpp", "../enemy145/dolmolm.cpp"],
+  "hooks": [
+    {"kind": "word", "at": "8C336874", "expect": "8C3368F0", "target": "ext152_bgm_name",
+     "comment": "quest_bgm_name_table[12] (8C336844 + 0x30) : « chu_f.adx » -> « jungle.adx » (musique de quête 12, inutilisée par les quêtes du disque)"}
+  ]
+}

@@ -175,6 +175,10 @@ def read_gc_nrel(data):
         rad = struct.unpack_from('>f', data, so + 0x1C)[0]
         sp, ap, sn, an, fl = struct.unpack_from('>5I', data, so + 0x20)
         s = GcSection(sid, pos, ang, rad, fl)
+        # listes partagées entre sections (mesuré : map_cave01_05, 128 sections, 16 listes) ;
+        # un pointeur relatif nul est valide s'il est relogé
+        s.skey = ('s', sp, sn) if sn and (sp or so + 0x20 in rs) else ('s-', i)
+        s.akey = ('a', ap, an) if an and (ap or so + 0x24 in rs) else ('a-', i)
         for k in range(sn):
             e = sp + 0x10 * k
             f = _u32(data, e + 0xC)
@@ -213,12 +217,12 @@ def motion_gc_to_dc(data, off, nnodes, report=None):
     """NJS_MOTION GC (BE) à `off`, `nnodes` nœuds -> (bloc LE, pointeurs relatifs).
 
     Racine (0xC) : table des nœuds, nombre de trames, type (u16), interpolation (u16 ; bits 0-3 =
-    nombre d'éléments). Éléments (bits du type, croissants) : 1 position, 2 angle, 4 échelle, 0x2000
-    quaternion. Clés : trame u32 + valeurs 32 bits (16 ou 20 octets) ; angles courts (u16 + 3 s16)
+    nombre d'éléments). Éléments dans l'ordre des emplacements : 1 position, 2 angle ou 0x2000
+    quaternion, 4 échelle (lecteur DC 8C0C4854). Clés : trame u32 + valeurs 32 bits (16 ou 20 octets) ; angles courts (u16 + 3 s16)
     détectés et élargis. Disposition DC : racine, clés, table."""
     rep = report if report is not None else {}
     md, nf, mt, inp = struct.unpack_from('>IIHH', data, off)
-    els = [b for b in sorted(_KEY) if mt & b]
+    els = [b for b in (0x1, 0x2, 0x2000, 0x4) if mt & b]   # ordre des emplacements (njm.ELEMS)
     if mt & ~sum(_KEY) or len(els) != (inp & 0xF):
         raise MapError('mouvement de type 0x%x / 0x%x non pris en charge' % (mt, inp))
     nel = len(els)
@@ -352,8 +356,9 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best'):
-        self.direct = direct              # répartit les statiques entre n.rel et d.rel comme le DC
+                 direct_budget=None, stitch='best', share_lists=True):
+        self.direct = direct
+        self.share_lists = share_lists    # listes partagées entre sections, comme le GC et le DC              # répartit les statiques entre n.rel et d.rel comme le DC
         # direct_budget : taille du tampon de compilation de la zone (area_direct_compile_buffer_sizes) ;
         # au-delà, le jeu ne dessine plus les objets suivants (scene_compile_direct_objects) : ils
         # restent alors dans n.rel (dessin Easy). None : pas de borne.
@@ -403,18 +408,27 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     m = read_gc_nrel(data)
     uv_ids, anim_ids = tam_ids
     rep.update(magic=m.magic, sections=len(m.sections), indirect=m.stats['indirect'])
-    plan = []      # par section : (statiques n.rel, statiques d.rel, animés) ; (entrée, drapeaux)
+    # Par section : (statiques n.rel, statiques d.rel, animés) ; (entrée, drapeaux). Les sections
+    # qui partagent une liste GC partagent les mêmes listes Python, écrites une seule fois : le DC
+    # partage aussi ses listes, et ne compile qu'une fois une entrée statique (bit 0x100).
+    plan = []
+    shared = {}
     for s in m.sections:
-        ns, ds, an = [], [], []
-        for e in s.statics:
-            fl = entry_flags(e, uv_ids, anim_ids)
-            if opts.direct and static_goes_direct(e, fl):
-                ds.append((e, DC_DIRECT | (fl & DC_FOG_OFF)))
-            else:
-                ns.append((e, fl))
-        for e in s.anims:
-            an.append((e, entry_flags(e, uv_ids, anim_ids)))
-        plan.append((ns, ds, an))
+        sk = s.skey if opts.share_lists else ('s-', len(plan))
+        ak = s.akey if opts.share_lists else ('a-', len(plan))
+        if sk not in shared:
+            ns, ds = [], []
+            for e in s.statics:
+                fl = entry_flags(e, uv_ids, anim_ids)
+                if opts.direct and static_goes_direct(e, fl):
+                    ds.append((e, DC_DIRECT | (fl & DC_FOG_OFF)))
+                else:
+                    ns.append((e, fl))
+            shared[sk] = (ns, ds)
+        if ak not in shared:
+            shared[ak] = [(e, entry_flags(e, uv_ids, anim_ids)) for e in s.anims]
+        plan.append(shared[sk] + (shared[ak],))
+    rep['shared_lists'] = len(m.sections) * 2 - len(shared)
     gjrep = rep.setdefault('gj', {})
     cache = {}
 
@@ -431,7 +445,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     if opts.direct and opts.direct_budget is not None:
         used = 0
         full = False
-        for ns, ds, an in plan:
+        for ns, ds, an in _uniq_plan(plan):
             keep = []
             for e, fl in ds:
                 sz = direct_compile_size(conv(e.obj, True)[0], 0)
@@ -457,16 +471,18 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
         d = RelOut()
         dpos = emit_objects(d, [e.obj for _, ds, _ in plan for e, _ in ds], True)
         lists = []
+        lpos = {}
         for ns, ds, an in plan:
-            d.align(4)
-            p = d.tell() if ds else 0
-            for e, fl in ds:
-                q = d.put('I', 0)
-                d.ptr(q, dpos[e.obj])
-                d.put('I', 0)
-                d.b += bytes(0x24)
-                d.put('I', fl)
-            lists.append(p)
+            if id(ds) not in lpos:
+                d.align(4)
+                lpos[id(ds)] = d.tell() if ds else 0
+                for e, fl in ds:
+                    q = d.put('I', 0)
+                    d.ptr(q, dpos[e.obj])
+                    d.put('I', 0)
+                    d.b += bytes(0x24)
+                    d.put('I', fl)
+            lists.append(lpos[id(ds)])
         d.align(4)
         secs = d.tell()
         for s, (ns, ds, an), p in zip(m.sections, plan, lists):
@@ -479,7 +495,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
         d.ptr(root + 8, secs)
         drel = d.rel(root)
         rep['d_rel_size'] = len(drel)
-        rep['d_statics'] = sum(len(ds) for _, ds, _ in plan)
+        rep['d_statics'] = sum(len(ds) for _, ds, _ in _uniq_plan(plan))
         rep['direct_compile_estimate'] = direct_compile_size_drel(drel)
 
     # ---------------- n.rel ----------------
@@ -507,10 +523,14 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     tl = n.put('II', 0, len(m.texnames))
     n.ptr(tl, tn if m.texnames else 0)
     lists = []
+    lpos = {}
     for ns, ds, an in plan:
+        if (id(ns), id(ds), id(an)) in lpos:
+            lists.append(lpos[(id(ns), id(ds), id(an))])
+            continue
         n.align(4)
-        sp = n.tell() if ns else 0
-        for e, fl in ns:
+        sp = lpos.get(id(ns), n.tell() if ns else 0)
+        for e, fl in (ns if id(ns) not in lpos else ()):
             q = n.put('II', 0, 0)
             n.ptr(q, npos[e.obj])
             n.put('H', e.uv if fl & DC_UV else 0)
@@ -518,11 +538,11 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
             n.put('H', e.anim if fl & DC_TEXANIM else 0)
             n.b += bytes(0xE)
             n.put('I', fl)
-        dp = n.tell() if ds else 0
-        for _ in ds:
+        dp = lpos.get(id(ds), n.tell() if ds else 0)
+        for _ in (ds if id(ds) not in lpos else ()):
             n.put('3I', 0, 0, DC_VISIBLE)
-        mp = n.tell() if an else 0
-        for e, fl in an:
+        mp = lpos.get(id(an), n.tell() if an else 0)
+        for e, fl in (an if id(an) not in lpos else ()):
             q = n.put('II', 0, 0)
             n.ptr(q, apos[e.obj])
             n.ptr(q + 4, mpos.get(e.motion, 0))
@@ -532,6 +552,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
             n.put('H', e.anim if fl & DC_TEXANIM else 0)
             n.b += bytes(0xE)
             n.put('I', fl)
+        lpos.update({id(ns): sp, id(ds): dp, id(an): mp, (id(ns), id(ds), id(an)): (sp, dp, mp)})
         lists.append((sp, dp, mp))
     n.align(4)
     secs = n.tell()
@@ -547,16 +568,27 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     n.ptr(root + 8, secs)
     n.ptr(root + 0xC, tl)
     nrel = n.rel(root)
-    rep.update(n_rel_size=len(nrel), n_statics=sum(len(ns) for ns, _, _ in plan),
-               anims=sum(len(an) for _, _, an in plan), textures=len(m.texnames))
+    up = _uniq_plan(plan)
+    rep.update(n_rel_size=len(nrel), n_statics=sum(len(ns) for ns, _, _ in up),
+               anims=sum(len(an) for _, _, an in up), textures=len(m.texnames))
     fl = {}
-    for ns, ds, an in plan:
+    for ns, ds, an in up:
         for kind, lst in (('n', ns), ('d', ds), ('a', an)):
             for e, f in lst:
                 k = '%s 0x%x -> 0x%x' % (kind, e.flags, f)
                 fl[k] = fl.get(k, 0) + 1
     rep['flags'] = fl
     return nrel, drel, rep
+
+
+def _uniq_plan(plan):
+    """Listes distinctes du plan (une liste partagée n'apparaît qu'une fois, à sa première section)."""
+    seen = set()
+    out = []
+    for ns, ds, an in plan:
+        out.append(tuple(x if id(x) not in seen else [] for x in (ns, ds, an)))
+        seen.update((id(ns), id(ds), id(an)))
+    return out
 
 
 def _sec_flags(gcf):
@@ -693,9 +725,44 @@ def direct_compile_size(data, obj):
     return total
 
 
-def direct_compile_size_drel(data):
-    d = read_dc_nrel(data)
-    return sum(direct_compile_size(data, o) for s in d['sections'] for o, _, _, _ in s['statics'])
+def direct_compile_size_drel(data, budget=None, report=None):
+    """Taille du tampon de compilation directe d'un d.rel DC, comme scene_compile_direct_objects
+    (8C030E2C) : section par section, chaque entrée statique (0x30) compilée met le bit 0x100 de son
+    mot +0x2C, et une entrée qui l'a déjà est sautée. Des sections qui partagent la même liste ne
+    coûtent donc qu'une fois (Caves 1 : 298 entrées, 108 distinctes). Avec `budget` (taille du tampon
+    de zone) : une entrée qui ne tient pas arrête sa section (le jeu ne passe pas à l'entrée
+    suivante) ; la section suivante reprend. Vérifiée à l'octet sur 5 vidages (ville, forêt 1,
+    caves 1 variantes 00, 01, 02 : scene_direct_buffer_used 8C45C914)."""
+    root, relocs = rel.read_relocs(data, False)
+    relocs = set(relocs)
+    n, _, _, secs, _ = struct.unpack_from('<hhfII', data, root)
+    done = set()
+    used = 0
+    naive = 0
+    over = 0
+    for i in range(n):
+        so = secs + 0x3C * i
+        sp = _u32(data, so + 0x20, False)
+        sn = _u32(data, so + 0x2C, False)
+        if not sp and so + 0x20 not in relocs:
+            continue    # liste absente (un pointeur relatif peut valoir 0 : il est alors relogé)
+        stop = False
+        for k in range(sn):
+            e = sp + 0x30 * k
+            sz = direct_compile_size(data, _u32(data, e, False))
+            naive += sz
+            if stop or e in done or _u32(data, e + 0x2C, False) & 0x100:
+                over += sz if stop else 0
+                continue
+            if budget is not None and used + sz > budget:
+                stop = True
+                over += sz
+                continue
+            done.add(e)
+            used += sz
+    if report is not None:
+        report.update(entries_compiled=len(done), naive_sum=naive, not_compiled=over)
+    return used
 
 
 # =====================================================================================

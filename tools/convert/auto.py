@@ -2,7 +2,7 @@
 
 Règles :
   - NJCM/NJTL (.nj)            -> nj.convert (permutation guidée)
-  - NMDM (.njm)                -> njm.convert (clés d'angle élargies)
+  - NMDM, NCAM (.njm)          -> njm.convert (clés d'angle élargies)
   - GVMH / GBIX+GVRT / GVRT    -> gvm2pvm (nom .gvm -> .pvm, .gvr -> .pvr)
   - GJCM/GJTL (.gj)            -> gj2nj.convert (listes GX -> bandes chunk, F6)
   - flux PRS                   -> décompressé, converti, recompressé
@@ -22,7 +22,7 @@ def sniff(b):
         return 'nj'
     if m in (b'GJCM', b'GJTL'):
         return 'gj'
-    if m == b'NMDM':
+    if m in (b'NMDM', b'NCAM'):
         return 'njm'
     if m == b'GVMH':
         return 'gvm'

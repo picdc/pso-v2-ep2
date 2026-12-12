@@ -10,6 +10,8 @@ dépôt.
    collision, boîtes, t.rel, r.rel, taille de compilation directe), rendus PNG de contrôle.
 2. .tam : tous les .tam GC convertis et relus ; ceux qui ont un frère DC comparés (structure).
 3. Carte Ep2 : conversion, tailles, mémoire (tas, tampon d.rel, VRAM), sommets par modèle.
+4. Estimateur du tampon d.rel (phase 153) : valeurs des vidages, toutes les cartes DC dans le tampon
+   de leur zone, carte GC à listes partagées (Caves 1 variante 05) convertie et relue.
 Sortie : résumé à l'écran et `rapport.json` dans le dossier de sortie.
 """
 import collections
@@ -29,6 +31,10 @@ import render  # noqa
 # area_direct_compile_buffer_sizes (8C28FC28, u32[18]) lu dans l'image DC : FOREST01 = 0xE5000
 BUF_FOREST01 = 0xE5000
 HEAP_DC = 0xA223E0          # syMallocInit(8C5DDC20, 0xA223E0) dans system_init (DC)
+# scene_direct_buffer_used (8C45C914) lu dans les vidages de decomp/dumps (pso-ram.bin, -nol-INIT,
+# -nol-dead-6x4E, -nol-dead-plain, -nol-dead-plain-patched-no-anim) ; carte reconnue par ses sections
+DUMP_DIRECT_USED = {'MAP_CITY00_00': 601344, 'MAP_FOREST01': 936864, 'MAP_CAVE01_00': 503136,
+                    'MAP_CAVE01_01': 583872, 'MAP_CAVE01_02': 495808}
 
 
 def rd(p):
@@ -343,6 +349,42 @@ def dc_memory(dc_scene, base, tex_names, buf):
 
 # ------------------------------------------------------------------ principal
 
+def test_direct_estimate(scene_gc, scene_dc, out, C, R):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'study'))
+    import zone_model  # noqa
+    r = {'vidages': {}, 'cartes DC': 0, 'dans le tampon': 0, 'plus fort remplissage': None}
+    for b, v in DUMP_DIRECT_USED.items():
+        e = maps.direct_compile_size_drel(rd(os.path.join(scene_dc, b + 'D.REL')))
+        r['vidages'][b] = [e, v]
+        C['estimateur d.rel = vidage'] += e == v
+    best = (0, '')
+    for n, _, bases, _, _ in zone_model.DC_AREAS:
+        for b in bases:
+            p = os.path.join(scene_dc, b + 'D.REL')
+            if not os.path.exists(p):
+                continue
+            e = maps.direct_compile_size_drel(rd(p))
+            r['cartes DC'] += 1
+            r['dans le tampon'] += e <= zone_model.DBUF[n]
+            best = max(best, (e / zone_model.DBUF[n], b))
+    r['plus fort remplissage'] = [best[1], round(best[0], 4)]
+    C['estimateur d.rel : cartes DC dans leur tampon'] += r['dans le tampon'] == r['cartes DC']
+    R['estimateur d.rel'] = r
+    # carte GC à listes partagées (128 sections, 16 listes) : conversion, relecture, tampon de Caves 1
+    cdir = os.path.join(out, 'map_cave01_05')
+    rep = maps.convert_map(scene_gc, 'map_cave01_05', cdir, textures=False, log=lambda *a: None)
+    B = 'MAP_CAVE01_05'
+    cn, cd = rd(os.path.join(cdir, B + 'N.REL')), rd(os.path.join(cdir, B + 'D.REL'))
+    reread_scene(cn, 'map_cave01_05 n.rel', C, R)
+    reread_scene(cd, 'map_cave01_05 d.rel', C, R)
+    comp = maps.direct_compile_size_drel(cd)
+    R['map_cave01_05 (listes partagées)'] = {
+        'listes partagées': rep['n_rel'].get('shared_lists'), 'compilation': comp,
+        'DC': maps.direct_compile_size_drel(rd(os.path.join(scene_dc, B + 'D.REL'))),
+        'tampon Caves 1': zone_model.DBUF[3], 'n.rel': len(cn), 'd.rel': len(cd)}
+    C['map_cave01_05 converti : compilation dans le tampon de Caves 1'] += comp <= zone_model.DBUF[3]
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = [a for a in sys.argv[1:] if a.startswith('--')]
@@ -403,6 +445,9 @@ def main():
     if '--no-png' not in opts:
         render_ep2(out, edir, E)
 
+    # 4. Estimateur du tampon d.rel
+    test_direct_estimate(scene_gc, scene_dc, out, C, R)
+
     R['durée (s)'] = round(time.time() - t0, 1)
     with open(os.path.join(out, 'rapport.json'), 'w') as f:
         json.dump(R, f, indent=1, ensure_ascii=False, default=str)
@@ -410,7 +455,8 @@ def main():
         print('%-70s %s' % (k, v))
     for k in ('sections identiques (id, position, angles, rayon, drapeaux)', 'texlist', 'entrées',
               'compilation directe forest01', 'c.rel', 't.rel', 'r.rel', '.tam',
-              'mémoire forest01 converti', 'mémoire forest01 DC', 'mémoire ' + ep2):
+              'mémoire forest01 converti', 'mémoire forest01 DC', 'mémoire ' + ep2,
+              'estimateur d.rel', 'map_cave01_05 (listes partagées)'):
         print(k, ':', json.dumps(R.get(k), ensure_ascii=False, default=str))
     for k in R:
         if k.endswith(('n.rel converti', 'd.rel converti', 'n.rel DC', 'd.rel DC', ' n.rel', ' d.rel')):

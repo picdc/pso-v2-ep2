@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Allers-retours des lecteurs et écrivains sur les fichiers du disque DC.
 
-Usage : python3 -I tools/convert/tests/test_roundtrip.py DOSSIER_DC [--quick]
+Usage : python3 -I tools/convert/tests/test_roundtrip.py DOSSIER_DC [--quick] [--gc DOSSIER_GC]
 DOSSIER_DC : fichiers de la piste 2 du disque DC extraits (dossier qui contient ITEMPMT.PRS,
 TEXTENGLISH.PR2, les .AFS, .GSL, .BML, .NJ, .PVM). Aucune donnée n'est écrite.
+--gc : ajoute les NJM du disque GC (BML et GSL), relus et réécrits dans leur format.
 Chaque famille doit redonner les fichiers à l'octet ; PRS : décompression, recompression,
 relecture identique.
 """
 import collections
 import glob
 import os
+import struct
 import sys
 import time
 
@@ -27,8 +29,42 @@ def rd(p):
         return f.read()
 
 
+def njm_family(d, be):
+    tag, p, sz = nj.iff_chunks(d)[0][0]
+    mtype = struct.unpack_from(('>' if be else '<') + 'H', d, p + 8)[0]
+    if tag != 'NMDM':
+        return tag
+    return 'NMDM 0x%x' % mtype if mtype & ~7 else 'NMDM'
+
+
+def gc_njm(gc, tally):
+    """NJM du disque GC (BML seuls et BML des GSL) : relus et réécrits dans leur format."""
+    def from_bml(d):
+        be = bml.detect_be(d)
+        for e in bml.read(d, be).entries:
+            if e.name.lower().endswith('.njm'):
+                yield e.payload(), be
+    for p in files(gc, '*.bml') + files(gc, '*.gsl'):
+        d = rd(p)
+        if p.lower().endswith('.bml'):
+            it = from_bml(d)
+        else:
+            it = (x for e in gsl.read(d) if e.name.lower().endswith('.bml') for x in from_bml(e.payload()))
+        for pl, be in it:
+            fam = njm_family(pl, be)
+            try:
+                tally('GC NJM %s (relu, réécrit)' % fam, njm.roundtrip(pl, be) == pl)
+                tally('GC NJM %s : échange d\'octets aller-retour' % fam, njm.swap(njm.swap(pl, be), not be) == pl)
+                if be:
+                    x, _ = njm.convert(pl, True)
+                    tally('GC NJM %s : converti puis relu en DC' % fam, njm.dc_roundtrip(x) == x)
+            except njm.NjmError:
+                tally('GC NJM non pris en charge', False)
+
+
 def main():
     dc = sys.argv[1]
+    gc = sys.argv[sys.argv.index('--gc') + 1] if '--gc' in sys.argv else None
     quick = '--quick' in sys.argv
     res = collections.OrderedDict()
 
@@ -65,10 +101,12 @@ def main():
         for e in arc.entries:
             pl = e.payload()
             if e.name.lower().endswith('.njm'):
+                fam = njm_family(pl, False)
                 try:
-                    tally('NJM (dans les BML)', njm.dc_roundtrip(pl) == pl)
+                    tally('NJM %s (dans les BML)' % fam, njm.dc_roundtrip(pl) == pl)
+                    tally('NJM %s : LE -> BE -> LE' % fam, njm.swap(njm.swap(pl, False), True) == pl)
                 except njm.NjmError:
-                    tally('NJM non pris en charge (NCAM, type 0x2001…)', True)
+                    tally('NJM non pris en charge', False)
             elif pl[:4] in (b'NJCM', b'NJTL'):
                 b, _ = nj.convert(pl, False)
                 tally('NJ (dans les BML, LE->BE->LE)', nj.convert(b, True)[0] == pl)
@@ -116,6 +154,8 @@ def main():
         tally('PR2 contenu (collections)', c2 == prs.decompress(body, s))
         if d3 is not None:
             tally('PR3 contenu (relocations)', c3 == info['pr3'])
+    if gc:
+        gc_njm(gc, tally)
     # ItemPMT
     for p in files(dc, 'ITEMPMT.PRS'):
         d = prs.decompress(rd(p))

@@ -29,7 +29,7 @@ $C text-add-names PR2 PR3 SORTIE2 SORTIE3 rapport.json   # noms des nouveaux ids
 Tests (chemins des disques en argument, rien n'est écrit dans le dépôt) :
 
 ```sh
-python3 -I tools/convert/tests/test_roundtrip.py ../scratch/p141/formats/dc/PSO
+python3 -I tools/convert/tests/test_roundtrip.py ../scratch/p141/formats/dc/PSO [--gc disc/extract/files]
 python3 -I tools/convert/tests/test_convert.py ../scratch/p141/formats/dc/PSO disc/extract/files \
     ../scratch/p141/conv/test_out
 ```
@@ -45,7 +45,7 @@ Le dossier DC est la piste 2 extraite (`../scratch/p141/formats/scripts/extract_
 | `afs.py`, `gsl.py`, `bml.py` | conteneurs : lecture, écriture, boutisme ; détection du boutisme pour GSL et BML |
 | `rel.py` | pied REL et table des pointeurs |
 | `nj.py` | Ninja chunk : permutation guidée par l'arbre (objets, modèles, sommets en 32 bits ; polygones en 16 bits), POF0, lecture des bandes |
-| `njm.py` | mouvements NMDM : clés d'angle 8 → 16 octets, disposition DC, POF0 |
+| `njm.py` | mouvements NMDM et NCAM : clés d'angle 8 → 16 octets, quaternions, caméra, disposition DC ou GC, POF0, échange d'octets |
 | `gvr.py` | GVM, GVR, GVPL : décodage de tous les formats GX courants (I4, I8, IA4, IA8, RGB565, RGB5A3, RGBA8, CI4, CI8, CMPR) |
 | `pvr.py` | PVM, PVRT : twiddle, VQ/SVQ (avec mipmaps), 16 bits (avec mipmaps), RECT ; encodeur VQ (k-moyennes) |
 | `gvm2pvm.py` | choix des cibles et conversion GVM → PVM, GVR → PVR |
@@ -65,7 +65,8 @@ Le dossier DC est la piste 2 extraite (`../scratch/p141/formats/scripts/extract_
 - **NJ** : les pointeurs trouvés en parcourant l'arbre sont exactement ceux de POF0 (198 `.nj` GC,
   126 DC). Les listes de polygones, couleurs de matériau comprises, sont des mots de 16 bits.
 - **NJM** : la table POF0 du DC liste aussi les pointeurs nuls de la table des nœuds (487 fichiers
-  sur 488 ; `armor_scan.njm` d'`ITEM.BML` les omet). Les angles DC suivent le plus court chemin
+  sur 488 ; `armor_scan.njm` d'`ITEM.BML` les omet). L'aller-retour garde le choix de l'original
+  (phase 153). Les angles DC suivent le plus court chemin
   entre deux clés : il faut « déplier » les angles 16 bits, pas seulement étendre le signe
   (4 572 clés identiques sur 4 588 contre 4 557).
 - **PVR, mipmaps** : 16 bits : 2 octets de bourrage avant le niveau 1x1. VQ : le premier octet après
@@ -97,7 +98,7 @@ Le dossier DC est la piste 2 extraite (`../scratch/p141/formats/scripts/extract_
 | GSL | 15/15 identiques |
 | BML | 105/105 identiques (et 293/293 BML GC dans leur boutisme) |
 | NJ | 126 `.nj` + 431 `.nj` de BML : LE → BE → LE identiques ; POF0 = pointeurs parcourus (126/126) |
-| NJM | 487/488 réécrits identiques (l'écart : POF0 sans pointeurs nuls) ; 27 non pris en charge (NCAM caméras, type 0x2001) |
+| NJM | 515/515 réécrits identiques, et LE → BE → LE identiques (phase 153 ; avant : 487/488, 27 non pris en charge) : 488 NMDM, 25 NCAM, 2 NMDM 0x2001 |
 | PVM | 60/60 + 204 PVM de BML identiques |
 | PVRT | 587 textures décodées puis réencodées identiques (TW 159, SVQ 138, VQ 200, TW_MIP 3, SVQ_MIP 20, VQ_MIP 67) ; 20 PAL4 non décodées |
 | PR2/PR3 | 6/6 déchiffrés puis rechiffrés identiques ; 5 textes : collections et relocations reconstruites identiques |
@@ -151,6 +152,42 @@ transparents arbitraire : 11,7 dB pour `a256_02boss1al`).
 Ces points sont **signalés, pas corrigés** : agrandir le tampon (8C1583D4 `item_pmt_load`), la borne
 0x88 des armes et la table des étoiles est un travail de code DC (O1).
 
+### 4.3 NJM : types 0x2001, 0x2005 et NCAM (phase 153, mesuré)
+
+**Ce qu'est 0x2001.** Le mot de type de NJS_MOTION a un bit par élément. 0x2000 = quaternion. Lu dans
+le lecteur de mouvement du DC : `motion_player_set_track_evaluators` (8C0C4854) met l'évaluateur
+de quaternion (8C0C3F30) à la place des angles quand le bit 0x2000 est là ;
+`motion_key_interp_quaternion` (8C0C3F78) lit des clés de 0x14 octets (trame u32, 4 flottants) et
+fait un `njQuaternionEx`. Donc **0x2001 = position + quaternion**, 0x2005 = position + quaternion +
+échelle. L'ordre des emplacements de la table des nœuds est position, rotation (angles ou
+quaternion), échelle (ordre des évaluateurs 0x30, 0x34/0x3C, 0x38) ; vérifié sur 0x2005 (la 2e
+piste a des quaternions de norme 1). Les clés de quaternion font 20 octets aussi sur GC : rien à
+élargir, seulement le boutisme.
+
+**NCAM.** Bloc IFF d'un mouvement de caméra : le même NJS_MOTION (0xC), type 0x1C1 (position,
+cible 0x40, roulis 0x80, angle de vue 0x100), interpolation 4. Clés : 16 octets (position, cible),
+8 octets (roulis, angle : trame u32 + angle s32). Même disposition que NMDM sur DC. Aucun NCAM sur
+le disque GC.
+
+| Recensement | DC | GC |
+|---|---:|---:|
+| NMDM 0x3 / 0x7 (dont spline 0x42) | 1 166 / 273 | 3 774 / 761 |
+| NMDM 0x2001 | 2 (Dark Falz) | 14 (`tobira`, dauphins de Seabed, lobby) |
+| NMDM 0x2005 | 0 | 2 (fauteuils du lobby) |
+| NCAM 0x1C1 | 25 (caméras de boss et de cinématiques) | 0 |
+
+Occurrences (fichiers seuls, BML, BML des GSL). Les 17 NMDM petit-boutistes du GC (restes DC) sont
+comptés avec les GC.
+
+**Allers-retours** (`rt_njm.py` du brouillon `../scratch/p153/`, et `test_roundtrip.py --gc`) :
+relu puis réécrit dans son format, échange d'octets aller et retour, conversion GC → DC relue :
+**identiques à l'octet sur tous les cas** (DC 1 466, GC 4 551 ; 9 102 occurrences GC dans le test,
+BML comptés seuls et dans les GSL). Les sorties GC → DC des types déjà pris en charge sont
+identiques à l'octet à celles d'avant (4 518 sur 4 518).
+
+Les GSL `gsl_jungle01`, `gsl_seabed01`, `gsl_seabed02` se convertissent sans erreur (mesuré,
+`../scratch/p153/gsl/`).
+
 ## 5. Choix de conversion
 
 - Textures, mode `auto` : RGB565 si opaque, ARGB1555 si alpha 0/255, ARGB4444 sinon ; CMPR carré
@@ -169,7 +206,9 @@ Ces points sont **signalés, pas corrigés** : agrandir le tampon (8C1583D4 `ite
 - Pas d'essai en jeu (Flycast) : la lecture par le DC des sorties est **supposée** d'après le format.
 - `nj` : seuls les blocs NJCM, NJTL, POF0 ; les modèles « basic » (NJBM) ne sont pas traités
   (aucun vu). Opcodes de sommets 32 à 50, polygones 0 à 75.
-- `njm` : types 1, 2, 4 (position, angle, échelle) ; pas de NCAM ni de formes (0x2001).
+- `njm` : position, angles, quaternion, échelle, vecteur, caméra (cible, roulis, angle). Pas de
+  formes (sommets 0x10, normales 0x20) ni de lumières (0x200 et plus) : aucun sur les disques.
+  Roulis et angle de vue sur GC : format supposé identique au DC (aucun NCAM GC).
 - `pvr` : PAL4/PAL8 non décodés ; YUV422, BUMP non pris en charge ; SVQ_MIP seulement en 32x32
   (seule taille observée) ; encodeur VQ : 12 itérations de k-moyennes, ≈ 1 s par texture 256x256
   avec numpy, très lent sans numpy.

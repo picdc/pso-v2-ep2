@@ -1,0 +1,39 @@
+# pso-v2-ep2 — porter du contenu de PSO Ep1&2 (GameCube) vers PSO Ver.2 (Dreamcast)
+
+Ce dossier prépare l'import de contenu de **PSO Episode I & II** (GameCube, version Europe
+`GPOP8P`) dans **PSO Ver.2** Dreamcast (US, Enhancement Pack) : améliorations d'interface,
+objets, puis zones et ennemis de l'Episode II. Il prépare aussi l'**édition des liens** d'un
+binaire DC complet depuis la décompilation.
+
+Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, les analyses
+(noms, tailles, adresses) et les documents sont versionnés.
+
+## Liens
+
+| Lien | Cible | Contenu utile |
+|---|---|---|
+| [`decomp/`](decomp/) | `../pso-v2-decomp` | décompilation DC : `CLAUDE.md`, `docs/243-bilan-projet.md`, `symbols/`, `tools/make_patch.py`, `tools/cdi_patch.py` |
+| [`arch/`](arch/) | `../pso-v2-decomp/docs/arch` | architecture du jeu DC pour patcher : [index](arch/00-index-modifier.md), [moteur](arch/10-moteur.md), [fichiers](arch/11-fichiers.md), [rendu](arch/12-rendu.md), [ennemis](arch/32-ennemis.md), [objets](arch/33-objets.md), [cartes](arch/35-cartes.md), [menus](arch/37-menus.md), [patch SH-4](arch/40-patch-sh4.md), [recette](arch/41-patch-recette.md) |
+| [`solo/`](solo/) | `../pso-v2-solo-playground` | mod solo : [project.md](solo/project.md), [carte mémoire](solo/docs/pso-v2-memory-layout.md), [CDI perso](solo/docs/build-custom-cdi.md), patchs [NoWeaponDrop](solo/docs/no-weapon-drop-patch-writeup.md) et [ExpShare](solo/docs/exp-share-patch-session.md), [PNJ](solo/docs/pso-v2-npc-full-reference.md) |
+| `decomp/tools/external/pso-gc` | décompilation GC (US, sans licence) | noms de classes et de fonctions GC : **faits seulement** |
+| `decomp/tools/external/pso-solo-enhancement/newserv` | serveur (sans licence) | formats des tables, patchs clients : **faits seulement** |
+
+## Arborescence
+
+- `disc/` (hors dépôt) : `rvz/` (dump), `GPOP8P.iso` (GCM décodé), `extract/sys`, `extract/files`.
+- `tools/` : `rvz_extract.py`, `gcm_extract.py`.
+- `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`…).
+- `docs/` :
+  - [00-plan](docs/00-plan.md) : les chantiers et leur ordre ;
+  - [01-disque-gc](docs/01-disque-gc.md) : dump, décodage, contenu ;
+  - [02-formats-gc-dc](docs/02-formats-gc-dc.md) : formats de données et conversion ;
+  - [03-code-gc-dc](docs/03-code-gc-dc.md) : code GC, code DC, décompilations existantes ;
+  - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation.
+
+## Reproduire l'extraction
+
+```sh
+mkdir -p disc/rvz && unzip "Phantasy Star Online Episode I II (Europe) (EnJaFrDeEs).zip" -d disc/rvz
+python3 -I tools/rvz_extract.py disc/rvz/*.rvz disc/GPOP8P.iso
+python3 -I tools/gcm_extract.py disc/GPOP8P.iso disc/extract
+```

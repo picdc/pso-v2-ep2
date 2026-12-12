@@ -1,0 +1,675 @@
+class	gc_vtable	gc_slots	gc_size	gc_parent	dc_vtable	dc_slots	dc_size	dc_parent	delta_slots	same_parent	override_agree
+TAdDrawLineCtrl	80480C28	4	0x2C	TObject	8C2840C4	4	0x2C	TObject	0	True	4/4
+TAdDrawLineTask	80480C40	4	0xB0	TObject	8C2840E0	4	0xB4	TObject	0	True	4/4
+TAdRicoRing	80480D78	4	0x70	TObject	8C28438C	4	0x74	TObject	0	True	4/4
+TAdRicoRingCtrl	80480D60	4	0x2C	TObject	8C284370	4	0x30	TObject	0	True	3/4
+TAdSEGAlogo	80480EB8	4	0x20	TObject	8C283414	4	0x24	TObject	0	True	4/4
+TAdSoniclogo	80480ED0	4	0x20	TObject	8C283430	4	0x24	TObject	0	True	4/4
+TAttackTrace	80494C98	4		TObject	8C275400	4		TObject	0	True	4/4
+TBoss1Dragon	804815A0	105	0x8BC	TObjEneDD_ST	8C26E2E8	111	0x880	TObjEneDD_ST	-6	True	62/85
+TBoss1DragonColli	80481EDC	4	0x28	TObject	8C27DE38	4	0x2C	TObject	0	True	4/4
+TBoss1DragonColli_C	80481EF4	12	0xB8	TObjColli	8C27DE54	14	0xF0	TObjColli	-2	True	12/12
+TBoss1DragonDemo	80481F30	4	0x28	TObject	8C270484	4	0x2C	TObject	0	True	4/4
+TBoss1DragonEffBreath	80481F48	4	0x38	TObject	8C26F324	4	0x3C	TObject	0	True	4/4
+TBoss1DragonEffBullet	80481F60	4	0x4C	TObject	8C26F650	4	0x4C	TObject	0	True	4/4
+TBoss1DragonEffTail	80482264	21	0xCC	TObjEneDD_Damage	8C26F66C	17	0x104	TObjEneDD_Damage	4	True	15/17
+TBoss2DeRolLe	804827F0	105	0x75C	TObjEneDD_ST	8C279480	111	0x77C	TObjEneDD_ST	-6	True	63/85
+TBoss2Fin	80482D58	4	0x88	TObjEZRopeBase	8C27FC98	4	0x8C	TObjEZRopeBase	0	True	4/4
+TBoss2Joint	80482DD0	104	0x3BC	TObjEneDD	8C27B800	110	0x3D8	TObjEneDD	-6	True	63/85
+TBoss2LaserLight	80482F90	4		TObject	8C27D5B4	4	0x48	TObject	0	True	4/4
+TBoss2Mine	8048339C	109		TObjEneDD	8C27B210	115		TObjEneDD	-6	True	63/85
+TBoss2PhotonBullet	80483558	21	0xE8	TObjEneDD_Damage	8C27B410	17	0x120	TObjEneDD_Damage	4	True	17/17
+TBoss2PhotonPad	804835B4	4	0x38	TObject	8C27B460	4	0x3C	TObject	0	True	4/4
+TBoss2Tentacle	804835D0	4	0x158	TObject	8C279464	4	0x15C	TObject	0	True	4/4
+TBoss3Volopt	80483B0C	81	0x408	TObjEnemyCustom	8C278604	88	0x424	TObjEnemyCustom	-7	True	81/81
+TBoss3VoloptCtrl	80483EC0	4	0x24	TObject	8C283598	4	0x24	TObject	0	True	4/4
+TBoss3VoloptHiraisin	80483F8C	81	0x390	TObjEnemyCustom	8C279BAC	88	0x3AC	TObjEnemyCustom	-7	True	81/81
+TBoss3VoloptMonitor	80484340	81	0x394	TObjEnemyCustom	8C279D18	88	0x3B0	TObjEnemyCustom	-7	True	81/81
+TBoss3VoloptP01	80484554	81	0x418	TObjEnemyCustom	8C2788DC	88	0x434	TObjEnemyCustom	-7	True	81/81
+TBoss4Bishi	80487780	81		TBoss4Zako	8C2805BC	88	0x3E0	TBoss4Zako	-7	True	79/81
+TBoss4DarkFalz	80485110	81		TObjEnemy	8C27FE18	88	0x3C4	TObjEnemy	-7	True	79/81
+TBoss4Type1	80486544	81		TObjEnemy	8C2802C8	88	0x49C	TObjEnemy	-7	True	63/81
+TBoss4Type2	80486C44	81		TObjEnemy	8C28015C	88	0x474	TObjEnemy	-7	True	63/81
+TBoss4Type3	804874A4	81		TObjEnemy	8C280434	88	0x52C	TObjEnemy	-7	True	63/81
+TBoss4Uro	804878CC	81		TBoss4Zako	8C280728	88	0x3EC	TBoss4Zako	-7	True	79/81
+TBoss4Zako	80487A18	81		TObjEnemy	8C280894	88	0x3E0	TObjEnemy	-7	True	79/81
+TBoss4Zanzo	80486C2C	4	0x4C	TObject	8C280140	4	0x50	TObject	0	True	4/4
+TBreakUpMdl	8048FCF8	4	0x54	TObject	8C271DC8	4	0x58	TObject	0	True	4/4
+TButterfly	804B5CC0	11	0xBC	TObjBase	8C2703F8	13	0xC0	TObjBase	-2	True	11/11
+TCMCharacter	804D4414	12	0x10C	TObjMotion	8C270D4C	14	0x144	TObjMotion	-2	True	12/12
+TCameraCtrl	80488DE0	4	0x1D4	TObject	8C270FF8	4	0xF8	TObject	0	True	2/4
+TChallenge	8048D414	4	0x44	TObject	8C284724	4	0x78	TObject	0	True	4/4
+TCharaMaking	804D3DAC	4	0x24	TObject	8C26CAC0	4	0x28	TObject	0	True	4/4
+TCheckRoomSequence	804C9AC4	12	0x4C	TShopSequence	8C27A3C8	7	0x4C	TShopSequence	5	True	4/7
+TCineCtrl	8048D670	4	0x30	TObject	8C28008C	4	0x34	TObject	0	True	4/4
+TContainerAncient01	804B73D8	77	0x370	TObjAction	8C277800	85	0x38C	TObjAction	-8	True	69/77
+TDLGraph	8048E280	4	0x64	TObject	8C28D208	4	0x40	TObject	0	True	4/4
+TDeadSpot	80494D38	4	0xC8	TObject	8C274DF0	4	0xCC	TObject	0	True	4/4
+TDuelEffectCtrl	8048E2BC	4	0x28	TObject	8C2899C0	4	0x28	TObject	0	True	4/4
+TDuelEffectNumber	8048E2D8	4	0x2C	TObject	8C2899DC	4	0x34	TObject	0	True	4/4
+TDuelEffectString	8048E2F0	4	0x2C	TObject	8C2899F8	4	0x34	TObject	0	True	4/4
+TEF_LensFlare	8048E440	11	0x94	TObjBase	8C270EA0	13	0x98	TObjBase	-2	True	11/11
+TEF_PvrWave	8048E478	4	0x38	TObject	8C270E84	4	0x74	TObject	0	True	4/4
+TEffClitical	8048E5F8	4	0x78	TEffect	8C270EE0	4	0x7C	TEffect	0	True	4/4
+TEffGuard	8048E920	4	0x74	TEffect	8C270F18	4	0x78	TEffect	0	True	4/4
+TEffHit	8048E938	4	0x74	TEffect	8C270F34	4	0x78	TEffect	0	True	4/4
+TEffStarLight2D	8048E984	4	0x4C	TObject	8C288408	4	0x50	TObject	0	True	4/4
+TEffStarLightChild	8048E99C	4	0x30	TObject	8C288424	4	0x34	TObject	0	True	4/4
+TEffect	8048E610	4		TObject	8C270EFC	4	0x74	TObject	0	True	4/4
+TEneEffHamon	80490D10	4	0x60	TObject	8C26F728	4	0x64	TObject	0	True	4/4
+TEnemyTaskList	80499C68	4	0x2C	TObject	8C275374	4	0x30	TObject	0	True	4/4
+TFogCtrl	8049CB98	4	0x1C8	TObject	8C276844	4	0x20	TObject	0	True	4/4
+TFogCtrl_EOR	8049CB80	4	0x1C	TObject	8C276828	4	0x20	TObject	0	True	4/4
+TFontSmallHelp	8049CEA8	4		TObject	8C27FD5C	4	0x58	TObject	0	True	4/4
+TFontSmallTask	8049CEF0	4		TObject	8C273584	4	0x50	TObject	0	True	4/4
+TForceOperate	804C43E0	4		TObject	8C26CDF8	4	0x20	TObject	0	True	4/4
+TGameProtocol	804C5C64	4	0x20	TObject	8C26CADC	4	0x24	TObject	0	True	4/4
+THunterGuildSeqOffline	804C9B38	12	0x3C	TShopSequence	8C27A190	7	0x40	TShopSequence	5	True	4/7
+THunterGuildSeqOnlineTask	804C9C88	4	0x1C	TObject	8C283640	4	0x20	TObject	0	True	4/4
+THunterGuildSeqOnline_Client	804C9BA0	12	0x40	TShopSequence	8C2835F0	7	0x40	TShopSequence	5	True	4/7
+THunterGuildSeqOnline_Server	804C9C50	12	0x44	TShopSequence	8C283618	7	0x44	TShopSequence	5	True	4/7
+TItem	8049EF10	42		TObjColli	8C26E500	41	0x140	TObjColli	1	True	10/12
+TItemAttacker	8049EFC0	4	0x50	TObject	8C281C60	4	0x54	TObject	0	True	4/4
+TItemDisconnectCtrl	8049F3D8	4	0x1C	TObject	8C28D2E8	4	0x20	TObject	0	True	4/4
+TItemDrop	8049F408	4	0x24	TObject	8C283874	4	0x28	TObject	0	True	4/4
+TItemDropSub	8049F420	4	0x20	TObject	8C28D018	4	0x24	TObject	0	True	4/4
+TItemEffArmor	8049F450	4	0x7C	TObject	8C27D74C	4	0x80	TObject	0	True	4/4
+TItemEffArmorParticle	804F3900	4	0x2C	TObject	8C28C78C	4	0x2C	TObject	0	True	4/4
+TItemEffBringer	8049F468	5	0x90	TItemShoot	8C281B50	5	0x94	TItemShoot	0	True	5/5
+TItemEffCane	8049F488	4	0x28	TObject	8C281B70	4	0x2C	TObject	0	True	4/4
+TItemEffEquip	8049F4A0	4	0x28	TObject	8C2828B0	4	0x28	TObject	0	True	4/4
+TItemEffFlame	8049F4F0	4	0x28	TObject	8C281B8C	4	0x2C	TObject	0	True	4/4
+TItemEffHeaven	8049F508	4	0x4C	TObject	8C281BA8	4	0x50	TObject	0	True	4/4
+TItemEffLandHit	8049F520	4	0x3C	TObject	8C281BC4	4	0x40	TObject	0	True	4/4
+TItemEffLavis	8049F538	5	0x6C	TItemShootModel	8C281BE0	5	0x64	TItemShootModel	0	True	5/5
+TItemEffNeedle	8049F558	5	0x64	TItemEffNeedleBase	8C281C20	5	0x68	TItemEffNeedleBase	0	True	5/5
+TItemEffNeedleBase	8049F590	5		TObject	8C281C40	5		TObject	0	True	4/4
+TItemEffNeedlePos	8049F574	5	0x50	TItemEffNeedleBase	8C281C00	5	0x54	TItemEffNeedleBase	0	True	5/5
+TItemEffShield	8049F5E0	4	0x48	TObject	8C281D20	4	0x50	TObject	0	True	4/4
+TItemEffectWeapon	804F38B8	4	0x2C	?8049FA20	8C26E5B0	4	0x30	TObject	0		
+TItemEquipBase	8049F5F8	49		TItem	8C283678	47	0x1D8	TItem	2	True	36/41
+TItemList	804C48AC	4	0x20	TObject	8C27B6F0	4	0x24	TObject	0	True	4/4
+TItemLoad	8049F8C8	4	0x1C	TObject	8C27DD50	4	0x20	TObject	0	True	4/4
+TItemLockCountCtrl	8049F8E0	4	0x2C	TObject	8C283E6C	4	0x30	TObject	0	True	4/4
+TItemMag	8049F8F8	49	0x1E0	TItemEquipBase	8C26F744	47	0x228	TItemEquipBase	2	True	36/47
+TItemMagGrowEff	8049FA08	4	0x28	TObject	8C283544	4	0x2C	TObject	0	True	4/4
+TItemMagSub	8049FA38	4	0xE8	?8049FA20	8C283560	4	0xEC	TObject	0		
+TItemMenuCtrl	8049FA50	4	0x20	TObject	8C28CF28	4	0x24	TObject	0	True	4/4
+TItemMoney	8049FA68	42	0xFC	TItem	8C274AF8	41	0x144	TItem	1	True	39/41
+TItemObject	8049FB18	43	0x104	TItem	8C2732A4	42	0x148	TItem	1	True	31/41
+TItemProArmor	804A04C0	49	0x198	TItemEquipBase	8C2731DC	47	0x1E0	TItemEquipBase	2	True	39/47
+TItemProArmorParticle	804F3918	49	0x1A4	TItemProArmor	8C28C7A8	47	0x1EC	TItemProArmor	2	True	43/47
+TItemProShield	804A05E8	50	0x1A0	TItemEquipBase	8C273358	47	0x1E4	TItemEquipBase	3	True	37/47
+TItemProUnit	804A0730	49	0x1C0	TItemEquipBase	8C27D240	47	0x20C	TItemEquipBase	2	True	42/47
+TItemReverseTech	804A08A8	4	0x28	TObject	8C28D190	4	0x2C	TObject	0	True	4/4
+TItemReverseTechBG	804A0860	4	0x64	TObject	8C28D13C	4	0x68	TObject	0	True	4/4
+TItemReverseTechCtrl	804A090C	4	0x28	TObject	8C28D120	4	0x24	TObject	0	True	4/4
+TItemReverseTechPart1	804A0890	4	0x34	TObject	8C28D174	4	0x38	TObject	0	True	4/4
+TItemReverseTechPart2	804A0878	4	0x158	TObject	8C28D158	4	0x15C	TObject	0	True	4/4
+TItemShoot	804A0998	5		TObject	8C27FDF8	5	0x5C	TObject	0	True	4/4
+TItemShootGun	804A0944	5	0x74	TItemShootModel	8C27FD98	5	0x6C	TItemShootModel	0	True	5/5
+TItemShootModel	804A097C	5	0x6C	TItemShoot	8C27FDD8	5	0x64	TItemShoot	0	True	5/5
+TItemShootModelRotZ	804A0928	5	0x6C	TItemShootModel	8C27FD78	5	0x64	TItemShootModel	0	True	5/5
+TItemShootParticle	804A0960	5	0x64	TItemShoot	8C27FDB8	5	0x68	TItemShoot	0	True	5/5
+TItemTexLoad	804A09B8	4	0x40	TObject	8C284354	4	0x44	TObject	0	True	4/4
+TItemTimer	804A09D0	4	0x28	TObject	8C27FCB4	4	0x2C	TObject	0	True	4/4
+TItemTimerEvent	804A0B28	4		?8049FA20	8C283FCC	4	0x30	TObject	0		
+TJudgmentSequence	804C9CA0	12	0x34	TShopSequence	8C27D630	7	0x34	TShopSequence	5	True	5/7
+TKeyBoardControl	804A7338	4	0x2C	TObject	8C26D6D0	4	0x30	TObject	0	True	4/4
+TKomorebi	804B8368	11	0x90	TObjBase	8C26F9E8	13	0x94	TObjBase	-2	True	11/11
+TLazerFenceSw	804B881C	26	0x118	TOKey	8C2751D8	24	0x144	TOKey	2	True	10/12
+TLoadCtrl	80480F88	4	0x24	TObject	8C27D714	4	0x20	TObject	0	True	4/4
+TLoadingCur	80480FA0	4	0x5C	TObject	8C27D730	4	0x60	TObject	0	True	4/4
+TLobby	804A7598	4	0x1C	TObject	8C26C79C	4	0x20	TObject	0	True	3/4
+TLockOnCursor	804A7740	4		TObject	8C272C14	4	0x470	TObject	0	True	4/4
+TLogo	804A77A0	4	0x38	TObject	8C28344C	4		TObject	0	True	4/4
+TMainCursor	804A7728	4		TObject	8C272BF8	4	0x68	TObject	0	True	4/4
+TMainTask	804CC468	4		TObject	8C26CA88	4	0x20	TObject	0	True	4/4
+TMapCsnCtrl	804A7880	4	0x81C	TObject	8C27E430	4	0x820	TObject	0	True	4/4
+TMedicalCenterMes	804C9CD8	4	0x234	TObject	8C274F78	4	0x24	TObject	0	True	4/4
+TMedicalCenterSequence	804C9D28	12	0x38	TShopSequence	8C274F94	7	0x38	TShopSequence	5	True	4/7
+TMemberCheck	804C9B20	4	0x80	TObject	8C289ED8	4	0x84	TObject	0	True	4/4
+TMotorcycle	804B8A20	15	0xC0	TObjMesBase	8C26F914	16	0xF4	TObjMesBase	-1	True	13/15
+TMovie	804A7950	4	0x4C	TObject	8C2707AC	4	0x6C	TObject	0	True	3/4
+TNECFontEORFunction	804A7C6C	4	0x1C	TObject	8C26D39C	4	0x20	TObject	0	True	4/4
+TNowLoading	80480FB8	4	0x3C	TObject	8C27D6F8	4	0x40	TObject	0	True	4/4
+TNpcPlayer	804AFBB0	4	0xE8	TObject	8C275078	4	0xEC	TObject	0	True	3/4
+TOAirconCave01	804AFDA0	12	0xC8	TODecorBase	8C2749CC	15	0x100	TODecorBase	-3	True	12/12
+TOAirconCave02	804AFDF0	12	0xC8	TODecorBase	8C274D4C	15	0x100	TODecorBase	-3	True	12/12
+TOAttackableCol	804AFE54	77	0x350	TObjAction	8C28CDC8	85	0x36C	TObjAction	-8	True	70/77
+TOBarrierEnergy01	804AFFE0	19	0xD4	TODoorBase	8C274FFC	21	0x10C	TODoorBase	-2	True	15/19
+TOBind	804B012C	12	0xD8	TObjColli	8C2800C4	14	0x110	TObjColli	-2	True	11/12
+TOBoss4	804B0238	11		TObjBase	8C2827A8	13		TObjBase	-2	True	11/11
+TOBoss4Bird	804B0204	11	0xE8	TOBoss4	8C282768	13	0xEC	TOBoss4	-2	True	11/11
+TOBoss4Rock	804B019C	11	0xB8	TOBoss4	8C2826E8	13	0xBC	TOBoss4	-2	True	11/11
+TOBoss4Tower	804B01D0	11	0x98	TOBoss4	8C282728	13	0x9C	TOBoss4	-2	True	11/11
+TOCakeshopCave01	804B02B4	12	0xF4	TODecorBase	8C280C14	15	0x12C	TODecorBase	-3	True	11/12
+TOCapsuleAncient01	804B0334	15	0xE8	TOQuestTriggerBase	8C273B14	17	0x120	TOQuestTriggerBase	-2	True	13/15
+TOCapsuleMachine01	804B03BC	12	0xC8	TODecorBase	8C280B7C	15	0x100	TODecorBase	-3	True	11/12
+TOChatSensor	804B0428	11	0xD0	TObjBase	8C28D1C8	13	0xD4	TObjBase	-2	True	10/11
+TOChatSensorFolder	804B0410	4	0x1C	TObject	8C28D1AC	4	0x20	TObject	0	True	4/4
+TOComputerMachine01	804B04A4	15	0xE8	TOQuestTriggerBase	8C280BC4	17	0x120	TOQuestTriggerBase	-2	True	13/15
+TOContainerAncientEnemy	804B080C	81		TObjContainerBase	8C282CAC	88	0x384	TObjContainerBase	-7	True	73/81
+TOContainerAncientEnemyCommon	804B06C0	81	0x368	TOContainerAncientEnemy	8C282B40	88	0x384	TOContainerAncientEnemy	-7	True	81/81
+TOContainerAncientEnemyRare	804B0574	81	0x368	TOContainerAncientEnemy	8C2829D4	88	0x384	TOContainerAncientEnemy	-7	True	81/81
+TOContainerAncientItem	804B0D3C	81		TObjContainerBase	8C28325C	88		TObjContainerBase	-7	True	77/81
+TOContainerAncientItemCommon	804B0BF0	81	0x368	TOContainerAncientItem	8C2830F0	88	0x384	TOContainerAncientItem	-7	True	81/81
+TOContainerAncientItemNone	804B0958	81	0x368	TOContainerAncientItemRare	8C282E18	88	0x384	TOContainerAncientItemRare	-7	True	81/81
+TOContainerAncientItemRare	804B0AA4	81	0x368	TOContainerAncientItem	8C282F84	88	0x384	TOContainerAncientItem	-7	True	81/81
+TOCtrlDubchik	804B0ECC	81	0x3A0	TObjEnemy	8C27E23C	88	0x3BC	TObjEnemy	-7	True	74/81
+TODecorBase	804B0078	12		TObjColli	8C2735A0	15		TObjColli	-3	True	11/12
+TODoorAncient01	804B1214	19	0xD4	TODoorBase	8C273648	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient03	804B12B4	19	0xD4	TODoorBase	8C2736A8	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient04	804B1354	19	0xD4	TODoorBase	8C273708	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient05	804B13D4	19	0xD4	TODoorBase	8C275970	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient06	804B1454	19	0xD4	TODoorBase	8C275910	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient07	804B14F4	19	0xD4	TODoorBase	8C2758B0	21	0x10C	TODoorBase	-2	True	14/19
+TODoorAncient08	804B1594	19	0xEC	TODoorBase	8C2780FC	21	0x124	TODoorBase	-2	True	13/19
+TODoorAncient09	804B16F4	19	0xE8	TODoorBase	8C2783E8	21	0x120	TODoorBase	-2	True	13/19
+TODoorBase	804B1038	19		TODecorBase	8C2735E8	21		TODecorBase	-2	True	12/12
+TODoorCave01	804B1874	19	0xEC	TODoorBase	8C2781EC	21	0x124	TODoorBase	-2	True	13/19
+TODoorCave02	804B1934	19	0xE4	TODoorBase	8C27831C	21	0x11C	TODoorBase	-2	True	14/19
+TODoorCave03	804B19F4	19	0xE4	TODoorBase	8C27FF84	21	0x11C	TODoorBase	-2	True	15/19
+TODoorMachine01	804B1AB4	19	0xEC	TODoorBase	8C27ACBC	21	0x124	TODoorBase	-2	True	14/19
+TODoorMachine02	804B1B74	19	0xE4	TODoorBase	8C27FFE4	21	0x11C	TODoorBase	-2	True	14/19
+TODoorVS2Door01	804B1C9C	19	0xD8	TODoorBase	8C288D1C	21	0x110	TODoorBase	-2	True	15/19
+TODoorVoShip	804B1C1C	12	0xEC	TODecorBase	8C280044	15	0x124	TODecorBase	-3	True	11/12
+TODragonfly	804B1D6C	13		TODecorBase	8C2781A4	15	0x138	TODecorBase	-2	True	12/12
+TODragonflyCave01	804B1D30	13	0x100	TODragonfly	8C27815C	15	0x138	TODragonfly	-2	True	13/13
+TODragonflyMachine01	804B1DD8	13	0x108	TODragonfly	8C281128	15	0x140	TODragonfly	-2	True	13/13
+TODummyKeyCave01	804B1EC0	11	0xD4	TObjBase	8C28CF60	13	0xD0	TObjBase	-2	True	10/11
+TODummyKeyCave01Sound	804B1E18	4	0x24	TObject	8C28CF44	4	0x28	TObject	0	True	4/4
+TOExplosiveMachine	804B1FCC	11		TObjBase	8C280DC0	13	0xB0	TObjBase	-2	True	10/11
+TOExplosiveMachine01	804B1F98	11	0xAC	TOExplosiveMachine	8C280D80	13	0xB0	TOExplosiveMachine	-2	True	11/11
+TOExplosiveMachine02	804B1F64	11	0xAC	TOExplosiveMachine	8C280D40	13	0xB0	TOExplosiveMachine	-2	True	11/11
+TOExplosiveMachine03	804B1F30	11	0xAC	TOExplosiveMachine	8C280D00	13	0xB0	TOExplosiveMachine	-2	True	11/11
+TOFenceAncient01	804B20EC	15	0xD8	TOFenceAncientBase	8C273BB4	17	0x110	TOFenceAncientBase	-2	True	12/15
+TOFenceAncient02	804B21D4	15	0xD8	TOFenceAncientBase	8C273C04	17	0x110	TOFenceAncientBase	-2	True	12/15
+TOFenceAncient03	804B2398	15	0xD8	TOFenceAncientBase	8C273C54	17	0x110	TOFenceAncientBase	-2	True	12/15
+TOFenceAncient04	804B2560	15	0xD8	TOFenceAncientBase	8C273CA4	17	0x110	TOFenceAncientBase	-2	True	12/15
+TOFenceAncientBase	804B2000	15		TODecorBase	8C273B64	17		TODecorBase	-2	True	12/12
+TOHangceilingCave01Base	804B29F8	80		TObjAction	8C277D98	87		TObjAction	-7	True	69/77
+TOHangceilingCave01Key	804B2768	80	0x360	TOHangceilingCave01Base	8C277AC8	87	0x37C	TOHangceilingCave01Base	-7	True	78/80
+TOHangceilingCave01KeyQuick	804B2620	80	0x360	TOHangceilingCave01Base	8C277960	87	0x37C	TOHangceilingCave01Base	-7	True	78/80
+TOHangceilingCave01Normal	804B28B0	80	0x360	TOHangceilingCave01Base	8C277C30	87	0x37C	TOHangceilingCave01Base	-7	True	78/80
+TOHangerMachine01	804B2B84	12	0xCC	TODecorBase	8C281CBC	15	0x104	TODecorBase	-3	True	11/12
+TOHealGeneral	804B2C1C	12	0xF8	TODecorBase	8C27E1D8	15	0x130	TODecorBase	-3	True	9/12
+TOKey	804B2CA0	12		TODecorBase	8C27516C	24	0x11C	TODecorBase	-12	True	11/12
+TOKeyAncient01	804B2E7C	26	0xE8	TOKey	8C2752B0	24	0x11C	TOKey	2	True	11/12
+TOKeyAncient02	804B2F38	26	0xF0	TOKey	8C275244	24	0x124	TOKey	2	True	11/12
+TOKeyAncient03	804B2FC0	26	0xFC	TOKey	8C278448	24	0x130	TOKey	2	True	11/12
+TOKeyCave01	804B3060	26	0x100	TOKey	8C27837C	24	0x130	TOKey	2	True	11/12
+TOKeyCol	804B30D0	26	0xE8	TOKey	8C28CD08	24	0x11C	TOKey	2	True	11/12
+TOKeyGenericSw	804B31DC	26	0xFC	TOKey	8C278090	24	0x130	TOKey	2	True	11/12
+TOKeyMachine01	804B3268	26	0xFC	TOKey	8C27AD1C	24	0x130	TOKey	2	True	11/12
+TOKurage	804B32FC	12	0x114	TODecorBase	8C276860	15	0x14C	TODecorBase	-3	True	12/12
+TOLightMachine01	804B3354	11	0xB0	TObjBase	8C280CC0	13	0xB4	TObjBase	-2	True	10/11
+TOMine	804B35AC	85		TObjAction	8C27475C	99	0x390	TObjAction	-14	True	67/77
+TOMineIcon01	804B3708	85	0x37C	TOMine	8C278A48	99	0x390	TOMine	-14	True	84/85
+TOMineIcon02	804B3868	85	0x37C	TOMine	8C278BE0	99	0x390	TOMine	-14	True	83/85
+TOMineIcon03	804B39C8	85	0x37C	TOMine	8C278D78	99	0x390	TOMine	-14	True	83/85
+TOMineIcon04	804B3B28	85	0x37C	TOMine	8C278F10	99	0x390	TOMine	-14	True	82/85
+TOMineTrap	804B3450	85	0x384	TOMine	8C2745C4	99	0x398	TOMine	-14	True	74/85
+TOMonitorMachine01	804B3D18	12	0xD8	TODecorBase	8C280C5C	15	0x110	TODecorBase	-3	True	11/12
+TOMonumentAncient01	804B3D9C	15	0xE4	TOQuestTriggerBase	8C273A7C	17	0x11C	TOQuestTriggerBase	-2	True	14/15
+TOMonumentAncient02	804B3E54	12	0xF0	TODecorBase	8C273ACC	15	0x128	TODecorBase	-3	True	10/12
+TOQuestTriggerBase	804B2C58	15		TODecorBase	8C273A2C	17		TODecorBase	-2	True	11/12
+TORainbowCave01	804B3EA8	12	0xE0	TODecorBase	8C2759D0	15	0x118	TODecorBase	-3	True	12/12
+TORevlightCave01	804B3F00	12	0xD0	TODecorBase	8C274A14	15	0x108	TODecorBase	-3	True	12/12
+TORockCave	804B452C	14		TObjColli	8C28223C	14		TObjColli	0	True	12/12
+TORockCaveBL01	804B414C	18	0xBC	TORockCaveBrakable	8C281E40	14	0xF4	TORockCaveBrakable	4	True	14/14
+TORockCaveBL02	804B40FC	18	0xBC	TORockCaveBrakable	8C281DFC	14	0xF4	TORockCaveBrakable	4	True	14/14
+TORockCaveBL03	804B40AC	18	0xBC	TORockCaveBrakable	8C281DB8	14	0xF4	TORockCaveBrakable	4	True	14/14
+TORockCaveBrakable	804B449C	18		TORockCave	8C2821B4	14		TORockCave	4	True	14/14
+TORockCaveL01	804B43DC	14	0xB4	TORockCave	8C2820E8	14	0xEC	TORockCave	0	True	14/14
+TORockCaveL02	804B431C	14	0xB4	TORockCave	8C28201C	14	0xEC	TORockCave	0	True	14/14
+TORockCaveL03	804B419C	14	0xB4	TORockCave	8C281E84	14	0xEC	TORockCave	0	True	14/14
+TORockCaveM01	804B441C	14	0xB4	TORockCave	8C28212C	14	0xEC	TORockCave	0	True	14/14
+TORockCaveM02	804B435C	14	0xB4	TORockCave	8C282060	14	0xEC	TORockCave	0	True	14/14
+TORockCaveM03	804B41DC	14	0xB4	TORockCave	8C281EC8	14	0xEC	TORockCave	0	True	14/14
+TORockCaveS01	804B445C	14	0xB4	TORockCave	8C282170	14	0xEC	TORockCave	0	True	14/14
+TORockCaveS02	804B439C	14	0xB4	TORockCave	8C2820A4	14	0xEC	TORockCave	0	True	14/14
+TORockCaveS03	804B421C	14	0xB4	TORockCave	8C281F0C	14	0xEC	TORockCave	0	True	14/14
+TORockCaveSL02	804B425C	14	0xB4	TORockCaveSimple	8C281F50	14	0xEC	TORockCaveSimple	0	True	14/14
+TORockCaveSM02	804B429C	14	0xB4	TORockCaveSimple	8C281F94	14	0xEC	TORockCaveSimple	0	True	14/14
+TORockCaveSS02	804B42DC	14	0xB4	TORockCaveSimple	8C281FD8	14	0xEC	TORockCaveSimple	0	True	14/14
+TORockCaveSimple	804B44EC	14		TORockCave	8C2821F8	14		TORockCave	0	True	14/14
+TOSensor	804B4570	26		TOKey	8C27A3F0	24	0x11C	TOKey	2	True	12/12
+TOSensorAncient01	804B4680	26	0xF8	TOSensor	8C27A45C	24	0x12C	TOSensor	2	True	20/24
+TOSensorGeneral01	804B4708	26	0xF4	TOSensor	8C27A4C8	24	0x128	TOSensor	2	True	20/24
+TOSignCave01	804B4790	12	0xC8	TODecorBase	8C274984	15	0x100	TODecorBase	-3	True	12/12
+TOSignCave02	804B47E0	12	0xC8	TODecorBase	8C27493C	15	0x100	TODecorBase	-3	True	12/12
+TOSignCave03	804B4830	12	0xC8	TODecorBase	8C2748F4	15	0x100	TODecorBase	-3	True	12/12
+TOSparkMachine01	804B4880	11	0xB0	TObjBase	8C281C7C	13	0xB4	TObjBase	-2	True	10/11
+TOSwitchAttack	804B48D0	11	0xAC	TObjBase	8C28CFBC	13	0xB0	TObjBase	-2	True	10/11
+TOSwitchAttackSub	804B48B8	4	0x30	TObject	8C28CFA0	4	0x34	TObject	0	True	4/4
+TOSwitchItem	804B4908	26	0xF8	TOKey	8C28CB3C	24	0x12C	TOKey	2	True	11/12
+TOSwitchTimer	804B4998	11	0xB8	TObjBase	8C28D0A8	13	0xB8	TObjBase	-2	True	10/11
+TOSymbolchatColli	804B49FC	77	0x384	TObjAction	8C28CBA8	85	0x398	TObjAction	-8	True	76/77
+TOTrap	804B4B38	88		TObjAction	8C279164	93	0x360	TObjAction	-5	True	70/77
+TOTrapAncient01	804B4CF0	88	0x3C8	TOTrap	8C2792E4	93	0x390	TOTrap	-5	True	79/88
+TOTrapAncient02	804B5190	88	0x35C	TOTrap	8C279800	93	0x374	TOTrap	-5	True	82/88
+TOTrapAncient02R	804B4FCC	88	0x36C	TOTrapAncient02	8C279680	93	0x384	TOTrapAncient02	-5	True	74/88
+TOVS2	804B570C	12		TODecorBase	8C2890AC	15	0x108	TODecorBase	-3	True	12/12
+TOVS2Wall01	804B5480	77	0x360	TObjAction	8C288D9C	85	0x37C	TObjAction	-8	True	70/77
+TOVS2Wreck01	804B56D4	12	0xD0	TOVS2	8C289064	15	0x108	TOVS2	-3	True	12/12
+TOVS2Wreck02	804B569C	12	0xD0	TOVS2	8C28901C	15	0x108	TOVS2	-3	True	12/12
+TOVS2Wreck03	804B5664	12	0xD0	TOVS2	8C288FD4	15	0x108	TOVS2	-3	True	12/12
+TOVS2Wreck04	804B562C	12	0xD0	TOVS2	8C288F8C	15	0x108	TOVS2	-3	True	12/12
+TOVS2Wreck05	804B55F4	12	0xD0	TOVS2	8C288F44	15	0x108	TOVS2	-3	True	12/12
+TOVS2Wreck06	804B55BC	12	0xD0	TOVS2	8C288EFC	15	0x108	TOVS2	-3	True	12/12
+TOWreckAncient	804B5B54	12		TObjColli	8C273960	14	0xEC	TObjColli	-2	True	12/12
+TOWreckAncient01	804B5B1C	12	0xB4	TOWreckAncient	8C27391C	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient02	804B5B90	12	0xB4	TOWreckAncient	8C2739A4	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient03	804B5BC8	12	0xB4	TOWreckAncient	8C2739E8	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient04	804B5AE4	12	0xB4	TOWreckAncient	8C2738D8	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient05	804B5AAC	12	0xB4	TOWreckAncient	8C273894	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient06	804B5A74	12	0xB4	TOWreckAncient	8C273850	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncient07	804B5A3C	12	0xB4	TOWreckAncient	8C27380C	14	0xEC	TOWreckAncient	-2	True	12/12
+TOWreckAncientBrakable	804B5A04	12		TOWreckAncient	8C2737C8	14		TOWreckAncient	-2	True	12/12
+TOWreckAncientBrakable05	804B59CC	12	0xBC	TOWreckAncientBrakable	8C273784	14	0xF4	TOWreckAncientBrakable	-2	True	12/12
+TObjAction	80480A08	77		TObjMotion	8C26D23C	85		TObjMotion	-8	True	10/12
+TObjAreaWarp	804B97C8	19		TObjWarpBase	8C2705E0	19	0xF4	TObjWarpBase	0	True	12/13
+TObjAreaWarpEnding	804B96CC	19	0xDC	TObjAreaWarp	8C2704D8	19	0x10C	TObjAreaWarp	0	True	15/19
+TObjAreaWarpForest	804B9774	19	0xDC	TObjAreaWarp	8C270588	19	0x10C	TObjAreaWarp	0	True	17/19
+TObjAreaWarpQuest	804B9720	19	0xE0	TObjAreaWarp	8C270530	19	0x110	TObjAreaWarp	0	True	17/19
+TObjBagWarnWin	80489188	4	0xA4	TObject	8C288B50	4	0xA8	TObject	0	True	4/4
+TObjBase	804B9CF0	11		TObject	8C26C7FC	13		TObject	-2	True	4/4
+TObjBgmCol	804B5C6C	11	0xA0	TObjBase	8C27FBB4	13	0xA4	TObjBase	-2	True	9/11
+TObjBgmColCtrl	804B5C18	4	0x20	TObject	8C27FB98	4	0x24	TObject	0	True	2/4
+TObjBigTuitate	804B94E0	12	0xCC	TObjColli	8C288C34	14	0x104	TObjColli	-2	True	11/12
+TObjBoss1Crater	804822F0	21	0xCC	TObjEneDD_Damage	8C26F6BC	17	0x104	TObjEneDD_Damage	4	True	16/17
+TObjBoss1Floor	80482350	4	0x38	TObject	8C26F340	4	0x3C	TObject	0	True	4/4
+TObjBoss1MokoHill_Solo	80482368	4	0x50	TObject	8C272228	4	0x54	TObject	0	True	4/4
+TObjBoss1MokoHill_SoloM	80482380	4	0x40	TObject	8C272244	4	0x44	TObject	0	True	4/4
+TObjBoss2CeilJunk	804835E8	11	0xB8	TObjBase	8C27AE20	13	0xBC	TObjBase	-2	True	11/11
+TObjBoss2Dust	80483690	4		TObject	8C280108	4	0x34	TObject	0	True	4/4
+TObjBoss2DustCtrl	804836A8	4	0x1C	TObject	8C280124	4	0x20	TObject	0	True	4/4
+TObjBoss2RaftSplash	804836C0	4	0x40	TObject	8C27D57C	4	0x44	TObject	0	True	4/4
+TObjBoss2Tunnel	804838E0	4	0xDC	TObject	8C279648	4	0xE0	TObject	0	True	4/4
+TObjBs4CutAtk	804875F0	4	0x28	TObject	8C2805A0	4	0x2C	TObject	0	True	4/4
+TObjCGrass	80492830	12		TObjMotion	8C26D730	14	0x184	TObjMotion	-2	True	12/12
+TObjCHTimeWin	8048D530	4	0x20	TObject	8C28B768	4	0x24	TObject	0	True	4/4
+TObjCMAssignMenu	804DCCE0	4	0x5C	TObject	8C270CC4	4	0x4C	TObject	0	True	4/4
+TObjCMAutoMkData	804DCCB0	4	0x3C	TObject	8C270C8C	4	0x40	TObject	0	True	4/4
+TObjCMHairMenu	804DCCC8	4	0x44	TObject	8C270CA8	4	0x48	TObject	0	True	4/4
+TObjCMHexTile	804DC888	4	0x54	TObject	8C270C38	4	0x58	TObject	0	True	4/4
+TObjCMIcon	804DCDC4	4	0x1C	TObject	8C27DDC4	4	0x20	TObject	0	True	4/4
+TObjCMMainMenu	804DCCF8	4	0x58	TObject	8C270CE0	4	0x58	TObject	0	True	4/4
+TObjCMName	804DCC80	4	0x34	TObject	8C270C54	4	0x38	TObject	0	True	4/4
+TObjCMProportion	804DCC98	4	0x2C	TObject	8C270C70	4	0x30	TObject	0	True	4/4
+TObjCamera	804B5D18	12	0x1AC	TODecorBase	8C288BEC	15	0x1E4	TODecorBase	-3	True	10/12
+TObjChallengeRetry	8048D444	4	0x34	TObject	8C28D25C	4	0x38	TObject	0	True	4/4
+TObjChip	804B5D50	12	0x234	TObject	8C2704BC	4	0x78	TObject	8	True	4/4
+TObjCityAirCar_Car	804B5D88	11	0xAC	TObjBase	8C280E00	13	0xB0	TObjBase	-2	True	11/11
+TObjCityAirCar_Ctrl	804B5DBC	4	0x78	TObject	8C280E40	4	0x7C	TObject	0	True	4/4
+TObjCityAreaWarp	804B655C	19	0xC8	TObjAreaWarp	8C280A94	19	0xF8	TObjAreaWarp	0	True	15/19
+TObjCityDoor	804B6028	21		TObjColli	8C28103C	23		TObjColli	-2	True	12/12
+TObjCityDoor_Guild	804B5F70	21	0xBC	TObjCityDoor	8C280F6C	23	0xF4	TObjCityDoor	-2	True	21/21
+TObjCityDoor_Lobby	804B5E80	12	0x254	TObjBase	8C280E5C	13	0x2D8	TObjBase	-1	True	10/11
+TObjCityDoor_Med	804B5EB8	21	0xBC	TObjCityDoor	8C280E9C	23	0xF4	TObjCityDoor	-2	True	21/21
+TObjCityDoor_Shop	804B5FCC	21	0xBC	TObjCityDoor	8C280FD4	23	0xF4	TObjCityDoor	-2	True	21/21
+TObjCityDoor_Warp	804B5F14	21	0xBC	TObjCityDoor	8C280F04	23	0xF4	TObjCityDoor	-2	True	17/21
+TObjCityMainWarp	804B65B0	19	0x154	TObjAreaWarp	8C280AEC	19	0x120	TObjAreaWarp	0	True	13/19
+TObjCityMainWarpChallenge	804B6608	19	0x180	TObjAreaWarp	8C28D034	19	0x1B0	TObjAreaWarp	0	True	17/19
+TObjCityMapWarp	804B6508	19	0x100	TObjMapWarp	8C280A40	18	0x124	TObjMapWarp	1	True	14/18
+TObjCity_Season	804B62C8	12		TObjColli	8C282688	14		TObjColli	-2	True	12/12
+TObjCity_Season_21_21	804B6180	12	0xBC	TObjCity_Season	8C2824F8	14	0xF4	TObjCity_Season	-2	True	12/12
+TObjCity_Season_Board	804B6110	11	0x94	TObjBase	8C282474	13	0x98	TObjBase	-2	True	11/11
+TObjCity_Season_EasterEgg	804B6290	12	0xC0	TObjCity_Season	8C282644	14	0xF8	TObjCity_Season	-2	True	12/12
+TObjCity_Season_FireWork	804B60C0	4	0x40	TObject	8C282418	4	0x44	TObject	0	True	4/4
+TObjCity_Season_FireWorkCtrl	804B60D8	12	0x94	TObjBase	8C282434	13	0x98	TObjBase	-1	True	10/11
+TObjCity_Season_HalloweenPumpkin	804B61B8	11	0x90	TObjBase	8C28253C	13	0x94	TObjBase	-2	True	11/11
+TObjCity_Season_SonicAdv2	804B6144	13	0xB4	TObjCity_Season	8C2824B4	14	0xEC	TObjCity_Season	-1	True	11/12
+TObjCity_Season_ValentineHeart	804B6258	12	0xB8	TObjCity_Season	8C282600	14	0xF0	TObjCity_Season	-2	True	12/12
+TObjCity_Season_XmasTree	804B6220	12	0xB8	TObjCity_Season	8C2825BC	14	0xF0	TObjCity_Season	-2	True	12/12
+TObjCity_Season_XmasWreath	804B61EC	11	0x90	TObjBase	8C28257C	13	0x94	TObjBase	-2	True	11/11
+TObjColli	804AFD20	12		TObjBase	8C26D6EC	14	0xE4	TObjBase	-2	True	11/11
+TObjCollision	80488AB0	12	0xD8	TObjColli	8C26C3F0	14	0x110	TObjColli	-2	True	11/12
+TObjComputer	804B6770	15	0xC8	TObjMesBase	8C2703AC	16	0xF0	TObjMesBase	-1	True	11/15
+TObjContainerAbeEnemy	804B6998	81	0x368	TObjContainerBase	8C26FB24	88	0x384	TObjContainerBase	-7	True	73/81
+TObjContainerBase	804B6B74	81	0x368	TObjContainerBase	8C270240	88	0x384	TObjAction	-7	False	
+TObjContainerEnemy	804B6E0C	81	0x368	TObjContainerBase	8C26FF68	88	0x384	TObjContainerBase	-7	True	73/81
+TObjContainerIdo	804B7560	14	0x10C	TObjViewCulled	8C26FAD8	16	0x144	TObjViewCulled	-2	True	12/14
+TObjContainerItem	804B6F58	81	0x368	TObjContainerBase	8C2700D4	88	0x384	TObjContainerBase	-7	True	77/81
+TObjContainerNoItem	804B6CC0	81	0x368	TObjContainerBase	8C26FDFC	88	0x384	TObjContainerBase	-7	True	75/81
+TObjControl	80497F70	4	0x20	TObject	8C26C4E0	4	0x24	TObject	0	True	4/4
+TObjDFBeamCursor	80485D6C	4	0x2C	TObject	8C283A44	4	0x30	TObject	0	True	4/4
+TObjDFDemo0	8048587C	11	0x110	TObjBase	8C28417C	13	0x100	TObjBase	-2	True	11/11
+TObjDFDemo1	80485960	11	0x130	TObjBase	8C28413C	13	0x120	TObjBase	-2	True	11/11
+TObjDFDemo2	804859AC	11	0xC4	TObjBase	8C2840FC	13	0xC8	TObjBase	-2	True	11/11
+TObjDFDemo3	80485A0C	11	0xC8	TObjBase	8C2841BC	13	0xCC	TObjBase	-2	True	11/11
+TObjDFDemo4	80485A84	11	0x11C	TObjBase	8C2841FC	13	0x10C	TObjBase	-2	True	11/11
+TObjDFDemo5	80485B14	11	0x118	TObjBase	8C28423C	13	0x11C	TObjBase	-2	True	11/11
+TObjDFDemoF	80485B90	11	0xBC	TObjBase	8C2842F4	13	0xC0	TObjBase	-2	True	11/11
+TObjDFHorming	80485C18	77	0x380	TObjAction	8C2838C8	85	0x39C	TObjAction	-8	True	77/77
+TObjDFJisin	80485D54	4	0x2C	TObject	8C283A28	4	0x30	TObject	0	True	4/4
+TObjDFRecBall	80485D84	4	0x4C	TObject	8C283A60	4	0x50	TObject	0	True	4/4
+TObjDFRecover	80485D9C	4	0x44	TObject	8C283A7C	4	0x48	TObject	0	True	4/4
+TObjDFTenchuFuru	80485DB4	4	0x30	TObject	8C283A98	4	0x34	TObject	0	True	4/4
+TObjDFUsoTower	80485DCC	11	0x98	TObjBase	8C283AB4	13	0x9C	TObjBase	-2	True	11/11
+TObjDFYutai	80485C00	4	0x2C	TObject	8C2838AC	4	0x30	TObject	0	True	4/4
+TObjDeadListWin	8048D480	4	0x68	TObject	8C28D33C	4	0x6C	TObject	0	True	4/4
+TObjDoaEx01	804B7A44	19	0xE4	TODoorBase	8C288CBC	21	0x11C	TODoorBase	-2	True	12/19
+TObjDoor	804B7CB8	12	0xD4	TObjColli	8C26FA94	14	0x10C	TObjColli	-2	True	10/12
+TObjDoorKey	804B7E7C	26	0xFC	TOKey	8C26FA28	24	0x130	TOKey	2	True	10/12
+TObjEZBoneRotBase	8049E158	4		TObject	8C2707E4	4	0x9C	TObject	0	True	4/4
+TObjEZBoneRotPlayer	8049E140	4	0xA0	TObjEZBoneRotBase	8C2707C8	4	0xA4	TObjEZBoneRotBase	0	True	4/4
+TObjEZRopeBase	8049E1C4	4		TObject	8C271838	4	0x34	TObject	0	True	4/4
+TObjEneBalClaw	8048EFAC	81		TObjEnemyCustom	8C275744	88	0x3E0	TObjEnemyCustom	-7	True	69/81
+TObjEneBalClawBody	8048F21C	81	0x404	TObjEneBalClaw	8C277528	88	0x420	TObjEneBalClaw	-7	True	77/81
+TObjEneBeast	8048F7C4	101	0x420	TObjEnePackBase	8C272EB4	98	0x3E8	TObjEnePackBase	3	True	94/98
+TObjEneBm3Fly	80491ED8	105	0x4A8	TObjEneDD_ST	8C26D774	111	0x4C4	TObjEneDD_ST	-6	True	77/85
+TObjEneBm3FlyNest	804921F4	85	0x4DC	TObjEneDD	8C26D93C	110	0x4A4	TObjEneDD	-25	True	76/85
+TObjEneBm3FlyNest_CarryFly	804923C4	4	0x68	TObject	8C26DB00	4	0x6C	TObject	0	True	4/4
+TObjEneBm5Wolf	80492608	105	0x46C	TObjEneDD_ST	8C26E120	111	0x488	TObjEneDD_ST	-6	True	77/85
+TObjEneDD	80492A0C	85		TObjEnemy	8C26DCDC	92	0x3A8	TObjEnemy	-7	True	80/81
+TObjEneDD_Damage	80492BDC	21		TObjColli	8C273CF4	17	0xE8	TObjColli	4	True	12/12
+TObjEneDD_ST	80492868	85		TObjEneDD	8C26DB1C	92	0x3DC	TObjEneDD	-7	True	84/85
+TObjEneDarkGunCenter	804907B0	81	0x3A8	TObjEnemy	8C26F4E4	88	0x3C4	TObjEnemy	-7	True	81/81
+TObjEneDarkGunner	80490AFC	81	0x42C	TObjEnemyCustom	8C26F35C	88	0x448	TObjEnemyCustom	-7	True	66/81
+TObjEneDf2Bringer	8048FEB8	85	0x4C8	TObjEneDD_ST	8C273D94	111	0x490	TObjEneDD_ST	-26	True	77/85
+TObjEneDf2Bringer_Eff_Rush	804901A4	4	0x34	TObject	8C274C50	4	0x38	TObject	0	True	4/4
+TObjEneDf2Bringer_Eff_TpAbsorb1	80490118	21	0xD4	TObjEneDD_Damage	8C274C34	4	0x104	TObject	17	False	
+TObjEneDimedian	804911FC	101	0x43C	TObjEnePackBase	8C273048	98	0x404	TObjEnePackBase	3	True	94/98
+TObjEneDubchik	804915D8	81	0x41C	TObjEnemyCustom	8C27227C	88	0x438	TObjEnemyCustom	-7	True	73/81
+TObjEneGyaranzo	80494598	81	0x45C	TObjEnemyCustom	8C274E0C	88	0x420	TObjEnemyCustom	-7	True	67/81
+TObjEneLappy	80493238	81	0x3A4	TObjEnemy	8C26D564	88	0x3C0	TObjEnemy	-7	True	60/81
+TObjEneMe1Canadin	80490548	116	0x4CC	TObjEneDD_ST	8C270A44	122	0x4E8	TObjEneDD_ST	-6	True	77/85
+TObjEneMe1CanadinLeader	804902C4	116	0x4F8	TObjEneMe1Canadin	8C270850	122	0x514	TObjEneMe1Canadin	-6	True	108/116
+TObjEneMe1Canadin_EffDischarge	80490738	4	0x68	TObject	8C2721B8	4	0x6C	TObject	0	True	4/4
+TObjEneMe1Canadin_EffLight	80490720	4		TObject	8C272180	4	0x3C	TObject	0	True	4/4
+TObjEneMe1Canadin_EffLine	80490750	4	0x48	TObject	8C2721D4	4	0x4C	TObject	0	True	4/4
+TObjEneMe1Canadin_EffLineFade	80490768	4	0x3C	TObject	8C27220C	4	0x40	TObject	0	True	4/4
+TObjEneMe3Shinowa	80496428	117		TObjEneDD_ST	8C272A00	123		TObjEneDD_ST	-6	True	77/85
+TObjEneMe3ShinowaMirage	8049602C	117	0x440	TObjEneMe3Shinowa	8C272610	123	0x45C	TObjEneMe3Shinowa	-6	True	102/117
+TObjEneMe3ShinowaReal	8049624C	117	0x434	TObjEneMe3Shinowa	8C272808	123	0x450	TObjEneMe3Shinowa	-6	True	107/117
+TObjEneMoja	80491CCC	81	0x40C	TObjEnemy	8C26CC8C	88	0x3D4	TObjEnemy	-7	True	60/81
+TObjEneNanoDrago	80494FA0	81	0x47C	TObjEnemyCustom	8C2719C0	88	0x444	TObjEnemyCustom	-7	True	67/81
+TObjEnePackBase	80493760	101		TObjEnemy	8C272D20	98		TObjEnemy	3	True	61/81
+TObjEnePanBARA	80495C44	81		TObjEnemy	8C27A9E4	88	0x438	TObjEnemy	-7	True	75/81
+TObjEnePanarms	8049561C	81		TObjEnemy	8C275594	88	0x444	TObjEnemy	-7	True	75/81
+TObjEnePanarmsAtkColli	80495DA4	81	0x390	TObjEnemy	8C27AB50	88	0x3AC	TObjEnemy	-7	True	81/81
+TObjEneRe2Flower	8049350C	105	0x42C	TObjEneDD_ST	8C26DE98	111	0x448	TObjEneDD_ST	-6	True	77/85
+TObjEneRe2Flower_Bomb	804936E8	21	0x104	TObjEneDD_Damage	8C26E060	17	0x138	TObjEneDD_Damage	4	True	16/17
+TObjEneRe2Flower_EffCurse3	80493748	4	0x28	TObject	8C26E0B0	4	0x2C	TObject	0	True	4/4
+TObjEneRe4Bit	80497028	105	0x410	TObjEneDD_ST	8C271DF0	111	0x42C	TObjEneDD_ST	-6	True	63/85
+TObjEneRe4Sorcerer	804972F8	105	0x4F0	TObjEneDD_ST	8C271FB8	111	0x4B8	TObjEneDD_ST	-6	True	77/85
+TObjEneRe7Berura	8048FA64	105	0x4E4	TObjEneDD_ST	8C272448	111	0x4AC	TObjEneDD_ST	-6	True	77/85
+TObjEneRe7BeruraPunch	8048FC98	21	0x11C	TObjEneDD_Damage	8C273D44	17	0x154	TObjEneDD_Damage	4	True	16/17
+TObjEneSaver	80490E80	81	0x3CC	TObjEnemy	8C271854	88	0x3E8	TObjEnemy	-7	True	56/81
+TObjEneShark	8049199C	101	0x43C	TObjEnePackBase	8C26CAF8	98	0x404	TObjEnePackBase	3	True	92/98
+TObjEneSlime	80496E10	81		TObjEnemy	8C2743B8	88	0x3F4	TObjEnemy	-7	True	79/81
+TObjEneSlimeOne	80496CC4	81		TObjEnemy	8C27424C	88	0x414	TObjEnemy	-7	True	73/81
+TObjEneSlimeTailAttack	80496A2C	81		TObjEnemy	8C273F74	88	0x3E8	TObjEnemy	-7	True	81/81
+TObjEneSlimeWaterBomb	80496B78	81	0x398	TObjEnemy	8C2740E0	88	0x3B4	TObjEnemy	-7	True	81/81
+TObjEnemy	80497F88	81		TObjAction	8C26C4FC	88	0x390	TObjAction	-7	True	73/77
+TObjEnemyCustom	80493928	81		TObjEnemy	8C271B2C	88	0x3A8	TObjEnemy	-7	True	63/81
+TObjEnvSound	804B7FE8	11	0xA0	TObjBase	8C274A5C	13	0xA4	TObjBase	-2	True	8/11
+TObjEvtCollision	804B8020	12	0xB8	TObjColli	8C27D658	14	0xF0	TObjColli	-2	True	9/12
+TObjFogCollision	804AFCE0	14	0x98	TObjBase	8C278560	15	0x9C	TObjBase	-1	True	10/11
+TObjFogCollisionPoison	804AFC60	14	0x9C	TObjFogCollisionSwitch	8C2784D0	15	0xAC	TObjFogCollisionSwitch	-1	True	11/14
+TObjFogCollisionSwitch	804AFCA0	14	0x98	TObjFogCollision	8C278518	15	0x9C	TObjFogCollision	-1	True	11/14
+TObjFogCollision_Manager	804AFC48	4	0x30	TObject	8C2784B4	4	0x24	TObject	0	True	3/4
+TObjGoalWarpAncient	804B5784	19	0xEC	TObjAreaWarp	8C27A0A8	19	0x11C	TObjAreaWarp	0	True	17/19
+TObjGrass	80492D98	81	0x404	TObjEnemy	8C26D3F8	88	0x420	TObjEnemy	-7	True	60/81
+TObjGrassWeb	80492D3C	11	0xA8	TObjBase	8C26D3B8	13	0xB0	TObjBase	-2	True	11/11
+TObjGyaranzoMissile	804947A4	12	0xDC	TObjColli	8C2750D8	14	0x114	TObjColli	-2	True	12/12
+TObjHMS_EZRope_Player	8049E1AC	4	0x48	TObjEZRopeBase	8C27181C	4	0x4C	TObjEZRopeBase	0	True	4/4
+TObjHashi	804B826C	12	0xD4	TObjHashiBase	8C2754F0	15	0x10C	TObjHashiBase	-3	True	12/12
+TObjHashiBase	804B82A4	12		TODecorBase	8C275538	15	0x10C	TODecorBase	-3	True	10/12
+TObjHashiVersus1	804B8234	12	0xD4	TObjHashiBase	8C2754A8	15	0x10C	TObjHashiBase	-3	True	11/12
+TObjHashiVersus2	804B81FC	12	0xD4	TObjHashiBase	8C275460	15	0x10C	TObjHashiBase	-3	True	11/12
+TObjInfoCol	804B82E0	12	0xB0	TObjColli	8C27E3EC	14	0xE8	TObjColli	-2	True	11/12
+TObjItemLight	804B8318	11	0x98	TObjBase	8C27FD1C	13	0x9C	TObjBase	-2	True	10/11
+TObjItemNameEntry	804C8AD0	4	0x24	TObject	8C27B744	4	0x28	TObject	0	True	4/4
+TObjItemNameSelect	804C8AB8	4	0x24	TObject	8C27B728	4	0x28	TObject	0	True	4/4
+TObjItemOKWindow	804C89B0	4	0x68	TObject	8C27B70C	4	0x6C	TObject	0	True	4/4
+TObjLazerFence4	804B8760	12	0xF8	TObjColli	8C275700	14	0x130	TObjColli	-2	True	11/12
+TObjLazerFenceExtra	804B8538	12	0xDC	TObjColli	8C26F960	14	0x114	TObjColli	-2	True	10/12
+TObjLazerFenceNorm	804B8570	12	0xD8	TObjColli	8C26F9A4	14	0x110	TObjColli	-2	True	10/12
+TObjLight	804B8890	11	0x100	TObjBase	8C273544	13	0x104	TObjBase	-2	True	11/11
+TObjLuker	804B9C80	11	0xBC	TObjBase	8C27DCAC	13	0xAC	TObjBase	-2	True	11/11
+TObjMapCsn	804B8954	12		TObjColli	8C27E3A8	14	0x324	TObjColli	-2	True	11/12
+TObjMapWarp	804B9870	19		TObjWarpBase	8C27068C	18	0x120	TObjWarpBase	1	True	11/13
+TObjMapWarpAncient	804B57D8	19	0x11C	TObjMapWarp	8C27A100	18	0x140	TObjMapWarp	1	True	16/18
+TObjMapWarpForest	804B981C	19	0x110	TObjMapWarp	8C270638	18	0x134	TObjMapWarp	1	True	18/18
+TObjMesBase	804B8990	15		TObjColli	8C27FCD0	16	0xF0	TObjColli	-1	True	10/12
+TObjMotion	804A7918	12		TObjColli	8C26C7B8	14	0x134	TObjColli	-2	True	12/12
+TObjNewFloorWin	8048D498	4	0x4C	TObject	8C28B74C	4	0x3C	TObject	0	True	4/4
+TObjNpcAHM01	804A7CD0	92	0x3B8	TObjNpcMale	8C281830	97	0x3D4	TObjNpcMale	-5	True	91/92
+TObjNpcARM00	804A7E48	92	0x3B8	TObjNpcMale	8C27F930	97	0x3D4	TObjNpcMale	-5	True	91/92
+TObjNpcARW00	804A7FC0	92	0x3B8	TObjNpcFemale	8C27EE40	97	0x3D4	TObjNpcFemale	-5	True	91/92
+TObjNpcBase	804A81A4	92		TObjEnemy	8C276698	97	0x3D4	TObjEnemy	-5	True	69/81
+TObjNpcBringer	804A8398	92	0x3B8	TObjNpcBase	8C27C054	97	0x3D4	TObjNpcBase	-5	True	91/92
+TObjNpcCloakroomBase	804A8528	92	0x3B8	TObjNpcFemale	8C27E44C	97	0x3D4	TObjNpcFemale	-5	True	90/92
+TObjNpcConnoisseur	804A87B8	92	0x3B8	TObjNpcMale	8C27EA8C	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcExpertBase	804A8948	92	0x3B8	TObjNpcMale	8C27E5DC	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcFemale	804A8AC0	92		TObjNpcBase	8C2768A8	97		TObjNpcBase	-5	True	91/92
+TObjNpcFemaleBase	804A8C50	92	0x3B8	TObjNpcFemale	8C276A38	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleChild	804A8DE0	92	0x3B8	TObjNpcFemale	8C276BC8	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleDwarf	804A8F70	92	0x3B8	TObjNpcFemale	8C276D58	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleFat	804A9100	92	0x3B8	TObjNpcFemale	8C276EE8	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleMacho	804A9290	92	0x3B8	TObjNpcFemale	8C277078	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleOld	804A9420	92	0x3B8	TObjNpcFemale	8C277208	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcFemaleTall	804A95B0	92	0x3B8	TObjNpcFemale	8C277398	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcForce	804A9728	92		TObjNpcBase	8C27EFD0	97		TObjNpcBase	-5	True	91/92
+TObjNpcGovernorBase	804A98B8	92	0x3B8	TObjNpcMale	8C27A534	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcHFW00	804A9A30	92	0x3B8	TObjNpcForce	8C27F160	97	0x3D4	TObjNpcForce	-5	True	92/92
+TObjNpcHFW01	804A9BA8	92	0x3B8	TObjNpcForce	8C2819C0	97	0x3D4	TObjNpcForce	-5	True	92/92
+TObjNpcHHM00	804A9D20	92	0x3B8	TObjNpcMale	8C27F2F0	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcHRM00	804A9E98	92	0x3B8	TObjNpcMale	8C27F480	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcHRM01	804AA010	92	0x3B8	TObjNpcMale	8C281380	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcLappy	804AA254	92	0x3B8	TObjNpcBase	8C27A6C4	97	0x3D4	TObjNpcBase	-5	True	91/92
+TObjNpcMale	804AA3D0	92		TObjNpcBase	8C275BA8	97		TObjNpcBase	-5	True	91/92
+TObjNpcMaleBase	804AA560	92	0x3B8	TObjNpcMale	8C275D38	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleChild	804AA6F0	92	0x3B8	TObjNpcMale	8C275EC8	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleDwarf	804AA880	92	0x3B8	TObjNpcMale	8C276058	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleFat	804AAA10	92	0x3B8	TObjNpcMale	8C2761E8	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleMacho	804AABA0	92	0x3B8	TObjNpcMale	8C276378	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleOld	804AAD30	92	0x3B8	TObjNpcMale	8C276508	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMaleTall	804AAEC0	92	0x3B8	TObjNpcMale	8C275A18	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcMoja	804AB084	92	0x3B8	TObjNpcBase	8C27BEC4	97	0x3D4	TObjNpcBase	-5	True	91/92
+TObjNpcNFM00	804AB200	92	0x3B8	TObjNpcMale	8C27F610	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcNFM01	804AB378	92	0x3B8	TObjNpcMale	8C2816A0	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcNFW00	804AB4F0	92	0x3B8	TObjNpcFemale	8C27F7A0	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcNFW01	804AB668	92	0x3B8	TObjNpcFemale	8C281510	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcNHW00	804AB7E0	92	0x3B8	TObjNpcFemale	8C27ECB0	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcNHW01	804AB958	92	0x3B8	TObjNpcFemale	8C2811F0	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcNurseBase	804ABAE8	92	0x3B8	TObjNpcFemale	8C27E76C	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcSecretaryBase	804ABC78	92	0x3B8	TObjNpcFemale	8C27E8FC	97	0x3D4	TObjNpcFemale	-5	True	92/92
+TObjNpcSoldierBase	804ABE08	92	0x3B8	TObjNpcMale	8C277F00	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjNpcSoldierMacho	804ABF98	92	0x3B8	TObjNpcMale	8C27A854	97	0x3D4	TObjNpcMale	-5	True	92/92
+TObjParticle	804B8A68	11	0x98	TObjBase	8C26F8D4	13	0x9C	TObjBase	-2	True	11/11
+TObjPlayer	804C403C	78	0xDB8	TObjAction	8C26C83C	86	0xC7C	TObjAction	-8	True	43/77
+TObjPlayerSet	804B8AA0	11	0x90	TObjBase	8C270750	13	0x94	TObjBase	-2	True	10/11
+TObjQuestCol	804B8CCC	15	0xBC	TObjQuestColBase	8C27E0E4	16	0xF4	TObjQuestColBase	-1	True	14/15
+TObjQuestColA	804B8C88	15	0xBC	TObjQuestColBase	8C27E098	16	0xF4	TObjQuestColBase	-1	True	14/15
+TObjQuestColALock	804B8C44	15	0xBC	TObjQuestColBase	8C27E04C	16	0xF4	TObjQuestColBase	-1	True	12/15
+TObjQuestColApc	804B8C00	15	0xBC	TObjQuestColBase	8C27E000	16	0xF4	TObjQuestColBase	-1	True	14/15
+TObjQuestColApcIN	804B8BBC	15	0xC0	TObjQuestColBase	8C27DFB4	16	0xF8	TObjQuestColBase	-1	True	13/15
+TObjQuestColApcINW	804B8B78	15	0xCC	TObjQuestColBase	8C27DF68	16	0x104	TObjQuestColBase	-1	True	13/15
+TObjQuestColBase	804B8D10	15		TObjColli	8C27E130	16		TObjColli	-1	True	9/12
+TObjRaderCol	804B8DC0	11	0xA0	TObjBase	8C2811B0	13	0xA4	TObjBase	-2	True	8/11
+TObjRaderHideCol	804B8D8C	11	0x98	TObjBase	8C281170	13	0x9C	TObjBase	-2	True	8/11
+TObjRain	804B8E28	4	0x220	TObject	8C26F80C	4	0xFC	TObject	0	True	4/4
+TObjRainCtrl	804B8E40	4	0x20	TObject	8C26F86C	4	0x24	TObject	0	True	4/4
+TObjResultWin	8048D4C8	4	0x15C	TObject	8C28CFFC	4	0x160	TObject	0	True	4/4
+TObjRoomId	804B9CB8	11	0x9C	TObjBase	8C27D53C	13	0xA0	TObjBase	-2	True	11/11
+TObjSinBoard	804B8E58	11	0x90	TObjBase	8C28427C	13	0x94	TObjBase	-2	True	11/11
+TObjSoloPlayWin	8048D4E8	4	0x28	TObject	8C28D2B0	4	0x2C	TObject	0	True	4/4
+TObjTagChallenge	8048D500	4	0x1C	TObject	8C28D240	4	0x20	TObject	0	True	4/4
+TObjTailsTailsMove	8049E1E0	4	0x2C	TObject	8C28D320	4	0x30	TObject	0	True	4/4
+TObjTank	804B941C	12	0xAC	TObjColli	8C26F828	14	0xE4	TObjColli	-2	True	11/12
+TObjTombstone	8048D620	12	0x238	TObjColli	8C288440	14	0x268	TObjColli	-2	True	12/12
+TObjTuitate	804B9518	12	0xCC	TObjColli	8C288C78	14	0x104	TObjColli	-2	True	11/12
+TObjViewCulled	804B9C40	14		TObjColli	8C26F888	16		TObjColli	-2	True	12/12
+TObjVoloptCage	80484C38	81	0x394	TObjEnemyCustom	8C27A1B8	88	0x3B0	TObjEnemyCustom	-7	True	81/81
+TObjVoloptPillar	80484E84	12	0xC0	TObjColli	8C27A368	14	0xF8	TObjColli	-2	True	12/12
+TObjVoloptShutter	80484EC0	4	0x34	TObject	8C27A3AC	4	0x38	TObject	0	True	4/4
+TObjWaitEntryHairMoveSim	8049E124	4	0x20	TObject	8C26F4C8	4	0x24	TObject	0	True	4/4
+TObjWarnChime	8048D658	4	0x38	TObject	8C28D104	4	0x3C	TObject	0	True	4/4
+TObjWarpBase	804B98C4	13		TObjColli	8C2706E0	15	0xF0	TObjColli	-2	True	12/12
+TObjWarpBoss	804B99FC	19	0x184	TObjAreaWarp	8C283484	19	0x1B0	TObjAreaWarp	0	True	17/19
+TObjWarpBoss03	804B9A50	19	0xC4	TObjAreaWarp	8C283D84	19	0xF4	TObjAreaWarp	0	True	16/19
+TObjWarpLobby	804B9BEC	19	0xE0	TObjAreaWarp	8C27EC1C	19	0x10C	TObjAreaWarp	0	True	18/19
+TObject	804CC480	4	0x1C		8C26CAA4	4	0x20		0		
+TPacket	804C2758	9	0xE70	TUdpSocket	8C270DF8	9	0x1034	TUdpSocket	0	True	9/9
+TParticleCtrl	8048EA50	4	0x78	TObject	8C2711B8	4	0x68	TObject	0	True	3/4
+TPhotonBlastBase	804C36C8	14		TObjMotion	8C2790A8	16		TObjMotion	-2	True	12/12
+TPhotonConcentrate	804C3708	12	0x10C	TObjColli	8C27B47C	14	0x144	TObjColli	-2	True	12/12
+TPhotonEstlla	804C3958	14	0x1A4	TPhotonBlastBase	8C27ADD4	16	0x1DC	TPhotonBlastBase	-2	True	14/14
+TPhotonFarlla	804C39E4	14	0x1A8	TPhotonBlastBase	8C27AD88	16	0x1E0	TPhotonBlastBase	-2	True	14/14
+TPhotonGolla	804C3A74	14	0x1CC	TPhotonBlastBase	8C279980	16	0x204	TPhotonBlastBase	-2	True	14/14
+TPhotonLaser	804C3AB8	77	0x380	TObjAction	8C279A4C	85	0x39C	TObjAction	-8	True	77/77
+TPhotonLeilla	804C3C18	14	0x1B0	TPhotonBlastBase	8C279FF0	16	0x1E8	TPhotonBlastBase	-2	True	14/14
+TPhotonLine	804C3C84	77		TObjAction	8C27B4C0	85	0x394	TObjAction	-8	True	77/77
+TPhotonMagicSquare	804C3E20	11	0xD0	TObjBase	8C2799CC	13	0xD4	TObjBase	-2	True	11/11
+TPhotonMylla	804C3E78	14	0x1A8	TPhotonBlastBase	8C27C464	16	0x1E0	TPhotonBlastBase	-2	True	14/14
+TPhotonPilla	804C3F4C	14	0x1AC	TPhotonBlastBase	8C27A03C	16	0x1E4	TPhotonBlastBase	-2	True	14/14
+TPhotonRainbow	804C3F90	11	0xAC	TObjBase	8C279A0C	13	0xB0	TObjBase	-2	True	11/11
+TPhotonYoulla	804C3FE8	14		TPhotonBlastBase	8C27B7B4	16	0x1E0	TPhotonBlastBase	-2	True	14/14
+TPlayerBattleCtrl	804C43AC	4	0x278	TObject	8C288200	4	0x274	TObject	0	True	4/4
+TPlyItem	804C4930	4	0x1CC	TObject	8C27B6C8	4	0x1B4	TObject	0	True	4/4
+TPlyOnCountOver	804C43F8	4	0x24	TObject	8C26CE14	4	0x28	TObject	0	True	4/4
+TPlyOnCreated	804C4410	4	0x24	TObject	8C26CE30	4	0x28	TObject	0	True	4/4
+TProtocol	804C56A4	9		TTcpSocket	8C26C9A0	10	0xB1D8	TTcpSocket	-1	True	4/9
+TQuadSpriteBase	804C5C90	4		TObject	8C26D0F8	4		TObject	0	True	4/4
+TQuadSpriteCol	804C5CA8	4	0x2C	TQuadSpriteBase	8C26D114	4	0x30	TQuadSpriteBase	0	True	4/4
+TQuadSpriteNormal	804C6DB0	4	0x2C	TQuadSpriteBase	8C26D14C	4	0x30	TQuadSpriteBase	0	True	4/4
+TQuadSpriteScl	804C6DC8	4	0x2C	TQuadSpriteBase	8C26D168	4	0x30	TQuadSpriteBase	0	True	4/4
+TQuadSpriteSclCol	804C6DE0	4	0x2C	TQuadSpriteBase	8C26D184	4	0x30	TQuadSpriteBase	0	True	4/4
+TQuadSpriteSclColRot	804C6DF8	4	0x2C	TQuadSpriteBase	8C26D1A0	4	0x30	TQuadSpriteBase	0	True	4/4
+TQuestBgmCtrl	804C6E54	4	0x1C	TObject	8C28283C	4	0x20	TObject	0	True	4/4
+TQuestColCtrl	804B8B60	4	0x1C	TObject	8C27DF4C	4	0x20	TObject	0	True	2/4
+TQuestListOffline	804CA08C	10	0x58	TShopWindowBase	8C27A170	5	0x5C	TShopWindowBase	5	True	4/5
+TQuestListVM	804CA140	10	0x23C4	TShopWindowBase	8C283E4C	5	0x22F8	TShopWindowBase	5	True	5/5
+TQuestThread	804C8B00	4	0x194	TObject	8C27B77C	4	0xA8	TObject	0	True	4/4
+TQuestThreadBoard	804C8AE8	4	0x194	TObject	8C27B760	4	0xA8	TObject	0	True	4/4
+TQuestVmDownLoadServer	804C8BB4	4	0x2A8	TObject	8C2843C8	4	0x9C	TObject	0	True	4/4
+TRaderMapCore	804C8D14	11	0x1A4	TObjBase	8C274A9C	13	0x1C4	TObjBase	-2	True	11/11
+TScene	804C9070	4	0x40	TObject	8C26C9E0	4	0x44	TObject	0	True	4/4
+TSceneSora	804C9088	11	0xA4	TObjBase	8C270E44	13	0x94	TObjBase	-2	True	11/11
+TSetEvtDestroy	804C9890	4	0x34	TObject	8C27D614	4	0x38	TObject	0	True	4/4
+TSetManager	804C98D8	4	0x20	TObject	8C270E28	4	0x24	TObject	0	True	4/4
+TShopArmorListWindow	804CA1C8	10	0x1F8	TShopWindowBase	8C27D6D8	5	0x1F8	TShopWindowBase	5	True	5/5
+TShopEquipmentGearSequence	804CA228	12	0x38	TShopSequence	8C27511C	7	0x38	TShopSequence	5	True	6/7
+TShopEquipmentListWindow	804CA280	10	0x194	TShopWindowBase	8C274C9C	5	0x194	TShopWindowBase	5	True	5/5
+TShopEquipmentSellWindow	804CA2E0	10	0x3AC	TShopWindowBase	8C274D2C	5	0x3AC	TShopWindowBase	5	True	5/5
+TShopEquipmentSequence	804CA338	12	0x38	TShopSequence	8C274CBC	7	0x38	TShopSequence	5	True	6/7
+TShopGenerator	804CA424	11	0x98	TObjBase	8C274FBC	13	0x9C	TObjBase	-2	True	10/11
+TShopGetItemWindow	804CA458	10	0x68	TShopWindowBase	8C27FAFC	5	0x68	TShopWindowBase	5	True	5/5
+TShopItemListWindow	804CA4D0	10	0x1C4	TShopWindowBase	8C27D6B8	5	0x1C4	TShopWindowBase	5	True	5/5
+TShopItemTecSequence	804CA528	12	0x38	TShopSequence	8C275144	7	0x38	TShopSequence	5	True	6/7
+TShopJudgmentItemWindow	804CA580	10	0x178	TShopWindowBase	8C27DEF0	5	0x174	TShopWindowBase	5	True	4/5
+TShopKeepItemWindow	804CA5E0	10	0x39C	TShopWindowBase	8C27DF10	5	0x3A0	TShopWindowBase	5	True	5/5
+TShopSequence	804CA728	12		TShopWindowBase	8C274CE4	7	0x2C	TShopWindowBase	5	True	4/5
+TShopWindowBase	804CA760	10		TObject	8C274D0C	5	0x2C	TObject	5	True	4/4
+TSlicerHistory	804CD0A0	4	0x60	TObject	8C2785A8	4	0x5C	TObject	0	True	4/4
+TSocket	8048D778	4		TObject	8C26C494	4		TObject	0	True	4/4
+TSwitch	804CC450	4	0x28	TObject	8C26D0A4	4	0x2C	TObject	0	True	4/4
+TTcpSocket	8048D7A4	9		TSocket	8C26C464	9		TSocket	0	True	4/4
+TTecAnti	804CC4F0	6	0x140	TTecPlayerInfluence	8C2712C8	6	0x15C	TTecPlayerInfluence	0	True	6/6
+TTecBarta	804CC510	7	0x178	TTecProjectileBase	8C2712EC	7	0x194	TTecProjectileBase	0	True	7/7
+TTecCtrl	804CC9E4	4	0x24	TObject	8C271338	4		TObject	0	True	4/4
+TTecDeband	804CCB58	6	0x140	TTecPlayerInfluence	8C271370	6	0x15C	TTecPlayerInfluence	0	True	6/6
+TTecFoie	804CCBA0	7	0x134	TTecProjectileBase	8C271394	7	0x150	TTecProjectileBase	0	True	7/7
+TTecGiBarta	804CCBC8	7	0x178	TTecProjectileBase	8C2713BC	7	0x194	TTecProjectileBase	0	True	7/7
+TTecGiFoie	804CCC08	8	0x13C	TTecTargetPointBase	8C271400	6	0x154	TTecTargetPointBase	2	True	6/6
+TTecGiZonde	804CCC30	7	0x18C	TTecProjectileBase	8C271424	7	0x1A8	TTecProjectileBase	0	True	7/7
+TTecGrants	804CCC90	8	0x14C	TTecTargetPointBase	8C271484	6	0x168	TTecTargetPointBase	2	True	6/6
+TTecJelin	804CCD50	8	0x14C	TTecTargetPointBase	8C2714C4	6	0x108	TTecTargetPointBase	2	True	6/6
+TTecLuker	804CCE14	8	0x110	TTecTargetPointBase	8C271548	6	0x12C	TTecTargetPointBase	2	True	6/6
+TTecMegid	804CCE40	7	0x17C	TTecProjectileBase	8C271584	7	0x194	TTecProjectileBase	0	True	7/7
+TTecPlayerInfluence	804CCED0	6		TEffect	8C271638	6	0xFC	TEffect	0	True	4/4
+TTecProjectileBase	804CD058	7		TEffect	8C271724	7		TEffect	0	True	4/4
+TTecRaBarta	804CCEF0	8	0x13C	TTecTargetPointBase	8C27165C	6	0x158	TTecTargetPointBase	2	True	5/6
+TTecRaFoie	804CCF30	8	0x14C	TTecTargetPointBase	8C27169C	6	0x168	TTecTargetPointBase	2	True	6/6
+TTecRaZonde	804CCF58	8	0x150	TTecTargetPointBase	8C2716C0	6	0x16C	TTecTargetPointBase	2	True	6/6
+TTecResta	804CCFC8	6	0x140	TTecPlayerInfluence	8C271700	6	0x15C	TTecPlayerInfluence	0	True	6/6
+TTecReverser	804CD030	8	0x148	TTecTargetPointBase	8C271288	6	0x164	TTecTargetPointBase	2	True	6/6
+TTecSifta	804CD080	6	0x140	TTecPlayerInfluence	8C271768	6	0x15C	TTecPlayerInfluence	0	True	6/6
+TTecSlicer	804CD0B8	11	0x140	TObjBase	8C2785C4	13	0x134	TObjBase	-2	True	11/11
+TTecTargetPointBase	804CC538	8		TEffect	8C271314	6		TEffect	2	True	4/4
+TTecZarua	804CD118	8	0x14C	TTecTargetPointBase	8C2717A8	6	0x108	TTecTargetPointBase	2	True	6/6
+TTecZonde	804CD140	7	0x18C	TTecProjectileBase	8C2717CC	7	0x1A8	TTecProjectileBase	0	True	7/7
+TTecZondeEff	804CD180	4	0x260	TObject	8C27242C	4	0x298	TObject	0	True	4/4
+TUdpSocket	8048D74C	9		TSocket	8C26C434	9		TSocket	0	True	4/4
+TWindowActionPalette	804CE3A0	4	0x78	TWindowBase	8C274BA8	5	0x7C	TWindowBase	-1	True	4/4
+TWindowAddition	804CE3D8	4		TWindowBase	8C275420	5		TWindowBase	-1	True	4/4
+TWindowArea	804CE3F0	4	0x64	TWindowRoom	8C288D7C	5	0x6C	TWindowRoom	-1	True	4/4
+TWindowBase	804CE408	4		TObject	8C272C30	5	0x68	TObject	-1	True	4/4
+TWindowBreakIn	804CE5BC	4	0x60	TWindowBase	8C283818	5	0x68	TWindowBase	-1	True	4/4
+TWindowChallengeResult	804CE6A8	4		TWindowBase	8C289980	5	0x68	TWindowBase	-1	True	4/4
+TWindowChat	804CE6C0	4	0x3C	TObject	8C282878	4	0x3C	TObject	0	True	4/4
+TWindowChatSymbol	804CEBA4	4	0x68	TWindowBase	8C27FADC	5	0x70	TWindowBase	-1	True	4/4
+TWindowChoiceSetting	804CEBF8	4	0x84	TWindowMenuInfomation	8C28C514	5	0x94	TWindowMenuInfomation	-1	True	4/4
+TWindowComCard	804CECEC	4	0x60	TWindowBase	8C283524	5	0x6C	TWindowBase	-1	True	4/4
+TWindowCtrl	804CEE90	4	0xE8	TObject	8C272C50	4	0xB8	TObject	0	True	4/4
+TWindowCtrlMain	804CEEF0	4	0x1C	TObject	8C280B60	4	0x20	TObject	0	True	4/4
+TWindowDD	804F0C28	4	0x108	TObject	8C283740	4	0x108	TObject	0	True	4/4
+TWindowDD_WS_ScrollBar	804F0ABC	4	0x70	TWindowBase	8C28377C	5	0x78	TWindowBase	-1	True	4/4
+TWindowDD_WS_String	804F0B10	4	0x74	TWindowBase	8C28379C	5	0x7C	TWindowBase	-1	True	4/4
+TWindowDD_WS_Word	804F0B68	4	0x90	TWindowBase	8C2837BC	5	0x98	TWindowBase	-1	True	4/4
+TWindowDeposit	804CEF74	4		TWindowBase	8C284404	5	0x6C	TWindowBase	-1	True	4/4
+TWindowDuelResult	804CF410	4	0x6C	TWindowBase	8C2899A0	5	0x6C	TWindowBase	-1	True	4/4
+TWindowEffectParty	804CF428	4	0x34	TObject	8C2842BC	4		TObject	0	True	4/4
+TWindowGetComCard	804CF518	4	0x2C	TObject	8C28365C	4	0x30	TObject	0	True	4/4
+TWindowHelpItem	804CFCA0	4	0x27	TWindowBase	8C2823D8	5	0xB8	TWindowBase	-1	True	4/4
+TWindowInputNumber	804CFCF0	4	0x2B	TWindowBase	8C280A20	5	0x7C	TWindowBase	-1	True	4/4
+TWindowKeyBoardBase	804CFEA8	4	0xB8	TWindowBase	8C282998	5	0xC0	TWindowBase	-1	True	4/4
+TWindowKeyBoardHard	804D01B4	4	0x74	TWindowBase	8C282978	5	0x80	TWindowBase	-1	True	4/4
+TWindowKeyBoardSoft	804D03F4	4	0x70	TWindowBase	8C282958	5	0x74	TWindowBase	-1	True	4/4
+TWindowLoadItemTexture	804D045C	4	0x74	TWindowBase	8C2843A8	5	0x74	TWindowBase	-1	True	4/4
+TWindowLockOn	804D06B8	4	0x7C	TWindowBase	8C274590	5	0x7C	TWindowBase	-1	True	4/4
+TWindowMainMenu	804D06D0	8		TObject	8C27DB54	4	0x9C	TObject	4	True	4/4
+TWindowMakeTeam	804D0950	4	0x38	TObject	8C2833C8	4	0x3C	TObject	0	True	4/4
+TWindowMenu	804D09D0	4	0x8C	TWindowAddition	8C27A088	5	0x9C	TWindowAddition	-1	True	4/4
+TWindowMenuIconLine	804D0A08	5		TWindowAddition	8C281D98	5	0x98	TWindowAddition	0	True	4/4
+TWindowMenuInfomation	804D0A48	4		TWindowAddition	8C282858	5	0x90	TWindowAddition	-1	True	4/4
+TWindowMeseta	804D0AD0	4	0x28	TWindowBase	8C280A00	5	0x70	TWindowBase	-1	True	4/4
+TWindowMessage	804D0B20	4	0x90	TWindowAddition	8C275440	5	0xA0	TWindowAddition	-1	True	4/4
+TWindowMessageInfomation	804D0B38	4	0x90	TWindowMessage	8C28406C	5	0xA0	TWindowMessage	-1	True	4/4
+TWindowMessageLog	804D0B50	4	0x98	TWindowMessage	8C284030	5	0xA8	TWindowMessage	-1	True	4/4
+TWindowMessagePage	804D0B68	4	0x98	TWindowMessage	8C2843E4	5	0xA8	TWindowMessage	-1	True	4/4
+TWindowMessageQuest	804D0B80	4	0x94	TWindowMessage	8C2837F8	5	0xA0	TWindowMessage	-1	True	4/4
+TWindowOptionCtrl	804D0B98	4	0x50	TObject	8C2840A8	4	0x38	TObject	0	True	4/4
+TWindowQuantity	804D0C74	4	0x6C	TWindowBase	8C281D3C	5	0x6C	TWindowBase	-1	True	4/4
+TWindowReturnCity	804D0C90	4		TObject	8C27FB60	4	0x2C	TObject	0	True	4/4
+TWindowRoom	804D0CE0	4	0x64	TWindowBase	8C281D78	5	0x6C	TWindowBase	-1	True	4/4
+TWindowSetLevelUp	804D0CF8	4	0x40	TObject	8C28408C	4	0x40	TObject	0	True	4/4
+TWindowShortCut	804D0EE4	4	0x73	TWindowBase	8C283B14	5	0x7C	TWindowBase	-1	True	4/4
+TWindowShortListCtrl	804D0F00	4	0x3C	TObject	8C284554	4	0x34	TObject	0	True	4/4
+TWindowSimpleStatus	804D10B4	4	0x78	TWindowBase	8C272D00	5	0x84	TWindowBase	-1	True	4/4
+TWindowSoundBalance	804D116C	4	0xCF	TWindowBase	8C284334	5	0x70	TWindowBase	-1	True	4/4
+TWindowStatus	804D137C	4	0x78	TWindowSimpleStatus	8C272CE0	5	0x7C	TWindowBase	-1	False	
+TWindowSubAreaMap	804D1398	4	0x28	TObject	8C2823A8	4	0x24	TObject	0	True	4/4
+TWindowSubAreaMapDisp	804D13C4	4	0x78	TWindowBase	8C2823F8	5	0x80	TWindowBase	-1	True	4/4
+TWindowSubComCard	804D13E0	4	0x88	TObject	8C282330	4	0x84	TObject	0	True	4/4
+TWindowSubComCardList	804D1538	4	0xA0	TWindowMenu	8C2835B4	5	0xA0	TWindowMenu	-1	True	4/4
+TWindowSubCustomEquip	804D188C	4	0x70	TWindowBase	8C27DDE0	5	0x74	TWindowBase	-1	True	4/4
+TWindowSubCustomSelect	804D1940	4	0x84	TWindowAddition	8C27DE98	5	0x90	TWindowAddition	-1	True	4/4
+TWindowSubEquip	804D1958	4	0x3C	TObject	8C28234C	4	0x38	TObject	0	True	4/4
+TWindowSubEquipKind	804D19A8	5	0x8C	TWindowMenuIconLine	8C282388	5	0x98	TWindowMenuIconLine	0	True	5/5
+TWindowSubEquipList	804D19C8	5	0x88	TWindowMenuIconLine	8C282368	5	0x98	TWindowMenuIconLine	0	True	5/5
+TWindowSubGameEnd	804D19E8	4	0x2C	TObject	8C27DE1C	4	0x2C	TObject	0	True	4/4
+TWindowSubItem	804D1A00	4	0x44	TObject	8C27EC94	4	0x40	TObject	0	True	4/4
+TWindowSubItemList	804D1A78	5	0x90	TWindowMenuIconLine	8C27EC74	5	0xA0	TWindowMenuIconLine	0	True	5/5
+TWindowSubLog	804D1A98	4	0x80	TObject	8C2826CC	4	0x68	TObject	0	True	4/4
+TWindowSubMag	804D1AB0	4	0x50	TObject	8C27DC58	4	0x4C	TObject	0	True	4/4
+TWindowSubMagPhoton	804D1BEC	4		TWindowBase	8C28445C	5	0x7C	TWindowBase	-1	True	4/4
+TWindowSubQuestBoard	804D1C20	4	0x30	TObject	8C283BA4	4	0x2C	TObject	0	True	4/4
+TWindowSubQuestBoardSelect	804D1DAC	4	0x68	TWindowBase	8C283BC0	5	0x70	TWindowBase	-1	True	4/4
+TWindowSubShortCut	804D1DC8	4	0x94	TObject	8C283890	4	0x80	TObject	0	True	4/4
+TWindowSubShortCutList	804D1E10	5	0x8C	TWindowMenuIconLine	8C283AF4	5	0x9C	TWindowMenuIconLine	0	True	5/5
+TWindowSubShortMail	804D1E30	4	0x60	TObject	8C2837DC	4	0x58	TObject	0	True	4/4
+TWindowSubStatusDisp	804D2EF0	4	0x74	TWindowBase	8C27DD6C	5	0x70	TWindowBase	-1	True	4/4
+TWindowSubSymbolChat	804D2F10	4	0x6C	TObject	8C282314	4	0x68	TObject	0	True	4/4
+TWindowSubSymbolChatFaceType	804D30B4	4	0x7D	TWindowBase	8C283D64	5	0x74	TWindowBase	-1	True	4/4
+TWindowSubSymbolChatHelp	804D30E4	4	0x74	TWindowBase	8C283D44	5	0x7C	TWindowBase	-1	True	4/4
+TWindowSubSymbolChatParts	804D31AC	4	0x7D	TWindowAddition	8C284010	5	0xA0	TWindowAddition	-1	True	4/4
+TWindowSubSymbolChatPartsSet	804D31C8	4	0x7D	TWindowChatSymbol	8C283FF0	5	0xA0	TWindowChatSymbol	-1	True	4/4
+TWindowSubTechnique	804D31F4	4	0x40	TObject	8C27FB44	4	0x3C	TObject	0	True	4/4
+TWindowTimer	804D3248	4	0x64	TWindowBase	8C283B64	5	0x6C	TWindowBase	-1	True	4/4
+TWindowUserSort	804D3420	4	0x8A	TWindowBase	8C283838	5	0x6C	TWindowBase	-1	True	4/4
+TeneFakeTecThunderEff	80490D28	4	0x348	TObject	8C270790	4	0x34C	TObject	0	True	4/4

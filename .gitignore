@@ -1,0 +1,11 @@
+# Données du disque de l'utilisateur : jamais versionnées.
+disc/
+*.zip
+*.rvz
+*.iso
+*.gcm
+*.cdi
+*.dol
+# Brouillon
+scratch/
+__pycache__/

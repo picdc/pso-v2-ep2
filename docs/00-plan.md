@@ -1,0 +1,141 @@
+# 00 — Plan : porter du contenu Ep1&2 vers Ver.2 et lier un binaire complet
+
+Ce plan s'appuie sur trois études : [02 formats](02-formats-gc-dc.md), [03 code](03-code-gc-dc.md),
+[04 édition des liens](04-edition-des-liens.md). Un **lot** est le travail d'un sous-agent Opus en une
+séance. Les essais Flycast et console sont faits par l'utilisateur.
+
+## 1. Ce que les études établissent
+
+- **Même jeu, recompilé.** Sur 674 classes communes, 667 ont le même parent. 93 % des slots de vtable
+  ont le même statut, surchargé ou hérité. Les constantes concordent. On peut donc lire le PowerPC
+  avec nos noms DC.
+- **Agencement différent.** `TObject` fait 0x1C octets sur GC et 0x20 sur DC. Les champs hérités sont
+  décalés, et 541 classes sur 571 ont une taille différente. On ne copie pas une structure GC : on la
+  traduit champ par champ.
+- **Contenu GC propre.** 327 classes, au moins 430 Ko de PPC, soit environ 275 Ko de SH-4. Par groupe :
+  ennemis Ep2 (56 Ko SH-4), boss 5 à 8 (70 Ko), objets de carte (52 Ko), interface (71 Ko, surtout des
+  écrans propres à la GC). Presque toutes ces classes ont un parent qui existe sur DC.
+- **Données.**
+  - Les conteneurs (PRS, AFS, GSL, BML) sont les mêmes ; seul le boutisme change.
+  - Les placements (`e.dat`, `o.dat`, `.evt`) sont **identiques à l'octet**.
+  - Les modèles `.nj` se convertissent facilement.
+  - Le format **GJ**, propre au GC, sert pour toute la géométrie des cartes et pour 296 des 303 modèles
+    d'objets. C'est le plus gros convertisseur à écrire.
+  - Les textures sont surtout en CMPR, à réencoder en PVR.
+  - Les bruitages (MusyX) sont durs à convertir. Les musiques ADX se copient.
+- **Édition des liens.** Un prototype a déjà relié 13 878 fonctions recompilées et 273 morceaux de
+  l'image. Le binaire obtenu est **identique à l'octet** à `DP_ADDRESS.JPN` décodé : j'ai refait ce
+  lien et retrouvé le sha1 `cf11fa9e…`. 98,45 % du code a une source exacte. Les données (966 Ko)
+  n'en ont pas ; il reste environ 2 400 mots ambigus dont on ne sait pas encore s'ils sont des
+  pointeurs.
+- **Place.**
+  - Tas `malloc9` : 1,6 à 2,8 Mo libres, réglable dans 8C03071C `system_init`.
+  - Le chargeur lit `DP_ADDRESS.JPN` à sa taille réelle, dans un tampon de 8 Mo.
+  - CD-R : environ 24 Mo libres, et environ 72 Mo de plus si l'on retire le film d'introduction.
+
+## 2. Les chantiers
+
+### L — Édition des liens (dans `decomp/`, phases de la décompilation)
+
+C'est le socle : sans lui, chaque ajout passe par un détour dans 10 Ko de zone libre.
+
+| # | Étape | Critère | Lots |
+|---|---|---|---:|
+| L1 | Relink A complet : objets mwshc, SHC et bibliothèques ; morceaux de l'image pour les fonctions `near`, l'assembleur et les données ; 27 conflits de noms réglés ; addend des `R_SH_DIR32` | sha1 identique ; outil versionné | 2 |
+| L2 | Chargeur et disque : lire le décodage de `1ST_READ.BIN` ; allonger `DP_ADDRESS.JPN` dans le CDI | Flycast démarre une image allongée | 1 |
+| L3 | Extension B : code lié à une adresse fixe en haut de la RAM, réserve prise au tas, branchements par détour, vtable ou table | Flycast : une fonction d'extension active, tas sain | 2 |
+| L4 | Table des pointeurs complète (0 mot non classé) | contre-épreuve sur un vidage | 2–3 |
+| L5 | Déplacement ciblé : déplacer une fonction ou une table, et réécrire toutes ses références | Flycast : une table allongée lue | 2 |
+
+L6 (tout le code déplaçable) et L7 (les données aussi) ne servent que si L5 ne suffit plus.
+
+### M — Correspondance GC ↔ DC (ici)
+
+| # | Étape | Critère | Lots |
+|---|---|---|---:|
+| M1 | Export Ghidra 12.1.2 de `PsoV3.dol` (projet dans `../scratch/`), avec les noms pso-gc portés en EU (`analysis/pso-gc-us-vers-eu.tsv`) | export rejouable par script | 1 |
+| M2 | Apparieur complet (vtables, chaînes, appels, constantes) | 8 000 fonctions GC nommées ou plus ; contrôle par les noms pso-gc | 2 |
+| M3 | Table des champs GC ↔ DC, tirée des accès dans les fonctions appariées | `TObject`, `TObjEnemy`, `TObjEneDD_ST`, `TWindowBase` complets | 1–2 |
+
+### I — Interface (code seulement, peu de données)
+
+Méthode ([03](03-code-gc-dc.md) §6) : on part de la classe sœur DC prouvée et on lit le PPC pour la
+logique. On écrit en C++ mwshc. Chaque amélioration est une option qu'on peut activer ou non.
+
+| # | Amélioration | ≈ SH-4 | Dépend de | Lots |
+|---|---|---:|---|---:|
+| I1 | Statut d'équipe détaillé (`TWindowPartyStatus`) | 0,5 Ko | M1 ; détour possible sans L3 | 1 |
+| I2 | Messages défilants, oui/non, coût | 0,6 Ko | M1 | 1 |
+| I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 |
+| I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 |
+| I5 | Échange entre joueurs | 2,4 Ko + réseau + newserv | M2, L3, protocole | 3 |
+
+Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'écran partagé à
+4 joueurs ne valent pas un portage.
+
+### F — Convertisseurs de données (ici)
+
+| # | Outil | Difficulté | Lots |
+|---|---|---|---:|
+| F1 | PRS, AFS, GSL, BML : lecture et écriture, boutisme | faible | 1 |
+| F2 | `nj-swap`, `njm-swap` (modèles chunk, mouvements) | faible | 1 |
+| F3 | `gvm2pvm` (CMPR → VQ ou 16 bits, twiddle) | moyenne | 1–2 |
+| F4 | ItemPMT, ItemPT, ItemRT : V3 → V2 | moyenne | 1 |
+| F5 | Textes PR2/PR3 : ajouter des noms d'objets côté DC | faible | 1 |
+| F6 | `gj2nj` (listes d'affichage GX → bandes chunk, matériaux) | forte | 3–4 |
+| F7 | Cartes : `n.rel` (avec F6), `c.rel`, `.tam` | forte | 3 |
+| F8 | Bruitages MusyX → banques MLT | forte | 2–3 |
+
+### O — Objets
+
+| # | Étape | Dépend de | Lots |
+|---|---|---|---:|
+| O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
+| O2 | Armes dont le modèle est en GJ | F6 | 1 par famille |
+| O3 | Objets dont l'effet est du code (spéciaux, effets d'arme) | M2, L3 | au cas par cas |
+
+### Z — Zones
+
+| # | Étape | Dépend de | Lots |
+|---|---|---|---:|
+| Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
+| Z2 | Tables de zones et d'étages au-delà de 18 entrées | L4 ou L5 | 2 |
+| Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) | M2, M3, F2, F3, L3 | 2 |
+| Z4 | Une zone Ep2 complète (Jungle Nord, par exemple) : carte, objets, ennemis, son | Z2, Z3, F6, F7, F8 | 6–10 |
+| Z5 | Un boss Ep2 | Z4 | 4–6 par boss |
+
+## 3. Ordre conseillé
+
+1. **L1, M1 en parallèle.** Le banc d'essai à sha1 identique et l'export GC. Pas de donnée nouvelle
+   dans le jeu.
+2. **L2, L3.** On peut alors ajouter du code sans limite de 10 Ko. Premier essai Flycast.
+3. **I1, I2.** Premières améliorations d'interface, petites et visibles.
+4. **M2, M3, F1–F5.** L'outillage commun aux objets et aux ennemis.
+5. **O1 puis Z1.** Une arme GC, puis Temple et Vaisseau en aventure.
+6. **Z3.** Un ennemi Ep2 sur une carte existante : il valide toute la chaîne (code, modèle, texture,
+   création).
+7. **F6, F7, F8, Z2, Z4.** Une vraie zone Ep2. C'est le gros du chantier : environ 20 à 30 lots avec
+   ses prérequis.
+8. I3–I5, O2–O3 et Z5 selon l'envie.
+
+Total jusqu'à Z3 : environ 20 lots. Une zone Ep2 complète ajoute 20 à 30 lots, et chaque boss 4 à 6.
+
+## 4. Risques
+
+- **Mémoire** : 16 Mo de RAM et 8 Mo de VRAM. Une zone Ep2 tiendrait en VRAM (environ 1,4 à 2 Mo
+  estimés). La RAM disponible pour le code et les modèles d'une zone n'est pas encore mesurée.
+- **Données des fonctions `near` et ambiguës** : un pointeur oublié ne se voit qu'à l'exécution
+  (L4).
+- **Réseau** : tout contenu nouveau désynchronise le jeu en ligne. Cibler le hors-ligne, ou adapter
+  newserv.
+- **Chargeur de l'EP** : non désassemblé ; à lire en L2 avant toute image allongée.
+- **GJ** : le format n'est documenté ni chez nous ni dans newserv. Il faut le lire dans le code GC
+  (M1, M2).
+
+## 5. Où vont les choses
+
+- Outils qui touchent l'exécutable DC (relink, extension, patchs) : `decomp/tools/`, dans des phases de
+  pso-v2-decomp, avec ses règles et ses preuves.
+- Outils GC et convertisseurs : `tools/` de ce dépôt.
+- Sources portées (C++ mwshc) : un dossier `port/` de ce dépôt. On le liera au binaire par L3.
+- Données converties et images : hors dépôt (`disc/`, `../scratch/`).

@@ -1,0 +1,2272 @@
+us_addr	name	us_size	eu_addr	methode
+8000FD54	main	0x100	8000FD54	identique
+80010C54	handle_6x9A_update_entity_stat	0x194	80010CCC	ancre+taille
+8001922C	VecCopy__FP3VecPC3Vec	0x1c	800192A4	ancre+taille
+800192F4	obj_getArrWord_254	0x10	8001936C	ancre+taille
+80019304	obj_setArrS16_FC	0x10	8001937C	ancre+taille
+80019314	obj_getArrU16_FC	0x10	8001938C	ancre+taille
+80019324	obj_clearArrS16_FC	0x18	8001939C	ancre+taille
+8001933C	obj_isState2_324	0x14	800193B4	ancre+taille
+80019350	obj_getS16_32E	0x8	800193C8	ancre+taille
+80019358	obj_getPtr2B0_20	0xc	800193D0	ancre+taille
+80019364	obj_getPtr2B0_1C	0xc	800193DC	ancre+taille
+80019370	obj_getS16_2BA	0x8	800193E8	ancre+taille
+80019378	obj_getS16_32C	0x8	800193F0	ancre+taille
+80019380	obj_testFlag_2E4	0x18	800193F8	ancre+taille
+80019398	obj_getS16_118	0x8	80019410	ancre+taille
+800193A0	obj_getS16_116	0x8	80019418	ancre+taille
+800193A8	obj_isState3_324	0x14	80019420	ancre+taille
+800193BC	obj_copyVec2_0	0x14	80019434	ancre+taille
+80019598	obj_setField96_1	0xc	80019610	ancre+taille
+800195A4	obj_testFlags30	0xc	8001961C	ancre+taille
+800195B0	obj_getField1c	0x8	80019628	ancre+taille
+800195B8	obj_clearFlags30	0x10	80019630	ancre+taille
+800195C8	obj_setFlags30	0x10	80019640	ancre+taille
+8001995C	__dt__10TAdADXlogoFv	0x58	800199D4	ancre+taille
+800199B4	__ct__10TAdADXlogoFv	0x74	80019A2C	ancre+taille
+80019A50	queue_destruction__7TObjectFv	0x10	80019AC8	ancre+taille
+80019A68	func_80019A68__Fv	0x24	80019AE0	ancre+taille
+80019EF8	TAdDrawLineTask__vt2	0x3c	80019F70	ancre+taille
+8001A0B4	__dt__15TAdDrawLineTaskFv	0x58	8001A12C	ancre+taille
+8001A10C	__ct__15TAdDrawLineTaskFv	0x2b0	8001A184	ancre+taille
+8001A448	allow_rendering__7TObjectFv	0x10	8001A4C0	ancre+taille
+8001A458	disallow_rendering__7TObjectFv	0x10	8001A4D0	ancre+taille
+8001B138	__dt__10TAdEndTextFv	0x58	8001B1B0	ancre+taille
+8001B190	__ct__10TAdEndTextFv	0x194	8001B208	ancre+taille
+8001BAC8	TAdRicoRing__vt2	0x78	8001BB40	ancre+taille
+8001BCB4	__dt__11TAdRicoRingFv	0x58	8001BD2C	ancre+taille
+8001BD0C	__ct__11TAdRicoRingFv	0xf4	8001BD84	ancre+taille
+8001C060	__dt__11TAdSEGAlogoFv	0x58	8001C0D8	ancre+taille
+8001C0B8	__ct__11TAdSEGAlogoFv	0x7c	8001C130	ancre+taille
+8001C28C	__dt__12TAdSoniclogoFv	0x58	8001C304	ancre+taille
+8001C2E4	__ct__12TAdSoniclogoFv	0x7c	8001C35C	ancre+taille
+8001C61C	TLoadCtrl__vt2	0x4	8001C694	ancre+taille
+8001CD70	TLoadingCur__vt2	0x20	8001CDE8	ancre+taille
+8001D198	TNowLoading__vt2	0x4	8001D210	ancre+taille
+8001E53C	bswap__12player_statsFv	0x8c	8001E5B4	ancre+taille
+8002861C	handle_6x12_dragon_boss_actions	0x44	80028694	ancre+taille
+800286B8	handle_6x11_dragon_boss_actions	0x44	80028730	ancre+taille
+80028748	handle_6x10_dragon_boss_actions	0x44	800287C0	ancre+taille
+8002B1C0	__dt__17TBoss1DragonColliFv	0x90	8002B238	ancre+taille
+8002B694	TBoss1DragonDemo__vt2	0x4	8002B70C	ancre+taille
+8002B6EC	__dt__16TBoss1DragonDemoFv	0x58	8002B764	ancre+taille
+8002B744	__ct__16TBoss1DragonDemoFv	0xfc	8002B7BC	ancre+taille
+8002B840	TBoss1DragonEffBreath__vt2	0x4	8002B8B8	ancre+taille
+8002B9CC	TBoss1DragonEffBullet__vt2	0x4	8002BA44	ancre+taille
+8002BD34	TBoss1DragonEffTail__vt2	0x4	8002BDAC	ancre+taille
+8002BF00	TBoss1DragonEffTail__vt18	0x2c	8002BF78	ancre+taille
+80033FAC	handle_6x14_de_rol_le_boss_actions_with_target	0x44	80034024	ancre+taille
+80033FF0	handle_6x13_de_rol_le_boss_actions	0x44	80034068	ancre+taille
+800366C0	__dt__9TBoss2FinFv	0x58	80036738	ancre+taille
+80036718	__ct__9TBoss2FinFv	0xa8	80036790	ancre+taille
+80036848	TBoss2Joint__vt2	0x4	800368C0	ancre+taille
+8003684C	TBoss2Joint__vt103	0x4	800368C4	ancre+taille
+80036C8C	TBoss2Joint__vt59	0x4	80036D04	ancre+taille
+80036D40	TBoss2Joint__vt61	0x10	80036DB8	ancre+taille
+80036D50	TBoss2Joint__vt26	0x4	80036DC8	ancre+taille
+80037058	TBoss2Joint__vt42	0x4	800370D0	ancre+taille
+8003705C	TBoss2Joint__vt43	0x4	800370D4	ancre+taille
+80037060	TBoss2Joint__vt44	0x4	800370D8	ancre+taille
+80037064	TBoss2Joint__vt45	0x4	800370DC	ancre+taille
+80037068	TBoss2Joint__vt46	0x4	800370E0	ancre+taille
+8003706C	TBoss2Joint__vt47	0x4	800370E4	ancre+taille
+80037070	TBoss2Joint__vt48	0x4	800370E8	ancre+taille
+800372EC	TBoss2LaserLight__vt2	0x4	80037364	ancre+taille
+800381F8	TBoss2Mine__vt108	0x4	80038270	ancre+taille
+800381FC	TBoss2Mine__vt107	0x4	80038274	ancre+taille
+80038608	TBoss2Mine__vt104	0x4	80038680	ancre+taille
+8003860C	TBoss2Mine__vt103	0x4	80038684	ancre+taille
+800389E0	TBoss2Mine__vt59	0x4	80038A58	ancre+taille
+800389E4	TBoss2Mine__vt60	0x20	80038A5C	ancre+taille
+80038A04	TBoss2Mine__vt61	0x30	80038A7C	ancre+taille
+80038A34	TBoss2Mine__vt26	0x4	80038AAC	ancre+taille
+80038DA8	TBoss2Mine__vt42	0x4	80038E20	ancre+taille
+80038DAC	TBoss2Mine__vt43	0x4	80038E24	ancre+taille
+80038DB0	TBoss2Mine__vt44	0x4	80038E28	ancre+taille
+80038DB4	TBoss2Mine__vt45	0x4	80038E2C	ancre+taille
+80038DB8	TBoss2Mine__vt46	0x4	80038E30	ancre+taille
+80038DBC	TBoss2Mine__vt47	0x4	80038E34	ancre+taille
+80038DC0	TBoss2Mine__vt48	0x4	80038E38	ancre+taille
+80038DC4	TBoss2Mine__vt49	0x4	80038E3C	ancre+taille
+80038DC8	TBoss2Mine__vt50	0x4	80038E40	ancre+taille
+8003913C	TBoss2PhotonPad__vt2	0x4	800391B4	ancre+taille
+80039230	__dt__15TBoss2PhotonPadFv	0x58	800392A8	ancre+taille
+80039288	__ct__15TBoss2PhotonPadFv	0xb4	80039300	ancre+taille
+80039EF8	__dt__14TBoss2TentacleFv	0x58	80039F70	ancre+taille
+80039F50	__ct__14TBoss2TentacleFv	0x158	80039FC8	ancre+taille
+8003A9D4	TObjBoss2Dust__vt2	0x28	8003AA4C	ancre+taille
+8003AA44	__dt__13TObjBoss2DustFv	0x58	8003AABC	ancre+taille
+8003AA9C	__ct__13TObjBoss2DustFv	0x64	8003AB14	ancre+taille
+8003AB7C	run_task__17TObjBoss2DustCtrlFv	0x104	8003ABF4	ancre+taille
+8003AC80	__dt__17TObjBoss2DustCtrlFv	0x58	8003ACF8	ancre+taille
+8003AED4	run_task__19TObjBoss2RaftSplashFv	0x90	8003AF4C	ancre+taille
+8003AF64	__dt__19TObjBoss2RaftSplashFv	0x58	8003AFDC	ancre+taille
+8003CA2C	handle_6x85_vol_opt_phase2_boss_actions	0x54	8003CAA4	ancre+taille
+8003CA80	handle_6x84_vol_opt_boss_actions	0x50	8003CAF8	ancre+taille
+8003CBA4	handle_6x17_set_entity_position_and_angle	0x74	8003CC1C	ancre+taille
+8003CC78	handle_6x16_vol_opt_boss_actions	0x50	8003CCF0	ancre+taille
+8003CCC8	handle_6x15_vol_opt_boss_actions	0x170	8003CD40	ancre (taille differente 0x170/0x3c)
+8003EB30	TBoss3Volopt__vt2	0x4	8003EBA8	ancre+taille
+8003F3DC	set_flag_3__7TObjectFv	0x10	8003F454	ancre+taille
+80040D70	run_task__16TBoss3VoloptCtrlFv	0x15c	80040DE8	ancre+taille
+80040ECC	__dt__16TBoss3VoloptCtrlFv	0x58	80040F44	ancre+taille
+80045238	handle_6x18_vol_opt2_boss_actions	0xf0	800452B0	ancre+taille
+8004A814	__dt__17TObjVoloptShutterFv	0x58	8004A88C	ancre+taille
+8004A86C	__ct__17TObjVoloptShutterFv	0xa0	8004A8E4	ancre+taille
+8004BBC4	TBoss4DarkFalz__vt2	0x4	8004BC3C	ancre+taille
+8004BC4C	TBoss4DarkFalz__vt61	0x4	8004BCC4	ancre+taille
+8004BFA4	handle_6x19_dark_falz_actions	0xf8	8004C01C	ancre+taille
+8005049C	__dt__11TObjDFYutaiFv	0x58	80050514	ancre+taille
+800504F4	__ct__11TObjDFYutaiFv	0xb4	8005056C	ancre+taille
+80050EB4	run_task__11TObjDFJisinFv	0x110	80050F2C	ancre+taille
+80050FC4	__dt__11TObjDFJisinFv	0x58	8005103C	ancre+taille
+800510EC	run_task__16TObjDFBeamCursorFv	0x4c	80051164	ancre+taille
+80051138	__dt__16TObjDFBeamCursorFv	0x58	800511B0	ancre+taille
+8005123C	run_task__13TObjDFRecBallFv	0x188	800512B4	ancre+taille
+800513C4	__dt__13TObjDFRecBallFv	0x6c	8005143C	ancre+taille
+80051580	run_task__13TObjDFRecoverFv	0x198	800515F8	ancre+taille
+80051718	__dt__13TObjDFRecoverFv	0x6c	80051790	ancre+taille
+80051850	run_task__16TObjDFTenchuFuruFv	0x7c	800518C8	ancre+taille
+800518CC	__dt__16TObjDFTenchuFuruFv	0x6c	80051944	ancre+taille
+80055780	TBoss4Zanzo__vt1	0x38	800557F8	ancre+taille
+800557B8	__dt__11TBoss4ZanzoFv	0x58	80055830	ancre+taille
+80055810	__ct__11TBoss4ZanzoFv	0x5c	80055888	ancre+taille
+80055A80	TBoss4Type2__vt35	0x4	80055AF8	ancre+taille
+80055AD4	TBoss4Type2__vt24	0x34	80055B4C	ancre+taille
+80055F1C	TBoss4Type2__vt20	0x4	80055F94	ancre+taille
+80056340	TBoss4Type2__vt14	0x4	800563B8	ancre+taille
+800564EC	TBoss4Type2__vt11	0x4	80056564	ancre+taille
+80056610	TBoss4Type2__vt8	0x2c	80056688	ancre+taille
+80056690	TBoss4Type2__vt5	0x4	80056708	ancre+taille
+80056694	TBoss4Type2__vt4	0xc	8005670C	ancre+taille
+800584D0	TBoss4Type3__vt40	0x14	80058548	ancre+taille
+80058754	TBoss4Type3__vt38	0xa4	800587CC	ancre+taille
+800587F8	TBoss4Type3__vt37	0x50	80058870	ancre+taille
+800589B4	TBoss4Type3__vt35	0x30	80058A2C	ancre+taille
+800589E4	TBoss4Type3__vt34	0x64	80058A5C	ancre+taille
+80058B48	TBoss4Type3__vt32	0x30	80058BC0	ancre+taille
+80058B78	TBoss4Type3__vt31	0x28	80058BF0	ancre+taille
+80058DAC	TBoss4Type3__vt28	0x28	80058E24	ancre+taille
+80059378	TBoss4Type3__vt5	0x4	800593F0	ancre+taille
+80059410	TBoss4Type3__vt1	0x34	80059488	ancre+taille
+80059444	TBoss4Type3__vt0	0xc	800594BC	ancre+taille
+8005B214	TObjBs4CutAtk__vt2	0x4	8005B28C	ancre+taille
+8005B374	__dt__13TObjBs4CutAtkFv	0x58	8005B3EC	ancre+taille
+8005B3CC	__ct__13TObjBs4CutAtkFv	0xa0	8005B444	ancre+taille
+8005C7B8	TBoss4Uro__vt61	0x48	8005C830	ancre+taille
+8005CF10	TBoss4Uro__vt2	0x4	8005CF88	ancre+taille
+80064BC4	handle_6xA0_gal_gryphon_boss_actions	0x44	80064C3C	ancre+taille
+80064C50	handle_6x9F_gal_gryphon_boss_actions	0x44	80064CC8	ancre+taille
+80066170	__dt__18TBoss5GryphonColliFv	0x74	800661E8	ancre+taille
+80066540	TBoss5GryphonDemo__vt2	0x4	800665B8	ancre+taille
+800665A4	__dt__17TBoss5GryphonDemoFv	0x58	8006661C	ancre+taille
+800665FC	__ct__17TBoss5GryphonDemoFv	0xb4	80066674	ancre+taille
+800666F8	TBoss5GryphonShockWave__vt2	0x4	80066770	ancre+taille
+80066A88	TBoss5GryphonSnarl__vt2	0x4	80066B00	ancre+taille
+8006715C	run_task__13TObjBoss5CtrlFv	0x9c	800671D4	ancre+taille
+800671F8	__dt__13TObjBoss5CtrlFv	0xc4	80067270	ancre+taille
+80067490	TObjCollision__vt2	0x4	80067508	ancre+taille
+80067494	TObjCollision__vt1	0x4	8006750C	ancre+taille
+8006EB1C	__dt__16TObjBagWarnWin4PFv	0x58	8006EB94	ancre+taille
+8006EB74	__ct__16TObjBagWarnWin4PFv	0x50	8006EBEC	ancre+taille
+8006EE7C	__dt__14TObjBagWarnWinFv	0x58	8006EEF4	ancre+taille
+8006EED4	__ct__14TObjBagWarnWinFv	0x50	8006EF4C	ancre+taille
+80071DFC	__dt__12TPlyCharDataFv	0x50	80071E38	decalage de bloc+taille
+80071E4C	__dt__14TPlyDispConfigFv	0x5c	80071E88	decalage de bloc+taille
+80071F58	__ct__14TPlyDispConfigFv	0x38	80071F94	decalage de bloc+taille
+80072034	init__6gc_tagFv	0x14	80072070	decalage de bloc+taille
+8007214C	__ct__12TPlyCharDataFv	0x3c	800721C4	ancre (taille differente 0x3c/0x4c)
+800721D4	init__17TPlyInventoryItemFv	0x44	80072210	decalage de bloc+taille
+80072230	handle_6x9D_set_challenge_dead_flag	0x7c	8007226C	decalage de bloc+taille
+80072358	handle_6x97_select_challenge_mode_failure_option	0x60	80072394	decalage de bloc+taille
+800723B8	handle_6x95_set_challenge_time	0x90	800723F4	decalage de bloc+taille
+80072494	handle_6x8A_show_challenge_time_records_window	0x5c	800724D0	decalage de bloc+taille
+8007252C	handle_6x7C_set_challenge_records	0xb4	80072568	decalage de bloc+taille
+80073220	run_task__18TObjChallengeRetryFv	0xc4	80073230	ancre+taille
+800732E4	__dt__18TObjChallengeRetryFv	0x7c	800732F4	ancre+taille
+80073C20	run_task__15TObjDeadListWinFv	0x74	80073C30	ancre+taille
+80073C94	__dt__15TObjDeadListWinFv	0x58	80073CA4	ancre+taille
+80073F74	__dt__15TObjNewFloorWinFv	0x58	80073F68	ancre+taille
+80073FCC	__ct__15TObjNewFloorWinFv	0x68	80073FC0	ancre (taille differente 0x68/0x60)
+80074598	__dt__13TObjResultWinFv	0x58	80074524	ancre+taille
+800745F0	__ct__13TObjResultWinFv	0x74	8007457C	ancre+taille
+80074970	run_task__15TObjSoloPlayWinFv	0x44	800748FC	ancre+taille
+800749B4	__dt__15TObjSoloPlayWinFv	0x58	80074940	ancre+taille
+80074AA4	run_task__16TObjTagChallengeFv	0x48	80074A30	ancre+taille
+80074AEC	__dt__16TObjTagChallengeFv	0x58	80074A78	ancre+taille
+80074D18	__dt__13TObjCHTimeWinFv	0x58	80074CA4	ancre+taille
+80074D70	__ct__13TObjCHTimeWinFv	0x4c	80074CFC	ancre+taille
+80076A00	run_task__13TObjWarnChimeFv	0x44	80076984	ancre+taille
+80076A44	__dt__13TObjWarnChimeFv	0x58	800769C8	ancre+taille
+80076E6C	__ct__16TPlyGuildCardTagFUsUl	0x18	80076DF0	ancre+taille
+80076E98	handle_6x07_symbol_chat	0xb0	80076E1C	ancre+taille
+80077BBC	__ct__16TPlyGuildCardTagFv	0x4	80077B40	ancre+taille
+80078490	__dt__10TTcpSocketFv	0x84	80078414	ancre+taille
+80078514	recv__10TTcpSocketFv	0x64	80078498	ancre+taille
+80078578	notify__10TTcpSocketFss	0xa8	800784FC	ancre+taille
+80078620	send__10TTcpSocketFPUcUl	0x15c	800785A4	ancre+taille
+8007877C	send__10TTcpSocketFPUc	0x120	80078700	ancre+taille
+8007889C	test_connection__10TTcpSocketFv	0x128	80078820	ancre+taille
+800789C4	some_stub__10TTcpSocketFv	0x4	80078948	ancre+taille
+800789C8	stat__10TTcpSocketFv	0x4c	8007894C	ancre+taille
+80078A14	close__10TTcpSocketFv	0x74	80078998	ancre+taille
+80078A88	open__10TTcpSocketFv	0x1e4	80078A0C	ancre+taille
+80078C6C	is_empty__7TSocketFv	0x48	80078BF0	ancre+taille
+80078CB4	next__7TSocketFv	0x3c	80078C38	ancre+taille
+80078CF0	set_port__7TSocketFUl	0x34	80078C74	ancre+taille
+80078D24	set_ip_address__7TSocketFUl	0x30	80078CA8	ancre+taille
+80078D54	resolve_domain__7TSocketFPc	0x26c	80078CD8	ancre+taille
+80078FC0	__ct__7TSocketFP7TObject	0x78	80078F44	ancre+taille
+80079038	get_sock_status_name__Fs	0x18	80078FBC	ancre+taille
+80079050	to_be_uint16_t__FUs	0x24	80078FD4	ancre+taille
+80079074	to_le_uint16_t__FUs	0x24	80078FF8	ancre+taille
+80079098	__dt__7TSocketFv	0x58	8007901C	ancre+taille
+8007AE8C	handle_6x06_send_guild_card	0x84	8007AE10	ancre+taille
+8007B434	__as__16TPlyGuildCardTagFRC16TPlyGuildCardTag	0x24	8007B3B8	ancre+taille
+8007B7EC	bswap__16TPlyGuildCardTagFv	0x38	8007B770	ancre+taille
+8007B850	TObjPlayer__vt10	0x8	8007B7D4	ancre+taille
+8007BF8C	encrypt__18PSOV3EncryptionTCPFPvi	0x88	8007BF10	ancre+taille
+8007C014	reset__18PSOV3EncryptionTCPFUl	0x30	8007BF98	ancre+taille
+8007C044	__dt__18PSOV3EncryptionTCPFv	0x4c	8007BFC8	ancre+taille
+8007C090	__ct__18PSOV3EncryptionTCPFv	0x3c	8007C014	ancre+taille
+8007EB1C	debug_print__FPCc	0x4		non trouve
+8007EB74	__dl__FPv	0x20		non trouve
+8007F6EC	TDLGraph__vt1	0x4		non trouve
+8007FD30	TDuelEffectCtrl__vt2	0x4	8007FCF8	ancre+taille
+80080238	__dt__17TDuelEffectNumberFv	0x58	80080200	ancre+taille
+80080290	__ct__17TDuelEffectNumberFv	0x68	80080258	ancre+taille
+8008066C	__dt__17TDuelEffectStringFv	0x58	80080634	ancre+taille
+800806C4	__ct__17TDuelEffectStringFv	0x68	8008068C	ancre+taille
+8008255C	__dt__12TEffCliticalFv	0x58	80082524	ancre+taille
+800825B4	__ct__12TEffCliticalFv	0x80	8008257C	ancre+taille
+80082B28	__dt__7TEffectFv	0x60	80082AF0	ancre+taille
+80083B8C	func_80083a00__Fv	0x160	80083B54	ancre+taille
+80083D54	camera_stuff__Fv	0x1b0	80083D1C	ancre+taille
+80084864	run_task__9TEffGuardFv	0x88	8008482C	ancre+taille
+800848EC	__dt__9TEffGuardFv	0x58	800848B4	ancre+taille
+800849F8	run_task__7TEffHitFv	0xd8	800849C0	ancre+taille
+80084AD0	__dt__7TEffHitFv	0x58	80084A98	ancre+taille
+80085330	__dt__15TEffStarLight2DFv	0x58	800852F8	ancre+taille
+80085388	__ct__15TEffStarLight2DFv	0x98	80085350	ancre+taille
+80085420	TEffStarLightChild__vt2	0x4	800853E8	ancre+taille
+800855A0	__dt__18TEffStarLightChildFv	0x58	80085568	ancre+taille
+800855F8	__ct__18TEffStarLightChildFv	0x17c	800855C0	ancre+taille
+80088020	__dt__13TParticleCtrlFv	0x58	80087FE8	ancre+taille
+80088078	__ct__13TParticleCtrlFv	0x128	80088040	ancre+taille
+8008C6F0	TEnding__vt2	0x4	8008C6B8	ancre+taille
+8008CE08	TEndingAB__vt1	0x20	8008CDD0	ancre+taille
+8008CE28	__dt__9TEndingABFv	0x58	8008CDF0	ancre+taille
+8008CE80	__ct__9TEndingABFv	0x9c	8008CE48	ancre+taille
+8008D37C	__dt__8TEndingCFv	0x58	8008D344	ancre+taille
+8008D3D4	__ct__8TEndingCFv	0x164	8008D39C	ancre+taille
+8008D5FC	TObjEneBalClaw__vt37	0x48	8008D5C4	ancre+taille
+8008D644	TObjEneBalClaw__vt34	0x48	8008D60C	ancre+taille
+8008DBF4	TObjEneBalClaw__vt59	0x4	8008DBBC	ancre+taille
+8008DBF8	TObjEneBalClaw__vt57	0x4	8008DBC0	ancre+taille
+8008DBFC	TObjEneBalClaw__vt28	0x8	8008DBC4	ancre+taille
+80092C90	TObjEneRe7Berura__vt103	0x3c	80092C58	ancre+taille
+80095390	TObjEneRe7Berura__vt59	0x4	80095358	ancre+taille
+800953F8	TObjEneRe7Berura__vt61	0x30	800953C0	ancre+taille
+80095428	TObjEneRe7Berura__vt26	0x4	800953F0	ancre+taille
+80097274	TObjEneDf2Bringer__vt103	0x3c	8009723C	ancre+taille
+800994FC	TObjEneDf2Bringer__vt86	0x4	800994C4	ancre+taille
+80099550	TObjEneDf2Bringer__vt59	0x4	80099518	ancre+taille
+800995C4	TObjEneDf2Bringer__vt61	0x30	8009958C	ancre+taille
+800995F4	TObjEneDf2Bringer__vt26	0x4	800995BC	ancre+taille
+8009B198	TObjEneMe1CanadinLeader__vt107	0x18	8009B160	ancre+taille
+8009E2F4	TObjEneMe1Canadin__vt114	0x8	8009E2BC	ancre+taille
+8009E2FC	TObjEneMe1Canadin__vt115	0x4	8009E2C4	ancre+taille
+8009E3C0	TObjEneMe1Canadin__vt107	0x8	8009E388	ancre+taille
+8009E768	TObjEneMe1Canadin__vt105	0x4	8009E730	ancre+taille
+800A0B1C	TObjEneDarkGunCenter__vt2	0x4	800A0AE4	ancre+taille
+800A384C	__dt__12TEneEffHamonFv	0x58	800A3814	ancre+taille
+800A38A4	__ct__12TEneEffHamonFv	0x104	800A386C	ancre+taille
+800AFD64	TObjEneBm3Fly__vt103	0x4	800AFD2C	ancre+taille
+800B1944	TObjEneBm3Fly__vt87	0x34	800B190C	ancre+taille
+800B1BD4	TObjEneBm3Fly__vt59	0x4	800B1B9C	ancre+taille
+800B1BD8	TObjEneBm3Fly__vt60	0x30	800B1BA0	ancre+taille
+800B1C74	TObjEneBm3Fly__vt26	0x4	800B1C3C	ancre+taille
+800BC94C	TObjGrassWeb__vt2	0x4	800BC914	ancre+taille
+800BCFD4	TObjGrass__vt60	0x38	800BCF9C	ancre+taille
+800BD0D8	TObjGrass__vt59	0x34	800BD0A0	ancre+taille
+800C8068	handle_6x09_legacy_kill_enemy	0x68	800C8030	ancre+taille
+800C8E78	TObjEneMe1Gee__vt112	0x3c	800C8E40	ancre+taille
+800CB578	TObjEneMe1Gee__vt114	0x8	800CB540	ancre+taille
+800CB580	TObjEneMe1Gee__vt115	0x4	800CB548	ancre+taille
+800CB67C	TObjEneMe1Gee__vt107	0x8	800CB644	ancre+taille
+800CB948	TObjEneMe1Gee__vt102	0x20	800CB910	ancre+taille
+800CBA7C	TObjEneMe1Gee__vt105	0x4	800CBA44	ancre+taille
+800CBC30	TObjEneMe1Gee__vt87	0x20	800CBBF8	ancre+taille
+800CBFC0	TObjEneMe1Gee__vt99	0x50	800CBF88	ancre+taille
+800CC24C	TObjEneMe1Gee__vt59	0x4	800CC214	ancre+taille
+800CC250	TObjEneMe1Gee__vt60	0x30	800CC218	ancre+taille
+800CC2B8	TObjEneMe1Gee__vt26	0x4	800CC280	ancre+taille
+800D7A2C	__dt__12TAttackTraceFv	0x58	800D79F4	ancre+taille
+800D82BC	__dt__9TDeadSpotFv	0x58	800D8284	ancre+taille
+800D8314	__ct__9TDeadSpotFv	0x494	800D82DC	ancre+taille
+800E3A84	TObjEneMe3ShinowaMirage__vt110	0x4	800E3A4C	ancre+taille
+800E3C98	TObjEneMe3ShinowaMirage__vt106	0x4	800E3C60	ancre+taille
+800E3C9C	TObjEneMe3ShinowaMirage__vt105	0x24	800E3C64	ancre+taille
+800E3CC0	TObjEneMe3ShinowaMirage__vt104	0x8	800E3C88	ancre+taille
+800E3CC8	TObjEneMe3ShinowaMirage__vt103	0x4	800E3C90	ancre+taille
+800E44D8	TObjEneMe3ShinowaReal__vt109	0x20	800E44A0	ancre+taille
+800E4614	TObjEneMe3ShinowaReal__vt60	0x34	800E45DC	ancre+taille
+800E4648	TObjEneMe3ShinowaReal__vt61	0x34	800E4610	ancre+taille
+800E7288	TObjEneMe3Shinowa__vt105	0x4	800E7250	ancre+taille
+800E76F0	TObjEneMe3Shinowa__vt61	0x30	800E76B8	ancre+taille
+800EAC04	TObjEneSlimeOne__vt61	0x30	800EABCC	ancre+taille
+800EBBA8	TObjEneSlime__vt61	0x20	800EBB70	ancre+taille
+800ECA38	TObjEneRe4Bit__vt104	0x4	800ECA00	ancre+taille
+800ECA3C	TObjEneRe4Bit__vt103	0x4	800ECA04	ancre+taille
+800ED62C	TObjEneRe4Bit__vt59	0x4	800ED5F4	ancre+taille
+800ED6CC	TObjEneRe4Bit__vt26	0x4	800ED694	ancre+taille
+800EDB74	TObjEneRe4Bit__vt42	0x4	800EDB3C	ancre+taille
+800EDB78	TObjEneRe4Bit__vt43	0x4	800EDB40	ancre+taille
+800EDB7C	TObjEneRe4Bit__vt44	0x4	800EDB44	ancre+taille
+800EDB80	TObjEneRe4Bit__vt45	0x4	800EDB48	ancre+taille
+800EDB84	TObjEneRe4Bit__vt46	0x4	800EDB4C	ancre+taille
+800EDB88	TObjEneRe4Bit__vt47	0x4	800EDB50	ancre+taille
+800EDB8C	TObjEneRe4Bit__vt48	0x4	800EDB54	ancre+taille
+800EDB90	TObjEneRe4Bit__vt49	0x4	800EDB58	ancre+taille
+800EDB94	TObjEneRe4Bit__vt50	0x4	800EDB5C	ancre+taille
+800EDC90	TObjEneRe4Sorcerer__vt103	0x3c	800EDC58	ancre+taille
+800EFE90	TObjEneRe4Sorcerer__vt59	0x4	800EFE58	ancre+taille
+800EFED8	TObjEneRe4Sorcerer__vt61	0x30	800EFEA0	ancre+taille
+800EFF08	TObjEneRe4Sorcerer__vt26	0x4	800EFED0	ancre+taille
+800F0CE8	TObjEneMe3StelthReal__vt109	0x4	800F0CB0	ancre+taille
+800F0D58	TObjEneMe3StelthReal__vt60	0x20	800F0D20	ancre+taille
+800F0D78	TObjEneMe3StelthReal__vt61	0x20	800F0D40	ancre+taille
+800F4984	TObjEneMe3Stelth__vt109	0x4	800F494C	ancre+taille
+800F4A18	TObjEneMe3Stelth__vt105	0x4	800F49E0	ancre+taille
+800F4F98	TObjEneMe3Stelth__vt61	0x30	800F4F60	ancre+taille
+800F5EE0	run_task__11TObjControlFv	0x354	800F5EA8	ancre+taille
+800F6234	__dt__11TObjControlFv	0x58	800F61FC	ancre+taille
+800F62E0	handle_6x9C_set_enemy_low_game_flags_ultimate	0x13c	800F62A8	ancre+taille
+800F6464	handle_6x0A_update_enemy_state	0xac	800F642C	ancre+taille
+800F794C	clear_flag_3__7TObjectFv	0x10	800F78C0	ancre+taille
+800F7BCC	TEnemyTaskList__vt1	0x4	800F7B40	ancre+taille
+800F7C18	__dt__14TEnemyTaskListFv	0x6c	800F7B8C	ancre+taille
+800FB494	TFogCtrl__vt2	0x4	800FB684	ancre+taille
+800FC800	__dt__14TFontSmallHelpFv	0x58	800FC9F0	ancre+taille
+800FC858	__ct__14TFontSmallHelpFv	0xc4	800FCA48	ancre+taille
+800FD47C	__dt__14TFontSmallTaskFv	0x58	800FD66C	ancre+taille
+800FD4D4	__ct__14TFontSmallTaskFv	0x120	800FD6C4	ancre+taille
+800FE554	__ct__24TObjWaitEntryHairMoveSimFv	0x4c	800FE744	ancre+taille
+800FE7DC	__dt__24TObjWaitEntryHairMoveSimFv	0x58	800FE9CC	ancre+taille
+800FE930	__ct__19TObjEZBoneRotPlayerFv	0x58	800FEB20	ancre+taille
+800FED4C	__dt__17TObjEZBoneRotBaseFv	0x58	800FEF3C	ancre+taille
+800FEE2C	__dt__19TObjEZBoneRotPlayerFv	0x58	800FF01C	ancre+taille
+800FF9B8	__dt__14TObjEZRopeBaseFv	0x74	800FFBA8	ancre+taille
+800FFCCC	run_task__18TObjTailsTailsMoveFv	0x44	800FFEBC	ancre+taille
+800FFD10	__dt__18TObjTailsTailsMoveFv	0x58	800FFF00	ancre+taille
+8010064C	ret_8010064C	0x8	8010083C	ancre+taille
+80100654	ret_80100654	0x8	80100844	ancre+taille
+8010065C	ret_8010065C	0x8	8010084C	ancre+taille
+80100664	ret_80100664	0x8	80100854	ancre+taille
+8010066C	ret_8010066C	0x8	8010085C	ancre+taille
+80101350	handle_6x61_activate_mag_effect	0x6c	80101540	ancre+taille
+80101E2C	handle_6x5E_buy_shop_item	0x50	8010201C	ancre+taille
+80101F38	handle_6x5D_drop_stacked_item	0xb4	80102128	ancre+taille
+801021AC	handle_6x59_pick_up_item	0x150	8010239C	ancre+taille
+80103368	__ct__13TItemAttackerFv	0xa4	80103558	ancre+taille
+801034C4	__dt__13TItemAttackerFv	0x58	801036B4	ancre+taille
+8010351C	TItemAttacker__vt1	0x2c	8010370C	ancre+taille
+80103748	handle_6x63_destroy_floor_item	0x58	80103938	ancre+taille
+80105C18	run_task__19TItemDisconnectCtrlFv	0x4c	80105E08	ancre+taille
+80105C64	__dt__19TItemDisconnectCtrlFv	0x58	80105E54	ancre+taille
+8010650C	TItemDrop__vt1	0x4	801066FC	ancre+taille
+80107B90	__dt__12TItemDropSubFv	0x60	80107D80	ancre+taille
+80108254	hook__15TItemEffBringerFv	0x70	80108444	ancre+taille
+801082C4	__dt__15TItemEffBringerFv	0x88	801084B4	ancre+taille
+8010834C	__ct__15TItemEffBringerFv	0x164	8010853C	ancre+taille
+801086B8	run_task__12TItemEffCaneFv	0x9c	801088A8	ancre+taille
+80108754	__dt__12TItemEffCaneFv	0x64	80108944	ancre+taille
+80108974	run_task__13TItemEffEquipFv	0x48	80108B64	ancre+taille
+801089BC	__dt__13TItemEffEquipFv	0x64	80108BAC	ancre+taille
+80108D6C	run_task__13TItemEffFlameFv	0x134	80108F5C	ancre+taille
+80108EA0	__dt__13TItemEffFlameFv	0x64	80109090	ancre+taille
+8010900C	run_task__14TItemEffHeavenFv	0x21c	801091FC	ancre+taille
+80109228	__dt__14TItemEffHeavenFv	0x80	80109418	ancre+taille
+80109568	run_task__15TItemEffLandHitFv	0x2c	80109758	ancre+taille
+80109594	__dt__15TItemEffLandHitFv	0x58	80109784	ancre+taille
+80109670	hook__13TItemEffLavisFv	0x4	80109860	ancre+taille
+80109674	__dt__13TItemEffLavisFv	0x58	80109864	ancre+taille
+80109798	__dt__15TItemShootModelFv	0x58	80109988	ancre+taille
+801097F0	__ct__17TItemEffNeedlePosFv	0x184	801099E0	ancre+taille
+80109B5C	__ct__14TItemEffNeedleFv	0x9c	80109D4C	ancre+taille
+80109EB4	__ct__18TItemEffNeedleBaseFv	0x8c	8010A0A4	ancre+taille
+80109F40	__dt__14TItemEffNeedleFv	0x58	8010A130	ancre+taille
+80109F98	__dt__18TItemEffNeedleBaseFv	0x58	8010A188	ancre+taille
+80109FF8	__dt__17TItemEffNeedlePosFv	0x58	8010A1E8	ancre+taille
+8010A5E0	__ct__14TItemEffShieldFv	0x70	8010A7D0	ancre+taille
+8010A6B8	__dt__14TItemEffShieldFv	0x58	8010A8A8	ancre+taille
+8010A944	TItemEquipBase__vt42	0x4	8010AB34	ancre+taille
+8010C700	bswap__9TItemDataFv	0x38	8010C8F0	ancre+taille
+8010E344	init__9TItemDataFv	0x4c	8010E528	ancre+taille
+80110540	TItemLoad__vt1	0x20	80110724	ancre+taille
+80110560	__ct__9TItemLoadFv	0x4c	80110744	ancre+taille
+80110804	__dt__9TItemLoadFv	0x58	801109E8	ancre+taille
+80110938	__dt__18TItemLockCountCtrlFv	0x64	80110B1C	ancre+taille
+80112D94	TItemMag__vt15	0x20	80112F78	ancre+taille
+80113428	TItemMag__vt13	0x20	80113600	ancre+taille
+8011370C	TItemMag__vt16	0x2c	801138E4	ancre+taille
+80113954	TItemMag__vt44	0x48	80113B2C	ancre+taille
+8011472C	run_task__15TItemMagGrowEffFv	0xec	80114904	ancre+taille
+80114818	__dt__15TItemMagGrowEffFv	0x74	801149F0	ancre+taille
+801158E0	disallow_rendering_shadows__7TObjectFv	0x10	80115AB8	ancre+taille
+801159C8	__dt__13TItemMenuCtrlFv	0x60	80115BA0	ancre+taille
+80115F28	handle_6x66_use_star_atomizer	0xdc	80116100	ancre+taille
+80116318	TItemObject__vt42	0x34	801164F0	ancre+taille
+80117B2C	TItemProArmor__vt14	0x2c	80117D04	ancre+taille
+8011829C	TItemProShield__vt44	0x20	80118474	ancre+taille
+801182BC	TItemProShield__vt49	0x4	80118494	ancre+taille
+801183D8	TItemProShield__vt43	0x20	801185B0	ancre+taille
+8011979C	__dt__18TItemReverseTechBGFv	0x58	80119974	ancre+taille
+801197F4	__ct__18TItemReverseTechBGFv	0x104	801199CC	ancre+taille
+801198F8	TItemReverseTechPart2__vt2	0x4	80119AD0	ancre+taille
+80119AD0	__dt__21TItemReverseTechPart2Fv	0x58	80119CA8	ancre+taille
+80119B28	__ct__21TItemReverseTechPart2Fv	0x244	80119D00	ancre+taille
+80119DA0	run_task__21TItemReverseTechPart1Fv	0x188	80119F78	ancre+taille
+80119F28	__dt__21TItemReverseTechPart1Fv	0x58	8011A100	ancre+taille
+8011A00C	run_task__16TItemReverseTechFv	0xe4	8011A1E4	ancre+taille
+8011A0F0	__dt__16TItemReverseTechFv	0x64	8011A2C8	ancre+taille
+8011A684	__ct__20TItemReverseTechCtrlFv	0x5c	8011A85C	ancre+taille
+8011A728	__dt__20TItemReverseTechCtrlFv	0x58	8011A900	ancre+taille
+8011A9A0	handle_6x5C_destroy_floor_item	0x38	8011AB78	ancre+taille
+8011A9D8	handle_6x5A_pick_up_item_request	0x6c	8011ABB0	ancre+taille
+8011AC7C	handle_6xA2_specializable_item_drop_request	0xa0	8011AE54	ancre+taille
+8011AD1C	handle_6x60_standard_drop_item_request	0xd8	8011AEF4	ancre+taille
+8011ADF4	handle_6x5F_drop_item	0xe4	8011AFCC	ancre+taille
+8011B260	render__19TItemShootModelRotZFv	0x74	8011B438	ancre+taille
+8011B2D4	hook__19TItemShootModelRotZFv	0x10	8011B4AC	ancre+taille
+8011B2E4	__ct__19TItemShootModelRotZFPvPC3VecPC3Vecf	0x44	8011B4BC	ancre+taille
+8011B3B0	render__13TItemShootGunFv	0x84	8011B588	ancre+taille
+8011B434	hook__13TItemShootGunFv	0x10	8011B60C	ancre+taille
+8011B444	__ct__13TItemShootGunFv	0x154	8011B61C	ancre+taille
+8011B8F8	render__15TItemShootModelFv	0x80	8011BAD0	ancre+taille
+8011B978	__ct__15TItemShootModelFPvPC3VecPC3Vecf	0xdc	8011BB50	ancre+taille
+8011BB2C	run_task__10TItemShootFv	0xb0	8011BD04	ancre+taille
+8011BBDC	__dt__10TItemShootFv	0x6c	8011BDB4	ancre+taille
+8011BC48	__ct__10TItemShootFPvPC3VecPC3Vecf	0x140	8011BE20	ancre+taille
+8011BF3C	__dt__19TItemShootModelRotZFv	0x58	8011C114	ancre+taille
+8011BF9C	hook__10TItemShootFv	0x4	8011C174	ancre+taille
+8011BFA8	__dt__13TItemShootGunFv	0x58	8011C180	ancre+taille
+8011CDC4	free_item_pmt	0x34	8011CF9C	ancre+taille
+8011CDF8	unload_items	0x48	8011CFD0	ancre+taille
+8011CE40	load_item_pmt	0x54	8011D018	ancre+taille
+8011CE94	load_items	0x2c	8011D06C	ancre+taille
+8011D180	run_task__12TItemTexLoadFv	0xc4	8011D358	ancre+taille
+8011D244	__dt__12TItemTexLoadFv	0x70	8011D41C	ancre+taille
+8011D414	run_task__10TItemTimerFv	0x6c	8011D5EC	ancre+taille
+8011D480	__dt__10TItemTimerFv	0x58	8011D658	ancre+taille
+8011DB98	TItemTimerEvent__vt4	0x10	8011DD70	ancre+taille
+80131C58	TKeyBoardControl__vt2	0x4	80131E30	ancre+taille
+80132F98	TLevelSelect__vt2	0x4	80133218	ancre+taille
+80133144	__dt__12TLevelSelectFv	0x58	801333C4	ancre+taille
+8013319C	__ct__12TLevelSelectFv	0x338	8013341C	ancre+taille
+80134B38	TLobby__vt2	0x20	80134DB8	ancre+taille
+801352C0	handle_6x71_unblock_game_join	0x198	80135540	ancre+taille
+801354AC	handle_6x70_sync_player_disp_and_inventory	0xec	8013572C	ancre+taille
+8013561C	handle_6x6F_set_quest_flags_v2	0x50	8013589C	ancre+taille
+8013566C	handle_6x6E_sync_game_state	0xe0	801358EC	ancre+taille
+8013574C	handle_6x6D_sync_game_state	0xac	801359CC	ancre+taille
+801357F8	handle_6x6C_sync_game_state	0xbc	80135A78	ancre+taille
+801358B4	handle_6x6B_sync_game_state	0xc0	80135B34	ancre+taille
+80136198	__dt__18TPlyJoinLobbyEntryFv	0x50	80136418	ancre+taille
+8013630C	handle_6x72_done_loading_into_game	0x40	8013658C	ancre+taille
+80138D0C	__ct__13GameListEntryFv	0x30	80138F8C	ancre+taille
+8013A83C	bswap__17TPlyInventoryItemFv	0x38	8013AAB8	ancre+taille
+8013A8E8	bswap__15disp_data_part2Fv	0x74	8013AB64	ancre+taille
+8013ACC0	__ct__16TPlyGuildCardTagFRC16TPlyGuildCardTag	0x24	8013AF3C	ancre+taille
+8013DA64	TLockOnCursor__vt1	0x4c	8013DCE0	ancre+taille
+8013F290	TLogo__vt2	0x4	8013F50C	ancre+taille
+8013F4F4	__dt__5TLogoFv	0x58	8013F770	ancre+taille
+8013F54C	__ct__5TLogoFv	0x60	8013F7C8	ancre+taille
+80140F50	__dt__11TMapCsnCtrlFv	0x58	801411D4	ancre+taille
+8014106C	heap_free__5THeapFPv	0x90	801412F0	ancre+taille
+801410FC	heap_zalloc__5THeapFUl	0x44	80141380	ancre+taille
+80141140	heap_alloc__5THeapFUl	0x7c	801413C4	ancre+taille
+801411BC	__dt__5THeapFv	0x4c	80141440	ancre+taille
+80141208	__ct__5THeapFUli	0x88	8014148C	ancre+taille
+80141290	__dl__5THeapFPv	0x20	80141514	ancre+taille
+801412B0	__nw__5THeapFUl	0x20	80141534	ancre+taille
+80141730	func_80141618__Fv	0x2c	801419B4	ancre+taille
+8014175C	set_depth_buffer_settings_id__FUl	0x2c	801419E0	ancre+taille
+80141788	restore_depth_buffer_settings__Fv	0x30	80141A0C	ancre+taille
+801417B8	save_depth_buffer_settings__Fv	0x30	80141A3C	ancre+taille
+80141860	set_depth_buffer_settings_2__Fv	0x64	80141AE4	ancre+taille
+80141944	set_depth_buffer_settings_1__Fv	0x64	80141BC8	ancre+taille
+801419A8	set_depth_buffer_settings_3__Fv	0x88	80141C2C	ancre+taille
+80142E98	objInBand__FP7GameObjf	0x54	8014311C	ancre+taille
+801449FC	run_task__19TNECFontEORFunctionFv	0x74	80144CE4	ancre+taille
+80144A70	__dt__19TNECFontEORFunctionFv	0x58	80144D58	ancre+taille
+801467C4	get_link_status__Fv	0xdc		non trouve
+80147EB0	TObjNpcARM00__vt88	0x38	80148374	ancre+taille
+8014931C	TObjNpcBase__vt86	0x4	801497E0	ancre+taille
+80149630	TObjNpcCloakroomBase__vt88	0x68	80149AF4	ancre+taille
+8015004C	TNpcPlayer__vt2	0x4	80150510	ancre+taille
+80153A28	TObjFogCollisionSwitch__vt11	0x54	80153EEC	ancre+taille
+801548A8	handle_6x0B_update_object_state	0xac	80154D6C	ancre+taille
+80157454	handle_6x91_update_attackable_col_state	0x158	80157918	ancre+taille
+80157A24	TOAttackableCol__vt2	0x4	80157EE8	ancre+taille
+80157B9C	TOAttackableCol__vt24	0x8	80158060	ancre+taille
+80157BA4	TOAttackableCol__vt25	0x8	80158068	ancre+taille
+80157BAC	TOAttackableCol__vt18	0x8	80158070	ancre+taille
+80157BB4	TOAttackableCol__vt19	0x8	80158078	ancre+taille
+80157BBC	TOAttackableCol__vt20	0x20	80158080	ancre+taille
+80157BDC	TOAttackableCol__vt21	0x20	801580A0	ancre+taille
+80157BFC	TOAttackableCol__vt22	0x20	801580C0	ancre+taille
+80157C1C	TOAttackableCol__vt23	0x4	801580E0	ancre+taille
+80157D24	TOBarrierEnergy01__vt18	0x4	801581E8	ancre+taille
+80157DF0	TOBarrierEnergy01__vt16	0x3c	801582B4	ancre+taille
+80157E90	TOBarrierEnergy01__vt14	0x3c	80158354	ancre+taille
+80159F34	TOCakeshopCave01__vt1	0x44	8015A3F8	ancre+taille
+8015A5D8	TOCapsuleAncient01__vt13	0x10	8015AA9C	ancre+taille
+8015A9FC	run_task__19TOChatSensorCaptureFv	0x74	8015AEC0	ancre+taille
+8015AA70	__dt__19TOChatSensorCaptureFv	0x88	8015AF34	ancre+taille
+8015ABD8	__dt__18TOChatSensorFolderFv	0x60	8015B09C	ancre+taille
+8015D5D0	TOCtrlDubchik__vt23	0x4	8015DA94	ancre+taille
+8015DDE4	TODoorAncient01__vt18	0x4	8015E2A8	ancre+taille
+8015E290	TODoorAncient03__vt18	0x4	8015E754	ancre+taille
+8015E73C	TODoorAncient04__vt18	0x4	8015EC00	ancre+taille
+8015FCBC	TODoorAncient08__vt4	0x1c	80160180	ancre+taille
+8015FCD8	TODoorAncient08__vt17	0x98	8016019C	ancre+taille
+80160308	TODoorAncient08__vt18	0x4	801607CC	ancre+taille
+801608B4	TODoorAncient09__vt4	0x1c	80160D78	ancre+taille
+801608D0	TODoorAncient09__vt17	0x98	80160D94	ancre+taille
+80160E38	TODoorAncient09__vt18	0x4	801612FC	ancre+taille
+8016131C	TODoorCave01__vt18	0x4	801617E0	ancre+taille
+80161D38	TODoorCave02__vt18	0x4	801621FC	ancre+taille
+80162384	TODoorCave03__vt18	0x4	80162848	ancre+taille
+80162914	TODoorMachine01__vt18	0x4	80162DD8	ancre+taille
+801632AC	TODoorMachine02__vt18	0x4	80163770	ancre+taille
+80163E14	TODoorVS2Door01__vt18	0x4	801642D8	ancre+taille
+8016582C	run_task__21TODummyKeyCave01SoundFv	0x4c	80165CF0	ancre+taille
+80165878	__dt__21TODummyKeyCave01SoundFv	0x58	80165D3C	ancre+taille
+80166B00	TOFenceAncient01__vt14	0x4	80166FC4	ancre+taille
+80166B04	TOFenceAncient01__vt13	0x34	80166FC8	ancre+taille
+80166B38	TOFenceAncient01__vt12	0x34	80166FFC	ancre+taille
+80166EE0	TOFenceAncient02__vt14	0x4	801673A4	ancre+taille
+80166EE4	TOFenceAncient02__vt13	0x34	801673A8	ancre+taille
+80166F18	TOFenceAncient02__vt12	0x34	801673DC	ancre+taille
+80167244	TOFenceAncient03__vt14	0x4	80167708	ancre+taille
+80167248	TOFenceAncient03__vt13	0x54	8016770C	ancre+taille
+8016729C	TOFenceAncient03__vt12	0x54	80167760	ancre+taille
+801675E8	TOFenceAncient04__vt14	0x4	80167AAC	ancre+taille
+801675EC	TOFenceAncient04__vt13	0x54	80167AB0	ancre+taille
+80167640	TOFenceAncient04__vt12	0x54	80167B04	ancre+taille
+80169520	TOHealGeneral__vt1	0x88	801699E4	ancre+taille
+801699EC	TOHealGeneral__vt7	0x8	80169EB0	ancre+taille
+8016A0E0	handle_6x05_write_switch_flag	0xbc	8016A5A4	ancre+taille
+8016AD64	TOKeyAncient01__vt23	0x4	8016B228	ancre+taille
+8016B204	TOKeyAncient02__vt23	0x4	8016B6C8	ancre+taille
+8016B7B8	TOKeyAncient03__vt23	0x4	8016BC7C	ancre+taille
+8016B8AC	TOKeyAncient03__vt17	0x38	8016BD70	ancre+taille
+8016B8E4	TOKeyAncient03__vt16	0x38	8016BDA8	ancre+taille
+8016BE74	TOKeyCave01__vt23	0x4	8016C338	ancre+taille
+8016C708	TOKeyCol__vt23	0x4	8016CBCC	ancre+taille
+8016C7FC	TOKeyCol__vt17	0x4	8016CCC0	ancre+taille
+8016C800	TOKeyCol__vt16	0x4	8016CCC4	ancre+taille
+8016C804	TOKeyCol__vt15	0x4	8016CCC8	ancre+taille
+8016C808	TOKeyCol__vt14	0x4	8016CCCC	ancre+taille
+8016C904	TOKeyCol__vt2	0x4	8016CDC8	ancre+taille
+8016CA60	TOKeyGenericSw__vt23	0x4	8016CF24	ancre+taille
+8016D0B4	TOKeyMachine01__vt23	0x4	8016D578	ancre+taille
+8016E998	TOLightMachine01__vt1	0x5c	8016EE5C	ancre+taille
+8016F418	handle_6x80_trigger_trap	0x140	8016F8DC	ancre+taille
+80171430	TOMineIcon01__vt82	0x4	801718F4	ancre+taille
+801716C8	TOMineIcon02__vt82	0x4	80171B8C	ancre+taille
+801719A0	TOMineIcon03__vt82	0x4	80171E64	ancre+taille
+80171C78	TOMineIcon04__vt82	0x4	8017213C	ancre+taille
+80171C7C	TOMineIcon04__vt80	0x28	80172140	ancre+taille
+8017262C	TOMonumentAncient01__vt14	0x4	80172AF0	ancre+taille
+8017584C	TOSensor__vt14	0x4	80175D10	ancre+taille
+80175850	TOSensor__vt15	0x4	80175D14	ancre+taille
+80175854	TOSensor__vt2	0x4	80175D18	ancre+taille
+80175858	TOSensorAncient01__vt23	0x4	80175D1C	ancre+taille
+80175F88	TOSensorGeneral01__vt15	0x1c	8017644C	ancre+taille
+801774BC	run_task__17TOSwitchAttackSubFv	0xe0	80177980	ancre+taille
+8017759C	__dt__17TOSwitchAttackSubFv	0x6c	80177A60	ancre+taille
+801778A4	TOSwitchAttack__vt2	0x4	80177D68	ancre+taille
+80177E20	TOSwitchItem__vt24	0x4	801782E4	ancre+taille
+80178178	handle_6x93_set_switch_flag_from_timer	0x60	8017863C	ancre+taille
+801792A8	TOTrap__vt82	0x4	8017976C	ancre+taille
+801793A0	TOTrapAncient01__vt84	0x4	80179864	ancre+taille
+801793A4	TOTrapAncient01__vt86	0x4	80179868	ancre+taille
+801797D0	TOTrapAncient01__vt82	0x4	80179C94	ancre+taille
+8017A20C	TOTrapAncient02R__vt86	0x4	8017A6D0	ancre+taille
+8017AC98	TOTrapAncient02__vt84	0x4	8017B15C	ancre+taille
+8017AC9C	TOTrapAncient02__vt86	0x4	8017B160	ancre+taille
+8017B878	ret_8017B878	0x8	8017BD3C	ancre+taille
+8017B880	ret_8017B880	0x8	8017BD44	ancre+taille
+8017B888	ret_8017B888	0x8	8017BD4C	ancre+taille
+8017B890	ret_8017B890	0x8	8017BD54	ancre+taille
+8017B898	ret_8017B898	0x8	8017BD5C	ancre+taille
+8017B9B0	handle_6x86_hit_destructible_object	0x14c	8017BE74	ancre+taille
+8017C9C4	TOVS2Wall01__vt24	0x8	8017CE88	ancre+taille
+8017C9CC	TOVS2Wall01__vt25	0x8	8017CE90	ancre+taille
+8017C9D4	TOVS2Wall01__vt18	0x8	8017CE98	ancre+taille
+8017C9DC	TOVS2Wall01__vt19	0x8	8017CEA0	ancre+taille
+8017C9E4	TOVS2Wall01__vt20	0x20	8017CEA8	ancre+taille
+8017CA04	TOVS2Wall01__vt21	0x20	8017CEC8	ancre+taille
+8017CA24	TOVS2Wall01__vt22	0x20	8017CEE8	ancre+taille
+8017CA44	TOVS2Wall01__vt23	0x4	8017CF08	ancre+taille
+8017E154	TObjContainerIdo__vt12	0x4	8017E618	ancre+taille
+8017E1E0	TObjContainerIdo__vt13	0x4	8017E6A4	ancre+taille
+8017E2E8	TObjBgmColCtrl__vt2	0x4	8017E7AC	ancre+taille
+801809B4	TObjChip__vt6	0x10	80180E78	ancre+taille
+80180A4C	__dt__8TObjChipFv	0x58	80180F10	ancre+taille
+80180AA4	__ct__8TObjChipFv	0x94	80180F68	ancre+taille
+80185AFC	TObjCityAreaWarp__vt18	0x20	80185FC0	ancre+taille
+80185FE0	TObjCityMainWarp__vt14	0x50	801864A4	ancre+taille
+8018612C	TObjCityMainWarp__vt12	0x30	801865F0	ancre+taille
+80187ECC	TObjGbAdvance__vt12	0x44	80188390	ancre+taille
+80188904	TObjContainerAbeEnemy__vt78	0x4c	80188DC8	ancre+taille
+80188D0C	TObjContainerBase__vt78	0x4c	801891D0	ancre+taille
+8018915C	TObjContainerNoItem__vt78	0x4c	80189620	ancre+taille
+801896A4	TObjContainerEnemy__vt78	0x4c	80189B68	ancre+taille
+80189AE0	TObjContainerItem__vt78	0x4c	80189FA4	ancre+taille
+8018B6A0	TContainerAncient01__vt4	0x60	8018BB64	ancre+taille
+8018B878	TContainerAncient01__vt19	0x8	8018BD3C	ancre+taille
+8018BED0	TContainerAncient01__vt23	0x4	8018C394	ancre+taille
+8018BED4	TContainerAncient01__vt24	0x8	8018C398	ancre+taille
+8018BEDC	TContainerAncient01__vt25	0x8	8018C3A0	ancre+taille
+8018CCFC	TObjContainerJungEnemy__vt78	0x4c	8018D1C0	ancre+taille
+8018D260	TObjContainerJungEx__vt78	0x4c	8018D724	ancre+taille
+8018D7A8	TObjContainerJung__vt78	0x4c	8018DC6C	ancre+taille
+8018DFC8	TObjDoaEx01__vt2	0x34	8018E48C	ancre+taille
+8018FE40	TObjDoorKey__vt17	0x4	80190304	ancre+taille
+8018FF30	TObjDoorKey__vt15	0x24	801903F4	ancre+taille
+8018FF54	TObjDoorKey__vt22	0x20	80190418	ancre+taille
+801903B0	TObjEnvSoundGlobal__vt2	0x4	80190874	ancre+taille
+80190620	TObjEnvSoundEx__vt2	0x4	80190AE4	ancre+taille
+801909A0	TObjEnvSound__vt2	0x4	80190E64	ancre+taille
+80190BA0	handle_6x67_trigger_set_event	0x5c	80191064	ancre+taille
+80190CF8	TObjEvtCollision__vt2	0x4	801911BC	ancre+taille
+80192268	TKomorebi__vt1	0x4	8019272C	ancre+taille
+801927C8	TObjLazerFenceExtra__vt1	0x44	80192C8C	ancre+taille
+80192DC4	TObjLazerFenceNorm__vt1	0x44	80193288	ancre+taille
+801934E0	TObjLazerFence4__vt1	0x44	801939A4	ancre+taille
+80193FE4	TObjLight__vt2	0x4	801944A8	ancre+taille
+80194670	TObjMapCsn__vt2	0x4	80194B34	ancre+taille
+80194CE4	TObjMesBase__vt12	0x4	801951A8	ancre+taille
+80195010	TMotorcycle__vt12	0x4	801954D4	ancre+taille
+80195674	TObjPlayerSet__vt2	0x4	80195B38	ancre+taille
+80195678	TObjPlayerSet__vt1	0x4	80195B3C	ancre+taille
+80195F1C	TQuestColCtrl__vt2	0x4	801963E0	ancre+taille
+801960C4	TObjQuestColApcINW__vt14	0x34	80196588	ancre+taille
+80196280	TObjQuestColApcIN__vt14	0x34	80196744	ancre+taille
+80196414	TObjQuestColApc__vt14	0x34	801968D8	ancre+taille
+801965F8	TObjQuestColALock__vt14	0x34	80196ABC	ancre+taille
+801968CC	TObjQuestColA__vt14	0x34	80196D90	ancre+taille
+80196AD8	TObjQuestCol__vt14	0x34	80196F9C	ancre+taille
+80196ECC	TObjQuestColBase__vt14	0x8	80197390	ancre+taille
+80196ED4	TObjQuestColBase__vt13	0x8	80197398	ancre+taille
+8019710C	TObjRaderIcon__vt2	0x4	801975D0	ancre+taille
+801973AC	TObjRaderHideCol__vt2	0x4	80197870	ancre+taille
+80197508	TObjRaderCol__vt2	0x4	801979CC	ancre+taille
+80197678	TObjRaderCol__vt1	0x7c	80197B3C	ancre+taille
+80197BEC	TObjRain__vt2	0x20	801980B0	ancre+taille
+80197C0C	TObjRain__vt1	0x20	801980D0	ancre+taille
+80197C2C	__dt__8TObjRainFv	0x58	801980F0	ancre+taille
+80197C84	__ct__8TObjRainFv	0x64	80198148	ancre+taille
+80197D28	run_task__12TObjRainCtrlFv	0x88	801981EC	ancre+taille
+80197DB0	__dt__12TObjRainCtrlFv	0x58	80198274	ancre+taille
+801981CC	TObjSinBoard__vt1	0x4	80198690	ancre+taille
+80199470	handle_6x79_gogo_ball	0x6c	80199934	ancre+taille
+8019A814	TObjTank__vt1	0x4	8019ACD8	ancre+taille
+8019AB34	TObjBigTuitate__vt1	0x24	8019AFF8	ancre+taille
+8019AEB8	TObjTuitate__vt1	0x24	8019B37C	ancre+taille
+8019B798	TObjWarpString__vt1	0x64	8019BC5C	ancre+taille
+8019B7FC	__dt__14TObjWarpStringFv	0x58	8019BCC0	ancre+taille
+8019B854	__ct__14TObjWarpStringFv	0x84	8019BD18	ancre+taille
+8019BA34	TObjMapForceWarp__vt2	0x4	8019BEF8	ancre+taille
+8019BA38	TObjMapForceWarp__vt1	0x20	8019BEFC	ancre+taille
+8019C738	TObjAreaWarpForest__vt17	0x20	8019CBFC	ancre+taille
+8019C988	handle_6x94_inter_level_warp	0x9c	8019CE4C	ancre+taille
+8019DC74	TObjMapForceWarp__vt13	0x4	8019E138	ancre+taille
+8019E67C	handle_6x6A_set_boss_warp_flags	0x44	8019EB40	ancre+taille
+8019FA48	TObjWarpBoss03__vt18	0x34	8019FF0C	ancre+taille
+8019FA7C	TObjWarpBoss03__vt1	0x20	8019FF40	ancre+taille
+8019FD64	TObjWarpJungMain__vt17	0x20	801A0228	ancre+taille
+8019FD84	TObjWarpJungMain__vt12	0x24	801A0248	ancre+taille
+801A0140	TObjWarpJung__vt17	0x20	801A0604	ancre+taille
+801A069C	TObjWarpJungMain__vt18	0x4	801A0B60	ancre+taille
+801A1414	TObjLuker__vt2	0x4	801A18D8	ancre+taille
+801A53D0	copy_packet__FP6packet	0x68	801A588C	ancre+taille
+801A5E54	func_801A5E54__Fv	0x4c	801A6310	ancre+taille
+801A5F1C	controller_stuff__Fv	0x5f4	801A63D8	ancre+taille
+801A7E58	TPhotonConcentrate__vt2	0x24	801A8314	ancre+taille
+801AC158	TPhotonLaser__vt2	0x24	801AC614	ancre+taille
+801ACAF0	TPhotonLine__vt2	0x24	801ACFAC	ancre+taille
+801AE5D8	TPhotonRainbow__vt1	0x10	801AEA94	ancre+taille
+801AF4E4	handle_6x9B_level_up_all_techniques	0x70	801AF9A0	ancre+taille
+801AF5EC	TObjPlayer__vt62	0x38	801AFAA8	ancre+taille
+801B01AC	handle_6x8F_add_battle_damage_scores	0xe0	801B0668	ancre+taille
+801B0690	handle_6x90_set_player_battle_team	0xa0	801B0B4C	ancre+taille
+801B0778	handle_6x82_enable_drop_weapon_on_death	0x68	801B0C34	ancre+taille
+801B0888	handle_6x81_disable_drop_weapon_on_death	0x68	801B0D44	ancre+taille
+801B1090	handle_6x7B_disable_stealth_suit_effect	0x68	801B154C	ancre+taille
+801B11BC	handle_6x7A_enable_stealth_suit_effect	0x68	801B1678	ancre+taille
+801B1674	handle_6x1C_disable_pk_mode_for_player	0x68	801B1B30	ancre+taille
+801B17B0	handle_6x1B_enable_pk_mode_for_player	0x68	801B1C6C	ancre+taille
+801B1B08	handle_6x23_set_player_visible	0x6c	801B1FC4	ancre+taille
+801B1C00	handle_6x22_set_player_invisible	0x8c	801B20BC	ancre+taille
+801B1D8C	handle_6x2F_change_player_hp	0xc8	801B2248	ancre+taille
+801B1EE0	handle_6x24_teleport_player	0xc4	801B239C	ancre+taille
+801B2344	TObjPlayer__vt40	0x44	801B2800	ancre+taille
+801B2388	TObjPlayer__vt39	0x44	801B2844	ancre+taille
+801B23CC	TObjPlayer__vt38	0x54	801B2888	ancre+taille
+801B2420	TObjPlayer__vt37	0x54	801B28DC	ancre+taille
+801B2474	TObjPlayer__vt36	0x54	801B2930	ancre+taille
+801B24C8	TObjPlayer__vt35	0x54	801B2984	ancre+taille
+801B251C	TObjPlayer__vt34	0x54	801B29D8	ancre+taille
+801B2570	TObjPlayer__vt33	0x54	801B2A2C	ancre+taille
+801B2C04	handle_6x0D_add_or_remove_status_effect	0x7c	801B30C0	ancre+taille
+801B2CE4	handle_6x0E_clear_negative_status_effects	0x74	801B31A0	ancre+taille
+801B2D88	handle_6x0C_add_or_remove_status_effect	0x7c	801B3244	ancre+taille
+801B4398	handle_6xA1_revive_player_v3	0x68	801B4854	ancre+taille
+801B4484	handle_6x32_medical_center_revive_all_players	0x68	801B4940	ancre+taille
+801B4598	handle_6x31_use_medical_center	0x68	801B4A54	ancre+taille
+801B5164	handle_6x2D_release_hold	0x6c	801B5620	ancre+taille
+801B5254	handle_6x2C_impose_hold	0xd4	801B5710	ancre+taille
+801B6110	handle_6x2E_set_or_clear_player_flags	0x84	801B65CC	ancre+taille
+801B63AC	TObjPlayer__vt71	0x68	801B6868	ancre+taille
+801B6A5C	handle_6x30_change_player_level	0x160	801B6F18	ancre+taille
+801B7D68	handle_6x28_feed_mag	0xac	801B8224	ancre+taille
+801B7EB8	handle_6x27_use_item	0x94	801B8374	ancre+taille
+801B8344	handle_6x2B_create_inventory_item	0x158	801B8800	ancre+taille
+801B87E4	handle_6x2A_drop_item	0x8c	801B8CA0	ancre+taille
+801B8908	handle_6x83_place_trap	0xa8	801B8DC4	ancre+taille
+801B8D68	handle_6x29_delete_inventory_item	0x80	801B9224	ancre+taille
+801B9E0C	handle_6x26_unequip_item	0x8c	801BA2C8	ancre+taille
+801BA060	handle_6x25_equip_item	0x90	801BA51C	ancre+taille
+801BA78C	handle_6xAE_set_animation_state	0xac	801BAC48	ancre+taille
+801BA838	handle_6x20_set_position	0x9c	801BACF4	ancre+taille
+801BA8D4	handle_6x1F_set_player_floor	0x12c	801BAD90	ancre+taille
+801BAA6C	handle_6x21_inter_level_warp	0xb0	801BAF28	ancre+taille
+801BE244	TObjPlayer__vt74	0x24	801BE700	ancre+taille
+801BE268	TObjPlayer__vt75	0x24	801BE724	ancre+taille
+801BE28C	TObjPlayer__vt77	0x8	801BE748	ancre+taille
+801C0064	ret_801C0064	0x8	801C0528	ancre+taille
+801C006C	ret_801C006C	0x8	801C0530	ancre+taille
+801C0074	ret_801C0074	0x8	801C0538	ancre+taille
+801C007C	ret_801C007C	0x8	801C0540	ancre+taille
+801C0084	ret_801C0084	0x8	801C0548	ancre+taille
+801C008C	ret_801C008C	0x8	801C0550	ancre+taille
+801C0094	ret_801C0094	0x8	801C0558	ancre+taille
+801C009C	ret_801C009C	0x8	801C0560	ancre+taille
+801C00A4	ret_801C00A4	0x8	801C0568	ancre+taille
+801C00AC	ret_801C00AC	0x8	801C0570	ancre+taille
+801C00B4	ret_801C00B4	0x8	801C0578	ancre+taille
+801C00BC	ret_801C00BC	0x8	801C0578	ancre+taille
+801C3700	handle_6x7F_battle_scores	0x48	801C3BBC	ancre+taille
+801C374C	handle_6x7D_set_battle_mode_data	0x158	801C3C08	ancre (taille differente 0x158/0x40)
+801C4D9C	run_task__17TPlayerBattleCtrlFv	0x74	801C5258	ancre+taille
+801C4E10	__dt__17TPlayerBattleCtrlFv	0xac	801C52CC	ancre+taille
+801C606C	__ct__15TPlyOnCountOverFv	0x60	801C6528	ancre+taille
+801C6178	__ct__13TPlyOnCreatedFv	0x58	801C6634	ancre+taille
+801C699C	handle_6x88_restore_shrunken_player	0x78	801C6E58	ancre+taille
+801C6AA0	handle_6x87_shrink_player	0x7c	801C6F5C	ancre+taille
+801C70BC	__dt__15TPlyOnCountOverFv	0x58	801C7578	ancre+taille
+801C7114	__dt__13TPlyOnCreatedFv	0x58	801C75D0	ancre+taille
+801C7430	handle_6xB0_turn_or_move_lobby_chair	0x8c	801C78EC	ancre+taille
+801C74BC	handle_6xAF_turn_or_move_lobby_chair	0x7c	801C7978	ancre+taille
+801C851C	handle_6x58_lobby_animation	0xa0	801C89D8	ancre+taille
+801C8B5C	handle_6x56_set_player_position_and_angle	0x8c	801C9018	ancre+taille
+801C8FCC	handle_6x55_intra_map_warp	0xb8	801C9488	ancre+taille
+801C9838	handle_6x52_set_animation_state	0xec	801C9CF4	ancre+taille
+801C9C8C	handle_6x4F_player_revived	0x80	801CA148	ancre+taille
+801C9FE8	handle_6x89_set_killer_entity_id	0x6c	801CA4A4	ancre+taille
+801CA1C4	handle_6x4E_player_revivable	0x80	801CA680	ancre+taille
+801CA724	handle_6x4D_player_died	0x98	801CABE0	ancre+taille
+801CACD8	handle_6x4C_hit_by_enemy	0xcc	801CB194	ancre+taille
+801CB1B0	handle_6x4B_hit_by_enemy	0xcc	801CB66C	ancre+taille
+801CB6A8	handle_6x50_switch_interaction	0xa0	801CBB64	ancre+taille
+801CB9E4	handle_6x4A_shield_attack	0xa8	801CBEA0	ancre+taille
+801CC0F4	handle_6x37_photon_blast	0xa0	801CC5B0	ancre+taille
+801CC6B8	handle_6x49_execute_photon_blast	0x12c	801CCB74	ancre+taille
+801CCA84	handle_6x33_revive_player	0xd4	801CCF40	ancre+taille
+801CCD38	handle_6x48_cast_technique_complete	0x1a4	801CD1F4	ancre+taille
+801CD550	handle_6x47_cast_technique	0x16c	801CDA0C	ancre+taille
+801CD6BC	handle_6x8D_set_technique_level_override	0x70	801CDB78	ancre+taille
+801CDAD8	handle_6x45_attack	0xc8	801CDF94	ancre+taille
+801CDED4	handle_6x44_attack	0xc8	801CE390	ancre+taille
+801CE928	handle_6x46_attack_finished	0xe0	801CEDE4	ancre+taille
+801CF128	handle_6x43_attack	0xbc	801CF5E4	ancre+taille
+801CF780	handle_6x42_move_to_position	0xa4	801CFC3C	ancre+taille
+801CFB4C	handle_6x41_move_to_position	0x4	801D0008	ancre+taille
+801D0000	handle_6x40_walk_to_position	0xb0	801D04BC	ancre+taille
+801D0634	handle_6x3F_set_position	0xf0	801D0AF0	ancre+taille
+801D0724	handle_6x3E_stop_at_position	0x164	801D0BE0	ancre+taille
+801D269C	ret_801D269C	0x8	801D2B58	ancre+taille
+801D26A4	ret_801D26A4	0x8	801D2B60	ancre+taille
+801D26AC	ret_801D26AC	0x8	801D2B68	ancre+taille
+801D26B4	ret_801D26B4	0x8	801D2B70	ancre+taille
+801D26BC	ret_801D26BC	0x8	801D2B78	ancre+taille
+801D26C4	ret_801D26C4	0x8	801D2B80	ancre+taille
+801D26CC	ret_801D26CC	0x8	801D2B88	ancre+taille
+801D26D4	ret_801D26D4	0x8	801D2B90	ancre+taille
+801D26DC	ret_801D26DC	0x8	801D2B98	ancre+taille
+801D26E4	ret_801D26E4	0x8	801D2BA0	ancre+taille
+801D26EC	ret_801D26EC	0x8	801D2BA8	ancre+taille
+801D26F4	ret_801D26F4	0x8	801D2BB0	ancre+taille
+801D26FC	ret_801D26FC	0x8	801D2BB8	ancre+taille
+801D2704	ret_801D2704	0x8	801D2BC0	ancre+taille
+801D270C	ret_801D270C	0x8	801D2BC8	ancre+taille
+801D2714	ret_801D2714	0x8	801D2BD0	ancre+taille
+801D271C	ret_801D271C	0x8	801D2BD8	ancre+taille
+801D2724	ret_801D2724	0x8	801D2BE0	ancre+taille
+801D272C	ret_801D272C	0x8	801D2BE8	ancre+taille
+801D2734	ret_801D2734	0x8	801D2BF0	ancre+taille
+801D273C	ret_801D273C	0x8	801D2BF8	ancre+taille
+801D2744	ret_801D2744	0x8	801D2C00	ancre+taille
+801D274C	ret_801D274C	0x8	801D2C08	ancre+taille
+801D2754	ret_801D2754	0x8	801D2C10	ancre+taille
+801D275C	ret_801D275C	0x8	801D2C18	ancre+taille
+801D2764	ret_801D2764	0x8	801D2C20	ancre+taille
+801D276C	ret_801D276C	0x8	801D2C28	ancre+taille
+801D2774	ret_801D2774	0x8	801D2C30	ancre+taille
+801D277C	ret_801D277C	0x8	801D2C38	ancre+taille
+801D2784	ret_801D2784	0x8	801D2C40	ancre+taille
+801D278C	ret_801D278C	0x8	801D2C48	ancre+taille
+801D2794	ret_801D2794	0x8	801D2C50	ancre+taille
+801D279C	ret_801D279C	0x8	801D2C58	ancre+taille
+801D27A4	ret_801D27A4	0x8	801D2C60	ancre+taille
+801D27AC	ret_801D27AC	0x8	801D2C68	ancre+taille
+801D27B4	ret_801D27B4	0x8	801D2C70	ancre+taille
+801D27BC	ret_801D27BC	0x8	801D2C78	ancre+taille
+801D27C4	ret_801D27C4	0x8	801D2C80	ancre+taille
+801D27CC	ret_801D27CC	0x8	801D2C88	ancre+taille
+801D27D4	ret_801D27D4	0x8	801D2C90	ancre+taille
+801D27DC	ret_801D27DC	0x8	801D2C98	ancre+taille
+801D27E4	ret_801D27E4	0x8	801D2CA0	ancre+taille
+801D27EC	ret_801D27EC	0x8	801D2CA8	ancre+taille
+801D27F4	ret_801D27F4	0x8	801D2CB0	ancre+taille
+801D27FC	ret_801D27FC	0x8	801D2CB8	ancre+taille
+801D2804	ret_801D2804	0x8	801D2CC0	ancre+taille
+801D280C	ret_801D280C	0x8	801D2CC8	ancre+taille
+801D2814	ret_801D2814	0x8	801D2CD0	ancre+taille
+801D4F44	__dt__8TPlyItemFv	0x68	801D5400	ancre+taille
+801D57B0	__ct__9TItemListFv	0x54	801D5C6C	ancre+taille
+801D5D54	__dt__9TItemListFv	0x58	801D6210	ancre+taille
+801D5E88	handle_6x3B_clear_temporary_photon_blast_state_flags	0x80	801D6344	ancre+taille
+801D5F54	handle_6x3A_clear_photon_blast_ready_flag	0x6c	801D6410	ancre+taille
+801D601C	handle_6x39_set_photon_blast_ready_flag	0x98	801D64D8	ancre+taille
+801D61A0	handle_6x38_donate_to_photon_blast	0x90	801D665C	ancre+taille
+801D78E4	ret_801D78E4	0x8	801D7DA0	ancre+taille
+801D78EC	ret_801D78EC	0x8	801D7DA8	ancre+taille
+801D78F4	ret_801D78F4	0x8	801D7DB0	ancre+taille
+801D78FC	ret_801D78FC	0x8	801D7DB8	ancre+taille
+801D7904	ret_801D7904	0x8	801D7DC0	ancre+taille
+801D790C	ret_801D790C	0x8	801D7DC8	ancre+taille
+801D7914	ret_801D7914	0x8	801D7DD0	ancre+taille
+801D791C	ret_801D791C	0x8	801D7DD8	ancre+taille
+801D7924	ret_801D7924	0x8	801D7DE0	ancre+taille
+801D792C	ret_801D792C	0x8	801D7DE8	ancre+taille
+801D7934	ret_801D7934	0x8	801D7DF0	ancre+taille
+801D793C	ret_801D793C	0x8	801D7DF8	ancre+taille
+801D7944	ret_801D7944	0x8	801D7E00	ancre+taille
+801D794C	ret_801D794C	0x8	801D7E08	ancre+taille
+801D7954	ret_801D7954	0x8	801D7E10	ancre+taille
+801D795C	ret_801D795C	0x8	801D7E18	ancre+taille
+801D7CF4	bswap__18TPlyDispConfigSmthFv	0x58	801D81B0	ancre+taille
+801DAC6C	__as__21TPlyMeetUserExtensionFRC21TPlyMeetUserExtension	0x70	801DB128	ancre+taille
+801DBAB4	recv_pso_regist_connect__9TProtocolFR6packet	0x10c	801DC040	decalage de bloc+taille
+801DBBC0	recv_exit_lobby__9TProtocolFR6packet	0x68	801DC14C	decalage de bloc+taille
+801DBC28	recv_burst_lobby__9TProtocolFR6packet	0x68	801DC1B4	decalage de bloc+taille
+801DBC90	recv_exit_game__9TProtocolFR6packet	0x70	801DC14C	ancre (taille differente 0x70/0x68)
+801DBD00	recv_burst_game__9TProtocolFR6packet	0x70	801DC28C	decalage de bloc+taille
+801DBD70	send_create_game__9TProtocolFPcPcUcUcUcUc	0xdc	801DC2FC	decalage de bloc+taille
+801DBE4C	send_find_user__9TProtocolFR16TPlyGuildCardTagUl	0x98	801DC3D8	decalage de bloc+taille
+801DBEE4	send_room_change__9TProtocolFi	0x90	801DC470	decalage de bloc+taille
+801DBF74	send_pso_data_long2__9TProtocolFcR17long_game_commandUl	0x110	801DC500	decalage de bloc+taille
+801DC4B4	send_text_list__9TProtocolFv	0x70	801DCA40	decalage de bloc+taille
+801DC524	send_game_list__9TProtocolFv	0x70	801DCAB0	decalage de bloc+taille
+801DC594	send_info__9TProtocolFR16TPlyGuildCardTag	0x88	801DCB20	decalage de bloc+taille
+801DC61C	send_action__9TProtocolFR13GameListEntryUcPcPc	0x1fc	801DCBA8	decalage de bloc+taille
+801DC818	send_action__9TProtocolFR13GameListEntryPcPc	0x1fc	801DCDA4	decalage de bloc+taille
+801DCA14	send_chat__9TProtocolFR16TPlyGuildCardTagPc	0xc0	801DCFA0	decalage de bloc+taille
+801DCB40	send_login3__9TProtocolFv	0x68	801DD0CC	decalage de bloc+taille
+801DCBA8	send_login2__9TProtocolFi	0xc0	801DD134	decalage de bloc+taille
+801DCC68	send_regist__9TProtocolFv	0xb0	801DD1F4	decalage de bloc+taille
+801DCD18	recv_emergency_call__9TProtocolFR6packet	0x54	801DD2A4	decalage de bloc+taille
+801DCD6C	__ct__11TMessageBoxFRC11TMessageBox	0x68	801DD2F8	decalage de bloc+taille
+801DCDD4	recv_quest_info__9TProtocolFR6packet	0x78	801DD360	decalage de bloc+taille
+801DCE4C	recv_quest_list__9TProtocolFR6packet	0x98	801DD3D8	decalage de bloc+taille
+801DCEE4	__as__14QuestListEntryFRC14QuestListEntry	0x5c	801DD470	decalage de bloc+taille
+801DCF40	recv_quest_menu_info__9TProtocolFR6packet	0x78	801DD4CC	decalage de bloc+taille
+801DCFB8	recv_quest_menu_list__9TProtocolFR6packet	0x54	801DD544	decalage de bloc+taille
+801DD00C	recv_chat_message__9TProtocolFR6packet	0x54	801DD598	decalage de bloc+taille
+801DD060	__ct__12TChatMessageFRC12TChatMessage	0x90	801DD5EC	decalage de bloc+taille
+801DD0F0	recv_ping__9TProtocolFR6packet	0x64	801DD67C	decalage de bloc+taille
+801DD154	recv_user_ans__9TProtocolFR6packet	0x54	801DD6E0	decalage de bloc+taille
+801DD1A8	recv_room_info__9TProtocolFR6packet	0xb8	801DD734	decalage de bloc+taille
+801DD260	__as__14LobbyListEntryFRC14LobbyListEntry	0x1c	801DD7EC	decalage de bloc+taille
+801DD27C	recv_generate_id__9TProtocolFR6packet	0x74	801DD808	decalage de bloc+taille
+801DD2F0	__ct__15TRecvGenerateIDFRC15TRecvGenerateID	0x4c	801DD87C	decalage de bloc+taille
+801DD33C	__ct__16TGenGuildCardTagFRC16TGenGuildCardTag	0x24	801DD8C8	decalage de bloc+taille
+801DD360	recv_pso_data_long__9TProtocolFR6packet	0x40	801DD8EC	decalage de bloc+taille
+801DD3A0	recv_pso_data__9TProtocolFR6packet	0x60	801DD92C	decalage de bloc+taille
+801DD400	recv_system_file__9TProtocolFR6packet	0x4	801DD9BC	ancre (taille differente 0x4/0xa8)
+801DD404	recv_battle_data__9TProtocolFR6packet	0x2c	801DD990	decalage de bloc+taille
+801DD430	seq_jump__9TProtocolFPUcR21TPlyMeetUserExtension	0xa8	801DD8EC	ancre (taille differente 0xa8/0x40)
+801DD4D8	recv_port__9TProtocolFR6packet	0x98	801DDA64	decalage de bloc+taille
+801DD570	recv_message__9TProtocolFR6packet	0x58	801DDAFC	decalage de bloc+taille
+801DD5C8	recv_upload__9TProtocolFR6packet	0x4	801DDB54	decalage de bloc+taille
+801DD5CC	recv_download__9TProtocolFR6packet	0xbc	801DDB58	decalage de bloc+taille
+801DD688	recv_vm_download__9TProtocolFR6packet	0xbc	801DDC14	decalage de bloc+taille
+801DD744	recv_vm_download_head__9TProtocolFR6packet	0xc4	801DDCD0	decalage de bloc+taille
+801DD808	recv_download_head__9TProtocolFR6packet	0xc4	801DDD94	decalage de bloc+taille
+801DD8CC	recv_banner_head__9TProtocolFR6packet	0x4	801DDE58	decalage de bloc+taille
+801DD8D0	recv_banner__9TProtocolFR6packet	0x4	801DDE5C	decalage de bloc+taille
+801DD8D4	recv_start_lobby2__9TProtocolFR6packet	0x9c	801DDE60	decalage de bloc+taille
+801DD970	recv_start_game3__9TProtocolFR6packet	0x70	801DDEFC	decalage de bloc+taille
+801DD9E0	recv_start_game__9TProtocolFR6packet	0xcc	801DDF6C	decalage de bloc+taille
+801DDAAC	recv_text_list__9TProtocolFR6packet	0x98	801DE038	decalage de bloc+taille
+801DDB44	__as__13GameListEntryFRC13GameListEntry	0x54	801DE0D0	decalage de bloc+taille
+801DDB98	recv_game_list__9TProtocolFR6packet	0x98	801DE124	decalage de bloc+taille
+801DDC30	recv_dir_list__9TProtocolFR6packet	0x98	801DE1BC	decalage de bloc+taille
+801DDCC8	recv_chat__9TProtocolFR6packet	0x58	801DE254	decalage de bloc+taille
+801DDD20	recv_logout__9TProtocolFR6packet	0x64	801DE2AC	decalage de bloc+taille
+801DDD84	recv_login__9TProtocolFR6packet	0x80	801DE310	decalage de bloc+taille
+801DDE04	recv_regist__9TProtocolFR6packet	0x5c	801DE390	decalage de bloc+taille
+801DDE60	recv_text__9TProtocolFR6packet	0x64	801DE3EC	decalage de bloc+taille
+801DDEC4	recv_error__9TProtocolFR6packet	0x54	801DE450	decalage de bloc+taille
+801DDF18	handle_command__9TProtocolFP6packet	0x9f8		non trouve
+801DE910	parse_packet__9TProtocolFv	0x148	801DEECC	ancre+taille
+801DEA58	send__9TProtocolFPUcUl	0x24	801DF014	ancre+taille
+801DEA7C	run_task__9TProtocolFv	0x9c	801DF038	ancre+taille
+801DEB18	some_stub__9TProtocolFv	0x4	801DF0D4	ancre+taille
+801DEB1C	__dt__9TProtocolFv	0x68	801DF0D8	ancre+taille
+801DEB84	__ct__9TProtocolFP7TObjectUsiPcPcPc	0x2b0	801DF140	ancre+taille
+801DEE34	__ct__14QuestListEntryFv	0x30	801DF3F0	ancre+taille
+801DEE64	__ct__14LobbyListEntryFv	0x30	801DF420	ancre+taille
+801DEE94	bswap__13packet_headerFv	0x24	801DF450	ancre+taille
+801DEF7C	__as__16TPlyClientConfigFRC16TPlyClientConfig	0x28	801DF538	ancre+taille
+801DEFA4	bswap__17TSendDownloadHeadFv	0x20	801DF560	ancre+taille
+801DF1F4	bswap__21TPlyMeetUserExtensionFv	0x50	801DF7B0	ancre+taille
+801DF244	bswap__21TRecvPsoRegistConnectFv	0x3c	801DF800	ancre+taille
+801DF8DC	bswap__12TChatMessageFv	0x3c	801DFF18	ancre+taille
+801DF9C8	bswap__13TPlyJoinLobbyFv	0x50	801E0004	ancre+taille
+801DFA18	bswap__18TPlyJoinLobbyEntryFv	0x44	801E0054	ancre+taille
+801DFB88	bswap__15TRecvGenerateIDFv	0x3c	801E01C4	ancre+taille
+801DFBFC	bswap__16TRecvPsoDataLongFv	0x20	801E0238	ancre+taille
+801DFC1C	bswap__12TRecvPsoDataFv	0x20	801E0258	ancre+taille
+801DFED0	bswap__11TMessageBoxFv	0x34	801E050C	ancre+taille
+801DFF38	bswap__9TRegisterFv	0x3c	801E0574	ancre+taille
+801DFF74	__ct__9TRegisterFv	0x34	801E05B0	ancre+taille
+801DFFA8	bswap__13TPlyText<288>Fv	0x20	801E05E4	ancre+taille
+801DFFC8	bswap__32TMenuList<14QuestListEntry,30,0>Fv	0x50	801E0604	ancre+taille
+801E0038	__ct__32TMenuList<14QuestListEntry,30,0>FRC32TMenuList<14QuestListEntry,30,0>	0x5c	801E0674	ancre+taille
+801E0094	__ct__14QuestListEntryFRC14QuestListEntry	0x7c	801E06D0	ancre+taille
+801E0110	bswap__8TUserAnsFv	0x4c	801E074C	ancre+taille
+801E015C	bswap__9TRecvPortFv	0x3c	801E0798	ancre+taille
+801E0198	__ct__8TUserAnsFRC8TUserAns	0x9c	801E07D4	ancre+taille
+801E0234	bswap__32TMenuList<14LobbyListEntry,16,0>Fv	0x50	801E0870	ancre+taille
+801E02B8	__ct__32TMenuList<14LobbyListEntry,16,0>FRC32TMenuList<14LobbyListEntry,16,0>	0x5c	801E08F4	ancre+taille
+801E0350	bswap__13TRecvDownloadFv	0x34	801E098C	ancre+taille
+801E0384	bswap__17TRecvDownloadHeadFv	0x34	801E09C0	ancre+taille
+801E03B8	bswap__12TPlyJoinGameFv	0x74	801E09F4	ancre+taille
+801E042C	__ct__12TPlyJoinGameFRC12TPlyJoinGame	0xf0	801E0A68	ancre+taille
+801E0580	bswap__13TPlyStartGameFv	0x58	801E0BBC	ancre+taille
+801E0614	__ct__13TPlyStartGameFRC13TPlyStartGame	0x94	801E0C50	ancre+taille
+801E06A8	bswap__31TMenuList<13GameListEntry,64,1>Fv	0x58	801E0CE4	ancre+taille
+801E0720	__ct__31TMenuList<13GameListEntry,64,1>FRC31TMenuList<13GameListEntry,64,1>	0x6c	801E0D5C	ancre+taille
+801E0800	bswap__13TPlyRecvLoginFv	0x34	801E0E3C	ancre+taille
+801E0834	__ct__13TPlyRecvLoginFRC13TPlyRecvLogin	0x58	801E0E70	ancre+taille
+801E08CC	__dl__9TProtocolFPv	0x28	801E0F08	ancre+taille
+801E0934	__as__8TPlySmthFRC8TPlySmth	0x14	801E0F70	ancre+taille
+801E098C	__ct__8TPlySmthFv	0x4	801E0FC8	ancre+taille
+801E09C4	__eq__16TPlyGuildCardTagFR16TPlyGuildCardTag	0x40	801E1000	ancre+taille
+801E0A04	bswap__12TPlyCharDataFv	0x64	801E1040	ancre+taille
+801E0A9C	__ct__13TPlyJoinLobbyFRC13TPlyJoinLobby	0xbc	801E10D8	ancre+taille
+801E0B58	__dt__13TPlyJoinLobbyFv	0x5c	801E1194	ancre+taille
+801E0BB4	__ct__10TTcpSocketFP7TObject	0x54	801E11F0	ancre+taille
+801E2B24	DateToSeconds__FP9DateStampPi	0xb0	801E3160	ancre+taille
+801E2BD4	getDateStamp__FP9DateStamp	0x7c	801E3210	ancre+taille
+801E3DA0	render_tick__Fv	0x84	801E43DC	ancre+taille
+801E3EFC	bswap_16__FPUs	0xc	801E4538	ancre+taille
+801E3F08	bswap_32__FPUl	0xc	801E4544	ancre+taille
+801E3F60	handle_6x9E_player_camera_shutter_sound	0x4	801E459C	ancre+taille
+801E3F64	handle_6x04_legacy_activate_switch_by_token	0x38	801E45A0	ancre+taille
+801E405C	recv_pso_data_buf__11TPsoDataBufFUl	0x110	801E4698	ancre+taille
+801E4260	run_task__13TGameProtocolFv	0xb4	801E489C	ancre+taille
+801E4314	__dt__13TGameProtocolFv	0x60	801E4950	ancre+taille
+801E6404	run_task__13TQuestBgmCtrlFv	0x7c	801E6A40	ancre+taille
+801E6480	__dt__13TQuestBgmCtrlFv	0x6c	801E6ABC	ancre+taille
+801F3820	handle_6x75_update_quest_flag_dc	0x5c	801F3D98	ancre+taille
+801F4A6C	__dt__16TObjItemOKWindowFv	0xa4	801F4FE4	ancre+taille
+801F4D70	__dt__18TObjItemNameSelectFv	0x8c	801F52E8	ancre+taille
+801F5060	__dt__17TObjItemNameEntryFv	0x8c	801F55D8	ancre+taille
+801F526C	run_task__17TQuestThreadBoardFv	0x32c	801F57E4	ancre (taille differente 0x32c/0x3c)
+801F5598	__dt__17TQuestThreadBoardFv	0x98	801F5B10	ancre+taille
+801F5B04	__dt__12TQuestThreadFv	0x58	801F607C	ancre+taille
+801F5CB0	__ct__12TQuestThreadFv	0x84	801F6228	ancre+taille
+801F5E04	handle_6x77_sync_quest_register	0x54	801F637C	ancre+taille
+801F69A0	run_task__17TMCFormatSequenceFv	0x70	801F6F1C	ancre+taille
+801F6A10	__dt__17TMCFormatSequenceFv	0x7c	801F6F8C	ancre+taille
+80205A6C	TScene__vt1	0x3c	80205468	ancre+taille
+80209180	run_task__14TSetEvtDestroyFv	0x128	80208B7C	ancre+taille
+802092A8	__dt__14TSetEvtDestroyFv	0x8c	80208CA4	ancre+taille
+8020BD50	handle_6x76_set_entity_set_flags	0x1c4	8020B74C	ancre+taille
+8020D7D8	run_task__11TSetManagerFv	0x9c	8020D1D4	ancre+taille
+8020D874	__dt__11TSetManagerFv	0x58	8020D270	ancre+taille
+8021028C	TCheckRoomSequence__vt10	0x44	8020FC88	ancre+taille
+802119F0	run_task__19THunterGuildWarningFv	0x4c	802113EC	ancre+taille
+80211A3C	__dt__19THunterGuildWarningFv	0x68	80211438	ancre+taille
+802123E0	run_task__12TMemberCheckFv	0x4c	80211DA8	ancre+taille
+8021242C	__dt__12TMemberCheckFv	0x74	80211DF4	ancre+taille
+802124A0	__ct__12TMemberCheckFP7TObject	0x6c	80211E68	ancre+taille
+80213134	THunterGuildSeqOffline__vt10	0x48	80212AFC	ancre+taille
+80214BC4	run_task__25THunterGuildSeqOnlineTaskFv	0x7c	8021458C	ancre+taille
+80214C40	__dt__25THunterGuildSeqOnlineTaskFv	0x58	80214608	ancre+taille
+80214CDC	handle_6x73_exit_quest	0x3c	802146A4	ancre+taille
+80215E3C	TJudgmentSequence__vt10	0x38	80215804	ancre+taille
+802168CC	TMedicalCenterSequence__vt10	0x38	80216294	ancre+taille
+80223ADC	__dt__15TShopWindowBaseFv	0x58	80223374	ancre+taille
+80223B34	__ct__15TShopWindowBaseFv	0x54	802233CC	ancre+taille
+80227B70	handle_6xB2_play_sound_from_player	0x8c	80227408	ancre+taille
+802290F8	TSwitch__vt2	0x4	80228990	ancre+taille
+802290FC	TSwitch__vt1	0x4	80228994	ancre+taille
+802293D8	__ct__7TSwitchFv	0x54	80228C70	ancre+taille
+8022948C	__dt__7TSwitchFv	0x58	80228D24	ancre+taille
+802294E4	render_screen_overlay__9TMainTaskFv	0x58	80228D7C	ancre+taille
+8022953C	some_empty_func__9TMainTaskFv	0x4	80228DD4	ancre+taille
+80229890	run_tl_camera_tasks__9TMainTaskFv	0x48	80229128	ancre+taille
+802298D8	render__9TMainTaskFv	0x100	80229170	ancre+taille
+802299D8	unused_render_func__9TMainTaskFv	0x4	80229270	ancre+taille
+802299DC	render_objects__9TMainTaskFv	0xa8	80229274	ancre+taille
+80229A84	render_ui__9TMainTaskFv	0x6c	8022931C	ancre+taille
+80229AF0	render_particle_effects__9TMainTaskFv	0x40	80229388	ancre+taille
+80229B30	render_effects__9TMainTaskFv	0x6c	802293C8	ancre+taille
+80229B9C	render_geometry__9TMainTaskFv	0xd4	80229434	ancre+taille
+80229EEC	render_clipout_and_fade__9TMainTaskFv	0x98	80229784	ancre+taille
+80229F84	run_task__9TMainTaskFv	0xb8	8022981C	ancre+taille
+8022A03C	render_shadows__9TMainTaskFv	0xc0	802298D4	ancre+taille
+8022A0FC	__dt__9TMainTaskFv	0x78	80229994	ancre+taille
+8022A174	init_main_task__9TMainTaskFv	0x398	80229A0C	ancre+taille
+8022A50C	__ct__9TMainTaskFv	0x58	80229DA4	ancre+taille
+8022A5C8	__dl__7TObjectFPv	0x28	80229E60	ancre+taille
+8022A5F0	__nw__7TObjectFUl	0x28	80229E88	ancre+taille
+8022A618	all_parents_unqueued_for_destruction__7TObjectFv	0x2c	80229EB0	ancre+taille
+8022A644	get_node_count__7TObjectFv	0x50	80229EDC	ancre+taille
+8022A694	log__7TObjectFPCc	0x24	80229F2C	ancre+taille
+8022A6B8	empty_func2__7TObjectFv	0x4	80229F50	ancre+taille
+8022A6BC	render_shadows__7TObjectFv	0x4	80229F54	ancre+taille
+8022A6C0	render__7TObjectFv	0x4	80229F58	ancre+taille
+8022A6C4	run_task__7TObjectFv	0x4	80229F5C	ancre+taille
+8022A6C8	set_parent__7TObjectFP7TObject	0xe8	80229F60	ancre+taille
+8022A7B0	empty_func__7TObjectFv	0x4	8022A048	ancre+taille
+8022A7B4	render_nodes2__7TObjectFv	0x68	8022A04C	ancre+taille
+8022A81C	render_shadows_for_each_node__7TObjectFv	0x60	8022A0B4	ancre+taille
+8022A87C	render_nodes__7TObjectFv	0x60	8022A114	ancre+taille
+8022A8DC	run_tasks__7TObjectFv	0xf8	8022A174	ancre+taille
+8022A9D4	queue_destruction_for_each_node__7TObjectFv	0x48	8022A26C	ancre+taille
+8022AA1C	delete_children__7TObjectFv	0x54	8022A2B4	ancre+taille
+8022AA70	__dt__7TObjectFv	0x11c	8022A308	ancre+taille
+8022AB8C	__ct__7TObjectFP7TObject	0x70	8022A424	ancre+taille
+8022ABFC	__sinit_TObject_cpp	0x7c	8022A494	ancre+taille
+8022AC78	allow_rendering_shadows__7TObjectFv	0x10	8022A510	ancre+taille
+8022AC88	clear_flag_9__7TObjectFv	0x10	8022A520	ancre+taille
+8022AC98	set_flag_9__7TObjectFv	0x10	8022A530	ancre+taille
+8022ACA8	get_flag_9__7TObjectFv	0xc	8022A540	ancre+taille
+8022B414	TTecAnti__vt2	0x4	8022ACAC	ancre+taille
+8022BC0C	TTecBarta__vt2	0x4	8022B4A4	ancre+taille
+8022DBC0	TTecCtrl__vt2	0x4	8022D458	ancre+taille
+8022EFC4	__dt__8TTecCtrlFv	0x58	8022E85C	ancre+taille
+8022F01C	__ct__8TTecCtrlFv	0x4c	8022E8B4	ancre+taille
+8022F6E0	TTecDeband__vt2	0x4	8022EF78	ancre+taille
+802301E8	TTecFoie__vt2	0x4	8022FA80	ancre+taille
+80230BF4	TTecGiBarta__vt1	0x64	8023048C	ancre+taille
+80230D98	TTecGiBarta__vt2	0x4	80230630	ancre+taille
+80231AEC	TTecGiFoie__vt2	0x4	80231384	ancre+taille
+80232624	TTecGiZonde__vt1	0x84	80231EBC	ancre+taille
+80233120	TTecGrants__vt2	0x4	802329B8	ancre+taille
+802336EC	TTecJelin__vt2	0x4	80232F84	ancre+taille
+802341B0	handle_6x68_set_telepipe_state	0xf4	80233A48	ancre+taille
+80235690	TTecMegid__vt2	0x4	80234F28	ancre+taille
+80237490	TTecPlayerInfluence__vt5	0x4	80236D28	ancre+taille
+80237B48	TTecRaBarta__vt2	0x4	802373E0	ancre+taille
+8023875C	TTecRaFoie__vt2	0x4	80237FF4	ancre+taille
+80238F80	TTecRaZonde__vt2	0x4	80238818	ancre+taille
+802399F4	TTecResta__vt2	0x4	8023928C	ancre+taille
+80239F34	TTecReverser__vt2	0x4	802397CC	ancre+taille
+8023A4CC	TTecGiZonde__vt2	0x4	80239D64	ancre+taille
+8023B21C	TTecSifta__vt2	0x4	8023AAB4	ancre+taille
+8023B388	__ct__14TSlicerHistoryFv	0xcc	8023AC20	ancre+taille
+8023BDD0	__dt__14TSlicerHistoryFv	0x58	8023B668	ancre+taille
+8023C1B4	TTecZarua__vt2	0x4	8023BA4C	ancre+taille
+8023C798	TTecZonde__vt2	0x4	8023C030	ancre+taille
+8023D930	__dt__12TTecZondeEffFv	0x58	8023D1C8	ancre+taille
+8023D988	__ct__12TTecZondeEffFv	0x88	8023D220	ancre+taille
+8024467C	TWindowArea__vt1	0x38	80243EC4	ancre+taille
+80246BC0	TWindowBreakIn__vt1	0x40	80246408	ancre+taille
+80247AAC	TWindowChat__vt2	0x4	802472F4	ancre+taille
+80248668	TWindowChatSymbol__vt1	0x40	80247EB0	ancre+taille
+80249B10	TWindowComCard__vt1	0x40	80249358	ancre+taille
+8024C124	TWindowCtrl__vt2	0x4	8024B96C	ancre+taille
+8024C128	TWindowCtrl__vt1	0x38	8024B970	ancre+taille
+8024C8A4	TWindowCtrlClipOut__vt2	0x44	8024C0EC	ancre+taille
+8024C98C	run_task__14TWindowCtrlSubFv	0x2c	8024C1D4	ancre+taille
+8024C9B8	__dt__14TWindowCtrlSubFv	0x60	8024C200	ancre+taille
+8024D368	TWindowCtrlMain__vt2	0x38	8024CBB0	ancre+taille
+8024D3A0	TWindowCtrlMain__vt1	0x20	8024CBE8	ancre+taille
+8024E184	TWindowCtrlPlayer__vt2	0x4	8024D9CC	ancre+taille
+8024E188	TWindowCtrlPlayer__vt1	0x34	8024D9D0	ancre+taille
+8024E3EC	TWindowMainMenu__vt4	0x4	8024DC34	ancre+taille
+8024E3F0	TWindowMainMenu__vt6	0x4	8024DC38	ancre+taille
+8024E4B8	TWindowDeposit__vt1	0x38	8024DD00	ancre+taille
+8024EF3C	TWindowDuelResult__vt3	0x4	8024E784	ancre+taille
+8024F090	TWindowDuelResult__vt2	0x4	8024E8D8	ancre+taille
+8024F93C	TWindowEffectParty__vt2	0x4	8024F184	ancre+taille
+80252CC8	TWindowGetComCard__vt2	0x4	80252510	ancre+taille
+80254460	TWindowHelpItem__vt4	0x78	80253CA8	ancre+taille
+8025E8B4	TWindowKeyBoardBase__vt2	0x80	8025E0FC	ancre+taille
+8025E934	TWindowKeyBoardBase__vt1	0x34	8025E17C	ancre+taille
+80262A88	TWindowLoadItemTexture__vt1	0x40	802622D0	ancre+taille
+80264924	TWindowMainMenu__vt2	0x4	8026416C	ancre+taille
+80264928	TWindowMainMenu__vt1	0x4	80264170	ancre+taille
+80264A68	TWindowMainMenu__vt7	0x4	802642B0	ancre+taille
+80264EB4	TWindowMakeTeam__vt2	0x4	802646FC	ancre+taille
+8026AF04	TWindowMessagePage__vt2	0x20	8026A74C	ancre+taille
+8026BCBC	TWindowOptionCtrl__vt2	0x4	8026B504	ancre+taille
+8026CF70	TWindowQuantity__vt1	0x38	8026C7B8	ancre+taille
+8026D24C	TWindowReturnCity__vt2	0x4	8026CA94	ancre+taille
+8026D5E4	TWindowRoom__vt1	0x38	8026CE2C	ancre+taille
+8026DCE0	TWindowSetLevelUp__vt2	0x4	8026D528	ancre+taille
+8026DD18	__dt__17TWindowSetLevelUpFv	0x58	8026D560	ancre+taille
+8026DD70	__ct__17TWindowSetLevelUpFv	0x70	8026D5B8	ancre+taille
+8026E644	TWindowShortCut__vt1	0x4c	8026DE8C	ancre+taille
+8026ECB8	TWindowShortListCtrl__vt2	0x4	8026E500	ancre+taille
+8027147C	TWindowSubAreaMap__vt2	0x4	80270CC4	ancre+taille
+80271B84	TWindowSubAreaMapDisp__vt2	0x70	802713CC	ancre+taille
+80273758	TWindowSubComCard__vt2	0x4	80272FA0	ancre+taille
+802755CC	TWindowSubComCardList__vt1	0x60	80274E14	ancre+taille
+80277F48	TWindowSubEquip__vt2	0x4	80277790	ancre+taille
+8027936C	TWindowSubEquipList__vt1	0x20	80278BB4	ancre+taille
+80279490	TWindowSubGameEnd__vt2	0x4	80278CD8	ancre+taille
+80279FF8	TWindowSubItem__vt2	0x4	80279840	ancre+taille
+8027AE64	TWindowSubItemList__vt1	0x20	8027A6AC	ancre+taille
+8027AF54	TWindowSubLog__vt2	0x4	8027A79C	ancre+taille
+8027B884	TWindowSubMag__vt2	0x4	8027B0CC	ancre+taille
+8027CFC4	TWindowSubQuestBoard__vt2	0x4	8027C80C	ancre+taille
+8027DD50	TWindowSubShortCut__vt2	0x4	8027D598	ancre+taille
+8027E49C	TWindowSubShortCutList__vt1	0x54	8027DCE4	ancre+taille
+8027EF94	TWindowSubShortMail__vt2	0x4	8027E7DC	ancre+taille
+8027FDFC	TWindowSubStatusDisp__vt16	0x4		non trouve
+8027FF68	TWindowSubStatusDisp__vt15	0x4		non trouve
+802804B0	TWindowSubStatusDisp__vt18	0x4		non trouve
+802806C4	TWindowSubStatusDisp__vt14	0x4		non trouve
+80280904	TWindowSubStatusDisp__vt13	0xd8		non trouve
+80282740	TWindowSubSymbolChat__vt2	0x4	80281F44	decalage de bloc+taille
+80284AF0	TWindowSubSymbolChatHelp__vt1	0x3c	802842F4	decalage de bloc+taille
+802870C0	TWindowSubTechnique__vt2	0x4	802868C4	decalage de bloc+taille
+802882E8	TWindowUserSort__vt1	0x40	80287AEC	decalage de bloc+taille
+802883EC	TWindowMainMenu1P__vt7	0x3c	80287BF0	decalage de bloc+taille
+80288464	TWindowMainMenu1P__vt6	0x2c	80287C68	decalage de bloc+taille
+802887F8	TWindowMainMenu1P__vt2	0x4	80287FFC	decalage de bloc+taille
+802887FC	TWindowMainMenu1P__vt1	0x3c	80288000	decalage de bloc+taille
+80288940	TWindowMainMenu4P__vt7	0x3c	80288144	decalage de bloc+taille
+8028897C	TWindowMainMenu4P__vt6	0x2c	80288180	decalage de bloc+taille
+80288A30	TWindowMainMenu4P__vt2	0x4	80288234	decalage de bloc+taille
+80288A34	TWindowMainMenu4P__vt1	0x34	80288238	decalage de bloc+taille
+8028980C	TObjBoss5FloorStone__vt1	0x4	80288FE4	ancre+taille
+80289810	__dt__19TObjBoss5FloorStoneFv	0x58	80288FE8	ancre+taille
+80289868	__ct__19TObjBoss5FloorStoneFv	0x44	80289040	ancre+taille
+8028A030	TODoorFourLightRuins__vt17	0xa4	80289808	ancre+taille
+8028A0D4	TODoorFourLightRuins__vt4	0x1c	802898AC	ancre+taille
+8028AA5C	TObjBoss5FloorGrass__vt1	0x4	8028A234	ancre+taille
+8028AA60	__dt__19TObjBoss5FloorGrassFv	0x58	8028A238	ancre+taille
+8028AAB8	__ct__19TObjBoss5FloorGrassFv	0x44	8028A290	ancre+taille
+8028AE9C	TObjBoss5PillarSmoke__vt2	0x4	8028A674	ancre+taille
+8028AEA0	TObjBoss5PillarSmoke__vt1	0x4	8028A678	ancre+taille
+8028B190	TObjBoss5PillarCtrl__vt2	0x4	8028A968	ancre+taille
+8028B194	TObjBoss5PillarCtrl__vt1	0x4	8028A96C	ancre+taille
+8028BA64	run_task__12TChCrLoadAfsFv	0xd8	8028B23C	ancre+taille
+8028BB3C	__dt__12TChCrLoadAfsFv	0xac	8028B314	ancre+taille
+8028C6EC	run_task__16TChCrLoadGmNjReqFv	0x5c	8028BEC4	ancre+taille
+8028C748	__dt__16TChCrLoadGmNjReqFv	0x74	8028BF20	ancre+taille
+80293C20	__dt__15TChCrCharSelectFv	0x58	802933C8	ancre+taille
+80293C78	__ct__15TChCrCharSelectFv	0x98	80293420	ancre+taille
+8029400C	TChCrEffFade__vt2	0x78	802937B4	ancre+taille
+80294154	__dt__12TChCrEffFadeFv	0x58	802938FC	ancre+taille
+802941AC	__ct__12TChCrEffFadeFv	0xd0	80293954	ancre+taille
+80294520	__dt__13TObjCMHexTileFv	0x58	80293CC8	ancre+taille
+80294578	__ct__13TObjCMHexTileFv	0x230	80293D20	ancre+taille
+80294CA0	__dt__10TObjCMNameFv	0x58	80294448	ancre+taille
+80294CF8	__ct__10TObjCMNameFv	0x74	802944A0	ancre+taille
+802952BC	TObjCMAutoMkData__vt2	0x24	80294A64	ancre+taille
+80296458	__dt__14TObjCMHairMenuFv	0x58	80295C00	ancre+taille
+802964B0	__ct__14TObjCMHairMenuFv	0xb0	80295C58	ancre+taille
+802970D0	__dt__16TObjCMAssignMenuFv	0x58	80296878	ancre+taille
+80297128	__ct__16TObjCMAssignMenuFv	0x194	802968D0	ancre+taille
+802981BC	TObjCMMainMenu__vt7	0x4	80297964	ancre+taille
+8029862C	TObjCMMainMenu__vt1	0x4	80297DD4	ancre+taille
+802999C4	__dt__10TObjCMIconFv	0x58	8029916C	ancre+taille
+80299A1C	__ct__10TObjCMIconFv	0x44	802991C4	ancre+taille
+8029A500	run_task__20TObjChallenge4PRetryFv	0xc4	80299C94	ancre+taille
+8029A5C4	__dt__20TObjChallenge4PRetryFv	0x7c	80299D58	ancre+taille
+8029A864	TAdBackGC__vt1	0x4	80299FF8	ancre+taille
+8029A868	__dt__9TAdBackGCFv	0x58	80299FFC	ancre+taille
+8029A8C0	__ct__9TAdBackGCFv	0x54	8029A054	ancre+taille
+8029AA34	TChCrEffTag__vt2	0x40	8029A1C8	ancre+taille
+8029ABEC	__dt__11TChCrEffTagFv	0x58	8029A380	ancre+taille
+8029AC44	__ct__11TChCrEffTagFv	0x64	8029A3D8	ancre+taille
+8029ADEC	__dt__12TChCrEffWallFv	0x58	8029A580	ancre+taille
+8029AE44	__ct__12TChCrEffWallFv	0x44	8029A5D8	ancre+taille
+8029AFD4	__dt__14TChCrEffTagStrFv	0x58	8029A768	ancre+taille
+8029B02C	__ct__14TChCrEffTagStrFv	0x6c	8029A7C0	ancre+taille
+8029BAC8	TAdBackTxtGC__vt2	0xac	8029B25C	ancre+taille
+8029BB74	TAdBackTxtGC__vt1	0x24	8029B308	ancre+taille
+8029BB98	__dt__12TAdBackTxtGCFv	0x58	8029B32C	ancre+taille
+8029BBF0	__ct__12TAdBackTxtGCFv	0x5c	8029B384	ancre+taille
+8029BD98	TAdRayGC__vt2	0xec	8029B52C	ancre+taille
+8029BF1C	__dt__8TAdRayGCFv	0x58	8029B6B0	ancre+taille
+8029BF74	__ct__8TAdRayGCFv	0x54	8029B708	ancre+taille
+8029C320	TORockJungleM01__vt1	0x38	8029BAB4	ancre+taille
+8029C358	TORockJungleM01__vt16	0x38	8029BAEC	ancre+taille
+8029C7A4	TORockJungleS01__vt16	0x38	8029BF38	ancre+taille
+802A0DB0	__dt__10TAdTitleGCFv	0x58	802A0544	ancre+taille
+802A0E08	__ct__10TAdTitleGCFv	0x134	802A059C	ancre+taille
+802A16C8	TAdSelectTxtGC__vt2	0x4	802A0E5C	ancre+taille
+802A17E0	__dt__14TAdSelectTxtGCFv	0x58	802A0F74	ancre+taille
+802A18BC	__ct__14TAdSelectTxtGCFv	0x5c	802A1050	ancre+taille
+802A19F4	TChCrTag__vt4	0x8	802A1188	ancre+taille
+802A19FC	TChCrTag__vt2	0x4	802A1190	ancre+taille
+802A1B2C	__dt__8TChCrTagFv	0x58	802A12C0	ancre+taille
+802A1B84	__ct__8TChCrTagFv	0x78	802A1318	ancre+taille
+802A1E6C	TChCrTagInformation__vt2	0x20	802A1600	ancre+taille
+802A1F10	TChCrTagInformation__vt1	0x34	802A16A4	ancre+taille
+802A1F44	TChCrTagInformation__vt4	0x8	802A16D8	ancre+taille
+802A2620	TChCrTagName__vt2	0x3c	802A1DB4	ancre+taille
+802A27A8	TChCrTagName__vt1	0x40	802A1F3C	ancre+taille
+802A2868	__dt__12TChCrTagNameFv	0x58	802A1FFC	ancre+taille
+802A28C0	__ct__12TChCrTagNameFv	0xb8	802A2054	ancre+taille
+802A2BD8	TChCrTagOccHeader__vt2	0x20	802A236C	ancre+taille
+802A2CB8	__dt__17TChCrTagOccHeaderFv	0x58	802A244C	ancre+taille
+802A2D10	__ct__17TChCrTagOccHeaderFv	0x5c	802A24A4	ancre+taille
+802A2F58	TChCrTagOccupation__vt2	0x20	802A26EC	ancre+taille
+802A2FB4	__dt__18TChCrTagOccupationFv	0x58	802A2748	ancre+taille
+802A300C	__ct__18TChCrTagOccupationFv	0xa4	802A27A0	ancre+taille
+802A31F8	TChCrTagPlGraphic__vt2	0x38	802A298C	ancre+taille
+802A3354	TChCrTagPlGraphic__vt1	0x34	802A2AE8	ancre+taille
+802A33FC	__dt__17TChCrTagPlGraphicFv	0x58	802A2B90	ancre+taille
+802A3454	__ct__17TChCrTagPlGraphicFv	0x94	802A2BE8	ancre+taille
+802A3608	TAdSelectTxtSubGC__vt2	0x6c	802A2D9C	ancre+taille
+802A3748	__dt__17TAdSelectTxtSubGCFv	0x58	802A2EDC	ancre+taille
+802A37A0	__ct__17TAdSelectTxtSubGCFv	0x210	802A2F34	ancre+taille
+802A470C	TNeedleShoot__vt1	0x48	802A3EA0	ancre+taille
+802A4A00	TNeedleShoot__vt4	0x20	802A4194	ancre+taille
+802A4A40	TNeedleShoot__vt7	0x4	802A41D4	ancre+taille
+802A5014	__dt__13TAdTitleTexGCFv	0x58	802A47A8	ancre+taille
+802A506C	__ct__13TAdTitleTexGCFv	0xb4	802A4800	ancre+taille
+802A5450	TChCrTagPlBack__vt2	0x20	802A4BE4	ancre+taille
+802A5470	TChCrTagPlBack__vt4	0x8	802A4C04	ancre+taille
+802A5478	__dt__14TChCrTagPlBackFv	0x58	802A4C0C	ancre+taille
+802A54D0	__ct__14TChCrTagPlBackFv	0x5c	802A4C64	ancre+taille
+802A5998	TWindowMessageYesNo__vt2	0x4	802A512C	ancre+taille
+802A599C	TWindowMessageYesNo__vt1	0x3c	802A5130	ancre+taille
+802A6088	TObjSuisoChip__vt6	0x20	802A581C	ancre+taille
+802A60A8	TObjSuisoChip__vt8	0x24	802A583C	ancre+taille
+802A6168	__dt__13TObjSuisoChipFv	0x58	802A58FC	ancre+taille
+802A61C0	__ct__13TObjSuisoChipFv	0x94	802A5954	ancre+taille
+802A65B4	TObjSeabedSuisoBrakable__vt15	0x4	802A5D48	ancre+taille
+802A7234	TObjSeabedSuisoBrakable__vt17	0x4	802A69C8	ancre+taille
+802A7798	ret_802A7798	0x8	802A6F2C	ancre+taille
+802A77A0	ret_802A77A0	0x8	802A6F34	ancre+taille
+802A77A8	ret_802A77A8	0x8	802A6F3C	ancre+taille
+802A77B0	ret_802A77B0	0x8	802A6F44	ancre+taille
+802A77B8	ret_802A77B8	0x8	802A6F4C	ancre+taille
+802A77C0	ret_802A77C0	0x8	802A6F54	ancre+taille
+802A77C8	ret_802A77C8	0x8	802A6F5C	ancre+taille
+802A77D0	ret_802A77D0	0x8	802A6F64	ancre+taille
+802A77D8	ret_802A77D8	0x8	802A6F6C	ancre+taille
+802A77E0	ret_802A77E0	0x8	802A6F74	ancre+taille
+802A77E8	ret_802A77E8	0x8	802A6F7C	ancre+taille
+802A77F0	ret_802A77F0	0x8	802A6F84	ancre+taille
+802A77F8	ret_802A77F8	0x8	802A6F8C	ancre+taille
+802A7800	ret_802A7800	0x8	802A6F94	ancre+taille
+802A7808	ret_802A7808	0x8	802A6F9C	ancre+taille
+802A7810	ret_802A7810	0x8	802A6FA4	ancre+taille
+802A7818	ret_802A7818	0x8	802A6FAC	ancre+taille
+802A7820	ret_802A7820	0x8	802A6FB4	ancre+taille
+802A7828	ret_802A7828	0x8	802A6FBC	ancre+taille
+802A7830	ret_802A7830	0x8	802A6FC4	ancre+taille
+802A7838	ret_802A7838	0x8	802A6FCC	ancre+taille
+802A7840	ret_802A7840	0x8	802A6FD4	ancre+taille
+802A88AC	TEffIndirectCtrl__vt2	0x4	802A8040	ancre+taille
+802A97E8	TTecKafun__vt2	0x4	802A8F7C	ancre+taille
+802A9AD4	TBGLightningCtrl__vt2	0x4	802A9268	ancre+taille
+802AA1C4	__dt__12TBGLightningFv	0x58	802A9958	ancre+taille
+802AA21C	__ct__12TBGLightningFv	0xb8	802A99B0	ancre+taille
+802AC784	TBoss6PlotFalz__vt2	0x4	802ABF18	ancre+taille
+802AC7E0	TBoss6PlotFalz__vt61	0x4	802ABF74	ancre+taille
+802AC7E4	handle_6xA3_olga_flow_boss_actions	0x88	802ABF78	ancre+taille
+802ACDF8	TWindowCallBack__vt1	0x34	802AC58C	ancre+taille
+802AD404	__dt__18TWindowEffectLightFv	0x58	802ACB98	ancre+taille
+802AD45C	__ct__18TWindowEffectLightFv	0x84	802ACBF0	ancre+taille
+802AEA38	TAdSelectCurGC__vt2	0x6c	802AE1CC	ancre+taille
+802AF088	__dt__14TAdSelectCurGCFv	0x58	802AE81C	ancre+taille
+802AF0E0	__ct__14TAdSelectCurGCFv	0xb8	802AE874	ancre+taille
+802AF47C	TOCapsuleLabo__vt13	0x10	802AEC10	ancre+taille
+802AF72C	TObjMistCtrl__vt1	0x20	802AEEC0	ancre+taille
+802AF968	__dt__16TPlayerFootStampFv	0x58	802AF0FC	ancre+taille
+802AF9C0	__ct__16TPlayerFootStampFv	0x78c	802AF154	ancre (taille differente 0x78c/0xf8)
+802B0E2C	TBoss6EmptyWarp__vt2	0x20	802B05C0	ancre+taille
+802B1564	TBoss6Tube__vt1	0x90	802B0CF8	ancre+taille
+802B1990	__dt__13TAdGuideTxtGCFv	0x58	802B1124	ancre+taille
+802B19E8	__ct__13TAdGuideTxtGCFv	0x88	802B117C	ancre+taille
+802B1D58	TWindowSubTrade__vt2	0x4	802B14EC	ancre+taille
+802B4930	TBoss6Type1__vt2	0x34	802B40C4	ancre+taille
+802B8980	TBoss6Type1__vt61	0x30	802B8114	ancre+taille
+802B89FC	handle_6xA4_olga_flow_boss_actions	0x74	802B8190	ancre+taille
+802B9744	TBoss6Type1__vt42	0x4	802B8ED8	ancre+taille
+802B9748	TBoss6Type1__vt43	0x4	802B8EDC	ancre+taille
+802B974C	TBoss6Type1__vt44	0x4	802B8EE0	ancre+taille
+802B9750	TBoss6Type1__vt45	0x4	802B8EE4	ancre+taille
+802B9754	TBoss6Type1__vt46	0x4	802B8EE8	ancre+taille
+802B9758	TBoss6Type1__vt47	0x4	802B8EEC	ancre+taille
+802B975C	TBoss6Type1__vt48	0x4	802B8EF0	ancre+taille
+802B98FC	TBoss6Type2__vt2	0x34	802B9090	ancre+taille
+802BD5E8	TBoss6Type2__vt61	0x30	802BCD7C	ancre+taille
+802BD8C4	handle_6xA5_olga_flow_boss_actions	0x74	802BD058	ancre+taille
+802BE56C	TBoss6Type2__vt42	0x4	802BDD00	ancre+taille
+802BE570	TBoss6Type2__vt43	0x4	802BDD04	ancre+taille
+802BE574	TBoss6Type2__vt44	0x4	802BDD08	ancre+taille
+802BE578	TBoss6Type2__vt45	0x4	802BDD0C	ancre+taille
+802BE57C	TBoss6Type2__vt46	0x4	802BDD10	ancre+taille
+802BE580	TBoss6Type2__vt47	0x4	802BDD14	ancre+taille
+802BE584	TBoss6Type2__vt48	0x4	802BDD18	ancre+taille
+802C327C	TObjPathObj__vt12	0x4	802C2A10	ancre+taille
+802C3280	TObjPathObj__vt11	0x4	802C2A14	ancre+taille
+802C3284	TAdStorySelectGC__vt2	0x4	802C2A18	ancre+taille
+802C33A8	__dt__16TAdStorySelectGCFv	0x58	802C2B3C	ancre+taille
+802C3400	__ct__16TAdStorySelectGCFv	0x27c	802C2B94	ancre+taille
+802C4768	TAdSelectGameModeGC__vt2	0x4	802C3EFC	ancre+taille
+802C48EC	__dt__19TAdSelectGameModeGCFv	0x58	802C4080	ancre+taille
+802C4944	__ct__19TAdSelectGameModeGCFv	0x220	802C40D8	ancre+taille
+802C4FE8	__dt__19TAdPlyChrSelPlateGCFv	0x58	802C477C	ancre+taille
+802C5040	__ct__19TAdPlyChrSelPlateGCFv	0xac	802C47D4	ancre+taille
+802C739C	TAdChrSelSlotGC__vt2	0x9c	802C6B30	ancre+taille
+802C7700	__dt__15TAdChrSelSlotGCFv	0x58	802C6E94	ancre+taille
+802C7758	__ct__15TAdChrSelSlotGCFv	0x194	802C6EEC	ancre+taille
+802C7C44	TAdFadeGC__vt2	0x3c	802C73D8	ancre+taille
+802C7E0C	__dt__9TAdFadeGCFv	0x58	802C75A0	ancre+taille
+802C7E64	__ct__9TAdFadeGCFv	0x68	802C75F8	ancre+taille
+802C7F78	TObjTradeCollision__vt2	0x4	802C770C	ancre+taille
+802C84E4	TOTrapChainSawKey__vt25	0x4	802C7C78	ancre+taille
+802C84E8	TOTrapChainSawKey__vt15	0x2c	802C7C7C	ancre+taille
+802C883C	TOTrapChainSawKey__vt13	0x20	802C7FD0	ancre+taille
+802C8A90	TOTrapChainSawDamage__vt24	0xc	802C8224	ancre+taille
+802C8B74	TOTrapChainSawDamage__vt22	0x5c	802C8308	ancre+taille
+802C8D3C	TOTrapChainSawDamage__vt13	0x34	802C84D0	ancre+taille
+802C9BE0	TOTrapChainSawEdge__vt15	0x4	802C9374	ancre+taille
+802C9C10	TOTrapChainSaw__vt23	0x4	802C93A4	ancre+taille
+802C9C14	TOTrapChainSaw__vt14	0x4	802C93A8	ancre+taille
+802C9DF0	TOTrapSeabed01__vt20	0x4c	802C9584	ancre+taille
+802CA5F0	TOTrapSeabed01__vt82	0x4	802C9D84	ancre+taille
+802CE1B0	TObjEneMe1GiGueMissile__vt4	0x38	802CD944	ancre+taille
+802CE1E8	TObjEneMe1GiGueMissile__vt7	0x38	802CD97C	ancre+taille
+802D2C38	handle_6xA6_modify_trade_proposal	0xac	802D23CC	ancre+taille
+802D65B4	TAdPlayerLoadGC__vt2	0x4	802D5D48	ancre+taille
+802D6B28	__dt__15TAdPlayerLoadGCFv	0x58	802D62BC	ancre+taille
+802D6B80	__ct__15TAdPlayerLoadGCFv	0x5c	802D6314	ancre+taille
+802D6F7C	__dt__15TAdSubPlyItemGCFv	0x58	802D6710	ancre+taille
+802D6FD4	__ct__15TAdSubPlyItemGCFv	0x9c	802D6768	ancre+taille
+802D745C	TObjNpcEnemy__vt86	0x28	802D6BF0	ancre+taille
+802E0170	TWindowTradeRequest__vt2	0x4	802DF548	ancre (taille differente 0x4/0x34)
+802E32E8	run_task__12TAdTimeSetGCFv	0xb4	802E26C0	ancre+taille
+802E339C	__dt__12TAdTimeSetGCFv	0xb8	802E2774	ancre+taille
+802E3D40	TItemAttackCol__vt5	0x4c	802E3118	ancre+taille
+802E5788	__dt__23TObjOnlineEndingHexLineFv	0x58	802E4B60	ancre+taille
+802E57E0	__ct__23TObjOnlineEndingHexLineFv	0x100	802E4BB8	ancre+taille
+802E5EFC	run_task__23TObjOnlineEndingHexMoveFv	0x210	802E52D4	ancre+taille
+802E610C	__dt__23TObjOnlineEndingHexMoveFv	0x58	802E54E4	ancre+taille
+802E637C	TAdGameStartGC__vt2	0x4	802E5754	ancre+taille
+802E66F8	__dt__14TAdGameStartGCFv	0x58	802E5AD0	ancre+taille
+802E6750	__ct__14TAdGameStartGCFv	0xac	802E5B28	ancre+taille
+802E68F0	TAdGameStartSubGC__vt2	0x6c	802E5CC8	ancre+taille
+802E6AC0	__dt__17TAdGameStartSubGCFv	0x58	802E5E98	ancre+taille
+802E6B18	__ct__17TAdGameStartSubGCFv	0x190	802E5EF0	ancre+taille
+802ECA1C	handle_6xAA_barba_ray_boss_actions	0x44	802EBDF4	ancre+taille
+802ECA60	handle_6xA9_barba_ray_boss_actions	0x44	802EBE38	ancre+taille
+802EECE8	TBoss7Joint__vt85	0x4	802EE0C0	ancre+taille
+802EECEC	TBoss7Joint__vt26	0x4	802EE0C4	ancre+taille
+802EECF0	TBoss7Joint__vt61	0x10	802EE0C8	ancre+taille
+802EED00	TBoss7Joint__vt59	0x4	802EE0D8	ancre+taille
+802EED04	TBoss7Joint__vt42	0x4	802EE0DC	ancre+taille
+802EED08	TBoss7Joint__vt43	0x4	802EE0E0	ancre+taille
+802EED0C	TBoss7Joint__vt44	0x4	802EE0E4	ancre+taille
+802EED10	TBoss7Joint__vt45	0x4	802EE0E8	ancre+taille
+802EED14	TBoss7Joint__vt46	0x4	802EE0EC	ancre+taille
+802EED18	TBoss7Joint__vt47	0x4	802EE0F0	ancre+taille
+802EED1C	TBoss7Joint__vt48	0x4	802EE0F4	ancre+taille
+802EEF98	TBoss7LaserLight__vt2	0x4	802EE370	ancre+taille
+802EF600	TBoss7PhotonPad__vt2	0x4	802EE9D8	ancre+taille
+802EF6F4	__dt__15TBoss7PhotonPadFv	0x58	802EEACC	ancre+taille
+802EF74C	__ct__15TBoss7PhotonPadFv	0xb4	802EEB24	ancre+taille
+802EFC30	TBoss7TentacleNeedle__vt1	0x64	802EF008	ancre+taille
+802F0B90	__dt__14TBoss7TentacleFv	0x58	802EFF68	ancre+taille
+802F0BE8	__ct__14TBoss7TentacleFv	0x144	802EFFC0	ancre+taille
+802F10D4	TObjBoss7Dust__vt2	0x28	802F04AC	ancre+taille
+802F1144	__dt__13TObjBoss7DustFv	0x58	802F051C	ancre+taille
+802F119C	__ct__13TObjBoss7DustFv	0x64	802F0574	ancre+taille
+802F127C	run_task__17TObjBoss7DustCtrlFv	0x104	802F0654	ancre+taille
+802F1380	__dt__17TObjBoss7DustCtrlFv	0x58	802F0758	ancre+taille
+802F15D4	run_task__19TObjBoss7RaftSplashFv	0xa0	802F09AC	ancre+taille
+802F1674	__dt__19TObjBoss7RaftSplashFv	0x58	802F0A4C	ancre+taille
+802F1B7C	TObjBoss7TunnelCol__vt2	0x4	802F0F54	ancre+taille
+802F1B80	TObjBoss7TunnelCol__vt1	0x4	802F0F58	ancre+taille
+802F2CDC	TBoss8DragonDemo__vt2	0x4	802F20B4	ancre+taille
+802F2D34	__dt__16TBoss8DragonDemoFv	0x58	802F210C	ancre+taille
+802F2D8C	__ct__16TBoss8DragonDemoFv	0xa4	802F2164	ancre+taille
+802F2ED8	__dt__17TBoss8DragonColliFv	0x90	802F22B0	ancre+taille
+802FBDF8	handle_6xA8_gol_dragon_boss_actions	0x44	802FB1D0	ancre+taille
+802FDF34	TBoss8DragonEffBreath__vt2	0x4	802FD30C	ancre+taille
+802FE0E0	TBoss8DragonEffBullet__vt2	0x4	802FD4B8	ancre+taille
+802FE490	TBoss8DragonEffTail__vt2	0x4	802FD868	ancre+taille
+802FE65C	TBoss8DragonEffTail__vt18	0x2c	802FDA34	ancre+taille
+802FF878	TAdMultiConfirmGC__vt2	0x4	802FEC50	ancre+taille
+802FFC80	TAdMultiChgGameModeGC__vt2	0x4	802FF058	ancre+taille
+802FFE00	__dt__21TAdMultiChgGameModeGCFv	0x58	802FF1D8	ancre+taille
+802FFE58	__ct__21TAdMultiChgGameModeGCFv	0x240	802FF230	ancre+taille
+80300120	TAdMultiSelGameModeGC__vt2	0x4	802FF4F8	ancre+taille
+80300904	__dt__21TAdMultiSelGameModeGCFv	0x58	802FFCDC	ancre+taille
+8030095C	__ct__21TAdMultiSelGameModeGCFv	0x388	802FFD34	ancre+taille
+80303538	TObjEneDellBiter__vt103	0x3c	80302910	ancre+taille
+8030610C	TObjEneDellBiter__vt86	0x4	803054E4	ancre+taille
+80306160	TObjEneDellBiter__vt59	0x4	80305538	ancre+taille
+803061C0	TObjEneDellBiter__vt61	0x30	80305598	ancre+taille
+803061F0	TObjEneDellBiter__vt26	0x4	803055C8	ancre+taille
+80306FDC	__dt__12TAdMultiOkGCFv	0x58	803063B4	ancre+taille
+80307034	__ct__12TAdMultiOkGCFv	0x264	8030640C	ancre+taille
+80307360	TAdGameStartBackGC__vt2	0x44	80306738	ancre+taille
+803074A4	__dt__18TAdGameStartBackGCFv	0x58	8030687C	ancre+taille
+803074FC	__ct__18TAdGameStartBackGCFv	0xf0	803068D4	ancre+taille
+80308010	TAdVIConfigGC__vt8	0x28		non trouve
+803084A8	TAdLoadNetworkGC__vt2	0x4	8030786C	ancre+taille
+80308AC0	TBoss7Crawfish__vt2	0x78	80307E84	ancre+taille
+803094BC	TBoss7Crawfish__vt42	0x4	80308894	ancre+taille
+803094C0	TBoss7Crawfish__vt43	0x4	80308898	ancre+taille
+803094C4	TBoss7Crawfish__vt44	0x4	80308888	ancre+taille
+803094C8	TBoss7Crawfish__vt45	0x4	8030888C	ancre+taille
+803094CC	TBoss7Crawfish__vt46	0x4	80308890	ancre+taille
+803094D0	TBoss7Crawfish__vt47	0x4	80308894	ancre+taille
+803094D4	TBoss7Crawfish__vt48	0x4	80308898	ancre+taille
+80309508	TWindowCost__vt1	0x38	803088CC	ancre+taille
+80309664	TAdLoadQuestGC__vt2	0x4	80308A28	ancre+taille
+80309668	TAdLoadQuestGC__vt1	0x4	80308A2C	ancre+taille
+80309C84	__dt__22TChCrTagInformationStrFv	0x58	80309048	ancre+taille
+80309CDC	__ct__22TChCrTagInformationStrFv	0xa4	803090A0	ancre+taille
+8030A6A0	TPlyFollowParticleCtrl__vt7	0x8	80309A64	ancre+taille
+8030A884	TBoss4ZakoDraw__vt2	0x28	80309C48	ancre+taille
+8030A914	__dt__14TBoss4ZakoDrawFv	0x58	80309CD8	ancre+taille
+8030A96C	__ct__14TBoss4ZakoDrawFv	0x44	80309D30	ancre+taille
+8030AF08	__dt__15TObjBoss8PillerFv	0x58	8030A2CC	ancre+taille
+8030AF60	__ct__15TObjBoss8PillerFv	0xb0	8030A324	ancre+taille
+8030B098	TObjLiveMonitorSmall__vt2	0x20	8030A45C	ancre+taille
+8030B0B8	TObjLiveMonitorSmall__vt1	0x20	8030A47C	ancre+taille
+8030B0D8	__dt__20TObjLiveMonitorSmallFv	0x58	8030A49C	ancre+taille
+8030B130	__ct__20TObjLiveMonitorSmallFv	0x4c	8030A4F4	ancre+taille
+8030B4FC	TObjLiveMonitor__vt1	0x20	8030A8C0	ancre+taille
+8030B51C	__dt__15TObjLiveMonitorFv	0x58	8030A8E0	ancre+taille
+8030B574	__ct__15TObjLiveMonitorFv	0x74	8030A938	ancre+taille
+8030B6A8	TObjLiveCamera__vt2	0x4	8030AA6C	ancre+taille
+8030B6AC	TObjLiveCamera__vt1	0x4	8030AA70	ancre+taille
+8030BE00	run_task__18TObjLiveCameraCtrlFv	0x54	8030B1C4	ancre+taille
+8030BE54	__dt__18TObjLiveCameraCtrlFv	0x80	8030B218	ancre+taille
+80311800	TPlayerBattleCtrl4P__vt29	0x4	80310B5C	ancre+taille
+80311804	TPlayerBattleCtrl4P__vt28	0x4	80310B60	ancre+taille
+80311890	TPlayerBattleCtrl4P__vt33	0x4	80310BEC	ancre+taille
+80311958	TPlayerBattleCtrl4P__vt30	0x64	80310CB4	ancre+taille
+80311D78	TPlayerBattleCtrl4P__vt21	0x50	803110D4	ancre+taille
+80311E4C	TPlayerBattleCtrl4P__vt19	0x50	803111A8	ancre+taille
+80311E9C	TPlayerBattleCtrl4P__vt18	0x50	803111F8	ancre+taille
+803120A0	TPlayerBattleCtrl4P__vt15	0x38	803113FC	ancre+taille
+80312124	TPlayerBattleCtrl4P__vt13	0x34	80311480	ancre+taille
+80312218	TPlayerBattleCtrl4P__vt10	0x34	80311574	ancre+taille
+8031295C	TPlayerBattleCtrl4P__vt0	0x38	80311CB8	ancre+taille
+80315270	TObjEneDelDepth__vt61	0x30	803145CC	ancre+taille
+80316898	TObjEneMe3SinowZoaReal__vt109	0x4	80315BF4	ancre+taille
+80316908	TObjEneMe3SinowZoaReal__vt60	0x20	80315C64	ancre+taille
+80316928	TObjEneMe3SinowZoaReal__vt61	0x20	80315C84	ancre+taille
+8031A594	TObjEneMe3SinowZoa__vt109	0x4	803198F0	ancre+taille
+8031A628	TObjEneMe3SinowZoa__vt105	0x4	80319984	ancre+taille
+8031AC40	TObjEneMe3SinowZoa__vt61	0x30	80319F9C	ancre+taille
+8031C18C	TObjEneRecon__vt103	0x4	8031B4E8	ancre+taille
+8031DF60	TObjEneRecon__vt59	0x4	8031D2BC	ancre+taille
+8031DF64	TObjEneRecon__vt60	0x30	8031D2C0	ancre+taille
+8031DFCC	TObjEneRecon__vt26	0x4	8031D328	ancre+taille
+80320894	TBoss6Zanzo__vt2	0x38	8031FBF0	ancre+taille
+80320BA8	TAdGameStartShadowGC__vt2	0x3c	8031FF04	ancre+taille
+80320BE4	TAdGameStartShadowGC__vt1	0x7c	8031FF40	ancre+taille
+80320C60	__dt__20TAdGameStartShadowGCFv	0x58	8031FFBC	ancre+taille
+80320CB8	__ct__20TAdGameStartShadowGCFv	0x130	80320014	ancre+taille
+80320EAC	TAdGameStartLineGC__vt2	0x44	80320208	ancre+taille
+803210AC	__dt__18TAdGameStartLineGCFv	0x58	80320408	ancre+taille
+80321104	__ct__18TAdGameStartLineGCFv	0x1d0	80320460	ancre+taille
+803226BC	TBoss6Kakusan__vt2	0x4	803219C8	ancre+taille
+80322B50	TAdLdQuestPrtGC__vt2	0x4	80321E5C	ancre+taille
+80323344	TBoss6GravBall__vt2	0x4	80322650	ancre+taille
+80324218	TBoss6Mine__vt7	0x40	80323524	ancre+taille
+80324604	TBoss6Mine__vt1	0x2c	80323910	ancre+taille
+80324E90	__dt__22TBoss5GryphonLightningFv	0xbc	8032419C	ancre+taille
+80325324	__dt__25TBoss5GryphonLightningEffFv	0x58	80324630	ancre+taille
+8032537C	__ct__25TBoss5GryphonLightningEffFv	0x27c	80324688	ancre+taille
+803256F0	TAdChrSelMovePlateGC__vt2	0x3c	803249FC	ancre+taille
+8032586C	__dt__20TAdChrSelMovePlateGCFv	0x58	80324B78	ancre+taille
+803258C4	__ct__20TAdChrSelMovePlateGCFv	0x8c	80324BD0	ancre+taille
+8032627C	TBoss5GryphonLightningHorn__vt2	0x4	80325588	ancre+taille
+80326280	TBoss5GryphonLightningHorn__vt1	0x3c	8032558C	ancre+taille
+803262BC	__dt__26TBoss5GryphonLightningHornFv	0x58	803255C8	ancre+taille
+80326314	__ct__26TBoss5GryphonLightningHornFv	0x90	80325620	ancre+taille
+803273F0	TAdScrollWinGC__vt2	0x6c	803266FC	ancre+taille
+80328C94	TAdDialingGC__vt2	0x44		non trouve
+80328CD8	TAdDialingGC__vt1	0x78		non trouve
+80329478	ret_const_06	0x8	80328784	ancre+taille
+80329480	ret_const_07	0x8	8032878C	ancre+taille
+80329488	ret_const_08	0x8	80328794	ancre+taille
+80329490	ret_const_09	0x8	8032879C	ancre+taille
+80329498	ret_const_0a	0x8	803287A4	ancre+taille
+803294A0	ret_const_0b	0x8	803287AC	ancre+taille
+803294A8	ret_const_0c	0x8	803287B4	ancre+taille
+803294B0	ret_const_0d	0x8	803287BC	ancre+taille
+803294B8	ret_const_0e	0x8	803287C4	ancre+taille
+803294C0	ret_const_0f	0x8	803287CC	ancre+taille
+803294C8	ret_const_10	0x8	803287D4	ancre+taille
+803294D0	ret_const_11	0x8	803287DC	ancre+taille
+803294D8	ret_const_13	0x8	803287E4	ancre+taille
+803294E0	ret_const_14	0x8	803287EC	ancre+taille
+803294E8	ret_const_15	0x8	803287F4	ancre+taille
+803294F0	ret_const_16	0x8	803287FC	ancre+taille
+803294F8	ret_const_17	0x8	80328804	ancre+taille
+80329500	ret_const_18	0x8	8032880C	ancre+taille
+80329508	ret_const_12	0x8	80328814	ancre+taille
+80329510	ret_const_19	0x8	8032881C	ancre+taille
+80329518	ret_const_1a	0x8	80328824	ancre+taille
+80329520	ret_const_1b	0x8	8032882C	ancre+taille
+80329528	ret_const_1c	0x8	80328834	ancre+taille
+80329530	ret_const_1d	0x8	8032883C	ancre+taille
+80329538	ret_const_1e	0x8	80328844	ancre+taille
+80329540	ret_const_1f	0x8	8032884C	ancre+taille
+80329548	ret_const_20	0x8	80328854	ancre+taille
+80329550	ret_const_21	0x8	8032885C	ancre+taille
+80329558	ret_const_22	0x8	80328864	ancre+taille
+80329560	ret_const_23	0x8	8032886C	ancre+taille
+80329568	ret_const_24	0x8	80328874	ancre+taille
+80329570	ret_const_25	0x8	8032887C	ancre+taille
+80329578	ret_const_26	0x8	80328884	ancre+taille
+80329580	ret_const_27	0x8	8032888C	ancre+taille
+80329588	ret_const_28	0x8	80328894	ancre+taille
+80329590	ret_const_29	0x8	8032889C	ancre+taille
+80329598	ret_const_2a	0x8	803288A4	ancre+taille
+803295A0	ret_const_2b	0x8	803288AC	ancre+taille
+803295A8	ret_const_2c	0x8	803288B4	ancre+taille
+803295B0	ret_const_2d	0x8	803288BC	ancre+taille
+803295B8	ret_const_2e	0x8	803288C4	ancre+taille
+803295C0	ret_const_2f	0x8	803288CC	ancre+taille
+803295C8	ret_const_30	0x8	803288D4	ancre+taille
+803295D0	ret_const_31	0x8	803288DC	ancre+taille
+803295D8	ret_const_32	0x8	803288E4	ancre+taille
+803295E0	ret_const_33	0x8	803288EC	ancre+taille
+803295E8	ret_const_34	0x8	803288F4	ancre+taille
+803295F0	ret_const_35	0x8	803288FC	ancre+taille
+803295F8	ret_const_38	0x8	80328904	ancre (taille differente 0x8/0x28)
+80329BA0	TAdAgreementBaseGC__vt4	0x4	80328FAC	ancre+taille
+80329BA4	TAdAgreementBaseGC__vt5	0x4	80328FB0	ancre+taille
+80329BA8	TAdAgreementBaseGC__vt6	0x4	80328FB4	ancre+taille
+80329BE4	TAdLicAgreementGC__vt7	0x20	80328FF0	ancre+taille
+80329C04	TAdLicAgreementGC__vt6	0x20	80329010	ancre+taille
+80329C24	TAdLicAgreementGC__vt5	0x20	80329030	ancre+taille
+80329C44	TAdLicAgreementGC__vt4	0x40	80329050	ancre+taille
+80329E34	TAdMcSelectGC__vt1	0x24	80329240	ancre+taille
+8032A230	TAdMcSelectCursorGC__vt2	0x74	8032963C	ancre+taille
+8032A754	TAdMcSelectMcGC__vt2	0x74	80329B60	ancre+taille
+8032A964	__dt__15TAdMcSelectMcGCFv	0x58	80329D70	ancre+taille
+8032A9BC	__ct__15TAdMcSelectMcGCFv	0x98	80329DC8	ancre+taille
+8032AC98	TAdEnterBaseGC__vt2	0x4	8032A0A4	ancre+taille
+8032B38C	TAdEnterBaseGC__vt1	0x4	8032A798	ancre+taille
+8032BE7C	TAdSnAkPassConfirmGC__vt8	0x28	8032B288	ancre+taille
+8032BEA4	TAdSnAkPassConfirmGC__vt7	0x40	8032B2B0	ancre+taille
+8032BEE4	TAdSnAkPassConfirmGC__vt6	0x40	8032B2F0	ancre+taille
+8032BF24	TAdSnAkPassConfirmGC__vt5	0x20	8032B330	ancre+taille
+8032BF44	TAdSnAkPassConfirmGC__vt4	0x20	8032B350	ancre+taille
+8032C574	TAdExNetConfirmGC__vt4	0x20	8032B980	ancre+taille
+8032D5B0	TAdGuideButtonGC__vt2	0x50	8032C9BC	ancre+taille
+80331628	TWindowSubTradeMain__vt2	0x4	80330A34	ancre+taille
+80332558	TObjEneMorfos__vt103	0x3c	80331964	ancre+taille
+803347A4	TObjEneMorfos__vt86	0x18	80333BB0	ancre+taille
+80334968	TObjEneMorfos__vt59	0x4	80333D74	ancre+taille
+80334B64	TObjEneMorfos__vt61	0x30	80333F70	ancre+taille
+80334B94	TObjEneMorfos__vt26	0x4	80333FA0	ancre+taille
+80335534	TAdTrialModemChkGC__vt5	0x28	80334940	ancre+taille
+8033555C	TAdTrialModemChkGC__vt4	0x24	80334968	ancre+taille
+80335674	TAdTrialAgreementGC__vt6	0x24	80334AB8	ancre+taille
+80335698	TAdTrialAgreementGC__vt5	0x20	80334ADC	ancre+taille
+803356B8	TAdTrialAgreementGC__vt4	0x40	80334AFC	ancre+taille
+80338B94	TEneParticleCtrl__vt7	0x20	80337FD8	ancre+taille
+803397B0	__dt__14TChCrEffCtrlPlFv	0x58	80338BF4	ancre+taille
+80339808	__ct__14TChCrEffCtrlPlFv	0x7c	80338C4C	ancre+taille
+803399B0	TWindowSubTradeMessage__vt2	0x4	80338DF4	ancre+taille
+8033A208	run_task__9TSaveChCrFv	0xbc	80339648	ancre+taille
+8033A2C4	__dt__9TSaveChCrFv	0x88	80339704	ancre+taille
+8033A5A0	TAdMultiPlayerNoGC__vt2	0x6c	803399E0	ancre+taille
+8033A60C	TAdMultiPlayerNoGC__vt1	0x4	80339A4C	ancre+taille
+8033A610	__dt__18TAdMultiPlayerNoGCFv	0x58	80339A50	ancre+taille
+8033A668	__ct__18TAdMultiPlayerNoGCFv	0x1a8	80339AA8	ancre+taille
+8033C420	TCheckMemoryCard__vt2	0x4	8033B850	decalage de bloc+taille
+8033EE48	TAdMcCheckGC__vt2	0x4	8033E278	decalage de bloc+taille
+8033F380	TAdPlyStatusGC__vt2	0x58	8033E7B0	decalage de bloc+taille
+80346E64	TWindowDD__vt2	0x4		non trouve
+80348BF4	handle_6x74_word_select	0x60		non trouve
+80348FCC	TAdChrMoveEffectGC__vt2	0x6c	803483F0	ancre+taille
+80349A48	TAdLoadQuestCellGC__vt1	0x4	80348E6C	ancre+taille
+80349F48	TAdLoadQuestLineGC__vt1	0x4	8034936C	ancre+taille
+8034A08C	TAdLoadQuestPrtTxtGC__vt2	0x4	803494B0	ancre+taille
+8034A668	TAdPsoPassSaveGC__vt8	0x28	80349A8C	ancre+taille
+8034A7CC	TBoss4CheckEmpty__vt2	0x4	80349BF0	ancre+taille
+8034A858	__dt__16TBoss4CheckEmptyFv	0x58	80349C7C	ancre+taille
+8034A8B0	__ct__16TBoss4CheckEmptyFv	0x4c	80349CD4	ancre+taille
+8034A998	TAdGameStartShineGC__vt2	0x78	80349DBC	ancre+taille
+8034AAF4	__dt__19TAdGameStartShineGCFv	0x58	80349F18	ancre+taille
+8034AB4C	__ct__19TAdGameStartShineGCFv	0x100	80349F70	ancre+taille
+8034AC4C	TAdFloorLoadGC__vt2	0x4	8034A070	ancre+taille
+8034AC50	TAdFloorLoadGC__vt1	0x4	8034A074	ancre+taille
+8034AC54	__dt__14TAdFloorLoadGCFv	0x58	8034A078	ancre+taille
+8034ACAC	__ct__14TAdFloorLoadGCFv	0x7c	8034A0D0	ancre+taille
+8034AD30	TAdFloorLoadPrtGC__vt2	0x4	8034A154	ancre+taille
+8034AD34	TAdFloorLoadPrtGC__vt1	0x4	8034A158	ancre+taille
+8034B2DC	run_task__22TChallenge4PItemSelectFv	0x58	8034A700	ancre+taille
+8034B334	__dt__22TChallenge4PItemSelectFv	0x74	8034A758	ancre+taille
+8034BC58	run_task__18TChallenge4PResultFv	0xac	8034B07C	ancre+taille
+8034BD04	__dt__18TChallenge4PResultFv	0x78	8034B128	ancre+taille
+8034BE58	TAdFloorLoadCamGC__vt2	0x4	8034B27C	ancre+taille
+8034CFA8	TWindowSubInformationBoard__vt2	0x4	8034C39C	ancre+taille
+8034E814	handle_6x69_npc_control	0x26c	8034DC08	ancre+taille
+80351A7C	TBoss5GryphonLightningWing__vt2	0x4	80350E70	ancre+taille
+80351BC0	__dt__26TBoss5GryphonLightningWingFv	0x58	80350FB4	ancre+taille
+80351C18	__ct__26TBoss5GryphonLightningWingFv	0xd8	8035100C	ancre+taille
+80352EF4	TEndingPic__vt1	0x20	803522E8	ancre+taille
+80352F14	__dt__10TEndingPicFv	0x58	80352308	ancre+taille
+80352F6C	__ct__10TEndingPicFv	0xa4	80352360	ancre+taille
+8035477C	TBoss6Rock__vt2	0x3c	80353B70	ancre+taille
+8035556C	TBoss5GryphonTornado__vt2	0x4	80354960	ancre+taille
+803562C0	run_task__15TBoss6SwordShotFv	0x5c	803556B4	ancre+taille
+8035631C	__dt__15TBoss6SwordShotFv	0x58	80355710	ancre+taille
+80356A08	TBoss6SwordWave__vt2	0x4	80355DFC	ancre+taille
+80356AC0	__dt__15TBoss6SwordWaveFv	0x58	80355EB4	ancre+taille
+80356B18	__ct__15TBoss6SwordWaveFv	0xf8	80355F0C	ancre+taille
+803570E4	handle_6xAD_olga_flow_subordinate_boss_actions	0x120	803564D8	ancre+taille
+803595C0	__dt__10TBoss4FadeFv	0x58	803589B4	ancre+taille
+80359618	__ct__10TBoss4FadeFv	0x54	80358A0C	ancre+taille
+80359E20	run_task__15TBoss6CrushPtclFv	0x78	80359214	ancre+taille
+80359E98	__dt__15TBoss6CrushPtclFv	0x58	8035928C	ancre+taille
+80359FEC	TBoss6CrushRock__vt2	0x78	803593E0	ancre+taille
+8035A14C	__dt__15TBoss6CrushRockFv	0x58	80359540	ancre+taille
+8035A1A4	__ct__15TBoss6CrushRockFv	0x2bc	80359598	ancre+taille
+8035AAE8	TBoss7LaserPtcl__vt2	0x4	80359EDC	ancre+taille
+8035C038	TObjBoss8PillerCtrl__vt2	0x4	8035B42C	ancre+taille
+8035D6F4	run_task__10TDPBShowerFv	0x70	8035CAE8	ancre+taille
+8035D764	__dt__10TDPBShowerFv	0x6c	8035CB58	ancre+taille
+8035DA74	TBoss6DPB__vt2	0x4	8035CE68	ancre+taille
+8035DB18	__dt__9TBoss6DPBFv	0x58	8035CF0C	ancre+taille
+8035DB70	__ct__9TBoss6DPBFv	0xf0	8035CF64	ancre+taille
+8035EEA4	TObjEneEpsilonGuard__vt87	0x60	8035E298	ancre+taille
+8035F040	TObjEneEpsilonGuard__vt59	0x4	8035E434	ancre+taille
+8035F044	TObjEneEpsilonGuard__vt60	0x4	8035E438	ancre+taille
+8035F048	TObjEneEpsilonGuard__vt61	0x4	8035E43C	ancre+taille
+8035F04C	TObjEneEpsilonGuard__vt26	0x4	8035E440	ancre+taille
+80363414	step__17TItemEffectWeaponFv	0x90	80362808	ancre+taille
+8036392C	__dt__17TItemEffectWeaponFv	0x64	80362D20	ancre+taille
+80363990	__ct__17TItemEffectWeaponFv	0x60	80362D84	ancre+taille
+80364364	run_task__21TItemEffArmorParticleFv	0xe8	80363758	ancre+taille
+8036444C	__dt__21TItemEffArmorParticleFv	0x6c	80363840	ancre+taille
+80364648	TItemProArmorParticle__vt43	0x34	80363A3C	ancre+taille
+8036467C	TItemProArmorParticle__vt42	0x74	80363A70	ancre+taille
+80365188	TObjLaboDesignBase__vt1	0x4	8036457C	ancre+taille
+8036559C	TObjIllGillKage__vt2	0x4	80364990	ancre+taille
+80366A50	TObjEneIllGill__vt59	0x24	80365E44	ancre+taille
+80368DA4	TBoss6MagMine__vt4	0x40	80368198	ancre+taille
+8036969C	TObjParticleLobby__vt2	0x4	80368A90	ancre+taille
+8036A6B0	run_task__17TBoss6EffFlowSoulFv	0x178	80369AA4	ancre+taille
+8036A828	__dt__17TBoss6EffFlowSoulFv	0x6c	80369C1C	ancre+taille
+8036A9EC	run_task__14TBoss6EffHyouiFv	0x80	80369DE0	ancre+taille
+8036AA6C	__dt__14TBoss6EffHyouiFv	0x6c	80369E60	ancre+taille
+8036AC14	next__15PSOV3EncryptionFv	0x58	8036A008	ancre+taille
+8036AC6C	update_stream__15PSOV3EncryptionFv	0x64	8036A060	ancre+taille
+8036ACD0	init__15PSOV3EncryptionFUl	0x15c	8036A0C4	ancre+taille
+8036AE2C	__dt__15PSOV3EncryptionFv	0x78	8036A220	ancre+taille
+8036AEA4	__ct__15PSOV3EncryptionFv	0x54	8036A298	ancre+taille
+8036B5FC	__dt__17TObjBoss8DemoRoomFv	0x58	8036A9F0	ancre+taille
+8036B654	__ct__17TObjBoss8DemoRoomFv	0x44	8036AA48	ancre+taille
+8036D2F8	TBoss6RockChase__vt2	0x6c	8036C6EC	ancre+taille
+8036F10C	__OSEnableBarnacle	0x1bc	8036E500	ancre (taille differente 0x1bc/0x28)
+8036F8BC	PPCMfmsr	0x8	8036E378	decalage de bloc+taille
+8036F8C4	PPCMtmsr	0x8	8036E380	decalage de bloc+taille
+8036F8CC	PPCMfhid0	0x8	8036E388	decalage de bloc+taille
+8036F8D4	PPCMthid0	0x8	8036E390	decalage de bloc+taille
+8036F8DC	PPCMfl2cr	0x8	8036E398	decalage de bloc+taille
+8036F8E4	PPCMtl2cr	0x8	8036E3A0	decalage de bloc+taille
+8036F8EC	PPCMtdec	0x8	8036E3A8	decalage de bloc+taille
+8036F8F4	PPCSync	0x8	8036E3B0	decalage de bloc+taille
+8036F8FC	PPCHalt	0x14	8036E3B8	decalage de bloc+taille
+8036F910	PPCMfhid2	0x8	8036E3CC	decalage de bloc+taille
+8036F918	PPCMthid2	0x8	8036E3D4	decalage de bloc+taille
+8036F920	PPCMtwpar	0x8	8036E3DC	decalage de bloc+taille
+8036F928	PPCDisableSpeculation	0x28	8036E3E4	decalage de bloc+taille
+8036F950	PPCSetFpNonIEEEMode	0x8	8036E40C	decalage de bloc+taille
+8036F958	DBInit	0x28		non trouve
+8036F980	__DBExceptionDestinationAux	0x48		non trouve
+8036F9C8	__DBExceptionDestination	0x10		non trouve
+8036F9D8	__DBIsExceptionMarked	0x1c	8036E494	decalage de bloc+taille
+8036F9F4	DBPrintf	0x50	8036E4B0	decalage de bloc+taille
+8036FA44	OSGetConsoleType	0x28	8036E500	decalage de bloc+taille
+8036FA6C	ClearArena	0x128		non trouve
+8036FB94	InquiryCallback	0x3c		non trouve
+8036FBD0	OSInit	0x3b8	8036E68C	decalage de bloc+taille
+8036FF88	OSExceptionInit	0x280		non trouve
+80370208	__OSDBIntegrator	0x24		non trouve
+8037022C	__OSDBJump	0x4		non trouve
+80370230	__OSSetExceptionHandler	0x1c	8036ECEC	decalage de bloc+taille
+8037024C	__OSGetExceptionHandler	0x14		non trouve
+80370260	OSExceptionVector	0x9c		non trouve
+803702FC	OSDefaultExceptionHandler	0x58		non trouve
+80370354	__OSPSInit	0x38	8036EE10	decalage de bloc+taille
+8037038C	__OSGetDIConfig	0x14	8036EE48	decalage de bloc+taille
+803703A0	OSInitAlarm	0x4c	8036EE5C	decalage de bloc+taille
+803703EC	OSCreateAlarm	0xc	8036EEA8	decalage de bloc+taille
+803703F8	InsertAlarm	0x250	8036EEB4	decalage de bloc+taille
+80370648	OSSetAlarm	0x68	8036F104	decalage de bloc+taille
+803706B0	OSCancelAlarm	0x11c		non trouve
+803707CC	DecrementerExceptionCallback	0x230		non trouve
+803709FC	DecrementerExceptionHandler	0x50		non trouve
+80370A4C	DLInsert	0xac	8036F508	decalage de bloc+taille
+80370AF8	OSAllocFromHeap	0xfc	8036F5B4	decalage de bloc+taille
+80370BF4	OSFreeToHeap	0x7c	8036F6B0	decalage de bloc+taille
+80370C70	OSSetCurrentHeap	0x10	8036F72C	decalage de bloc+taille
+80370C80	OSInitAlloc	0x70	8036F73C	decalage de bloc+taille
+80370CF0	OSCreateHeap	0x6c	8036F7AC	decalage de bloc+taille
+80370D5C	OSGetArenaHi	0x8	8036F818	decalage de bloc+taille
+80370D64	OSGetArenaLo	0x8	8036F820	decalage de bloc+taille
+80370D6C	OSSetArenaHi	0x8	8036F828	decalage de bloc+taille
+80370D74	OSSetArenaLo	0x8	8036F830	decalage de bloc+taille
+80370D7C	__OSInitAudioSystem	0x1bc	80370170	ancre (taille differente 0x1bc/0x128)
+80370F38	__OSStopAudioSystem	0xd8	8036F9F4	decalage de bloc+taille
+80371010	DCEnable	0x14	8036FACC	decalage de bloc+taille
+80371024	DCInvalidateRange	0x30	8036FAE0	decalage de bloc+taille
+80371054	DCFlushRange	0x34	8036FB10	decalage de bloc+taille
+80371088	DCStoreRange	0x34	8036FB44	decalage de bloc+taille
+803710BC	DCFlushRangeNoSync	0x30	8036FB78	decalage de bloc+taille
+803710EC	DCStoreRangeNoSync	0x30	8036FBA8	decalage de bloc+taille
+8037111C	ICInvalidateRange	0x38	8036FBD8	decalage de bloc+taille
+80371154	ICFlashInvalidate	0x10	8036FC10	decalage de bloc+taille
+80371164	ICEnable	0x14	8036FC20	decalage de bloc+taille
+80371178	__LCEnable	0xcc	8036FC34	decalage de bloc+taille
+80371244	LCEnable	0x38	8036FD00	decalage de bloc+taille
+8037127C	LCDisable	0x28	8036FD38	decalage de bloc+taille
+803712A4	L2GlobalInvalidate	0x98		non trouve
+8037133C	DMAErrorHandler	0x160		non trouve
+8037149C	__OSCacheInit	0xf4	8036FF58	decalage de bloc+taille
+80371590	__OSLoadFPUContext	0x124	8037004C	decalage de bloc+taille
+803716B4	__OSSaveFPUContext	0x128	80370170	decalage de bloc+taille
+803717DC	OSSetCurrentContext	0x5c	80370298	decalage de bloc+taille
+80371838	OSGetCurrentContext	0xc	803702F4	decalage de bloc+taille
+80371844	OSSaveContext	0x80	80370300	decalage de bloc+taille
+803718C4	OSLoadContext	0xd8	80370380	decalage de bloc+taille
+8037199C	OSGetStackPointer	0x8	80370458	decalage de bloc+taille
+803719A4	OSClearContext	0x24	80370460	decalage de bloc+taille
+803719C8	OSInitContext	0xbc	80370484	decalage de bloc+taille
+80371A84	OSDumpContext	0x2a8		non trouve
+80371D2C	OSSwitchFPUContext	0x84		non trouve
+80371DB0	__OSContextInit	0x48	8037086C	decalage de bloc+taille
+80371DF8	OSReport	0x80	803708B4	decalage de bloc+taille
+80371E78	OSPanic	0x12c	80370934	decalage de bloc+taille
+80371FA4	OSSetErrorHandler	0x1c	80370A60	decalage de bloc+taille
+80371FC0	__OSUnhandledException	0x200		non trouve
+80372218	OSDisableInterrupts	0x14	80370CD4	decalage de bloc+taille
+8037222C	OSEnableInterrupts	0x14	80370CE8	decalage de bloc+taille
+80372240	OSRestoreInterrupts	0x24	80370CFC	decalage de bloc+taille
+80372264	__OSSetInterruptHandler	0x1c	80370D20	decalage de bloc+taille
+80372280	__OSGetInterruptHandler	0x14	80370D3C	decalage de bloc+taille
+80372294	__OSInterruptInit	0x74	80370D50	decalage de bloc+taille
+80372308	SetInterruptMask	0x2d8	80370DC4	decalage de bloc+taille
+803725E0	__OSMaskInterrupts	0x88	8037109C	decalage de bloc+taille
+80372668	__OSUnmaskInterrupts	0x88		non trouve
+803726F0	__OSDispatchInterrupt	0x344		non trouve
+80372A34	ExternalInterruptHandler	0x50		non trouve
+80372A84	OSNotifyLink	0x4	80371540	decalage de bloc+taille
+80372A88	OSNotifyUnlink	0x4	80371544	decalage de bloc+taille
+80372A8C	Relocate	0x274	80371548	decalage de bloc+taille
+80372D00	OSLink	0x250	803717BC	decalage de bloc+taille
+80372F50	Undo	0x20c	80371A0C	decalage de bloc+taille
+8037315C	OSUnlink	0x94	80371C18	decalage de bloc+taille
+803731F0	__OSModuleInit	0x18	80371CAC	decalage de bloc+taille
+80373208	OSInitMessageQueue	0x60	80371CC4	decalage de bloc+taille
+80373268	OSSendMessage	0xc8	80371D24	decalage de bloc+taille
+80373330	OSReceiveMessage	0xdc	80371DEC	decalage de bloc+taille
+8037340C	OnReset	0x3c		non trouve
+80373448	MEMIntrruptHandler	0x6c		non trouve
+803734B4	Config24MB	0x80		non trouve
+80373534	Config48MB	0x80		non trouve
+803735B4	RealMode	0x18	80372070	decalage de bloc+taille
+803735CC	__OSInitMemoryProtection	0x120	80372088	decalage de bloc+taille
+803736EC	OSInitMutex	0x38	803721A8	decalage de bloc+taille
+80373724	OSLockMutex	0xdc	803721E0	decalage de bloc+taille
+80373800	OSUnlockMutex	0xc8	803722BC	decalage de bloc+taille
+803738C8	__OSUnlockAllMutex	0x70	80372384	decalage de bloc+taille
+80373938	Run	0x40		non trouve
+80373978	Callback	0xc		non trouve
+80373984	__OSReboot	0x1c0	80372440	decalage de bloc+taille
+80373B44	OSRegisterResetFunction	0x84	80372600	decalage de bloc+taille
+80373BC8	Reset	0x70	80372684	decalage de bloc+taille
+80373C38	__OSDoHotReset	0x48	803726F4	decalage de bloc+taille
+80373C80	OSResetSystem	0x278	8037273C	decalage de bloc+taille
+80373EF8	OSGetResetCode	0x30		non trouve
+80373F28	__OSResetSWInterruptHandler	0xf4		non trouve
+8037401C	OSGetResetButtonState	0x298		non trouve
+803742B4	WriteSramCallback	0x60		non trouve
+80374314	WriteSram	0x118	80372DD0	decalage de bloc+taille
+8037442C	__OSInitSram	0x134	80372EE8	decalage de bloc+taille
+80374560	__OSLockSram	0x5c	8037301C	decalage de bloc+taille
+803745BC	__OSLockSramEx	0x5c	80373078	decalage de bloc+taille
+80374618	UnlockSram	0x308	803730D4	decalage de bloc+taille
+80374920	__OSUnlockSram	0x24	803733DC	decalage de bloc+taille
+80374944	__OSUnlockSramEx	0x24	80373400	decalage de bloc+taille
+80374968	__OSSyncSram	0x10	80373424	decalage de bloc+taille
+80374978	OSGetSoundMode	0x80	80373434	decalage de bloc+taille
+803749F8	OSSetSoundMode	0xa4	803734B4	decalage de bloc+taille
+80374A9C	OSGetProgressiveMode	0x70		non trouve
+80374B0C	OSSetProgressiveMode	0xa4		non trouve
+80374BB0	OSGetWirelessID	0x84		non trouve
+80374C34	OSSetWirelessID	0xac		non trouve
+80374CE0	SystemCallVector	0x20		non trouve
+80374D00	__OSInitSystemCall	0x64		non trouve
+80374D64	__OSThreadInit	0x128		non trouve
+80374E8C	OSInitThreadQueue	0x10		non trouve
+80374E9C	OSGetCurrentThread	0xc		non trouve
+80374EA8	OSIsThreadSuspended	0x1c		non trouve
+80374EC4	OSIsThreadTerminated	0x34		non trouve
+80374EF8	OSDisableScheduler	0x40		non trouve
+80374F38	OSEnableScheduler	0x40		non trouve
+80374F78	UnsetRun	0x68		non trouve
+80374FE0	__OSGetEffectivePriority	0x3c		non trouve
+8037501C	SetEffectivePriority	0x1c0		non trouve
+803751DC	__OSPromoteThread	0x50		non trouve
+8037522C	SelectThread	0x200		non trouve
+8037542C	__OSReschedule	0x30		non trouve
+8037545C	OSYieldThread	0x3c		non trouve
+80375498	OSCreateThread	0x120		non trouve
+803755B8	OSExitThread	0xe4		non trouve
+8037569C	OSCancelThread	0x1bc		non trouve
+80375858	OSResumeThread	0x288		non trouve
+80375AE0	OSSuspendThread	0x170		non trouve
+80375C50	OSSleepThread	0xec		non trouve
+80375D3C	OSWakeupThread	0x104		non trouve
+80375E40	OSSetThreadPriority	0xc0		non trouve
+80375F00	OSGetThreadPriority	0x8		non trouve
+80375F08	OSGetTime	0x18		non trouve
+80375F20	OSGetTick	0x8		non trouve
+80375F28	__OSGetSystemTime	0x64		non trouve
+80375F8C	GetDates	0x19c		non trouve
+80376128	OSTicksToCalendarTime	0x204		non trouve
+8037632C	__init_user	0x20		non trouve
+8037634C	__init_cpp	0x54		non trouve
+803763A0	_ExitProcess	0x20		non trouve
+803770C8	__DVDInitWA	0x40		non trouve
+80377108	__DVDInterruptHandler	0x2f4		non trouve
+80377480	AlarmHandlerForTimeout	0x70		non trouve
+803774F0	PADReset	0x110		non trouve
+803779AC	DVDLowWaitCoverClose	0x2c		non trouve
+80377A7C	DVDLowStopMotor	0x8c		non trouve
+80377DF0	DVDLowReset	0xbc		non trouve
+80377ED8	__DVDLowSetWAType	0x44		non trouve
+80377F1C	__DVDFSInit	0x38		non trouve
+80377F54	DVDConvertPathToEntrynum	0x2f4		non trouve
+80378850	DVDInit	0xfc		non trouve
+80378A20	cbForStateError	0xa8		non trouve
+80379558	AlarmHandler	0x44		non trouve
+80379730	cbForStateMotorStopped	0xe4		non trouve
+80379814	stateReady	0x248		non trouve
+80379A5C	stateBusy	0x2c0		non trouve
+8037A3CC	DVDReadAbsAsyncForBS	0xd0		non trouve
+8037A49C	DVDReadDiskID	0xd4		non trouve
+8037A570	DVDInquiryAsync	0xd0		non trouve
+8037A640	DVDReset	0x44		non trouve
+8037A6D0	DVDGetDriveStatus	0xac		non trouve
+8037ACD4	__DVDClearWaitingQueue	0x38		non trouve
+8037AD0C	__DVDPushWaitingQueue	0x68		non trouve
+8037AD74	__DVDPopWaitingQueue	0xa0		non trouve
+8037AE14	__DVDCheckWaitingQueue	0x58		non trouve
+8037AE6C	__DVDDequeueWaitingQueue	0x60		non trouve
+8037AECC	ErrorCode2Num	0x11c		non trouve
+8037AFE8	__DVDStoreErrorCode	0x7c		non trouve
+8037B064	cb	0xd8		non trouve
+8037B13C	__fstLoad	0x168		non trouve
+8037CC6C	VIGetTvFormat	0x7c		non trouve
+8037CD24	__GXInitRevisionBits	0x1a4		non trouve
+8037D124	PADTypeAndStatusCallback	0x32c		non trouve
+8037DE48	GXProject	0x174		non trouve
+8037E770	__PADDisableRecalibration	0x7c		non trouve
+8037EBE8	GXInitTexObjLOD	0x164		non trouve
+8037EEB0	__AI_SRC_INIT	0x1e4		non trouve
+80381C98	PADInit	0x150	80380784	decalage de bloc+taille
+803820C0	GXSetIndTexCoordScale	0x144	80380BAC	decalage de bloc+taille
+80385F40	GXSetIndTexMtx	0x178	80384A2C	decalage de bloc+taille
+80387A4C	__GXDefaultTexRegionCallback	0x7c		non trouve
+80387AC8	__GXDefaultTlutRegionCallback	0x24		non trouve
+80387AEC	GXInit	0x7cc	803865D8	decalage de bloc+taille
+803882B8	__GXInitGX	0x884		non trouve
+80388C78	GXInitFifoBase	0x6c	80387764	decalage de bloc+taille
+80388D60	GXSetCPUFifo	0x110	80388154	ancre (taille differente 0x110/0x124)
+80388E70	GXSetGPFifo	0x178	8038795C	decalage de bloc+taille
+80388FE8	__GXFifoInit	0x4c	80387AD4	decalage de bloc+taille
+80389614	__GXSetVCD	0x54	80388100	decalage de bloc+taille
+80389668	__GXCalculateVLim	0x124	80388154	decalage de bloc+taille
+8038978C	GXClearVtxDesc	0x4c	80388278	decalage de bloc+taille
+80389B34	__GXSetVAT	0x9c	80388620	decalage de bloc+taille
+80389BD0	GXSetArray	0x8c	803886BC	decalage de bloc+taille
+80389C5C	GXInvalidateVtxCache	0x10	80388748	decalage de bloc+taille
+80389C6C	GXSetTexCoordGen2	0x2d0		non trouve
+80389F3C	GXSetNumTexGens	0x48	80388A28	decalage de bloc+taille
+80389F84	GXSetMisc	0x78	80388A70	decalage de bloc+taille
+8038A0FC	GXPokeAlphaMode	0x14	80388BE8	decalage de bloc+taille
+8038A110	GXPokeAlphaRead	0x14	80388BFC	decalage de bloc+taille
+8038A124	GXPokeAlphaUpdate	0x1c	80388C10	decalage de bloc+taille
+8038A140	GXPokeBlendMode	0x88	80389534	ancre (taille differente 0x88/0x44)
+8038A1C8	GXPokeColorUpdate	0x1c	80388CB4	decalage de bloc+taille
+8038A1E4	GXPokeDstAlpha	0x14	80388CD0	decalage de bloc+taille
+8038A1F8	GXPokeDither	0x1c	80388CE4	decalage de bloc+taille
+8038A214	GXPokeZMode	0x28		non trouve
+8038A348	__GXPEInit	0x80	80388E34	decalage de bloc+taille
+8038A3C8	__GXSetDirtyState	0xa0	80388EB4	decalage de bloc+taille
+8038A468	GXBegin	0xf0	80388F54	decalage de bloc+taille
+8038A558	__GXSendFlushPrim	0x88	80389044	decalage de bloc+taille
+8038A5E0	GXSetLineWidth	0x58	803890CC	decalage de bloc+taille
+8038A638	GXSetPointSize	0x54	80389124	decalage de bloc+taille
+8038A68C	GXEnableTexOffsets	0x64	80389178	decalage de bloc+taille
+8038A6F0	GXSetCullMode	0x50	803891DC	decalage de bloc+taille
+8038A740	GXSetCoPlanar	0x44	8038922C	decalage de bloc+taille
+8038A784	__GXSetGenMode	0x24	80389270	decalage de bloc+taille
+8038A8C8	GXSetDispCopySrc	0xc0	803893B4	decalage de bloc+taille
+8038AA48	GXSetDispCopyDst	0x44	80389534	decalage de bloc+taille
+8038ABFC	GXSetDispCopyFrame2Field	0x2c	803896E8	decalage de bloc+taille
+8038AC28	GXSetCopyClamp	0x7c	80389714	decalage de bloc+taille
+8038ACA4	GXGetYScaleFactor	0x238	80389790	decalage de bloc+taille
+8038AEDC	GXSetDispCopyYScale	0xd4	803899C8	decalage de bloc+taille
+8038AFB0	GXSetCopyClear	0x68	80389A9C	decalage de bloc+taille
+8038B240	GXSetDispCopyGamma	0x1c	80389D2C	decalage de bloc+taille
+8038B55C	GXClearBoundingBox	0x38	8038A048	decalage de bloc+taille
+8038B990	GXCopyDisp	0x168	8038AD84	ancre (taille differente 0x168/0x14)
+8038BAF8	GXSetChanMatColor	0x168	8038A5E4	decalage de bloc+taille
+8038BC60	GXSetNumChans	0x4c	8038A74C	decalage de bloc+taille
+8038BCAC	GXSetChanCtrl	0x1e4	8038A798	decalage de bloc+taille
+8038C504	GXGetTexObjFmt	0x8	8038AFF0	decalage de bloc+taille
+8038C7EC	GXInitTexCacheRegion	0x120	8038B2D8	decalage de bloc+taille
+8038C90C	GXInitTlutRegion	0x48	8038B3F8	decalage de bloc+taille
+8038C954	GXInvalidateTexAll	0x48	8038B440	decalage de bloc+taille
+8038C99C	GXSetTexRegionCallback	0x14	8038B488	decalage de bloc+taille
+8038C9B0	GXSetTlutRegionCallback	0x14	8038B49C	decalage de bloc+taille
+8038CA90	__GXSetSUTexRegs	0x17c	8038B57C	decalage de bloc+taille
+8038CC0C	__GXSetTmemConfig	0x240	8038B6F8	decalage de bloc+taille
+8038D354	GXSetNumIndStages	0x2c	8038BE40	decalage de bloc+taille
+8038D380	GXSetTevDirect	0x48	8038BE6C	decalage de bloc+taille
+8038D42C	__GXUpdateBPMask	0xcc	8038BF18	decalage de bloc+taille
+8038D4F8	__GXFlushTextureState	0x24	8038BFE4	decalage de bloc+taille
+8038D51C	GXSetTevOp	0x1a4	8038C008	decalage de bloc+taille
+8038D6C0	GXSetTevColorIn	0x80	8038C1AC	decalage de bloc+taille
+8038D740	GXSetTevAlphaIn	0x84	8038C22C	decalage de bloc+taille
+8038D7C4	GXSetTevColorOp	0xc0	8038C2B0	decalage de bloc+taille
+8038D884	GXSetTevAlphaOp	0xc0	8038C370	decalage de bloc+taille
+8038D944	GXSetTevKColorSel	0x6c	8038C430	decalage de bloc+taille
+8038D9B0	GXSetTevKAlphaSel	0x6c	8038C49C	decalage de bloc+taille
+8038DA1C	GXSetTevSwapMode	0x58	8038C508	decalage de bloc+taille
+8038DA74	GXSetTevSwapModeTable	0xa0	8038C560	decalage de bloc+taille
+8038DB14	GXSetAlphaCompare	0x50	8038C600	decalage de bloc+taille
+8038DB64	GXSetZTexture	0x84	8038CF58	ancre (taille differente 0x84/0x40)
+8038DBE8	GXSetTevOrder	0x1dc	8038C6D4	decalage de bloc+taille
+8038DDC4	GXSetNumTevStages	0x34	8038C8B0	decalage de bloc+taille
+8038DFA8	GXAbortFrame	0x1c8	8038CA94	decalage de bloc+taille
+8038E170	GXSetFogRangeAdj	0x100	8038CC5C	decalage de bloc+taille
+8038E270	GXSetBlendMode	0x104	8038CD5C	decalage de bloc+taille
+8038E374	GXSetColorUpdate	0x40	8038CE60	decalage de bloc+taille
+8038E3B4	GXSetAlphaUpdate	0x40	8038CEA0	decalage de bloc+taille
+8038E3F4	GXSetZMode	0x78	8038CEE0	decalage de bloc+taille
+8038E46C	GXSetZCompLoc	0x40	8038CF58	decalage de bloc+taille
+8038E4AC	GXSetPixelFmt	0x110	8038CF98	decalage de bloc+taille
+8038E5BC	GXSetDither	0x40	8038D0A8	decalage de bloc+taille
+8038E5FC	GXSetDstAlpha	0x54	8038D0E8	decalage de bloc+taille
+8038E650	GXSetFieldMask	0x38	8038D13C	decalage de bloc+taille
+8038E688	GXSetFieldMode	0x80	8038D174	decalage de bloc+taille
+8038EAC8	GXLoadPosMtxImm	0x3c	8038DEBC	ancre (taille differente 0x3c/0x1c)
+8038EB04	GXLoadNrmMtxImm	0x40	8038D5F0	decalage de bloc+taille
+8038EB44	GXSetCurrentMtx	0x3c	8038D630	decalage de bloc+taille
+8038EB80	GXLoadTexMtxImm	0x84	8038D66C	decalage de bloc+taille
+8038ED20	GXSetViewport	0x24	8038D80C	decalage de bloc+taille
+8038ED90	GXSetScissor	0xb0	8038D87C	decalage de bloc+taille
+8038EE40	GXSetScissorBoxOffset	0x44	8038D92C	decalage de bloc+taille
+8038EE84	GXSetClipMode	0x28	8038E278	ancre (taille differente 0x28/0x10)
+8038EF30	GXSetGPMetric	0x898		non trouve
+8038F7C8	GXClearGPMetric	0x10	8038E2B4	decalage de bloc+taille
+8038F7D8	TRKNubMainLoop	0xf8	8038E2C4	decalage de bloc+taille
+8038F8D0	TRKDestructEvent	0x24	8038E3BC	decalage de bloc+taille
+8038F8F4	TRKConstructEvent	0x18	8038E3E0	decalage de bloc+taille
+8038F90C	TRKPostEvent	0xe0	8038E3F8	decalage de bloc+taille
+8038F9EC	TRKGetNextEvent	0xb4	8038E4D8	decalage de bloc+taille
+8038FAA0	TRKInitializeEventQueue	0x58	8038E58C	decalage de bloc+taille
+8038FAF8	TRKNubWelcome	0x28	8038E5E4	decalage de bloc+taille
+8038FB20	TRKTerminateNub	0x24	8038E60C	decalage de bloc+taille
+8038FB44	TRKInitializeNub	0x134	8038E630	decalage de bloc+taille
+8038FC78	TRKMessageSend	0x1dc	8038E764	decalage de bloc+taille
+8038FE54	TRKReadBuffer_ui32	0xf0	8038E940	decalage de bloc+taille
+8038FF44	TRKReadBuffer_ui8	0x98	8038EA30	decalage de bloc+taille
+8038FFDC	TRKReadBuffer1_ui64	0xe8	8038EAC8	decalage de bloc+taille
+803900C4	TRKReadBuffer1_ui32	0xc8		non trouve
+8039018C	TRKReadBuffer1_ui16	0xb8		non trouve
+80390244	TRKReadBuffer1_ui8	0x80		non trouve
+803902C4	TRKAppendBuffer_ui32	0xa8		non trouve
+8039036C	TRKAppendBuffer_ui8	0x68		non trouve
+803903D4	TRKAppendBuffer1_ui64	0x88		non trouve
+8039045C	TRKAppendBuffer1_ui32	0x64		non trouve
+803904C0	TRKAppendBuffer1_ui16	0x54		non trouve
+80390514	TRKReadBuffer	0x8c		non trouve
+803905A0	TRKAppendBuffer	0xa4		non trouve
+80390644	TRKSetBufferPosition	0x30		non trouve
+80390674	TRKResetBuffer	0x40		non trouve
+803906B4	TRKReleaseBuffer	0x64		non trouve
+80390718	TRKGetBuffer	0x2c		non trouve
+80390744	TRKGetFreeBuffer	0xc8		non trouve
+8039080C	TRKInitializeMessageBuffers	0x74		non trouve
+80390880	TRKTerminateSerialHandler	0x8		non trouve
+80390888	TRKInitializeSerialHandler	0x24		non trouve
+803908AC	TRKProcessInput	0x50		non trouve
+803908FC	TRKGetInput	0x98		non trouve
+80390994	TRKTestForPacket	0x2b8		non trouve
+80390C4C	usr_put_initialize	0x4		non trouve
+80390C50	usr_puts_serial	0x88		non trouve
+80390CD8	TRKDispatchMessage	0x84		non trouve
+80390D5C	TRKInitializeDispatcher	0x18		non trouve
+80390D74	TRKDoSetOption	0x1a4		non trouve
+80390F18	TRKDoStop	0x100		non trouve
+80391018	TRKDoStep	0x530		non trouve
+80391548	TRKDoContinue	0x154		non trouve
+8039169C	TRKDoFlushCache	0x2f8		non trouve
+80391994	TRKDoWriteRegisters	0x3c8		non trouve
+80391D5C	TRKDoReadRegisters	0x3cc		non trouve
+80392128	TRKDoWriteMemory	0x420		non trouve
+80392548	TRKDoReadMemory	0x410		non trouve
+80392958	TRKDoCPUType	0x398		non trouve
+80392CF0	TRKDoSupportMask	0x230		non trouve
+80392F20	TRKDoVersions	0x2d8		non trouve
+803931F8	TRKDoReset	0xb8		non trouve
+803932B0	TRKDoDisconnect	0xe4		non trouve
+80393394	TRKDoConnect	0xbc		non trouve
+80393450	TRKDoUnsupported	0xb0		non trouve
+80393500	TRKStandardACK	0xb8		non trouve
+803935B8	SetTRKConnected	0xc		non trouve
+803935C4	GetTRKConnected	0x10		non trouve
+80393E94	TRKReleaseMutex	0x8		non trouve
+80393E9C	TRKAcquireMutex	0x8		non trouve
+80393EA4	TRKInitializeMutex	0x8		non trouve
+803940C4	TRKInterruptHandler	0x194		non trouve
+80394258	TRKExceptionHandler	0x9c		non trouve
+803942F4	TRKSwapAndGo	0xc4		non trouve
+803943B8	TRKInterruptHandlerEnableInterrupts	0x54		non trouve
+8039440C	TRKTargetSetInputPendingPtr	0x10		non trouve
+8039441C	__VIDisplayPositionToXY	0x21c		non trouve
+80394638	TRKTargetStop	0x18		non trouve
+80394650	TRKTargetSetStopped	0x10		non trouve
+80394660	TRKTargetStopped	0x10		non trouve
+80394670	TRKTargetFlushCache	0x3c		non trouve
+803946AC	TRKTargetSupportRequest	0x208		non trouve
+803948B4	TRKTargetGetPC	0x10		non trouve
+803948C4	TRKTargetStepOutOfRange	0x7c		non trouve
+80394940	TRKTargetSingleStep	0x6c		non trouve
+80394B7C	TRKTargetInterrupt	0x15c		non trouve
+80394CD8	TRKPostInterruptEvent	0xc0		non trouve
+80394D98	TRKTargetCPUType	0x60		non trouve
+80394DF8	TRKTargetSupportMask	0xa4		non trouve
+80394E9C	TRKTargetVersions	0x24		non trouve
+80394EC0	TRKTargetAccessExtended2	0x438		non trouve
+803952F8	TRKTargetAccessExtended1	0x170		non trouve
+80395468	TRKTargetAccessFP	0x13c		non trouve
+803955A4	TRKTargetAccessDefault	0xf4		non trouve
+80395698	TRKTargetAccessMemory	0x14c		non trouve
+80395910	TRKAccessFile	0x8		non trouve
+80395930	InitMetroTRK	0x94		non trouve
+803959C4	TRKInitializeTarget	0x4c	803944B4	decalage de bloc+taille
+80395A50	EnableMetroTRKInterrupts	0x20	80394540	decalage de bloc+taille
+80395A70	TRKSaveExtended1Block	0x1b8	80394560	decalage de bloc+taille
+80395C28	TRKRestoreExtended1Block	0x1b8	80394718	decalage de bloc+taille
+80395DE0	TRKTargetCPUMinorType	0x8	803948D0	decalage de bloc+taille
+80395DE8	TRK_main	0x44	803948D8	decalage de bloc+taille
+80395E2C	TRKLoadContext	0x88	8039491C	decalage de bloc+taille
+80395EB4	TRKUARTInterruptHandler	0x4	803949A4	decalage de bloc+taille
+80395EB8	TRK_board_display	0x24	803949A8	decalage de bloc+taille
+80395EDC	UnreserveEXI2Port	0x30	803949CC	decalage de bloc+taille
+80395F0C	ReserveEXI2Port	0x30	803949FC	decalage de bloc+taille
+80395F3C	TRKReadUARTPoll	0xf0	80394A2C	decalage de bloc+taille
+8039602C	WriteUART1	0x28	80394B1C	decalage de bloc+taille
+80396054	WriteUARTFlush	0xe0	80394B44	decalage de bloc+taille
+80396134	EnableEXI2Interrupts	0x30	80394C24	decalage de bloc+taille
+80396164	TRKInitializeIntDrivenUART	0x3c	80394C54	decalage de bloc+taille
+803961A0	InitMetroTRKCommTable	0x100	80394C90	decalage de bloc+taille
+803962A0	TRKEXICallBack	0x38	80394D90	decalage de bloc+taille
+803962D8	TRKTargetContinue	0x34	803956CC	ancre (taille differente 0x34/0x4)
+8039630C	GetUseSerialIO	0x10	80394DFC	decalage de bloc+taille
+8039631C	SetUseSerialIO	0xc	80394E0C	decalage de bloc+taille
+80396328	__close_console	0x84	80394E18	decalage de bloc+taille
+803963AC	__TRK_write_console	0xbc	80394E9C	decalage de bloc+taille
+80396468	__read_console	0xbc	80394F58	decalage de bloc+taille
+80396524	__va_arg	0xc8	80395918	ancre (taille differente 0xc8/0xe4)
+803965EC	__destroy_global_chain	0x48	803950DC	decalage de bloc+taille
+80396634	__register_global_object	0x18	80395124	decalage de bloc+taille
+80396770	__construct_array	0xf8	80395260	decalage de bloc+taille
+80396868	dtor_80396868	0xb8	80395358	decalage de bloc+taille
+80396A78	__cvt_fp2unsigned	0x5c		non trouve
+80396AD4	__save_fpr	0x4c		non trouve
+80396B20	__restore_fpr	0x4c		non trouve
+80396B6C	__save_gpr	0x4c		non trouve
+80396BB8	__restore_gpr	0x4c		non trouve
+80396C04	__div2u	0xec	803956F4	decalage de bloc+taille
+80396CF0	__div2i	0x138	803957E0	decalage de bloc+taille
+80396E28	__mod2u	0xe4	80395918	decalage de bloc+taille
+80397088	OSReport_System	0xb0	80395B78	decalage de bloc+taille
+803972B8	GetR2__Fv	0x8	80395DA8	decalage de bloc+taille
+803972C0	__fini_cpp_exceptions	0x34	80395DB0	decalage de bloc+taille
+803972F4	__init_cpp_exceptions	0x40	80395DE4	decalage de bloc+taille
+80397334	__unregister_fragment	0x34	80395E24	decalage de bloc+taille
+80397368	__register_fragment	0x34	80395E58	decalage de bloc+taille
+80397454	exit	0xcc	80395F44	decalage de bloc+taille
+80397520	free	0x134	80396010	decalage de bloc+taille
+80397A88	__flush_all	0x70	80396578	decalage de bloc+taille
+80397AF8	__close_all	0x98	803965E8	decalage de bloc+taille
+8039980C	__flush_buffer	0xc4	803982FC	decalage de bloc+taille
+803998D0	__prep_buffer	0x34	803983C0	decalage de bloc+taille
+80399964	__fwrite	0x30c	80398454	decalage de bloc+taille
+80399C70	fwrite	0x20	80398760	decalage de bloc+taille
+80399C90	fflush	0x138	80398780	decalage de bloc+taille
+80399DC8	fclose	0xc0	803988B8	decalage de bloc+taille
+80399E88	fseek	0x20	80398978	decalage de bloc+taille
+80399EA8	_fseek	0x23c	80398998	decalage de bloc+taille
+8039A0E4	ftell	0x70	80398BD4	decalage de bloc+taille
+8039A154	wcstombs	0xa0	80398C44	decalage de bloc+taille
+8039A1F4	unicode_to_UTF8	0xa4	803995E8	ancre (taille differente 0xa4/0x6c)
+8039A4C4	memcmp	0x4c	80398FB4	decalage de bloc+taille
+8039A510	__memrchr	0x2c	80399000	decalage de bloc+taille
+8039A53C	memchr	0x2c	8039902C	decalage de bloc+taille
+8039A568	memmove	0xcc	80399058	decalage de bloc+taille
+8039A634	__copy_longs_rev_unaligned	0xb0	80399124	decalage de bloc+taille
+8039A6E4	__copy_longs_unaligned	0xc4	803991D4	decalage de bloc+taille
+8039A7A8	__copy_longs_rev_aligned	0xac	80399298	decalage de bloc+taille
+8039A854	__copy_longs_aligned	0xc0	80399344	decalage de bloc+taille
+8039A914	__stdio_atexit	0x10	80399404	decalage de bloc+taille
+8039A924	sprintf	0xe0	80399414	decalage de bloc+taille
+8039AA7C	vprintf	0x7c	8039956C	decalage de bloc+taille
+8039AAF8	__StringWrite	0x6c	803995E8	decalage de bloc+taille
+8039AB64	__FileWrite	0x58	80399654	decalage de bloc+taille
+8039ABBC	__pformatter	0x774	803996AC	decalage de bloc+taille
+8039B330	float2str	0x6ec	80399E20	decalage de bloc+taille
+8039BB48	double2hex	0x338	8039A638	decalage de bloc+taille
+8039BE80	longlong2str	0x2dc		non trouve
+8039C15C	long2str	0x220		non trouve
+8039C37C	parse_format	0x504		non trouve
+8039DA8C	strchr	0x30	8039C57C	decalage de bloc+taille
+8039DC9C	strncpy	0x44	8039C78C	decalage de bloc+taille
+8039DD98	strlen	0x1c	8039C888	decalage de bloc+taille
+8039F6B0	__write_console	0xc4	8039E1A0	decalage de bloc+taille
+8039F774	fwide	0x88	8039E264	decalage de bloc+taille
+803A0000	DVDCancelAsync	0x27c	8039EAF0	decalage de bloc+taille
+803A1E90	GXSetFog	0x214	803A0980	decalage de bloc+taille
+803A2DA0	EXI2_Init	0x4		non trouve
+803A2DA4	EXI2_EnableInterrupts	0x4		non trouve
+803A2DA8	EXI2_Poll	0x8		non trouve
+803A2DB0	EXI2_ReadN	0x8		non trouve
+803A2DB8	EXI2_WriteN	0x8		non trouve
+803A2DC0	EXI2_Reserve	0x4		non trouve
+803A2DC4	EXI2_Unreserve	0x4		non trouve
+803A2DC8	AMC_IsStub	0x8	803A18B8	decalage de bloc+taille
+803A2DD0	Hu_IsStub	0x8		non trouve
+803A2DD8	DBClose	0x4		non trouve
+803A2DDC	DBOpen	0x4		non trouve
+803A2DE0	DBWrite	0x260		non trouve
+803A3040	DBRead	0x8c		non trouve
+803A30CC	DBQueryData	0x9c		non trouve
+803A3168	DBInitInterrupts	0x54		non trouve
+803A31BC	DBInitComm	0x78		non trouve
+803A3234	DBGHandler	0x40		non trouve
+803A3274	MWCallback	0x3c		non trouve
+803A32B0	DBGReadStatus	0xac	803A1DA0	decalage de bloc+taille
+803A335C	DBGWrite	0xdc	803A1E4C	decalage de bloc+taille
+803A3438	DBGRead	0xdc	803A1F28	decalage de bloc+taille
+803A3514	DBGReadMailbox	0xac	803A2004	decalage de bloc+taille
+803A35C0	DBGEXIImm	0x298	803A20B0	decalage de bloc+taille
+803C0018	GXFlush	0x5c	803BEB08	decalage de bloc+taille
+803C0BE8	EXIGetID	0x3b0	803BF6D8	decalage de bloc+taille
+803C1668	DVDReadPrio	0x118	803C0158	decalage de bloc+taille
+803C32EC	GXSetCopyFilter	0x208	803C1DDC	decalage de bloc+taille
+803C3C50	TRK__write_aram	0x1ec	803C2740	decalage de bloc+taille
+803C46DC	__DVDPrepareResetAsync	0x11c	803C31CC	decalage de bloc+taille
+803C4910	ARStartDMA	0xf0	803C3400	decalage de bloc+taille
+803C512C	PADReceiveCheckCallback	0x140	803C3C1C	decalage de bloc+taille
+803C58C8	ARAlloc	0x68	803C43B8	decalage de bloc+taille
+803C7978	DVDLowRead	0x298	803C6468	decalage de bloc+taille
+803C7C10	TRKRequestSend	0x1e0	803C7004	ancre (taille differente 0x1e0/0xc)
+803C8020	VIInit	0x4b0	803C6B10	decalage de bloc+taille
+803C92B4	DVDLowSeek	0x94	803C7DA4	decalage de bloc+taille
+803CBCF8	__OSCallResetFunctions	0xa8	803CA7E8	decalage de bloc+taille
+803CFD2C	SIGetTypeAsync	0x13c	803CE81C	decalage de bloc+taille
+803D14B0	DVDReadAbsAsyncPrio	0xdc	803CFFA0	decalage de bloc+taille
+803D511C	SIUnregisterPollingHandler	0xf4	803D3C0C	decalage de bloc+taille
+803DB734	GXSetVtxDesc	0x26c	803DA224	decalage de bloc+taille
+803DBD48	OSDetachThread	0xa0	803DA838	decalage de bloc+taille
+803DCC34	abs__4cXyzCFv	0x104	803DB724	decalage de bloc+taille
+803DCDFC	func_803DCDFC__Fv	0xcc	803DB8EC	decalage de bloc+taille
+803DE838	xmalloc__FUl	0x2c	803DD328	decalage de bloc+taille
+803DE890	xfree__FPv	0x2c	803DD380	decalage de bloc+taille
+803DED70	set_some_id__FUl	0x8	803DD860	decalage de bloc+taille
+803DF00C	DVDConvertEntrynumToPath	0x154	803DDAFC	decalage de bloc+taille
+803E0CC8	__SITransfer	0x20c	803DF7B8	decalage de bloc+taille
+803E3110	GXSetVtxAttrFmtv	0x280	803E1C00	decalage de bloc+taille
+803E4940	func_803e11e8__FUl	0x8	803E3430	decalage de bloc+taille
+803E4948	func_803e11f0__Fv	0xc	803E3438	decalage de bloc+taille
+803E639C	OSFillFPUContext	0x12c		non trouve
+803E97B0	__VIRetraceHandler	0x274		non trouve
+803F282C	TRKSuppAccessFile	0x220		non trouve
+803F77E4	__OSBootDol	0x19c	803F67F0	decalage de bloc+taille
+803F9D38	GXSetIndTexOrder	0xec	803F8D44	decalage de bloc+taille
+803FA990	GXInitTexObj	0x24c		non trouve
+803FEBFC	GXLoadTexObjPreLoaded	0x17c	803FDC08	decalage de bloc+taille
+80402E68	PADRead	0x300	80401E74	decalage de bloc+taille
+804040E0	VIConfigure	0x808	804030EC	decalage de bloc+taille
+8040FA48	TRKValidMemory32	0x2a4	8040EA54	decalage de bloc+taille
+8042213C	tcp_receive__FsPFss_vsPUc	0x22c	80421148	decalage de bloc+taille
+80422448	tcp_send__FsPFss_vcP10send_buffs	0x324	80421454	decalage de bloc+taille
+8042284C	tcp_get_opt__FssPUl	0x9c	80421858	decalage de bloc+taille
+804228E8	tcp_stat__FsPsPsPUlPUl	0xa4	804218F4	decalage de bloc+taille
+8042298C	tcp_delete__Fs	0x6c	80421998	decalage de bloc+taille
+804229F8	tcp_abort__Fs	0xc0	80421A04	decalage de bloc+taille
+80422B8C	tcp_connect__FsP10at_ip_addrUsP12at_ip_option	0x170	80421B98	decalage de bloc+taille
+80422CFC	tcp_bind__FsP10at_ip_addrUs	0xe8	80421D08	decalage de bloc+taille
+80422DE4	tcp_create__Fv	0x4c	80421DF0	decalage de bloc+taille
+8042F230	EXIImm	0x25c		non trouve
+8042F48C	EXIImmEx	0xa0		non trouve
+8042F52C	EXIDma	0xec		non trouve
+8042F618	EXISync	0x238		non trouve
+8042F914	__EXIProbe	0x174		non trouve
+8042FD84	EXISelect	0x12c		non trouve
+8042FEB0	EXIDeselect	0x110		non trouve
+8042FFC0	EXIIntrruptHandler	0xc8		non trouve
+80430088	TCIntrruptHandler	0x218		non trouve
+804302A0	EXTIntrruptHandler	0xd0		non trouve
+80430370	EXIInit	0x114	8042F604	decalage de bloc+taille
+80430484	EXILock	0xf4	8042F718	decalage de bloc+taille
+80430578	EXIUnlock	0xdc	8042F80C	decalage de bloc+taille
+80431088	SIInterruptHandler	0x344		non trouve
+80431624	SIInit	0xa4	804308B8	decalage de bloc+taille
+80431974	SISetXY	0x6c	80430C08	decalage de bloc+taille
+80431D0C	SITransfer	0x16c		non trouve
+80431E78	GetTypeCallback	0x298		non trouve
+80432110	SIGetType	0x1c4	804313A4	decalage de bloc+taille
+80432580	SISetSamplingRate	0xe4	80431814	decalage de bloc+taille
+80432664	SIRefreshSamplingRate	0x24		non trouve

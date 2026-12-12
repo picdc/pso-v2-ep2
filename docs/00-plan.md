@@ -90,7 +90,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
-| O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
+| O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom — **fait sauf essai** (phase 146, `decomp/docs/251-arme-gc-1.md` : DARK BRIDGE en boutique d'armes) | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
 | O2 | Armes dont le modèle est en GJ | F6 | 1 par famille |
 | O3 | Objets dont l'effet est du code (spéciaux, effets d'arme) | M2, L3 | au cas par cas |
 
@@ -100,7 +100,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 |---|---|---|---:|
 | Z1 | Temple et Vaisseau en aventure, avec des ennemis de l'Ep1 (cartes DC VERSUS1/2, placements d'une quête) — **fait sauf essai** (phase 144, `decomp/docs/249-zones-vr-1.md` : quête hors ligne générée, aucun patch de code) | aucune donnée GC ; patch des boucles de placements limitées aux zones 0..15 | 1–2 |
 | Z2 | Tables de zones et d'étages au-delà de 18 entrées | L4 ou L5 | 2 |
-| Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) | M2, M3, F2, F3, L3 | 2 |
+| Z3 | Premier ennemi Ep2 sur une carte DC (une classe fille de `TObjEneDD_ST`, son `.nj`, sa table de création) — **fait sauf essai** (phase 145, `decomp/docs/250-ennemi-ep2-1.md` : Dolmolm/Dolmdarl au Vaisseau ; stats, sons et butin du Gobooma) | M2, M3, F2, F3, L3 | 2 |
 | Z4 | Une zone Ep2 complète (Jungle Nord, par exemple) : carte, objets, ennemis, son | Z2, Z3, F6, F7, F8 | 6–10 |
 | Z5 | Un boss Ep2 | Z4 | 4–6 par boss |
 
@@ -121,6 +121,10 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 Total jusqu'à Z3 : environ 20 lots. Une zone Ep2 complète ajoute 20 à 30 lots, et chaque boss 4 à 6.
 
 ## 4. Risques
+
+- **Place sur le CD-R** (mesuré, phases 142–146) : la piste n'a que 167 secteurs libres (342 Ko) ;
+  après l'ennemi de la phase 145, il en reste 65. Toute zone Ep2 demandera de libérer de la place
+  (film d'introduction : ~72 Mo, une seule étendue partagée par cinq noms) ou de remplacer des fichiers.
 
 - **Mémoire** : 16 Mo de RAM et 8 Mo de VRAM. Une zone Ep2 tiendrait en VRAM (environ 1,4 à 2 Mo
   estimés). La RAM disponible pour le code et les modèles d'une zone n'est pas encore mesurée.

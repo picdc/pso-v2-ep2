@@ -91,3 +91,24 @@ newserv et à un exécutable patché sans extension.
   l'exécutable lu dans le GDI : 15/15 et 15/15 (contre-épreuve sans le mot de table : 10/15). Aucun outil partagé
   modifié. Essai serveur, solo sur disque non moddé, Flycast et console : l'utilisateur. Doc :
   `docs/dc/258-patch-progression.md`.
+
+## 2026-12-13 — Connexion rapide (phase 157, I7)
+
+Demande de l'utilisateur : « permettre de passer l'écran de sélection de connexion. En gros une fois qu'on
+sélectionne le multijoueur, les deux écrans suivants sont acceptés tout de suite et ça utilise une des deux
+connexions par défaut. »
+- **Écrans** (preuves mwshc, textes lus dans `pso-ram.bin`) : « en ligne » → `TAdOnlineFeeNotice` (avis des
+  frais, Oui/Non) → `TAdServerNotice` mode 1 (avis du serveur PSO, A) → `TAdIspSelect` (« Select an ISP. »,
+  ISP1/ISP2, puis « Is this ISP OK? ») → `TAdServerRules` (Oui/Non) → numérotation. Les écrans intermédiaires
+  (`TAdLoginPassword`, `TAdIspPassword`, `TAdHunLicence`, `TAdSerialEntry`) passent dans leur constructeur.
+  Avec l'adaptateur haut débit, le choix du FAI est déjà sauté par le jeu.
+- **Connexions** : les deux réglages FAI de la flash (`ntInf`, navigateur), lus par `network_config_init`.
+  Acceptée si identifiant non vide et un numéro ; `isp_config_select_entry` recopie l'entrée dans l'entrée 2.
+- **Patch** (`ext/connect157/connect157.cpp`, 336 octets en 8C297040, après la phase 156) : un mot de pool par
+  écran (8C1E5E58, 8C23D304, 8C23DDB4 ; 8C260FA0 pour les règles, en option). Nos fonctions posent l'état
+  « validé » du jeu, ou appellent la fonction d'origine (repli : FAI choisi incomplet, aucune connexion, mode 0).
+  `--connexion 1|2` écrit un mot (8C29718C).
+- `tools/dc/connect157.py` : GDI `pso/scratch/p157/gdi/` (connexion 1, avec la phase 156), piste 3 `d6eab4bc…` ;
+  exécutable relu = attendu (832 octets en 63 plages) ; deux constructions, même sha1. `qemu-sh4` : 16 réglages
+  OK, contre-épreuves OK, GDI 18/18 et 15/15 (156). Aucun outil partagé modifié. Essai Flycast et console :
+  l'utilisateur. Doc : `docs/dc/259-connexion-rapide.md`.

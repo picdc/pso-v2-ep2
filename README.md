@@ -28,7 +28,9 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   textes, GJ → chunk, cartes, bruitages MusyX → MLT), CLI `cli.py`, tests `tests/` (F1 à F8).
 - `tools/dc/` : outils du côté DC (déplacés de pso-v2-decomp le 2026-12-12) : patch et CDI (`make_patch.py`,
   `cdi_patch.py`, `cdi_iso.py`), extension de code (`extension.py`, `ext_stub.s`), contenu (`zone144.py`,
-  `enemy145.py`, `weapon146.py`), déplacement de tables (`relocate.py`, `zone148.py`), image GDI (`gdi_build.py`).
+  `enemy145.py`, `weapon146.py`), déplacement de tables (`relocate.py`, `zone148.py`), image GDI (`gdi_build.py`),
+  patch client newserv (`newserv_patch.py`, `progress156.py`).
+- `patches/newserv/` : patchs clients pour newserv (texte à nous, produits par les outils).
 - `ext/` : manifestes et sources C++ des extensions (`demo142`, `ui143`, `enemy145`, `weapon146`, `zones148`).
 - `docs/dc/` : docs des phases 140 et 142–149 (numéros d'origine de pso-v2-decomp) ; `specs/` : leurs specs.
 - `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
@@ -94,7 +96,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149, 152, 154, 155)
+## Images DC (phases 140, 142–149, 152, 154–156)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -109,7 +111,13 @@ python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                   
 python3 -I tools/dc/zone152.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # jungle04 GC en zone 0x12 (152)
 python3 -I tools/dc/zone154.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Montagne avec ses vrais ennemis Ep2 (154)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
+python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée…).
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression…).
 `zone152.py` et `zone154.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque. `progress155.py --selftest DIR` : idem.
+
+**Patch client newserv** (phase 156) : `patches/newserv/ProgressionOnlineToOffline.s` (version 2OEF), produit par
+`python3 -I tools/dc/progress156.py newserv` ; essai `progress156.py selftest --work DIR [--gdi DIR/disc.gdi]`.
+À copier dans `system/client-functions/` de newserv, puis l'activer (`AutoPatches` ou menu Patches) :
+docs/dc/258 §2.5.

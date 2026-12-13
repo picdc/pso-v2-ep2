@@ -69,7 +69,7 @@ logique. On écrit en C++ mwshc. Chaque amélioration est une option qu'on peut 
 | I3 | Tableau d'informations (`TWindowSubInformationBoard`) | à mesurer | M1, M3, L3 | 1–2 | |
 | I4 | Boutiques GC (suppression d'objet, fenêtres étendues) | ~9 Ko | M2, M3, L3 | 2–3 | |
 | I5 | Échange entre joueurs | 2,4 Ko + réseau + newserv | M2, L3, protocole | 3 | |
-| I6 | Progression partagée : ce qui est débloqué en multijoueur (quêtes, accès aux zones supérieures, drapeaux de quête) vaut aussi en solo | à mesurer | lecture des drapeaux DC (fiche du personnage, en ligne et hors ligne) | 1–2 | **fait sauf essai** (phase 155, `docs/dc/257-progression-1.md`) : rien n'était sauvé en ligne ; extension `ext/progress155` (boss, zones, Dark Falz recopiés dans la fiche, avec 0x17→0x18, 0x20→0x21, 0x2A→0x30) ; GDI `pso/scratch/p155/gdi/` |
+| I6 | Progression partagée : ce qui est débloqué en multijoueur (quêtes, accès aux zones supérieures, drapeaux de quête) vaut aussi en solo | à mesurer | lecture des drapeaux DC (fiche du personnage, en ligne et hors ligne) | 1–2 | **fait sauf essai** (phase 155, `docs/dc/257-progression-1.md`) : rien n'était sauvé en ligne ; extension `ext/progress155` (boss, zones, Dark Falz recopiés dans la fiche, avec 0x17→0x18, 0x20→0x21, 0x2A→0x30) ; GDI `pso/scratch/p155/gdi/`. Phase 156 (`docs/dc/258-patch-progression.md`) : même code en patch SH-4 (8C296E00, mot 8C2F91F0), patch newserv `patches/newserv/ProgressionOnlineToOffline.s` (2OEF) et exécutable patché sans extension, GDI `pso/scratch/p156/gdi/` |
 
 Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'écran partagé à
 4 joueurs ne valent pas un portage.

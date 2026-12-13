@@ -71,3 +71,23 @@ s'appliquer également au solo. »
 - `tools/dc/progress155.py` : essai `qemu-sh4` 15/15, GDI `pso/scratch/p155/gdi/`, piste 3 `efe3315d…` ; deux
   constructions, même sha1. Aucun outil partagé modifié (pas de `verify.sh`). Essai Flycast et console :
   l'utilisateur. Doc : `docs/dc/257-progression-1.md`.
+
+## 2026-12-13 — Progression partagée en patch SH-4 (phase 156, I6)
+
+Demande de l'utilisateur : « Est-ce qu'on serait capables d'en faire un patch sh4 ? », puis « Oui » à un patch
+newserv et à un exécutable patché sans extension.
+- **Même code** que la phase 155 (`progress155.cpp`, inchangé), lié en **8C296E00..8C297024** (548 octets) : zone
+  libre de l'exécutable, après les trampolines newserv (8C296BA0..8C296BCB) et le talon d'extension
+  (8C296D00..8C296DDC). Zéros sur le disque et dans `pso-ram.bin`, aucun pointeur. Comparé au lien en 8CF80000 :
+  4 mots différents, tous des adresses internes décalées. Un mot du jeu : 8C2F91F0 = 8C296F94.
+- **Patch newserv** : `patches/newserv/ProgressionOnlineToOffline.s`, **2OEF** seulement (mot `Drea` en 8C2F3738 :
+  la version de l'EP ; pas d'exécutable des autres versions). Notre chargeur (`tools/dc/newserv_patch.py`) :
+  garde, mot de table d'origine ou déjà le nôtre, zone vide ou déjà la nôtre, copie, `ocbwb`, mot en dernier ;
+  idempotent. L'assembleur de newserv (action CLI, pas le serveur) produit le même code B2 (684 octets).
+- **Exécutable patché** : `tools/dc/progress156.py build`, GDI `pso/scratch/p156/gdi/`, piste 3 `e89cfc90…` ;
+  exécutable relu = `dp_address.dec` + 514 octets de code + 3 du mot de table + 3 du mot GD-ROM. Deux
+  constructions, même sha1.
+- `qemu-sh4` : chargeur 6/6 ; les 15 cas de la phase 155 sur le code installé par le patch newserv et sur
+  l'exécutable lu dans le GDI : 15/15 et 15/15 (contre-épreuve sans le mot de table : 10/15). Aucun outil partagé
+  modifié. Essai serveur, solo sur disque non moddé, Flycast et console : l'utilisateur. Doc :
+  `docs/dc/258-patch-progression.md`.

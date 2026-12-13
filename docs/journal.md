@@ -112,3 +112,10 @@ connexions par défaut. »
   exécutable relu = attendu (832 octets en 63 plages) ; deux constructions, même sha1. `qemu-sh4` : 16 réglages
   OK, contre-épreuves OK, GDI 18/18 et 15/15 (156). Aucun outil partagé modifié. Essai Flycast et console :
   l'utilisateur. Doc : `docs/dc/259-connexion-rapide.md`.
+
+## 2026-12-13 — Phase 157 : les règles du serveur passées aussi par défaut
+
+Précision de l'utilisateur : « En gros on lance la connexion dès qu'on choisit le multijoueur ». Les écrans par
+défaut de `tools/dc/connect157.py` deviennent `tout` (avis des frais, avis du serveur, choix du FAI et sa
+confirmation, règles du serveur). Selftest OK (16 réglages, 15/15 pour la phase 156, contre-épreuves). GDI refait
+deux fois : piste 3 `3936a666…` (835 octets changés en 64 plages, attendus).

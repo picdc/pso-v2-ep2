@@ -14,8 +14,9 @@ essai `qemu-sh4` ou un outil ; **supposé** = déduit, non essayé en jeu.
 - Après « en ligne », le jeu montre **deux écrans d'accord**, puis le **choix du FAI** (deux connexions, puis
   une confirmation), puis les règles du serveur (mesuré, §1).
 - Le patch valide d'office, par défaut : l'avis des frais (« Oui »), l'avis du serveur PSO (bouton A), le choix
-  du FAI (connexion **1** ou **2**, réglable à la construction) et sa confirmation (« Oui »). Les règles du
-  serveur restent affichées (option `regles`).
+  du FAI (connexion **1** ou **2**, réglable à la construction), sa confirmation (« Oui ») et les règles du
+  serveur (« Oui »). Décision de l'utilisateur (2026-12-13) : « on lance la connexion dès qu'on choisit le
+  multijoueur » ; les règles sont donc dans les écrans par défaut (`tout`). `--ecrans` garde les autres choix.
 - Les deux connexions sont les **réglages FAI de la flash** de la Dreamcast (navigateur), lus au démarrage
   (mesuré, §2).
 - **Repli** : connexion choisie absente ou incomplète → l'écran de choix normal s'affiche. Aucune connexion
@@ -23,7 +24,7 @@ essai `qemu-sh4` ou un outil ; **supposé** = déduit, non essayé en jeu.
 - **Forme** : 336 octets de code en **8C297040..8C297190** (zone libre, après la phase 156), et **un mot de pool**
   changé par écran. Sans extension. Compatible avec la phase 156 (`--with-156`).
 - GDI `pso/scratch/p157/gdi/disc.gdi` (connexion 1, écrans par défaut, phase 156 incluse) : piste 3
-  **`d6eab4bc6921d9d6a178c3e70545f552bd3c0c66`**. `qemu-sh4` : 18/18 sur l'exécutable lu dans le GDI, et 15/15 pour
+  **`3936a66687fe1f4182d3bb6959a839cd1cb68ba2`** (avant l'ajout des règles au défaut : `d6eab4bc…`). `qemu-sh4` : 18/18 sur l'exécutable lu dans le GDI, et 15/15 pour
   la phase 156.
 
 ## 1. Les écrans après « en ligne » (mesuré)
@@ -89,7 +90,7 @@ pas la fenêtre ; ou bien elle appelle la fonction d'origine (écran normal). Le
 | `frais` | 8C1E5E58 | 8C1E600C → 8C297080 | `conn157_fee_notice` | si `isp_config_any_enabled` : choix 0 (Oui), état 2 ; sinon écran normal |
 | `avis` | 8C23D304 | 8C23D49C → 8C2970BC | `conn157_server_notice` | mode 1 : état 2 (bouton A) ; mode 0 : écran normal |
 | `fai` | 8C23DDB4 | 8C23E120 → 8C2970E0 | `conn157_isp_select` | FAI N complet : `isp_config_select_entry(N-1)`, ligne 1 ou 5, Oui, état 2 ; sinon écran normal |
-| `regles` (option) | 8C260FA0 | 8C26112C → (lié) | `conn157_server_rules` | choix 0 (Oui), état 2 |
+| `regles` | 8C260FA0 | 8C26112C → (lié) | `conn157_server_rules` | choix 0 (Oui), état 2 |
 
 - `--connexion N` écrit le mot 8C29718C `conn157_connexion` (1 ou 2). Une autre valeur donne l'écran normal.
 - Le test du FAI est celui du jeu (identifiant non vide, un numéro) : il appelle les fonctions du jeu.
@@ -139,8 +140,8 @@ python3 -I tools/dc/connect157.py selftest --work ../scratch/p157/selfwork --gdi
 complète ; exécutable décodé du GDI comparé à `dp_address.dec` ; essai `qemu-sh4` sur l'exécutable relu ;
 `SHA1SUMS`.
 
-GDI gardé : `pso/scratch/p157/gdi/` (connexion 1, `frais,avis,fai`, phase 156 incluse). `disc.gdi` `9d50b816…`,
-`track01.bin` `12878ce7…`, `track02.raw` `aa64beff…`, `track03.bin` **`d6eab4bc6921d9d6a178c3e70545f552bd3c0c66`**.
+GDI gardé : `pso/scratch/p157/gdi/` (connexion 1, `tout` = `frais,avis,fai,regles`, phase 156 incluse). `disc.gdi` `9d50b816…`,
+`track01.bin` `12878ce7…`, `track02.raw` `aa64beff…`, `track03.bin` **`3936a66687fe1f4182d3bb6959a839cd1cb68ba2`** (avant l'ajout des règles au défaut : `d6eab4bc…`).
 Deux constructions : même sha1 (mesuré).
 
 ## 5. Essai `qemu-sh4` (mesuré)
@@ -178,14 +179,14 @@ Garder une copie de la carte mémoire. Personnage avec numéro de série et clé
 **A. Flycast, modem** (BBA désactivé : deux FAI `flycast1` dans la flash de Flycast).
 1. `pso/scratch/p157/gdi/disc.gdi`. Titre, choisir « en ligne ».
 2. Attendu : ni l'avis des frais, ni l'avis du serveur, ni « Select an ISP. » ; un bref fond titre (≈ 0,1 s
-   par écran), puis les **règles du serveur** (Oui/Non), puis la numérotation.
+   par écran), ni les règles du serveur : la **numérotation** commence.
 3. Hors ligne : rien ne change. Menu titre → écrans de licence (mode 0 de l'avis) : inchangés.
 4. Après une déconnexion ou un échec de numérotation, revenir au titre, refaire « en ligne » : même parcours
    (supposé : le jeu repasse par les mêmes constructeurs).
 5. Option : GDI fait avec `--connexion 2` ; avec `$debug` sur newserv, `$readmem 8C472B00` → 1.
 
 **B. Flycast, adaptateur haut débit.** Avis des frais et avis du serveur passés ; le choix du FAI était déjà
-sauté par le jeu ; règles affichées.
+sauté par le jeu ; règles passées : la connexion commence.
 
 **C. Console.**
 1. **Deux connexions réglées** (navigateur, ou DreamPi) : comme A.

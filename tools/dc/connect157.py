@@ -6,7 +6,7 @@ the Dreamcast's network settings) is chosen by default. Code: ext/connect157/con
 linked at CODE_AT in the free zone of the executable, after the code of phase 156 (8C296E00..8C297024). One word
 of each hooked screen changes: the pool word of its constructor that holds the address of its create function.
 
-Screens (--ecrans, default frais,avis,fai):
+Screens (--ecrans, default frais,avis,fai,regles = tout):
   frais   TAdOnlineFeeNotice  "Connect to the network now?"  -> Yes        (if a connection is set at all)
   avis    TAdServerNotice     mode 1, PSO server notice      -> A button  (mode 0, title menu: untouched)
   fai     TAdIspSelect        "Select an ISP." + "Is this ISP OK?" -> ISP N, Yes (if ISP N is complete)
@@ -54,7 +54,7 @@ HOOKS = {
     "fai": (0x8C23DDB4, 0x8C23E120, "_conn157_isp_select", 0x8C23DD4E, 4, "TAdIspSelect ctor -> create_isp_menu"),
     "regles": (0x8C260FA0, 0x8C26112C, "_conn157_server_rules", 0x8C260F6C, 8, "TAdServerRules ctor -> create_message"),
 }
-DEFAULT_SCREENS = ["frais", "avis", "fai"]
+DEFAULT_SCREENS = ["frais", "avis", "fai", "regles"]   # 2026-12-13 : la connexion part dès le choix du multijoueur
 STUBS = {"frais": "_fee_stub", "avis": "_notice_stub", "fai": "_isp_stub", "regles": "_rules_stub"}
 # selftest.cpp case numbers by screen: hooked / not hooked; 30 = connection word given back
 CASES = {"frais": ([1, 2, 3, 4], [20]), "avis": ([5, 6], [21]), "fai": ([7, 8, 9, 10, 11, 12, 13, 14, 15, 16], [22]),
@@ -463,7 +463,7 @@ def main():
     ap.add_argument("--cdi", help="CDI de l'Enhancement Pack (lu seulement)")
     ap.add_argument("--gdi", help="build : dossier de sortie ; selftest : disc.gdi à relire")
     ap.add_argument("--connexion", choices=["1", "2"], default="1", help="FAI choisi d'office (défaut 1)")
-    ap.add_argument("--ecrans", help="frais,avis,fai,regles ou tout (défaut frais,avis,fai)")
+    ap.add_argument("--ecrans", help="frais,avis,fai,regles ou tout (défaut tout : frais,avis,fai,regles)")
     ap.add_argument("--with-156", action="store_true", help="ajoute le patch de la phase 156 (progression)")
     ap.add_argument("--work")
     a = ap.parse_args()

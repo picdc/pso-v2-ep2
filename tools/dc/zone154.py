@@ -101,6 +101,11 @@ INCLUDES = []                        # autres manifestes à lier
 EDITS = []                           # autres mots à changer (format de ext/zone152/zones.json)
 DROP = set()                         # ennemis du Temple retirés : types de création et chargeurs de ressources
 PATCH_FILES = None                   # fonction(iso, say) -> {fichier du disque : octets}
+OBJ_CREATE = []                      # objets ajoutés à la table de création : (type, fonction de l'extension ou adresse)
+OBJ_ASSETS = None                    # (table de ressources des objets de la zone, vérification(rd, u32, img, sym, say))
+EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la banque 3 : (id GC, nom)
+EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
+EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
 
 
 def sha1(b):
@@ -130,6 +135,15 @@ def area_source(work):
     s = cut(s, "// ---- Dolmolm (ext/enemy145/dolmolm.cpp)", "// ---- lumière", True)
     s = cut(s, "// ---- sons du Dolmolm", "// ---- tables de création", True)
     s = cut(s, "#define ENE_TEMPLE 6", "    { 0, 0 },\n};\n", False)
+    if OBJ_CREATE:
+        a, b = "ext152_object_create[OBJ_TEMPLE + 3]", "    { 0xFFFF, 0, 250000.0f, 0 },\n"
+        if s.count(a) != 1 or s.count(b) != 1:
+            raise SystemExit("copie de zone152.cpp : table des objets inattendue")
+        s = s.replace(a, f"ext152_object_create[OBJ_TEMPLE + {3 + len(OBJ_CREATE)}]")
+        s = s.replace(b, "".join(f"    {{ 0x{t:04X}, " + (f"(unsigned long){f}" if isinstance(f, str) else f"0x{f:08X}")
+                                 + ", 250000.0f, 0 },\n" for t, f in OBJ_CREATE) + b)
+        k = s.index("struct CE152")
+        s = s[:k] + "".join(f"void *{f}(void *rec);\n" for _t, f in OBJ_CREATE if isinstance(f, str)) + s[k:]
     low = "\n".join(l for l in s.lower().splitlines() if not l.lstrip().startswith("//"))   # code seul
     if "dolm" in low or "ext145" in low or "ext152_enemy" in low:
         raise SystemExit("copie de zone152.cpp : il reste du Dolmolm ou une table d'ennemis")
@@ -151,6 +165,8 @@ def work_manifest(work, sources):
                 if v in ("&ext152_enemy_create", "&ext152_enemy_assets"):
                     e["words"][k] = v.replace("ext152_", "ext154_")
                     n += 1
+        if OBJ_ASSETS and t["name"] == "area_object_asset_lists":
+            t["entries"]["18"] = {"words": {"0": "&" + OBJ_ASSETS[0]}}
     if n != 2:
         raise SystemExit(f"zones.json : {n} mots de table d'ennemis remplacés (attendu 2)")
     core152 = json.loads((EP2 / "ext" / "zone152" / "core.json").read_text())
@@ -184,7 +200,8 @@ def check_tables(reloc, img, gen_bp, say):
     u32 = lambda a: struct.unpack("<I", rd(a, 4))[0]
     ok = True
     for name, tab, entry, end_word, extra in (
-            ("ext152_object_create", 0x8C2F7630, 16, 0xFFFF, [(0x0002, 0x8C033FCC), (0x000E, 0x8C1858FC)]),
+            ("ext152_object_create", 0x8C2F7630, 16, 0xFFFF, [(0x0002, 0x8C033FCC), (0x000E, 0x8C1858FC)]
+             + [(t, sym.get(f) if isinstance(f, str) else f) for t, f in OBJ_CREATE]),
             ("ext154_enemy_create", 0x8C2FA298, 16, 0xFFFF, [(t, sym.get(f)) for t, f, _k in CREATE]),
             ("ext154_enemy_assets", 0x8C2FA8A4, 8, 0,
              [(sym.get(p + "_load_assets"), sym.get(p + "_release_assets")) for p in ASSETS])):
@@ -209,6 +226,8 @@ def check_tables(reloc, img, gen_bp, say):
             ok &= good
             say(f"  enfants par défaut : {', '.join(f'{t:#x} {c}' for (t, _f, _c), c in zip(CREATE, kids))} "
                 f"(0xD4 : 4 comme la table GC 804991A8) : {'oui' if good else 'NON'}")
+    if OBJ_ASSETS:
+        ok &= OBJ_ASSETS[1](u32, img, sym, say)
     pairs = sym["ext152_map_pairs"]
     names = [rd(p, 20).split(b"\0")[0].decode() for p in (u32(pairs), u32(pairs + 4))]
     good = names == ["map_jungle04", "map_jungle04_00"]
@@ -358,9 +377,12 @@ def build_sounds(iso, gc, say):
         ids_b += t
         owners_b += [cls] * len(t)
     lots = [("A", SE_A, enemy154a.SE_IDS, enemy154a.SE_NAMES), ("B", SE_B, ids_b, owners_b)]
+    se_end = SE_END + len(EXTRA_SE)
+    if EXTRA_SE:
+        lots.append(("objets", SE_END, [g for g, _ in EXTRA_SE], [n for _, n in EXTRA_SE]))
     rows = []
     for lot, first, ids, names in lots:
-        if len(ids) != 16 or len(S.entries) != first:
+        if (len(ids) != 16 and lot != "objets") or len(S.entries) != first:
             raise SystemExit(f"sons lot {lot} : {len(ids)} ids, banque à {len(S.entries)} entrées (attendu {first})")
         for gid, nm in zip(ids, names):
             sfx = gt.sfx_id(gid, SE_SET)
@@ -371,22 +393,23 @@ def build_sounds(iso, gc, say):
             num = mlt.add_sample(S, tpl, pcm2)
             rows.append(dict(lot=lot, name=nm, gc=gid, sfx=sfx, dc=(SE_BANK << 16) | num, n=len(pcm2), full=full,
                              bytes=len(S.chunks[-1]) + 8 + 0x40 + 4))
+    edited = EDIT_MLT(mlt, m, gt, groups, tpl, say) if EDIT_MLT else set()
     out = mlt.build(m)
     back = mlt.parse(out)
     end = mlt.aica_end(back)
-    ok = [r["dc"] for r in rows] == list(range(0x30000 | SE_A, 0x30000 | SE_END))
-    ok &= len(back.bank(SE_BANK).sosb.entries) == SE_END and mlt.build(back) == out
+    ok = [r["dc"] for r in rows] == list(range(0x30000 | SE_A, 0x30000 | se_end))
+    ok &= len(back.bank(SE_BANK).sosb.entries) == se_end and mlt.build(back) == out
     same = [b for b in (0, 1, 2, 4, 5) if build_unit(mlt, back, b) == build_unit(mlt, m0, b)]
-    ok &= same == [0, 1, 2, 4, 5]
+    ok &= same == [b for b in (0, 1, 2, 4, 5) if b not in edited]
     e43 = back.bank(SE_BANK).sosb.entries[0x43]
     ok &= e43.raw[8:] == S0.entries[0x43].raw[8:] and back.bank(SE_BANK).sosb.chunks[e43.chunk] == \
         S0.chunks[S0.entries[0x43].chunk]
     if not ok:
         raise SystemExit("sons : MLT relue non conforme")
     new3 = back.bank(SE_BANK).aica_size
-    say(f"sons : /PSO/SE_JUNGLE.MLT = SE_DUEL02.MLT, banque 3 refaite : {SE_TEMPLE} -> {SE_END} entrées ; "
+    say(f"sons : /PSO/SE_JUNGLE.MLT = SE_DUEL02.MLT, banque 3 refaite : {SE_TEMPLE} -> {se_end} entrées ; "
         f"0x00..0x42 et 0x44..0x4F -> 1 échantillon muet partagé ({SILENT} éch., {len(sil)} o) ; 0x43 gardée ; "
-        f"modèle {tb}:{ti} (11 025 Hz) ; banques 0, 1, 2, 4, 5 identiques à l'octet : oui ; relue et réécrite à "
+        f"modèle {tb}:{ti} (11 025 Hz) ; banques {', '.join(map(str, same))} identiques à l'octet : oui ; relue et réécrite à "
         f"l'identique : oui")
     say(f"  banque 3 : {old3} -> {new3} octets AICA ; échantillons du Temple retirés : {freed} octets "
         f"({len(S0.chunks) - 1} échantillons) ; fichier {len(orig)} -> {len(out)} octets")
@@ -632,6 +655,9 @@ def main():
     models, pts = models_a(gc, work, say)
     models.update(enemy154b.convert_models(gc, work, zone152.cli, say))
 
+    if EXTRA_MODELS:
+        models.update(EXTRA_MODELS(gc, iso, work, say))
+
     # 3. combat
     bp = (gc / enemy154a.BP_FILE).read_bytes()
     (work / "gc_bp154a.cpp").write_text(enemy154a.gc_bp_source(bp)[0], encoding="utf-8")
@@ -738,7 +764,7 @@ def main():
     from convert import mlt as mltmod                   # noqa: E402
     mm = mltmod.parse(mback)
     e3 = len(mm.bank(SE_BANK).sosb.entries)
-    good = mltmod.aica_end(mm) == mlt_end and e3 == SE_END
+    good = mltmod.aica_end(mm) == mlt_end and e3 == SE_END + len(EXTRA_SE)
     ok &= good
     say(f"- {zone152.SE_OUT} relu : banque 3 de {e3} entrées, fin AICA {mltmod.aica_end(mm):#x} : "
         f"{'conforme' if good else 'NON'}")

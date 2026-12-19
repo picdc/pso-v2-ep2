@@ -206,6 +206,8 @@ def convert_sets(o, e):
         elif rule == "warp":
             struct.pack_into("<3f3I", x, 0x28, 1.0, 1.0, 1.0, 0, 0, 0)     # area warp to floor 0
             exits.append((struct.unpack_from("<H", x, 0xC)[0], struct.unpack_from("<3f", x, 0x10)))
+        elif callable(rule):                                     # rule of a later phase (tools/dc/zone163.py)
+            rule(x)
         objs.append(bytes(x))
         if new == 0x0000:
             sets.append(bytes(x))

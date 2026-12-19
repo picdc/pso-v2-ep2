@@ -1,0 +1,9 @@
+{
+  "name": "zone163",
+  "comment": "Phase 163 (docs/dc/266-montagne-objets.md) : classes seules, sans la zone ; sert aux tests (tests/test_zone163.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [],
+  "include": ["core.json"]
+}

@@ -65,3 +65,14 @@ Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 
 ## 7. Mécanisme d'extension
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.
+
+## Montagne avec ses objets (phase 163)
+
+Image : `../scratch/p163/gdi/disc.gdi` (elle remplace celle de la phase 161).
+Guilde, quête « Ep.II foes of zone 0x12 », puis le téléporteur près de la porte du télépipe.
+
+- [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
+- [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
+      _Jamais écoutés par l'agent._
+- [ ] Casser une caisse ordinaire (orange) : débris et objet.
+- [ ] La porte s'ouvre après la première vague de sa salle.

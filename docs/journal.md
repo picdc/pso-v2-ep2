@@ -190,3 +190,12 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - `tests/jeu/multi.py` : deux consoles inventées dans la même équipe, newserv local isolé.
 - Avec 156 : rejoindre un joueur avancé n'écrit rien dans la fiche ; un boss ne compte que pour les présents.
 - Effet à connaître : on peut avoir les Mines hors ligne sans les Grottes. Doc : `docs/dc/265-jeu-pilote.md` §9.
+
+## 2026-12-19 — Objets de la Montagne (phase 163)
+
+Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisses, anneau de soin).
+- `ext/zone163/`, `tools/dc/zone163.py` : 10 types d'objets GC, 4 classes DC réutilisées, 6 sons.
+- Trois pannes trouvées dans Flycast et corrigées : liste de textures absente, défilement de texture qui écrasait la
+  mémoire, fumée des nids sans effet.
+- GDI `pso/scratch/p163/gdi/`, piste 3 `6ab0361f…`, relu. Suite : 249 tests, 0 échec. Image 161 refaite à l'identique.
+- Doc : `docs/dc/266-montagne-objets.md`. Console et sons à essayer.

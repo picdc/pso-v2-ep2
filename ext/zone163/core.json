@@ -1,0 +1,8 @@
+{
+  "name": "zone163-core",
+  "comment": "Phase 163 (docs/dc/266-montagne-objets.md) : objets de la Montagne GC. La zone complète est construite par tools/dc/zone163.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["objects163.cpp"]
+}

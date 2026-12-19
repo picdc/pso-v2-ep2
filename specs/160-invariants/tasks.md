@@ -31,6 +31,10 @@
 - [x] À trois : le meneur s'éteint pendant le combat du Dragon, les deux autres finissent et gardent la victoire
 - [x] Console sans fournisseur d'accès, ou avec la connexion 2 seule (`tests/jeu/fai.py`) ; extension 155
 
+## Lot 2 — Combat et personnages (fait, 2026-12-19)
+- [x] 34 règles : toucher, dégâts, éléments, états, techniques, niveaux, mort (`tests/invariants_combat.py`, docs/dc/270)
+- [ ] Versions propres aux ennemis et aux boss ; 151 classes d'armes ; techniques en vol
+
 ## Lot 3 — Objets (fait, 2026-12-19)
 - [x] 28 règles : sac, banque, équipement, boutiques, tekker, mags, butin, meuleuses (`tests/invariants_objets.py`, docs/dc/271)
 - [ ] Butin des 39 autres fichiers ; fenêtres ; nourrir un mag porté
@@ -39,5 +43,5 @@
 - [x] 15 règles : commandes, sous-commandes, chiffrement, trois consoles simulées (`tests/invariants_reseau.py`, docs/dc/272)
 - [ ] Paquets des boss (routage seulement), mort d'un joueur envoyée, délais de la pile
 
-## Lots 2, 6, 7, 8 et 10
+## Lots 6, 7, 8 et 10
 En cours ou pas commencés. Voir `plan.md` §7.

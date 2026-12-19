@@ -241,3 +241,9 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
   toutes nos cartes. Au Centre de contrôle, il bloquait le jeu.
 - Vu dans Flycast : les six parcours, leurs ennemis, portes et sorties ; la Montagne marche toujours.
 - GDI `pso/scratch/p166/gdi/`, piste 3 `9b2094ca…`. Doc : `docs/dc/269-jungle-nord-cca.md`.
+
+## 2026-12-19 — Lot 2 : combat (phase 160)
+
+- 34 règles de plus, 109 en tout.
+- Vu dans l'original : Foie, RaFoie, RaZonde et Megid sont plus faibles au niveau 16 qu'au 15 ; une cible disparue peut
+  bloquer les cibles suivantes d'un coup. Doc : `docs/dc/270-invariants-combat.md`.

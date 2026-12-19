@@ -1,0 +1,10 @@
+{
+  "name": "zone165-core",
+  "comment": "Phase 165 (docs/dc/268-montagne-rochers.md) : rochers et herbe de la Montagne GC. La zone complète est construite par tools/dc/zone165.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "rocks165.cpp"
+  ]
+}

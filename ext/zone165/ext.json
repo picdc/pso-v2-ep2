@@ -1,0 +1,12 @@
+{
+  "name": "zone165",
+  "comment": "Phase 165 (docs/dc/268-montagne-rochers.md) : rochers et herbe de la Montagne GC. classes seules, sans la zone ; sert aux tests (tests/test_zone165.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [],
+  "include": [
+    "../zone163/core.json",
+    "core.json"
+  ]
+}

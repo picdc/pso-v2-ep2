@@ -62,7 +62,7 @@ Comportements à connaître avant de modifier :
 
 À corriger dans pso-v2-decomp (rien n'y a été changé) :
 
-- Le bit 0x20 de la fiche marque le **meseta**, pas les stats (plan, §4). Stats : 8 ; niveau : 2 ; expérience : 4.
+- Le bit 0x20 de la fiche marque le **meseta**, pas les stats (plan §4, corrigé). Stats : 8 ; niveau : 2 ; expérience : 4.
 - `docs/arch/34` §4.5 : en Ultimate, le +30 des effets d'armes va à un **attaquant** androïde, pas contre une machine.
   De même, le vol de PT exclut un attaquant androïde, et se calcule sur les PT max de l'attaquant.
 - `docs/arch/34` §8 : « chaque client tire au même flux » est faux pour le gel, le choc et Megid (voir §3).
@@ -102,7 +102,7 @@ par sondage). Trois familles :
 ## 6. Pas testé
 
 - Les redéfinitions des ennemis, pièges, caisses et boss (18 pour les dégâts) : seule la version de base l'est.
-- Les armes elles-mêmes (`TItemWeapon_apply_hit`, tirs, 151 sous-classes) et leurs bonus : lot 3.
+- Les armes elles-mêmes (`TItemWeapon_apply_hit`, tirs, 151 sous-classes) et leurs bonus : aucun lot ne les couvre encore.
 - Les objets de technique en vol, le choix des cibles, la chaîne de Photon Blast (`TPhotonLine_apply_blast_to_targets`).
 - Les phases du joueur et l'animation ; la réception des paquets 6x46, 6x47, 6x48 et 6x30.
 - La valeur des bonus d'objets au passage de niveau : on vérifie seulement que chaque objet équipé ôte puis remet le sien.

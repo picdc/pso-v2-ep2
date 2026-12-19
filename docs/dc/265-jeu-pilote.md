@@ -13,6 +13,7 @@ python3 tests/jeu/enligne.py DISQUE.gdi NOM --boss-tous                # idem av
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --annuler                  # B pendant la numérotation
 python3 tests/jeu/fai.py DISQUE.gdi NOM aucune|deuxieme [--sans-157]    # sans fournisseur d'accès, ou connexion 2 seule
 python3 tests/jeu/multi.py DISQUE.gdi NOM [--vmu-hote FICHIER]         # partie à deux
+python3 tests/jeu/multi.py DISQUE.gdi NOM --depart                     # à trois, le meneur s'éteint en plein combat
 python3 tests/jeu/boss.py DISQUE.gdi NOM [--zones 14] [--diff 0,3]     # combats de boss hors ligne
 ```
 
@@ -127,6 +128,10 @@ endroit, en ville et en Forêt. Fiche hors ligne de l'invité, parti de zéro :
 La règle de la phase 155 tient donc : seule une victoire à laquelle on assiste compte. Conséquence visible : l'invité a
 ensuite, hors ligne, Forêt 1 et Mines 1, **sans les Grottes** (le Dragon lui manque).
 
+**À trois, départ du meneur** (`multi.py --depart`) : trois consoles devant le Dragon, celle de l'hôte, meneur de
+l'équipe, est éteinte d'un coup (aucun message d'adieu) pendant que le Dragon attaque. Les deux autres voient le départ,
+s'accordent sur le même nouveau meneur (place 1), finissent le combat, et ont 0x16, 0x17 et 0x18 dans leur fiche (non relue hors ligne).
+
 ## 10. Sans fournisseur d'accès
 
 `tests/jeu/fai.py` change la flash de la console, après le démarrage de Flycast (qui y remet toujours la connexion 1) et
@@ -146,6 +151,6 @@ pas si une vraie console peut se trouver dans ce cas.
 - On voit l'entrée de chaque zone, pas la zone entière : ni les salles suivantes, ni les ennemis, ni les combats de
   boss à coups réels. Les attaques des boss ne sont presque pas vues : ils meurent très vite.
 - Le personnage est de niveau 200 ; les zones sont ouvertes de force, pas par l'histoire.
-- En ligne : deux joueurs au plus, immobiles, par un réseau local sans délai. Non essayés : départ du meneur pendant un
-  combat, échanges.
+- En ligne : trois joueurs au plus, presque immobiles, par un réseau local sans délai. Non essayés : quatre joueurs,
+  échanges, perte de paquets.
 - Ni son, ni vitesse réelle, ni console.

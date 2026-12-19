@@ -2,7 +2,7 @@
 
 _2026-12-19. Spec : `specs/159-ui-arrondie/`. Étude : `docs/12` §2. Brouillon : `pso/scratch/p159/`._
 
-**Mesuré** = lu dans le code ou nos sorties ; **supposé** = déduit. Rien n'a tourné en jeu.
+**Mesuré** = lu dans le code ou nos sorties ; **supposé** = déduit.
 
 ## En bref
 
@@ -47,6 +47,16 @@ python3 tests/run.py test_ui159
   textures ont les mêmes octets ; l'exécutable n'a que l'octet attendu, plus le mot GD-ROM de `gdi_build.py`.
 - `qemu-sh4` : la vraie fonction pose la banque 48 pour la texture 1, et les banques d'origine pour les dix autres.
 - Rendu simulé depuis les fichiers du GDI : `pso/scratch/p159/rendu.png`.
+
+## Premier essai dans Flycast (mesuré, 2026-12-19)
+
+Flycast 2.7 sur un écran virtuel (Xvfb, rendu logiciel, BIOS simulé), lancé par `pso/scratch/p159/flycast/start.sh` ;
+touches et captures : `k.sh`. Le GDI démarre. Écran titre, puis messages d'avant jeu : cadres arrondis corrects, y
+compris une fenêtre dans une autre et une fenêtre de saisie ; clavier virtuel normal. Capture :
+`pso/scratch/p159/flycast-cadres.png`.
+Arrêt à l'écran du numéro de série Ver.2 : console émulée neuve, jamais enregistrée. Le jeu lui-même (ville, menu
+principal, boutiques) n'est donc pas encore vu. Le paquet Flycast demande `libcdio.so.19`, absent ici (2.4.0 donne
+`.so.21`) : remplacé par une bibliothèque factice locale.
 
 ## À essayer (utilisateur)
 

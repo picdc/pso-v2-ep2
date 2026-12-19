@@ -7,6 +7,8 @@ _2026-12-19. Premiers essais automatiques **dans le vrai jeu**, sur un écran vi
 ```
 python3 tests/jeu/visite.py DISQUE.gdi NOM --ecran 92 --coeurs 0-1     # visite des zones, photos, resultats.csv
 python3 tests/jeu/visite.py --juger NOM REFERENCE                      # compare deux tournées
+python3 tests/jeu/identite.py                                          # console d'essai à l'identité inventée
+python3 tests/jeu/enligne.py DISQUE.gdi NOM [--sans-157] [--patch X.s] # en ligne, puis hors ligne
 ```
 
 Tout s'écrit dans `pso/scratch/p160/flycast/parties/NOM/`. La console enregistrée et le personnage d'essai sont dans
@@ -55,11 +57,30 @@ Very Hard : 92 visites par disque.
 Comparaison : mêmes nombres d'ennemis et d'objets partout, aucun décor différent. Écart de photo le plus grand : 0,047
 (De Rol Le en Ultimate, en mouvement). Le GDI fautif de la phase 154 donne 0,112 en Ruines 3 : il serait refusé.
 
-## 6. Ce que cela ne dit pas
+## 6. En ligne, contre un newserv local
+
+newserv est le fork de l'utilisateur (`293ca32`), compilé dans `pso/scratch/p160/newserv/` (`compiler.sh`). Il tourne
+dans le même espace réseau vide que Flycast, à l'adresse 10.77.0.1, et répond aussi au DNS. Rien ne sort.
+
+L'essai : connexion, partie en **Hard** (la fiche n'y a aucun drapeau), Forêt 1, Dragon, retour en ville. Puis console
+relancée **hors ligne** avec la même carte mémoire, et passage sur le téléporteur principal.
+
+| Disque | Serveur | Fiche en Hard, relue hors ligne | Téléporteur hors ligne |
+|---|---|---|---|
+| 156 + 157 | sans patch | 0x14, 0x16, 0x17, 0x18 | Forêt 1, **Grottes 1** |
+| aucun patch (témoin) | sans patch | rien | Forêt 1 |
+| aucun patch | `ProgressionOnlineToOffline.s` | 0x14, 0x16, 0x17, 0x18 | Forêt 1, **Grottes 1** |
+
+- **Connexion rapide (157)** : après l'appui sur ONLINE MODE, aucun bouton jusqu'au menu du serveur. Sans le patch, il
+  faut répondre à quatre écrans, dont trois où le curseur est sur « No ».
+- Aidé par l'essai : changements d'étage demandés en mémoire, points de vie du Dragon mis à 1, puis coups donnés par le
+  personnage ; la suite est le code du jeu. La difficulté Hard est forcée hors ligne (elle n'y est pas encore ouverte).
+
+## 7. Ce que cela ne dit pas
 
 - On voit l'entrée de chaque zone, pas la zone entière : ni les salles suivantes, ni les ennemis, ni les combats de
   boss jusqu'au bout.
 - Le personnage est de niveau 200 ; les zones sont ouvertes de force, pas par l'histoire.
-- Rien en ligne : les patchs 155 et 156 demandent un serveur. Avec newserv dans le même espace réseau isolé, ce serait
-  possible sans toucher Internet.
+- En ligne : un seul joueur. Non essayés : De Rol Le, Vol Opt, Dark Falz, partie d'un joueur plus avancé, annulation de
+  la connexion, console sans fournisseur d'accès, extension 155.
 - Ni son, ni vitesse réelle, ni console.

@@ -5,8 +5,8 @@ Déjà vu par l'agent dans Flycast (docs/dc/264), à confirmer sur console : dé
 
 ## 0. Avant tout
 
-- [ ] **Réparer Flycast sur cette machine.** `/usr/bin/flycast` (2.7-1) cherche `libcdio.so.19`, le système a la
-      version 21. Il faut recompiler le paquet AUR, par exemple `yay -S --rebuild flycast`.
+- [ ] **Réparer Flycast sur cette machine** (pour jouer toi-même ; l'agent contourne). `/usr/bin/flycast` (2.7-1)
+      cherche `libcdio.so.19`, le système a la version 21 : `yay -S --rebuild flycast`.
 - [ ] Garder une copie des VMU avant les essais.
 
 Image pour la suite : `../scratch/p157/gdi/disc.gdi`
@@ -32,6 +32,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 ## 3. Connexion rapide (phase 157)
 
 - [ ] Choisir le multijoueur : la connexion part tout de suite, sans les quatre écrans.
+      _Agent, Flycast + newserv local, 2026-12-19 : oui._
 - [ ] Annuler pendant la connexion : le jeu revient au menu et on peut recommencer.
 - [ ] Sans fournisseur d'accès réglé (VMU ou flash vierge) : l'écran normal s'affiche.
 
@@ -39,6 +40,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 
 - [ ] En ligne, vaincre le Dragon, revenir sur Pioneer 2, quitter proprement.
 - [ ] Hors ligne, même personnage et même difficulté : les **Grottes** sont ouvertes sans parler au Principal.
+      _Agent, Flycast + newserv local, 2026-12-19 : oui, en Hard ; sans patch, elles restent fermées._
 - [ ] Idem De Rol Le → Mines, Vol Opt → Ruines.
 - [ ] Dark Falz en Normal, en ligne → la difficulté Hard apparaît hors ligne.
 - [ ] Atteindre les Mines en ligne, puis parler au Principal hors ligne : son texte correspond (défaut corrigé, 0x28).
@@ -49,6 +51,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 
 - [ ] Recopier `patches/newserv/ProgressionOnlineToOffline.s` sur le serveur (il a changé le 2026-12-19).
 - [ ] Avec un disque **sans** patch : `$patch ProgressionOnlineToOffline` affiche 1, puis refaire un essai du §4.
+      _Agent, 2026-12-19 : Dragon → Grottes fonctionne, patch envoyé d'office (`AutoPatches`)._
 
 ## 6. Saisie en japonais (facultatif)
 

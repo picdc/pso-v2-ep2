@@ -158,3 +158,5 @@ GDI de test avec les cadres arrondis.
   avec 156 + 157 : aucune panne, aucun écart. Ruines 3 en Ultimate : bon décor dans les 3 variantes.
 - Incident : `Enable = no` ne coupe pas le modem émulé. Un essai a joint un serveur public avec la console enregistrée.
   Depuis : espace réseau vide, et identité inventée pour tous les essais. Doc : `docs/dc/264-jeu-pilote.md`.
+- En ligne, contre un newserv local isolé : connexion rapide sans aucun bouton ; Dragon vaincu en Hard, puis Grottes
+  ouvertes hors ligne, avec le disque 156 comme avec le patch newserv. Sans patch : rien n'est gardé.

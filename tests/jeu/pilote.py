@@ -50,7 +50,7 @@ class Panne(Exception):
 
 
 class Partie:
-    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False):
+    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None):
         self.d = F / "parties" / nom
         if self.d.exists():
             shutil.rmtree(self.d)
@@ -60,14 +60,14 @@ class Partie:
         lancer = [*SANS_RESEAU, "taskset", "-c", coeurs]
         if serveur:
             cfg = CFG.replace("[network]\n", f"[network]\nDCNet = no\nDNS = {IP}\n")
-            self.serveur(NEWSERV, self.d / "serveur")
+            self.serveur(NEWSERV, self.d / "serveur", patch)
             lancer += ["sh", "-c", f'ip link set lo up && ip addr add {IP}/24 dev lo && cd "$1" && shift && '
                        '{ setpriv --pdeathsig TERM "$1" > newserv.log 2>&1 < /dev/null & } && shift && exec "$@"', "sh",
                        str(self.d / "serveur"), str(NEWSERV / "build-newserv/newserv")]
         (self.d / "config/flycast/emu.cfg").write_text(cfg)
         shutil.copy(ICI / "flycast.lua", self.d / "config/flycast/flycast.lua")
         shutil.copy(BASE / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
-        shutil.copy(BASE / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
+        shutil.copy(vmu or BASE / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
         shutil.copy(BASE / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
         if subprocess.run([*SANS_RESEAU, "sh", "-c", "test $(ls /sys/class/net | wc -l) -le 1 || test -z \"$(ip route)\""],
                           capture_output=True).returncode:
@@ -85,12 +85,12 @@ class Partie:
                     LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", XDG_CONFIG_HOME=str(self.d / "config"),
                     XDG_DATA_HOME=str(self.d / "data"), XDG_CACHE_HOME=str(self.d / "cache"), PSO_PONT=str(self.d / "pont"))
         self.vite = vite
-        self.p = subprocess.Popen([*lancer, "/usr/bin/flycast", str(gdi)], env=env, stdout=self.log,
+        self.p = subprocess.Popen([*lancer, "/usr/bin/flycast", str(pathlib.Path(gdi).resolve())], env=env, stdout=self.log,
                                   stderr=subprocess.STDOUT)
 
     @staticmethod
-    def serveur(src, d):
-        """Dossier de travail de newserv : données liées, réglages et comptes propres à la partie."""
+    def serveur(src, d, patch=None):
+        """Dossier de travail de newserv : données liées, réglages et comptes propres à la partie. patch : .s envoyé d'office."""
         (d / "system").mkdir(parents=True)
         for x in (src / "newserv/system").iterdir():
             if x.name not in ("config.json", "config.example.json", "players", "licenses"):
@@ -101,6 +101,13 @@ class Partie:
         for k in ("LocalAddress", "ExternalAddress"):
             t, n = re.subn(rf'("{k}": )"[^"]*"', rf'\1"{IP}"', t)
             assert n == 1, k
+        if patch:
+            c = d / "system/client-functions"
+            c.unlink()
+            shutil.copytree(src / "newserv/system/client-functions", c)
+            shutil.copy(patch, c)
+            assert t.count('"AutoPatches": [') == 1
+            t = t.replace('"AutoPatches": [', f'"AutoPatches": ["{pathlib.Path(patch).stem}",')
         (d / "system/config.json").write_text(t)
 
     def __enter__(self):

@@ -7,6 +7,7 @@ import unittest
 import common
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "jeu"))
+import enligne  # noqa: E402
 import pilote  # noqa: E402
 import visite  # noqa: E402
 
@@ -26,6 +27,15 @@ class Jeu(unittest.TestCase):
                 r = visite.visiter(p, 10, 3, v)
                 self.assertEqual((r["zone"], r["difficulte"], r["variante"]), ("ruines3", "Ultimate", v))
                 self.assertGreater(r["objets"], 100)
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_progression_en_ligne(self):
+        """Connexion rapide (157), puis Dragon vaincu en ligne et Grottes ouvertes hors ligne (156)."""
+        r = enligne.jouer(GDI, "test-enligne", 97, "0-3")
+        self.assertNotIn("panne", r)
+        self.assertEqual((r["avant"], r["foret"]), ([], [0x14]))
+        self.assertEqual(r["hors_ligne"], [0x14, 0x16, 0x17, 0x18])
+        self.assertEqual(r["zones"], [1, 3])
 
 
 if __name__ == "__main__":

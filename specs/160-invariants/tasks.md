@@ -18,11 +18,13 @@
 - [x] Fiche, version 1, Guild Cards, banque, drapeaux, zones, difficultés, quêtes : 16 règles (docs/dc/263)
 - [ ] Menus d'erreur de la sauvegarde (avec le lot 8)
 
-## Lot 9 — Flycast piloté (en cours, 2026-12-19)
+## Lot 9 — Flycast piloté (fait, 2026-12-19)
 - [x] Pilotage par le Lua de Flycast, écran virtuel, réseau coupé, identité inventée (`tests/jeu/`, docs/dc/264)
 - [x] 15 zones × 4 difficultés, sans patch et avec 156 + 157 : 92 visites chacun, aucune panne, aucun écart
 - [x] Ruines 3 en Ultimate ; contre-épreuve avec l'ancien GDI fautif
-- [ ] En ligne avec newserv local : connexion rapide (157), lobby, partie, progression vers le hors ligne (156)
+- [x] En ligne avec newserv local, sans Internet : connexion rapide (157), Dragon vaincu, Grottes ouvertes hors ligne
+      (156 et sa version newserv), témoin sans patch
+- [ ] Autres boss, partie à plusieurs, annulation, extension 155
 
 ## Lots 2, 3, 5 à 8 et 10
 Pas commencés. Voir `plan.md` §7.

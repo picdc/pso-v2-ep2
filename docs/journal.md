@@ -213,3 +213,17 @@ Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisse
   de l'étage 17 faux chez un joueur qui arrive (8C01ACFC) ; bornes signées de 6x0A et 6x5F.
 - Une commande réseau inconnue coupe la connexion ; une sous-commande inconnue est ignorée.
 - Docs : `docs/dc/271-invariants-objets.md`, `docs/dc/272-invariants-reseau.md`.
+
+## 2026-12-19 — Les quatre parcours de la Montagne (phase 164)
+
+Demande de l'utilisateur : « Oui » aux autres parcours, puis « continue les intégrations sans m'attendre ».
+- `tools/dc/zone164.py` : deux cartes, quatre jeux de placements GC, un étage chacun, un guide en ville.
+- Vu dans Flycast : guide, portes, interrupteurs, minuterie, cible, sorties. Pas de fuite de mémoire vue.
+- GDI `pso/scratch/p164/gdi/`, piste 3 `9586f549…`. Image 163 refaite à l'identique. Doc : `docs/dc/267-montagne-parcours.md`.
+
+## 2026-12-19 — Rochers et herbe de la Montagne (phase 165)
+
+- Les rochers barrent des passages jusqu'à la fin d'une vague : sans eux, la Montagne s'ouvrait trop tôt.
+- `ext/zone165/rocks165.cpp`, `tools/dc/zone165.py`. `zone163.py` accepte plusieurs sources et une autre table.
+- Vu dans Flycast : passage fermé, rochers brisés par une vague et par une cible, passage ouvert.
+- GDI `pso/scratch/p165/gdi/`, piste 3 `4ee6ccf6…`. Image 164 refaite à l'identique. Doc : `docs/dc/268-montagne-rochers.md`.

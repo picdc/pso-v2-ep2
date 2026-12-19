@@ -105,6 +105,9 @@ OBJ_CREATE = []                      # objets ajoutés à la table de création 
 OBJ_ASSETS = None                    # (table de ressources des objets de la zone, vérification(rd, u32, img, sym, say))
 EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la banque 3 : (id GC, nom)
 EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
+EXTRA_MAPS = []                      # autres cartes GC (même PVM que zone152.MAP), dans le même dossier
+QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
+QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
 EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
 
 
@@ -144,6 +147,12 @@ def area_source(work):
                                  + ", 250000.0f, 0 },\n" for t, f in OBJ_CREATE) + b)
         k = s.index("struct CE152")
         s = s[:k] + "".join(f"void *{f}(void *rec);\n" for _t, f in OBJ_CREATE if isinstance(f, str)) + s[k:]
+    if EXTRA_MAPS:
+        a = "ext152_map_pairs[2] = { map_pvm, map_base };"
+        if s.count(a) != 1:
+            raise SystemExit("copie de zone152.cpp : noms de cartes inattendus")
+        s = s.replace(a, f"ext152_map_pairs[{2 + 2 * len(EXTRA_MAPS)}] = {{ map_pvm, map_base"
+                      + "".join(f', map_pvm, "{m}"' for m in EXTRA_MAPS) + " };")
     low = "\n".join(l for l in s.lower().splitlines() if not l.lstrip().startswith("//"))   # code seul
     if "dolm" in low or "ext145" in low or "ext152_enemy" in low:
         raise SystemExit("copie de zone152.cpp : il reste du Dolmolm ou une table d'ennemis")
@@ -165,6 +174,8 @@ def work_manifest(work, sources):
                 if v in ("&ext152_enemy_create", "&ext152_enemy_assets"):
                     e["words"][k] = v.replace("ext152_", "ext154_")
                     n += 1
+        if EXTRA_MAPS and t["name"].startswith("map_variations_"):
+            t["entries"]["18"]["words"]["1"] = f"{1 + len(EXTRA_MAPS):08X}"
         if OBJ_ASSETS and t["name"] == "area_object_asset_lists":
             t["entries"]["18"] = {"words": {"0": "&" + OBJ_ASSETS[0]}}
     if n != 2:
@@ -231,6 +242,9 @@ def check_tables(reloc, img, gen_bp, say):
     pairs = sym["ext152_map_pairs"]
     names = [rd(p, 20).split(b"\0")[0].decode() for p in (u32(pairs), u32(pairs + 4))]
     good = names == ["map_jungle04", "map_jungle04_00"]
+    for k, m in enumerate(EXTRA_MAPS, 1):
+        names += [rd(u32(pairs + 8 * k + j), 20).split(b"\0")[0].decode() for j in (0, 4)]
+        good &= names[-2:] == ["map_jungle04", m]
     ok &= good
     say(f"- ext152_map_pairs ({pairs:08X}) : {names}")
     bg = rd(sym["ext152_bgm_name"], 12).split(b"\0")[0]
@@ -466,8 +480,9 @@ def convert_enemies(e):
     return out, cnt, shape
 
 
-def check_quest(iso, rom, gc_e, say):
+def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=None):
     """Quête relue sur l'image : script, .dat ; les 69 ennemis comparés un à un au jeu GC."""
+    want = want or WANT
     fmts = zone144.op_formats(rom)
     names = {v[0]: k for k, v in zone144.OPS.items()}
     ok = True
@@ -487,9 +502,9 @@ def check_quest(iso, rom, gc_e, say):
     say("  .dat : " + ", ".join(f"(type {k}, étage {f:#x}, "
                                 f"{len(d) // (0x44 if k == 1 else 0x48) if k != 3 else str(len(d)) + ' o.'})"
                                 for k, f, d in blocks))
-    col = zone144.Collision(iso.read_file("PSO/SCENE/MAP_JUNGLE04_00C.REL"))
-    rms = zone144.rooms(iso.read_file("PSO/SCENE/MAP_JUNGLE04_00N.REL"))
-    ene = [d for k, f, d in blocks if k == 2 and f == FLOOR]
+    col = zone144.Collision(iso.read_file(f"PSO/SCENE/{base}C.REL"))
+    rms = zone144.rooms(iso.read_file(f"PSO/SCENE/{base}N.REL"))
+    ene = [d for k, f, d in blocks if k == 2 and f == floor]
     ok &= len(ene) == 1
     d = ene[0] if ene else b""
     types, var, far, high, diff = {}, {}, 0, 0, []
@@ -510,26 +525,26 @@ def check_quest(iso, rom, gc_e, say):
         else:
             far += dy > 10
         same = (t == struct.unpack_from("<H", g)[0] and x[6:8] == g[6:8] and x[0xC:0x18] == g[0xC:0x18]
-                and x[0x1C:0x44] == g[0x1C:0x44] and struct.unpack_from("<H", x, 8)[0] == FLOOR
+                and x[0x1C:0x44] == g[0x1C:0x44] and struct.unpack_from("<H", x, 8)[0] == floor
                 and (t not in FLYING or x[0x18:0x1C] == g[0x18:0x1C]))
         if not same:
             diff.append(i)
-    good = types == WANT and far == 0 and not diff and n == len(gc_e) // 0x48
+    good = types == want and far == 0 and not diff and n == len(gc_e) // 0x48
     ok &= good
-    say(f"  étage {FLOOR:#x} : {n} ennemis ({', '.join(f'{t:#x}×{k}' for t, k in sorted(types.items()))}) ; "
+    say(f"  étage {floor:#x} : {n} ennemis ({', '.join(f'{t:#x}×{k}' for t, k in sorted(types.items()))}) ; "
         + ", ".join(f"{VARIANTS.get(k, hex(k[0]))} {v}" for k, v in sorted(var.items())))
     say(f"  comparés au jeu GC (type, enfants, salle, vague, x, z, rotation, param1..7 ; y des Gee) : "
         f"{'identiques' if not diff else f'{len(diff)} DIFFÉRENTS {diff[:8]}'} ; au sol à moins de 10 : "
-        f"{'tous' if far == 0 else f'{far} NON'} (hors {high} Gee en l'air) ; attendu {WANT} : "
-        f"{'oui' if types == WANT else 'NON'}")
-    objs = [d for k, f, d in blocks if k == 1 and f == FLOOR]
+        f"{'tous' if far == 0 else f'{far} NON'} (hors {high} Gee en l'air) ; attendu {want} : "
+        f"{'oui' if types == want else 'NON'}")
+    objs = [d for k, f, d in blocks if k == 1 and f == floor]
     if objs:
         ot = {}
         for i in range(0, len(objs[0]), 0x44):
             t = struct.unpack_from("<H", objs[0], i)[0]
             ot[t] = ot.get(t, 0) + 1
         say(f"  objets : {len(objs[0]) // 0x44} ({', '.join(f'{t:#06x}×{k}' for t, k in sorted(ot.items()))})")
-    evt = [d for k, f, d in blocks if k == 3 and f == FLOOR]
+    evt = [d for k, f, d in blocks if k == 3 and f == floor]
     ok &= len(evt) == 1
     if len(evt) == 1:
         say(f"  événements : {len(zone152.evt_check(evt[0]))}, opcodes et types de la table DC")
@@ -648,7 +663,12 @@ def main():
     out = zone152.cli("map", gc / "Scene", zone152.MAP, mapdir, "--budget", hex(zone152.DBUF),
                       "--log", work / "map-log.json")
     say("carte : " + out.strip().splitlines()[-1])
-    if sorted(p.name for p in mapdir.iterdir()) != sorted(zone152.MAP_FILES):
+    for m in EXTRA_MAPS:
+        out = zone152.cli("map", gc / "Scene", m, mapdir, "--budget", hex(zone152.DBUF), "--log", work / f"{m}-log.json")
+        say(f"carte {m} : " + out.strip().splitlines()[-1])
+    map_files = list(zone152.MAP_FILES) + [f.replace(zone152.MAP.upper(), m.upper()) for m in EXTRA_MAPS
+                                           for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())]
+    if sorted(p.name for p in mapdir.iterdir()) != sorted(map_files):
         raise SystemExit("carte : fichiers inattendus")
 
     # 2. modèles
@@ -691,27 +711,31 @@ def main():
         for e in gsl.read((gc / gname).read_bytes()):
             S[e.name] = e.payload()
     o, e, evt = S[zone152.SET + "o.dat"], S[zone152.SET + "e.dat"], S[zone152.SET + ".evt"]
-    zone152.evt_check(evt)
-    objs, _, ocnt, _, exits = zone152.convert_sets(o, b"")
-    enes, cnt, shape = convert_enemies(e)
-    say(f"placements GC {zone152.SET} : {len(o) // 0x44} objets -> {len(objs)} (règles de la phase 152), "
-        f"{len(enes)} ennemis, {len(zone152.evt_check(evt))} événements gardés")
-    for (t, p6), k in sorted(cnt.items()):
-        say(f"  ennemi {t:#x} param6 {p6} ×{k:2} : {VARIANTS.get((t, p6), '?')} (vrai type, paramètres GC)")
-    say("  enfants et param7 du jeu GC : " + ", ".join(f"{t:#x} enfants {c} param7 {p} ×{k}"
-                                                       for (t, c, p), k in sorted(shape.items())))
-    add, repl, info = enemy154b.quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, QUEST)
-    for k, t, room, y0, y1 in info["snapped"]:
-        say(f"  ennemi n° {k} ({t:#x}, salle {room}) : posé au sol (y {y0} -> {y1})")
-    for k, t, room, y0, fy in info["high"]:
-        say(f"  Gee n° {k} (salle {room}) : hauteur GC gardée y {y0} (sol dessous : {fy})")
-    for k, room, x, y, z in info["nofloor"]:
-        say(f"  boîte n° {k} (salle {room}) : pas de sol dessous sur le DC, retirée (comme en phase 152)")
-    say(f"quête {QUEST.name} : sortie {info['trigger']}, menu {info['slots']}")
+    if QUEST_FILES:
+        add, repl = QUEST_FILES(S, iso, rom, mapdir, say)
+        cnt = convert_enemies(e)[1]
+    else:
+        zone152.evt_check(evt)
+        objs, _, ocnt, _, exits = zone152.convert_sets(o, b"")
+        enes, cnt, shape = convert_enemies(e)
+        say(f"placements GC {zone152.SET} : {len(o) // 0x44} objets -> {len(objs)} (règles de la phase 152), "
+            f"{len(enes)} ennemis, {len(zone152.evt_check(evt))} événements gardés")
+        for (t, p6), k in sorted(cnt.items()):
+            say(f"  ennemi {t:#x} param6 {p6} ×{k:2} : {VARIANTS.get((t, p6), '?')} (vrai type, paramètres GC)")
+        say("  enfants et param7 du jeu GC : " + ", ".join(f"{t:#x} enfants {c} param7 {p} ×{k}"
+                                                           for (t, c, p), k in sorted(shape.items())))
+        add, repl, info = enemy154b.quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, QUEST)
+        for k, t, room, y0, y1 in info["snapped"]:
+            say(f"  ennemi n° {k} ({t:#x}, salle {room}) : posé au sol (y {y0} -> {y1})")
+        for k, t, room, y0, fy in info["high"]:
+            say(f"  Gee n° {k} (salle {room}) : hauteur GC gardée y {y0} (sol dessous : {fy})")
+        for k, room, x, y, z in info["nofloor"]:
+            say(f"  boîte n° {k} (salle {room}) : pas de sol dessous sur le DC, retirée (comme en phase 152)")
+        say(f"quête {QUEST.name} : sortie {info['trigger']}, menu {info['slots']}")
     repl["DP_ADDRESS.JPN"] = (reloc / "ext" / "DP_ADDRESS.JPN").read_bytes()
     if PATCH_FILES:
         repl.update(PATCH_FILES(iso, say))
-    for f in zone152.MAP_FILES:
+    for f in map_files:
         add[f"/PSO/SCENE/{f}"] = (mapdir / f).read_bytes()
     add[zone152.SE_OUT] = mlt_data
     add[zone152.ADX_OUT] = adx
@@ -756,7 +780,7 @@ def main():
     say(f"- Dolmolm absent de l'image (ZONE145_DOLM.BML) : {'oui' if not absent else 'NON'}")
     ok &= not absent
     say("- quête relue :")
-    ok &= check_quest(back, rom, e, say)
+    ok &= QUEST_CHECK(back, rom, S, say) if QUEST_CHECK else check_quest(back, rom, e, say)
     first, last = back.free_tail()
     say(f"- secteurs libres restants : {last - first + 1}")
     mback = back.read_file(zone152.SE_OUT.lstrip("/"))

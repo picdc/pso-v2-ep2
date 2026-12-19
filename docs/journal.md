@@ -232,3 +232,12 @@ Demande de l'utilisateur : « Oui » aux autres parcours, puis « continue les i
 
 - `tests/jeu/multi.py --depart` : la console du meneur s'éteint pendant le combat du Dragon. Les deux autres ont le même
   nouveau meneur, finissent le combat et ont la victoire dans leur fiche (156 ; non relue hors ligne). Doc : `docs/dc/265-jeu-pilote.md` §9.
+
+## 2026-12-19 — Jungle Nord et Centre de contrôle (phase 166)
+
+Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
+- `tools/dc/zone166.py` : deux cartes GC et six parcours de plus, guide à deux niveaux, lumière par carte.
+- Défaut du convertisseur corrigé (`tools/convert/maps.py`) : le premier bloc de chaque `.rel` de carte était perdu, sur
+  toutes nos cartes. Au Centre de contrôle, il bloquait le jeu.
+- Vu dans Flycast : les six parcours, leurs ennemis, portes et sorties ; la Montagne marche toujours.
+- GDI `pso/scratch/p166/gdi/`, piste 3 `9b2094ca…`. Doc : `docs/dc/269-jungle-nord-cca.md`.

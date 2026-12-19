@@ -19,6 +19,7 @@ from visite import DIFF, ECRAN_MENU, EN_LIGNE, ETAGE, JOUEUR, MODE
 SALON, DEMANDE, AIGUILLAGE, FICHE2 = 0x8C42C7E4, 0x8C42D640, 0x8C4809C0, 0x8C4EC4E4
 ENTITES, NB_ENTITES, VT_DRAGON = 0x8C477D40, 0x8C478370, 0x8C26E2E8
 POS, PV, PHASE, PLANCHER = 0x3C, 0x330, 0x30A, 0x69E          # TObjBase, TObjMotion, TBoss1Dragon
+EMPLACEMENT = 0x8C428D48                                     # local_slot
 VT_TELEPORTEUR, ZONES_OUVERTES = 0x8C280AEC, 0x8C4F3660     # TObjCityMainWarp, main_warp_unlocked
 HARD, FORET1, DRAGON = 1, 1, 11
 RESULTAT, ANNULE = 0x8C4E8D80, 0xC                           # online_network_start_result ; 0 connecté, 0xC annulé par B
@@ -26,10 +27,7 @@ RESULTAT, ANNULE = 0x8C4E8D80, 0xC                           # online_network_st
 
 def menu_mode(p):
     """Titre, personnage, jusqu'au choix en ligne / hors ligne."""
-    while p.r32(MODE) != 2:
-        p.images(30)
-    p.images(240)
-    p.bouton("START")
+    visite.titre(p)
     while p.r32(ECRAN_MENU) != 4:
         p.images(60)
         if p.r32(ECRAN_MENU) != 4:
@@ -73,14 +71,30 @@ def boutons(p, *noms):
         p.images(8)
 
 
-def creer_partie(p):
-    """Du salon au comptoir, « Create a TEAM », nom A, difficulté Hard."""
-    attendre(p, lambda: p.r32(JOUEUR), "salon", avant=lambda: p.bouton("A"))
+def moi(p):
+    """Le joueur de cette console : player_array[local_slot]."""
+    return p.r32(JOUEUR + 4 * p.r32(EMPLACEMENT))
+
+
+def au_comptoir(p):
+    """Du salon au comptoir des équipes : avance jusqu'à buter dessus."""
+    attendre(p, lambda: moi(p), "salon", avant=lambda: p.bouton("A"))
     p.images(240)
-    p.touche("keydown", "i")                                  # stick vers le comptoir
-    p.images(50)
+    lieu = lambda: struct.unpack("<3f", p.lire(moi(p) + POS, 12))
+    p.touche("keydown", "i")                                  # stick vers le haut
+    p.images(30)
+    for _ in range(30):
+        avant = lieu()
+        p.images(10)
+        if sum((x - y) ** 2 for x, y in zip(avant, lieu())) < 0.5:
+            break
     p.touche("keyup", "i")
     p.images(20)
+
+
+def creer_partie(p):
+    """Du salon au comptoir, « Create a TEAM », nom A, difficulté Hard."""
+    au_comptoir(p)
     for b in ("A", "A", "DOWN", "A", "A", "A"):               # comptoir, équipe, créer, Ver.2, nom
         p.bouton(b)
         p.images(70 if b == "A" else 15)
@@ -99,7 +113,7 @@ def creer_partie(p):
 def aller(p, etage, n=240):
     """Change d'étage comme les téléporteurs : area_dispatch, puis floor_change_request."""
     p.lua(f"local m=flycast.memory; m.write32({AIGUILLAGE + 12},{etage}); m.write32({AIGUILLAGE + 24},0); m.write32({DEMANDE},1)")
-    attendre(p, lambda: p.r32(ETAGE) == etage and not p.r32(DEMANDE) and p.r32(JOUEUR), f"étage {etage}")
+    attendre(p, lambda: p.r32(ETAGE) == etage and not p.r32(DEMANDE) and moi(p), f"étage {etage}")
     p.images(n)
 
 
@@ -168,7 +182,7 @@ def annuler(p, essais=2, aide=False):
         p.photo(f"annuler-{len(r)}-apres")
     menu_mode(p)
     connexion(p, aide)
-    attendre(p, lambda: p.r32(JOUEUR), "salon", avant=lambda: p.bouton("A"))
+    attendre(p, lambda: moi(p), "salon", avant=lambda: p.bouton("A"))
     r.append((p.r32(RESULTAT), p.r32(MODE)))
     return r
 

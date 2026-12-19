@@ -1,6 +1,6 @@
-"""Console d'essai à l'identité inventée : python3 tests/jeu/identite.py
+"""Consoles d'essai à l'identité inventée : python3 tests/jeu/identite.py
 
-Copie scratch/p160/flycast/base/ (console enregistrée) vers base-essai/ en remplaçant le numéro de série, la clé d'accès,
+Copie scratch/p160/flycast/base/ (console enregistrée) vers base-essai/ (et base-essai2/, pour une partie à deux) en remplaçant le numéro de série, la clé d'accès,
 les identifiants de connexion et le numéro de Guild Card. Les vraies valeurs ne sont jamais affichées. Le numéro inventé
 ne vaut que pour un newserv local qui accepte tout (AllowUnregisteredUsers)."""
 import pathlib
@@ -14,13 +14,13 @@ F = REPO.parent / "scratch/p160/flycast"
 sys.path.insert(0, str(REPO / "decomp/tools/dyn"))
 import make_test_character as m  # noqa: E402
 
-SERIE, CLE = 0x00160160, "16016016"
+CONSOLES = {"base-essai": (0x00160160, "16016016"), "base-essai2": (0x00160161, "16016017")}
 DEFAUTS = (b"flycast1", b"password")                  # identifiants par défaut de Flycast
-TEXTES = {0x15A8: f"{SERIE:08X}", 0x15B8: CLE, 0x16D4: f"{SERIE:08X}", 0x16E4: CLE}
 
 
-def main():
-    src, dst = F / "base", F / "base-essai"
+def inventer(nom, serie, cle_inventee):
+    src, dst = F / "base", F / nom
+    textes = {0x15A8: f"{serie:08X}", 0x15B8: cle_inventee, 0x16D4: f"{serie:08X}", 0x16E4: cle_inventee}
     dst.mkdir(exist_ok=True)
     flash = bytearray((src / "dc_nvmem.bin").read_bytes())
     vrai = m.flash_registration(src / "dc_nvmem.bin")
@@ -32,7 +32,7 @@ def main():
         if struct.unpack_from("<H", b)[0] == 7 and m.flash_crc(b[:62]) == struct.unpack_from("<H", b, 62)[0]:
             for v in (8, 0xC, 0x10, 0x18, 0x1C):
                 if struct.unpack_from("<I", b, 2 + v)[0] not in (0, 0xFFFFFFFF):
-                    struct.pack_into("<I", b, 2 + v, SERIE)
+                    struct.pack_into("<I", b, 2 + v, serie)
             struct.pack_into("<H", b, 62, m.flash_crc(b[:62]))
             flash[o:o + 64] = b
     (dst / "dc_nvmem.bin").write_bytes(flash)
@@ -41,18 +41,18 @@ def main():
     p = h["data_offset"]
     d = bytearray(m.decrypt(raw[p:p + m.STRUCT_SIZE], cle))
     presents = []
-    for o in (0x434, 0x450, *TEXTES):                                 # PSODCV2CharacterFile::Character, + 4
+    for o in (0x434, 0x450, *textes):                                 # PSODCV2CharacterFile::Character, + 4
         n = 0x1C if o == 0x434 else 16
         t = bytes(d[4 + o:4 + o + n]).split(b"\0")[0]
         presents.append((hex(o), bool(t)))
         anciens |= {t} if len(t) > 3 and t not in DEFAUTS else set()
-        d[4 + o:4 + o + n] = TEXTES.get(o, "").encode().ljust(n, b"\0")
+        d[4 + o:4 + o + n] = textes.get(o, "").encode().ljust(n, b"\0")
     gc = struct.unpack_from("<I", d, 4 + 0xC08 + 4)[0]
     presents.append(("guild card", bool(gc)))
     struct.pack_into("<I", d, 4 + 0xC08 + 4, 0)
     sortie = dst / "vmu_save_A1.bin"
     sortie.unlink(missing_ok=True)
-    m.write_image(img, e, raw, h, m.encrypt(d, SERIE), str(sortie), [str(src / "vmu_save_A1.bin")])
+    m.write_image(img, e, raw, h, m.encrypt(d, serie), str(sortie), [str(src / "vmu_save_A1.bin")])
     shutil.copy(src / "vmu_save_A2.bin", dst)
     print("champs remplis à l'origine :", presents)
     for f in sorted(dst.iterdir()):                                   # les anciennes valeurs ne doivent rester nulle part
@@ -65,4 +65,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for console, ident in CONSOLES.items():
+        inventer(console, *ident)

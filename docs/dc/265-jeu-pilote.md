@@ -11,6 +11,7 @@ python3 tests/jeu/identite.py                                          # console
 python3 tests/jeu/enligne.py DISQUE.gdi NOM [--sans-157] [--patch X.s] # en ligne, puis hors ligne
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --boss-tous                # idem avec les quatre boss
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --annuler                  # B pendant la numérotation
+python3 tests/jeu/multi.py DISQUE.gdi NOM [--vmu-hote FICHIER]         # partie à deux
 python3 tests/jeu/boss.py DISQUE.gdi NOM [--zones 14] [--diff 0,3]     # combats de boss hors ligne
 ```
 
@@ -108,10 +109,27 @@ B pendant la numérotation : le jeu rend 0xC (`online_network_start_result` 8C4E
 le patch 157, il ne rappelle pas tout seul (15 s de menus surveillées), deux fois de suite ; ensuite ONLINE MODE se
 connecte normalement. Même résultat sur le disque sans patch.
 
-## 9. Ce que cela ne dit pas
+## 9. À deux
+
+`tests/jeu/multi.py` : deux Flycast dans le même espace réseau isolé, deux consoles inventées (`base-essai/` et
+`base-essai2/`), la même équipe en Hard, disque 156 + 157 des deux côtés. Chaque console place les deux joueurs au même
+endroit, en ville et en Forêt. Fiche hors ligne de l'invité, parti de zéro :
+
+| Événement | Partie en cours chez l'invité | Fiche de l'invité |
+|---|---|---|
+| rejoint un hôte qui a tout fini en Hard | tous les drapeaux de l'hôte | **rien** |
+| entre en Forêt | | 0x14 |
+| l'hôte bat le Dragon seul, l'invité en ville | 0x16, 0x17 | **rien de plus** |
+| De Rol Le vaincu, les deux présents | 0x20 | 0x20, 0x21 |
+
+La règle de la phase 155 tient donc : seule une victoire à laquelle on assiste compte. Conséquence visible : l'invité a
+ensuite, hors ligne, Forêt 1 et Mines 1, **sans les Grottes** (le Dragon lui manque).
+
+## 10. Ce que cela ne dit pas
 
 - On voit l'entrée de chaque zone, pas la zone entière : ni les salles suivantes, ni les ennemis, ni les combats de
   boss à coups réels. Les attaques des boss ne sont presque pas vues : ils meurent très vite.
 - Le personnage est de niveau 200 ; les zones sont ouvertes de force, pas par l'histoire.
-- En ligne : un seul joueur. Non essayés : partie d'un joueur plus avancé, console sans fournisseur d'accès, extension 155.
+- En ligne : deux joueurs au plus, immobiles, par un réseau local sans délai. Non essayés : départ du meneur pendant un
+  combat, échanges, console sans fournisseur d'accès, extension 155.
 - Ni son, ni vitesse réelle, ni console.

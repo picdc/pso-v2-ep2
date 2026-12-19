@@ -9,6 +9,7 @@ import common
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "jeu"))
 import boss  # noqa: E402
 import enligne  # noqa: E402
+import multi  # noqa: E402
 import pilote  # noqa: E402
 import visite  # noqa: E402
 
@@ -57,6 +58,18 @@ class Jeu(unittest.TestCase):
         self.assertEqual(r["dragon"], [0x14, 0x16, 0x17, 0x18])
         self.assertEqual(r["hors_ligne"], [0x14, 0x16, 0x17, 0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, *range(0x32, 0x38)])
         self.assertEqual(r["zones"], [1, 3, 6, 8])
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_a_deux(self):
+        """Rejoindre n'écrit rien ; boss vaincu sans l'invité : pour l'hôte seul ; avec l'invité : pour les deux (156)."""
+        r = multi.jouer(GDI, "test-duo")
+        self.assertNotIn("panne", r)
+        self.assertEqual(r["arrivee"], dict(hote=[], invite=[], partie_invite=[]))
+        self.assertLess(max(r["ecart_ville"], r["ecart_foret"]), 5)
+        self.assertEqual(r["dragon_sans_invite"], dict(hote=[0x14, 0x16, 0x17, 0x18], invite=[0x14],
+                                                       partie_invite=[0x14, 0x16, 0x17]))
+        self.assertEqual(r["derolle_ensemble"]["invite"], [0x14, 0x20, 0x21])
+        self.assertEqual((r["hors_ligne"], r["zones"]), ([0x14, 0x20, 0x21], [1, 6]))
 
 
 if __name__ == "__main__":

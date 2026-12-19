@@ -23,13 +23,27 @@ SEUIL = 0.06                                         # entre deux variantes d'un
 DIFFS = ["Normal", "Hard", "VeryHard", "Ultimate"]
 
 
+def titre(p):
+    """Écran titre, START, première entrée du menu ; insiste si START est parti trop tôt (écran 0 : titre et son menu)."""
+    for _ in range(200):
+        if p.r32(MODE) == 2 and p.r32(ECRAN_MENU) == 0:
+            break
+        p.images(30)
+    p.images(120)
+    for _ in range(20):
+        p.bouton("START")
+        p.images(90)
+        p.bouton("A")
+        p.images(60)
+        if p.r32(ECRAN_MENU) != 0:
+            return
+    raise Panne("bloqué à l'écran titre")
+
+
 def demarrer(p, delai=80):
     """Titre, carte mémoire, OFFLINE MODE, jusqu'en ville. Refuse le mode en ligne."""
+    titre(p)
     fin = time.time() + delai
-    while p.r32(MODE) != 2:
-        p.images(30)
-    p.images(240)
-    p.bouton("START")
     while time.time() < fin:
         p.images(60)
         mode, ecran = p.r32(MODE), p.r32(ECRAN_MENU)

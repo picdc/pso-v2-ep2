@@ -184,3 +184,9 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - Les menus nouveaux (échange, blocage, réponse automatique, tableau) ne servent qu'à plusieurs. Le reste existe déjà.
 - Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen et Zalure plus forts. Étude partielle.
 - Doc : `docs/13-menus-et-gameplay.md`. Rien de construit.
+
+## 2026-12-19 — Partie à deux dans Flycast (phase 160, suite du lot 9)
+
+- `tests/jeu/multi.py` : deux consoles inventées dans la même équipe, newserv local isolé.
+- Avec 156 : rejoindre un joueur avancé n'écrit rien dans la fiche ; un boss ne compte que pour les présents.
+- Effet à connaître : on peut avoir les Mines hors ligne sans les Grottes. Doc : `docs/dc/265-jeu-pilote.md` §9.

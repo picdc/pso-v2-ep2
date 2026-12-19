@@ -17,6 +17,7 @@ REPO = ICI.parents[1]
 F = REPO.parent / "scratch" / "p160" / "flycast"
 BASE = F / "base-essai"                              # console à l'identité inventée (identite.py) : jamais dans le dépôt
 NEWSERV = F.parent / "newserv"                       # sources et binaire de newserv
+BASE2 = F / "base-essai2"                            # une autre console inventée, pour jouer à deux
 IP = "10.77.0.1"                                     # adresse du serveur, sur la boucle locale de l'espace isolé
 CFG = """[audio]
 backend = null
@@ -50,7 +51,9 @@ class Panne(Exception):
 
 
 class Partie:
-    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None):
+    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=1):
+        """chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console."""
+        base = BASE2 if chez or console == 2 else BASE
         self.d = F / "parties" / nom
         if self.d.exists():
             shutil.rmtree(self.d)
@@ -64,11 +67,22 @@ class Partie:
             lancer += ["sh", "-c", f'ip link set lo up && ip addr add {IP}/24 dev lo && cd "$1" && shift && '
                        '{ setpriv --pdeathsig TERM "$1" > newserv.log 2>&1 < /dev/null & } && shift && exec "$@"', "sh",
                        str(self.d / "serveur"), str(NEWSERV / "build-newserv/newserv")]
+        if chez:
+            cfg = CFG.replace("[network]\n", f"[network]\nDCNet = no\nDNS = {IP}\n")
+            lancer = ["nsenter", "--user", "--net", "--preserve-credentials", "-t", str(chez.p.pid), "taskset", "-c", coeurs]
+            for _ in range(20):                      # au tout début, l'autre processus est encore dans le réseau du PC
+                if not subprocess.run([*lancer[:6], "sh", "-c", 'test -z "$(ip route show default)" && '
+                                       'test "$(ip -o link | wc -l)" = 1 && ip addr show lo | grep -q ' + IP],
+                                      capture_output=True).returncode:
+                    break
+                time.sleep(0.25)
+            else:
+                raise Panne("l'espace réseau de l'autre partie n'est pas isolé : Flycast n'est pas lancé")
         (self.d / "config/flycast/emu.cfg").write_text(cfg)
         shutil.copy(ICI / "flycast.lua", self.d / "config/flycast/flycast.lua")
-        shutil.copy(BASE / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
-        shutil.copy(vmu or BASE / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
-        shutil.copy(BASE / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
+        shutil.copy(base / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
+        shutil.copy(vmu or base / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
+        shutil.copy(base / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
         if subprocess.run([*SANS_RESEAU, "sh", "-c", "test $(ls /sys/class/net | wc -l) -le 1 || test -z \"$(ip route)\""],
                           capture_output=True).returncode:
             raise Panne("impossible de couper le réseau : Flycast n'est pas lancé")

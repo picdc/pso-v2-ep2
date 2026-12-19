@@ -47,6 +47,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Dark Falz en Normal, en ligne → la difficulté Hard apparaît hors ligne.
 - [ ] Atteindre les Mines en ligne, puis parler au Principal hors ligne : son texte correspond (défaut corrigé, 0x28).
 - [ ] Rejoindre la partie d'un joueur plus avancé : rien ne s'ajoute à ta fiche hors ligne.
+      _Agent, deux Flycast + newserv local, 2026-12-19 : oui. Un boss ne compte que si tu es présent à sa mort._
 - [ ] Hors ligne pur : Dragon → Principal → Grottes, comme avant.
 
 ## 5. Patch newserv

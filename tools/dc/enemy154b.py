@@ -390,17 +390,10 @@ def convert_enemies(e):
 BOX_TYPES = {0x0161}                 # objects dropped when they have no floor on the DC (GC rocks not placed)
 
 
-def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
-    """zone152.quest_files with the GC height of the flying enemies kept (and a quest of its own)."""
-    zone144 = zone152.zone144
-    rd = iso.read_file
-    zone144.check_ops(zone144.op_formats(rom))
-    ccol = zone144.Collision(rd("PSO/SCENE/MAP_CITY00_00C.REL"))
-    crms = zone144.rooms(rd("PSO/SCENE/MAP_CITY00_00N.REL"))
-    cobj, warp, nnpc = zone152.city_layout(rd("PSO/SET/MAP_CITY00_00O.DAT"), rd("PSO/SET/MAP_CITY00_00E.DAT"),
-                                          ccol, crms)
-    rms = zone144.rooms((mapdir / "MAP_JUNGLE04_00N.REL").read_bytes())
-    col = zone144.Collision((mapdir / "MAP_JUNGLE04_00C.REL").read_bytes())
+def settle(zone144, mapdir, base, objs, enes, exits):
+    """Placements of one map put on its floor: (objects, trigger of the exit, snapped, high, nofloor); enes is edited."""
+    rms = zone144.rooms((mapdir / f"{base}N.REL").read_bytes())
+    col = zone144.Collision((mapdir / f"{base}C.REL").read_bytes())
     snapped, high = [], []
     for k, x in enumerate(enes):
         t = struct.unpack_from("<H", x)[0]
@@ -432,11 +425,12 @@ def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
     room, (x, y, z) = exits[0]
     wx, wz = zone144.to_world(rms[room], x, z)
     trigger = (int(round(wx)), int(round(rms[room][1] + y)), int(round(wz)))
-    F = zone152.FLOOR
-    dat = zone144.dat_block(1, 0, b"".join(cobj)) + zone144.dat_block(2, 0, rd("PSO/SET/MAP_CITY00_00E.DAT"))
-    dat += zone144.dat_block(1, F, b"".join(objs)) + zone144.dat_block(2, F, b"".join(enes))
-    dat += zone144.dat_block(3, F, evt) + bytes(16)
-    code, table = zone152.script(trigger)
+    return objs, trigger, snapped, high, nofloor
+
+
+def write_quest(zone152, iso, rom, dat, code, table, quest):
+    """Files of the quest: (added, replaced, rank in the menus)."""
+    zone144, rd = zone152.zone144, iso.read_file
     add = {f"/PSO/{quest.name.upper()}_J.DAT": dat}
     for i, l in enumerate(zone144.LANGS):
         add[f"/PSO/QUEST/{quest.name.upper()}_{l}.BIN"] = zone144.quest_bin(code, table, i, quest)
@@ -449,6 +443,25 @@ def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
             for _, _, op, _, args in zone144.disasm(rd(p), fmts):
                 if op == 0xEB and args[0] == zone152.MUSIC:
                     raise SystemExit(f"{p} utilise enable_bgmctrl {zone152.MUSIC}")
+    return add, rep, slots
+
+
+def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
+    """zone152.quest_files with the GC height of the flying enemies kept (and a quest of its own)."""
+    zone144 = zone152.zone144
+    rd = iso.read_file
+    zone144.check_ops(zone144.op_formats(rom))
+    ccol = zone144.Collision(rd("PSO/SCENE/MAP_CITY00_00C.REL"))
+    crms = zone144.rooms(rd("PSO/SCENE/MAP_CITY00_00N.REL"))
+    cobj, warp, nnpc = zone152.city_layout(rd("PSO/SET/MAP_CITY00_00O.DAT"), rd("PSO/SET/MAP_CITY00_00E.DAT"),
+                                          ccol, crms)
+    objs, trigger, snapped, high, nofloor = settle(zone144, mapdir, "MAP_JUNGLE04_00", objs, enes, exits)
+    F = zone152.FLOOR
+    dat = zone144.dat_block(1, 0, b"".join(cobj)) + zone144.dat_block(2, 0, rd("PSO/SET/MAP_CITY00_00E.DAT"))
+    dat += zone144.dat_block(1, F, b"".join(objs)) + zone144.dat_block(2, F, b"".join(enes))
+    dat += zone144.dat_block(3, F, evt) + bytes(16)
+    code, table = zone152.script(trigger)
+    add, rep, slots = write_quest(zone152, iso, rom, dat, code, table, quest)
     return add, rep, dict(warp=warp, npcs=nnpc, city_objs=len(cobj), trigger=trigger, slots=slots, snapped=snapped,
                           high=high, nofloor=nofloor)
 

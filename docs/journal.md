@@ -205,3 +205,10 @@ Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisse
 - Extension 155 : en ligne puis hors ligne, même fiche et mêmes zones que le patch 156.
 - Console sans connexion réglée, ou avec la 2 seule : la connexion rapide (157) rend bien la main aux écrans normaux.
 - Doc : `docs/dc/265-jeu-pilote.md` §7 et §10.
+
+## 2026-12-19 — Les quatre parcours de la Montagne (phase 164)
+
+Demande de l'utilisateur : « Oui » aux autres parcours, puis « continue les intégrations sans m'attendre ».
+- `tools/dc/zone164.py` : deux cartes, quatre jeux de placements GC, un étage chacun, un guide en ville.
+- Vu dans Flycast : guide, portes, interrupteurs, minuterie, cible, sorties. Pas de fuite de mémoire vue.
+- GDI `pso/scratch/p164/gdi/`, piste 3 `9586f549…`. Image 163 refaite à l'identique. Doc : `docs/dc/267-montagne-parcours.md`.

@@ -9,6 +9,9 @@ python3 tests/jeu/visite.py DISQUE.gdi NOM --ecran 92 --coeurs 0-1     # visite 
 python3 tests/jeu/visite.py --juger NOM REFERENCE                      # compare deux tournées
 python3 tests/jeu/identite.py                                          # console d'essai à l'identité inventée
 python3 tests/jeu/enligne.py DISQUE.gdi NOM [--sans-157] [--patch X.s] # en ligne, puis hors ligne
+python3 tests/jeu/enligne.py DISQUE.gdi NOM --boss-tous                # idem avec les quatre boss
+python3 tests/jeu/enligne.py DISQUE.gdi NOM --annuler                  # B pendant la numérotation
+python3 tests/jeu/boss.py DISQUE.gdi NOM [--zones 14] [--diff 0,3]     # combats de boss hors ligne
 ```
 
 Tout s'écrit dans `pso/scratch/p160/flycast/parties/NOM/`. La console enregistrée et le personnage d'essai sont dans
@@ -76,11 +79,39 @@ relancée **hors ligne** avec la même carte mémoire, et passage sur le télép
 - Aidé par l'essai : changements d'étage demandés en mémoire, points de vie du Dragon mis à 1, puis coups donnés par le
   personnage ; la suite est le code du jeu. La difficulté Hard est forcée hors ligne (elle n'y est pas encore ouverte).
 
-## 7. Ce que cela ne dit pas
+## 7. Les quatre boss
+
+Hors ligne (`tests/jeu/boss.py`), Normal et Ultimate, disque 156 + 157 et disque sans patch : les huit combats vont au
+drapeau de victoire sur les deux disques.
+
+| Boss | États traversés | Drapeau |
+|---|---|---|
+| Dragon | 29 (arrivée), 0, 2, 13, 5, 21 (mourant), 22 (mort) | 0x17 |
+| De Rol Le | 1 (arrivée), attaque, 30 (coule), 31 (mourant), 32 (mort) | 0x20 |
+| Vol Opt | écrans, puis seconde forme | 0x2A |
+| Dark Falz, Normal | 1 à 9 : monument, sbires, formes 1 et 2 | 0x35 |
+| Dark Falz, au-delà | 1 à 9, puis 11 à 14 : forme 3 | 0x37 |
+
+**Les coups ne sont pas donnés.** L'essai met les points de vie à 0 et pose le bit « mort » quand le boss est touchable
+(De Rol Le : résistance du corps à 0), et mène le joueur au monument de Dark Falz. La suite est le code du jeu.
+
+En ligne, en Hard, les quatre boss dans la même partie, puis console relancée hors ligne :
+
+| Disque | Fiche relue hors ligne | Téléporteur hors ligne |
+|---|---|---|
+| 156 + 157 | 0x14, 0x16..0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, 0x32..0x37 | Forêt 1, Grottes 1, Mines 1, Ruines 1 |
+| aucun patch (témoin) | rien | Forêt 1 |
+
+## 8. Annuler la connexion
+
+B pendant la numérotation : le jeu rend 0xC (`online_network_start_result` 8C4E8D80) et revient à l'écran titre. Avec
+le patch 157, il ne rappelle pas tout seul (15 s de menus surveillées), deux fois de suite ; ensuite ONLINE MODE se
+connecte normalement. Même résultat sur le disque sans patch.
+
+## 9. Ce que cela ne dit pas
 
 - On voit l'entrée de chaque zone, pas la zone entière : ni les salles suivantes, ni les ennemis, ni les combats de
-  boss jusqu'au bout.
+  boss à coups réels. Les attaques des boss ne sont presque pas vues : ils meurent très vite.
 - Le personnage est de niveau 200 ; les zones sont ouvertes de force, pas par l'histoire.
-- En ligne : un seul joueur. Non essayés : De Rol Le, Vol Opt, Dark Falz, partie d'un joueur plus avancé, annulation de
-  la connexion, console sans fournisseur d'accès, extension 155.
+- En ligne : un seul joueur. Non essayés : partie d'un joueur plus avancé, console sans fournisseur d'accès, extension 155.
 - Ni son, ni vitesse réelle, ni console.

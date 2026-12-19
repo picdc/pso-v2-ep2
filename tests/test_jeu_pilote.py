@@ -1,4 +1,4 @@
-"""Le vrai jeu dans Flycast (phase 160, lot 9) : Ruines 3 en Ultimate. Lent ; sauté sans Flycast, image ou console d'essai."""
+"""Le vrai jeu dans Flycast (phase 160, lot 9) : Ruines 3 en Ultimate, boss, en ligne. Lent ; sauté sans Flycast, image ou console d'essai."""
 import pathlib
 import shutil
 import sys
@@ -7,6 +7,7 @@ import unittest
 import common
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "jeu"))
+import boss  # noqa: E402
 import enligne  # noqa: E402
 import pilote  # noqa: E402
 import visite  # noqa: E402
@@ -28,14 +29,34 @@ class Jeu(unittest.TestCase):
                 self.assertEqual((r["zone"], r["difficulte"], r["variante"]), ("ruines3", "Ultimate", v))
                 self.assertGreater(r["objets"], 100)
 
+    def test_boss(self):
+        """Les quatre boss, de l'apparition au drapeau de victoire ; Dark Falz avec deux formes, puis trois."""
+        with pilote.Partie(GDI, "test-boss", 97, "0-3") as p:
+            p.images(60)
+            p.accelerer()
+            visite.demarrer(p)
+            for zone, diff, dernier in ((11, 3, 22), (12, 3, 32), (13, 3, None), (14, 0, 9), (14, 3, 14)):
+                visite.visiter(p, zone, diff)
+                p.lua(f"for i = 0, 127 do flycast.memory.write8({boss.DRAPEAUX + 0x80 * diff} + i, 0) end")
+                _, etats = boss.combat(p, zone, diff)
+                self.assertEqual(etats[-1] if etats else None, dernier, (zone, diff))
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_annulation(self):
+        """B pendant la numérotation, deux fois : retour aux menus, pas de nouvel appel ; puis connexion normale."""
+        with pilote.Partie(GDI, "test-annuler", 97, "0-3", serveur=True) as p:
+            p.images(60)
+            self.assertEqual(enligne.annuler(p), [(enligne.ANNULE, 2)] * 2 + [(0, visite.EN_LIGNE)])
+
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_progression_en_ligne(self):
-        """Connexion rapide (157), puis Dragon vaincu en ligne et Grottes ouvertes hors ligne (156)."""
-        r = enligne.jouer(GDI, "test-enligne", 97, "0-3")
+        """Connexion rapide (157), puis les quatre boss vaincus en ligne et toutes les zones ouvertes hors ligne (156)."""
+        r = enligne.jouer(GDI, "test-enligne", 97, "0-3", tous=True)
         self.assertNotIn("panne", r)
         self.assertEqual((r["avant"], r["foret"]), ([], [0x14]))
-        self.assertEqual(r["hors_ligne"], [0x14, 0x16, 0x17, 0x18])
-        self.assertEqual(r["zones"], [1, 3])
+        self.assertEqual(r["dragon"], [0x14, 0x16, 0x17, 0x18])
+        self.assertEqual(r["hors_ligne"], [0x14, 0x16, 0x17, 0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, *range(0x32, 0x38)])
+        self.assertEqual(r["zones"], [1, 3, 6, 8])
 
 
 if __name__ == "__main__":

@@ -24,7 +24,10 @@
 - [x] Ruines 3 en Ultimate ; contre-épreuve avec l'ancien GDI fautif
 - [x] En ligne avec newserv local, sans Internet : connexion rapide (157), Dragon vaincu, Grottes ouvertes hors ligne
       (156 et sa version newserv), témoin sans patch
-- [ ] Autres boss, partie à plusieurs, annulation, extension 155
+- [x] Les quatre boss jusqu'à la victoire, hors ligne et en ligne (PV mis à 0 par l'essai) ; les quatre zones ouvertes
+      hors ligne (156), témoin sans patch
+- [x] Annulation de la numérotation (157) : pas de rappel, reconnexion possible
+- [ ] Partie à plusieurs, console sans fournisseur d'accès, extension 155
 
 ## Lots 2, 3, 5 à 8 et 10
 Pas commencés. Voir `plan.md` §7.

@@ -34,6 +34,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Choisir le multijoueur : la connexion part tout de suite, sans les quatre écrans.
       _Agent, Flycast + newserv local, 2026-12-19 : oui._
 - [ ] Annuler pendant la connexion : le jeu revient au menu et on peut recommencer.
+      _Agent, Flycast, 2026-12-19 : oui, avec B ; retour à l'écran titre, puis reconnexion normale._
 - [ ] Sans fournisseur d'accès réglé (VMU ou flash vierge) : l'écran normal s'affiche.
 
 ## 4. Progression partagée (phases 155 et 156)
@@ -42,6 +43,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Hors ligne, même personnage et même difficulté : les **Grottes** sont ouvertes sans parler au Principal.
       _Agent, Flycast + newserv local, 2026-12-19 : oui, en Hard ; sans patch, elles restent fermées._
 - [ ] Idem De Rol Le → Mines, Vol Opt → Ruines.
+      _Agent, Flycast + newserv local, 2026-12-19 : oui, en Hard (boss mis à 0 PV par l'essai)._
 - [ ] Dark Falz en Normal, en ligne → la difficulté Hard apparaît hors ligne.
 - [ ] Atteindre les Mines en ligne, puis parler au Principal hors ligne : son texte correspond (défaut corrigé, 0x28).
 - [ ] Rejoindre la partie d'un joueur plus avancé : rien ne s'ajoute à ta fiche hors ligne.

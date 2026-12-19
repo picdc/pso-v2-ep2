@@ -169,3 +169,11 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - GDI `pso/scratch/p161/gdi/`, piste 3 `9d5ceb70…`, relu. Suite : 236 tests, 0 échec.
 - Flycast, sans contournement : 12 vagues, caisses, aller-retour en ville, aucun redémarrage. Console à essayer.
 - Doc : `docs/dc/264-montagne-corrigee.md`.
+
+## 2026-12-19 — Boss et annulation dans Flycast (phase 160, suite du lot 9)
+
+- `tests/jeu/boss.py` : Dragon, De Rol Le, Vol Opt, Dark Falz (trois formes) jusqu'au drapeau de victoire, avec et sans
+  patchs. Les points de vie sont mis à 0 par l'essai ; pas de coups réels.
+- En ligne en Hard avec 156 : les quatre zones ouvertes hors ligne ensuite. Sans patch : Forêt seule.
+- B pendant la numérotation : retour au titre, pas de rappel par le patch 157, reconnexion possible.
+- Doc : `docs/dc/265-jeu-pilote.md` §7 et §8.

@@ -1,6 +1,7 @@
 """Jeu en ligne contre un newserv local, sans accès à Internet (phase 160, lot 9).
 
-python3 tests/jeu/enligne.py GDI NOM [--ecran 94] [--coeurs 0-1] [--sans-157] [--patch X.s]
+python3 tests/jeu/enligne.py GDI NOM [--ecran 94] [--coeurs 0-1] [--sans-157] [--patch X.s] [--boss-tous]
+python3 tests/jeu/enligne.py GDI NOM --annuler               B pendant la numérotation, puis hors ligne, puis en ligne
 
 En ligne : connexion, partie en Hard (la fiche d'essai n'y a aucun progrès), Forêt 1, Dragon vaincu, retour en ville.
 Puis console redémarrée hors ligne avec la même carte mémoire : ce qui a été gagné en ligne est-il là ? (phase 156)
@@ -10,6 +11,7 @@ import json
 import struct
 import sys
 
+import boss
 import visite
 from pilote import Panne, Partie
 from visite import DIFF, ECRAN_MENU, EN_LIGNE, ETAGE, JOUEUR, MODE
@@ -19,6 +21,7 @@ ENTITES, NB_ENTITES, VT_DRAGON = 0x8C477D40, 0x8C478370, 0x8C26E2E8
 POS, PV, PHASE, PLANCHER = 0x3C, 0x330, 0x30A, 0x69E          # TObjBase, TObjMotion, TBoss1Dragon
 VT_TELEPORTEUR, ZONES_OUVERTES = 0x8C280AEC, 0x8C4F3660     # TObjCityMainWarp, main_warp_unlocked
 HARD, FORET1, DRAGON = 1, 1, 11
+RESULTAT, ANNULE = 0x8C4E8D80, 0xC                           # online_network_start_result ; 0 connecté, 0xC annulé par B
 
 
 def menu_mode(p):
@@ -37,15 +40,17 @@ def menu_mode(p):
 def connexion(p, aide=False):
     """Valide ONLINE MODE, puis plus rien (phase 157 ; aide : répond aux écrans) ; rend les écrans traversés."""
     p.bouton("A", apres=0)
-    vus = []
-    for i in range(1500):
+    vus, avant, stable = [], None, 0
+    for _ in range(1500):
         p.images(4)
         x = p.r32(MODE), p.r32(ECRAN_MENU)
         if x not in vus:
             vus.append(x)
         if x[0] == EN_LIGNE:
             return vus
-        if aide and x[0] == 2 and i % 30 == 29:
+        stable = stable + 1 if x == avant else 0                # attend que la fenêtre soit ouverte, sinon « No »
+        avant = x
+        if aide and x[0] == 2 and stable % 40 == 39:
             if x[1] != 4:                                     # 4 = ONLINE / OFFLINE, déjà sur ONLINE
                 p.bouton("UP", apres=15)                      # « Yes » : le curseur est sur « No »
             p.bouton("A")
@@ -125,6 +130,49 @@ def vaincre_dragon(p):
     raise Panne("Dragon toujours debout")
 
 
+def vaincre_tous(p):
+    """De Rol Le, Vol Opt et Dark Falz après le Dragon, par boss.combat ; retour en ville entre chaque, comme en jeu."""
+    r = {}
+    for z in (12, 13, 14):
+        aller(p, z, 60)
+        n, etats = boss.combat(p, z, HARD)
+        r[visite.NOMS[z]] = etats
+        p.images(300)
+        if p.r32(MODE) != EN_LIGNE:
+            raise Panne(f"après {visite.NOMS[z]} : mode {p.r32(MODE)}")
+        if z != 14:
+            aller(p, 0)
+    return r
+
+
+def annuler(p, essais=2, aide=False):
+    """ONLINE MODE, B pendant la numérotation : retour aux menus, sans nouvel appel ; rend (résultat de la
+    numérotation, mode 15 s après) à chaque fois. Puis ONLINE MODE sans rien annuler : le salon doit s'ouvrir."""
+    r = []
+    for _ in range(essais):
+        menu_mode(p)
+        p.w32(RESULTAT, 0xFFFF)
+        connexion(p, aide)
+        p.photo(f"annuler-{len(r) + 1}-appel")
+        for _k in range(40):
+            p.bouton("B")
+            if p.r32(RESULTAT) != 0xFFFF:
+                break
+        attendre(p, lambda: p.r32(MODE) != EN_LIGNE, "sortie du mode en ligne")
+        r.append(p.r32(RESULTAT))
+        for _k in range(15):                                  # 15 s : rien ne rappelle tout seul
+            p.images(60)
+            if p.r32(MODE) in (31, EN_LIGNE):
+                raise Panne("nouvel appel sans demande")
+        r[-1] = r[-1], p.r32(MODE)
+        p.photo(f"annuler-{len(r)}-apres")
+    menu_mode(p)
+    connexion(p, aide)
+    attendre(p, lambda: p.r32(JOUEUR), "salon", avant=lambda: p.bouton("A"))
+    r.append((p.r32(RESULTAT), p.r32(MODE)))
+    return r
+
+
 def teleporteur(p):
     """Hors ligne, en ville : monte sur le téléporteur principal et rend les zones proposées (bits de main_warp_unlocked)."""
     attendre(p, lambda: p.r32(JOUEUR), "ville")
@@ -145,7 +193,7 @@ def teleporteur(p):
     return [i + 1 for i in range(10) if p.r32(ZONES_OUVERTES) >> i & 1]
 
 
-def jouer(gdi, nom, ecran=94, coeurs="0-1", sans_157=False, patch=None):
+def jouer(gdi, nom, ecran=94, coeurs="0-1", sans_157=False, patch=None, tous=False):
     """L'essai entier ; rend les drapeaux de la fiche à chaque étape, et « panne » si quelque chose a échoué."""
     r = {}
     try:
@@ -163,6 +211,9 @@ def jouer(gdi, nom, ecran=94, coeurs="0-1", sans_157=False, patch=None):
             vaincre_dragon(p)
             p.photo("2-dragon")
             r["dragon"] = drapeaux(p)
+            if tous:
+                r["boss"] = vaincre_tous(p)
+                p.photo("2-falz")
             aller(p, 0)
             r["retour"] = drapeaux(p)
             d = p.d
@@ -189,11 +240,22 @@ def main():
     ap.add_argument("--ecran", type=int, default=94)
     ap.add_argument("--coeurs", default="0-1")
     ap.add_argument("--sans-157", action="store_true", help="disque sans connexion rapide : valide les écrans un à un")
+    ap.add_argument("--boss-tous", action="store_true", help="aussi De Rol Le, Vol Opt et Dark Falz")
+    ap.add_argument("--annuler", action="store_true", help="seulement l'annulation de la numérotation")
     ap.add_argument("--patch", help="patch newserv (.s) envoyé à la connexion")
     a = ap.parse_args()
-    r = jouer(a.gdi, a.nom, a.ecran, a.coeurs, a.sans_157, a.patch)
+    if a.annuler:
+        with Partie(a.gdi, a.nom, a.ecran, a.coeurs, serveur=True) as p:
+            p.images(60)
+            try:
+                print(annuler(p, aide=a.sans_157))
+            except Panne as e:
+                p.photo("panne")
+                sys.exit(f"PANNE {e}")
+        return
+    r = jouer(a.gdi, a.nom, a.ecran, a.coeurs, a.sans_157, a.patch, a.boss_tous)
     for k, v in r.items():
-        print(f"{k:11}", [hex(x) for x in v] if k not in ("ecrans", "panne") else v)
+        print(f"{k:11}", [hex(x) for x in v] if k not in ("ecrans", "panne", "boss") else v)
     sys.exit("panne" in r)
 
 

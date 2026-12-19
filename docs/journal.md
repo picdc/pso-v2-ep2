@@ -177,3 +177,10 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - En ligne en Hard avec 156 : les quatre zones ouvertes hors ligne ensuite. Sans patch : Forêt seule.
 - B pendant la numérotation : retour au titre, pas de rappel par le patch 157, reconnexion possible.
 - Doc : `docs/dc/265-jeu-pilote.md` §7 et §8.
+
+## 2026-12-19 — Menus et gameplay d'Ep1&2 (phase 162, étude)
+
+- Trouvé : la fenêtre de cible GameCube remplit une jauge de PV de l'ennemi, puis la cache. Reprise facile sur DC.
+- Les menus nouveaux (échange, blocage, réponse automatique, tableau) ne servent qu'à plusieurs. Le reste existe déjà.
+- Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen et Zalure plus forts. Étude partielle.
+- Doc : `docs/13-menus-et-gameplay.md`. Rien de construit.

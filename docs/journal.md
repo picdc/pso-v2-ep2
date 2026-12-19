@@ -126,6 +126,15 @@ deux fois : piste 3 `3936a666…` (835 octets changés en 64 plages, attendus).
 - Deux défauts trouvés et corrigés : IP.BIN effacé par `gdi_build.py` (cartes Ultime), drapeau 0x28 oublié
   (155, 156, newserv). GDI base, demo142, 155, 156, 157 et patch newserv refaits ; sha1 dans `docs/dc/260-tests-v2.md`.
 
+## 2026-12-19 — Cadres de fenêtres arrondis (phase 159, I8)
+
+Demande de l'utilisateur : étude des différences V2 / Ep1&2 (`docs/12-differences-et-candidats.md`), puis « Oui » à un
+GDI de test avec les cadres arrondis.
+- `tools/dc/ui159.py` : cadre GC dans les textures 1 et 10 de `F256_HYOUJI.PRS`, `F128_SHOPWINDOW.PVP` porté à 256
+  couleurs, un octet de code (8C0DB44C, banque de la texture 1). Pas d'extension.
+- GDI `pso/scratch/p159/gdi/`, piste 3 `288df134…`, relu. `tests/test_ui159.py` : 5 tests. Essai Flycast et console :
+  l'utilisateur. Doc : `docs/dc/261-ui-arrondie.md`.
+
 ## 2026-12-19 — Comparaison à l'original et invariants (phase 160, lots 0 et 1)
 
 - `run.py --image … --changements …` : compare 14 401 fonctions à l'original en moins de 10 s (12 processus), vérifie 16

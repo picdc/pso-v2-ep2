@@ -46,8 +46,14 @@ def registre():
 class Appel:
     """Appelle les fonctions par leur nom ; une fonction qui ne rend pas la main ou perd un registre est une faute."""
 
-    def __init__(self, banc, neuf=()):
-        self.b, self.neuf, self.fautes = banc, neuf, []
+    def __init__(self, banc, neuf=(), neuve=None):
+        self.b, self.neuf, self.fautes, self._neuve = banc, neuf, [], neuve
+
+    def neuve(self):
+        """Autre console, dans l'état de départ, avec la même image ; ses fautes sont aussi les nôtres."""
+        k = Appel(self._neuve(), self.neuf, self._neuve)
+        k.fautes = self.fautes
+        return k
 
     def __call__(self, nom, *args, fargs=(), suite=False, pas=200000):
         x = self.b.run(noms()[nom], args, fargs, pas=pas, r15=E.SP, suite=suite)
@@ -283,21 +289,26 @@ def tables_reseau_quetes(j):
             yield f"opcode de quête {i:03X} : {d:08X}, {h:08X}"
 
 
-def verifier(image=None, segments=None, neuf=(), ids=None, mutation=None):
+def verifier(image=None, segments=None, neuf=(), ids=None, mutation=None, assez=6):
     """{id: [fautes]} des règles qui ne tiennent pas. mutation = (adresse, octets) posée avant chaque règle."""
     out = {}
     for ident, f in REGLES.items():
         if ids and ident not in ids:
             continue
-        b = E.regler(Banc(image, segments))
-        E.preparer(b, 0)
-        if mutation:
-            b.poke(*mutation)
-        j, fautes = Appel(b, neuf), []
+        def neuve():
+            b = E.regler(Banc(image, segments))
+            E.preparer(b, 0)
+            if mutation:
+                b.poke(*mutation)
+            return b
+        j, fautes = Appel(neuve(), neuf, neuve), []
         for x in f(j):
             fautes.append(x)
-            if len(fautes) + len(j.fautes) > 5:
+            if len(fautes) + len(j.fautes) >= assez:
                 break
         if fautes + j.fautes:
-            out[ident] = (fautes + j.fautes)[:6]
+            out[ident] = (fautes + j.fautes)[:assez]
     return out
+
+
+import invariants_sauvegarde  # noqa: E402,F401 (ajoute ses règles à REGLES)

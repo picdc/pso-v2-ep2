@@ -116,7 +116,7 @@ python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2]
 python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_DIR      # cadres de fenêtres arrondis d'Ep1&2 (159)
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression, 259 connexion rapide, 260 suite de tests, 261 cadres arrondis, 262 comparaison et invariants…).
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression, 259 connexion rapide, 260 suite de tests, 261 cadres arrondis, 262 comparaison et invariants, 263 invariants de la sauvegarde…).
 `zone152.py`, `zone154.py` et `connect157.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque. `progress155.py --selftest DIR` : idem. `connect157.py selftest --work DIR [--gdi DIR/disc.gdi]` : essai `qemu-sh4`.
 
 **Patch client newserv** (phase 156) : `patches/newserv/ProgressionOnlineToOffline.s` (version 2OEF), produit par

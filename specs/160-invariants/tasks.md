@@ -13,5 +13,10 @@
 - [ ] 718 fonctions « à préparer », 7 054 « partielles » : reprises par domaine dans les lots 2 à 8
 - [ ] 8C09C93C perd r8 : cause à établir
 
-## Lots 2 à 10
+## Lot 4 — Sauvegarde et progression (fait, 2026-12-19)
+- [x] Fausse carte mémoire, cinq chemins de sauvegarde en jeu et sauvegarde hors ligne (`tests/invariants_sauvegarde.py`)
+- [x] Fiche, version 1, Guild Cards, banque, drapeaux, zones, difficultés, quêtes : 16 règles (docs/dc/263)
+- [ ] Menus d'erreur de la sauvegarde (avec le lot 8)
+
+## Lots 2, 3 et 5 à 10
 Pas commencés. Voir `plan.md` §7. Lot 9 accepté, en attente de la réparation de Flycast.

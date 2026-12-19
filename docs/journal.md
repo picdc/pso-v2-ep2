@@ -143,3 +143,10 @@ GDI de test avec les cadres arrondis.
 - demo142, 155, 156 et 157 passent avec leur manifeste. La suite compte 226 tests, 0 échec.
 - Trouvé : la « zone libre » des patchs est lue par le dictionnaire japonais ; aucun effet vu sur 3 180 conversions.
 - Doc : `docs/dc/262-invariants-1.md`.
+
+## 2026-12-19 — Invariants de la sauvegarde et de la progression (phase 160, lot 4)
+
+- 16 règles de plus, jouées sur les vraies fonctions avec une fausse carte mémoire. L'original et les patchs demo142,
+  155, 156 et 157 les respectent. Suite : 231 tests, 0 échec, 3 sautés (disque GC absent du worktree).
+- Faits d'origine notés : 0 meseta porté dans le fichier en ligne ; hors ligne, écriture forcée au sixième refus ;
+  somme partielle du fichier Guild Card. Doc : `docs/dc/263-invariants-sauvegarde.md`.

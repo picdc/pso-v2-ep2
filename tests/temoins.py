@@ -1,4 +1,4 @@
-"""Force des invariants : python3 tests/temoins.py [-j N]
+"""Force des invariants : python3 tests/temoins.py [-j N] [règle...]
 
 Abîme une à une les instructions des fonctions citées par chaque règle (colonne fonctions de tests/invariants.csv) et
 compte les mutations que la règle voit. Remplit les colonnes temoin, mutations, vues."""
@@ -22,17 +22,20 @@ def candidates(r):
 
 def essai(x):
     ident, a, _o, m = x
-    return bool(I.verifier(ids={ident}, mutation=(a, struct.pack("<H", m))))
+    return bool(I.verifier(ids={ident}, mutation=(a, struct.pack("<H", m)), assez=1))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-j", type=int, default=1)
-    j = ap.parse_args().j
+    ap.add_argument("regles", nargs="*", help="toutes si absent")
+    args = ap.parse_args()
+    j = args.j
     reg = I.registre()
-    lot = [(i, *c) for i, r in reg.items() if r["fonctions"] for c in candidates(r)]
+    I.verifier()                                     # remplit les caches avant le partage entre processus
+    lot = [(i, *c) for i, r in reg.items() if r["fonctions"] and (not args.regles or i in args.regles) for c in candidates(r)]
     with multiprocessing.get_context("fork").Pool(j) as p:
-        vu = p.map(essai, lot, chunksize=2)
+        vu = p.map(essai, lot, chunksize=1)
     for i, r in reg.items():
         l = [(x, v) for x, v in zip(lot, vu) if x[0] == i]
         if l:

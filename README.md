@@ -96,7 +96,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149, 152, 154–157, 159)
+## Images DC (phases 140, 142–149, 152, 154–157, 159, 161)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -110,6 +110,7 @@ python3 -I tools/dc/weapon146.py build --cdi $CDI --gc disc/GPOP8P.iso --gdi GDI
 python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                        # zone 0x12 (148)
 python3 -I tools/dc/zone152.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # jungle04 GC en zone 0x12 (152)
 python3 -I tools/dc/zone154.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Montagne avec ses vrais ennemis Ep2 (154)
+python3 -I tools/dc/zone161.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, corrigée, avec les cadres arrondis (161)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

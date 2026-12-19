@@ -1,0 +1,34 @@
+{
+  "name": "zone161-core",
+  "comment": "Phase 161 (docs/dc/264-montagne-corrigee.md) : corrections de la Montagne. La zone complète est construite par tools/dc/zone161.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone161.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TOMine.cpp",
+      "func": "build_enemy__13TWindowLockOn",
+      "orig": "8C0FCBC0",
+      "label": "ext161_lockon_build_enemy",
+      "edits": [
+        {"find": "    window_text_set_string_ref(p, get_enemy_name_text(e->enemy_type));\n",
+         "replace": "    window_text_set_string_ref(p, ((char *(*)(void *))(*(void ***)((char *)e + 0x18))[2 + 13])(e));   // extension phase 161 : get_name (slot 13)\n"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "word", "at": "8C1E43F8", "expect": "8C032B10", "target": "ext161_asset_area",
+     "comment": "TOContainerAncient_load_assets : zones nouvelles = zone 0x11"},
+    {"kind": "word", "at": "8C01BF68", "expect": "0002C000", "value": "0003C000",
+     "comment": "system_init, njInitVertexBuffer : liste translucide 0xB0000 -> 0xF0000 octets"},
+    {"kind": "word", "at": "8C031C88", "expect": "8C3B947A", "target": "ext161_draw_motion",
+     "comment": "scene_draw_motion_objects : garde-fou de la liste translucide"},
+    {"kind": "detour", "at": "8C02C0C4", "target": "ext161_player_floor"},
+    {"kind": "detour", "at": "8C02C100", "target": "ext161_player_update_floor"},
+    {"kind": "detour", "at": "8C02C148", "target": "ext161_player_is_in_current_area"},
+    {"kind": "word", "at": "8C1696F4", "expect": "8C032B10", "target": "ext161_player_floor",
+     "comment": "any_player_in_photon_chain compare +0x37C à la zone"},
+    {"kind": "detour", "at": "8C0FCBC0", "target": "ext161_lockon_build_enemy"}
+  ]
+}

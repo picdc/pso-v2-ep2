@@ -227,6 +227,8 @@ supprimés (leurs sha1 sont gardés dans `p154/int/demo-lots-SHA1SUMS.txt`).
 
 ## 8. Essai (T005, utilisateur)
 
+_Les défauts ci-dessous sont corrigés en phase 161 (`264-montagne-corrigee.md`)._
+
 1. Flycast (puis console) sur `pso/scratch/p154/gdi/disc.gdi`. Hors ligne, Quête → « Ep.II foes of zone 0x12 ».
 2. Téléporteur près de la porte des Telepipes (salle 10 de la ville). Attendu : la Montagne GC, musique de la
    Jungle, joueurs en salle 9.

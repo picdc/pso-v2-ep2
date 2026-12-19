@@ -152,3 +152,11 @@ GDI de test avec les cadres arrondis.
 - Faits d'origine notés : 0 meseta porté dans le fichier en ligne ; hors ligne, écriture forcée au sixième refus ;
   somme partielle du fichier Guild Card. Doc : `docs/dc/263-invariants-sauvegarde.md`.
 - Montagne (phase 154) essayée dans Flycast par l'agent : les cinq familles fonctionnent, mais l'image plante (boîtes). Quatre défauts mesurés, causes trouvées, non corrigés (docs/dc/256 §8).
+
+## 2026-12-19 — Montagne corrigée, avec l'interface arrondie (phase 161)
+
+Demande de l'utilisateur : « Oui » à une image corrigée.
+- Quatre défauts corrigés (caisses, tampon translucide, étage du joueur, nom sous le viseur) : `ext/zone161/`.
+- GDI `pso/scratch/p161/gdi/`, piste 3 `9d5ceb70…`, relu. Suite : 236 tests, 0 échec.
+- Flycast, sans contournement : 12 vagues, caisses, aller-retour en ville, aucun redémarrage. Console à essayer.
+- Doc : `docs/dc/264-montagne-corrigee.md`.

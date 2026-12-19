@@ -1,0 +1,17 @@
+id,enonce,fonctions,temoin,mutations,vues
+PV-1,Retirer des points de vie ne descend jamais sous 0,entity_subtract_hp,8C04AAD0:8901>8B01,8,8
+PV-2,Soigner ne dépasse jamais le maximum,entity_add_hp,8C04AB00:8901>8B01,9,9
+PV-3,Les points de vie posés sont ramenés entre 0 et le maximum,entity_set_hp_clamped entity_stats_clamp_hp,8C04AB3E:350C>3508,9,6
+PT-1,Retirer des points de technique ne descend jamais sous 0,entity_subtract_tp,8C04ABE8:330C>3308,6,6
+MES-1,Le meseta porté ne dépasse jamais 999 999,player_add_meseta,8C04AD00:315C>3158,7,7
+EXP-1,L'expérience d'une entité ne dépasse jamais 99 999 999,TObjAction_add_exp,8C04AC8C:315C>3158,7,7
+EXP-2,L'expérience d'un joueur n'augmente que dans les zones de jeu et s'arrête au seuil du niveau 200,TObjPlayer_add_exp player_get_max_level_exp,8C02B26C:8B01>8901,10,7
+NIV-1,Les seuils d'expérience sont strictement croissants pour les 9 classes ; un niveau hors de 0..199 est ramené dans la table,player_get_level_delta,8C1A776C:8901>8B01,7,6
+NIV-2,Les caractéristiques croissent avec le niveau et restent sous le maximum de la classe,class_stats_add_level_gains s16_add_clamped,8C0251B2:7304>7305,29,10
+ALEA-1,Le tirage d'une entité est dans [0 ; 1[ ; en jeu il avance le générateur de l'entité,entity_rand_float,8C04AE06:8B08>8908,7,5
+CHIF-1,Chiffrer deux fois avec la même graine rend le texte clair ; le flux est celui de PSOV2Encryption_next,PSOV2Encryption_init PSOV2Encryption_next PSOV2Encryption_encrypt PSOV2Encryption_update_stream,8C0380E0:EE01>EE02,77,70
+CRC-1,crc32_compute est le CRC-32 usuel,crc32_compute,8C01C446:E700>E701,14,14
+SAUV-1,"Les 0x200 octets de drapeaux vont dans la fiche en +0x44, sans déborder ; rien dans la suite 0x10",quest_flags_save_to_char_file,8C177E76:8912>8B12,5,4
+OBJET-1,Coder puis décoder un objet V2 le rend inchangé (octet de réserve nul ; mag au niveau 200),item_encode_v2_data item_decode_v2_data,8C1C99D8:890E>8B0E,159,54
+TABLE-1,"Chaque méthode virtuelle mène au début d'une fonction, ou dans le code ajouté déclaré",,8C26D0EC:F718>F71A,,
+TABLE-2,Les sous-commandes réseau sont uniques et leurs traitants valables ; idem pour les opcodes de quête,,8C2F91F0:75E4>75E6,,

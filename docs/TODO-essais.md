@@ -49,6 +49,12 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Recopier `patches/newserv/ProgressionOnlineToOffline.s` sur le serveur (il a changé le 2026-12-19).
 - [ ] Avec un disque **sans** patch : `$patch ProgressionOnlineToOffline` affiche 1, puis refaire un essai du §4.
 
-## 6. Mécanisme d'extension
+## 6. Saisie en japonais (facultatif)
+
+Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 §5). Aucun effet trouvé hors du jeu.
+
+- [ ] Jeu en japonais : écrire quelques mots au clavier logiciel et convertir en kanji, sans plantage.
+
+## 7. Mécanisme d'extension
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.

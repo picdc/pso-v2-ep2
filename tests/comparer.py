@@ -27,6 +27,7 @@ import re
 import struct
 
 import essais as E
+import invariants
 from banc import Banc, ecrits, lib, runs
 from common import BASE, REPO, exe, functions
 
@@ -117,12 +118,13 @@ def _lot(paquet):
             E.poser(o, e, v)
             x = E.jouer(o, f, e)
             kx, ky = E.vu(f, x), E.vu(f, y)
-            if kx == ky:
+            perdus = sorted(set(E.conserve(y)) - set(E.conserve(x))) if y.issue == "retour" else []
+            if kx == ky and not perdus:
                 continue
             passe = {i for a, i in declarees.items() if a == f or n.couverture(a, 2)[0]}
             wx, wy = ecrits(x), ecrits(y)
             mem = sorted(a for a in wx.keys() | wy.keys() if wx.get(a) != wy.get(a))
-            res[f][1].append(dict(variante=v, etat=etat, vus=sorted(vus), passe=sorted(passe), issue=(x.issue, y.issue), ou=y.ou,
+            res[f][1].append(dict(variante=v, etat=etat, perdus=perdus, vus=sorted(vus), passe=sorted(passe), issue=(x.issue, y.issue), ou=y.ou,
                                   r0=(kx[1], ky[1]), f0=(kx[2], ky[2]), materiel=kx[3] != ky[3], mem=mem[:4096],
                                   zones={i: [zone(n, m) for m in chg[i]["memoire"]] for i in passe if chg[i]["memoire"] is not None}))
     fait = [(a, n.couverture(a, b - a)) for a, b in code_neuf]
@@ -132,6 +134,8 @@ def _lot(paquet):
 def juger(chg, f, d):
     """None si l'écart d est prévu, sinon la raison."""
     nom = functions()[f][0]
+    if d["perdus"]:
+        return f"{nom} : ne rend pas les registres {' '.join(d['perdus'])} ({decrire(d)})"
     if not d["passe"]:
         return f"{nom} : effet changé sans passer par une fonction déclarée ({decrire(d)})"
     if d["issue"][1] != "retour":
@@ -184,6 +188,10 @@ def comparer(image, manifeste, segments=None, j=1, fns=None):
             if not any(p <= a and b <= q for a, b in diffs):
                 rap["fautes"].append(f"manifeste : {c['quoi']} : rien n'a changé en {p:08X}-{q:08X}")
     neuf = [pq for c in chg if c["nouveau"] for pq in c["octets"]]
+    inv = invariants.verifier(image, segments, neuf)                             # 3. invariants
+    reg = invariants.registre()
+    rap["fautes"] += [f"invariant {i} rompu ({reg[i]['enonce']}) : {x[0]}" for i, x in inv.items()]
+    rap["invariants"] = len(reg)
     _G.clear()
     bancs = [(E.regler(Banc()), n)]
     for m in etats:
@@ -275,7 +283,7 @@ def dans(a):
 
 
 def afficher(r):
-    print(f"Comparaison « {r['nom']} » : {r['lances']} fonctions, {r['essais']} essais")
+    print(f"Comparaison « {r['nom']} » : {r['lances']} fonctions, {r['essais']} essais, {r['invariants']} invariants")
     for k, t in (("voulus", "Effets voulus"), ("propages", "Effets hérités d'une fonction déclarée")):
         if r[k]:
             print(f"{t} : " + ", ".join(list(r[k])[:12]) + (f"… ({len(r[k])})" if len(r[k]) > 12 else ""))

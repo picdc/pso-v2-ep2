@@ -1,6 +1,6 @@
 # Phase 160 — Plan : invariants du jeu et tests de non-régression
 
-_2026-12-19. Plan seulement : rien n'est commencé. Demande de l'utilisateur : une batterie de tests exhaustive du jeu
+_2026-12-19. Lots 0 et 1 faits le même jour : résultats dans `docs/dc/262-invariants-1.md`, suivi dans `tasks.md`. Demande de l'utilisateur : une batterie de tests exhaustive du jeu
 décompilé, qui assure qu'une modification ne casse pas de fonctionnalité, à partir des invariants du jeu._
 
 ## 1. Le but, et ce que « exhaustif » peut vouloir dire
@@ -39,7 +39,9 @@ fonctions de la zone de code du jeu, îlots de bibliothèques compris :
 | chaîne de plus de 60 fonctions | 2 211 | par scénario |
 
 Environ **la moitié (7 279) peut tourner hors du jeu sans préparation lourde**. Une feuille peut quand même demander un
-objet valide en entrée : le chiffre réel sera plus bas, le lot 1 le mesurera.
+objet valide en entrée.
+
+**Mesuré au lot 1 :** 15 119 fonctions, 48,6 % bien testées, 46,7 % en partie, 4,7 % à préparer.
 
 ## 3. L'idée centrale : trois sortes de tests
 
@@ -127,7 +129,7 @@ python3 tests/run.py --image MON_EXE.bin --changements changements.json -j 12
 ```
 
 1. **Écarts** : octets changés → fonctions → appelants, globales et champs touchés.
-2. **Tests choisis** : ceux qui atteignent ces fonctions d'abord, puis toute la suite.
+2. **Comparaison de toutes les fonctions** : le moteur du lot 0 est assez rapide, choisir est inutile.
 3. **Rapport** : écarts non déclarés, règles cassées, et **fonctions touchées qu'aucun test n'exécute**.
 
 Le point 3 est le plus important : un « tout est vert » sans lui serait trompeur.
@@ -138,7 +140,7 @@ en dur, mais passer par un nom.
 
 ## 6. Mesurer que les tests servent
 
-- **Couverture** : fonctions et instructions exécutées, relevées par `qemu-sh4` (trace d'exécution).
+- **Couverture** : fonctions et instructions exécutées, relevées par notre interpréteur (`tests/moteur/sh4.c`).
 - **Mutations** : on change le code au hasard (comparaison inversée, constante ±1, borne, saut supprimé) et on compte
   celles que la suite voit. Les survivantes disent quel test manque. Une mutation sans effet visible est notée.
 - Objectifs proposés, à réviser après le lot 1 : 100 % des fonctions classées ; 80 % des mutations vues dans les
@@ -168,7 +170,7 @@ Ordre choisi pour qu'une modification soit protégée au plus tôt. Chaque lot s
 ## 8. Ce que les tests ne diront pas
 
 - **Ni le rendu, ni le son, ni la vitesse, ni le plaisir de jeu.** Il faut des yeux : `docs/TODO-essais.md`.
-- `qemu-sh4` n'a ni caches, ni GD-ROM, ni puce graphique. Ses calculs flottants peuvent différer de la console sur les
+- Le banc n'a ni caches, ni GD-ROM, ni puce graphique. Ses calculs flottants peuvent différer de la console sur les
   instructions approchées (`fsrra`, `fsca`, `ftrv`). Comparer original et modifié sur le même banc annule presque
   toujours cet écart ; une valeur absolue, non.
 - Un talon peut cacher un défaut : chacun est listé dans le rapport.

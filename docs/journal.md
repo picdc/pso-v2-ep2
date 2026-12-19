@@ -125,3 +125,12 @@ deux fois : piste 3 `3936a666…` (835 octets changés en 64 plages, attendus).
 - `tests/` : 203 tests (données, code sous `qemu-sh4`, images et mémoire), lanceur `tests/run.py` (`--slow`, `-j`).
 - Deux défauts trouvés et corrigés : IP.BIN effacé par `gdi_build.py` (cartes Ultime), drapeau 0x28 oublié
   (155, 156, newserv). GDI base, demo142, 155, 156, 157 et patch newserv refaits ; sha1 dans `docs/dc/260-tests-v2.md`.
+
+## 2026-12-19 — Comparaison à l'original et invariants (phase 160, lots 0 et 1)
+
+- `run.py --image … --changements …` : compare 14 401 fonctions à l'original en moins de 10 s (12 processus), vérifie 16
+  invariants, et liste ce que les essais n'ont pas vu. Moteur SH-4 écrit pour cela, contrôlé contre qemu.
+- Recensement : 15 119 fonctions, 48,6 % bien testées, 46,7 % en partie, 4,7 % à préparer.
+- demo142, 155, 156 et 157 passent avec leur manifeste. La suite compte 226 tests, 0 échec.
+- Trouvé : la « zone libre » des patchs est lue par le dictionnaire japonais ; aucun effet vu sur 3 180 conversions.
+- Doc : `docs/dc/262-invariants-1.md`.

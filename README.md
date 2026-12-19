@@ -115,7 +115,7 @@ python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR               
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression, 259 connexion rapide, 260 suite de tests…).
+`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression, 259 connexion rapide, 260 suite de tests, 262 comparaison et invariants…).
 `zone152.py`, `zone154.py` et `connect157.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque. `progress155.py --selftest DIR` : idem. `connect157.py selftest --work DIR [--gdi DIR/disc.gdi]` : essai `qemu-sh4`.
 
 **Patch client newserv** (phase 156) : `patches/newserv/ProgressionOnlineToOffline.s` (version 2OEF), produit par
@@ -131,6 +131,14 @@ python3 tests/run.py --slow -j 8     # avec les images reconstruites (environ 1 
 ```
 
 Voir [docs/dc/260](docs/dc/260-tests-v2.md).
+
+Vérifier un exécutable modifié (comparaison à l'original, invariants, ce que les tests n'ont pas vu) :
+
+```sh
+python3 tests/run.py --image MON_EXE.bin --changements MES_CHANGEMENTS.json -j 12
+```
+
+Voir [docs/dc/262](docs/dc/262-invariants-1.md).
 
 Essais à faire à la main : [docs/TODO-essais.md](docs/TODO-essais.md). Plan des tests de non-régression :
 [specs/160-invariants/plan.md](specs/160-invariants/plan.md).

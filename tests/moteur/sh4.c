@@ -27,6 +27,9 @@ typedef struct {
     u32 log[MAXLOG][5], nlog;         /* talon, r4..r7 */
     u32 watch, watch_hits;            /* fonction dont on compte les appels */
     u8 stubmap[RAM_SIZE / PAGE];
+    u8 *mark;                         /* par mot de RAM : 0, ou numéro du changement qui couvre ce mot */
+    u32 hw, hwhash, hwn;              /* matériel factice : lectures à 0, écritures résumées par un hachage */
+    u8 seen[256];                     /* changements lus ou exécutés pendant le run */
 } Cpu;
 
 #define T (c->sr & 1)
@@ -42,14 +45,16 @@ static inline s64 off(u32 a) {
     if ((seg == 4 || seg == 5 || seg == 0) && p >= 0x0C000000 && p < 0x0D000000) return p - 0x0C000000;
     return -1;
 }
+static inline int ishw(u32 a) { u32 p = a & 0x1FFFFFFF; return a >= 0xE0000000 || ((a >> 29) >= 4 && p < 0x0C000000 && p >= 0x00200000) || ((a >> 29) >= 4 && p >= 0x10000000 && p < 0x14000000)
+        || ((a >> 29) < 6 && p < 0x00200000); }          /* ROM du BIOS : lire par un pointeur nul ne plante pas sur la console */
 static int bad(Cpu *c, u32 a) {
-    u32 p = a & 0x1FFFFFFF;
-    if (a >= 0xE0000000 || ((a >> 29) >= 4 && p < 0x0C000000 && p >= 0x00200000)) return stop(c, HARDWARE, a);
+    if (ishw(a)) return stop(c, HARDWARE, a);
     return stop(c, FAULT, a);
 }
 static u32 rd(Cpu *c, u32 a, int n) {
     s64 o = off(a);
-    if (o < 0 || (a & (n - 1))) return bad(c, a), 0;
+    if (o < 0 || (a & (n - 1))) { if (c->hw && !(a & (n - 1)) && ishw(a)) { c->hwn++; return 0; } return bad(c, a), 0; }
+    if (o < RAM_SIZE) c->seen[c->mark[o >> 2]] = 1;
     if (n == 1) return c->ram[o];
     if (n == 2) { u16 v; memcpy(&v, c->ram + o, 2); return v; }
     u32 v; memcpy(&v, c->ram + o, 4); return v;
@@ -57,7 +62,9 @@ static u32 rd(Cpu *c, u32 a, int n) {
 static void wr(Cpu *c, u32 a, u32 v, int n) {
     s64 o = off(a);
     if (c->outcome) return;
-    if (o < 0 || (a & (n - 1))) { bad(c, a); return; }
+    if (o < 0 || (a & (n - 1))) { if (c->hw && !(a & (n - 1)) && ishw(a)) { c->hwn++;
+            c->hwhash = ((c->hwhash ^ a) * 16777619u ^ (n == 4 ? v : v & ((1u << 8 * n) - 1))) * 16777619u; return; }
+        bad(c, a); return; }
     u32 pg = o / PAGE;
     if (!c->isdirty[pg]) { c->isdirty[pg] = 1; c->dirty[c->ndirty++] = pg; }
     memcpy(c->ram + o, &v, n);
@@ -168,6 +175,7 @@ static void exec(Cpu *c, u32 pc, u32 op) {
     s32 si = (int8_t)i8;
     switch (op >> 12) {
     case 0:
+        if (!op) return;        /* créneau de 8C18EC60 (appel de méthode par pointeur), exécuté par le jeu : sans effet */
         switch (d) {
         case 2: switch (m) {
             case 0: r[n] = c->sr; return; case 1: r[n] = c->gbr; return; case 2: r[n] = c->vbr; return;
@@ -310,7 +318,7 @@ ill: stop(c, ILLEGAL, pc);
 static u32 fetch(Cpu *c, u32 pc) {
     s64 o = off(pc);
     if (o < 0 || (pc & 1)) return bad(c, pc), 9;
-    if (o < RAM_SIZE) c->cover[o >> 1] = 1;
+    if (o < RAM_SIZE) { c->cover[o >> 1] = 1; c->seen[c->mark[o >> 2]] = 1; }
     u16 v; memcpy(&v, c->ram + o, 2); return v;
 }
 
@@ -360,11 +368,11 @@ static void loop(Cpu *c, u32 limit) {
 /* ---- interface (ctypes) ---- */
 Cpu *sh4_new(const u8 *ram) {
     Cpu *c = calloc(1, sizeof *c);
-    c->ram = calloc(1, RAM_SIZE + ARENA_SIZE); c->base = calloc(1, RAM_SIZE + ARENA_SIZE); c->cover = calloc(1, RAM_SIZE / 2);
+    c->ram = calloc(1, RAM_SIZE + ARENA_SIZE); c->base = calloc(1, RAM_SIZE + ARENA_SIZE); c->cover = calloc(1, RAM_SIZE / 2); c->mark = calloc(1, RAM_SIZE / 4);
     memcpy(c->ram, ram, RAM_SIZE); memcpy(c->base, ram, RAM_SIZE);
     return c;
 }
-void sh4_free(Cpu *c) { free(c->ram); free(c->base); free(c->cover); free(c); }
+void sh4_free(Cpu *c) { free(c->ram); free(c->base); free(c->cover); free(c->mark); free(c); }
 /* change la mémoire de départ */
 int sh4_poke(Cpu *c, u32 a, const u8 *b, u32 n) {
     s64 o = off(a);
@@ -382,6 +390,9 @@ void sh4_stubs(Cpu *c, const u32 *at, const u32 *ret, u32 n) {
     for (u32 k = 0; k < c->nstub; k++) { c->stub[k].at = at[k]; c->stub[k].ret = ret[k]; c->stub[k].hits = 0;
         s64 o = off(at[k]); if (o >= 0 && o < RAM_SIZE) c->stubmap[o / PAGE] = 1; }
 }
+void sh4_mark(Cpu *c, u32 a, u32 n, u32 id) { s64 o = off(a); if (o >= 0 && o + n <= RAM_SIZE) for (u32 i = o >> 2; i <= (o + n - 1) >> 2; i++) c->mark[i] = id; }
+const u8 *sh4_seen(Cpu *c) { return c->seen; }
+void sh4_hardware(Cpu *c, u32 on) { c->hw = on; }
 void sh4_watch(Cpu *c, u32 a) { c->watch = a; }
 /* regs : r0..r15, fr0..fr15, fpscr en entrée ; les mêmes en sortie, puis issue, adresse, pas, appels suivis, talons */
 void sh4_run(Cpu *c, u32 pc, u32 *regs, u32 limit, int chained) {
@@ -389,6 +400,7 @@ void sh4_run(Cpu *c, u32 pc, u32 *regs, u32 limit, int chained) {
     memcpy(c->r, regs, 64); memcpy(c->fr.i, regs + 16, 64);
     if (!chained) { memset(c->xf.i, 0, 64); memset(c->bank, 0, 32); c->nlog = 0; c->watch_hits = 0;
         c->mach = c->macl = c->gbr = c->vbr = c->fpul = c->ssr = c->spc = 0; }
+    if (!chained) { memset(c->seen, 0, sizeof c->seen); c->hwhash = c->hwn = 0; }
     c->sr = 0x40000000; c->fpscr = regs[32]; fpmode(c);
     c->pr = STOP; c->pc = pc; c->outcome = 0; c->steps = 0; c->where = 0;
     loop(c, limit);
@@ -396,7 +408,7 @@ void sh4_run(Cpu *c, u32 pc, u32 *regs, u32 limit, int chained) {
     memcpy(regs, c->r, 64); memcpy(regs + 16, c->fr.i, 64);
     regs[32] = c->fpscr; regs[33] = c->outcome; regs[34] = c->where; regs[35] = c->steps; regs[36] = c->watch_hits; regs[37] = c->nlog;
     regs[38] = c->mach; regs[39] = c->macl; regs[40] = c->sr; regs[41] = c->fpul; regs[42] = c->pc;
-    memcpy(regs + 43, c->xf.i, 64);
+    memcpy(regs + 43, c->xf.i, 64); regs[59] = c->hwn; regs[60] = c->hwhash;
 }
 const u32 *sh4_log(Cpu *c) { return &c->log[0][0]; }
 static int cmp(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return (x > y) - (x < y); }

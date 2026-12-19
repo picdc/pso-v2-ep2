@@ -199,7 +199,7 @@ class Memoire(unittest.TestCase):
 
     def test_issues(self):
         seg = lambda *h: {CODE: struct.pack(f"<{len(h)}H", *h)}
-        for code, args, want in (((0x6042, 0x000B, 9), [0x10], "faute"), ((0x6042, 0x000B, 9), [0xA05F8000], "matériel"),
+        for code, args, want in (((0x6042, 0x000B, 9), [0x10], "matériel"), ((0x6042, 0x000B, 9), [0x50000000], "faute"), ((0x6042, 0x000B, 9), [0xA05F8000], "matériel"),
                                  ((0xAFFE, 9), [], "limite"), ((0xFFFD,), [], "illégale"), ((0xC300,), [], "trap"),
                                  ((0x6042, 0x000B, 9), [DATA + 2], "faute")):
             self.assertEqual(Banc(segments=seg(*code)).run(CODE, args, pas=1000).issue, want, want)
@@ -235,7 +235,7 @@ class Fonctions(unittest.TestCase):
         while len(essais) < 300:
             a = rng.choice(pool)
             args = [DATA + 4 * rng.randrange(0x400), rng.choice([0, 1, 3, DATA + 0x2000]), rng.randrange(16), rng.randrange(4)]
-            x = b.run(a, args, pas=20000, fpscr=0, r0=a)
+            x = b.run(a, args, pas=20000, fpscr=0, r0=a, garde=False)
             if x.issue == "retour":
                 m = bytearray(page)
                 w = ecrits(x)

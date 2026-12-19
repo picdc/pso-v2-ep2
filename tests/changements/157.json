@@ -1,0 +1,83 @@
+{
+ "nom": "connexion rapide et progression (157 + 156)",
+ "changements": [
+  {
+   "quoi": "progression en ligne recopiée dans la fiche : entrée 0x75 de la table des sous-commandes",
+   "octets": [
+    "8C2F91F0-8C2F91F4"
+   ],
+   "fonctions": [
+    "sub6x75_handler"
+   ],
+   "memoire": [
+    "[8C4EC4E4]+44-+244"
+   ]
+  },
+  {
+   "quoi": "code de la phase 156 ; le jeu en recopie une partie dans l'index du dictionnaire japonais (docs/dc/262 §5)",
+   "octets": [
+    "8C296E00-8C296FF0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  },
+  {
+   "quoi": "avis des frais validé d'office",
+   "octets": [
+    "8C1E5E58-8C1E5E5C"
+   ],
+   "fonctions": [
+    "TAdOnlineFeeNotice_ctor"
+   ]
+  },
+  {
+   "quoi": "avis du serveur validé d'office",
+   "octets": [
+    "8C23D304-8C23D308"
+   ],
+   "fonctions": [
+    "TAdServerNotice_ctor"
+   ]
+  },
+  {
+   "quoi": "fournisseur d'accès choisi d'office",
+   "octets": [
+    "8C23DDB4-8C23DDB8"
+   ],
+   "fonctions": [
+    "TAdIspSelect_ctor"
+   ]
+  },
+  {
+   "quoi": "règles du serveur validées d'office",
+   "octets": [
+    "8C260FA0-8C260FA4"
+   ],
+   "fonctions": [
+    "TAdServerRules_ctor"
+   ]
+  },
+  {
+   "quoi": "code de la phase 157",
+   "octets": [
+    "8C297040-8C297190"
+   ],
+   "nouveau": true
+  }
+ ],
+ "etats": [
+  {
+   "quoi": "en ligne, sous-commande posée par ce client",
+   "mots": {
+    "8C42D600": "10",
+    "8C429500": "8E002000",
+    "8C4732C8": "1"
+   }
+  }
+ ]
+}

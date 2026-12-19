@@ -1,0 +1,54 @@
+{
+ "nom": "demo142",
+ "changements": [
+  {
+   "quoi": "talon de chargement de l'extension (zone libre) et mot d'entrée ; le jeu en recopie une partie dans l'index du dictionnaire japonais (docs/dc/262 §5)",
+   "octets": [
+    "8C296D00-8C296DDC"
+   ],
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  },
+  {
+   "quoi": "tas raccourci : réserve de l'extension en 8CF80000",
+   "octets": [
+    "8C030820-8C030824"
+   ],
+   "fonctions": [
+    "system_init"
+   ]
+  },
+  {
+   "quoi": "expérience x10",
+   "octets": [
+    "8C012884-8C012890"
+   ],
+   "fonctions": [
+    "enemy_award_experience"
+   ]
+  },
+  {
+   "quoi": "texte à l'écran titre (vtable de TAdTitleMenu)",
+   "octets": [
+    "8C26D0EC-8C26D0F0"
+   ]
+  },
+  {
+   "quoi": "code de l'extension",
+   "octets": [
+    "8CF80000-8CF80260"
+   ],
+   "nouveau": true
+  },
+  {
+   "quoi": "mot d'entrée du jeu : passe par le talon",
+   "octets": [
+    "8C01002C-8C010030"
+   ]
+  }
+ ]
+}

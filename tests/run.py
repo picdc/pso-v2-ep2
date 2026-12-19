@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Lance la suite : python3 tests/run.py [--slow] [-j N] [motif...]   (motif : test_base, test_patchs...)
+"""Lance la suite, ou compare une image modifiée à l'original (--image, --extension : voir tests/comparer.py).
+
+Suite : python3 tests/run.py [--slow] [-j N] [motif...]   (motif : test_base, test_patchs...)
 
 Code de sortie 0 seulement si aucun test n'échoue. Les tests sautés sont listés avec leur raison."""
 import argparse
@@ -16,12 +18,32 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("--slow", action="store_true", help="ajoute les constructions d'images")
 ap.add_argument("-j", type=int, default=1, metavar="N", help="N processus : un par fichier, un par image reconstruite")
 ap.add_argument("-v", action="store_true")
+g = ap.add_argument_group("comparaison")
+g.add_argument("--image", help="exécutable modifié (DP_ADDRESS.JPN décodé)")
+g.add_argument("--extension", help="ext.json d'une extension, construite puis comparée")
+g.add_argument("--changements", help="manifeste JSON des changements voulus")
 ap.add_argument("--exact", help=argparse.SUPPRESS)
 ap.add_argument("motifs", nargs="*")
 a = ap.parse_args()
 if a.slow:
     os.environ["PSO_SLOW"] = "1"
 sys.path.insert(0, str(HERE))
+if a.image or a.extension:
+    if not a.changements or (a.image and a.extension):
+        ap.error("donner --changements, et une seule de --image ou --extension")
+    import comparer
+    try:
+        if a.extension:
+            import test_code_machine
+            img, seg = test_code_machine.ext_image(pathlib.Path(a.extension).resolve().parent.name)
+        else:
+            img, seg = pathlib.Path(a.image).read_bytes(), {}
+        rap = comparer.comparer(img, a.changements, seg, a.j)
+    except comparer.Refus as e:
+        sys.exit(f"REFUS : {e}")
+    comparer.afficher(rap)
+    print(f"{len(rap['fautes'])} faute(s)")
+    sys.exit(1 if rap["fautes"] else 0)
 suite = unittest.TestSuite()
 noms = [p.stem for p in sorted(HERE.glob("test_*.py")) if not a.motifs or any(m in p.stem for m in a.motifs)]
 noms += [m for m in a.motifs if "." in m]                              # nom complet : module.Classe.test

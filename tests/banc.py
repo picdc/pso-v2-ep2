@@ -25,6 +25,7 @@ FPSCR = 0x00040000                                   # valeur du jeu (decomp/doc
 STACK_LO, STACK = 0x8CFE0000, 0x8CFEF000             # pile des essais ; contrôlée libre par test_banc
 ISSUES = ("retour", "faute", "matériel", "illégale", "limite", "trap")
 REGS = ctypes.c_uint32 * 64
+GARDE = [0x5AFE0000 + 0x101 * i for i in range(8, 15)]        # r8..r14 à l'entrée : une fonction doit les rendre
 
 
 @functools.lru_cache(None)
@@ -46,6 +47,9 @@ def lib():
     so.sh4_poke.argtypes = so.sh4_peek.argtypes = [P, U, ctypes.c_char_p, U]
     so.sh4_stubs.argtypes = [P, P, P, U]
     so.sh4_watch.argtypes = [P, U]
+    so.sh4_hardware.argtypes = [P, U]
+    so.sh4_mark.argtypes = [P, U, U, U]
+    so.sh4_seen.restype, so.sh4_seen.argtypes = P, [P]
     so.sh4_run.argtypes = [P, U, P, U, ctypes.c_int]
     so.sh4_writes.restype, so.sh4_writes.argtypes = U, [P, P, U, U, U]
     so.sh4_log.restype, so.sh4_log.argtypes = ctypes.POINTER(ctypes.c_uint32), [P]
@@ -76,11 +80,7 @@ def runs(a, b):
 
 
 class Resultat:
-    __slots__ = ("issue", "ou", "pas", "r", "f", "ecrits", "n_ecrits", "suivis", "journal")
-
-    def cle(self, flottant=True, r0=True):
-        """Ce qu'un appelant peut voir : issue, valeur rendue, octets changés."""
-        return (self.issue, self.r[0] if r0 else None, self.f[0] if flottant else None, self.n_ecrits, self.ecrits)
+    __slots__ = ("issue", "ou", "pas", "r", "f", "ecrits", "n_ecrits", "suivis", "journal", "materiel")
 
 
 class Banc:
@@ -126,16 +126,30 @@ class Banc:
         b = (ctypes.c_uint32 * (len(d) + 1))(*[v & 0xFFFFFFFF for v in d.values()])
         lib().sh4_stubs(self.c, a, b, len(d))
 
+    def materiel_factice(self, oui=True):
+        """Lectures du matériel à 0, écritures notées ; sinon un accès arrête l'essai (issue « matériel »)."""
+        lib().sh4_hardware(self.c, int(oui))
+
     def suivre(self, a):
         """Compte les appels à une fonction (Resultat.suivis)."""
         lib().sh4_watch(self.c, a)
 
-    def run(self, fn, args=(), fargs=(), pas=200000, suite=False, ecrits=True, r15=STACK, fpscr=FPSCR, r0=0):
+    def marquer(self, a, n, ident):
+        """Note des octets changés ; vus() dit lesquels le dernier run a lus ou exécutés."""
+        lib().sh4_mark(self.c, a, n, ident)
+
+    def vus(self):
+        b = ctypes.string_at(lib().sh4_seen(self.c), 256)
+        return {i for i in range(1, 256) if b[i]}
+
+    def run(self, fn, args=(), fargs=(), pas=200000, suite=False, ecrits=True, r15=STACK, fpscr=FPSCR, r0=0, garde=True):
         """Appelle fn. args : r4.. ; fargs : bits de fr4... suite=True garde la mémoire du run précédent."""
         if not suite:
             lib().sh4_reset(self.c)
         g = REGS()
         g[0] = r0
+        if garde:
+            g[8:15] = GARDE
         for i, v in enumerate(args):
             g[4 + i] = v & 0xFFFFFFFF
         for i, v in enumerate(fargs):
@@ -145,6 +159,7 @@ class Banc:
         x = Resultat()
         x.issue, x.ou, x.pas, x.suivis = ISSUES[g[33]], g[34], g[35], g[36]
         x.r, x.f = list(g[:16]), list(g[16:32])
+        x.materiel = (g[59], g[60])                  # accès au matériel factice : nombre, hachage des écritures
         x.journal = []
         if g[37]:
             lg, names = lib().sh4_log(self.c), list(self._stubs)

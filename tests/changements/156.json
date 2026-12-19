@@ -1,0 +1,40 @@
+{
+ "nom": "progression partagée, exécutable (156)",
+ "changements": [
+  {
+   "quoi": "progression en ligne recopiée dans la fiche : entrée 0x75 de la table des sous-commandes",
+   "octets": [
+    "8C2F91F0-8C2F91F4"
+   ],
+   "fonctions": [
+    "sub6x75_handler"
+   ],
+   "memoire": [
+    "[8C4EC4E4]+44-+244"
+   ]
+  },
+  {
+   "quoi": "code de la phase 156 ; le jeu en recopie une partie dans l'index du dictionnaire japonais (docs/dc/262 §5)",
+   "octets": [
+    "8C296E00-8C296FF0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  }
+ ],
+ "etats": [
+  {
+   "quoi": "en ligne, sous-commande posée par ce client",
+   "mots": {
+    "8C42D600": "10",
+    "8C429500": "8E002000",
+    "8C4732C8": "1"
+   }
+  }
+ ]
+}

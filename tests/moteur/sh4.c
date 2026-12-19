@@ -431,5 +431,9 @@ void sh4_reset(Cpu *c) {
     for (u32 k = 0; k < c->ndirty; k++) { u32 o = c->dirty[k] * PAGE; memcpy(c->ram + o, c->base + o, PAGE); c->isdirty[c->dirty[k]] = 0; }
     c->ndirty = 0;
 }
+void sh4_keep(Cpu *c) {               /* l'état présent devient l'état de départ */
+    for (u32 k = 0; k < c->ndirty; k++) { u32 o = c->dirty[k] * PAGE; memcpy(c->base + o, c->ram + o, PAGE); c->isdirty[c->dirty[k]] = 0; }
+    c->ndirty = 0;
+}
 const u8 *sh4_cover(Cpu *c) { return c->cover; }
 void sh4_cover_clear(Cpu *c, u32 a, u32 n) { s64 o = off(a); if (o >= 0 && o + n <= RAM_SIZE) memset(c->cover + (o >> 1), 0, n >> 1); }

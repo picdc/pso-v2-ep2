@@ -131,3 +131,6 @@ python3 tests/run.py --slow -j 8     # avec les images reconstruites (environ 1 
 ```
 
 Voir [docs/dc/260](docs/dc/260-tests-v2.md).
+
+Essais à faire à la main : [docs/TODO-essais.md](docs/TODO-essais.md). Plan des tests de non-régression :
+[specs/159-invariants/plan.md](specs/159-invariants/plan.md).

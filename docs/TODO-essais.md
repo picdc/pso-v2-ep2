@@ -1,0 +1,54 @@
+# À tester par l'utilisateur (Flycast ou console)
+
+Coche, et note ce que tu vois sous la ligne. Un plantage : note la zone, la difficulté et le dernier écran.
+Rien de cette liste n'a encore tourné en jeu.
+
+## 0. Avant tout
+
+- [ ] **Réparer Flycast sur cette machine.** `/usr/bin/flycast` (2.7-1) cherche `libcdio.so.19`, le système a la
+      version 21. Il faut recompiler le paquet AUR, par exemple `yay -S --rebuild flycast`.
+- [ ] Garder une copie des VMU avant les essais.
+
+Image pour la suite : `../scratch/p157/gdi/disc.gdi`
+(connexion rapide + progression partagée). Si elle ne démarre pas, essayer
+`../scratch/p149/base/disc.gdi`, qui n'a aucun patch : cela dira si le problème vient
+du GDI ou des patchs.
+
+## 1. Démarrage
+
+- [ ] L'image démarre, l'écran titre s'affiche, la musique joue.
+- [ ] Hors ligne : charger un personnage, aller en Forêt 1, revenir en ville, sauvegarder, recharger.
+
+## 2. Ruines 3 en Ultimate  ← le rappel demandé
+
+Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est la seule où toutes les variantes
+étaient touchées, donc une seule visite suffit.
+
+- [ ] **Entrer dans Ruines 3 en Ultimate** : la carte se charge, avec décor et ennemis.
+- [ ] En passant, si possible : Grottes 1, Grottes 3, Mines 1, Mines 2 en Ultimate. Seule la variante 5 était
+      touchée : une visite réussie ne prouve pas tout.
+
+## 3. Connexion rapide (phase 157)
+
+- [ ] Choisir le multijoueur : la connexion part tout de suite, sans les quatre écrans.
+- [ ] Annuler pendant la connexion : le jeu revient au menu et on peut recommencer.
+- [ ] Sans fournisseur d'accès réglé (VMU ou flash vierge) : l'écran normal s'affiche.
+
+## 4. Progression partagée (phases 155 et 156)
+
+- [ ] En ligne, vaincre le Dragon, revenir sur Pioneer 2, quitter proprement.
+- [ ] Hors ligne, même personnage et même difficulté : les **Grottes** sont ouvertes sans parler au Principal.
+- [ ] Idem De Rol Le → Mines, Vol Opt → Ruines.
+- [ ] Dark Falz en Normal, en ligne → la difficulté Hard apparaît hors ligne.
+- [ ] Atteindre les Mines en ligne, puis parler au Principal hors ligne : son texte correspond (défaut corrigé, 0x28).
+- [ ] Rejoindre la partie d'un joueur plus avancé : rien ne s'ajoute à ta fiche hors ligne.
+- [ ] Hors ligne pur : Dragon → Principal → Grottes, comme avant.
+
+## 5. Patch newserv
+
+- [ ] Recopier `patches/newserv/ProgressionOnlineToOffline.s` sur le serveur (il a changé le 2026-12-19).
+- [ ] Avec un disque **sans** patch : `$patch ProgressionOnlineToOffline` affiche 1, puis refaire un essai du §4.
+
+## 6. Mécanisme d'extension
+
+- [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.

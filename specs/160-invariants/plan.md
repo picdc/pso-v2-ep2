@@ -1,4 +1,4 @@
-# Phase 159 — Plan : invariants du jeu et tests de non-régression
+# Phase 160 — Plan : invariants du jeu et tests de non-régression
 
 _2026-12-19. Plan seulement : rien n'est commencé. Demande de l'utilisateur : une batterie de tests exhaustive du jeu
 décompilé, qui assure qu'une modification ne casse pas de fonctionnalité, à partir des invariants du jeu._
@@ -27,7 +27,7 @@ données réutilisables. Ses limites :
   ne sont presque pas testées : les tests de code ne citent que 75 fonctions du jeu.
 - Ils sont écrits pour des images connues. On ne peut pas encore leur donner « mon exécutable modifié ».
 
-Mesure faite pour ce plan (`../scratch/p159/testable.py`, lecture statique, donc **approximative**), sur 15 082
+Mesure faite pour ce plan (`../scratch/p160/testable.py`, lecture statique, donc **approximative**), sur 15 082
 fonctions de la zone de code du jeu, îlots de bibliothèques compris :
 
 | Sorte | Fonctions | Comment les tester |

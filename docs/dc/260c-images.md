@@ -2,7 +2,10 @@
 
 _2026-12-19. Périmètre : jeu V2 d'origine, demo142, GDI, patchs 155, 156 et 157. Rien n'a tourné en jeu._
 
-## Défaut trouvé : les GDI cassent Ruines 3 en Ultime
+## Défaut trouvé, puis corrigé : les GDI cassaient Ruines 3 en Ultime
+
+_Corrigé dans cette phase : `gdi_build.py` garde ces octets, les cinq GDI sont refaits, les 62 tests passent.
+Le texte qui suit décrit l'état trouvé._
 
 **Mesuré** (disque, exécutable, vidage vierge). `test_gdi_variantes_ultimes` échoue sur les quatre GDI gardés
 (base 149, 155, 156, 157). Il doit rester rouge tant que `gdi_build.py` n'est pas corrigé.

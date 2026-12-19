@@ -136,11 +136,11 @@ long selftest_main(unsigned long *out) {
     dispatching_local_subcommand = 0;
     send(0x17, 0);
     put(g_calls == 1 && count_bits() == 0);
-    // 12. liste exacte : 18 drapeaux de 0 à 0x3FF, bornes 0x2B, 0x31, 0x38 exclues
+    // 12. liste exacte : 19 drapeaux de 0 à 0x3FF, bornes 0x27, 0x2B, 0x31, 0x38 exclues
     {
         long n = 0;
         for (long f = 0; f < 0x400; f++) n += ext155_is_progress_flag(f) ? 1 : 0;
-        put(n == 18 && !ext155_is_progress_flag(0x2B) && !ext155_is_progress_flag(0x31)
+        put(n == 19 && ext155_is_progress_flag(0x28) && !ext155_is_progress_flag(0x27) && !ext155_is_progress_flag(0x2B) && !ext155_is_progress_flag(0x31)
             && !ext155_is_progress_flag(0x38) && ext155_is_progress_flag(0x2C) && ext155_is_progress_flag(0x30)
             && ext155_is_progress_flag(0x32) && ext155_is_progress_flag(0x37) && ext155_is_progress_flag(0x14));
     }
@@ -158,10 +158,10 @@ long selftest_main(unsigned long *out) {
         ext155_set_saved(4, 3);
         put(ok && count_bits() == 0);
     }
-    // 14. tous les drapeaux de 0 à 0x3FF en Normal : les 18 de la liste + 0x18 et 0x21 (0x30 en fait partie)
+    // 14. tous les drapeaux de 0 à 0x3FF en Normal : les 19 de la liste + 0x18 et 0x21 (0x30 en fait partie)
     clear();
     for (long f = 0; f < 0x400; f++) send(f, 0);
-    put(g_calls == 0x400 && count_bits() == 18 + 2 && saved(0, 0x18) && saved(0, 0x21) && saved(0, 0x30));
+    put(g_calls == 0x400 && count_bits() == 19 + 2 && saved(0, 0x18) && saved(0, 0x21) && saved(0, 0x30));
     return nres;
 }
 }

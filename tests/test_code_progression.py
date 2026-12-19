@@ -26,7 +26,7 @@ PACKET = USER + 0x100
 CITY, FOREST1 = 0, 1
 
 # Ce que la phase 155 promet de recopier (docs/dc/257 §3.1), avec l'équivalent hors ligne.
-COPIED = {0x14, 0x16, 0x17, 0x1E, 0x20, 0x29, 0x2A, *range(0x2C, 0x31), *range(0x32, 0x38)}
+COPIED = {0x14, 0x16, 0x17, 0x1E, 0x20, 0x28, 0x29, 0x2A, *range(0x2C, 0x31), *range(0x32, 0x38)}
 OFFLINE_EQ = {0x17: 0x18, 0x20: 0x21, 0x2A: 0x30}
 
 
@@ -180,10 +180,9 @@ class Progression(unittest.TestCase):
                 want = {(d, f), (d, OFFLINE_EQ.get(f, f))} if f in COPIED else set()
                 self.assertEqual(pairs(card), want, f"{form} : drapeau {f:02X}, difficulté {d}")
 
-    @unittest.expectedFailure
-    def test_defaut_mines_atteintes(self):
-        """DÉFAUT des phases 155 et 156 : 0x28 (Mines atteintes, posé par 8C1887FC area_machine1_init) n'est pas
-        recopié, alors que Forêt 0x14, Grottes 0x1E et Ruines 0x30 le sont. Le Principal hors ligne le lit."""
+    def test_mines_atteintes(self):
+        """Oubli des phases 155 et 156, corrigé en 158 : 0x28 (Mines atteintes, 8C1887FC area_machine1_init) est
+        recopié, comme Forêt 0x14, Grottes 0x1E et Ruines 0x30. Le Principal hors ligne le lit."""
         self.assertIn((0, 0x28), pairs(played_online("156 (exécutable)")[0, 0x28]))
 
     def test_lecteurs_hors_ligne_couverts(self):
@@ -261,8 +260,8 @@ class Ecrivains(unittest.TestCase):
                           "offline_quest_apply_unlock_rules"})
         self.assertEqual(self.const[0x28], {"area_machine1_init"})
         story = {f for f in self.const if f < 0x64}
-        # 0x28 : défaut, voir test_defaut_mines_atteintes ; 0x41 : posé hors ligne seulement
-        self.assertEqual(story - COPIED, {0x28, 0x41})
+        # 0x41 : posé hors ligne seulement
+        self.assertEqual(story - COPIED, {0x41})
         self.assertEqual(COPIED - story, {0x29, 0x2C, 0x2D, 0x2E})
 
 

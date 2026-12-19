@@ -187,7 +187,7 @@ def newserv(a):
     header = (
         "Phase 156 (pso-v2-ep2, docs/dc/258-patch-progression.md). Written by tools/dc/progress156.py: do not edit.\n"
         "Online progression kept offline: when THIS client sets a progression quest flag online (bosses, areas,\n"
-        "Dark Falz; 18 flags), the flag is also written in the saved character (char_file_part2 + 0x44), with its\n"
+        "Dark Falz; 19 flags), the flag is also written in the saved character (char_file_part2 + 0x44), with its\n"
         "offline equivalent (0x17->0x18, 0x20->0x21, 0x2A->0x30). Same code as ext/progress155 (docs/dc/257).\n"
         "\n"
         "Content: our loader (tools/dc/newserv_patch.py, LOADER), its data block, then the code.\n"

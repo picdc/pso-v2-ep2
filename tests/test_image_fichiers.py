@@ -19,8 +19,8 @@ MOTS_GD = {
 }
 # Changements permis de l'exécutable : {adresse: mot} et plages de code nouveau (docs 247 §3, 258 §3, 259 §3.3)
 GD = {0x8C403CE8: 0xB06E}
-P156 = {0x8C2F91F0: 0x8C296F94}
-PLAGE156, PLAGE157, TALON = (0x8C296E00, 0x8C297024), (0x8C297040, 0x8C297190), (0x8C296D00, 0x8C296DDC)
+P156 = {0x8C2F91F0: 0x8C296F60}
+PLAGE156, PLAGE157, TALON = (0x8C296E00, 0x8C296FF0), (0x8C297040, 0x8C297190), (0x8C296D00, 0x8C296DDC)
 P157 = {0x8C1E5E58: 0x8C297080, 0x8C23D304: 0x8C2970BC, 0x8C23DDB4: 0x8C2970E0}
 REGLES = 0x8C260FA0                               # 4e mot de 157 : cible liée, contrôlée dans PLAGE157
 PATCHS = {
@@ -107,7 +107,7 @@ class Contenu(unittest.TestCase):
 
     @par_image
     def test_code_156_du_patch_newserv(self, g):
-        # seconde source du code de 156 : la charge (548 derniers octets) des lignes .binary du patch newserv
+        # seconde source du code de 156 : la charge (496 derniers octets) des lignes .binary du patch newserv
         if g.nom not in ("156", "157"):
             return
         s = (REPO / "patches" / "newserv" / "ProgressionOnlineToOffline.s").read_text()
@@ -144,7 +144,7 @@ def fautes_paquet(j):
         out.append("somme")
     if not (base == 0x8CF80000 and base + charge + bss <= 0x8CFFFC00):   # réserve ; 8CFFFC00 : host_file_regs
         out.append("réserve")
-    if [struct.unpack_from("<2I", corps, 8 * i) for i in range(n)] != [(0x8C2F91F0, 0x8CF80194)]:  # docs/dc/257 §3.1
+    if [struct.unpack_from("<2I", corps, 8 * i) for i in range(n)] != [(0x8C2F91F0, 0x8CF80160)]:  # docs/dc/257 §3.1
         out.append("branchements")
     return out
 

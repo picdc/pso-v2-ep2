@@ -214,7 +214,7 @@ class Combinaisons(unittest.TestCase):
         self.assertEqual(diff(img, after), diff(exe(), image156()))
 
     def test_autre_jeu_ou_zone_prise(self):
-        for at, v, want in ((0x8C2F91EC, 0x00070074, 2), (0x8C297020, 0x12345678, 4), (0x8C2F91F0, 0x8C1A7614, 3)):
+        for at, v, want in ((0x8C2F91EC, 0x00070074, 2), (0x8C296FE0, 0x12345678, 4), (0x8C2F91F0, 0x8C1A7614, 3)):
             img = bytearray(exe())
             struct.pack_into("<I", img, at - BASE, v)
             self.assertEqual(self.load(bytes(img)), (want, bytes(img)), hex(at))

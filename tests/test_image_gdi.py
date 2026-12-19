@@ -170,9 +170,9 @@ class Gdi(unittest.TestCase):
     @par_image
     @needs(CDI)
     def test_ip_bin_seuls_ecarts_documentes(self, g):
-        # docs/dc/254 §1.3 : le saut, et les 27 mots de +0x150 (dont le sens est contrôlé par le test suivant)
+        # docs/dc/254 §1.3 : le saut seul ; les 27 mots de +0x150 sont gardés (phase 158)
         a = O.cdi().data(105000, 16)
-        permis = set(range(0x6004, 0x6008)) | set(range(0x150, 0x1BC))
+        permis = set(range(0x6004, 0x6008))
         b = g.data(HD, 16)
         self.assertEqual([hex(i) for i in range(len(a)) if a[i] != b[i] and i not in permis], [])
 
@@ -305,6 +305,6 @@ class Mutations(unittest.TestCase):
         ip = c.data(105000, 16)
         for pos in (0x150, 0x178, 0x1A8):
             self.assertTrue(fautes_variantes(variantes_ultimes(exe(), ip[:pos] + b"\xff" + ip[pos + 1:]), c.fichiers))
-        # cause du défaut des GDI : les 108 octets de l'IP.BIN du CDI remis en place suffisent
-        g = self.g.muter(HD, 0x150, ip[0x150:0x1BC])
-        self.assertEqual(fautes_variantes(variantes_ultimes(g.exe()[0], g.data(HD, 16)), g.fichiers), [])
+        # défaut des GDI d'avant la phase 158 : ces 108 octets effacés
+        g = self.g.muter(HD, 0x150, b"\xff" * 0x6C)
+        self.assertTrue(fautes_variantes(variantes_ultimes(g.exe()[0], g.data(HD, 16)), g.fichiers))

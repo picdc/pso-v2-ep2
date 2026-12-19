@@ -3,7 +3,7 @@
 
 After "online" (TAdNetModeSelect), the accept screens are validated at once and the connection (ISP 1 or 2 of
 the Dreamcast's network settings) is chosen by default. Code: ext/connect157/connect157.cpp, compiled by mwshc,
-linked at CODE_AT in the free zone of the executable, after the code of phase 156 (8C296E00..8C297024). One word
+linked at CODE_AT in the free zone of the executable, after the code of phase 156 (8C296E00..8C296FF0). One word
 of each hooked screen changes: the pool word of its constructor that holds the address of its create function.
 
 Screens (--ecrans, default frais,avis,fai,regles = tout):
@@ -43,7 +43,7 @@ LOAD = 0x8C010000
 CODE_AT = 0x8C297040                   # free zone, 32-byte aligned, after phase 156
 ZONE = (0x8C296BA0, 0x8C299674)        # free zone (docs/dc/244, decomp/docs/arch/40 §1.3)
 TAKEN = [(0x8C296BA0, 0x8C296BCC, "trampolines newserv"), (0x8C296D00, 0x8C296DDC, "talon d'extension"),
-         (0x8C296E00, 0x8C297024, "code de la phase 156")]
+         (0x8C296E00, 0x8C296FF0, "code de la phase 156")]
 IMAGE_END = 0x8C530000                 # qemu image: executable + bss
 CONN_SYM = "_conn157_connexion"
 

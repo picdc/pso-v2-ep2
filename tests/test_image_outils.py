@@ -16,12 +16,12 @@ CLE = 0x0010241C                                  # XOR mot à mot de DP_ADDRESS
 TAILLE_EXE = 4231264
 # sha1 de la piste 3 notés dans docs/dc/254 §4, 257, 258 §3, 259 §4
 IMAGES = {
-    "base": (SCRATCH / "p149" / "base", "b7a565466077ae074c54a48f5ceb5b97cbc17285"),
-    "155": (SCRATCH / "p155" / "gdi", "efe3315d4c2bfd0b465b7d0af72226f83623ddbe"),
-    "156": (SCRATCH / "p156" / "gdi", "e89cfc906b5b67ce781b3964e38e8645657735e7"),
-    "157": (SCRATCH / "p157" / "gdi", "3936a66687fe1f4182d3bb6959a839cd1cb68ba2"),
+    "base": (SCRATCH / "p149" / "base", "fc8618bfeb666f67dfbb74ee6069edd9e4bd41cd"),
+    "155": (SCRATCH / "p155" / "gdi", "717f013efcf13f0920ac3b19a6851d75fc8a2885"),
+    "156": (SCRATCH / "p156" / "gdi", "3dd2a9c9ac2e18cba884590f0feb490ea2780578"),
+    "157": (SCRATCH / "p157" / "gdi", "ce69dc150e3cfde5d8790132344441f86b42f722"),
 }
-DEMO142 = "0a84b6eae1bacf0f5c7b600769b7b3c7e0a43dc7"
+DEMO142 = "6a74c6c640614664bb81d79fd782d9364b8e65e6"
 
 
 def mot(b, o):

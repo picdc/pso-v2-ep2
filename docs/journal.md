@@ -119,3 +119,9 @@ Précision de l'utilisateur : « En gros on lance la connexion dès qu'on choisi
 défaut de `tools/dc/connect157.py` deviennent `tout` (avis des frais, avis du serveur, choix du FAI et sa
 confirmation, règles du serveur). Selftest OK (16 réglages, 15/15 pour la phase 156, contre-épreuves). GDI refait
 deux fois : piste 3 `3936a666…` (835 octets changés en 64 plages, attendus).
+
+## 2026-12-19 — Suite de tests de la V2 et des patchs (phase 158)
+
+- `tests/` : 203 tests (données, code sous `qemu-sh4`, images et mémoire), lanceur `tests/run.py` (`--slow`, `-j`).
+- Deux défauts trouvés et corrigés : IP.BIN effacé par `gdi_build.py` (cartes Ultime), drapeau 0x28 oublié
+  (155, 156, newserv). GDI base, demo142, 155, 156, 157 et patch newserv refaits ; sha1 dans `docs/dc/260-tests-v2.md`.

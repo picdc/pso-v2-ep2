@@ -24,7 +24,7 @@ essai `qemu-sh4` ou un outil ; **supposé** = déduit, non essayé en jeu.
 - **Forme** : 336 octets de code en **8C297040..8C297190** (zone libre, après la phase 156), et **un mot de pool**
   changé par écran. Sans extension. Compatible avec la phase 156 (`--with-156`).
 - GDI `pso/scratch/p157/gdi/disc.gdi` (connexion 1, écrans par défaut, phase 156 incluse) : piste 3
-  **`3936a66687fe1f4182d3bb6959a839cd1cb68ba2`** (avant l'ajout des règles au défaut : `d6eab4bc…`). `qemu-sh4` : 18/18 sur l'exécutable lu dans le GDI, et 15/15 pour
+  **`ce69dc150e3cfde5d8790132344441f86b42f722`** (avant l'ajout des règles au défaut : `d6eab4bc…`). `qemu-sh4` : 18/18 sur l'exécutable lu dans le GDI, et 15/15 pour
   la phase 156.
 
 ## 1. Les écrans après « en ligne » (mesuré)
@@ -106,7 +106,7 @@ pas la fenêtre ; ou bien elle appelle la fonction d'origine (écran normal). Le
   l'exécutable ne pointe vers lui.
 - Zone 8C297040..8C297190 : zéros dans `dp_address.dec` et `pso-ram.bin` (et dans les 12 autres vidages) ;
   aucun mot (aligné sur 2) de l'exécutable n'y pointe ; hors de 8C296BA0..8C296BCB (trampolines newserv),
-  8C296D00..8C296DDC (talon d'extension) et 8C296E00..8C297024 (phase 156).
+  8C296D00..8C296DDC (talon d'extension) et 8C296E00..8C296FF0 (phase 156).
 - Mots de branchement intacts dans les 13 vidages (y compris ceux pris en ligne avec patchs newserv).
 - Patchs DC de newserv : aucune adresse dans nos mots ni dans notre zone (lu dans `system/client-functions/`).
 
@@ -117,7 +117,7 @@ pas la fenêtre ; ou bien elle appelle la fonction d'origine (écran normal). Le
 | 8C1E5E58..8C1E5E5B | 3 | mot « frais » : 8C1E600C → 8C297080 |
 | 8C23D304..8C23D307 | 3 | mot « avis » : 8C23D49C → 8C2970BC |
 | 8C23DDB4..8C23DDB7 | 3 | mot « fai » : 8C23E120 → 8C2970E0 |
-| 8C296E00..8C297024 | 514 | code de la phase 156 |
+| 8C296E00..8C296FF0 | 464 | code de la phase 156 |
 | 8C297040..8C29718D | 303 | code de la phase 157 (336 octets, dont 33 nuls ; mot de connexion 8C29718C = 1) |
 | 8C2F91F0..8C2F91F3 | 3 | mot de table 0x75 (phase 156) |
 | 8C403CE8..8C403CEB | 3 | mot GD-ROM `gdg_fs_pvd` (`gdi_build`) |
@@ -141,7 +141,7 @@ complète ; exécutable décodé du GDI comparé à `dp_address.dec` ; essai `qe
 `SHA1SUMS`.
 
 GDI gardé : `pso/scratch/p157/gdi/` (connexion 1, `tout` = `frais,avis,fai,regles`, phase 156 incluse). `disc.gdi` `9d50b816…`,
-`track01.bin` `12878ce7…`, `track02.raw` `aa64beff…`, `track03.bin` **`3936a66687fe1f4182d3bb6959a839cd1cb68ba2`** (avant l'ajout des règles au défaut : `d6eab4bc…`).
+`track01.bin` `12878ce7…`, `track02.raw` `aa64beff…`, `track03.bin` **`ce69dc150e3cfde5d8790132344441f86b42f722`** (avant l'ajout des règles au défaut : `d6eab4bc…`).
 Deux constructions : même sha1 (mesuré).
 
 ## 5. Essai `qemu-sh4` (mesuré)

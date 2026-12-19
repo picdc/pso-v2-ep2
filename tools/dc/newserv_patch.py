@@ -284,9 +284,9 @@ def selftest(work, guard=(0x8C2F91EC, 0x00070075), hook=(0x8C2F91F0, 0x8C1A75E4,
     struct.pack_into("<I", bad, guard[0] - image_at, guard[1] ^ 0x100)
     r0c, after3 = run_loader(work / "c3", blob, bad, image_at)
     res.append(("autre jeu (mot de garde) : rien d'écrit", r0c == 2 and after3 == bytes(bad), f"r0={r0c}"))
-    # 4. hook owned by something else (extension of phase 155: 8CF80194)
+    # 4. hook owned by something else (extension of phase 155: 8CF80160)
     bad = bytearray(img)
-    struct.pack_into("<I", bad, hook[0] - image_at, 0x8CF80194)
+    struct.pack_into("<I", bad, hook[0] - image_at, 0x8CF80160)
     r0d, after4 = run_loader(work / "c4", blob, bad, image_at)
     res.append(("mot de branchement pris (extension) : rien d'écrit", r0d == 3 and after4 == bytes(bad), f"r0={r0d}"))
     # 5. destination occupied by other bytes

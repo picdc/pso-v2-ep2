@@ -24,7 +24,10 @@ Essais au hasard, à graine fixe : 500 pas de progression, 400 réglages de FAI,
 - demo142 + newserv : accepté, seuls les octets de la phase 156 s'ajoutent.
 - Une extension sur un exécutable déjà patché : refusée par `extension.py`.
 
-## 3. Défaut et limite trouvés
+## 3. Défaut (corrigé) et limite trouvés
+
+_Corrigé dans cette phase : 0x28 est recopié, le test s'appelle `test_mines_atteintes` et n'est plus marqué.
+Le texte qui suit décrit l'état trouvé._
 
 **Défaut (155, 156, newserv) : le drapeau 0x28, « Mines atteintes », n'est pas recopié.** `area_machine1_init`
 (8C1887FC) le pose. Forêt 0x14, Grottes 0x1E et Ruines 0x30 sont recopiés. Le script du Principal hors ligne

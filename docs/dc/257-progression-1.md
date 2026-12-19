@@ -20,11 +20,11 @@ client) ne servent qu'à illustrer, jamais de preuve.
 - **Deuxième cause (mesuré).** Le téléporteur principal (8C1BE398) lit d'autres drapeaux selon le mode : en ligne
   0x17, 0x20, 0x2A (boss vaincus), hors ligne 0x18, 0x21, 0x30 (posés par le Principal après le compte rendu, et
   à l'entrée des Ruines). Les quêtes hors ligne (8C22F250) dépendent aussi de 0x18, 0x21, 0x30.
-- **Solution retenue.** Extension `ext/progress155/` (576 octets, un seul mot changé dans le jeu : l'entrée 0x75
+- **Solution retenue.** Extension `ext/progress155/` (512 octets, un seul mot changé dans le jeu : l'entrée 0x75
   de la table des sous-commandes). À chaque pose de drapeau faite par ce client en ligne, hors défi et hors
-  bataille, les drapeaux de progression (boss, zones, Dark Falz ; 18 drapeaux) sont aussi écrits dans la fiche,
+  bataille, les drapeaux de progression (boss, zones, Dark Falz ; 19 drapeaux) sont aussi écrits dans la fiche,
   avec leur équivalent hors ligne (0x17→0x18, 0x20→0x21, 0x2A→0x30). Format de la sauvegarde inchangé.
-- **GDI (hors dépôt).** `pso/scratch/p155/gdi/disc.gdi`, piste 3 sha1 `efe3315d4c2bfd0b465b7d0af72226f83623ddbe`
+- **GDI (hors dépôt).** `pso/scratch/p155/gdi/disc.gdi`, piste 3 sha1 `717f013efcf13f0920ac3b19a6851d75fc8a2885`
   (`SHA1SUMS` à côté). Essai `qemu-sh4` du code : 15/15 cas. Essai Flycast et console : l'utilisateur (§4).
 
 ## 1. Où vivent les drapeaux (T001)
@@ -66,6 +66,7 @@ client) ne servent qu'à illustrer, jamais de preuve.
 | 0x1E | init des Grottes (8C1C5604) | Grottes atteintes |
 | 0x20 | `TBoss2DeRolLe` (mort) | De Rol Le vaincu |
 | 0x21 | `map_city_off`, label 9 (Principal) | **compte rendu de De Rol Le** → Mines hors ligne |
+| 0x28 | 8C1887FC `area_machine1_init` | Mines atteintes (recopié depuis la phase 158) |
 | 0x29, 0x2A | `TBoss3VoloptCore` | Vol Opt rencontré, vaincu |
 | 0x2C..0x2E, 0x2F | `TOMonumentAncient02` | les trois monuments, puis les trois ensemble (lus par la porte `TODoorVoShip`) |
 | 0x30 | 8C1BE444 `mainwarp_unlock(8)` | Ruines atteintes (posé aux deux modes à l'arrivée en zone 8) |
@@ -178,14 +179,14 @@ l'on crée.
 
 ### 2.4 Recommandation
 
-D, petite et sûre : un mot de table changé, 576 octets en 8CF80000, aucun format nouveau, rien d'envoyé au
+D, petite et sûre : un mot de table changé, 512 octets en 8CF80000, aucun format nouveau, rien d'envoyé au
 serveur. Faite (§3).
 
 ## 3. Extension (T003)
 
 ### 3.1 Code (`ext/progress155/progress155.cpp`, mwshc)
 
-`ext155_sub6x75(cmd)` remplace le gestionnaire de la 6x75 dans la table (mot 8C2F91F0 : 8C1A75E4 → 8CF80194) :
+`ext155_sub6x75(cmd)` remplace le gestionnaire de la 6x75 dans la table (mot 8C2F91F0 : 8C1A75E4 → 8CF80160) :
 
 1. appelle 8C1A75E4 `sub6x75_handler(cmd)` (comportement d'origine, inchangé) ;
 2. si `action == 0`, `ext155_record(flag)` : rien si la pose vient du réseau (`dispatching_local_subcommand` = 0),
@@ -198,10 +199,10 @@ Liste (18) : 0x14, 0x16, 0x17, 0x1E, 0x20, 0x29, 0x2A, 0x2C..0x30, 0x32..0x37. �
 | Symbole | Adresse |
 |---|---|
 | `_ext155_is_progress_flag` | 8CF80000 |
-| `_ext155_offline_flag` | 8CF80048 |
-| `_ext155_set_saved` | 8CF80068 |
-| `_ext155_record` | 8CF800D0 |
-| `_ext155_sub6x75` | 8CF80194 |
+| `_ext155_offline_flag` | 8CF80050 |
+| `_ext155_set_saved` | 8CF80070 |
+| `_ext155_record` | 8CF800D8 |
+| `_ext155_sub6x75` | 8CF80160 |
 
 ### 3.2 Outil (`tools/dc/progress155.py`)
 
@@ -222,11 +223,11 @@ GDI relu fichier par fichier), puis relecture du paquet dans le GDI et `SHA1SUMS
   Ultime, drapeau hors liste, effacement, hors ligne, défi, bataille, fiche absente, difficulté hors bornes, pose
   venue du réseau, liste exacte (18 sur 1 024), position du bit pour les 1 024 drapeaux (formule indépendante),
   balayage complet.
-- Exécutable = relink A + 198 octets (réserve, talon, mot d'entrée) ; paquet 616 octets ; extension
-  8CF80000..8CF80220, hors du tas ; talon sous `qemu-sh4` : valide, somme fausse, magie fausse OK.
+- Exécutable = relink A + 198 octets (réserve, talon, mot d'entrée) ; paquet 552 octets ; extension
+  8CF80000..8CF80200, hors du tas ; talon sous `qemu-sh4` : valide, somme fausse, magie fausse OK.
 - GDI `pso/scratch/p155/gdi/` : `disc.gdi` `9d50b816…`, `track01.bin` `12878ce7…`, `track02.raw` `aa64beff…`,
-  `track03.bin` **`efe3315d4c2bfd0b465b7d0af72226f83623ddbe`** ; relu : 1 845 fichiers identiques à l'attendu,
-  secteurs justes, paquet valide, branchement 8C2F91F0 → 8CF80194.
+  `track03.bin` **`717f013efcf13f0920ac3b19a6851d75fc8a2885`** ; relu : 1 845 fichiers identiques à l'attendu,
+  secteurs justes, paquet valide, branchement 8C2F91F0 → 8CF80160.
 
 ## 4. Procédure d'essai (T005, utilisateur)
 
@@ -239,7 +240,7 @@ Flycast avec `pso/scratch/p155/gdi/disc.gdi`, une carte mémoire dont on garde u
 3. Vidage RAM conseillé au salon après le retour : `*(u32 *)8C4EC4E4` = part2 ; l'octet part2 + 0x44 + 0x80 + 2
    doit avoir le bit 0x08 (drapeau 0x14 en Hard : octet 0x14/8 = 2, bit 7 − 4 = 3). Sans l'extension, il resterait
    à 0. Contrôle de l'extension : 8CF80000 commence par le code de `_ext155_is_progress_flag`, mot 8C2F91F0 =
-   8CF80194.
+   8CF80160.
 
 **B. Boss (le vrai cas).**
 1. En ligne, partie Normal (ou plus) : vaincre le Dragon dans la salle, revenir à Pioneer 2 par le téléporteur.

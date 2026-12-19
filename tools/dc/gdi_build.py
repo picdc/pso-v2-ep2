@@ -22,9 +22,10 @@ What the tool writes (DIR/disc.gdi, track01.bin, track02.raw, track03.bin, SHA1S
 GD-ROM fixes (measured, docs/254 §2; --no-gd-fix keeps the CDI bytes):
   IP.BIN   the word at +0x6004 (jump at the end of the bootstrap) leads to a routine at +0x61A0 that
            re-scrambles 1ST_READ.BIN in RAM (MIL-CD boot of a CD-R with an unscrambled file) and
-           patches the BIOS work area: AC00E1A0 -> AC010000 (value of the PAL GD-ROM); entries of
-           tracks 22..48 of the TOC (+0x150..+0x1BB) hold stray bytes: set to FFFFFFFF as on the
-           GD-ROM; the lead-out of the TOC follows the track (unchanged when full size).
+           patches the BIOS work area: AC00E1A0 -> AC010000 (value of the PAL GD-ROM). Entries of
+           tracks 22..48 of the TOC (+0x150..+0x1BB) are kept: the EP stores game data there, read at
+           8C008150 (Ultimate map variations 8C32FF08, four map names; phase 158). The lead-out of
+           the TOC follows the track (unchanged when full size).
   gdFs     the CD-R "binhack": gdg_fs_pvd (FAD of the volume descriptor read by gdFs at mount) is
            0x19ACE (105166) instead of 0xB06E (45166) in six programs; MAIGO.BIN also reads the track
            start 0x19ABE instead of 0xB05E. Set back to the GD-ROM values (DP_ADDRESS.JPN: XOR 0010241C).
@@ -270,14 +271,7 @@ def gd_fix_ip(ip, end_lba):
                      f"la routine de +0x61A0 qui rebrouille le fichier pour un CD-R)")
     elif w != IP_BOOT_GD:
         raise SystemExit(f"IP.BIN +0x{IP_BOOT:X} : {w:08X} inattendu")
-    stray = 0
-    for i in range(3, 99):
-        o = IP_TOC_ENT + 4 * i
-        if struct.unpack_from("<I", ip, o)[0] != 0xFFFFFFFF:
-            struct.pack_into("<I", ip, o, 0xFFFFFFFF)
-            stray += 1
-    if stray:
-        notes.append(f"IP.BIN TOC : {stray} entrées de piste parasites -> FFFFFFFF")
+    # +0x150..+0x1BB : données du jeu rangées par l'EP dans la TOC (lues en 8C008150), gardées telles quelles.
     first, last, lead = struct.unpack_from("<3I", ip, IP_TOC_ENT + 4 * 99)
     t3 = struct.unpack_from("<I", ip, IP_TOC_ENT + 8)[0]
     if t3 != 0x41000000 | (HD_LBA + 150) or first >> 16 != 0x4103 or last >> 16 != 0x4103:

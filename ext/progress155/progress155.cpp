@@ -44,10 +44,12 @@ extern long dispatching_local_subcommand;   // 8C4732C8
 
 // Drapeaux de progression posés par le code du jeu (pas par les scripts) :
 //   0x14 Forêt atteinte (area_forest01_init), 0x16/0x17 Dragon rencontré/vaincu, 0x1E Grottes atteintes,
-//   0x20 De Rol Le vaincu, 0x29/0x2A Vol Opt rencontré/vaincu, 0x2C..0x2E monuments, 0x2F les trois,
+//   0x20 De Rol Le vaincu, 0x28 Mines atteintes (area_machine1_init), 0x29/0x2A Vol Opt
+//   rencontré/vaincu, 0x2C..0x2E monuments, 0x2F les trois,
 //   0x30 Ruines atteintes (mainwarp_unlock(8)), 0x32..0x37 phases de Dark Falz (0x35 Normal, 0x37 au-delà).
 extern "C" long ext155_is_progress_flag(long f) {
-    if (f == 0x14 || f == 0x16 || f == 0x17 || f == 0x1E || f == 0x20 || f == 0x29 || f == 0x2A) return 1;
+    if (f == 0x14 || f == 0x16 || f == 0x17 || f == 0x1E || f == 0x20) return 1;
+    if (f >= 0x28 && f <= 0x2A) return 1;
     if (f >= 0x2C && f <= 0x30) return 1;
     if (f >= 0x32 && f <= 0x37) return 1;
     return 0;

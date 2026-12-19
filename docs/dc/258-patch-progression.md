@@ -11,14 +11,14 @@ ou un outil ; **supposé** = déduit, non essayé en jeu.
 ## En bref
 
 - **Même code, deux formes.** Le code de la phase 155 (`ext/progress155/progress155.cpp`, docs/dc/257), compilé
-  sans changement, est lié en **8C296E00..8C297024** (548 octets), dans la zone libre de l'exécutable. Un seul mot
-  du jeu change : l'entrée 0x75 de la table des sous-commandes, **8C2F91F0 : 8C1A75E4 → 8C296F94**
+  sans changement, est lié en **8C296E00..8C296FF0** (496 octets), dans la zone libre de l'exécutable. Un seul mot
+  du jeu change : l'entrée 0x75 de la table des sous-commandes, **8C2F91F0 : 8C1A75E4 → 8C296F60**
   (`ext155_sub6x75`). Les deux formes posent les mêmes octets (mesuré).
 - **Patch newserv** : `patches/newserv/ProgressionOnlineToOffline.s`, version **2OEF** seulement (US v2, celle de
   l'Enhancement Pack). Notre chargeur (100 octets) contrôle le jeu, écrit le code, vide le cache de données, puis
   change le mot de table. Idempotent. Assemblé par l'assembleur de newserv : même code B2 que le nôtre (mesuré).
 - **Exécutable patché** : `tools/dc/progress156.py build` → GDI `pso/scratch/p156/gdi/disc.gdi`, piste 3
-  **`e89cfc906b5b67ce781b3964e38e8645657735e7`**. Exécutable relu = `dp_address.dec` + code + mot de table + mot
+  **`3dd2a9c9ac2e18cba884590f0feb490ea2780578`**. Exécutable relu = `dp_address.dec` + code + mot de table + mot
   GD-ROM habituel, rien d'autre (mesuré).
 - **Essai `qemu-sh4`** : les 15 cas de la phase 155 passent sur le code installé par le patch newserv et sur
   l'exécutable lu dans le GDI : **15/15 et 15/15**. Chargeur : **6/6** cas.
@@ -31,11 +31,11 @@ ou un outil ; **supposé** = déduit, non essayé en jeu.
 | 8C296BA0..8C299674 | zone libre de l'exécutable (zéros, bourrage entre deux tables Shift-JIS) | docs/dc/244, decomp/docs/arch/40 §1.3 |
 | 8C296BA0..8C296BCB | trampolines des patchs newserv (`ExpShare` en 8C296BA0, 44 octets) | `ExpShare.s` de newserv ; octets non nuls des 13 vidages |
 | 8C296D00..8C296DDC | talon de chargement des extensions (`tools/dc/ext_stub.s`, 220 octets) | mesuré par `progress156.py` (`build_stub`) |
-| **8C296E00..8C297024** | **ce patch** (548 octets) | |
+| **8C296E00..8C296FF0** | **ce patch** (496 octets) | |
 
 Contrôles faits par l'outil à chaque construction :
 
-- 8C296E00..8C297024 : zéros dans `dp_address.dec` (disque) et dans `pso-ram.bin` (vidage vierge, jeu lancé) ;
+- 8C296E00..8C296FF0 : zéros dans `dp_address.dec` (disque) et dans `pso-ram.bin` (vidage vierge, jeu lancé) ;
 - aucun mot de l'exécutable (aligné sur 2) ne pointe dans cette plage. Dans toute la RAM de `pso-ram.bin`, les seuls
   mots qui pointent dans la zone libre sont en 8C80xxxx : le tampon de lecture de `DP_ADDRESS.JPN` (données encore
   chiffrées, valeurs au hasard), pas des pointeurs ;
@@ -47,7 +47,7 @@ Contrôles faits par l'outil à chaque construction :
 réécrit du code en 8C02DB60.. et deux appels ; `FastTekker`, `InvisibleMag`, `RaresInQuests`,
 `DisableIdleDisconnect`, `ItemLossPrevention`, `NoWeaponDrop` changent quelques octets de code sur place ;
 `ExpShare` met son trampoline en 8C296BA0 ; `GetExtendedPlayerInfoDC`, `SetExtendedPlayerInfoDC` s'exécutent dans
-leur tampon B2. **Aucun n'écrit dans 8C296E00..8C297024 ni dans 8C2F91F0.**
+leur tampon B2. **Aucun n'écrit dans 8C296E00..8C296FF0 ni dans 8C2F91F0.**
 
 **Avec une extension.** Le code ne recouvre pas le talon (8C296D00..8C296DDC). Une extension qui prend aussi
 l'entrée 0x75 (celle de la phase 155) et ce patch ne peuvent pas tenir le même mot : le chargeur newserv voit
@@ -88,14 +88,14 @@ Il contient : un en-tête de commentaires, quatre `.meta`, `.versions 2OEF`, `en
 `.data start`, puis tout le code B2 en lignes `.binary` (16 octets par ligne). Aucune instruction écrite dans la
 syntaxe de newserv : le code est assemblé par `sh-elf-as` (notre chargeur) et `mwshc` (le code de la phase 155).
 
-Code B2 (684 octets) :
+Code B2 (632 octets) :
 
 | Partie | Taille | Rôle |
 |---|---:|---|
 | mot 0 | 4 | `start`, relogé par le client (`entry_ptr`) |
 | chargeur (`tools/dc/newserv_patch.py`, `LOADER`) | 100 | voir ci-dessous |
-| données | 32 | garde 8C2F91EC = 00070075 ; mot 8C2F91F0 : 8C1A75E4 → 8C296F94 ; destination 8C296E00 ; longueur 548 |
-| charge | 548 | le code de la phase 155 lié en 8C296E00 |
+| données | 32 | garde 8C2F91EC = 00070075 ; mot 8C2F91F0 : 8C1A75E4 → 8C296F60 ; destination 8C296E00 ; longueur 496 |
+| charge | 496 | le code de la phase 155 lié en 8C296E00 |
 
 Le chargeur, appelé par le jeu, rend r0 :
 
@@ -130,13 +130,13 @@ Le chargeur, appelé par le jeu, rend r0 :
 `progress156.py newserv` et `selftest` relisent le `.s` :
 
 - charge = code lié en 8C296E00, octet pour octet ;
-- ce code = celui de l'extension de la phase 155 (liée en 8CF80000) : 548 octets, **4 mots différents**, tous des
+- ce code = celui de l'extension de la phase 155 (liée en 8CF80000) : 496 octets, **5 mots différents**, tous des
   adresses internes (appels entre fonctions `ext155_*`) décalées de 8C296E00 − 8CF80000 ; adresses des symboles
   décalées de même ;
-- garde, mot de table (8C2F91F0 : 8C1A75E4 → 8C296F94 = `_ext155_sub6x75`), destination, longueur, méta, version ;
+- garde, mot de table (8C2F91F0 : 8C1A75E4 → 8C296F60 = `_ext155_sub6x75`), destination, longueur, méta, version ;
 - **Assembleur de newserv** (`pso/scratch/p156/nscheck.sh`) : l'action en ligne de commande
   `assemble-all-client-functions` du binaire déjà compilé (pas le serveur), lancée dans un dossier de brouillon
-  avec notre seul fichier, produit une commande B2 de 736 octets dont le code est **identique à nos 684 octets**,
+  avec notre seul fichier, produit une commande B2 de 684 octets dont le code est **identique à nos 632 octets**,
   avec 1 relocation (mot 0) et la racine en 0.
 
 ### 2.5 Mode d'emploi (serveur de l'utilisateur)
@@ -152,7 +152,7 @@ Le chargeur, appelé par le jeu, rend r0 :
 4. Vérifier :
    - `$patch ProgressionOnlineToOffline` dans le salon : newserv affiche « Return value » ; **1** = appliqué (ou
      déjà appliqué), 2/3/4 = refusé (§2.2) ;
-   - avec `$debug` : `$readmem 8C2F91F0` doit montrer `94 6F 29 8C` ; `$readmem 8C296F94` le début du gestionnaire,
+   - avec `$debug` : `$readmem 8C2F91F0` doit montrer `60 6F 29 8C` ; `$readmem 8C296F60` le début du gestionnaire,
      `E6 2F D6 2F` (`mov.l r14,@-r15 ; mov.l r13,@-r15`).
 
 ## 3. Exécutable patché, GDI (T002)
@@ -171,13 +171,13 @@ Résultat (mesuré) :
 
 | Plage | Octets changés | Quoi |
 |---|---:|---|
-| 8C296E00..8C297024 | 514 | le code (les 34 autres octets du code sont des zéros) |
-| 8C2F91F0..8C2F91F3 | 3 | mot de table 0x75 : 8C1A75E4 → 8C296F94 |
+| 8C296E00..8C296FF0 | 464 | le code (les 32 autres octets du code sont des zéros) |
+| 8C2F91F0..8C2F91F3 | 3 | mot de table 0x75 : 8C1A75E4 → 8C296F60 |
 | 8C403CE8..8C403CEB | 3 | mot GD-ROM `gdg_fs_pvd` (`gdi_build`, docs/dc/254 §1.5) |
 | ailleurs | 0 | |
 
 - GDI : `pso/scratch/p156/gdi/disc.gdi` ; `disc.gdi` `9d50b816…`, `track01.bin` `12878ce7…`, `track02.raw`
-  `aa64beff…`, `track03.bin` **`e89cfc906b5b67ce781b3964e38e8645657735e7`** (`SHA1SUMS` à côté).
+  `aa64beff…`, `track03.bin` **`3dd2a9c9ac2e18cba884590f0feb490ea2780578`** (`SHA1SUMS` à côté).
 - Relecture : 1 845 fichiers identiques à l'attendu, secteurs justes ; code relu = code lié.
 - Deux constructions : même sha1 (§5).
 - Sans extension, rien n'est chargé au démarrage : le code est dans l'exécutable lui-même.
@@ -213,7 +213,7 @@ de la phase 155 (`ext/progress155/selftest.cpp`, inchangé) tourne en 0x10001000
 
 | Point | Niveau |
 |---|---|
-| Zone 8C296E00..8C297024 libre (disque, vidage vierge, aucun pointeur) | mesuré |
+| Zone 8C296E00..8C296FF0 libre (disque, vidage vierge, aucun pointeur) | mesuré |
 | Aucun patch DC de newserv dans cette plage ni sur 8C2F91F0 | mesuré (fichiers de newserv) |
 | 2OEF = version de l'EP (mot `Drea` en 8C2F3738) | mesuré |
 | Code B2 identique à celui de l'assembleur de newserv | mesuré (`nscheck.sh`) |
@@ -243,7 +243,7 @@ Garder une copie de la carte mémoire avant chaque essai.
 1. Installer le patch (§2.5), l'activer, se connecter avec le **disque non moddé** (CDI de l'EP ou GDI de base
    `pso/scratch/p149/base/`).
 2. Au salon : `$patch ProgressionOnlineToOffline` → 1 (facultatif ; avec `$debug`, `$readmem 8C2F91F0` →
-   `94 6F 29 8C`).
+   `60 6F 29 8C`).
 3. Partie **Hard**, descendre en Forêt 1 (pose 0x14 en Hard), revenir à Pioneer 2 par le téléporteur
    (changement d'étage = sauvegarde VMU en ligne), quitter proprement.
 4. Vidage RAM conseillé au salon : `*(u32 *)8C4EC4E4` = part2 ; l'octet part2 + 0x44 + 0x80 + 2 a le bit 0x08.
@@ -260,8 +260,8 @@ Garder une copie de la carte mémoire avant chaque essai.
 
 **Adresses de vidage** :
 
-- mot de table 8C2F91F0 (= 8C296F94) ;
-- code 8C296E00..8C297024 : identique aux lignes `.binary` du `.s` à partir de leur 133e octet (100 octets de
+- mot de table 8C2F91F0 (= 8C296F60) ;
+- code 8C296E00..8C296FF0 : identique aux lignes `.binary` du `.s` à partir de leur 133e octet (100 octets de
   chargeur et 32 de données avant) ;
 - `char_file_part2` 8C4EC4E4 (pointeur) ; drapeaux sauvés en part2 + 0x44 + d·0x80 ; `quest_flags` 8C4EC1E0 ;
   `difficulty` 8C480EC0.

@@ -19,7 +19,7 @@
 - [ ] Menus d'erreur de la sauvegarde (avec le lot 8)
 
 ## Lot 9 — Flycast piloté (fait, 2026-12-19)
-- [x] Pilotage par le Lua de Flycast, écran virtuel, réseau coupé, identité inventée (`tests/jeu/`, docs/dc/264)
+- [x] Pilotage par le Lua de Flycast, écran virtuel, réseau coupé, identité inventée (`tests/jeu/`, docs/dc/265)
 - [x] 15 zones × 4 difficultés, sans patch et avec 156 + 157 : 92 visites chacun, aucune panne, aucun écart
 - [x] Ruines 3 en Ultimate ; contre-épreuve avec l'ancien GDI fautif
 - [x] En ligne avec newserv local, sans Internet : connexion rapide (157), Dragon vaincu, Grottes ouvertes hors ligne

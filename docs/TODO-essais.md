@@ -1,7 +1,7 @@
 # À tester par l'utilisateur (Flycast ou console)
 
 Coche, et note ce que tu vois sous la ligne. Un plantage : note la zone, la difficulté et le dernier écran.
-Déjà vu par l'agent dans Flycast (docs/dc/264), à confirmer sur console : démarrage, entrée de chaque zone, Ruines 3.
+Déjà vu par l'agent dans Flycast (docs/dc/265), à confirmer sur console : démarrage, entrée de chaque zone, Ruines 3.
 
 ## 0. Avant tout
 

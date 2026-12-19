@@ -227,6 +227,8 @@ supprimés (leurs sha1 sont gardés dans `p154/int/demo-lots-SHA1SUMS.txt`).
 
 ## 8. Essai (T005, utilisateur)
 
+_Les défauts ci-dessous sont corrigés en phase 161 (`264-montagne-corrigee.md`)._
+
 1. Flycast (puis console) sur `pso/scratch/p154/gdi/disc.gdi`. Hors ligne, Quête → « Ep.II foes of zone 0x12 ».
 2. Téléporteur près de la porte des Telepipes (salle 10 de la ville). Attendu : la Montagne GC, musique de la
    Jungle, joueurs en salle 9.
@@ -245,6 +247,35 @@ supprimés (leurs sha1 sont gardés dans `p154/int/demo-lots-SHA1SUMS.txt`).
 4. **Son** : chaque famille a ses sons ; la musique ne doit pas grésiller ; les sons communs (menus, coups des
    joueurs) intacts. Un son muet d'ennemi de l'épisode I serait normal (aucun n'est placé).
 5. Atteindre le téléporteur de la salle 1 : retour à la ville, 1 000 Meseta.
+
+### Premier essai en jeu (2026-12-19, Flycast, écran virtuel, par l'agent)
+
+Outils et captures : `pso/scratch/p159/flycast/` (`pso.py`, `boite.py`, `quete.sh`, `montagne.sh`) et `pso/scratch/p154/essai/`.
+Mode Normal, hors ligne, HUmar niveau 200. **L'image telle quelle plante** ; la suite est vue avec deux contournements
+écrits en mémoire (défauts 1 et 3), pas dans l'image.
+
+**Vu et correct** : quête au comptoir, téléporteur aller et retour, carte, radar, portes laser ; les cinq familles
+présentes, texturées, animées ; vagues ; expérience ; dégâts reçus (Gibbon, Gee, Gibbles, sorts) ; Foie, Barta et gel ;
+vol du Gee ; transparence du Berill. Plus de 4 minutes de combat sans plantage avec les contournements.
+
+**Défauts (mesurés)** :
+
+1. **Plantage dès qu'une boîte est dessinée.** `TOContainerAncient_load_assets` (8C1E42A0) prend le modèle du Temple si
+   la zone vaut exactement 17 (`cmp/eq #17`, 8C1E4326). En zone 0x12 il cherche `bm_o_container_ancient.bml`, absent de
+   `GSL_VERSUS02.GSL` : modèle nul, saut à 0x3E99999A, redémarrage. Trois fois sur trois. Essai : 17 -> 18 en mémoire,
+   boîtes correctes, plus de plantage.
+2. **Tampon de sommets translucides trop petit.** 0xB0000 octets (`njInitVertexBuffer`, 0x2C000 x 4). Le décor en demande
+   jusqu'à 0xCB480 (mesuré) : interface, sabre et morceaux d'ennemis disparaissent selon la caméra. Les sommets
+   écrasent aussi 5 120 octets du tas après la fin du tampon (8CEC47A0). Non corrigé. Risque annoncé par `docs/11` §5.3.
+3. **Les Merillias ne se réveillent pas.** `player_update_floor` (8C02C100) range la **zone** (0x12) dans le champ étage
+   du joueur (+0x37C) ; `entity_find_nearest_player_in_view` et `meril_player_on_floor` le comparent à l'**étage**
+   (0x11). Elles restent en phase 12. Essai : champ forcé à 0x11, réveil immédiat, attaque, mort. Autres fonctions
+   touchées : à inventorier (**supposé**).
+4. **Mauvais noms au viseur.** Savage Wolf (Gibbon), Poison Lily (Merillia), Delsaber (Gibbles), Sinow Beat (Berill).
+   La fenêtre lit `get_enemy_name_text(+0x38C)`, l'indice de butin, et non le slot 13.
+5. Texte : « Mounta/in » coupé dans la description ; téléporteur nommé « PALACE ».
+
+**Pas vu** : sons (sortie audio coupée), Ultimate, récompense de fin, jeu en ligne, console.
 
 ### Adresses (mesurées sur cette construction, reproductible)
 

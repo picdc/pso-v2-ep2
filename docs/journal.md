@@ -151,12 +151,21 @@ GDI de test avec les cadres arrondis.
   155, 156 et 157 les respectent. Suite : 231 tests, 0 échec, 3 sautés (disque GC absent du worktree).
 - Faits d'origine notés : 0 meseta porté dans le fichier en ligne ; hors ligne, écriture forcée au sixième refus ;
   somme partielle du fichier Guild Card. Doc : `docs/dc/263-invariants-sauvegarde.md`.
+- Montagne (phase 154) essayée dans Flycast par l'agent : les cinq familles fonctionnent, mais l'image plante (boîtes). Quatre défauts mesurés, causes trouvées, non corrigés (docs/dc/256 §8).
 
 ## 2026-12-19 — Le jeu piloté dans Flycast (phase 160, lot 9)
 
 - `tests/jeu/` : Flycast sur écran virtuel, commandé par son Lua intégré. 92 visites de zones par disque, sans patch et
   avec 156 + 157 : aucune panne, aucun écart. Ruines 3 en Ultimate : bon décor dans les 3 variantes.
 - Incident : `Enable = no` ne coupe pas le modem émulé. Un essai a joint un serveur public avec la console enregistrée.
-  Depuis : espace réseau vide, et identité inventée pour tous les essais. Doc : `docs/dc/264-jeu-pilote.md`.
+  Depuis : espace réseau vide, et identité inventée pour tous les essais. Doc : `docs/dc/265-jeu-pilote.md`.
 - En ligne, contre un newserv local isolé : connexion rapide sans aucun bouton ; Dragon vaincu en Hard, puis Grottes
   ouvertes hors ligne, avec le disque 156 comme avec le patch newserv. Sans patch : rien n'est gardé.
+
+## 2026-12-19 — Montagne corrigée, avec l'interface arrondie (phase 161)
+
+Demande de l'utilisateur : « Oui » à une image corrigée.
+- Quatre défauts corrigés (caisses, tampon translucide, étage du joueur, nom sous le viseur) : `ext/zone161/`.
+- GDI `pso/scratch/p161/gdi/`, piste 3 `9d5ceb70…`, relu. Suite : 236 tests, 0 échec.
+- Flycast, sans contournement : 12 vagues, caisses, aller-retour en ville, aucun redémarrage. Console à essayer.
+- Doc : `docs/dc/264-montagne-corrigee.md`.

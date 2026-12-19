@@ -1,4 +1,4 @@
-# 264 — Le jeu piloté dans Flycast (phase 160, lot 9)
+# 265 — Le jeu piloté dans Flycast (phase 160, lot 9)
 
 _2026-12-19. Premiers essais automatiques **dans le vrai jeu**, sur un écran virtuel. Ni console, ni son._
 

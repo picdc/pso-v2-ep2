@@ -95,6 +95,14 @@ INSTANCE = {0xD7: 0x520 + 0xE4 + 2 * 0x2C, 0xD8: 0x410 + 0x24 + 0xE4 + 2 * 0x2C,
 OBJ_HEAP_FREE_MIN = 213960           # docs/11 §2.2 : obj_heap libre le plus bas des vidages (Caves 1)
 
 
+# Réglages d'une phase qui corrige cette image (tools/dc/zone161.py) ; vides : l'image de la phase 154
+CORE = EXT / "core.json"             # manifeste des tables et des lots
+INCLUDES = []                        # autres manifestes à lier
+EDITS = []                           # autres mots à changer (format de ext/zone152/zones.json)
+DROP = set()                         # ennemis du Temple retirés : types de création et chargeurs de ressources
+PATCH_FILES = None                   # fonction(iso, say) -> {fichier du disque : octets}
+
+
 def sha1(b):
     return hashlib.sha1(b).hexdigest()
 
@@ -148,9 +156,10 @@ def work_manifest(work, sources):
     core152 = json.loads((EP2 / "ext" / "zone152" / "core.json").read_text())
     g = {"name": "zone154-gen", "comment": "généré par tools/dc/zone154.py", "base": man["base"],
          "limit": man["limit"], "stub_at": man["stub_at"], "sources": [str(s) for s in sources],
-         "hooks": core152["hooks"], "include": [str(EXT / "core.json")]}
+         "hooks": core152["hooks"], "include": [str(CORE)] + [str(p) for p in INCLUDES]}
     (work / "gen154.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     man["include"] = [str((zone152.MANIFEST.parent / "../zones148/ext.json").resolve()), str(work / "gen154.json")]
+    man["edits"] = man["edits"] + EDITS
     p = work / "zones.json"
     p.write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return relocate.load_manifest(p)
@@ -183,7 +192,11 @@ def check_tables(reloc, img, gen_bp, say):
         while u32(tab + k * entry) != end_word:
             k += 1
         a = sym[name]
-        same = rd(a, k * entry) == img[tab - LOAD:tab - LOAD + k * entry]
+        rows = [img[tab - LOAD + j * entry:tab - LOAD + (j + 1) * entry] for j in range(k)]
+        if name.startswith("ext154_"):
+            rows = [x for x in rows if struct.unpack_from("<I", x)[0] not in DROP]
+        k = len(rows)
+        same = rd(a, k * entry) == b"".join(rows)
         got = [tuple(struct.unpack("<2I", rd(a + (k + j) * entry, 8))) for j in range(len(extra))]
         end = struct.unpack("<I", rd(a + (k + len(extra)) * entry, 4))[0] == end_word
         good = same and got == extra and end and None not in sum(extra, ())
@@ -670,6 +683,8 @@ def main():
         say(f"  boîte n° {k} (salle {room}) : pas de sol dessous sur le DC, retirée (comme en phase 152)")
     say(f"quête {QUEST.name} : sortie {info['trigger']}, menu {info['slots']}")
     repl["DP_ADDRESS.JPN"] = (reloc / "ext" / "DP_ADDRESS.JPN").read_bytes()
+    if PATCH_FILES:
+        repl.update(PATCH_FILES(iso, say))
     for f in zone152.MAP_FILES:
         add[f"/PSO/SCENE/{f}"] = (mapdir / f).read_bytes()
     add[zone152.SE_OUT] = mlt_data

@@ -1,0 +1,9 @@
+{
+  "name": "zone161",
+  "comment": "Phase 161 (docs/dc/264-montagne-corrigee.md) : corrections seules, sans la zone ; sert aux tests (tests/test_zone161.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [],
+  "include": ["core.json"]
+}

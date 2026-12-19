@@ -74,3 +74,24 @@ RES-12,Trois consoles en partie voient le même monde après chaque action : PV 
 RES-13,Deux consoles qui reçoivent la même suite restent égales quel que soit le découpage,sub6x0A_handler sub6x5F_handler sub6x63_handler sub6x5D_handler floor_item_remove_by_id TProtocol_parse_packet,8C012F0A:E10C>E10D,151,99
 RES-14,Un joueur qui arrive reçoit du chef le même monde : ennemis et objets de carte et objets au sol et drapeaux,floor_items_export_snapshot floor_items_import_snapshot sub6x6B_handler sub6x6C_handler sub6x6D_handler sub6x6E_handler sub6x6F_handler,8C192CE8:4000>4001,140,99
 RES-15,Les défauts de bornes d'origine nommés dans le test n'écrivent rien de plus que l'original,sub6x02_handler sub6x03_handler sub6x0A_handler sub6x5F_handler,8C037104:4308>4309,89,54
+TAS-1,"Demander et rendre au hasard : blocs alignés et disjoints, fusion des voisins, contenu intact ; tout rendu, le tas revient en un seul bloc",THeap_ctor THeap_heap_alloc THeap_heap_free,8C122A5A:1D62>0009,42,37
+TAS-2,Un tas plein rend 0 et ne change pas,THeap_heap_alloc THeap_heap_zalloc THeap_heap_free,8C122ACC:7007>7008,33,30
+TAS-3,"Un bloc demandé à zéro est à zéro, et lui seul est effacé",THeap_heap_zalloc,8C122B1C:8D05>8F05,2,2
+TAS-4,300 images en ville : le tas ne fuit pas ; la mémoire basse (8C004000 à 8C008000) reste à zéro,THeap_heap_alloc THeap_heap_free TObject_dtor,8C122ADC:8B0F>890F,54,27
+TACHE-1,"Naître, changer de parent, mourir au hasard : listes justes, sans cycle ; chaque destructeur une fois ; tout rendu au tas",TObject_ctor TObject_dtor TObject_set_parent TObject_delete_children,8C0330EA:E000>E001,70,62
+TACHE-2,"Une image exécute puis dessine chaque tâche une fois, parent avant enfants, dans l'ordre de naissance ; une tâche gelée arrête sa branche",TObject_run_tasks TObject_render_nodes,8C033204:C90F>CB0F,23,11
+TACHE-3,"La destruction demandée se fait à l'image suivante avec les enfants, une fois ; une tâche peut se détruire pendant son tour",TObject_run_tasks TObject_dtor TObject_delete_children,8C0331F8:EBFD>EBFE,46,37
+TACHE-4,Une tâche est condamnée dès qu'elle ou un de ses parents attend sa destruction,TObject_all_parents_unqueued_for_destruction,8C033484:C901>CB01,5,4
+TACHE-5,Une couche de tâches gelée ne tourne plus ; les autres tournent ; le bit retiré la relance,TMainTask_run_task,8C033756:8917>8B17,10,10
+ENN-1,L'état d'un ennemi va dans sa case parmi 2 896 (0xB50) ; hors bornes rien n'est écrit,TObjEnemy_send_state_update,8C012D04:7020>7021,39,37
+ENN-2,"L'expérience va une fois au joueur qui a frappé, vivant et à l'étage ; 80 % s'il n'a pas donné le dernier coup",enemy_award_experience,8C0128A0:896E>8B6E,23,16
+ENN-3,"Un ennemi mort demande son butin une fois, s'il y a un sol sous lui et si sa case n'est pas marquée",enemy_request_item_drop,8C1633AE:8B01>8901,66,49
+ENN-4,"La liste des entités reste triée et sans doublon, aux comptes justes ; chaque ennemi se retrouve par son identifiant",entity_list_insert entity_list_remove get_enemy_by_id,8C054188:7020>7021,98,87
+ENN-5,La sous-commande 6x09 tue l'ennemi nommé une seule fois,sub6x09_handler,8C0C689E:4308>4309,6,6
+CARTE-1,"Placements lus par le jeu : entrées intactes, identifiants et numéros qui se suivent avec la place des enfants",map_sets_load_single_area map_object_sets_load_o_dat map_enemy_sets_load_e_dat map_enemy_sets_assign_ids map_sets_clear create_table_get_flags,8C186C4E:E900>E901,179,137
+CARTE-2,Au plus 2 976 objets et 1 448 ennemis en tout : un étage de trop est refusé en entier,load_object_set_file load_enemy_set_file,8C186748:4008>4009,99,63
+CARTE-7,6x76 pose ses drapeaux sur la seule entrée de cet identifiant à cet étage,sub6x76_handler,8C09EEBA:3312>3316,48,40
+CARTE-3,"Une vague naît à son événement, une fois ; la suivante attend que tous ses ennemis soient vaincus ; un vaincu ne renaît pas",set_event_trigger TSetEvtDestroy_run_task TSetEvtDestroy_has_remaining_targets TSetEvtDestroy_ctor TSetEvtDestroy_dtor map_enemy_sets_spawn_wave map_enemy_sets_spawn_wave_into_list set_evt_script_run is_room_cleared sub6x67_handler enemy_set_entry_and_flags,8C187396:4408>4409,217,155
+CARTE-4,Chacun des 256 interrupteurs de chacun des 18 étages a son bit ; hors bornes : rien,switch_flag_set switch_flag_clear switch_flag_get switch_flag_is_set_current_floor,8C03D2B4:8B2A>892A,70,69
+CARTE-5,"Une porte verrouillée attend son interrupteur, s'ouvre pour un joueur proche et se referme derrière lui",TODoorBase_update_lock_state TObjDoor_update_door_state TObjDoor_check_players_in_radius,8C0EF110:8905>8B05,128,75
+CARTE-6,"Un point au-dessus d'un sol trouve ce sol à la bonne hauteur ; entre plusieurs, le dernier de la liste (défaut d'origine) ; sans sol ou sans le bon masque : rien",csnVecterUnder csn_collect_cells_at_xz csn_under_test_cell_polys TObjMapCsn_set_entries_from_table,8C0112BA:8B01>8901,166,151

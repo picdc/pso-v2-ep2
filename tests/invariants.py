@@ -314,3 +314,4 @@ def verifier(image=None, segments=None, neuf=(), ids=None, mutation=None, assez=
 import invariants_sauvegarde  # noqa: E402,F401 (ajoute ses règles à REGLES)
 import invariants_objets  # noqa: E402,F401
 import invariants_reseau  # noqa: E402,F401
+import invariants_moteur  # noqa: E402,F401

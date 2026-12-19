@@ -54,8 +54,9 @@ qemu refuse aussi `fsca` et les instructions privilégiées. Ces cas sont dans `
 **Limite :** « testee » veut dire « un changement s'y verrait le plus souvent », pas « la fonction est juste ».
 
 Trois fonctions ne rendent pas les registres de l'appelant : `__TransferControl` (voulu, exceptions),
-`_quick_strcpy1` (morceau écrit à la main) et `chara_model_cache_prefetch_next_part` (8C09C93C, r8, **cause non
-établie** : peut-être un débordement dû à nos entrées).
+`_quick_strcpy1` (morceau écrit à la main) et `chara_model_cache_prefetch_next_part` (8C09C93C, r8). Pour
+la dernière, la cause est notre entrée : elle écrit dans sa pile en 60 + 2 × clé, donc sur r8 pour les clés 14 et 15.
+Son seul appelant (8C09CA88) ne passe que 0 à 4, et tous les registres sont alors rendus (mesuré). Pas un bogue du jeu.
 
 ## 4. Les patchs du dépôt
 

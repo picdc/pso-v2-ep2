@@ -11,7 +11,7 @@
 - [x] Générateur d'entrées (`tests/essais.py`)
 - [x] Les 15 119 fonctions classées, avec couverture et mutations (`tests/recensement.csv`)
 - [ ] 718 fonctions « à préparer », 7 054 « partielles » : reprises par domaine dans les lots 2 à 8
-- [ ] 8C09C93C perd r8 : cause à établir
+- [x] 8C09C93C perd r8 : seulement avec une clé de partie hors de 0..4, impossible en jeu (docs/dc/262)
 
 ## Lot 4 — Sauvegarde et progression (fait, 2026-12-19)
 - [x] Fausse carte mémoire, cinq chemins de sauvegarde en jeu et sauvegarde hors ligne (`tests/invariants_sauvegarde.py`)

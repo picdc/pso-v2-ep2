@@ -49,7 +49,7 @@ Flycast, écran virtuel. Le pilote déplaçait le joueur, lui rendait ses PV et 
 
 | Contrôle | Résultat |
 |---|---|
-| porte | fermée, elle bloque ; ouverte après la vague ; radar rouge puis vert |
+| porte | fermée, elle arrête le joueur des deux côtés ; ouverte après la vague, il la traverse dans les deux sens ; radar rouge puis vert |
 | pièges 0x0228 | 7 à l'arrivée, 9 puis 11 avec les événements ; joueur tenu, 70 PV perdus, puis libéré |
 | barrière | le contact déclenche l'alarme et les deux pièges à feu (35 PV par coup) |
 | caisses | 2 caisses 0x0203 cassées, débris et butin |

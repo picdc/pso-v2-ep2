@@ -29,7 +29,8 @@ def classe(essais, couv, mut, vues):
     return "partielle"
 
 
-def lot(args):
+def lot(args, detail=None):
+    """detail : dictionnaire rempli avec {(fonction, adresse): vu} pour chaque mutation."""
     fns, muter = args
     b = E.regler(Banc())
     etat = {f: dict(issues=collections.Counter(), ou={}, couv=set(), ok=[], abi=set()) for f in fns}
@@ -90,6 +91,11 @@ def lot(args):
                         del reste[f, a]
                     lib().sh4_reset(b.c)
                     b.poke(a, img[a - BASE:a - BASE + 2])
+        if detail is not None:
+            for f in fns:
+                for a in corps[f]:
+                    if E.mutation(struct.unpack_from("<H", img, a - BASE)[0]) is not None:
+                        detail[f, a] = a in etat[f]["couv"] and (f, a) not in reste
     out = []
     for f in fns:
         s, n = etat[f], len(corps[f])

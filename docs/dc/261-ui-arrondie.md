@@ -54,12 +54,18 @@ Flycast 2.7 sur un écran virtuel (Xvfb, rendu logiciel, BIOS simulé), lancé p
 touches et captures : `k.sh`. Le GDI démarre. Écran titre, puis messages d'avant jeu : cadres arrondis corrects, y
 compris une fenêtre dans une autre et une fenêtre de saisie ; clavier virtuel normal. Capture :
 `pso/scratch/p159/flycast-cadres.png`.
-Arrêt à l'écran du numéro de série Ver.2 : console émulée neuve, jamais enregistrée. Le jeu lui-même (ville, menu
-principal, boutiques) n'est donc pas encore vu. Le paquet Flycast demande `libcdio.so.19`, absent ici (2.4.0 donne
+
+**Suite, même jour.** Console émulée enregistrée à l'écran du jeu avec le numéro de l'utilisateur ; personnage d'essai
+de newserv rechiffré pour ce numéro (`make_test_character.py --rekey-serial`, profil `ruins`) : accepté par le jeu.
+Hors ligne, vus et corrects : choix de la carte mémoire, menu principal, équipement, objets et sous-menu, nom du lieu au
+téléporteur, boutique d'armes. Icônes, curseurs et barres de sélection : couleurs d'origine. Le contour d'ouverture a
+bien ses coins coupés pendant quelques trames. Aucun plantage (bureau du Principal, Pioneer 2, boutiques).
+Captures : `pso/scratch/p159/essai-flycast.png`. Pas vus : message de quête, symbol chat, création de personnage, jeu
+en ligne, vraie console.
+
+Le paquet Flycast demande `libcdio.so.19`, absent ici (2.4.0 donne
 `.so.21`) : remplacé par une bibliothèque factice locale.
 
 ## À essayer (utilisateur)
 
-Menu principal, inventaire, boutique, message de quête, symbol chat. Regarder aussi les icônes d'objets et les barres
-de sélection : elles passent par la nouvelle palette et doivent être comme avant. Puis créer un personnage et revenir
-en jeu, pour le passage d'une planche à l'autre.
+Sur console. Message de quête, symbol chat, puis créer un personnage et revenir en jeu (passage d'une planche à l'autre).

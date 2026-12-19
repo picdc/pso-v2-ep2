@@ -17,7 +17,7 @@ REPO = ICI.parents[1]
 F = REPO.parent / "scratch" / "p160" / "flycast"
 BASE = F / "base-essai"                              # console à l'identité inventée (identite.py) : jamais dans le dépôt
 NEWSERV = F.parent / "newserv"                       # sources et binaire de newserv
-BASE2 = F / "base-essai2"                            # une autre console inventée, pour jouer à deux
+BASES = {1: BASE, 2: F / "base-essai2", 3: F / "base-essai3"}      # autres consoles inventées, pour jouer à plusieurs
 IP = "10.77.0.1"                                     # adresse du serveur, sur la boucle locale de l'espace isolé
 CFG = """[audio]
 backend = null
@@ -51,9 +51,9 @@ class Panne(Exception):
 
 
 class Partie:
-    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=1):
+    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None):
         """chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console."""
-        base = BASE2 if chez or console == 2 else BASE
+        base = BASES[console or (2 if chez else 1)]
         self.d = F / "parties" / nom
         if self.d.exists():
             shutil.rmtree(self.d)

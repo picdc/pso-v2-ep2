@@ -227,3 +227,8 @@ Demande de l'utilisateur : « Oui » aux autres parcours, puis « continue les i
 - `ext/zone165/rocks165.cpp`, `tools/dc/zone165.py`. `zone163.py` accepte plusieurs sources et une autre table.
 - Vu dans Flycast : passage fermé, rochers brisés par une vague et par une cible, passage ouvert.
 - GDI `pso/scratch/p165/gdi/`, piste 3 `4ee6ccf6…`. Image 164 refaite à l'identique. Doc : `docs/dc/268-montagne-rochers.md`.
+
+## 2026-12-19 — À trois, départ du meneur (phase 160, lot 9)
+
+- `tests/jeu/multi.py --depart` : la console du meneur s'éteint pendant le combat du Dragon. Les deux autres ont le même
+  nouveau meneur, finissent le combat et ont la victoire dans leur fiche (156 ; non relue hors ligne). Doc : `docs/dc/265-jeu-pilote.md` §9.

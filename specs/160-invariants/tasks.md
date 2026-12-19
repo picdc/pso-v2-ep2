@@ -28,6 +28,7 @@
       hors ligne (156), témoin sans patch
 - [x] Annulation de la numérotation (157) : pas de rappel, reconnexion possible
 - [x] Partie à deux : rejoindre n'écrit rien dans la fiche, un boss compte pour les présents (`tests/jeu/multi.py`)
+- [x] À trois : le meneur s'éteint pendant le combat du Dragon, les deux autres finissent et gardent la victoire
 - [x] Console sans fournisseur d'accès, ou avec la connexion 2 seule (`tests/jeu/fai.py`) ; extension 155
 
 ## Lot 3 — Objets (fait, 2026-12-19)

@@ -68,7 +68,7 @@ FLOOR = zone152.FLOOR
 TYPES = {0xD4: "Sinow Berill / Spigell", 0xD5: "Merillia / Meriltas", 0xD7: "Ul / Zol Gibbon", 0xD8: "Gibbles",
          0xD9: "Gee"}
 VARIANTS = {(0xD4, 0): "Sinow Berill", (0xD4, 1): "Sinow Spigell", (0xD5, 0): "Merillia", (0xD5, 1): "Meriltas",
-            (0xD7, 0): "Ul Gibbon", (0xD7, 1): "Zol Gibbon", (0xD8, 0): "Gibbles", (0xD9, 0): "Gee"}
+            (0xD7, 0): "Ul Gibbon", (0xD7, 1): "Zol Gibbon", (0xD7, 2): "Zol Gibbon (2)", (0xD8, 0): "Gibbles", (0xD9, 0): "Gee"}
 WANT = {0xD7: 52, 0xD5: 10, 0xD9: 4, 0xD4: 2, 0xD8: 1}           # docs/dc/255 §3 (jeu GC hors ligne)
 FLYING = enemy154b.FLYING                                          # {0xD9} : hauteur GC gardée
 CREATE = [(0xD4, "ext154b_berill_create", 4), (0xD5, "ext154b_merillia_create", 0),
@@ -105,10 +105,38 @@ OBJ_CREATE = []                      # objets ajoutés à la table de création 
 OBJ_ASSETS = None                    # (table de ressources des objets de la zone, vérification(rd, u32, img, sym, say))
 EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la banque 3 : (id GC, nom)
 EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
-EXTRA_MAPS = []                      # autres cartes GC (même PVM que zone152.MAP), dans le même dossier
+EXTRA_MAPS = []                      # autres cartes GC, dans le même dossier : base (même PVM que zone152.MAP) ou (PVM, base)
+LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante de carte ; vide : zone152.GC_ZONE pour toutes
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
 EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
+
+
+def map_pair(m):
+    """(PVM, base) d'une carte de EXTRA_MAPS."""
+    return m if isinstance(m, tuple) else (zone152.MAP[:-3], m)
+
+
+def map_names():
+    """Fichiers DC de toutes les cartes."""
+    out = list(zone152.MAP_FILES)
+    for pvm, m in map(map_pair, EXTRA_MAPS):
+        out += [f.replace(zone152.MAP.upper(), m.upper()) for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())]
+        out += [pvm.upper() + ".PVM"] * (pvm.upper() + ".PVM" not in out)
+    return out
+
+
+def light_by_variant(s):
+    """Copie de zone152.cpp : la lumière suit la variante de carte (deux entrées de 17 mots chacune)."""
+    a, b = "ext152_light + (", "void ext152_area_init(void) {\n"
+    if s.count(a) != 1 or s.count(b) != 1:
+        raise SystemExit("copie de zone152.cpp : lumière inattendue")
+    s = s.replace(a, "ext152_light + 34 * ext166_variant() + (")
+    return s.replace(b, "extern long map_variations[18][2];                        // 8C4F23C0 : par étage\n"
+                        "extern unsigned long current_floor;                      // 8C45C904\n"
+                        "// @sym 8C4F23C0 map_variations\n// @sym 8C45C904 current_floor\n"
+                        "long ext166_variant(void) {\n    long v = map_variations[current_floor][0];\n"
+                        f"    return v > 0 && v < {len(LIGHT_ZONES)} ? v : 0;\n}}\n\n" + b)
 
 
 def sha1(b):
@@ -152,7 +180,10 @@ def area_source(work):
         if s.count(a) != 1:
             raise SystemExit("copie de zone152.cpp : noms de cartes inattendus")
         s = s.replace(a, f"ext152_map_pairs[{2 + 2 * len(EXTRA_MAPS)}] = {{ map_pvm, map_base"
-                      + "".join(f', map_pvm, "{m}"' for m in EXTRA_MAPS) + " };")
+                      + "".join(f', map_pvm, "{m}"' if p == zone152.MAP[:-3] else f', "{p}", "{m}"'
+                                for p, m in map(map_pair, EXTRA_MAPS)) + " };")
+    if LIGHT_ZONES:
+        s = light_by_variant(s)
     low = "\n".join(l for l in s.lower().splitlines() if not l.lstrip().startswith("//"))   # code seul
     if "dolm" in low or "ext145" in low or "ext152_enemy" in low:
         raise SystemExit("copie de zone152.cpp : il reste du Dolmolm ou une table d'ennemis")
@@ -244,7 +275,7 @@ def check_tables(reloc, img, gen_bp, say):
     good = names == ["map_jungle04", "map_jungle04_00"]
     for k, m in enumerate(EXTRA_MAPS, 1):
         names += [rd(u32(pairs + 8 * k + j), 20).split(b"\0")[0].decode() for j in (0, 4)]
-        good &= names[-2:] == ["map_jungle04", m]
+        good &= names[-2:] == list(map_pair(m))
     ok &= good
     say(f"- ext152_map_pairs ({pairs:08X}) : {names}")
     bg = rd(sym["ext152_bgm_name"], 12).split(b"\0")[0]
@@ -519,14 +550,16 @@ def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=N
         px, py, pz = struct.unpack_from("<3f", x, 0x14)
         wx, wz = zone144.to_world(rms[room], px, pz)
         fy = col.floor_under(wx, rms[room][1] + py + 5, wz)
+        if fy is None:
+            fy = enemy154b.near_floor(col, wx, rms[room][1] + py + 5, wz)
         dy = 1e9 if fy is None else abs(fy - (rms[room][1] + py))
-        if t in FLYING:
+        if enemy154b.aloft(x):
             high += 1
         else:
             far += dy > 10
         same = (t == struct.unpack_from("<H", g)[0] and x[6:8] == g[6:8] and x[0xC:0x18] == g[0xC:0x18]
                 and x[0x1C:0x44] == g[0x1C:0x44] and struct.unpack_from("<H", x, 8)[0] == floor
-                and (t not in FLYING or x[0x18:0x1C] == g[0x18:0x1C]))
+                and (not enemy154b.aloft(x) or x[0x18:0x1C] == g[0x18:0x1C]))
         if not same:
             diff.append(i)
     good = types == want and far == 0 and not diff and n == len(gc_e) // 0x48
@@ -535,7 +568,7 @@ def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=N
         + ", ".join(f"{VARIANTS.get(k, hex(k[0]))} {v}" for k, v in sorted(var.items())))
     say(f"  comparés au jeu GC (type, enfants, salle, vague, x, z, rotation, param1..7 ; y des Gee) : "
         f"{'identiques' if not diff else f'{len(diff)} DIFFÉRENTS {diff[:8]}'} ; au sol à moins de 10 : "
-        f"{'tous' if far == 0 else f'{far} NON'} (hors {high} Gee en l'air) ; attendu {want} : "
+        f"{'tous' if far == 0 else f'{far} NON'} (hors {high} Gee ou Berill en l'air) ; attendu {want} : "
         f"{'oui' if types == want else 'NON'}")
     objs = [d for k, f, d in blocks if k == 1 and f == floor]
     if objs:
@@ -663,11 +696,11 @@ def main():
     out = zone152.cli("map", gc / "Scene", zone152.MAP, mapdir, "--budget", hex(zone152.DBUF),
                       "--log", work / "map-log.json")
     say("carte : " + out.strip().splitlines()[-1])
-    for m in EXTRA_MAPS:
+    for _p, m in map(map_pair, EXTRA_MAPS):
         out = zone152.cli("map", gc / "Scene", m, mapdir, "--budget", hex(zone152.DBUF), "--log", work / f"{m}-log.json")
         say(f"carte {m} : " + out.strip().splitlines()[-1])
-    map_files = list(zone152.MAP_FILES) + [f.replace(zone152.MAP.upper(), m.upper()) for m in EXTRA_MAPS
-                                           for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())]
+    map_files = map_names()
+    map_files += sorted(p.name for p in mapdir.glob("*.TAM"))      # animations de textures, si la carte en a
     if sorted(p.name for p in mapdir.iterdir()) != sorted(map_files):
         raise SystemExit("carte : fichiers inattendus")
 
@@ -693,7 +726,7 @@ def main():
             say(f"BattleParam GC {ix[0]:#x} (lot B) difficulté {d} {nm[k]} : PV {st_[3]}, ATP {st_[0]}, EXP {exp}")
 
     # 4. lumière, sons, musique
-    (work / "gc_light.cpp").write_text(zone152.gc_light_source((gc / "lightentry.bin").read_bytes())[0])
+    (work / "gc_light.cpp").write_text(zone152.gc_light_source((gc / "lightentry.bin").read_bytes(), LIGHT_ZONES)[0])
     mlt_data, mlt_end, mlt_info = build_sounds(iso, gc, say)
     if mlt_end > AICA_LIMIT:
         raise SystemExit(f"RAM son : fin {mlt_end:#x} au-delà du premier anneau de flux {AICA_LIMIT:#x}")

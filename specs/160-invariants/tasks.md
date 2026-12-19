@@ -18,6 +18,11 @@
 - [x] Fiche, version 1, Guild Cards, banque, drapeaux, zones, difficultés, quêtes : 16 règles (docs/dc/263)
 - [ ] Menus d'erreur de la sauvegarde (avec le lot 8)
 
+## Lot 7 — Ennemis, objets de carte, tâches, tas (fait, 2026-12-19)
+- [x] 21 règles (`tests/invariants_moteur.py`, docs/dc/274)
+- [x] Les 264 classes créables naissent, vivent 60 images et meurent sans faute ni fuite (`tests/classes.csv`)
+- [ ] Mort des boss hors du jeu (vue dans Flycast, lot 9)
+
 ## Lot 9 — Flycast piloté (fait, 2026-12-19)
 - [x] Pilotage par le Lua de Flycast, écran virtuel, réseau coupé, identité inventée (`tests/jeu/`, docs/dc/265)
 - [x] 15 zones × 4 difficultés, sans patch et avec 156 + 157 : 92 visites chacun, aucune panne, aucun écart
@@ -28,7 +33,12 @@
       hors ligne (156), témoin sans patch
 - [x] Annulation de la numérotation (157) : pas de rappel, reconnexion possible
 - [x] Partie à deux : rejoindre n'écrit rien dans la fiche, un boss compte pour les présents (`tests/jeu/multi.py`)
+- [x] À trois : le meneur s'éteint pendant le combat du Dragon, les deux autres finissent et gardent la victoire
 - [x] Console sans fournisseur d'accès, ou avec la connexion 2 seule (`tests/jeu/fai.py`) ; extension 155
+
+## Lot 2 — Combat et personnages (fait, 2026-12-19)
+- [x] 34 règles : toucher, dégâts, éléments, états, techniques, niveaux, mort (`tests/invariants_combat.py`, docs/dc/270)
+- [ ] Versions propres aux ennemis et aux boss ; 151 classes d'armes ; techniques en vol
 
 ## Lot 3 — Objets (fait, 2026-12-19)
 - [x] 28 règles : sac, banque, équipement, boutiques, tekker, mags, butin, meuleuses (`tests/invariants_objets.py`, docs/dc/271)
@@ -38,5 +48,5 @@
 - [x] 15 règles : commandes, sous-commandes, chiffrement, trois consoles simulées (`tests/invariants_reseau.py`, docs/dc/272)
 - [ ] Paquets des boss (routage seulement), mort d'un joueur envoyée, délais de la pile
 
-## Lots 2, 6, 7, 8 et 10
+## Lots 6, 8 et 10
 En cours ou pas commencés. Voir `plan.md` §7.

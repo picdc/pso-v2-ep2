@@ -74,6 +74,16 @@ class Jeu(unittest.TestCase):
         self.assertEqual(r["derolle_ensemble"]["invite"], [0x14, 0x20, 0x21])
         self.assertEqual((r["hors_ligne"], r["zones"]), ([0x14, 0x20, 0x21], [1, 6]))
 
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_depart_du_meneur(self):
+        """À trois, la console du meneur s'éteint en plein combat : nouveau meneur partout, victoire gardée par les deux autres."""
+        r = multi.depart(GDI, "test-trio")
+        self.assertNotIn("panne", r)
+        self.assertEqual(r["equipe"], [(0, 0, [0, 1, 2]), (1, 0, [0, 1, 2]), (2, 0, [0, 1, 2])])
+        self.assertLess(max(r["ecart_ville"], r["ecart_dragon"]), 5)
+        self.assertEqual(r["apres_depart"], [(1, 1, [1, 2]), (2, 1, [1, 2])])
+        self.assertEqual((r["retour"], r["equipe_retour"]), ([[0x16, 0x17, 0x18]] * 2, r["apres_depart"]))
+
     def test_sans_fournisseur(self):
         """Flash sans connexion : les écrans normaux du jeu reviennent malgré la connexion rapide (157), et hors ligne marche."""
         self.assertEqual(fai.jouer(GDI, "test-fai-0", "aucune", 97),

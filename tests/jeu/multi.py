@@ -1,4 +1,4 @@
-"""Partie à deux contre un newserv local isolé (phase 160, lot 9) : python3 tests/jeu/multi.py GDI NOM [--vmu-hote FICHIER]
+"""Jouer à plusieurs contre un newserv local isolé (phase 160, lot 9) : python3 tests/jeu/multi.py GDI NOM [--vmu-hote FICHIER | --depart]
 
 Deux Flycast, deux consoles inventées, la même équipe en Hard. Trois questions sur la progression partagée (156) :
 rejoindre une équipe n'écrit rien dans la fiche hors ligne ; un boss vaincu sans l'invité ne compte que pour l'hôte ;
@@ -17,7 +17,7 @@ from enligne import DRAGON, FORET1, HARD, POS, aller, attendre, drapeaux
 from pilote import Panne, Partie
 from visite import JOUEUR
 
-DEROLLE = 12
+DEROLLE, MENEUR = 12, 0x8C428D58                               # leader_slot
 
 
 def salon(p):
@@ -45,11 +45,64 @@ def vivants(p, diff=HARD):
     return [i for i in range(0x400) if b[i >> 3] >> (7 - (i & 7)) & 1]
 
 
-def ecart_positions(a, b):
-    """Les deux consoles placent-elles chaque joueur au même endroit ? Plus grand écart, en unités du jeu."""
+def ecart_positions(*consoles, n=2):
+    """Les consoles placent-elles chaque joueur au même endroit ? Plus grand écart, en unités du jeu."""
     def lieux(p):
-        return [struct.unpack("<3f", p.lire(p.r32(JOUEUR + 4 * i) + POS, 12)) for i in range(2)]
-    return round(max(math.dist(x, y) for x, y in zip(lieux(a), lieux(b))), 1)
+        return [struct.unpack("<3f", p.lire(p.r32(JOUEUR + 4 * i) + POS, 12)) for i in range(n)]
+    ref = lieux(consoles[0])
+    return round(max(math.dist(x, y) for p in consoles[1:] for x, y in zip(ref, lieux(p))), 1)
+
+
+def equipe(p):
+    """(place de cette console, place du meneur, places occupées)."""
+    return p.r32(enligne.EMPLACEMENT), p.r32(MENEUR), [i for i in range(4) if p.r32(JOUEUR + 4 * i)]
+
+
+def depart(gdi, nom, ecrans=(97, 98, 99), coeurs=("0-3",) * 3):
+    """À trois contre le Dragon : l'hôte, meneur de l'équipe, disparaît en plein combat (console éteinte).
+    Les deux autres doivent garder une équipe cohérente, finir le combat et garder la victoire."""
+    r = {}
+    # le serveur vit avec la première console : c'est donc la deuxième qui crée l'équipe, et qui s'éteint
+    with Partie(gdi, nom + "-1", ecrans[0], coeurs[0], serveur=True) as b, \
+            Partie(gdi, nom + "-2", ecrans[1], coeurs[1], chez=b, console=2) as a, \
+            Partie(gdi, nom + "-3", ecrans[2], coeurs[2], chez=b, console=3) as c, ThreadPoolExecutor(3) as t:
+        def tous(f, *args, qui=(a, b, c)):
+            return [x.result() for x in [t.submit(f, p, *args) for p in qui]]
+        try:
+            tous(salon)
+            enligne.creer_partie(a)
+            rejoindre(b)
+            rejoindre(c)
+            attendre(a, lambda: len(equipe(a)[2]) == 3 and len(equipe(b)[2]) == 3, "trois joueurs partout")
+            r["equipe"] = tous(equipe)
+            r["ecart_ville"] = ecart_positions(a, b, c, n=3)
+            for p in (a, b, c):
+                aller(p, DRAGON, 0)
+            a.images(400)
+            r["ecart_dragon"] = ecart_positions(a, b, c, n=3)
+            for i, p in enumerate((a, b, c)):
+                p.photo(f"dragon-{i}")
+            a.p.kill()                                        # plus de courant : aucun message d'adieu
+            a.p.wait()
+            attendre(b, lambda: all(len(equipe(p)[2]) == 2 for p in (b, c)), "départ vu par les autres", n=90)
+            r["apres_depart"] = tous(equipe, qui=(b, c))
+            b.images(300)
+            boss.combat(b, DRAGON, HARD)
+            b.images(300)
+            r["victoire"] = tous(drapeaux, qui=(b, c))
+            for i, p in enumerate((b, c)):
+                p.photo(f"victoire-{i}")
+            tous(aller, 0, qui=(b, c))
+            r["retour"] = tous(drapeaux, qui=(b, c))
+            r["equipe_retour"] = tous(equipe, qui=(b, c))
+        except Panne as e:
+            r["panne"] = str(e)
+            for p in (a, b, c):
+                if p.x.poll() is None:
+                    p.photo("panne")
+        d = c.d
+    (d / "resultat.json").write_text(json.dumps(r))
+    return r
 
 
 def jouer(gdi, nom, ecrans=(97, 98), coeurs=("0-1", "2-3"), vmu_hote=None):
@@ -117,9 +170,10 @@ def main():
     ap.add_argument("gdi")
     ap.add_argument("nom")
     ap.add_argument("--vmu-hote")
-    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[97, 98])
+    ap.add_argument("--depart", action="store_true", help="à trois, le meneur s'éteint pendant le combat du Dragon")
+    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[97, 98, 99])
     a = ap.parse_args()
-    r = jouer(a.gdi, a.nom, a.ecrans, vmu_hote=a.vmu_hote)
+    r = depart(a.gdi, a.nom, a.ecrans) if a.depart else jouer(a.gdi, a.nom, a.ecrans, vmu_hote=a.vmu_hote)
     for k, v in r.items():
         print(k, {x: [f"{i:x}" for i in y] for x, y in v.items()} if isinstance(v, dict) else v)
     sys.exit("panne" in r)

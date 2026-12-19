@@ -43,6 +43,10 @@ R_PICK, R_RAND, R_GO = 40, 42, 44    # registres du guide
 
 def exit_first(o, exits):
     """Le téléporteur GC de fin (0x0201, param6 = 0) en premier ; l'autre est celui du départ."""
+    boss = [e for i in range(0, len(o) - 0x43, 0x44) if struct.unpack_from("<H", o, i)[0] == 0x0019
+            for e in exits if e[1] == struct.unpack_from("<3f", o, i + 0x10)]
+    if boss:                                             # Centre de contrôle : la fin est le téléporteur du boss
+        return boss[:1]
     last = [struct.unpack_from("<3f", o, i + 0x10) for i in range(0, len(o) - 0x43, 0x44)
             if struct.unpack_from("<H", o, i)[0] == 0x0201 and struct.unpack_from("<I", o, i + 0x3C)[0] == 0]
     if len(last) != 1:
@@ -77,6 +81,30 @@ def guide_entry(col, rms, warp, objs):
 def jump(a, reg, labels):
     """switch_jmp (0x40) : registre, nombre, étiquettes ; hors de la liste, le script continue."""
     a.code += struct.pack(f"<3B{len(labels)}H", 0x40, reg, len(labels), *labels)
+
+
+def guide(a):
+    """Script du garde : message, menu, départ."""
+    n = len(ROUTES)                                      # guide : n parcours, au hasard, rester
+    go = [40 + k for k in range(n)]
+    a.label(GUIDE[2])
+    a.op("message", GUIDE[1], "The Mountain has four\nroutes. Which one?")
+    a.op("list", R_PICK, "\n".join([f"Route {k + 1}" for k in range(n)] + ["Any route", "Stay here"]))
+    jump(a, R_PICK, go + [39])
+    a.op("mesend")
+    a.op("ret")
+    a.label(39)
+    a.regs(R_RAND, 0, n)
+    a.op("get_random", R_RAND, R_PICK)
+    jump(a, R_PICK, go)
+    a.op("mesend")
+    a.op("ret")
+    for k, r in enumerate(ROUTES):
+        a.label(go[k])
+        a.op("mesend")
+        a.regs(R_GO, 0, r[0])
+        a.op("go_floor", R_GO, R_GO + 1)
+        a.op("ret")
 
 
 def script(triggers):
@@ -116,26 +144,7 @@ def script(triggers):
     a.op("winend")
     a.op("pl_add_meseta", 0, 1000)
     a.op("ret")
-    n = len(ROUTES)                                      # guide : n parcours, au hasard, rester
-    go = [40 + k for k in range(n)]
-    a.label(GUIDE[2])
-    a.op("message", GUIDE[1], "The Mountain has four\nroutes. Which one?")
-    a.op("list", R_PICK, "\n".join([f"Route {k + 1}" for k in range(n)] + ["Any route", "Stay here"]))
-    jump(a, R_PICK, go + [39])
-    a.op("mesend")
-    a.op("ret")
-    a.label(39)
-    a.regs(R_RAND, 0, n)
-    a.op("get_random", R_RAND, R_PICK)
-    jump(a, R_PICK, go)
-    a.op("mesend")
-    a.op("ret")
-    for k, r in enumerate(ROUTES):
-        a.label(go[k])
-        a.op("mesend")
-        a.regs(R_GO, 0, r[0])
-        a.op("go_floor", R_GO, R_GO + 1)
-        a.op("ret")
+    guide(a)
     m = max(a.labels) + 1
     return bytes(a.code), b"".join(struct.pack("<I", a.labels.get(i, 0xFFFFFFFF)) for i in range(m))
 
@@ -146,7 +155,7 @@ def route(S, mapdir, k, say):
     o, e, evt = S[name + "o.dat"], S[name + "e.dat"], S[name + ".evt"]
     objs, _, _cnt, _, exits = zone152.convert_sets(o, b"")
     busy = zone163.used_switches(objs, evt) & set(range(zone163.KEY_SWITCH, zone163.KEY_SWITCH + 3))
-    if busy:
+    if busy and any(struct.unpack_from("<H", x)[0] == 0x0205 for x in objs):
         raise SystemExit(f"{name} : interrupteurs {sorted(busy)} déjà pris")
     enes, cnt, _shape = zone154.convert_enemies(e)
     enes = to_floor(enes, floor)
@@ -154,7 +163,7 @@ def route(S, mapdir, k, say):
                                                              exit_first(o, exits))
     say(f"parcours {k + 1} (étage {floor:#x}, {name}) : {len(o) // 0x44} objets GC -> {len(objs)}, {len(enes)} ennemis ("
         + ", ".join(f"{zone154.VARIANTS.get(t, t)} {v}" for t, v in sorted(cnt.items()))
-        + f"), {len(zone152.evt_check(evt))} événements, sortie {trigger} ; posés au sol {len(snapped)}, Gee en l'air "
+        + f"), {len(zone152.evt_check(evt))} événements, sortie {trigger} ; posés au sol {len(snapped)}, en l'air "
         f"{len(high)}, sans sol retirés {[n[:2] for n in nofloor]}")
     return objs, enes, evt, trigger
 

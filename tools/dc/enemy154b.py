@@ -184,6 +184,24 @@ SE_PITCH = 0x7000                                 # 11 025 Hz (as the Dolmolm of
 QUEST_NAME, QUEST_TITLE = "zone154b", "Real Ep.II foes (B)"
 TYPES_B = {0xD4: "Sinow Berill/Spigell", 0xD5: "Merillia/Meriltas", 0xD9: "Gee"}
 FLYING = {0xD9}                                   # GC height kept (no floor under them on purpose)
+
+
+def aloft(x):
+    """GC height kept: Gee, and Sinow Berill hanging from the ceiling (param1 in [1, 2) or >= 3, GC 800F47DC)."""
+    t, p1 = struct.unpack_from("<H", x)[0], struct.unpack_from("<f", x, 0x2C)[0]
+    return t in FLYING or t == 0xD4 and (1 <= p1 < 2 or p1 >= 3)
+
+
+def near_floor(col, x, y, z, reach=10):
+    """Floor within reach of a point that falls on a seam of the collision."""
+    for d in (reach / 2, reach):
+        for a, b in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            fy = col.floor_under(x + a, y, z + b)
+            if fy is not None:
+                return fy
+    return None
+
+
 # GC enemies outside the lot: as in phase 152 (tools/dc/zone152.py ENEMIES)
 OTHERS = {(0xD7, 0): 0x63, (0xD7, 1): 0x40, (0xD8, 0): 0xA4}
 
@@ -401,7 +419,9 @@ def settle(zone144, mapdir, base, objs, enes, exits):
         ex, ey, ez = struct.unpack_from("<3f", x, 0x14)
         wx, wz = zone144.to_world(rms[room], ex, ez)
         fy = col.floor_under(wx, rms[room][1] + ey + 5, wz)
-        if t in FLYING:
+        if fy is None and not aloft(x):
+            fy = near_floor(col, wx, rms[room][1] + ey + 5, wz)
+        if aloft(x):
             high.append((k, t, room, round(ey, 1), None if fy is None else round(fy - rms[room][1], 1)))
             continue
         if fy is None:

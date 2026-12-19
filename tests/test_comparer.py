@@ -48,7 +48,8 @@ class Comparer(unittest.TestCase):
         self.assertTrue(any(x.startswith("entity_add_hp : effet changé") for x in r["fautes"]), r["fautes"])
         m["changements"][0]["fonctions"] = ["entity_add_hp"]
         r = self.comparer(modifie((0x8C04AB00, 0x8B01)), m, fns=fn("entity_add_hp"))
-        self.assertEqual([x for x in r["fautes"] if not x.startswith("invariant PV-2")], [])
+        self.assertEqual([x for x in r["fautes"] if not x.startswith("invariant ")], [])     # les règles de soin, elles, sont rompues
+        self.assertTrue(any(x.startswith("invariant PV-2") for x in r["fautes"]), r["fautes"])
 
     def test_registre_perdu(self):
         """mov #1,r8 à la place d'un nop : l'appelant perd r8."""

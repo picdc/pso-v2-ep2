@@ -143,3 +143,4 @@ GDI de test avec les cadres arrondis.
 - demo142, 155, 156 et 157 passent avec leur manifeste. La suite compte 226 tests, 0 échec.
 - Trouvé : la « zone libre » des patchs est lue par le dictionnaire japonais ; aucun effet vu sur 3 180 conversions.
 - Doc : `docs/dc/262-invariants-1.md`.
+- Essai dans Flycast sur écran virtuel, par l'agent : menus, objets et boutique d'armes corrects (doc 261).

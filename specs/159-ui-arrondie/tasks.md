@@ -4,4 +4,5 @@
 - [x] T002 `tools/dc/ui159.py` : planche composée, palette, un octet de code
 - [x] T003 Tests (`tests/test_ui159.py`), GDI hors dépôt, relecture
 - [x] T004 docs/dc/261-ui-arrondie.md, README, journal, plan
-- [ ] T005 Essai Flycast et console (utilisateur)
+- [x] T005 Essai Flycast (écran virtuel) : menus, objets, boutique
+- [ ] T006 Essai console (utilisateur)

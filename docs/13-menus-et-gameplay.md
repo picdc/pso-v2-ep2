@@ -42,8 +42,8 @@ _2026-12-19. Étude seule : rien n'est construit ni essayé. Sources : C décomp
 
 | Point | GameCube | Ver.2 | Avis |
 |---|---|---|---|
-| Bonus déjà actif | un Shifta/Deband plus faible n'écrase pas un plus fort (Shifta lu) | le dernier remplace toujours | **à reprendre** |
-| Jellen | (1,3 × niveau + 10) % | (niveau + 10) % | à reprendre si l'on veut des soutiens plus forts |
+| Bonus déjà actif | un Shifta/Deband plus faible n'écrase pas un plus fort (les deux lus : 80014EEC, 80014CF0) | le dernier remplace toujours | **à reprendre** |
+| Jellen et Zalure | (1,3 × niveau + 10) % | (niveau + 10) % | à reprendre si l'on veut des soutiens plus forts |
 | MST dans les techniques d'attaque | entière, plus un bonus selon la classe et l'équipement | la moitié | intéressant ; tables de puissance à comparer d'abord |
 | MST dans Resta | la moitié | entière | ne pas reprendre |
 | Critiques | chance / 500 | chance / 200 (500 en Ultimate) | ne pas reprendre : GC plus faible |

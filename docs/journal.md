@@ -174,5 +174,5 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 
 - Trouvé : la fenêtre de cible GameCube remplit une jauge de PV de l'ennemi, puis la cache. Reprise facile sur DC.
 - Les menus nouveaux (échange, blocage, réponse automatique, tableau) ne servent qu'à plusieurs. Le reste existe déjà.
-- Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen plus fort. Étude partielle.
+- Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen et Zalure plus forts. Étude partielle.
 - Doc : `docs/13-menus-et-gameplay.md`. Rien de construit.

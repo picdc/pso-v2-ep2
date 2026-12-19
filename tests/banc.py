@@ -43,7 +43,7 @@ def lib():
     so = ctypes.CDLL(str(so))
     P, U = ctypes.c_void_p, ctypes.c_uint32
     so.sh4_new.restype, so.sh4_new.argtypes = P, [ctypes.c_char_p]
-    so.sh4_free.argtypes = so.sh4_reset.argtypes = [P]
+    so.sh4_free.argtypes = so.sh4_reset.argtypes = so.sh4_keep.argtypes = [P]
     so.sh4_poke.argtypes = so.sh4_peek.argtypes = [P, U, ctypes.c_char_p, U]
     so.sh4_stubs.argtypes = [P, P, P, U]
     so.sh4_watch.argtypes = [P, U]
@@ -106,6 +106,10 @@ class Banc:
         """Change l'état de départ (gardé par reset)."""
         if not lib().sh4_poke(self.c, a, bytes(b), len(b)):
             raise ValueError(f"{a:08X} hors de la mémoire du banc")
+
+    def figer(self):
+        """L'état laissé par les run précédents devient l'état de départ."""
+        lib().sh4_keep(self.c)
 
     def peek(self, a, n):
         b = ctypes.create_string_buffer(n)

@@ -24,5 +24,10 @@ for p in sorted(HERE.glob("test_*.py")):
 r = unittest.TextTestRunner(verbosity=2 if a.v else 1).run(suite)
 for t, why in r.skipped:
     print(f"sauté : {t.id()} ({why})")
-print(f"{r.testsRun} tests, {len(r.failures)} échecs, {len(r.errors)} erreurs, {len(r.skipped)} sautés")
+for t, _ in r.expectedFailures:
+    print(f"DÉFAUT CONNU : {t.id()}")
+for t in r.unexpectedSuccesses:
+    print(f"défaut corrigé, retirer expectedFailure : {t.id()}")
+print(f"{r.testsRun} tests, {len(r.failures)} échecs, {len(r.errors)} erreurs, {len(r.skipped)} sautés, "
+      f"{len(r.expectedFailures)} défauts connus")
 sys.exit(0 if r.wasSuccessful() and r.testsRun else 1)

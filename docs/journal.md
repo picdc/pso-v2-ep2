@@ -151,3 +151,4 @@ GDI de test avec les cadres arrondis.
   155, 156 et 157 les respectent. Suite : 231 tests, 0 échec, 3 sautés (disque GC absent du worktree).
 - Faits d'origine notés : 0 meseta porté dans le fichier en ligne ; hors ligne, écriture forcée au sixième refus ;
   somme partielle du fichier Guild Card. Doc : `docs/dc/263-invariants-sauvegarde.md`.
+- Montagne (phase 154) essayée dans Flycast par l'agent : les cinq familles fonctionnent, mais l'image plante (boîtes). Quatre défauts mesurés, causes trouvées, non corrigés (docs/dc/256 §8).

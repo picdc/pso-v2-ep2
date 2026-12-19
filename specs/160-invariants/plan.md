@@ -109,7 +109,7 @@ Tirés de `decomp/docs/arch/`. « À relire » : la preuve existe, le test doit 
 | Sauvegarde | sauver puis charger = identité ; taille et champs de la fiche inchangés ; somme juste | 8C18055C, 8C028494 |
 | Progression | un drapeau ne s'efface que là où l'original l'efface ; zones et quêtes = fonction des drapeaux | 8C1BE398, 8C22F250 |
 | Chiffrement | chiffrer puis déchiffrer = identité ; flux égal à la même graine | 8C0380A0..8C0381FC |
-| Réseau | 61 commandes et 146 sous-commandes : numéro, taille et traitant ; numéro inconnu ignoré | 8C2F307C, 8C2F8EC4 |
+| Réseau | 61 commandes et 146 sous-commandes : numéro et traitant ; sous-commande inconnue ignorée, commande inconnue : connexion coupée | 8C2F307C, 8C2F8E2C |
 | Réseau | taille de chaque paquet envoyé égale à l'original | 8C036BEC, 8C02F0C4 |
 | Quêtes | chaque opcode : nombre d'arguments, effet sur les registres, pile équilibrée | `docs/arch/36` |
 | Ennemis | au plus 0xB50 états ; un ennemi mort donne son expérience et son butin une seule fois | 8C012CFC, 8C012884 |

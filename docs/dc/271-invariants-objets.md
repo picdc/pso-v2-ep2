@@ -40,7 +40,7 @@ fenêtre de saisie et les messages de la banque sont remplacés.
 - **Une place de banque perdue** (8C15BAA0 `bank_take_item_by_code`, appelée par une commande de quête) : l'objet est
   effacé, mais `bank_item_count` ne baisse pas. Mesuré : banque pleine, un objet retiré, le compte reste à 60 et le
   dépôt suivant est refusé. Tasser la banque ne le répare pas. BANQUE-4 accepte les deux comptes.
-- **Le tekker abîme les meilleures armes** (8C19D2DC) : un bonus d'arme non identifiée au-dessus de 60 % est ramené à 60 %, quel que soit le
+- **Le tekker plafonne à 60 %** (8C19D2DC ; peut-être voulu) : un bonus d'arme non identifiée au-dessus de 60 % est ramené à 60 %, quel que soit le
   tirage. Or la table du butin chargée (Normal, section 9) permet de 65 à 100 %.
 - **Un mag perd ses points impairs** (8C1C92F8, 8C1C924C) : dans `ItemData`, le bit 0 de DEF, POW, DEX et MIND sert à
   autre chose. 501 devient 500 à chaque conversion. Jamais un niveau.

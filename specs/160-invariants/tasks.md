@@ -30,5 +30,13 @@
 - [x] Partie à deux : rejoindre n'écrit rien dans la fiche, un boss compte pour les présents (`tests/jeu/multi.py`)
 - [x] Console sans fournisseur d'accès, ou avec la connexion 2 seule (`tests/jeu/fai.py`) ; extension 155
 
-## Lots 2, 3, 5 à 8 et 10
-Pas commencés. Voir `plan.md` §7.
+## Lot 3 — Objets (fait, 2026-12-19)
+- [x] 28 règles : sac, banque, équipement, boutiques, tekker, mags, butin, meuleuses (`tests/invariants_objets.py`, docs/dc/271)
+- [ ] Butin des 39 autres fichiers ; fenêtres ; nourrir un mag porté
+
+## Lot 5 — Réseau (fait, 2026-12-19)
+- [x] 15 règles : commandes, sous-commandes, chiffrement, trois consoles simulées (`tests/invariants_reseau.py`, docs/dc/272)
+- [ ] Paquets des boss (routage seulement), mort d'un joueur envoyée, délais de la pile
+
+## Lots 2, 6, 7, 8 et 10
+En cours ou pas commencés. Voir `plan.md` §7.

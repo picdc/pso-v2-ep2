@@ -39,7 +39,7 @@ Les joueurs distants sont créés par le vrai échange 6x70.
 
 ## 3. Ce que fait l'original, vu en l'exécutant
 
-- **La table des sous-commandes est en 8C2F8E2C.** Le plan de la phase 160 dit 8C2F8EC4 : c'est l'entrée 19 (6x0A).
+- **La table des sous-commandes est en 8C2F8E2C.** Le plan de la phase 160 disait 8C2F8EC4, l'entrée 19 (6x0A) ; corrigé.
 - **Aucune table ne contient de taille.** La taille n'est que dans le paquet, et personne ne la compare à la place
   qui reste : un dernier bloc tronqué est livré quand même.
 - **Une commande inconnue n'est pas ignorée : la connexion est coupée** (`abort_flag`, 8C02D368). Seules les

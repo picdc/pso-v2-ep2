@@ -205,3 +205,11 @@ Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisse
 - Extension 155 : en ligne puis hors ligne, même fiche et mêmes zones que le patch 156.
 - Console sans connexion réglée, ou avec la 2 seule : la connexion rapide (157) rend bien la main aux écrans normaux.
 - Doc : `docs/dc/265-jeu-pilote.md` §7 et §10.
+
+## 2026-12-19 — Lots 3 et 5 : objets et réseau (phase 160)
+
+- 43 règles de plus, 75 en tout, chacune avec une mutation témoin vue.
+- Bogues d'origine trouvés : place de banque perdue après un retrait par une quête (8C15BAA0) ; interrupteurs C0 à FF
+  de l'étage 17 faux chez un joueur qui arrive (8C01ACFC) ; bornes signées de 6x0A et 6x5F.
+- Une commande réseau inconnue coupe la connexion ; une sous-commande inconnue est ignorée.
+- Docs : `docs/dc/271-invariants-objets.md`, `docs/dc/272-invariants-reseau.md`.

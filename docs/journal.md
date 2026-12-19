@@ -184,3 +184,12 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - Les menus nouveaux (échange, blocage, réponse automatique, tableau) ne servent qu'à plusieurs. Le reste existe déjà.
 - Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen et Zalure plus forts. Étude partielle.
 - Doc : `docs/13-menus-et-gameplay.md`. Rien de construit.
+
+## 2026-12-19 — Objets de la Montagne (phase 163)
+
+Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisses, anneau de soin).
+- `ext/zone163/`, `tools/dc/zone163.py` : 10 types d'objets GC, 4 classes DC réutilisées, 6 sons.
+- Trois pannes trouvées dans Flycast et corrigées : liste de textures absente, défilement de texture qui écrasait la
+  mémoire, fumée des nids sans effet.
+- GDI `pso/scratch/p163/gdi/`, piste 3 `6ab0361f…`, relu. Suite : 249 tests, 0 échec. Image 161 refaite à l'identique.
+- Doc : `docs/dc/266-montagne-objets.md`. Console et sons à essayer.

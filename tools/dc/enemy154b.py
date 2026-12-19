@@ -387,6 +387,9 @@ def convert_enemies(e):
     return out, cnt
 
 
+BOX_TYPES = {0x0161}                 # objects dropped when they have no floor on the DC (GC rocks not placed)
+
+
 def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
     """zone152.quest_files with the GC height of the flying enemies kept (and a quest of its own)."""
     zone144 = zone152.zone144
@@ -417,7 +420,7 @@ def quest_files(zone152, iso, rom, mapdir, objs, enes, evt, exits, quest):
             snapped.append((k, t, room, round(ey, 1), round(fy - rms[room][1], 1)))
     nofloor = []
     for k, x in enumerate(objs):
-        if struct.unpack_from("<H", x)[0] != 0x0161:
+        if struct.unpack_from("<H", x)[0] not in BOX_TYPES:
             continue
         room = struct.unpack_from("<H", x, 0xC)[0]
         ox, oy, oz = struct.unpack_from("<3f", x, 0x10)

@@ -199,3 +199,9 @@ Demande de l'utilisateur : « Oui » à l'étape 2 (porte, clé, pièges, caisse
   mémoire, fumée des nids sans effet.
 - GDI `pso/scratch/p163/gdi/`, piste 3 `6ab0361f…`, relu. Suite : 249 tests, 0 échec. Image 161 refaite à l'identique.
 - Doc : `docs/dc/266-montagne-objets.md`. Console et sons à essayer.
+
+## 2026-12-19 — Fin du lot 9 (phase 160)
+
+- Extension 155 : en ligne puis hors ligne, même fiche et mêmes zones que le patch 156.
+- Console sans connexion réglée, ou avec la 2 seule : la connexion rapide (157) rend bien la main aux écrans normaux.
+- Doc : `docs/dc/265-jeu-pilote.md` §7 et §10.

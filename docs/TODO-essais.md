@@ -36,6 +36,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Annuler pendant la connexion : le jeu revient au menu et on peut recommencer.
       _Agent, Flycast, 2026-12-19 : oui, avec B ; retour à l'écran titre, puis reconnexion normale._
 - [ ] Sans fournisseur d'accès réglé (VMU ou flash vierge) : l'écran normal s'affiche.
+      _Agent, Flycast, 2026-12-19 : oui, et OFFLINE MODE marche ensuite. Avec la connexion 2 seule aussi._
 
 ## 4. Progression partagée (phases 155 et 156)
 

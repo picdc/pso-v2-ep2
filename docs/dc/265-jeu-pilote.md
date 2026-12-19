@@ -11,6 +11,7 @@ python3 tests/jeu/identite.py                                          # console
 python3 tests/jeu/enligne.py DISQUE.gdi NOM [--sans-157] [--patch X.s] # en ligne, puis hors ligne
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --boss-tous                # idem avec les quatre boss
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --annuler                  # B pendant la numérotation
+python3 tests/jeu/fai.py DISQUE.gdi NOM aucune|deuxieme [--sans-157]    # sans fournisseur d'accès, ou connexion 2 seule
 python3 tests/jeu/multi.py DISQUE.gdi NOM [--vmu-hote FICHIER]         # partie à deux
 python3 tests/jeu/boss.py DISQUE.gdi NOM [--zones 14] [--diff 0,3]     # combats de boss hors ligne
 ```
@@ -101,6 +102,7 @@ En ligne, en Hard, les quatre boss dans la même partie, puis console relancée 
 | Disque | Fiche relue hors ligne | Téléporteur hors ligne |
 |---|---|---|
 | 156 + 157 | 0x14, 0x16..0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, 0x32..0x37 | Forêt 1, Grottes 1, Mines 1, Ruines 1 |
+| extension 155 (sans 157) | les mêmes | les mêmes |
 | aucun patch (témoin) | rien | Forêt 1 |
 
 ## 8. Annuler la connexion
@@ -125,11 +127,25 @@ endroit, en ville et en Forêt. Fiche hors ligne de l'invité, parti de zéro :
 La règle de la phase 155 tient donc : seule une victoire à laquelle on assiste compte. Conséquence visible : l'invité a
 ensuite, hors ligne, Forêt 1 et Mines 1, **sans les Grottes** (le Dragon lui manque).
 
-## 10. Ce que cela ne dit pas
+## 10. Sans fournisseur d'accès
+
+`tests/jeu/fai.py` change la flash de la console, après le démarrage de Flycast (qui y remet toujours la connexion 1) et
+avant que le jeu la lise. Même résultat avec 156 + 157 et sans patch, aux écrans sautés près :
+
+| Connexions réglées | Après ONLINE MODE |
+|---|---|
+| aucune | avis des frais, « ISP Information Not Found », retour au choix du mode ; OFFLINE MODE marche |
+| la 2 seulement (le disque demande la 1) | écran « Select an ISP. » ; la ligne 1 est refusée, la 2 mène au salon |
+
+Trouvé au passage : le jeu ne lit les numéros que si le bloc de flash 0xC0 (connexion 1) porte la marque `SEGA`. Sans
+elle, une connexion 2 pourtant complète s'affiche « not registered ». C'est le jeu d'origine, pas le patch ; je ne sais
+pas si une vraie console peut se trouver dans ce cas.
+
+## 11. Ce que cela ne dit pas
 
 - On voit l'entrée de chaque zone, pas la zone entière : ni les salles suivantes, ni les ennemis, ni les combats de
   boss à coups réels. Les attaques des boss ne sont presque pas vues : ils meurent très vite.
 - Le personnage est de niveau 200 ; les zones sont ouvertes de force, pas par l'histoire.
 - En ligne : deux joueurs au plus, immobiles, par un réseau local sans délai. Non essayés : départ du meneur pendant un
-  combat, échanges, console sans fournisseur d'accès, extension 155.
+  combat, échanges.
 - Ni son, ni vitesse réelle, ni console.

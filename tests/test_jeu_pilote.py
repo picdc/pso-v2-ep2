@@ -9,11 +9,14 @@ import common
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "jeu"))
 import boss  # noqa: E402
 import enligne  # noqa: E402
+import fai  # noqa: E402
 import multi  # noqa: E402
 import pilote  # noqa: E402
 import visite  # noqa: E402
 
 GDI = pilote.REPO.parent / "scratch/p157/gdi/disc.gdi"
+GDI155 = pilote.REPO.parent / "scratch/p155/gdi/disc.gdi"
+TOUS = [0x14, 0x16, 0x17, 0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, *range(0x32, 0x38)]
 
 
 @unittest.skipUnless(common.SLOW, "lent")
@@ -56,7 +59,7 @@ class Jeu(unittest.TestCase):
         self.assertNotIn("panne", r)
         self.assertEqual((r["avant"], r["foret"]), ([], [0x14]))
         self.assertEqual(r["dragon"], [0x14, 0x16, 0x17, 0x18])
-        self.assertEqual(r["hors_ligne"], [0x14, 0x16, 0x17, 0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, *range(0x32, 0x38)])
+        self.assertEqual(r["hors_ligne"], TOUS)
         self.assertEqual(r["zones"], [1, 3, 6, 8])
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
@@ -70,6 +73,24 @@ class Jeu(unittest.TestCase):
                                                        partie_invite=[0x14, 0x16, 0x17]))
         self.assertEqual(r["derolle_ensemble"]["invite"], [0x14, 0x20, 0x21])
         self.assertEqual((r["hors_ligne"], r["zones"]), ([0x14, 0x20, 0x21], [1, 6]))
+
+    def test_sans_fournisseur(self):
+        """Flash sans connexion : les écrans normaux du jeu reviennent malgré la connexion rapide (157), et hors ligne marche."""
+        self.assertEqual(fai.jouer(GDI, "test-fai-0", "aucune", 97),
+                         dict(lues=[], ecrans=[fai.FRAIS, fai.ABSENT, fai.MODES], mode=visite.HORS_LIGNE))
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_connexion_2_seule(self):
+        """Le disque demande la connexion 1, absente : choix normal, ligne vide refusée, la connexion 2 mène au salon."""
+        self.assertEqual(fai.jouer(GDI, "test-fai-2", "deuxieme", 97),
+                         dict(lues=[2], ecrans=[fai.CHOIX], refus=True, choisie=2, mode=visite.EN_LIGNE))
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists() and GDI155.exists(), "newserv ou image 155 absents")
+    def test_extension_155(self):
+        """L'extension 155, sans la connexion rapide, donne la même fiche que le patch 156."""
+        r = enligne.jouer(GDI155, "test-155", 97, "0-3", sans_157=True, tous=True)
+        self.assertNotIn("panne", r)
+        self.assertEqual((r["avant"], r["hors_ligne"], r["zones"]), ([], TOUS, [1, 3, 6, 8]))
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ def _load(name):
 zone161 = _load("zone161")
 zone154 = zone161.zone154
 zone152, enemy154b = zone154.zone152, zone154.enemy154b
-SRC = EP2 / "ext" / "zone163" / "objects163.cpp"
+SRCS = [EP2 / "ext" / "zone163" / "objects163.cpp"]
 LOAD = 0x8C010000
 
 # type GC -> fabrique (nom de l'extension, ou adresse DC). Les types 0x200.. n'existent pas dans le jeu DC.
@@ -41,7 +41,8 @@ CREATE = [(0x0013, 0x8C1A0448),                  # TOHealGeneral_create
           (0x0210, "ext163_saw_create"), (0x0200, "ext163_box_create"), (0x0203, "ext163_box_ex_create"),
           (0x02B0, "ext163_nest_create")]
 TEMPLE_ASSETS = 0x8C2F8C00                       # area_object_asset_lists[0x11]
-OWN_ASSETS = ["door", "key", "trap", "saw", "box", "nest"]
+ASSET_TABLE = "ext163_object_assets"
+OWN_ASSETS = ["door", "key", "trap", "saw", "box", "nest"]                       # ext163_NOM_load_assets, ou nom complet
 DC_ASSETS = [(0x8C1A03E4, 0x8C1A0428), (0x8C14D180, 0x8C14D1E8)]
 KEY_SWITCH = 0xF0                                # premier interrupteur d'étage des grands boutons (libre : contrôlé)
 # sons GC (jeu 12) : SE_BREAK .. SE_HUM de objects163.cpp, 0x30070 et suivants
@@ -69,14 +70,15 @@ def used_switches(objs, evt):
 
 
 def check_assets(u32, img, sym, say):
-    a, k = sym["ext163_object_assets"], 0
+    a, k = sym[ASSET_TABLE], 0
     while struct.unpack_from("<I", img, TEMPLE_ASSETS - LOAD + 8 * k)[0]:
         k += 1
     same = all(u32(a + 4 * i) == struct.unpack_from("<I", img, TEMPLE_ASSETS - LOAD + 4 * i)[0] for i in range(2 * k))
-    want = DC_ASSETS + [(sym[f"ext163_{n}_load_assets"], sym[f"ext163_{n}_release_assets"]) for n in OWN_ASSETS]
+    want = DC_ASSETS + [(sym[f"{n}_load_assets"], sym[f"{n}_release_assets"])
+                         for n in (n if n.startswith("ext") else "ext163_" + n for n in OWN_ASSETS)]
     got = [(u32(a + 8 * (k + i)), u32(a + 8 * (k + i) + 4)) for i in range(len(want))]
     ok = same and got == want and u32(a + 8 * (k + len(want))) == 0
-    say(f"- ext163_object_assets ({a:08X}) : {k} paires identiques à {TEMPLE_ASSETS:08X} : {'oui' if same else 'NON'} ; "
+    say(f"- {ASSET_TABLE} ({a:08X}) : {k} paires identiques à {TEMPLE_ASSETS:08X} : {'oui' if same else 'NON'} ; "
         f"{len(want)} ajouts et fin : {'oui' if ok else 'NON'}")
     return ok
 
@@ -98,8 +100,12 @@ def nest_sound(mlt, m, gt, groups, tpl, say):
     return {4}
 
 
+def source_text():
+    return "\n".join(p.read_text(encoding="utf-8") for p in SRCS)
+
+
 def bml_list():
-    return [l.split() for l in re.findall(r"^// @bml163 (.+)$", SRC.read_text(encoding="utf-8"), re.M)]
+    return [l.split() for l in re.findall(r"^// @bml163 (.+)$", source_text(), re.M)]
 
 
 def njtl(pvm):
@@ -143,7 +149,7 @@ def models(gc, iso, work, say):
                 raise SystemExit(f"{dc} : premier modèle {x[:4]}, attendu NJCM seul")
             x = njtl(pvm) + x                            # sans liste, TBinModel_load_bml saute la lecture des textures
             arc.entries[0].data, arc.entries[0].dsize = prs.compress(x), len(x)
-        want = [n for n in re.findall(r'"([\w]+\.njm?)"', SRC.read_text(encoding="utf-8")) if n in [e.name for e in arc.entries]]
+        want = [n for n in re.findall(r'"([\w]+\.njm?)"', source_text()) if n in [e.name for e in arc.entries]]
         if want != [e.name for e in arc.entries]:
             raise SystemExit(f"{dc} : entrées {[e.name for e in arc.entries]}, descripteur {want}")
         if dc == "zone163_door.bml":
@@ -166,7 +172,7 @@ def configure(work, gc=None):
     zone161.configure(work, gc)
     zone154.INCLUDES.append(EP2 / "ext" / "zone163" / "core.json")
     zone154.OBJ_CREATE = CREATE
-    zone154.OBJ_ASSETS = ("ext163_object_assets", check_assets)
+    zone154.OBJ_ASSETS = (ASSET_TABLE, check_assets)
     zone154.EXTRA_SE, zone154.EDIT_MLT, zone154.EXTRA_MODELS = EXTRA_SE, nest_sound, models
     zone152.OBJECTS.update({t: (t, "keep") for t in (0x0013, 0x008B, *(t for t, _ in CREATE))})
     zone152.OBJECTS[0x0205] = (0x0205, key_rule)

@@ -176,8 +176,8 @@ Ordre choisi pour qu'une modification soit protégée au plus tôt. Chaque lot s
 
 ## 9. Décisions à prendre par l'utilisateur
 
-1. **Lancer les lots 0 et 1 ?** Conseil : oui, et décider de la suite avec leurs chiffres.
-2. **Flycast piloté (lot 9).** Il tournerait sur un écran virtuel (`xvfb-run`, déjà installé), sans fenêtre visible, une
-   fois Flycast réparé. Il faut ton accord. Comment lui envoyer des commandes et lire sa mémoire reste à étudier.
+1. **Lots 0 et 1 : lancés le 2026-12-19**, dans un worktree. Décider de la suite avec leurs chiffres.
+2. **Flycast piloté (lot 9) : accord donné le 2026-12-19.** Il tournera sur un écran virtuel (`xvfb-run`, déjà installé), sans fenêtre visible, une
+   fois Flycast réparé. Comment lui envoyer des commandes et lire sa mémoire reste à étudier.
 3. **Où ranger la suite.** Conseil : ici, car elle sert à vérifier des modifications. Les erreurs de lecture trouvées
    iraient dans pso-v2-decomp, qui reste réservé à la décompilation.

@@ -1,0 +1,178 @@
+"""Flycast piloté sur un écran virtuel (phase 160, lot 9). Rien ne s'affiche sur le bureau.
+
+Chaque Partie a son dossier (réglages, cartes mémoire, états), son écran Xvfb et ses processus ; elle n'arrête que les
+siens. Flycast tourne sans aucun réseau (espace réseau vide) : « Enable = no » ne suffit pas, son modem émulé se
+connecte par Internet (DCNet) à un vrai serveur. Les ordres passent par le Lua intégré à Flycast (flycast.lua), exécutés entre deux images du jeu."""
+import os
+import pathlib
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import time
+
+ICI = pathlib.Path(__file__).resolve().parent
+REPO = ICI.parents[1]
+F = REPO.parent / "scratch" / "p160" / "flycast"
+BASE = F / "base-essai"                              # console à l'identité inventée (identite.py) : jamais dans le dépôt
+NEWSERV = F.parent / "newserv"                       # sources et binaire de newserv
+IP = "10.77.0.1"                                     # adresse du serveur, sur la boucle locale de l'espace isolé
+CFG = """[audio]
+backend = null
+[config]
+DiscordPresence = no
+FastGDRomLoad = yes
+Dreamcast.Broadcast = 0
+Dreamcast.Cable = 3
+Dreamcast.Language = 1
+Dreamcast.Region = 1
+pvr.rend = 0
+rend.Resolution = 480
+rend.vsync = no
+[network]
+Enable = no
+EnableUPnP = no
+[window]
+fullscreen = no
+height = 480
+left = 0
+maximized = no
+top = 0
+width = 640
+"""
+SANS_RESEAU = ["unshare", "--user", "--map-root-user", "--net"]
+BOUTONS = dict(C=0, B=1, A=2, START=3, UP=4, DOWN=5, LEFT=6, RIGHT=7, Y=9, X=10)
+
+
+class Panne(Exception):
+    """Flycast s'est arrêté ou ne répond plus."""
+
+
+class Partie:
+    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False):
+        self.d = F / "parties" / nom
+        if self.d.exists():
+            shutil.rmtree(self.d)
+        for s in ("config/flycast", "data/flycast", "cache", "pont"):
+            (self.d / s).mkdir(parents=True)
+        cfg = CFG
+        lancer = [*SANS_RESEAU, "taskset", "-c", coeurs]
+        if serveur:
+            cfg = CFG.replace("[network]\n", f"[network]\nDCNet = no\nDNS = {IP}\n")
+            self.serveur(NEWSERV, self.d / "serveur")
+            lancer += ["sh", "-c", f'ip link set lo up && ip addr add {IP}/24 dev lo && cd "$1" && shift && '
+                       '{ setpriv --pdeathsig TERM "$1" > newserv.log 2>&1 < /dev/null & } && shift && exec "$@"', "sh",
+                       str(self.d / "serveur"), str(NEWSERV / "build-newserv/newserv")]
+        (self.d / "config/flycast/emu.cfg").write_text(cfg)
+        shutil.copy(ICI / "flycast.lua", self.d / "config/flycast/flycast.lua")
+        shutil.copy(BASE / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
+        shutil.copy(BASE / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
+        shutil.copy(BASE / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
+        if subprocess.run([*SANS_RESEAU, "sh", "-c", "test $(ls /sys/class/net | wc -l) -le 1 || test -z \"$(ip route)\""],
+                          capture_output=True).returncode:
+            raise Panne("impossible de couper le réseau : Flycast n'est pas lancé")
+        self.log = open(self.d / "flycast.log", "wb")
+        self.n, self.ecran, self.p, self.x = 0, f":{ecran}", None, None
+        if pathlib.Path(f"/tmp/.X11-unix/X{ecran}").exists():
+            raise Panne(f"écran :{ecran} déjà pris")
+        self.x = subprocess.Popen(["Xvfb", self.ecran, "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1)
+        env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE")}
+        env |= dict(DISPLAY=self.ecran, SDL_VIDEODRIVER="x11", SDL_VIDEO_DRIVER="x11", SDL_AUDIODRIVER="dummy",
+                    SDL_AUDIO_DRIVER="dummy", SDL_JOYSTICK_HIDAPI="0", GDK_BACKEND="x11", LD_LIBRARY_PATH=str(F / "lib"),
+                    LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", XDG_CONFIG_HOME=str(self.d / "config"),
+                    XDG_DATA_HOME=str(self.d / "data"), XDG_CACHE_HOME=str(self.d / "cache"), PSO_PONT=str(self.d / "pont"))
+        self.vite = vite
+        self.p = subprocess.Popen([*lancer, "/usr/bin/flycast", str(gdi)], env=env, stdout=self.log,
+                                  stderr=subprocess.STDOUT)
+
+    @staticmethod
+    def serveur(src, d):
+        """Dossier de travail de newserv : données liées, réglages et comptes propres à la partie."""
+        (d / "system").mkdir(parents=True)
+        for x in (src / "newserv/system").iterdir():
+            if x.name not in ("config.json", "config.example.json", "players", "licenses"):
+                (d / "system" / x.name).symlink_to(x)
+        (d / "system/players").mkdir()
+        (d / "system/licenses").mkdir()
+        t = (src / "newserv/system/config.example.json").read_text()
+        for k in ("LocalAddress", "ExternalAddress"):
+            t, n = re.subn(rf'("{k}": )"[^"]*"', rf'\1"{IP}"', t)
+            assert n == 1, k
+        (d / "system/config.json").write_text(t)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        self.fermer()
+
+    def fermer(self):
+        for q in (self.p, self.x):
+            if q and q.poll() is None:
+                q.send_signal(signal.SIGTERM)
+                try:
+                    q.wait(5)
+                except subprocess.TimeoutExpired:
+                    q.kill()
+                    q.wait()
+        self.log.close()
+
+    def lua(self, code, delai=30):
+        """Exécute du Lua entre deux images ; si le code rend une fonction, elle est rappelée à chaque image."""
+        self.n += 1
+        o, r = self.d / "pont/ordre.lua", self.d / "pont/reponse"
+        r.unlink(missing_ok=True)
+        t = o.with_suffix(".tmp")
+        t.write_text(f"--{self.n}\n{code}")
+        t.rename(o)
+        fin = time.time() + delai
+        while time.time() < fin:
+            if r.exists():
+                i, ok, v = r.read_bytes().split(b"\n", 2)
+                if int(i) not in (self.n, 0):
+                    raise Panne(f"réponse {i} pour l'ordre {self.n}")
+                if ok != b"ok":
+                    raise Panne(v.decode(errors="replace"))
+                return v.decode(errors="replace")
+            if self.p.poll() is not None:
+                raise Panne(f"Flycast arrêté ({self.p.returncode}) : {self.journal()}")
+            time.sleep(0.004)
+        raise Panne("plus de réponse : le jeu ou l'émulateur est bloqué")
+
+    def journal(self):
+        return (self.d / "flycast.log").read_bytes()[-600:].decode(errors="replace")
+
+    def touche(self, sens, t):
+        subprocess.run(["xdotool", "mousemove", "320", "240", sens, t], env=dict(os.environ, DISPLAY=self.ecran), check=True)
+
+    def accelerer(self, oui=True):
+        """Avance rapide de Flycast (barre d'espace tenue)."""
+        if self.vite:
+            self.touche("keydown" if oui else "keyup", "space")
+
+    def images(self, n):
+        self.lua(f"return function(k) return k >= {n} end", 10 + n / 10)
+
+    def r32(self, a):
+        return int(self.lua(f"return lire({a}, 4)"), 16)
+
+    def lire(self, a, n):
+        h = self.lua(f"return lire({a & ~3}, {(n + (a & 3) + 3) & ~3})")
+        b = b"".join(struct.pack("<I", int(h[i:i + 8], 16)) for i in range(0, len(h), 8))
+        return b[a & 3:(a & 3) + n]
+
+    def w32(self, a, v):
+        self.lua(f"flycast.memory.write32({a}, {v & 0xFFFFFFFF})")
+
+    def bouton(self, nom, tenu=4, apres=10):
+        b = 1 << BOUTONS[nom]
+        self.lua(f"flycast.input.pressButtons(1, {b}); return function(k) if k == {tenu} then "
+                 f"flycast.input.releaseButtons(1, {b}) end return k >= {tenu + apres} end")
+
+    def photo(self, nom):
+        f = self.d / f"{nom}.png"
+        subprocess.run(["import", "-window", "root", str(f)], env=dict(os.environ, DISPLAY=self.ecran), check=True)
+        return f

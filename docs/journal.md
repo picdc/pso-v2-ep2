@@ -134,6 +134,7 @@ GDI de test avec les cadres arrondis.
   couleurs, un octet de code (8C0DB44C, banque de la texture 1). Pas d'extension.
 - GDI `pso/scratch/p159/gdi/`, piste 3 `288df134…`, relu. `tests/test_ui159.py` : 5 tests. Essai Flycast et console :
   l'utilisateur. Doc : `docs/dc/261-ui-arrondie.md`.
+- Essai dans Flycast sur écran virtuel, par l'agent : menus, objets et boutique d'armes corrects (doc 261).
 
 ## 2026-12-19 — Comparaison à l'original et invariants (phase 160, lots 0 et 1)
 
@@ -143,7 +144,6 @@ GDI de test avec les cadres arrondis.
 - demo142, 155, 156 et 157 passent avec leur manifeste. La suite compte 226 tests, 0 échec.
 - Trouvé : la « zone libre » des patchs est lue par le dictionnaire japonais ; aucun effet vu sur 3 180 conversions.
 - Doc : `docs/dc/262-invariants-1.md`.
-- Essai dans Flycast sur écran virtuel, par l'agent : menus, objets et boutique d'armes corrects (doc 261).
 
 ## 2026-12-19 — Invariants de la sauvegarde et de la progression (phase 160, lot 4)
 
@@ -151,3 +151,10 @@ GDI de test avec les cadres arrondis.
   155, 156 et 157 les respectent. Suite : 231 tests, 0 échec, 3 sautés (disque GC absent du worktree).
 - Faits d'origine notés : 0 meseta porté dans le fichier en ligne ; hors ligne, écriture forcée au sixième refus ;
   somme partielle du fichier Guild Card. Doc : `docs/dc/263-invariants-sauvegarde.md`.
+
+## 2026-12-19 — Le jeu piloté dans Flycast (phase 160, lot 9)
+
+- `tests/jeu/` : Flycast sur écran virtuel, commandé par son Lua intégré. 92 visites de zones par disque, sans patch et
+  avec 156 + 157 : aucune panne, aucun écart. Ruines 3 en Ultimate : bon décor dans les 3 variantes.
+- Incident : `Enable = no` ne coupe pas le modem émulé. Un essai a joint un serveur public avec la console enregistrée.
+  Depuis : espace réseau vide, et identité inventée pour tous les essais. Doc : `docs/dc/264-jeu-pilote.md`.

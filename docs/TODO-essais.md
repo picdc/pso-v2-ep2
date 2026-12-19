@@ -1,7 +1,7 @@
 # À tester par l'utilisateur (Flycast ou console)
 
 Coche, et note ce que tu vois sous la ligne. Un plantage : note la zone, la difficulté et le dernier écran.
-Rien de cette liste n'a encore tourné en jeu.
+Déjà vu par l'agent dans Flycast (docs/dc/264), à confirmer sur console : démarrage, entrée de chaque zone, Ruines 3.
 
 ## 0. Avant tout
 
@@ -25,6 +25,7 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 étaient touchées, donc une seule visite suffit.
 
 - [ ] **Entrer dans Ruines 3 en Ultimate** : la carte se charge, avec décor et ennemis.
+      _Agent, Flycast, 2026-12-19 : les 3 variantes se chargent avec le bon décor. Combats non essayés._
 - [ ] En passant, si possible : Grottes 1, Grottes 3, Mines 1, Mines 2 en Ultimate. Seule la variante 5 était
       touchée : une visite réussie ne prouve pas tout.
 

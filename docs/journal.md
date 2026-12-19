@@ -169,3 +169,10 @@ Demande de l'utilisateur : « Oui » à une image corrigée.
 - GDI `pso/scratch/p161/gdi/`, piste 3 `9d5ceb70…`, relu. Suite : 236 tests, 0 échec.
 - Flycast, sans contournement : 12 vagues, caisses, aller-retour en ville, aucun redémarrage. Console à essayer.
 - Doc : `docs/dc/264-montagne-corrigee.md`.
+
+## 2026-12-19 — Menus et gameplay d'Ep1&2 (phase 162, étude)
+
+- Trouvé : la fenêtre de cible GameCube remplit une jauge de PV de l'ennemi, puis la cache. Reprise facile sur DC.
+- Les menus nouveaux (échange, blocage, réponse automatique, tableau) ne servent qu'à plusieurs. Le reste existe déjà.
+- Gameplay : un bonus faible n'écrase pas un bonus fort ; Jellen plus fort. Étude partielle.
+- Doc : `docs/13-menus-et-gameplay.md`. Rien de construit.

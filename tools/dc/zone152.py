@@ -144,13 +144,13 @@ def cli(*args):
 # GC data
 # ---------------------------------------------------------------------------------------------
 
-def gc_light_source(light):
+def gc_light_source(light, zones=()):
     """gc_light.cpp: GC lightentry.bin = 0x30 normal + 0x30 Ultimate entries of 0x44 bytes, little endian like the DC
     file (checked: the first 22 of 54 DC entries are byte-identical)."""
     if len(light) != 0x60 * 0x44:
         raise SystemExit(f"lightentry.bin : {len(light)} octets inattendus")
     rows, shown = [], []
-    for k in (GC_ZONE, GC_ZONE + 0x30):
+    for k in [z + d for z in zones or [GC_ZONE] for d in (0, 0x30)]:
         w = struct.unpack_from("<17I", light, k * 0x44)
         f = struct.unpack_from("<17f", light, k * 0x44)
         if not all(math.isfinite(x) and abs(x) < 100 for x in f):
@@ -158,9 +158,11 @@ def gc_light_source(light):
         rows.append("    " + ", ".join(f"0x{x:08X}" for x in w) + ",")
         shown.append((k, [round(x, 3) for x in f]))
     src = ("// Généré par tools/dc/zone152.py depuis lightentry.bin (disque GC) : ne pas versionner.\n"
-           f"// Entrées {GC_ZONE:#x} (normal) et {GC_ZONE + 0x30:#x} (ultime) : lumière de jungle04.\n"
+           + (f"// Zones {', '.join(hex(z) for z in zones)} : normal puis ultime.\n" if zones else
+              f"// Entrées {GC_ZONE:#x} (normal) et {GC_ZONE + 0x30:#x} (ultime) : lumière de jungle04.\n") +
            "// @flags -O4\n"
-           "extern \"C\" const unsigned long ext152_gc_light[2 * 17] = {\n" + "\n".join(rows) + "\n};\n"
+           "extern \"C\" const unsigned long ext152_gc_light["
+           + str(2 * max(len(zones), 1)) + " * 17] = {\n" + "\n".join(rows) + "\n};\n"
            "extern \"C\" const unsigned long *const ext152_light = ext152_gc_light;\n")
     return src, shown
 

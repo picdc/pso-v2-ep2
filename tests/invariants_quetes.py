@@ -1047,7 +1047,7 @@ def vers_le_jeu(j):
 # ---- défauts d'origine -------------------------------------------------------------------------------------------
 @regle("OPC-9")
 def defauts(j):
-    """Défauts d'origine, constatés : opcode vide, 17e appel, `>` seul, étiquette -1, étage négatif, write1/2/4, division par 0."""
+    """Défauts d'origine, constatés : opcode vide, 17e appel, `>` seul, étage négatif, write1/2/4, division par 0."""
     m = Machine(j, etiquettes=[0, VIDE], graine=9)
     b = m.b
 

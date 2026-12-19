@@ -6,6 +6,7 @@ from common import exe, tool
 
 
 class Parcours(unittest.TestCase):
+    choices = 4                                                # parcours tirés au hasard
     @classmethod
     def setUpClass(cls):
         cls.z = tool("zone164")
@@ -48,7 +49,7 @@ class Parcours(unittest.TestCase):
             elif name == "list":
                 regs[args[0]] = picks.pop(0)
             elif name == "get_random":
-                self.assertEqual((regs[args[0]], regs[args[0] + 1]), (0, 4))
+                self.assertEqual((regs[args[0]], regs[args[0] + 1]), (0, self.choices))
                 regs[args[1]] = rand
             elif name == "switch_jmp" and regs[args[0]] < len(args[1]):
                 pc = self.labels[args[1][regs[args[0]]]]

@@ -227,3 +227,34 @@ Demande de l'utilisateur : « Oui » aux autres parcours, puis « continue les i
 - `ext/zone165/rocks165.cpp`, `tools/dc/zone165.py`. `zone163.py` accepte plusieurs sources et une autre table.
 - Vu dans Flycast : passage fermé, rochers brisés par une vague et par une cible, passage ouvert.
 - GDI `pso/scratch/p165/gdi/`, piste 3 `4ee6ccf6…`. Image 164 refaite à l'identique. Doc : `docs/dc/268-montagne-rochers.md`.
+
+## 2026-12-19 — À trois, départ du meneur (phase 160, lot 9)
+
+- `tests/jeu/multi.py --depart` : la console du meneur s'éteint pendant le combat du Dragon. Les deux autres ont le même
+  nouveau meneur, finissent le combat et ont la victoire dans leur fiche (156 ; non relue hors ligne). Doc : `docs/dc/265-jeu-pilote.md` §9.
+
+## 2026-12-19 — Jungle Nord et Centre de contrôle (phase 166)
+
+Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
+- `tools/dc/zone166.py` : deux cartes GC et six parcours de plus, guide à deux niveaux, lumière par carte.
+- Défaut du convertisseur corrigé (`tools/convert/maps.py`) : le premier bloc de chaque `.rel` de carte était perdu, sur
+  toutes nos cartes. Au Centre de contrôle, il bloquait le jeu.
+- Vu dans Flycast : les six parcours, leurs ennemis, portes et sorties ; la Montagne marche toujours.
+- GDI `pso/scratch/p166/gdi/`, piste 3 `9b2094ca…`. Doc : `docs/dc/269-jungle-nord-cca.md`.
+
+## 2026-12-19 — Lot 2 : combat (phase 160)
+
+- 34 règles de plus, 109 en tout.
+- Vu dans l'original : Foie, RaFoie, RaZonde et Megid sont plus faibles au niveau 16 qu'au 15 ; une cible disparue peut
+  bloquer les cibles suivantes d'un coup. Doc : `docs/dc/270-invariants-combat.md`.
+
+## 2026-12-19 — Lot 7 : moteur, ennemis, cartes (phase 160)
+
+- 21 règles de plus, 130 en tout ; 264 classes sur 264 naissent, vivent et meurent sans fuite.
+- Bogue d'origine utile à connaître : la recherche du sol rend le dernier sol de la liste, pas le plus proche (8C011B94).
+- Doc : `docs/dc/274-invariants-moteur.md`.
+
+## 2026-12-19 — Lot 6 : quêtes (phase 160)
+
+- 17 règles de plus, 147 en tout ; les 21 quêtes du disque jouées à blanc jusqu'à leur réussite, mémoire rendue.
+- Doc : `docs/dc/273-invariants-quetes.md`.

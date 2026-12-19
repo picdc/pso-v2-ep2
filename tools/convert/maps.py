@@ -58,11 +58,18 @@ class MapError(ValueError):
     pass
 
 
-class RelOut:
-    """Tampon petit-boutiste avec relevé des pointeurs (non nuls) pour la table du REL."""
+HEAD = 0x20         # octets nuls en tête des .rel dont le premier bloc est pointé (voir RelOut)
 
-    def __init__(self):
-        self.b = bytearray()
+
+class RelOut:
+    """Tampon petit-boutiste avec relevé des pointeurs (non nuls) pour la table du REL.
+
+    0 veut dire « pas de pointeur ». `head` réserve des octets nuls en tête quand un bloc pointé
+    serait sinon posé en 0 : ce pointeur n'était pas relogé, et le premier objet, la première
+    cellule de collision et la première pièce du radar étaient perdus (phase 166)."""
+
+    def __init__(self, head=0):
+        self.b = bytearray(head)
         self.ptrs = []
 
     def tell(self):
@@ -468,7 +475,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     # ---------------- d.rel ----------------
     drel = None
     if opts.direct:
-        d = RelOut()
+        d = RelOut(HEAD)
         dpos = emit_objects(d, [e.obj for _, ds, _ in plan for e, _ in ds], True)
         lists = []
         lpos = {}
@@ -499,7 +506,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
         rep['direct_compile_estimate'] = direct_compile_size_drel(drel)
 
     # ---------------- n.rel ----------------
-    n = RelOut()
+    n = RelOut(HEAD)
     npos = emit_objects(n, [e.obj for ns, _, _ in plan for e, _ in ns], True)
     apos = emit_objects(n, [e.obj for _, _, an in plan for e, _ in an], False)
     mpos = {}
@@ -825,7 +832,7 @@ def convert_crel(data, report=None):
     sur les c.rel DC (forest01 : 1 454 triangles sur 1 455, 69 cellules sur 69)."""
     rep = report if report is not None else {}
     cells = read_gc_crel(data)
-    out = RelOut()
+    out = RelOut(HEAD)
     meshes = []
     ntri = 0
     for c in cells:
@@ -949,7 +956,7 @@ def convert_rrel(data, opts=None, report=None):
         ents.append((i, f, pos, ang, o, r.read_object(o) if o else None))
     for md in r.models.values():
         gj.model_values(r, md)
-    out = RelOut()
+    out = RelOut(HEAD)
     pos_ = {}
     for i, f, pos, ang, o, ob in ents:
         if ob is not None and o not in pos_:

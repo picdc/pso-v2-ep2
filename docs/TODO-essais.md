@@ -67,9 +67,9 @@ Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.
 
-## Montagne complète : objets, quatre parcours, rochers (phases 163 à 165)
+## Montagne, Jungle Nord, Centre de contrôle (phases 163 à 166)
 
-Image : `../scratch/p165/gdi/disc.gdi` (elle remplace celles des phases 161 à 164).
+Image : `../scratch/p166/gdi/disc.gdi` (elle remplace celles des phases 161 à 165).
 Guilde, quête « Ep.II foes of zone 0x12 », puis le téléporteur près de la porte du télépipe.
 
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
@@ -81,3 +81,5 @@ Guilde, quête « Ep.II foes of zone 0x12 », puis le téléporteur près de la 
 - [ ] Finir un parcours : sortie, retour en ville, 1000 Meseta.
 - [ ] Les rochers barrent le passage, puis éclatent après la vague. Son du bris : _jamais écouté par l'agent._
 - [ ] Pas de ralentissement là où il y a beaucoup d'herbe.
+- [ ] Jungle Nord et Centre de contrôle : fluides, sans polygones manquants. Finir un parcours de chaque.
+- [ ] Centre de contrôle : les personnages sont très sombres. Dire si c'est gênant.

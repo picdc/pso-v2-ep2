@@ -4,7 +4,7 @@ _2026-12-19. Tout est mesuré hors du jeu, sur les vraies fonctions de l'exécut
 
 ## 1. Ce qui est vérifié
 
-17 règles de plus (`tests/invariants_quetes.py`), donc 92 dans `tests/invariants.csv`. Elles tournent en 3 secondes
+17 règles de plus (`tests/invariants_quetes.py`). Elles tournent en 3 secondes
 sur un cœur et ne lisent que l'exécutable et `pso-ram.bin`.
 
 | Règles | Sujet |
@@ -53,7 +53,8 @@ mémoire), F8B6 (anti-triche). Aucun n'est utilisé par le disque.
 **Une erreur dans le doc 36 de pso-v2-decomp** (§7, donnée là comme hypothèse). `thread_stg` (B1) ne survit **pas** au
 changement d'étage. Son fil est rangé sous `tl_00`, que 8C033878 `TMainTask_tl_delete_children` vide ; 8C115660
 `game_mode_online_change_floor` l'appelle. C'est le fil de `thread` (04), rangé sous la quête, qui survit. Vérifié par
-FIL-2. Les pièges 1, 2, 5, 6, 7, 8 du §16 sont confirmés par exécution.
+FIL-2. Les pièges 1, 2, 5, 6 et 8 du §16 sont confirmés par exécution ; le 7 (étiquette -1, boucle
+sans fin) est seulement lu dans le code.
 
 **Défauts d'origine.** OPC-9, ou la règle citée, les constate ; rien n'est corrigé.
 

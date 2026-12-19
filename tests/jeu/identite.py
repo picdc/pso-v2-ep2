@@ -1,6 +1,6 @@
 """Consoles d'essai à l'identité inventée : python3 tests/jeu/identite.py
 
-Copie scratch/p160/flycast/base/ (console enregistrée) vers base-essai/ (et base-essai2/, pour une partie à deux) en remplaçant le numéro de série, la clé d'accès,
+Copie scratch/p160/flycast/base/ (console enregistrée) vers base-essai/ (et base-essai2/, base-essai3/, pour jouer à plusieurs) en remplaçant le numéro de série, la clé d'accès,
 les identifiants de connexion et le numéro de Guild Card. Les vraies valeurs ne sont jamais affichées. Le numéro inventé
 ne vaut que pour un newserv local qui accepte tout (AllowUnregisteredUsers)."""
 import pathlib
@@ -14,7 +14,8 @@ F = REPO.parent / "scratch/p160/flycast"
 sys.path.insert(0, str(REPO / "decomp/tools/dyn"))
 import make_test_character as m  # noqa: E402
 
-CONSOLES = {"base-essai": (0x00160160, "16016016"), "base-essai2": (0x00160161, "16016017")}
+CONSOLES = {"base-essai": (0x00160160, "16016016"), "base-essai2": (0x00160161, "16016017"),
+            "base-essai3": (0x00160162, "16016018")}
 DEFAUTS = (b"flycast1", b"password")                  # identifiants par défaut de Flycast
 
 

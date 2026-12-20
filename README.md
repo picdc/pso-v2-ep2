@@ -131,6 +131,7 @@ python3 -I tools/dc/zone172.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone173.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Barba Ray et son tunnel (173)
 python3 -I tools/dc/zone174.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Gol Dragon et son arène (174)
 python3 -I tools/dc/zone175.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Temple Alpha et Beta (175)
+python3 -I tools/dc/zone182.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Vaisseau Alpha et Beta (182)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

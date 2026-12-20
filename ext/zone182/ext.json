@@ -1,0 +1,15 @@
+{
+  "name": "zone182",
+  "comment": "Phase 182 : zone182.cpp et zone175.cpp avec des doublures ; sert aux tests (tests/test_zone182.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "selftest182.cpp",
+    "../zone175/selftest175.cpp"
+  ],
+  "include": [
+    "core.json",
+    "../zone175/core.json"
+  ]
+}

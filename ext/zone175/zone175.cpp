@@ -125,7 +125,9 @@ extern const SeWord175 ext175_se_words[];        // généré par tools/dc/zone1
 
 #define VAR_ALPHA 9              // 9, 10 : Temple Alpha ; 11, 12 : Temple Beta
 #define VAR_LAST 12
+#define VAR_NAMES 17             // 13 à 16 : Vaisseau (phase 182, ext/zone182)
 #define SE_DOOR 0x4001B          // GC 0x4BF0B, banque 4 de se_temple.mlt
+#define SE_SPACE_DOOR 0x4001D    // GC 0x4004AA0B, banque 4 de se_space.mlt
 
 extern const char ext175_bgm_name[] = "r_n.adx";   // musique de quête n° 7 (mot 8C336860)
 
@@ -159,11 +161,15 @@ enum { LOCKED = 0, FREE = 1, WHILE_SET = 2, STAYS = 3 };     // +0x104, valeurs 
 static const char *const door_m[] = { "obj_o_vs2door02l.nj" };
 static const char *const door_a[] = { "obj_o_vs2door02l.njm" };
 static const BmlDesc175 door_bml = { "zone175_door.bml", door_m, door_a, 1, 1 };
-static const char door_green[] = "zone175_green.pvm";
 static Sphere175 door_sphere = { 0.0f, 20.0f, 0.0f, 10.0f, 20.0f, 1, 0x20003 };
+static const char *const space_door_m[] = { "fs_obj_ex_doa02.nj" };
+static const char *const space_door_a[] = { "fs_obj_ex_doa02.njm" };
+static const BmlDesc175 space_door_bml = { "zone182_door.bml", space_door_m, space_door_a, 1, 1 };
+static Sphere175 space_door_sphere = { 0.0f, 20.0f, 0.0f, 10.0f, 20.0f, 1, 0x10003 };
 
 #define DOOR_SLOTS 22
 #define LAMPS 4
+static long door_space;          // porte du Vaisseau (0x01C0, phase 182), sinon celle du Temple : jamais les deux dans une carte
 static BinModel *door_model;
 static void *door_texture;       // la même porte, lampes allumées
 static void *door_vt[2 + DOOR_SLOTS];
@@ -189,7 +195,7 @@ void ext175_door_update_closed(Door175 *e) {
     if ((e->door_flags & 1) && any_player_within_dist_sq(e, 4900.0f) == 1) {
         e->state = 1;
         entity_set_collision_flags(e, 0, 0x10);
-        snd_play_se_at_pos(SE_DOOR, &e->pos, 0, 0);
+        snd_play_se_at_pos(door_space ? SE_SPACE_DOOR : SE_DOOR, &e->pos, 0, 0);
     }
 }
 
@@ -197,7 +203,8 @@ void ext175_door_update_open(Door175 *e) {
     if ((e->door_flags & 1) == 0 || any_player_within_dist_sq(e, 10000.0f) == 0) {
         e->state = 3;
         entity_clear_collision_flags(e, 0, 0x10);
-        snd_play_se_at_pos(SE_DOOR, &e->pos, 0, 0);
+        if (!door_space)                                 // celle du Vaisseau se ferme sans bruit (GC 8015DC74)
+            snd_play_se_at_pos(SE_DOOR, &e->pos, 0, 0);
     }
 }
 
@@ -213,11 +220,20 @@ static void lamp_draw(NjObject *o) {
 static void door_draw_closed(Door175 *e) {
     NjObject *o = door_model->entry[0].object, *side = o->child, *lamp = side->child;
     njSetTexture(door_model->entry[0].texlist);
-    njCnkSimpleDrawModel(o->model);
+    if (door_space) {                                    // racine vide ; cadre, puis deux pièces emboîtées ; huit lampes
+        lamp_draw(side);
+        side = side->sibling;
+        njTranslateEx(&side->pos);
+        njCnkSimpleDrawModel(side->model);
+        side = side->child;
+        njTranslateEx(&side->pos);
+        lamp = side->child;
+    } else
+        njCnkSimpleDrawModel(o->model);
     njCnkSimpleDrawModel(side->model);
     njFadeDisable();
     for (long i = 0; i < LAMPS; i++) {
-        if (i == 2)
+        if (i == 2 && !door_space)
             lamp = side->sibling;
         long on = i >= e->param5 || switch_flag_is_set_current_floor((unsigned short)(e->first + i)) == 1;
         njSetTexture(on ? door_texture : door_model->entry[0].texlist);
@@ -265,7 +281,7 @@ void *ext175_door_create(void *rec) {
         return 0;
     TODoorBase_ctor(e, tl_05);
     e->vt = door_vt;
-    e->name = "TODoorFourLightRuins";
+    e->name = door_space ? "TODoorFourLightSpace" : "TODoorFourLightRuins";
     e->size = sizeof(Door175);
     ((FnRec175)VT175(e, 6))(e, rec);
     if (e->param5 < 0)
@@ -278,22 +294,24 @@ void *ext175_door_create(void *rec) {
     e->frame = 0.0f;
     e->last = (float)e->motion->frames - 1.0f;
     e->speed = 0.5f;
-    entity_alloc_collision_spheres(e, &door_sphere, 1);
+    entity_alloc_collision_spheres(e, door_space ? &space_door_sphere : &door_sphere, 1);
     entity_update_collision_spheres(e);
     entity_register(e);
     return e;
 }
 
-static void door_load_assets(void) {
+static void door_load(long space) {
+    door_space = space;
     door_model = 0;
     door_texture = 0;
     BinModel *m = (BinModel *)syMalloc_wrap(0x440);
     if (m == 0)
         return;
-    TBinModel_load_bml(m, 1, &door_bml, 0, 0, 0);
+    TBinModel_load_bml(m, 1, door_space ? &space_door_bml : &door_bml, 0, 0, 0);
     NjObject *o = m->entry && m->motion && m->motion[0].motion ? m->entry[0].object : 0;
-    if (o && o->child && o->child->child && o->child->sibling)
-        door_texture = LoadPvmFileTls(door_green);
+    if (o && (o = o->child) && o->sibling
+        && (door_space ? o->sibling->child && o->sibling->child->child : o->child != 0))
+        door_texture = LoadPvmFileTls(door_space ? "zone182_green.pvm" : "zone175_green.pvm");
     if (door_texture == 0) {
         TBinModel_release(m, 1);
         return;
@@ -308,7 +326,10 @@ static void door_load_assets(void) {
     door_vt[2 + 19] = (void *)ext175_door_update_open;
 }
 
-static void door_release_assets(void) {
+static void door_load_assets(void) { door_load(0); }
+void ext175_space_door_load_assets(void) { door_load(1); }
+
+void ext175_door_release_assets(void) {
     if (door_texture) {
         njReleaseTexture(door_texture);
         syFree_wrap(door_texture);
@@ -371,7 +392,7 @@ PAIR175(berura) PAIR175(dimedian) PAIR175(lookat)
 static const AE175 temple_objects[] = {
     { heal_load175, heal_release175 }, { trap_load175, trap_release175 }, { key_load175, key_release175 },
     { ceiling_load175, ceiling_release175 }, { warpboss_load175, warpboss_release175 },
-    { door_load_assets, door_release_assets },
+    { door_load_assets, ext175_door_release_assets },
 };
 static const AE175 temple_enemies[] = {
     { common_load175, common_release175 }, { probe_load175, probe_release175 }, { moja_load175, moja_release175 },
@@ -388,8 +409,8 @@ static long versus2_bytes(void) {
 }
 
 // Numéros de sons des classes DC : littéraux du code du jeu, lus comme des données. Un mot inattendu n'est pas touché.
-static void se_words(long on) {
-    for (const SeWord175 *w = ext175_se_words; w->at; w++) {
+void ext175_se_words_set(const SeWord175 *w, long on) {
+    for (; w->at; w++) {
         unsigned long *p = (unsigned long *)w->at;
         if (*p == (on ? w->old : w->now))
             *p = on ? w->now : w->old;
@@ -398,7 +419,7 @@ static void se_words(long on) {
 
 // Comme battle_param_load (8C179A10), avec le fichier de l'épisode II. Illisible : les fiches de l'épisode I restent.
 #define BP_FILE_SIZE 0xF600
-static void temple_battle_params(void) {
+void ext175_battle_params(void) {
     static const long size[4] = { 0xD80, 0x1200, 0xC00, 0x1200 };
     char *buf = (char *)syMalloc_wrap(BP_FILE_SIZE);
     if (buf == 0)
@@ -420,15 +441,16 @@ static void temple_battle_params(void) {
 // Invite des téléporteurs (elle donne un étage) et carte en grand (elle donne la zone courante) : le jeu y lirait le nom
 // de l'étage de l'épisode I, ou après la fin de sa table.
 #define ZONE_EP2 0x12
-static const char *const area_names[VAR_LAST + 1] = {
+static const char *const area_names[VAR_NAMES] = {
     "Mountain", "Mountain", "Jungle North", "Control Center", "Jungle East", "Seaside", "Gal Gryphon", "Barba Ray", "Gol Dragon",
-    "Temple Alpha", "Temple Alpha", "Temple Beta", "Temple Beta",
+    "Temple Alpha", "Temple Alpha", "Temple Beta", "Temple Beta", "Spaceship Alpha", "Spaceship Alpha",
+    "Spaceship Beta", "Spaceship Beta",
 };
 
 const char *ext175_area_name(long area) {
     MapAssignment175 m;
     long floor = area == ZONE_EP2 ? current_floor : area;
-    if (floor_get_map_assignment(floor, &m) && m.area == ZONE_EP2 && (unsigned long)m.variant <= VAR_LAST)
+    if (floor_get_map_assignment(floor, &m) && m.area == ZONE_EP2 && (unsigned long)m.variant < VAR_NAMES)
         return area_names[m.variant];
     return get_area_name_text(area);
 }
@@ -443,12 +465,12 @@ void ext175_area_init(void) {
         return;
     }
     snd_load_se_bank_file("se_temple.mlt");
-    se_words(1);
+    ext175_se_words_set(ext175_se_words, 1);
     area_load_shared_assets();
     gsl_open_archive("gsl_temple.gsl");
     call_init_table(versus2_object_assets, versus2_bytes());
     call_init_table(temple_objects, sizeof(temple_objects));
-    temple_battle_params();                              // avant les ennemis, qui retiennent ou recopient leurs fiches
+    ext175_battle_params();                              // avant les ennemis, qui retiennent ou recopient leurs fiches
     call_init_table(temple_enemies, sizeof(temple_enemies));
     if (ext152_light)
         lights_setup_from_params(ext152_light + 34 * v + ((use_ultimate_maps || difficulty == 3) ? 17 : 0));
@@ -471,7 +493,7 @@ void ext175_area_release(void) {
     call_release_table(versus2_object_assets, versus2_bytes());
     area_release_shared_assets();
     battle_param_load();
-    se_words(0);
+    ext175_se_words_set(ext175_se_words, 0);
 }
 
 }

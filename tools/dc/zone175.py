@@ -33,7 +33,18 @@ zone167, zone164, zone161, zone154, zone152, zone144 = (
     zone174.zone167, zone174.zone164, zone174.zone161, zone174.zone154, zone174.zone152, zone174.zone144)
 zone166, enemy154b = zone167.zone166, zone167.enemy154b
 
+class Settings:
+    """Les variables d'un module, lues comme des attributs (z.ALPHA)."""
+    def __init__(self, names):
+        self._names = names
+
+    def __getattr__(self, name):
+        return self._names[name]
+
+
+ME = Settings(globals())                 # réglages par défaut des fonctions ; zone182 (Vaisseau) passe les siens
 EXT = EP2 / "ext" / "zone175"
+PLACE = "Temple"
 MAPS = ["map_ruins01_00", "map_ruins01_01", "map_ruins02_00", "map_ruins02_01"]       # variantes 9 à 12
 FIRST, LIGHTS = 9, [0x13, 0x13, 0x14, 0x14]
 # Alpha avant Beta : d'un étage à un étage plus bas, le jeu prend le départ du retour (area_transition_get_kind)
@@ -53,6 +64,8 @@ DOOR, WARP, BOSS_WARP = 0x01AB, 0x0002, 0x0019
 OBJ_CREATE = [(BOSS_WARP, "ext175_warpboss_create"), (0x0081, 0x8C081DD4), (0x00C3, 0x8C129FA0), (DOOR, "ext175_door_create")]
 KEPT = [0x0000, 0x0003, 0x0008, 0x000A, 0x000D, 0x0013, 0x0022, 0x0025, 0x0027, 0x0081, 0x0084, 0x0090, 0x0096, 0x00C0, 0x00C3,
         0x0161, 0x0162, 0x0167, 0x01A0, 0x01A4, 0x01A7, 0x01A9, 0x01AA, DOOR]
+WARP_ALPHA, RULES = 1, {}                # param4 du GC vers Alpha (Beta : le suivant) ; règles de plus
+EXITS = 1                                # téléporteurs vers la Beta dans un parcours de l'Alpha
 DROPPED = [0x0229]                       # capsule : sans le script de zone du GC, elle ne fait rien (phase 169)
 QUEST = zone144.Quest(name="zone175", title="Ep.II VR Temple",
                       short="Episode II on the DC:\nthe VR Temple, Alpha\nand Beta, then\nBarba Ray.",
@@ -72,6 +85,7 @@ GSL_ADD = {"bm_ene_lappy.bml": "PSO/GSL_FOREST02.GSL", "re3_b_lappy_base_ao.pvm"
            "fe_obj_turiten_moto.bml": "PSO/GSL_CAVE01.GSL", "bm_fs_obj_o_torabasami.bml": "PSO/GSL_ANCIENT01.GSL",
            "bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_CAVE01.GSL", "bm_obj_warpboss.bml": "PSO/GSL_CAVE03.GSL"}
 DOOR_SRC, DOOR_DC = "bm_obj_door_ruins.bml", "zone175_door.bml"
+DOOR_NAMES = ["obj_o_vs2door02l.nj", "obj_o_vs2door02l.njm"]
 GREEN_SRC, GREEN_DC = "obj_door_ruins_green.GVM", "zone175_green.pvm"
 BP_SRC, BP_OUT = "BattleParamEntry_lab.dat", "/PSO/ZONE175_BP.DAT"
 
@@ -79,6 +93,7 @@ BP_SRC, BP_OUT = "BattleParamEntry_lab.dat", "/PSO/ZONE175_BP.DAT"
 SE_BASE, SE_OUT = "PSO/SE_DUEL02.MLT", "/PSO/SE_TEMPLE.MLT"
 SE_KEEP = set(range(0x20)) | {0x43}      # banque 3 de la zone 0x11 : Hildebear, Mothmants, Grass Assassin ; effet commun
 SE_FIRST = 0x44
+SE_SLIM = ()                             # (banque DC, numéro) à alléger : rien ici, la mémoire son suffit
 # (banque DC d'origine, {littéral du code DC : numéro}) ; tous les littéraux 0x300xx de ces classes
 SE_WORDS = [
     ("PSO/SE_FOREST2.MLT", {0x8C0506DC: 0x33, 0x8C050C04: 0x0B, 0x8C050FF0: 0x12, 0x8C051000: 0x11, 0x8C051164: 0x12,     # Rag Rappy
@@ -94,19 +109,21 @@ SE_OBJECTS = [(0x16, None), (0x17, None), (0x18, "PSO/SE_CAVE1.MLT"), (0x19, Non
 SE_DOOR, SE_DOOR_GC, SE_SET_GC = 0x1B, 0x4BF0B, 14       # SE_DOOR de zone175.cpp
 
 
-def se_ids():
+def se_ids(z=None):
     """(fichier, numéro d'origine) -> numéro dans la banque 3 du Temple, dans l'ordre."""
+    z = z or ME
     out = {}
-    for f, words in SE_WORDS:
+    for f, words in z.SE_WORDS:
         for k in sorted(set(words.values())):
-            out[f, k] = SE_FIRST + len(out)
+            out[f, k] = z.SE_FIRST + len(out)
     return out
 
 
-def se_table(rom):
+def se_table(rom, z=None):
     """Mots à changer dans le code du jeu ; l'ancienne valeur est relue dans l'image."""
-    ids, rows = se_ids(), []
-    for f, words in SE_WORDS:
+    z = z or ME
+    ids, rows = se_ids(z), []
+    for f, words in z.SE_WORDS:
         for at, k in words.items():
             old, = struct.unpack_from("<I", rom, at - zone154.LOAD)
             if old != 0x30000 | k:
@@ -115,16 +132,17 @@ def se_table(rom):
     return rows
 
 
-def se_source(rows):
-    return ("// Généré par tools/dc/zone175.py : numéros de sons du code DC, anciens et nouveaux. Ne pas versionner.\n"
-            "extern \"C\" {\nstruct SeWord175 { unsigned long at, old, now; };\nextern const SeWord175 ext175_se_words[];\n"
-            f"const SeWord175 ext175_se_words[{len(rows) + 1}] = {{\n"
+def se_source(rows, phase=175):
+    return (f"// Généré par tools/dc/zone{phase}.py : numéros de sons du code DC, anciens et nouveaux. Ne pas versionner.\n"
+            "extern \"C\" {\nstruct SeWord175 { unsigned long at, old, now; };\nextern const SeWord175 "
+            f"ext{phase}_se_words[];\nconst SeWord175 ext{phase}_se_words[{len(rows) + 1}] = {{\n"
             + "".join(f"    {{ 0x{a:08X}, {o:#x}, {n:#x} }},\n" for a, o, n in rows) + "    { 0, 0, 0 }\n};\n}\n")
 
 
-def sounds(gc, iso, say):
+def sounds(gc, iso, say, z=None):
+    z = z or ME
     from convert import aica, mlt, musyx, sebank         # noqa: E402
-    m, src = mlt.parse(iso.read_file(SE_BASE)), {}
+    m, src = mlt.parse(iso.read_file(z.SE_BASE)), {}
     tpl = mlt.find_template(m, pitch=zone154.SE_PITCH)[2]
 
     def copy(S, f, bank, k):
@@ -134,20 +152,28 @@ def sounds(gc, iso, say):
         e = F.entries[k]
         if e.chunk is None:
             raise SystemExit(f"{f} : banque {bank}, entrée {k:#x} sans échantillon")
-        n = mlt.Sosp(bytes(e.raw))
-        n.chunk = len(S.chunks)
-        S.chunks.append(F.chunks[e.chunk])
+        n, data = mlt.Sosp(bytes(e.raw)), F.chunks[e.chunk]
+        if (f, k) in z.SE_SLIM:                          # allégé : ADPCM à 11 025 Hz au plus, silence de fin coupé
+            pcm, rate = F.decode(k)
+            pcm = aica.resample(pcm[:max(aica.active_length(pcm, 256), 1)], rate, tpl.rate)[:0xFFFF]
+            n = mlt.make_sosp(e, 2, len(pcm), rate_reg=tpl.pitch)
+            data = aica.adpcm_encode(pcm)
+            data += b"\x80" * (-len(data) % 32)
+        same = [i for i, c in enumerate(S.chunks) if bytes(c) == bytes(data)]
+        n.chunk = same[0] if same else len(S.chunks)
+        if not same:
+            S.chunks.append(data)
         S.entries.append(n)
         return len(S.entries) - 1
 
     S = m.bank(3).sosb
-    if len(S.entries) != SE_FIRST:
-        raise SystemExit(f"{SE_BASE} : banque 3 de {len(S.entries)} entrées")
+    if len(S.entries) != z.SE_FIRST:
+        raise SystemExit(f"{z.SE_BASE} : banque 3 de {len(S.entries)} entrées")
     sil = aica.adpcm_encode([0] * zone154.SILENT)
     chunks, entries, old = [sil + b"\x80" * (-len(sil) % 4)], [], S.chunks
     moved = {}                                           # un échantillon partagé le reste
     for i, e in enumerate(S.entries):
-        if i in SE_KEEP and e.chunk is not None:
+        if i in z.SE_KEEP and e.chunk is not None:
             k = mlt.Sosp(bytes(e.raw))
             if e.chunk not in moved:
                 moved[e.chunk] = len(chunks)
@@ -158,54 +184,56 @@ def sounds(gc, iso, say):
             k.chunk = 0
         entries.append(k)
     S.entries, S.chunks = entries, chunks
-    for (f, k), want in se_ids().items():
+    for (f, k), want in se_ids(z).items():
         if copy(S, f, 3, k) != want:
-            raise SystemExit("sons du Temple : numéro inattendu")
+            raise SystemExit(f"sons du {z.PLACE} : numéro inattendu")
     T = m.bank(4).sosb
-    while len(T.entries) < SE_OBJECTS[0][0]:
+    while len(T.entries) < z.SE_OBJECTS[0][0]:
         mlt.add_sample(T, tpl, [0] * zone154.SILENT)
-    for k, f in SE_OBJECTS:
+    for k, f in z.SE_OBJECTS:
         if (copy(T, f, 4, k) if f else mlt.add_sample(T, tpl, [0] * zone154.SILENT)) != k:
-            raise SystemExit("sons des objets du Temple : numéro inattendu")
+            raise SystemExit(f"sons des objets du {z.PLACE} : numéro inattendu")
     groups, gt = musyx.read_sound_bin((gc / "sound.bin").read_bytes()), musyx.GameTables((gc / "PsoV3.dol").read_bytes())
-    if gt.area_set[LIGHTS[0]] != SE_SET_GC:
-        raise SystemExit(f"PsoV3.dol : Temple -> jeu de sons {gt.area_set[LIGHTS[0]]}")
-    pcm, rate, _ = sebank.gc_sfx_pcm(groups, gt.sfx_id(SE_DOOR_GC, SE_SET_GC))
+    if gt.area_set[z.LIGHTS[0]] != z.SE_SET_GC:
+        raise SystemExit(f"PsoV3.dol : {z.PLACE} -> jeu de sons {gt.area_set[z.LIGHTS[0]]}")
+    pcm, rate, _ = sebank.gc_sfx_pcm(groups, gt.sfx_id(z.SE_DOOR_GC, z.SE_SET_GC))
     pcm = aica.resample(pcm, rate, tpl.rate)
-    if mlt.add_sample(T, tpl, pcm[:min(max(aica.active_length(pcm, 256), 1), 0xFFFF)]) != SE_DOOR:
+    if mlt.add_sample(T, tpl, pcm[:min(max(aica.active_length(pcm, 256), 1), 0xFFFF)]) != z.SE_DOOR:
         raise SystemExit("son de la porte : numéro inattendu")
     out = mlt.build(m)
     back = mlt.parse(out)
     end = mlt.aica_end(back)
-    say(f"sons : {SE_OUT} : banque 3 {len(back.bank(3).sosb.entries)} entrées, banque 4 {len(back.bank(4).sosb.entries)} ; "
+    say(f"sons : {z.SE_OUT} : banque 3 {len(back.bank(3).sosb.entries)} entrées, banque 4 {len(back.bank(4).sosb.entries)} ; "
         f"fin AICA {end:#x} (limite {zone154.AICA_LIMIT:#x})")
     if end > zone154.AICA_LIMIT or mlt.build(back) != out:
-        raise SystemExit("sons du Temple : trop de RAM son, ou relecture différente")
+        raise SystemExit(f"sons du {z.PLACE} : trop de RAM son, ou relecture différente")
     return out
 
 
-def door_files(gc, work, say):
+def door_files(gc, work, say, z=None):
     """Porte : modèle et animation, et sa deuxième texture (lampes allumées)."""
+    z = z or ME
     from convert import bml                              # noqa: E402
-    tmp = work / ("conv_" + DOOR_DC)
-    zone152.cli("conv", gc / DOOR_SRC, tmp, "--log", str(tmp) + ".log.json")
+    tmp = work / ("conv_" + z.DOOR_DC)
+    zone152.cli("conv", gc / z.DOOR_SRC, tmp, "--log", str(tmp) + ".log.json")
     arc = bml.read(tmp.read_bytes(), False)
     for e in arc.entries:
         if e.name.endswith(".gj"):
             e.name = e.name[:-3] + ".nj"
-    if [e.name for e in arc.entries] != ["obj_o_vs2door02l.nj", "obj_o_vs2door02l.njm"]:
-        raise SystemExit(f"{DOOR_SRC} : entrées {[e.name for e in arc.entries]}")
-    tex = work / GREEN_DC
-    zone152.cli("conv", gc / GREEN_SRC, tex, "--log", str(tex) + ".log.json")
+    if [e.name for e in arc.entries] != z.DOOR_NAMES:
+        raise SystemExit(f"{z.DOOR_SRC} : entrées {[e.name for e in arc.entries]}")
+    tex = work / z.GREEN_DC
+    zone152.cli("conv", gc / z.GREEN_SRC, tex, "--log", str(tex) + ".log.json")
     data, green = bml.write(arc, False), tex.read_bytes()
     n, g = (struct.unpack_from("<H", t, 10)[0] for t in (arc.entries[0].texture(), green))
     if n != g or green[:4] != b"PVMH":
-        raise SystemExit(f"porte : {n} textures et {g} dans {GREEN_SRC}")
-    say(f"porte : {DOOR_DC} {len(data)} octets, {GREEN_DC} {len(green)} octets, {n} texture(s) chacun")
-    return {DOOR_DC: data, GREEN_DC: green}
+        raise SystemExit(f"porte : {n} textures et {g} dans {z.GREEN_SRC}")
+    say(f"porte : {z.DOOR_DC} {len(data)} octets, {z.GREEN_DC} {len(green)} octets, {n} texture(s) chacun")
+    return {z.DOOR_DC: data, z.GREEN_DC: green}
 
 
-def archive(gc, iso, work, say):
+def archive(gc, iso, work, say, z=None):
+    z = z or ME
     from convert import gsl                              # noqa: E402
     src = {}
 
@@ -213,35 +241,39 @@ def archive(gc, iso, work, say):
         if p not in src:
             src[p] = gsl.read(iso.read_file(p))
         return src[p]
-    ents = [e for e in read(GSL_BASE) if e.name.lower() not in GSL_DROP]
-    if len(read(GSL_BASE)) - len(ents) != len(GSL_DROP):
-        raise SystemExit(f"{GSL_BASE} : fichiers d'ennemis inattendus")
-    for n, p in GSL_ADD.items():
+    ents = [e for e in read(z.GSL_BASE) if e.name.lower() not in z.GSL_DROP]
+    if len(read(z.GSL_BASE)) - len(ents) != len(z.GSL_DROP):
+        raise SystemExit(f"{z.GSL_BASE} : fichiers d'ennemis inattendus")
+    for n, p in z.GSL_ADD.items():
         ents.append(next(e for e in read(p) if e.name.lower() == n))
-    ents += [gsl.GslEntry(n, d) for n, d in door_files(gc, work, say).items()]
+    ents += [gsl.GslEntry(n, d) for n, d in door_files(gc, work, say, z).items()]
     data, files = gsl.write(ents), [(e.name, e.payload()) for e in ents]
     if [(e.name, e.payload()) for e in gsl.read(data)] != files:
-        raise SystemExit(f"{GSL_OUT} : relecture différente")
-    say(f"archive : {GSL_OUT} {len(files)} fichiers, {len(data)} octets")
+        raise SystemExit(f"{z.GSL_OUT} : relecture différente")
+    say(f"archive : {z.GSL_OUT} {len(files)} fichiers, {len(data)} octets")
     return data
 
 
-def objects_rules(floor):
+def objects_rules(floor, z=None):
     """Règles des objets d'une carte : les téléporteurs mènent à la carte voisine du même parcours."""
-    k = next(i for i, pair in enumerate(zip(ALPHA, BETA)) if floor in (pair[0][0], pair[1][0]))
-    to = {0: 0, 1: ALPHA[k][0], 2: BETA[k][0]}           # param4 du GC : 0 ville, 1 Alpha, 2 Beta
+    z = z or ME
+    k = next(i for i, pair in enumerate(zip(z.ALPHA, z.BETA)) if floor in (pair[0][0], pair[1][0]))
+    # param4 du GC : 0 ville ; Alpha, Beta : 1, 2 au Temple, 3, 4 au Vaisseau
+    to = {0: 0, z.WARP_ALPHA: z.ALPHA[k][0], z.WARP_ALPHA + 1: z.BETA[k][0]}
 
     def warp(x):
         struct.pack_into("<i", x, 0x34, to[struct.unpack_from("<i", x, 0x34)[0]])
 
     def boss(x):
-        struct.pack_into("<i", x, 0x34, BOSS_FLOOR)      # param5, l'interrupteur qui l'ouvre, ne change pas
-    return {**{t: (t, "keep") for t in KEPT}, WARP: (WARP, warp), BOSS_WARP: (BOSS_WARP, boss), **{t: (None, "drop") for t in DROPPED}}
+        struct.pack_into("<i", x, 0x34, z.BOSS_FLOOR)      # param5, l'interrupteur qui l'ouvre, ne change pas
+    return {**{t: (t, "keep") for t in z.KEPT}, z.WARP: (z.WARP, warp), z.BOSS_WARP: (z.BOSS_WARP, boss), **z.RULES,
+            **{t: (None, "drop") for t in z.DROPPED}}
 
 
-def convert(o, floor):
+def convert(o, floor, z=None):
     """Objets d'une carte du Temple, avec ses règles ; tout type inconnu est une erreur."""
-    rules, old = objects_rules(floor), zone152.OBJECTS
+    z = z or ME
+    rules, old = objects_rules(floor, z), zone152.OBJECTS
     new = {struct.unpack_from("<H", o, i)[0] for i in range(0, len(o) - 0x43, 0x44)} - set(rules)
     if new:
         raise SystemExit(f"objets inattendus : {sorted(map(hex, new))}")
@@ -252,12 +284,13 @@ def convert(o, floor):
         zone152.OBJECTS = old
 
 
-def end_warp(objs, floor):
+def end_warp(objs, floor, z=None):
     """(salle, position) du téléporteur de fin : vers la Beta, ou vers le boss."""
-    alpha = {a[0]: b[0] for a, b in zip(ALPHA, BETA)}
-    want = (WARP, alpha[floor]) if floor in alpha else (BOSS_WARP, BOSS_FLOOR)
+    z = z or ME
+    alpha = {a[0]: b[0] for a, b in zip(z.ALPHA, z.BETA)}
+    want = (z.WARP, alpha[floor]) if floor in alpha else (z.BOSS_WARP, z.BOSS_FLOOR)
     hit = [x for x in objs if (struct.unpack_from("<H", x)[0], struct.unpack_from("<i", x, 0x34)[0]) == want]
-    if len(hit) != 1:
+    if len(hit) != (z.EXITS if floor in alpha else 1):
         raise SystemExit(f"étage {floor:#x} : {len(hit)} téléporteurs de fin")
     return struct.unpack_from("<H", hit[0], 0xC)[0], struct.unpack_from("<3f", hit[0], 0x10)
 
@@ -275,23 +308,25 @@ def back_starts(objs):
     return out
 
 
-def route(base):
+def route(base, z=None):
+    z = z or ME
+
     def run(S, mapdir, k, say):
         r = zone164.ROUTES[k]
-        if r not in ALPHA + BETA:
+        if r not in z.ALPHA + z.BETA:
             objs, enes, evt, trigger = base(S, mapdir, k, say)
-            if zone164.ROUTES[:1] == ALPHA[:1]:          # l'étage du boss est plus bas que la Beta : départs du retour aussi
+            if zone164.ROUTES[:1] == z.ALPHA[:1]:      # l'étage du boss est plus bas que la Beta : départs du retour aussi
                 objs = objs + back_starts(objs)
             return objs, enes, evt, trigger
         floor, _var, mp, name = r
         o, e, evt = S[name + "o.dat"], S[name + "e.dat"], S[name + ".evt"]
-        objs = convert(o, floor)
+        objs = convert(o, floor, z)
         enes, cnt, _shape = zone154.convert_enemies(e)
         enes = zone164.to_floor(enes, floor)
-        objs, trigger, snapped, high, nofloor = enemy154b.settle(zone144, mapdir, mp.upper(), objs, enes, [end_warp(objs, floor)])
+        objs, trigger, snapped, high, nofloor = enemy154b.settle(zone144, mapdir, mp.upper(), objs, enes, [end_warp(objs, floor, z)])
         per = {t: sum(v for (u, _p), v in cnt.items() if u == t) for t in sorted({u for u, _p in cnt})}
-        say(f"Temple, étage {floor:#x} ({name}) : {len(o) // 0x44} objets GC -> {len(objs)}, {len(enes)} ennemis ("
-            + ", ".join(f"{TYPES[t]} {v}" for t, v in per.items()) + f"), {len(zone152.evt_check(evt))} événements, fin {trigger} ; "
+        say(f"{z.PLACE}, étage {floor:#x} ({name}) : {len(o) // 0x44} objets GC -> {len(objs)}, {len(enes)} ennemis ("
+            + ", ".join(f"{z.TYPES[t]} {v}" for t, v in per.items()) + f"), {len(zone152.evt_check(evt))} événements, fin {trigger} ; "
             f"posés au sol {len(snapped)}, en l'air {len(high)}, sans sol retirés {[n[:2] for n in nofloor]}")
         return objs, enes, evt, trigger
     return run
@@ -313,13 +348,18 @@ class Third(zone167.Second):
             (zone164, "HANDLERS", lambda: {**zone164.HANDLERS, **{r[0]: handler for r in ALPHA + BETA}})]
 
 
-def quest_files(base):
+BEFORE, SETTINGS = zone167.Second, Third                 # quête d'avant au menu ; la nôtre
+
+
+def quest_files(base, z=None):
+    z = z or ME
+
     def run(S, iso, rom, mapdir, say):
         add, rep = base(S, iso, rom, mapdir, say)
-        with zone167.Second():                           # au menu, juste après la deuxième quête
-            menu = {p: zone167.append_menu(b, QUEST) for p, b in rep.items()}
+        with z.BEFORE():                 # au menu, juste après la quête précédente
+            menu = {p: zone167.append_menu(b, z.QUEST) for p, b in rep.items()}
         real = zone144.patch_menu
-        with Third():
+        with z.SETTINGS():
             zone144.patch_menu = lambda b, q: (b, -1)
             try:
                 more, _ = zone164.quest_files(S, zone167.Patched(iso, rep), rom, mapdir, say)
@@ -327,16 +367,18 @@ def quest_files(base):
                 zone144.patch_menu = real
         if set(more) & set(add):
             raise SystemExit("deux quêtes ont un fichier en commun")
-        say(f"menu de la guilde : {QUEST.name} au rang {sorted({k for _b, k in menu.values()})}")
+        say(f"menu de la guilde : {z.QUEST.name} au rang {sorted({k for _b, k in menu.values()})}")
         add.update(more)
         return add, {p: b for p, (b, _k) in menu.items()}
     return run
 
 
-def check_quest(base):
+def check_quest(base, z=None):
+    z = z or ME
+
     def run(iso, rom, S, say):
         ok = base(iso, rom, S, say)
-        with Third():
+        with z.SETTINGS():
             return ok & zone164.check_quest(iso, rom, S, say)
     return run
 
@@ -352,17 +394,18 @@ def models(base):
     return run
 
 
-def enemy_table(work):
+def enemy_table(work, z=None):
     """Les ennemis du Temple à la fin de la table commune : fabriques DC, déjà dans l'image du jeu."""
+    z = z or ME
     p = work / "zone154_tables.cpp"
     s, end = p.read_text(encoding="utf-8"), "    { 0xFFFF, 0, 250000.0f, 0 },\n"
     s, n = re.subn(r"ext154_enemy_create\[ENE_TEMPLE \+ (\d+)\]",
-                   lambda m: f"ext154_enemy_create[ENE_TEMPLE + {int(m[1]) + len(CREATE)}]", s)
+                   lambda m: f"ext154_enemy_create[ENE_TEMPLE + {int(m[1]) + len(z.CREATE)}]", s)
     if n != 1 or s.count(end) != 1:
         raise SystemExit("zone154_tables.cpp : table des ennemis inattendue")
-    s = s.replace(end, "".join(f"    {{ {t:#x}, 0x{f:08X}, 250000.0f, {k} }},\n" for t, f, k in CREATE) + end)
+    s = s.replace(end, "".join(f"    {{ {t:#x}, 0x{f:08X}, 250000.0f, {k} }},\n" for t, f, k in z.CREATE) + end)
     p.write_text(s, encoding="utf-8")
-    zone154.CREATE = zone154.CREATE + CREATE
+    zone154.CREATE = zone154.CREATE + z.CREATE
 
 
 def configure(work, gc=None):

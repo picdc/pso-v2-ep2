@@ -524,6 +524,13 @@ def sound_budget(end, info, say):
 # Quête
 # ---------------------------------------------------------------------------------------------
 
+def children(t, kids):
+    """Nombre d'enfants à écrire dans la fiche. Pour une quête, le jeu réserve leurs identifiants d'après la table du NUMÉRO
+    D'ÉTAGE (8C14FCE8), pas celle de la zone : sans ce nombre, deux ennemis voisins à enfants partagent des identifiants, la
+    liste des entités n'est plus triée, et des ennemis morts y restent (docs/dc/296-vaisseau.md)."""
+    return kids or next((k for u, _f, k in CREATE if u == t), 0)
+
+
 def convert_enemies(e):
     """Jeu GC -> DC, les 69 à leur vrai type : type, enfants et paramètres GC (0x2C..0x43) gardés ; drapeaux,
     index, id remis à zéro ; étage 0x11 ; pointeur à zéro."""
@@ -534,6 +541,7 @@ def convert_enemies(e):
         p6, p7 = struct.unpack_from("<hh", x, 0x40)
         if t not in TYPES:
             raise SystemExit(f"ennemi GC {t:#x} (param6 {p6}) hors des deux lots")
+        kids = children(t, kids)
         struct.pack_into("<HHHHHH", x, 0, t, 0, 0, kids, FLOOR, 0)
         struct.pack_into("<I", x, 0x44, 0)
         cnt[(t, p6)] = cnt.get((t, p6), 0) + 1
@@ -589,7 +597,8 @@ def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=N
             high += 1
         else:
             far += dy > 10
-        same = (t == struct.unpack_from("<H", g)[0] and x[6:8] == g[6:8] and x[0xC:0x18] == g[0xC:0x18]
+        same = (t == struct.unpack_from("<H", g)[0] and struct.unpack_from("<H", x, 6)[0] == children(t, *struct.unpack_from("<H", g, 6))
+                and x[0xC:0x18] == g[0xC:0x18]
                 and x[0x1C:0x44] == g[0x1C:0x44] and struct.unpack_from("<H", x, 8)[0] == floor
                 and (not enemy154b.aloft(x) or x[0x18:0x1C] == g[0x18:0x1C]))
         if not same:
@@ -598,7 +607,7 @@ def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=N
     ok &= good
     say(f"  étage {floor:#x} : {n} ennemis ({', '.join(f'{t:#x}×{k}' for t, k in sorted(types.items()))}) ; "
         + ", ".join(f"{VARIANTS.get(k, hex(k[0]))} {v}" for k, v in sorted(var.items())))
-    say(f"  comparés au jeu GC (type, enfants, salle, vague, x, z, rotation, param1..7 ; y des Gee) : "
+    say(f"  comparés au jeu GC (type, enfants réservés, salle, vague, x, z, rotation, param1..7 ; y des Gee) : "
         f"{'identiques' if not diff else f'{len(diff)} DIFFÉRENTS {diff[:8]}'} ; au sol à moins de 10 : "
         f"{'tous' if far == 0 else f'{far} NON'} (hors {high} Gee ou Berill en l'air) ; attendu {want} : "
         f"{'oui' if types == want else 'NON'}")

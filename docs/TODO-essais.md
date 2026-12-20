@@ -81,11 +81,12 @@ Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.
 
-## Zones de l'Épisode II (phases 163 à 175)
+## Zones de l'Épisode II (phases 163 à 182)
 
-Image : `../scratch/p175/gdi/disc.gdi` (elle remplace celles des phases 152 à 174 ;
+Image : `../scratch/p182/gdi/disc.gdi` (elle remplace celles des phases 152 à 175 ;
 celles d'avant la 168 ont perdu des cartes du mode versus : `docs/dc/281-arene-gryphon.md` §3).
-Guilde, quêtes « Ep.II foes of zone 0x12 », « Ep.II eastern jungle » et « Ep.II VR Temple », puis le téléporteur près de la porte du télépipe.
+Guilde, quêtes « Ep.II foes of zone 0x12 », « Ep.II eastern jungle », « Ep.II VR Temple » et « Ep.II VR
+Spaceship », puis le téléporteur près de la porte du télépipe.
 
 - [ ] Interface GC (phase 171) : plaques, palette et radar lisibles sur un vrai téléviseur, coins d'écran compris.
 - [ ] Arène du Gal Gryphon (phase 172) : fluidité avec l'herbe, les dalles et les piliers ; sons du vent et de la chute.
@@ -96,6 +97,9 @@ Guilde, quêtes « Ep.II foes of zone 0x12 », « Ep.II eastern jungle » et « 
   des dégâts, Ultimate, objet lâché. Dans Flycast : démo, combat, palier, copies, mort et téléporteur sont bons.
 - [ ] Temple (phase 175, quête « Ep.II VR Temple ») : un parcours complet à pied, Alpha puis Beta puis Barba Ray ; sons des
   monstres et de la porte, musique, fluidité. Dans Flycast : cartes, monstres, porte, téléporteurs et Ultimate sont bons.
+- [ ] Vaisseau (phase 182, quête « Ep.II VR Spaceship ») : un parcours complet à pied jusqu'au Gol Dragon ; sons des monstres
+  (quatorze ont été allégés, dire s'ils sont sourds), porte, musique, brouillard empoisonné, fluidité. Dans Flycast : cartes,
+  monstres, portes, téléporteurs, boss et Ultimate sont bons.
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
 - [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
       _Jamais écoutés par l'agent._

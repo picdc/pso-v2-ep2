@@ -1,0 +1,13 @@
+{
+  "name": "zone182-repli",
+  "comment": "Phase 182 : core.json sans table de sons, pour une liaison sans disque.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "se182.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

@@ -455,3 +455,12 @@ Demande de l'utilisateur. Résultat : `docs/20-regles-gc.md`, outil `tools/study
 - `BattleParamEntry` est en petit-boutiste sur GC aussi.
 - Petit et utile : rares permis en quête, bonus fort conservé, mesetas gardés à la mort, repos, tekker à 100 %.
 - Bogue Ver.2 vu en lisant : Rabarta n'emploie jamais sa formule du niveau 16 et plus (8C0B7AF0).
+
+## 2026-12-20 — Phase 182 : le Vaisseau, Alpha et Beta
+
+Doc : `docs/dc/296-vaisseau.md`. Quatrième quête « Ep.II VR Spaceship » : quatre parcours, jusqu'au Gol Dragon.
+- Un seul objet porté : la porte, avec le code de celle du Temple.
+- Mémoire son trop petite de 183 Ko : doublons retirés, quatorze sons allégés. À écouter sur console.
+- Trouvé dans Flycast : le boss devenait intouchable après un combat dans la Beta. Le jeu réserve les identifiants des enfants
+  d'ennemis d'après le numéro d'étage. Corrigé pour toutes les quêtes Ep2 (`zone154.children`).
+- Suite complète : 483 tests, 0 échec, 17 sautés. Console et sons : non vérifiés.

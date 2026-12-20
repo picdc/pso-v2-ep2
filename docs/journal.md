@@ -547,3 +547,20 @@ Demande de l'utilisateur (« Oui » à l'étude). Résultat : `docs/22-ep2-en-li
 - Bloquant : newserv ne connaît pas les placements Ep2 pour la V2 ; le premier coup sur un monstre inconnu déconnecte le joueur.
 - Conseillé : une partie « Ep2 V2.5 » fermée aux autres, où le serveur relaie sans contrôler ; côté jeu, les accroches de la phase 190
   aussi en ligne.
+
+## 2026-12-20 — Phase 186 : objets du Vaisseau
+
+Doc : `docs/dc/304-objets-vaisseau.md`. Douze objets : GUILTY LIGHT, DB's SWORD 3070, GREENILL et REDRIA CARD, quatre amplificateurs,
+quatre MERGE.
+- Portée de Shifta et d'Anti × 2, Foie et Gibarta × 1,3 : mesurés dans Flycast, chacun avec son seul MERGE.
+- ItemPMT à 512 octets de son tampon : à agrandir avant la zone suivante, avec les numéros de modèles.
+- Suite complète : 540 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.
+
+## 2026-12-20 — Phase 187 : place pour les objets, derniers amplificateurs
+
+Doc : `docs/dc/305-place-amplificateurs.md`. Table des objets et numéros de modèles agrandis ; cinq armes, neuf amplificateurs, neuf MERGE.
+- Les seize MERGE du GC sont là. Gains mesurés dans Flycast : × 2, × 1,3 ou × 1,2, comme sur GC.
+- Premier lot dont des modèles dépassent le numéro 255 : vus en main, posés, repris.
+- Plusieurs mesures à refaire : monstres au contact qui coupent l'incantation, lignes de menu décalées après une combinaison.
+- Branche rebasée sur les phases 190 puis 191 ; image refaite avec elles.
+- Suite complète sur la base 191 : 561 tests, 0 échecs, 0 erreurs, 17 sautés. À deux joueurs et sur console : non vérifié.

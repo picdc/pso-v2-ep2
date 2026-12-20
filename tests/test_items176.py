@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 import test_donnees_objets as objets
 from common import REPO, functions, needs, tool
@@ -14,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x276
+FIRST, LAST = 0x254, 0x299
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -23,7 +24,11 @@ OUTILS = [(3, 14, 0x25 + k) for k in range(5)]                      # Moola, Par
 MERGES = [(1, 2, 0x3F + k) for k in range(3)]                       # RESTA, BARTA, ZONDE MERGE (183)
 CADEAUX = [(3, 14, 0x2A + k) for k in range(3)]                     # AddSlot, Easter Egg, Jack-O'-Lantern (185)
 NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178 + OUTILS + MERGES + CADEAUX
-ARMES = ARMES + ARMES_178
+ARMES_186 = [(0, 7, 9), (0, 1, 10), (0, 5, 9), (0, 5, 10)]           # GUILTY LIGHT, DB's SWORD, GREENILL et REDRIA CARD
+NEUFS += ARMES_186 + [(3, 14, 0x2D + k) for k in range(4)] + [(1, 2, 0x42 + k) for k in range(4)]   # outils et MERGE (186)
+ARMES_187 = [(0, 5, 11), (0, 5, 12), (0, 5, 13), (0, 2, 12), (0, 1, 11)]   # trois CARD, FLOWEN'S SWORD, DB's SWORD
+NEUFS += ARMES_187 + [(3, 14, 0x31 + k) for k in range(9)] + [(1, 2, 0x46 + k) for k in range(9)]   # outils et MERGE (187)
+ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
 
@@ -44,7 +49,8 @@ def pmt():
 class Donnees(unittest.TestCase):
     def test_fiches(self):
         """Lecteur indépendant de l'outil : mêmes défauts que le disque d'origine, objets d'origine gardés à l'octet."""
-        self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
+        with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x7800):           # agrandi en phase 187, voir test_tampon_de_la_table
+            self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
         a, b = objets.pmt(), pmt()
         self.assertEqual(sorted(set(b.fiches) - set(a.fiches)), sorted(NEUFS))
         for code, (i, x) in a.fiches.items():
@@ -69,7 +75,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 12, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 31, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -78,7 +84,7 @@ class Donnees(unittest.TestCase):
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
-                         [f"archives : {objets.MODELES + 12} et {objets.TEXTURES + 12} fichiers"])
+                         [f"archives : {objets.MODELES + 31} et {objets.TEXTURES + 31} fichiers"])
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -86,7 +92,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 18)
+        self.assertEqual(len(g), 38)
 
 
 @functools.lru_cache(None)
@@ -110,12 +116,12 @@ class Extension(unittest.TestCase):
         """Chaque variante neuve est trouvée ; celles du jeu, jamais."""
         img, seg, sym = built()
         s = Script()
-        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 12), (0x0B, 6), (0x10, 6), (0x10, 9), (3, 7), (5, 7)]
+        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 13), (0x0B, 6), (0x10, 6), (0x10, 9), (3, 7), (5, 14)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
         r = Machine(img, {}, seg).run(s)
-        self.assertTrue(all(r[:13]) and len(set(r[:13])) == 13)
-        self.assertEqual(r[13:], [0] * 8)
+        self.assertTrue(all(r[:22]) and len(set(r[:22])) == 22)
+        self.assertEqual(r[22:], [0] * 8)
 
     def boutique(self, fn, liste, nombre, depart, tours):
         """Codes vendus à chaque arrivage, à partir d'une liste déjà remplie."""
@@ -132,10 +138,16 @@ class Extension(unittest.TestCase):
             out.append((n, [codes[k] for k in neufs]))
         return out
 
+    def test_tampon_de_la_table(self):
+        """L'ItemPMT tient dans le tampon que le jeu patché alloue."""
+        taille, = struct.unpack_from("<I", built()[0], 0x8C15840C - 0x8C010000)
+        self.assertEqual(taille, 0x7800)
+        self.assertLessEqual(len(objets.prs(fichiers()[0]["ITEMPMT.PRS"])), taille)
+
     def test_boutiques(self):
         """Listes jamais dépassées ; tous les objets passent en quelques arrivages."""
         for fn, liste, nombre, place, tours, voulu in (
-                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 5, ARMES),
+                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 8, ARMES),
                 ("ext176_sell_shields", ARMURES_LISTE, ARMURES_N, 21, 6, BOUCLIERS + UNITES)):
             for depart in (place, 8):
                 r = self.boutique(fn, liste, nombre, depart, tours)
@@ -194,7 +206,11 @@ class Extension(unittest.TestCase):
                (0x25, [(2, garment)], 1, 1, 1), (0x26, [(6, cane)], 200, 1, 0), (0x26, [(6, (0, 6, 4, 0, 0))], 90, 1, 1),
                (0x26, [(6, (0, 6, 5, 0, 0))], 200, 1, 0), (0x27, [(2, (1, 2, 0x3A, 0, 0))], 1, 1, 1),
                (0x28, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x28, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
-               (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2D, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1), (0x24, [], 1, 1, 1)]
+               (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2D, [(2, (1, 2, 0x3A, 0, 0))], 1, 1, 1), (0x2E, [(2, (1, 2, 0x3B, 0, 0))], 1, 1, 1),
+               (0x2F, [(2, (1, 2, 0x3C, 0, 0))], 1, 1, 1), (0x30, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
+               (0x30, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x3A, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1),
+               *((o, [(2, (1, 2, b, 0, 0))], 1, 1, 1) for o, b in zip(range(0x31, 0x3A), (
+                   0x3B, 0x3C, 0x3C, 0x3C, 0x3D, 0x3D, 0x3E, 0x3E, 0x3E))), (0x31, [(2, (1, 2, 0x3C, 0, 0))], 200, 1, 0), (0x24, [], 1, 1, 1)]
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)
@@ -202,7 +218,7 @@ class Extension(unittest.TestCase):
             o = prepare(s, outil, portes, niv)
             u, = m.run(s.call(sym["ext179_usable"], joueur, o + 0x40))
             self.assertEqual(u, voulu, (hex(outil), portes, niv))
-            if outil in (0x24, 0x2D):
+            if outil in (0x24, 0x3A):
                 continue
             s = Script()
             prepare(s, outil, portes, niv)
@@ -285,30 +301,36 @@ class Extension(unittest.TestCase):
                 s.call(sym["ext183_setup"], o, keep=False)
             return s.w32(joueur + 0xBCC + 4 * place, o)
         m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C19373C: (7, False)}, seg)
-        for variante, tech, gain in ((0x3F, 15, 1.0), (0x40, 3, 0.3), (0x41, 6, 0.3)):
-            for t in (0, 3, 4, 5, 6, 7, 15, 16):
-                g = gain if t == tech else 0.0
+        for variante, tech, gain in ((0x3F, 15, 1.0), (0x40, 3, 0.3), (0x41, 6, 0.3), (0x42, 16, 1.0), (0x43, 13, 1.0),
+                                     (0x44, 0, 0.3), (0x45, 4, 0.3), (0x46, 10, 1.0), (0x47, 1, 0.3),
+                                     (0x48, 2, 0.3), (0x49, 0, 0.2), (0x4A, 5, 0.3), (0x4B, 3, 0.2), (0x4C, 7, 0.3), (0x4D, 8, 0.3),
+                                     (0x4E, 6, 0.2)):
+            large = 3 if variante in (0x49, 0x4B, 0x4E) else 1               # RED, BLUE, YELLOW : les trois de l'élément
+            for t in range(19):
+                g = gain if tech <= t < tech + large else 0.0
                 r = puissance(prepare(variante), t)
                 self.assertAlmostEqual(r, 100.0 + 300.0 * g, 3, (variante, t))
             r = puissance(prepare(variante, pid=4), tech)
             self.assertEqual(r, 100.0)
             r = puissance(prepare(0), tech)
             self.assertEqual(r, 100.0)
-        for k in range(3):                                                   # modèle et texture demandés, pose
+        for k in range(16):                                                  # modèle et texture demandés, pose
             raw, n, add, tex = m.run(prepare(0x3F + k).call(sym["ext183_activate"], o, keep=False)
                                      .dump(LOG, 1024).dump(o + 0x142, 2).dump(o + 0x1E4, 4).dump(o + 0x1C4, 4))
             vus = [e[1:5] for e in log_entries(raw) if m.stubs[e[0]][0] == 0x8C19373C]
-            self.assertEqual([tuple(v) for v in vus], [(0, 0, 0xEE + k, 0xF4 + k)])
+            self.assertEqual([tuple(v) for v in vus], [(0, 1, objets.MODELES + k - 0xD1, objets.TEXTURES + k)])
             self.assertEqual((n, add, tex), (b"\x24\0", 0, 7))
 
     def test_portee_de_resta(self):
-        """Le curseur de visée : portée doublée pour Resta avec RESTA MERGE, rien d'autre ne bouge."""
+        """Le curseur de visée : portée doublée pour Deband, Shifta, Resta et Anti avec leur MERGE, rien d'autre ne bouge."""
         img, seg, sym = built()
         self.assertEqual(struct.unpack_from("<I", img, 0x8C0DA17C - 0x8C010000)[0], sym["ext183_lockon_configure"])
         joueur, o, vt, curseur, relais = USER, USER + 0x1000, USER + 0x1400, USER + 0x1800, USER + 0x1F00
         f32 = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
         m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C0D98CC: (0, False)}, seg)
-        for variante, typ, tech, voulu in ((0x3F, 3, 15, 395.0), (0x40, 3, 15, 200.0), (0x3F, 3, 13, 200.0), (0x3F, 4, 15, 200.0)):
+        for variante, typ, tech, voulu in ((0x3F, 3, 15, 395.0), (0x40, 3, 15, 200.0), (0x3F, 3, 13, 200.0), (0x3F, 4, 15, 200.0),
+                                           (0x42, 3, 16, 395.0), (0x43, 3, 13, 395.0), (0x42, 3, 13, 200.0), (0x44, 3, 0, 200.0),
+                                           (0x46, 3, 10, 395.0), (0x46, 4, 10, 200.0), (0x49, 3, 1, 200.0)):
             s = Script().fill(joueur, 0, 0x2000).w32(o + 0x138, variante).w32(o + 0x18, vt).w32(joueur + 0xBCC + 12, o)
             s.call(sym["ext183_setup"], o, keep=False)
             s.w32(curseur + 0x40 + 2 * 0xFC + 0x2C, f32(200.0)).w32(curseur + 0x40 + 2 * 0xFC + 0x40, f32(5.0))

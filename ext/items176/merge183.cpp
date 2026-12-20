@@ -3,9 +3,8 @@
 // Phase 183 (docs/dc/297-merge.md) : les MERGE, boucliers GC à modèle qui renforcent une technique de leur porteur.
 // La table est contrôlée contre l'ItemPMT du GC par tools/dc/items176.py.
 struct Merge183 {
-    unsigned char model;             // entrée d'ItemModel.afs + 1 (item_texture_request retire 1)
-    unsigned char texture;           // entrée d'ItemTexture.afs
-    short tech;                      // technique renforcée
+    unsigned short model, texture;   // entrées d'ItemModel.afs et d'ItemTexture.afs ; modèle à partir de 0xD1
+    unsigned char tech, count;       // première technique renforcée, nombre de techniques qui se suivent
     float gain;
 };
 struct Stats { short atp, mst; };
@@ -49,12 +48,25 @@ long item_texture_request(short id, unsigned char a, unsigned char b, long c);  
 // @sym 8C021EF8 get_player_by_id
 // @sym 8C19373C item_texture_request
 
-enum { MERGES = 3, MERGE_FIRST = 0x3F, VTABLE = 50, ACTIVATE = 46, NODE = 36 };
+enum { MERGES = 16, MERGE_FIRST = 0x3F, MODEL_BASE = 0xD1, VTABLE = 50, ACTIVATE = 46, NODE = 36 };
 
 static const Merge183 merges[MERGES] = {
-    { 0xEE, 0xF4, 15, 1.0f },        // RESTA MERGE
-    { 0xEF, 0xF5, 3, 0.3f },         // BARTA MERGE
-    { 0xF0, 0xF6, 6, 0.3f },         // ZONDE MERGE
+    { 0xE4, 0xEB, 15, 1, 1.0f },     // RESTA MERGE
+    { 0xE5, 0xEC, 3, 1, 0.3f },     // BARTA MERGE
+    { 0xE6, 0xED, 6, 1, 0.3f },     // ZONDE MERGE
+    { 0xE7, 0xEE, 16, 1, 1.0f },     // ANTI MERGE
+    { 0xE8, 0xEF, 13, 1, 1.0f },     // SHIFTA MERGE
+    { 0xE9, 0xF0, 0, 1, 0.3f },     // FOIE MERGE
+    { 0xEA, 0xF1, 4, 1, 0.3f },     // GIBARTA MERGE
+    { 0xEB, 0xF2, 10, 1, 1.0f },     // DEBAND MERGE
+    { 0xEC, 0xF3, 1, 1, 0.3f },     // GIFOIE MERGE
+    { 0xED, 0xF4, 2, 1, 0.3f },     // RAFOIE MERGE
+    { 0xEE, 0xF5, 0, 3, 0.2f },     // RED MERGE
+    { 0xEF, 0xF6, 5, 1, 0.3f },     // RABARTA MERGE
+    { 0xF0, 0xF7, 3, 3, 0.2f },     // BLUE MERGE
+    { 0xF1, 0xF8, 7, 1, 0.3f },     // GIZONDE MERGE
+    { 0xF2, 0xF9, 8, 1, 0.3f },     // RAZONDE MERGE
+    { 0xF3, 0xFA, 6, 3, 0.2f },     // YELLOW MERGE
 };
 
 static unsigned long vtable[VTABLE];
@@ -62,7 +74,7 @@ static unsigned long vtable[VTABLE];
 // Méthode « activate » : le modèle et la texture viennent de la table, pas de la suite de boucliers du jeu.
 extern "C" void ext183_activate(Object *self) {
     const Merge183 *m = &merges[self->variant - MERGE_FIRST];
-    self->texture = item_texture_request(self->owner->id, 0, m->model, m->texture);
+    self->texture = item_texture_request(self->owner->id, 1, m->model - MODEL_BASE, m->texture);
 }
 
 // Bouclier à modèle que le jeu vient de créer : posé comme sur GC, nœud 36, sans mélange additif.
@@ -87,7 +99,7 @@ extern "C" float ext183_gain(Object *p, long tech) {
         Object *o = p->equipped[i];
         if (o && o->vtable == vtable) {
             const Merge183 *m = &merges[o->variant - MERGE_FIRST];
-            if (m->tech == tech)
+            if (tech >= m->tech && tech < m->tech + m->count)
                 return m->gain;
         }
     }
@@ -106,12 +118,12 @@ extern "C" float ext183_power(Object *p, long tech, float power) {
     return power + (power + mst * 0.5f) * gain;
 }
 
-// Réglage d'une entrée du curseur de visée : le jeu d'abord, puis la portée de Resta. Recompiler la fonction du jeu ne
+// Réglage d'une entrée du curseur de visée : le jeu d'abord, puis la portée de Deband, Shifta, Resta et Anti. Recompiler la fonction du jeu ne
 // marcherait pas : son « switch » saute par une table qui ramène dans le code d'origine.
 extern "C" void ext183_lockon_configure(LockOnCursor *c, Object *p, long k, short type, short id) {
     LockOn_configure_entry_for_action(c, p, k, type, id);
-    if (p && type == 3 && id == 15) {
+    if (p && type == 3 && (id == 10 || id == 13 || id == 15 || id == 16)) {
         LockOnEntry *e = &c->entries[k];
-        e->range += (e->range - e->back) * ext183_gain(p, 15);
+        e->range += (e->range - e->back) * ext183_gain(p, id);
     }
 }

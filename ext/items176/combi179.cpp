@@ -48,28 +48,43 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 13, TOOLS = 8, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 26, TOOLS = 21, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
-    { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },       // Moola : Cane -> SUMMIT MOON
-    { 0x25, { 0x00, 0x0A, 0x01 }, { 0x00, 0x4F, 0x00 }, 40, 110 },       // Stick
-    { 0x25, { 0x00, 0x0A, 0x02 }, { 0x00, 0x4F, 0x00 }, 25, 120 },       // Mace
-    { 0x25, { 0x00, 0x0A, 0x03 }, { 0x00, 0x4F, 0x00 }, 10, 130 },       // Club
-    { 0x25, { 0x01, 0x01, 0x1C }, { 0x01, 0x01, 0x31 }, 255, 255 },      // SPIRIT GARMENT -> AURA FIELD
-    { 0x26, { 0x00, 0x06, 0x00 }, { 0x00, 0x1C, 0x00 }, 255, 50 },       // Parts of EGG BLASTER : Handgun -> EGG BLASTER
-    { 0x26, { 0x00, 0x06, 0x01 }, { 0x00, 0x1C, 0x00 }, 255, 60 },       // Autogun
-    { 0x26, { 0x00, 0x06, 0x02 }, { 0x00, 0x1C, 0x00 }, 255, 70 },       // Lockgun
-    { 0x26, { 0x00, 0x06, 0x03 }, { 0x00, 0x1C, 0x00 }, 255, 80 },       // Railgun
-    { 0x26, { 0x00, 0x06, 0x04 }, { 0x00, 0x1C, 0x00 }, 255, 90 },       // Raygun
+    { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },      // magic rock "Moola" : Cane -> SUMMIT MOON
+    { 0x25, { 0x00, 0x0A, 0x01 }, { 0x00, 0x4F, 0x00 }, 40, 110 },      // magic rock "Moola" : Stick -> SUMMIT MOON
+    { 0x25, { 0x00, 0x0A, 0x02 }, { 0x00, 0x4F, 0x00 }, 25, 120 },      // magic rock "Moola" : Mace -> SUMMIT MOON
+    { 0x25, { 0x00, 0x0A, 0x03 }, { 0x00, 0x4F, 0x00 }, 10, 130 },      // magic rock "Moola" : Club -> SUMMIT MOON
+    { 0x25, { 0x01, 0x01, 0x1C }, { 0x01, 0x01, 0x31 }, 255, 255 },      // magic rock "Moola" : SPIRIT GARMENT -> AURA FIELD
+    { 0x26, { 0x00, 0x06, 0x00 }, { 0x00, 0x1C, 0x00 }, 255, 50 },      // Parts of EGG BLASTER : Handgun -> EGG BLASTER
+    { 0x26, { 0x00, 0x06, 0x01 }, { 0x00, 0x1C, 0x00 }, 255, 60 },      // Parts of EGG BLASTER : Autogun -> EGG BLASTER
+    { 0x26, { 0x00, 0x06, 0x02 }, { 0x00, 0x1C, 0x00 }, 255, 70 },      // Parts of EGG BLASTER : Lockgun -> EGG BLASTER
+    { 0x26, { 0x00, 0x06, 0x03 }, { 0x00, 0x1C, 0x00 }, 255, 80 },      // Parts of EGG BLASTER : Railgun -> EGG BLASTER
+    { 0x26, { 0x00, 0x06, 0x04 }, { 0x00, 0x1C, 0x00 }, 255, 90 },      // Parts of EGG BLASTER : Raygun -> EGG BLASTER
     { 0x27, { 0x01, 0x02, 0x3A }, { 0x01, 0x02, 0x3F }, 255, 255 },      // Amplifier of Resta : RECOVERY BARRIER -> RESTA MERGE
-    { 0x28, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x40 }, 255, 255 },      // Barta : BLUE BARRIER -> BARTA MERGE
-    { 0x29, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x41 }, 255, 255 },      // Zonde : YELLOW BARRIER -> ZONDE MERGE
+    { 0x2D, { 0x01, 0x02, 0x3A }, { 0x01, 0x02, 0x42 }, 255, 255 },      // Amplifier of Anti : RECOVERY BARRIER -> ANTI MERGE
+    { 0x2E, { 0x01, 0x02, 0x3B }, { 0x01, 0x02, 0x43 }, 255, 255 },      // Amplifier of Shifta : ASSIST BARRIER -> SHIFTA MERGE
+    { 0x31, { 0x01, 0x02, 0x3B }, { 0x01, 0x02, 0x46 }, 255, 255 },      // Amplifier of Deband : ASSIST BARRIER -> DEBAND MERGE
+    { 0x2F, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x44 }, 255, 255 },      // Amplifier of Foie : RED BARRIER -> FOIE MERGE
+    { 0x32, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x47 }, 255, 255 },      // Amplifier of Gifoie : RED BARRIER -> GIFOIE MERGE
+    { 0x33, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x48 }, 255, 255 },      // Amplifier of Rafoie : RED BARRIER -> RAFOIE MERGE
+    { 0x28, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x40 }, 255, 255 },      // Amplifier of Barta : BLUE BARRIER -> BARTA MERGE
+    { 0x30, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x45 }, 255, 255 },      // Amplifier of Gibarta : BLUE BARRIER -> GIBARTA MERGE
+    { 0x35, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x4A }, 255, 255 },      // Amplifier of Rabarta : BLUE BARRIER -> RABARTA MERGE
+    { 0x29, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x41 }, 255, 255 },      // Amplifier of Zonde : YELLOW BARRIER -> ZONDE MERGE
+    { 0x37, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x4C }, 255, 255 },      // Amplifier of Gizonde : YELLOW BARRIER -> GIZONDE MERGE
+    { 0x38, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x4D }, 255, 255 },      // Amplifier of Razonde : YELLOW BARRIER -> RAZONDE MERGE
+    { 0x34, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x49 }, 255, 255 },      // Amplifier of Red : RED BARRIER -> RED MERGE
+    { 0x36, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x4B }, 255, 255 },      // Amplifier of Blue : BLUE BARRIER -> BLUE MERGE
+    { 0x39, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x4E }, 255, 255 },      // Amplifier of Yellow : YELLOW BARRIER -> YELLOW MERGE
 };
 
 static void read_item(void *it, ItemData *d) {
     ItemData_clear(d);
     ((long (*)(void *, ItemData *))((Object *)it)->vtable[0x84 / 4])(it, d);
 }
+
+static long is_gift(ItemData *d) { return d->b2 >= GIFT_FIRST && d->b2 <= GIFT_LAST; }
 
 static long is_tool(ItemData *d) {
     return d->type == 3 && d->group == 0x0E && d->b2 >= TOOL_FIRST && d->b2 < TOOL_FIRST + TOOLS;
@@ -113,7 +128,7 @@ extern "C" long ext179_usable(Object *p, ItemData *d) {
     ItemData piece;
     if (!is_tool(d))
         return 1;
-    return d->b2 >= GIFT_FIRST ? ext185_usable(p, d) : find(p, d, &piece) != 0;
+    return is_gift(d) ? ext185_usable(p, d) : find(p, d, &piece) != 0;
 }
 
 // Méthode « use » (+0xB0) de ces outils. Seul le joueur qui s'en sert agit : les autres reçoivent ses sous-commandes.
@@ -126,7 +141,7 @@ extern "C" void ext179_use(Object *self) {
     if (!p)
         return;
     read_item(self, &tool);
-    if (tool.b2 >= GIFT_FIRST) {
+    if (is_gift(&tool)) {
         ext185_use(self, &tool);
         return;
     }

@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 22, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 31, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -57,6 +57,15 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x05, 13, 0x102, 0x109, 0, -1, -1, -1, -1, -1, 0 },   // YELLOWBOZE CARD
     { 0x02, 12, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
     { 0x01, 11, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x03, 10, 0x103, 0x10A, 1, -1, 3, 2, 3, 2, 0 },   // MUSASHI
+    { 0x10, 9, 0x104, 0x10B, -1, -1, -1, -1, -1, -1, 0 },   // SANGE
+    { 0x02, 13, 0x105, 0x10C, -1, -1, -1, -1, -1, -1, 0 },   // ZANBA
+    { 0x05, 14, 0x106, 0x10D, -1, -1, -1, -1, -1, -1, 0 },   // HITOGATA
+    { 0x05, 15, 0x106, 0x10D, -1, -1, -1, -1, -1, -1, 0 },   // DANCING HITOGATA
+    { 0x0E, 3, 0x107, 0x10E, -1, -1, 4, 3, 5, 6, 0 },   // PARTISAN of LIGHTNING
+    { 0x0D, 3, 0x108, 0x10F, -1, -1, -1, -1, -1, -1, 0 },   // RIKA'S CLAW
+    { 0x0D, 4, 0x109, 0x110, -1, -1, 5, 4, 7, 6, 0 },   // NEI'S CLAW
+    { 0x07, 10, 0x10A, 0x111, 2, -1, -1, -1, -1, -1, 1 },   // ANGEL HARP
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {
@@ -84,7 +93,7 @@ extern "C" void ext176_sell_weapons(void) {
     if (shop_equipment_count > WEAPON_LIST - WEAPON_SALE)
         shop_equipment_count = WEAPON_LIST - WEAPON_SALE;
     for (i = 0; i < WEAPON_SALE; i++) {
-        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 22 sont premiers entre eux
+        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 31 sont premiers entre eux
         put(&shop_equipment_list[shop_equipment_count++], 0, w->group, w->variant);
     }
 }

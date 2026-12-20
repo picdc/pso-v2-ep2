@@ -48,7 +48,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 26, TOOLS = 21, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 27, TOOLS = 22, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },      // magic rock "Moola" : Cane -> SUMMIT MOON
@@ -56,6 +56,7 @@ static const Combi179 combis[COMBIS] = {
     { 0x25, { 0x00, 0x0A, 0x02 }, { 0x00, 0x4F, 0x00 }, 25, 120 },      // magic rock "Moola" : Mace -> SUMMIT MOON
     { 0x25, { 0x00, 0x0A, 0x03 }, { 0x00, 0x4F, 0x00 }, 10, 130 },      // magic rock "Moola" : Club -> SUMMIT MOON
     { 0x25, { 0x01, 0x01, 0x1C }, { 0x01, 0x01, 0x31 }, 255, 255 },      // magic rock "Moola" : SPIRIT GARMENT -> AURA FIELD
+    { 0x3A, { 0x00, 0x05, 0x0E }, { 0x00, 0x05, 0x0F }, 9, 100 },      // Book of HITOGATA : HITOGATA -> DANCING HITOGATA
     { 0x26, { 0x00, 0x06, 0x00 }, { 0x00, 0x1C, 0x00 }, 255, 50 },      // Parts of EGG BLASTER : Handgun -> EGG BLASTER
     { 0x26, { 0x00, 0x06, 0x01 }, { 0x00, 0x1C, 0x00 }, 255, 60 },      // Parts of EGG BLASTER : Autogun -> EGG BLASTER
     { 0x26, { 0x00, 0x06, 0x02 }, { 0x00, 0x1C, 0x00 }, 255, 70 },      // Parts of EGG BLASTER : Lockgun -> EGG BLASTER

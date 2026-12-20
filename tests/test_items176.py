@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x299
+FIRST, LAST = 0x254, 0x2A3
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -28,7 +28,9 @@ ARMES_186 = [(0, 7, 9), (0, 1, 10), (0, 5, 9), (0, 5, 10)]           # GUILTY LI
 NEUFS += ARMES_186 + [(3, 14, 0x2D + k) for k in range(4)] + [(1, 2, 0x42 + k) for k in range(4)]   # outils et MERGE (186)
 ARMES_187 = [(0, 5, 11), (0, 5, 12), (0, 5, 13), (0, 2, 12), (0, 1, 11)]   # trois CARD, FLOWEN'S SWORD, DB's SWORD
 NEUFS += ARMES_187 + [(3, 14, 0x31 + k) for k in range(9)] + [(1, 2, 0x46 + k) for k in range(9)]   # outils et MERGE (187)
-ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187
+ARMES_188 = [(0, 3, 10), (0, 0x10, 9), (0, 2, 13), (0, 5, 14), (0, 5, 15), (0, 0x0E, 3), (0, 0x0D, 3), (0, 0x0D, 4), (0, 7, 10)]
+NEUFS += ARMES_188 + [(3, 14, 0x3A)]                                          # Book of HITOGATA (188)
+ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
 
@@ -75,7 +77,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 31, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 39, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -84,7 +86,7 @@ class Donnees(unittest.TestCase):
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
-                         [f"archives : {objets.MODELES + 31} et {objets.TEXTURES + 31} fichiers"])
+                         [f"archives : {objets.MODELES + 39} et {objets.TEXTURES + 39} fichiers"])
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -92,7 +94,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 38)
+        self.assertEqual(len(g), 47)
 
 
 @functools.lru_cache(None)
@@ -116,12 +118,13 @@ class Extension(unittest.TestCase):
         """Chaque variante neuve est trouvée ; celles du jeu, jamais."""
         img, seg, sym = built()
         s = Script()
-        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 13), (0x0B, 6), (0x10, 6), (0x10, 9), (3, 7), (5, 14)]
+        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 14), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 16)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
         r = Machine(img, {}, seg).run(s)
-        self.assertTrue(all(r[:22]) and len(set(r[:22])) == 22)
-        self.assertEqual(r[22:], [0] * 8)
+        n = len(ARMES)
+        self.assertTrue(all(r[:n]) and len(set(r[:n])) == n)
+        self.assertEqual(r[n:], [0] * 8)
 
     def boutique(self, fn, liste, nombre, depart, tours):
         """Codes vendus à chaque arrivage, à partir d'une liste déjà remplie."""
@@ -147,7 +150,7 @@ class Extension(unittest.TestCase):
     def test_boutiques(self):
         """Listes jamais dépassées ; tous les objets passent en quelques arrivages."""
         for fn, liste, nombre, place, tours, voulu in (
-                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 8, ARMES),
+                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 11, ARMES),
                 ("ext176_sell_shields", ARMURES_LISTE, ARMURES_N, 21, 6, BOUCLIERS + UNITES)):
             for depart in (place, 8):
                 r = self.boutique(fn, liste, nombre, depart, tours)
@@ -208,7 +211,9 @@ class Extension(unittest.TestCase):
                (0x28, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x28, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
                (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2D, [(2, (1, 2, 0x3A, 0, 0))], 1, 1, 1), (0x2E, [(2, (1, 2, 0x3B, 0, 0))], 1, 1, 1),
                (0x2F, [(2, (1, 2, 0x3C, 0, 0))], 1, 1, 1), (0x30, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
-               (0x30, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x3A, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1),
+               (0x30, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x3B, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1),
+               (0x3A, [(6, (0, 5, 0x0E, 9, 0))], 100, 1, 1), (0x3A, [(6, (0, 5, 0x0E, 8, 0))], 100, 1, 0),
+               (0x3A, [(6, (0, 5, 0x0E, 9, 0))], 99, 1, 0), (0x3A, [(6, (0, 5, 0x0D, 9, 0))], 200, 1, 0),
                *((o, [(2, (1, 2, b, 0, 0))], 1, 1, 1) for o, b in zip(range(0x31, 0x3A), (
                    0x3B, 0x3C, 0x3C, 0x3C, 0x3D, 0x3D, 0x3E, 0x3E, 0x3E))), (0x31, [(2, (1, 2, 0x3C, 0, 0))], 200, 1, 0), (0x24, [], 1, 1, 1)]
         for outil, portes, niv, permis, voulu in cas:
@@ -218,7 +223,7 @@ class Extension(unittest.TestCase):
             o = prepare(s, outil, portes, niv)
             u, = m.run(s.call(sym["ext179_usable"], joueur, o + 0x40))
             self.assertEqual(u, voulu, (hex(outil), portes, niv))
-            if outil in (0x24, 0x3A):
+            if outil in (0x24, 0x3B):
                 continue
             s = Script()
             prepare(s, outil, portes, niv)

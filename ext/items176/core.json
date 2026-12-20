@@ -294,22 +294,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000299",
+      "value": "000002A3",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "0000010A",
-      "comment": "ItemTexture.afs : 235 -> 266 fichiers"
+      "value": "00000112",
+      "comment": "ItemTexture.afs : 235 -> 274 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "00000103",
-      "comment": "ItemModel.afs : 228 -> 259 fichiers"
+      "value": "0000010B",
+      "comment": "ItemModel.afs : 228 -> 267 fichiers"
     },
     {
       "kind": "word",

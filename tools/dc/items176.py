@@ -41,8 +41,12 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
            (0x8B, 1, 0x07, 9), (0x90, 6, 0x01, 10),                         # GUILTY LIGHT, DB's SWORD (phase 186)
            (0x93, 1, 0x05, 9), (0x93, 6, 0x05, 10),                         # GREENILL CARD, REDRIA CARD
            (0x93, 3, 0x05, 11), (0x93, 5, 0x05, 12), (0x93, 8, 0x05, 13),   # BLUEFULL, PINKAL, YELLOWBOZE CARD (phase 187)
-           (0x8F, 4, 0x02, 12), (0x90, 3, 0x01, 11)]                        # FLOWEN'S SWORD, DB's SWORD
-OLD_WEAPONS = (9, 13, 17)                                                   # armes d'avant les phases 178, 186 et 187 : ids gardés
+           (0x8F, 4, 0x02, 12), (0x90, 3, 0x01, 11),                        # FLOWEN'S SWORD, DB's SWORD
+           (0x89, 0, 0x03, 10), (0x8A, 0, 0x10, 9), (0x97, 0, 0x02, 13),    # MUSASHI, SANGE, ZANBA (phase 188)
+           (0x8C, 2, 0x05, 14), (0x8C, 3, 0x05, 15),                        # HITOGATA, DANCING HITOGATA
+           (0x95, 0, 0x0E, 3), (0x98, 0, 0x0D, 3), (0x9B, 0, 0x0D, 4),      # PARTISAN of LIGHTNING, RIKA'S CLAW, NEI'S CLAW
+           (0x99, 0, 0x07, 10)]                                             # ANGEL HARP
+OLD_WEAPONS = (9, 13, 17, 22)                                               # armes d'avant les phases 178, 186, 187 et 188 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
 MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41),                          # RESTA, BARTA, ZONDE MERGE (phase 183)
           (0x3B, 0x42), (0x3C, 0x43), (0x3E, 0x44), (0x43, 0x45),           # ANTI, SHIFTA, FOIE, GIBARTA MERGE (phase 186)
@@ -52,7 +56,7 @@ OLD_MERGES = (3, 7)
 GC_SHIELD_MODELS, GC_SHIELD_TEXTURES = 0x10A, 0x11F                         # premières entrées des boucliers dans les archives du GC
 # genres GC absents de la Ver.2 -> genre du groupe choisi : sabre (comme AGITO), dague, fusil, slicer
 KINDS = {0x8A: (16, 1), 0x89: (15, 3), 0x8B: (17, 7), 0x8C: (18, 5), 0x93: (18, 5)}
-THROWN = {175, 178}                                                              # modèles GC repris comme objet lancé (second NJCM)
+THROWN = {175, 177, 178}                                                              # modèles GC repris comme objet lancé (second NJCM)
 UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
 CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
 UNKNOWN_UNIT_STAT = 28
@@ -61,8 +65,9 @@ TOOLS = [(0x08, 0x25), (0x0C, 0x26),                                        # Mo
 GIFTS = [(0x0F, 0, 0x2A), (0x15, 1, 0x2B), (0x15, 2, 0x2C)]                 # AddSlot, Easter Egg, Jack-O'-Lantern (phase 185) : groupe, variante GC, variante DC
 AMPS = [(0x17, 0x2D), (0x18, 0x2E), (0x1A, 0x2F), (0x1E, 0x30),             # Amplifier of Anti, Shifta, Foie, Gibarta (phase 186)
         (0x19, 0x31), (0x1B, 0x32), (0x1C, 0x33), (0x23, 0x34),             # Deband, Gifoie, Rafoie, Red (phase 187)
-        (0x1F, 0x35), (0x24, 0x36), (0x21, 0x37), (0x22, 0x38), (0x25, 0x39)]   # Rabarta, Blue, Gizonde, Razonde, Yellow
-OLD_AMPS = 4
+        (0x1F, 0x35), (0x24, 0x36), (0x21, 0x37), (0x22, 0x38), (0x25, 0x39),   # Rabarta, Blue, Gizonde, Razonde, Yellow
+        (0x0A, 0x3A)]                                                     # Book of HITOGATA (phase 188) : pas un amplificateur, même liste
+OLD_AMPS = (4, 13)
 PMT_SIZE, PMT_AT = 0x7800, "8C15840C"                                       # tampon de l'ItemPMT, agrandi en phase 187 (0x6800 à l'origine)
 GIFTS_ABSENT = {"AMORE ROSE", "Heart of Chu Chu", "Heart of KAPU KAPU"}     # donnés sur GC, inconnus du DC : retirés du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
@@ -110,7 +115,7 @@ def gc_tool(gc, var, group=TOOL_GROUP):
 def items():
     """(code DC, lecteur de fiche, classe ou variante GC…) dans l'ordre des ids : une phase de plus s'ajoute à la fin."""
     w = [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in WEAPONS]
-    (a, b, c), (d, e) = OLD_WEAPONS, OLD_MERGES
+    (a, b, c, f), (d, e), (g, h) = OLD_WEAPONS, OLD_MERGES, OLD_AMPS
     amps = [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in AMPS]
     merges = [((1, 2, k), gc_shield, (v,)) for v, k in MERGES]
     return (w[:a] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
@@ -118,7 +123,7 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS]
             + merges[:d]
             + [((3, TOOL_GROUP, k), gc_tool, (v, g)) for g, v, k in GIFTS]
-            + w[b:c] + amps[:OLD_AMPS] + merges[d:e] + w[c:] + amps[OLD_AMPS:] + merges[e:])
+            + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:] + amps[h:])
 
 
 def ids():
@@ -184,9 +189,12 @@ def gc_combis(C, gc_raw):
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
     dc, out, var = dict(TOOLS + AMPS), [], dict(SHIELDS + MERGES)
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS}
 
     def code(c):
-        """Code DC d'un code GC : seuls les boucliers repris changent de variante."""
+        """Code DC d'un code GC : les boucliers repris changent de variante, les armes reprises de groupe et de variante."""
+        if c[0] == 0 and (c[1], c[2]) in arms:
+            return (0, *arms[(c[1], c[2])])
         if tuple(c[:2]) == (1, 2):
             if c[2] not in var:
                 fail(f"combinaison : bouclier GC {c[2]:#x} non repris")

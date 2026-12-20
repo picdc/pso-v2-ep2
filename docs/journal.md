@@ -411,3 +411,10 @@ Demande de l'utilisateur. Résultat : `docs/dc/251-arme-gc-1.md` §7.
 - À éclaircir : l'arme est bien plus lumineuse que sa texture.
 - Pour les essais : un joueur déplacé par l'outil garde son ancien numéro de salle (+0x32 en Forêt) ; sans le corriger,
   aucun monstre n'est visé.
+
+## 2026-12-20 — Liste de tous les objets GC absents de la Ver.2
+
+Demande de l'utilisateur. Résultat : `docs/17-objets-absents.md`, `analysis/objets-absents.tsv`, outil `tools/study/objets_absents.py`.
+- 327 codes sans équivalent exact ; 97 tombent en butin rare dans une zone. Le Temple redonne les 28 objets de la doc 16.
+- Fabriques d'armes : table 8049EFD8 ; d'outils : 8049F280. Combinaisons : 8011C290. Cadeaux : 8011C1D8.
+- 38 objets restent sans source trouvée, anneaux et rang S non comptés.

@@ -52,6 +52,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [14-newserv-contenu-ajoute](docs/14-newserv-contenu-ajoute.md) : ce que newserv accepte d'un jeu modifié.
   - [15-quetes-labo](docs/15-quetes-labo.md) : les 18 quêtes du Labo, ce qui manque pour chacune.
   - [16-butin-temple](docs/16-butin-temple.md) : les 28 objets rares du Temple VR absents de la Ver.2, une fiche par objet.
+- [docs/17-objets-absents.md](docs/17-objets-absents.md) : tous les objets GC absents de la Ver.2, zone par zone et hors zones, avec leur
+  emplacement dans `PsoV3.dol` (liste : `analysis/objets-absents.tsv`).
 
 ## Reproduire l'extraction
 

@@ -61,6 +61,15 @@ def models(base):
     return run
 
 
+def cull(mapdir, say):
+    """Rayons d'élimination hors écran, lus par cull169.cpp."""
+    from convert import cull as tool                     # noqa: E402
+    for f in sorted(mapdir.glob("*N.REL")):
+        data, n = tool.add_radii(f.read_bytes())
+        f.write_bytes(data)
+        say(f"  {f.name} : {n} éléments de décor avec un rayon (docs/dc/283)")
+
+
 def sounds(base):
     """Sons de la porte dans la banque 4, après ceux du Mericarol."""
     def run(mlt, m, gt, groups, tpl, say):
@@ -82,6 +91,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EXT / "core.json")
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + CREATE
     zone152.OBJECTS.update({FOG: (FOG, fog_rule), ICON: (ICON, "keep"), DOOR: (DOOR, "keep")})
+    zone154.EDIT_MAP = cull
     zone154.EDIT_MLT, zone154.EXTRA_MODELS = sounds(zone154.EDIT_MLT), models(zone154.EXTRA_MODELS)
 
 

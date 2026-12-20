@@ -81,10 +81,10 @@ Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.
 
-## Zones de l'Épisode II (phases 163 à 168)
+## Zones de l'Épisode II (phases 163 à 169)
 
-Image : `../scratch/p168/gdi/disc.gdi` (elle remplace celles des phases 152 à 167,
-qui ont perdu des cartes du mode versus : `docs/dc/281-arene-gryphon.md` §3).
+Image : `../scratch/p169/gdi/disc.gdi` (elle remplace celles des phases 152 à 168 ;
+celles d'avant la 168 ont perdu des cartes du mode versus : `docs/dc/281-arene-gryphon.md` §3).
 Guilde, quêtes « Ep.II foes of zone 0x12 » et « Ep.II eastern jungle », puis le téléporteur près de la porte du télépipe.
 
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
@@ -101,6 +101,9 @@ Guilde, quêtes « Ep.II foes of zone 0x12 » et « Ep.II eastern jungle », pui
 - [ ] Jungle Est et Côte : fluides, sans polygones manquants. Finir un parcours de chaque.
 - [ ] Combattre un Mericarol et un Gi Gue. Sons : _jamais écoutés par l'agent._
 - [ ] Gal Gryphon : combat complet, démos, fluidité, sortie. Sons et musique : _jamais écoutés par l'agent._
+- [ ] Radar : le plan se dévoile en avançant, dans chaque zone.
+- [ ] Centre de contrôle : la grande porte s'ouvre à l'approche (environ 8 s). Son : _jamais écouté par l'agent._
+- [ ] Jungle Est et Côte : la plaque, la palette et le sabre ne disparaissent jamais. Aucun décor ne saute au bord de l'écran.
 - [ ] Mode versus : les cartes Temple et Vaisseau se lancent.
 
 ## Temps par image, sur la vraie console (phase 180)

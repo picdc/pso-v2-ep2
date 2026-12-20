@@ -9,6 +9,7 @@ from test_code_machine import LOG, USER, Machine, Script, extension, log_entries
 MALLOC, LOAD = 0x8C011ECC, 0x8C03D954
 SWITCH, CLEARED, SOUND, ALLOC = 0x8C03D3C4, 0x8C09EA18, 0x8C05FF54, 0x8C122AC8
 CTRL = 0x8C4ED0E0                                # map_csn_ctrl
+MATRIX = (0x8C397D24, 0x8C397DA8, 0x8C397C50, 0x8C38F980, 0x8C38AED0, 0x8C3CB2CC, 0x8C3CB1C0, 0x8C38F998)  # pile de matrices
 DEAD = 1                                         # TObject.flags : destruction demandée
 
 
@@ -62,6 +63,23 @@ class Rochers(unittest.TestCase):
         s = Script().w32(CTRL, 0).w32(p + 0xF8, wall).w32(wall + 4, 0)                 # liste déjà détruite
         s.call(sym["ext165_drop_wall"], p, keep=False).dump(wall + 4, 4)
         self.assertEqual(machine({}).run(s), [0])
+
+    def test_mur(self):
+        """Boîte GC 32 x 20 x 12, au même endroit que le rocher. Le jeu passe aux fabriques l'adresse du placement + 4."""
+        sym, p, model, entry, obj, rec = built()[2], *(USER + k * 0x1000 for k in range(5))
+        m = machine({ALLOC: (p, False), MALLOC: (model, False), LOAD: (0, False), 0x8C0523F4: (0, False),
+                     0x8C053FCC: (0, False), 0x8C054290: (0, False), 0x8C052214: (0, False), **{a: (0, False) for a in MATRIX}})
+        raw = bytearray(0x44)
+        struct.pack_into("<3f3i3f3i", raw, 0x10, 5.0, 6.0, 7.0, 0, 0x4000, 0, 1.0, 1.0, 1.0, 103, 0, 0)
+        for n in "sml":
+            s = Script().w32(model + 0x42C, entry).w32(obj + 4, obj + 0x100).w32(CTRL, 0)
+            for k in range(5):
+                s.w32(entry + 16 * k + 8, obj)
+            for k, (w,) in enumerate(struct.iter_unpack("<I", bytes(raw))):
+                s.w32(rec + 4 * k, w)
+            s.call(sym["ext165_rock_load_assets"], keep=False).call(sym[f"ext165_rock_{n}_create"], rec + 4)
+            made, scale, pos = m.run(s.dump(p + 0x6C, 12).dump(p + 0x3C, 12))
+            self.assertEqual((made, struct.unpack("<3f", scale), struct.unpack("<3f", pos)), (p, (32.0, 20.0, 12.0), (5.0, 6.0, 7.0)))
 
     def test_sans_modele(self):
         s = Script()

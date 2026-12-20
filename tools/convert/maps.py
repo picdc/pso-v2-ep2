@@ -935,10 +935,51 @@ def convert_trel(data, report=None):
     return out.rel(root2), rep
 
 
+VERTEX_WORDS = {34: 3, 35: 4, 41: 6, 42: 7}     # chunks de sommets écrits par gj2nj : mots par sommet
+
+
+def _rot_y(v, ang):
+    """njRotateY : angle 0..0xFFFF."""
+    a = ang * 2 * math.pi / 0x10000
+    s, c = math.sin(a), math.cos(a)
+    return v[0] * c + v[2] * s, v[1], v[2] * c - v[0] * s
+
+
+def _bake_radar_part(blob, pos, ang):
+    """Tourne les sommets du modèle et les ramène autour de son centre : (blob, position, angles nuls).
+
+    Le DC révèle une pièce près de position + centre, sans tenir compte de l'angle (8C102F24), et ne la dessine que
+    si sa position est à moins de 650 du joueur (8C103430)."""
+    if ang[0] or ang[2]:
+        raise MapError('r.rel : rotation autour d\'un autre axe que Y')
+    b = bytearray(blob)
+    md, = struct.unpack_from('<I', b, 4)
+    vl, = struct.unpack_from('<I', b, md)
+    ctr = _rot_y(struct.unpack_from('<3f', b, md + 8), ang[1])
+    struct.pack_into('<3f', b, md + 8, 0.0, 0.0, 0.0)
+    while True:
+        head, = struct.unpack_from('<I', b, vl)
+        kind, words = head & 0xFF, head >> 16
+        if kind == 0xFF:
+            break
+        if kind not in VERTEX_WORDS:
+            raise MapError('r.rel : chunk de sommets %d inattendu' % kind)
+        st = VERTEX_WORDS[kind]
+        for k in range(struct.unpack_from('<I', b, vl + 4)[0] >> 16):
+            q = vl + 8 + 4 * st * k
+            v = _rot_y(struct.unpack_from('<3f', b, q), ang[1])
+            struct.pack_into('<3f', b, q, *(x - y for x, y in zip(v, ctr)))
+            if st >= 6:
+                struct.pack_into('<3f', b, q + 12, *_rot_y(struct.unpack_from('<3f', b, q + 12), ang[1]))
+        vl += 4 + 4 * words
+    return bytes(b), tuple(x + y for x, y in zip(pos, ctr)), (0, 0, 0)
+
+
 def convert_rrel(data, opts=None, report=None):
     """r.rel GC (radar) -> DC. Racine : entrées, NJS_TEXLIST, nombre. Entrée 0x28 : u16 id, u16
     drapeaux (bit 1 masqué, réécrit au chargement par rader_map_part_states_load), position,
-    angles s32, f32 alpha (calculé), 0, objet (dessiné par rader_map_draw_cnk_model)."""
+    angles s32, f32 alpha (calculé), f32 rayon où la pièce se révèle (8C102F24), objet (dessiné par
+    rader_map_draw_cnk_model). Une pièce tournée est recalculée sans angle."""
     opts = opts or Opts()
     rep = report if report is not None else {}
     root, _ = rel.read_relocs(data, True)
@@ -953,20 +994,27 @@ def convert_rrel(data, opts=None, report=None):
         pos = struct.unpack_from('>3f', data, e + 4)
         ang = struct.unpack_from('>3i', data, e + 0x10)
         o = _u32(data, e + 0x24)
-        ents.append((i, f, pos, ang, o, r.read_object(o) if o else None))
+        rad, = struct.unpack_from('>f', data, e + 0x20)
+        if not 0 < rad < 1e5:
+            raise MapError('r.rel : pièce %d, rayon %r' % (i, rad))
+        ents.append((i, f, pos, ang, rad, o, r.read_object(o) if o else None))
     for md in r.models.values():
         gj.model_values(r, md)
     out = RelOut(HEAD)
     pos_ = {}
-    for i, f, pos, ang, o, ob in ents:
-        if ob is not None and o not in pos_:
+    for k, (i, f, pos, ang, rad, o, ob) in enumerate(ents):
+        if ob is not None and (o not in pos_ or any(ang)):
             blob, ptrs = gj2nj.convert_tree(ob, gj2nj.Opts(mat_first=True), rep.setdefault('gj', {}))
-            pos_[o] = out.blob(blob, ptrs)
+            if any(ang):
+                blob, pos, ang = _bake_radar_part(blob, pos, ang)
+                ents[k] = (i, f, pos, ang, rad, (o, k), ob)
+                rep['radar_baked'] = rep.get('radar_baked', 0) + 1
+            pos_[ents[k][5]] = out.blob(blob, ptrs)
     out.align(4)
     lst = out.tell()
     flags = {}
-    for i, f, pos, ang, o, ob in ents:
-        q = out.put('HH3f3ifI', i, 1, *pos, *ang, 0.0, 0)
+    for i, f, pos, ang, rad, o, ob in ents:
+        q = out.put('HH3f3i2f', i, 1, *pos, *ang, 0.0, rad)
         out.put('I', 0)
         out.ptr(q + 0x24, pos_.get(o, 0))
         flags[f] = flags.get(f, 0) + 1

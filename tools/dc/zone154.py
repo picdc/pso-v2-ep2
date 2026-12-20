@@ -110,6 +110,7 @@ LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante
 ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
 DIR_STRICT = False                   # arrêter si un répertoire dépasse (phase 168 ; les images 152 à 167 dépassaient)
+EDIT_MAP = None                      # fonction(mapdir, say) : retouche les fichiers DC des cartes avant leur emploi
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
 EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
@@ -726,6 +727,8 @@ def main():
     map_files += sorted(p.name for p in mapdir.glob("*.TAM"))      # animations de textures, si la carte en a
     if sorted(p.name for p in mapdir.iterdir()) != sorted(map_files):
         raise SystemExit("carte : fichiers inattendus")
+    if EDIT_MAP:
+        EDIT_MAP(mapdir, say)
 
     # 2. modèles
     models, pts = models_a(gc, work, say)

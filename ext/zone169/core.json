@@ -1,8 +1,12 @@
 {
   "name": "zone169-core",
-  "comment": "Phase 169 (docs/dc/282-objets-169.md) : grande porte et repère du radar. La zone complète est construite par tools/dc/zone169.py.",
+  "comment": "Phase 169 (docs/dc/282-objets-169.md) : grande porte, repère du radar, décor hors écran. La zone complète est construite par tools/dc/zone169.py.",
   "base": "8CF80000",
   "limit": "8CFFFC00",
   "stub_at": "8C296D00",
-  "sources": ["objects169.cpp"]
+  "sources": ["objects169.cpp", "cull169.cpp"],
+  "hooks": [
+    {"kind": "detour", "at": "8C031A68", "target": "ext169_draw_static_objects"},
+    {"kind": "detour", "at": "8C031B80", "target": "ext169_draw_motion_objects"}
+  ]
 }

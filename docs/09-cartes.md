@@ -102,6 +102,12 @@ inversés ; PVRT 0x818 → 0x808 (8 + 2·l·h). Vagues : 2·l·h octets, identiq
 décalés de 1 sur forêt 1 seule. Drapeaux mis à 1 (réécrits au chargement par
 `rader_map_part_states_load`).
 
+Rayon (+0x20, `f32`) : une pièce se révèle quand le joueur est à moins de ce rayon de position + centre du modèle, **sans**
+l'angle (8C102F24). Elle ne se dessine que si sa position est à moins de 650 du joueur (8C103430). Le rayon est recopié ;
+sur les cartes Ép. I il est égal à celui du DC, sauf une pièce de forêt 1. Jusqu'à la phase 168 on écrivait 0 : radar vide.
+Une pièce tournée est recalculée : sommets tournés, origine au centre, angle nul. Sans cela la Côte (`jungle05`, `jungle06` :
+origine commune et quart de tour) révèle la mauvaise pièce.
+
 `.tam` : blocs type 1 (défilement : id, texture, u, v, du, dv) et type 2 (animation : id, trames
 {texture, durée}), fin 0xFFFF. GC : flottants ; DC : s16 + 8 octets libres. Même unité (1/256 de
 texture par trame, modulo 256 des deux côtés) : arrondi. Les vitesses diffèrent souvent entre disques

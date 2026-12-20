@@ -102,7 +102,7 @@ struct Rock165 : Obj165 {
     Obj165 *wall;
 };
 struct Grass165 : Obj165 { char _pad_00E4[0x104 - 0xE4]; long kind; };
-struct SetEntry165 { char head[0x28]; float scale[3]; long params[3]; void *object; };   // 0x44
+struct SetEntry165 { char head[0x24]; float scale[3]; long params[3]; };   // placement + 4, comme le jeu le passe aux fabriques
 
 typedef void (*FnRec165)(void *, void *);
 typedef long (*FnView165)(void *, float, float);

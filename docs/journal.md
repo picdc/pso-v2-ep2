@@ -279,6 +279,15 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - Défaut trouvé dans les images 152 à 167 : `SCENE` dépasse 712 entrées, des cartes versus sont perdues. Corrigé ici.
 - GDI `pso/scratch/p168/gdi/`, piste 3 `ce0f7140…`. Doc : `docs/dc/281-arene-gryphon.md`.
 
+## 2026-12-20 — Objets manquants et radar (phase 169)
+
+- `tools/dc/zone169.py` : grande porte du Centre de contrôle, brouillard à interrupteur, repères du radar.
+- Radar vide dans toutes les zones Ep2, signalé par l'utilisateur : rayon écrit à 0 par `convert_rrel`. Corrigé, vu partout.
+- Interface et sabre invisibles à la Jungle Est 1 (liste transparente pleine) : le décor hors de l'écran n'est plus envoyé.
+- Boîte des rochers de la phase 165 mal dimensionnée : corrigée.
+- GDI `pso/scratch/p169/gdi/`, piste 3 `dec94584…`. Docs : `docs/dc/282-objets-169.md`, `283-decor-hors-ecran.md`.
+- Suite : 368 tests distincts, 0 échec, 17 sautés.
+
 ## 2026-12-20 — PNJ équipiers (phase 170)
 
 Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et en ajouter pour les PNJ.

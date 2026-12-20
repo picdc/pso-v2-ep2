@@ -1,0 +1,9 @@
+{
+  "name": "zone169",
+  "comment": "Phase 169 (docs/dc/282-objets-169.md) : objects169.cpp avec une doublure (selftest169.cpp) ; sert aux tests (tests/test_zone169.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest169.cpp"],
+  "include": ["core.json"]
+}

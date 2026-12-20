@@ -1,0 +1,8 @@
+{
+  "name": "zone169-core",
+  "comment": "Phase 169 (docs/dc/282-objets-169.md) : grande porte et repère du radar. La zone complète est construite par tools/dc/zone169.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["objects169.cpp"]
+}

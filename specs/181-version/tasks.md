@@ -7,6 +7,7 @@ Demande de l'utilisateur (2026-12-20) : une version propre à notre modification
 - [x] T003 newserv : reconnaître 0x2A, branche locale `feature/dc-v25`
 - [x] T004 Essai Flycast à trois consoles, dans les deux sens, et contre un newserv sans la branche
 - [x] T005 Doc, journal, liste d'essais
-- [ ] T006 Essai sur console (utilisateur)
+- [x] T006 newserv : quêtes réservées à la V2.5 (`ClientCustomizationOnly`), essai `tests/jeu/quetes_v25.py`
+- [ ] T007 Essai sur console (utilisateur)
 
-Pas fait, à décider : quêtes réservées à la V2.5, numéro de révision, proxy vers d'autres serveurs.
+Pas fait, à décider : numéro de révision, proxy vers d'autres serveurs.

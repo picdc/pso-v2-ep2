@@ -347,6 +347,8 @@ Demande de l'utilisateur : une version de newserv qui corresponde à notre modif
 
 - Le disque annonce 0x2A au lieu de 0x26 (un octet). newserv, branche locale `feature/dc-v25`, le sépare des disques d'origine.
 - Essayé à trois consoles, dans les deux sens. Un newserv sans la branche le déconnecte.
+- Ensuite, à sa demande : option `ClientCustomizationOnly` dans newserv, pour les quêtes réservées à la V2.5. Un disque
+  d'origine ne peut ni les voir, ni les lancer, ni les télécharger, même par une demande truquée.
 - Doc : `docs/dc/303-version.md`.
 
 ## 2026-12-20 — Barba Ray et son tunnel (phase 173)

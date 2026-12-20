@@ -19,7 +19,7 @@ garde en +0xA74 ; tous les messages de connexion le lisent là. `TProtocol_ctor`
 
 ## 3. Côté serveur
 
-Deux fichiers, 4 lignes : `src/ReceiveCommands.cc` (0x2A est une DC V2) et `src/Client.cc` (la marque). Les patchs, quêtes
+Pour reconnaître le disque, deux fichiers et 4 lignes : `src/ReceiveCommands.cc` (0x2A est une DC V2) et `src/Client.cc` (la marque). Les patchs, quêtes
 et tables de la DC V2 servent tels quels. La branche part de `feature/solo-play-enhancements`. Elle demande phosg et
 resource_dasm de novembre 2026 ; `pso/scratch/p181/compiler.sh` les compile.
 
@@ -41,5 +41,29 @@ rejeux sur 16, aux mêmes lignes avec et sans notre modification. Il ne dit donc
 - **Un serveur qui ne connaît pas 0x2A peut refuser le disque.** Garder une image sans ce patch pour les autres serveurs.
 - Par le proxy de newserv, 0x2A est transmis tel quel au serveur distant (lu dans le code, non essayé).
 - Tous nos disques portent le même numéro : deux images au contenu différent peuvent encore se rejoindre.
-- Une quête réservée à la V2.5 se verrait aussi chez les autres : la condition reste à écrire dans newserv.
 - La marque ne protège que si l'option de débogage de newserv n'est pas active pour le joueur.
+
+## 6. Quêtes réservées à la V2.5
+
+Dans le fichier `.json` de la quête (à côté du `.bin` et du `.dat`, par exemple `q901.json`) :
+
+    {"ClientCustomizationOnly": true}
+
+Seule la V2.5 peut alors voir la quête, la lancer, rejoindre une partie qui la joue ou la télécharger. Ce n'est pas une
+condition `AvailableIf` : celle-là ne vaut ni pour les téléchargements, ni pour `$quest`, ni pour les comptes
+`DISABLE_QUEST_REQUIREMENTS`. Ici, un disque d'origine planterait : la règle ne se contourne pas.
+
+`tests/jeu/quetes_v25.py` (environ 2 min) : une quête témoin en partie, une à télécharger, les deux disques en parallèle.
+
+| Demande | V2.5 | Numéro d'origine |
+|---|---|---|
+| liste en partie | visible | cachée |
+| liste en partie, compte sans conditions | visible | cachée |
+| liste à télécharger | visible | cachée |
+| téléchargement demandé de force | envoyé | refusé |
+| lancement demandé de force | (non essayé) | refusé |
+| `$quest 901` | lancée | refusée |
+
+Les autres quêtes restent visibles des deux côtés. Les demandes partent de la console de newserv (`ss`), à la place du
+jeu : l'essai porte sur le serveur, pas sur les menus du jeu. Rejoindre une partie en cours de quête n'est pas essayé à
+part : les équipes sont déjà séparées (§4).

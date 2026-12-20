@@ -1,0 +1,38 @@
+{
+ "nom": "Afficheur de temps (180, lot 1), seul",
+ "changements": [
+  {
+   "quoi": "code de l'afficheur, dans le dictionnaire japonais vide ; le jeu recopie les 8 pages dans un tampon, sans y trouver de mot (docs/dc/290 §5)",
+   "octets": [
+    "8C298280-8C298A04"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_temp",
+    "init_temp",
+    "comkan_init"
+   ],
+   "memoire": [
+    "8C4FA8F1-8C4FC8F1"
+   ]
+  },
+  {
+   "quoi": "njWaitVSync : mesure avant kmRender",
+   "octets": [
+    "8C38D590-8C38D594"
+   ],
+   "memoire": [
+    "8C298E80-8C298F80"
+   ]
+  },
+  {
+   "quoi": "texte dessiné après la fenêtre principale",
+   "octets": [
+    "8C280B70-8C280B74"
+   ],
+   "fonctions": [
+    "TWindowCtrlMain_render"
+   ]
+  }
+ ]
+}

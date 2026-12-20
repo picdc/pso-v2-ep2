@@ -102,3 +102,13 @@ Guilde, quêtes « Ep.II foes of zone 0x12 » et « Ep.II eastern jungle », pui
 - [ ] Combattre un Mericarol et un Gi Gue. Sons : _jamais écoutés par l'agent._
 - [ ] Gal Gryphon : combat complet, démos, fluidité, sortie. Sons et musique : _jamais écoutés par l'agent._
 - [ ] Mode versus : les cartes Temple et Vaisseau se lancent.
+
+## Temps par image, sur la vraie console (phase 180)
+
+Image : `../scratch/p180/gdi/disc.gdi` (connexion rapide, progression et PNJ compris).
+Quatre lignes de chiffres sous les barres de vie. Explications : `docs/dc/300-chrono.md` §1.
+
+- [ ] En ville, avec 3 PNJ : noter les lignes `CPU` et `GPU`.
+- [ ] **Là où le jeu ralentit** : prendre une photo de l'écran pendant le ralentissement (ligne du haut rouge).
+- [ ] Sinon, juste après, sans changer de zone : noter la ligne `WORST`. Noter aussi la zone et la difficulté.
+- [ ] Si possible, la même salle sans PNJ.

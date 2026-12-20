@@ -178,19 +178,17 @@ def page_starts_empty(a, new):
     return not any(new[p - a + i] for p in range(PAGES, ZONE[1], PAGE) for i in range(4) if 0 <= p - a + i < len(new))
 
 
-def link(work, say=print, atomizers=3):
-    """npc170.cpp compiled by mwshc, linked at CODE_AT. Returns (payload, {symbol: address})."""
-    if not 0 <= atomizers <= 10:
-        raise SystemExit("--atomiseurs : 0 à 10")
+def link_unit(src, code_at, work, prefix):
+    """A C++ unit compiled by mwshc, linked at code_at around the starts of the pages. (payload, {symbol}, {game symbol})."""
     ext = _load("extension")
     mwc = ext.load_module("make_patch").load_mwc()
-    work = pathlib.Path(work) / "link170"
+    work = pathlib.Path(work)
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
     os.environ.setdefault("EXT_TMP", str(work))
-    defs = ext.at_syms(SRC.read_text())
-    mwc.compile_source(SRC, [], str(work))
+    defs = ext.at_syms(src.read_text())
+    mwc.compile_source(src, [], str(work))
     t, glob, undef = ext.object_to_asm((work / "out.o").read_bytes(), "c")
     (work / "c.s").write_text(t)
     missing = sorted(set(undef) - set(glob) - set(defs))
@@ -198,14 +196,14 @@ def link(work, say=print, atomizers=3):
         raise SystemExit(f"symboles sans adresse : {missing}")
     ext.run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(work / "c.o"), str(work / "c.s")])
     used = {n: defs[n] for n in sorted(set(undef) - set(glob))}
-    ld = ["OUTPUT_FORMAT(elf32-shl)", "OUTPUT_ARCH(sh)", "SECTIONS {", f"  . = {CODE_AT:#x};", "  .code : {"]
-    at = CODE_AT
+    ld = ["OUTPUT_FORMAT(elf32-shl)", "OUTPUT_ARCH(sh)", "SECTIONS {", f"  . = {code_at:#x};", "  .code : {"]
+    at = code_at
     for name, size in sections(ext, work / "c.o"):
         at = (at + 3) & ~3
         end = PAGES + ((at - PAGES) // PAGE + 1) * PAGE          # start of the next page
         if at + size > end:
             at = end + 4
-            ld.append(f"    . = {at:#x} - {CODE_AT:#x};")
+            ld.append(f"    . = {at:#x} - {code_at:#x};")
         ld.append(f"    . = ALIGN(4); *({name})")
         at += size
     ld += ["    . = ALIGN(4);", "  } =0", "  __code_end = .;",
@@ -219,9 +217,17 @@ def link(work, say=print, atomizers=3):
         v, _t, n = line.split(None, 2)
         nm[n] = int(v, 16)
     payload = bytearray((work / "code.bin").read_bytes())
-    if nm["__code_end"] - CODE_AT != len(payload) or nm["__bss_end"] != nm["__code_end"]:
+    if nm["__code_end"] - code_at != len(payload) or nm["__bss_end"] != nm["__code_end"]:
         raise SystemExit("lien : taille inattendue ou bss non vide")
-    own = {n: v for n, v in nm.items() if n.startswith("_npc170")}
+    return bytes(payload), {n: v for n, v in nm.items() if n.startswith(prefix)}, used
+
+
+def link(work, say=print, atomizers=3):
+    """npc170.cpp linked at CODE_AT. Returns (payload, {symbol: address})."""
+    if not 0 <= atomizers <= 10:
+        raise SystemExit("--atomiseurs : 0 à 10")
+    payload, own, used = link_unit(SRC, CODE_AT, pathlib.Path(work) / "link170", "_npc170")
+    payload = bytearray(payload)
     if u32(payload, own[ATOM_SYM], CODE_AT) != 3:
         raise SystemExit("mot des atomiseurs : valeur liée inattendue")
     struct.pack_into("<I", payload, own[ATOM_SYM] - CODE_AT, atomizers)

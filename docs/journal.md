@@ -289,3 +289,13 @@ Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et e
 - Trouvé : la zone libre contient des pages que le jeu lit à l'initialisation de la saisie japonaise ; leurs débuts
   doivent rester à zéro.
 - GDI `pso/scratch/p170/gdi/`, piste 3 `533592b3…`. Doc : `docs/dc/290-pnj.md`.
+
+## 2026-12-20 — Ce qui ralentit le jeu : outil de mesure (phase 180, lot 1)
+
+Demande de l'utilisateur : lancer le lot 1 ; le jeu ralentit sur une vraie Dreamcast ; étudier aussi un compilateur plus récent.
+
+- `tools/dc/chrono180.py` : temps du processeur, de la puce graphique et images perdues, à l'écran.
+- Ralentissement non reproduit dans Flycast. Sur le banc, Mines avec 3 PNJ et 9 monstres : environ 26 ms sur 33, hors son et
+  réseau. Le processeur est le premier suspect ; la console doit trancher.
+- Compilateur : 1 % de la logique à source égale. Réécrire le test des murs : 5 à 7 %.
+- GDI `pso/scratch/p180/gdi/`, piste 3 `76d669a1…`. Doc : `docs/dc/300-chrono.md`.

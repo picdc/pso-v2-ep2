@@ -112,7 +112,9 @@ Livraison : un GDI avec les options au choix, et un patch newserv si le code tie
 
 ## 6. Décisions et risques
 
-- **À décider par l'utilisateur** : jeu sur console ou sur émulateur ? Les compromis visuels (niveau C) sont-ils permis ?
+- **Décidé par l'utilisateur (2026-12-20)** : le jeu ralentit sur une **vraie Dreamcast**. Les compromis visuels sont permis,
+  mais on cherche d'abord dans le code, compilateur plus récent compris.
+- Lot 1 (docs/dc/300) : le compilateur seul gagne 1 % de la logique ; réécrire le test des murs, 5 à 7 %.
 - Si la puce graphique est en cause, les pistes O1 à O3 n'apporteront presque rien.
 - Place : la zone libre est petite. Au-delà, il faut l'extension (docs/dc/247), qui prend de la mémoire.
 - Les monstres ajoutés par l'autre chantier coûtent plus cher que ceux d'origine ? Non mesuré. Les scènes de référence

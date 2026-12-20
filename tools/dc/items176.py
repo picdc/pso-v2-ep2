@@ -35,9 +35,14 @@ FIRST_ID = w146.NEW_ID
 WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DARK BRIDGE
            (0x8F, 0, 0x02, 8), (0x8F, 2, 0x02, 9), (0x8F, 5, 0x02, 10), (0x8F, 7, 0x02, 11),   # FLOWEN'S SWORD
            (0x90, 1, 0x01, 8), (0x90, 8, 0x01, 9),                          # DB's SWORD
-           (0x8A, 1, 0x10, 7), (0x8A, 2, 0x10, 8)]                          # YASHA, KAMUI
+           (0x8A, 1, 0x10, 7), (0x8A, 2, 0x10, 8),                          # YASHA, KAMUI
+           (0x89, 1, 0x03, 8), (0x89, 2, 0x03, 9),                          # YAMATO, ASUKA (phase 178)
+           (0x8B, 2, 0x07, 8), (0x8C, 1, 0x05, 8)]                          # RED SCORPIO, MAHU
+OLD_WEAPONS = 9                                                             # armes d'avant la phase 178 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
-KINDS = {0x8A: (16, 1)}                                                     # genre GC remplacé, comme AGITO
+# genres GC absents de la Ver.2 -> genre du groupe choisi : sabre (comme AGITO), dague, fusil, slicer
+KINDS = {0x8A: (16, 1), 0x89: (15, 3), 0x8B: (17, 7), 0x8C: (18, 5)}
+THROWN = {175}                                                              # modèles GC repris comme objet lancé (second NJCM)
 UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
 CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
 UNKNOWN_UNIT_STAT = 28
@@ -72,9 +77,21 @@ def gc_unit(gc, var):
     return gc.pools["unit"][s + var]
 
 
+def items():
+    """(code DC, lecteur de fiche, classe ou variante GC…) dans l'ordre des ids : une phase de plus s'ajoute à la fin."""
+    w = [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in WEAPONS]
+    return (w[:OLD_WEAPONS] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
+            + [((1, 3, k), gc_unit, (v,)) for v, k in UNITS] + w[OLD_WEAPONS:])
+
+
+def ids():
+    """{code DC : id}"""
+    return {code: FIRST_ID + i for i, (code, _f, _a) in enumerate(items())}
+
+
 def gc_records(gc):
     """Fiches GC dans l'ordre des ids DC."""
-    return [gc_weapon(gc, c, v) for c, v, _g, _k in WEAPONS] + [gc_shield(gc, v) for v, _k in SHIELDS] + [gc_unit(gc, v) for v, _k in UNITS]
+    return [f(gc, *a) for _c, f, a in items()]
 
 
 def model_list(gc):
@@ -90,13 +107,15 @@ def model_list(gc):
 
 
 def weapon_table(gc):
-    """Table attendue dans items176.cpp : groupe, variante, modèle + 1, texture, nœuds photon, nœuds de la traînée."""
+    """Table attendue dans items176.cpp : groupe, variante, modèle + 1, texture, nœuds photon, traînées, nœud du canon."""
     s8 = lambda x: x - 256 if x > 127 else x
     m, out = model_list(gc), []
     for c, v, g, k in WEAPONS:
         r = gc_weapon(gc, c, v)
         i = m.index(r["model"])
-        out.append((g, k, w146.DC_MODELS + i + 1, w146.DC_TEXTURES + i, s8(r["a1_0"]), s8(r["a1_1"]), r["trail1_x"], r["trail1_y"]))
+        node = s8(r["a1_0"]) if r["photon"] != 255 else -1      # sans photon, le jeu peindrait ce nœud en noir
+        out.append((g, k, w146.DC_MODELS + i + 1, w146.DC_TEXTURES + i, node, s8(r["a1_1"]), r["trail1_x"], r["trail1_y"],
+                    r["trail2_x"], r["trail2_y"], r["projectile"]))
     return out
 
 
@@ -143,27 +162,25 @@ def build_pmt(C, dc_raw, gc):
             boosts.append(b)
         return boosts.index(b)
 
-    # armes : le groupe est recopié en fin de réservoir, suivi des nouvelles
-    pool = dc.pools["weapon"]
-    for g in dict.fromkeys(g for _c, _v, g, _k in WEAPONS):
-        n, s = dc.refs["weapon"][g]
-        recs = [dict(r) for r in pool[s:s + n]]
-        for i, (c, v, g2, k) in enumerate(WEAPONS):
-            if g2 != g:
-                continue
-            if k != len(recs):
-                fail(f"groupe {g:#x} : variante {k} attendue, {len(recs)} trouvée")
-            gk, dk = gkind[c][0], dkind[g][0]
-            if (gk, dk) != KINDS.get(c, (dk, dk)):
-                fail(f"arme GC {c:#x} : genre {gk}, genre {dk} du groupe {g:#x}")
-            r = gc_weapon(gc, c, v)
-            if r["mst"]:
-                fail(f"arme GC {c:#x}/{v} : bonus de MST non repris par le DC")
-            new = {f: r.get(f, 0) for f, _ in P.KINDS["weapon"][0]}
-            new.update(id=FIRST_ID + i, stat_boost=boost(r["stat_boost"]))
-            recs.append(new)
-        dc.refs["weapon"][g] = (len(recs), len(pool))
-        pool.extend(recs)
+    # armes : insérées à la suite de leur groupe, les groupes suivants descendent
+    pool, num = dc.pools["weapon"], ids()
+    refs = dc.refs["weapon"]
+    for c, v, g, k in WEAPONS:
+        n, s = refs[g]
+        if k != n:
+            fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
+        gk, dk = gkind[c][0], dkind[g][0]
+        if (gk, dk) != KINDS.get(c, (dk, dk)):
+            fail(f"arme GC {c:#x} : genre {gk}, genre {dk} du groupe {g:#x}")
+        r = gc_weapon(gc, c, v)
+        if r["mst"]:
+            fail(f"arme GC {c:#x}/{v} : bonus de MST non repris par le DC")
+        new = {f: r.get(f, 0) for f, _ in P.KINDS["weapon"][0]}
+        new.update(id=num[(0, g, k)], stat_boost=boost(r["stat_boost"]))
+        if any(t < s + n < t + m for h, (m, t) in enumerate(refs) if h != g):
+            fail(f"groupe {g:#x} : sa fin est à l'intérieur d'un autre groupe")
+        pool.insert(s + n, new)
+        dc.refs["weapon"] = refs = [(m + 1, t) if h == g else (m, t + (t >= s + n)) for h, (m, t) in enumerate(refs)]
     # boucliers : insérés avant l'entrée « ???? », que le jeu prend au rang « nombre de boucliers »
     (fn, fs), (n, s) = dc.refs["armor"]
     if n != SHIELDS[0][1] or s != 0 or fs <= n:
@@ -175,7 +192,7 @@ def build_pmt(C, dc_raw, gc):
         if r["stat_boost"] or r["tech_boost"] or r["block_effect"] not in effects:
             fail(f"bouclier GC {v:#x} : champ inconnu du DC {r}")
         rec = {f: r.get(f, 0) for f, _ in P.KINDS["armor"][0]}
-        rec["id"] = FIRST_ID + len(WEAPONS) + i
+        rec["id"] = num[(1, 2, _k)]
         new.append(rec)
     dc.pools["armor"][n:n] = new
     dc.refs["armor"] = [(fn, fs + len(new)), (n + len(new), s)]
@@ -191,7 +208,7 @@ def build_pmt(C, dc_raw, gc):
     last["stat"] = UNKNOWN_UNIT_STAT
     new = [{f: gc_unit(gc, v).get(f, 0) for f, _ in P.KINDS["unit"][0]} for v, _k in UNITS]
     for i, rec in enumerate(new):
-        rec["id"] = FIRST_ID + len(WEAPONS) + len(SHIELDS) + i
+        rec["id"] = num[(1, 3, UNITS[i][1])]
     dc.pools["unit"][n:n] = new
     dc.refs["unit"] = [(n + len(new), s)]
     # étoiles et bonus
@@ -214,7 +231,7 @@ def check_pmt(C, dc_raw, body, gc):
     P = C["itempmt"]
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
     ca, cb = P._code_index(a), P._code_index(b)
-    codes = [(0, g, k) for _c, _v, g, k in WEAPONS] + [(1, 2, k) for _v, k in SHIELDS] + [(1, 3, k) for _v, k in UNITS]
+    codes = list(ids())
     bad = [k for k in ca if cb.get(k) != ca[k]]
     extra = sorted(set(cb) - set(ca))
     if bad or extra != sorted(codes):
@@ -239,7 +256,7 @@ def check_pmt(C, dc_raw, body, gc):
 
 
 # ---- modèles et textures -----------------------------------------------------------------------
-def build_model(C, raw):
+def build_model(C, raw, thrown=False):
     """NJ ou GJ du GC -> blocs NJTL et NJCM du DC (sans mouvement : aucune de ces classes d'armes n'en lit)."""
     from convert import gj2nj                            # noqa: E402
     nj = C["nj"]
@@ -248,9 +265,13 @@ def build_model(C, raw):
     for k, (tag, p, sz) in enumerate(chunks):
         if tag != "NMDM" and not (tag == "POF0" and k and chunks[k - 1][0] == "NMDM"):
             keep.append(conv[p - 8:p + sz])
+    if raw[:2] == b"GJ":                                 # RED SCORPIO : le second NJCM est le projectile du GC, non repris
+        keep = keep[:4]
+    if thrown:                                           # comme Slicer : second NJCM = l'objet lancé
+        keep += keep[2:4]
     out = b"".join(keep)
     tags = [t for t, _p, _s in nj.iff_chunks(out)[0]]
-    if tags != ["NJTL", "POF0", "NJCM", "POF0"]:
+    if tags != ["NJTL", "POF0", "NJCM", "POF0"] + ["NJCM", "POF0"] * thrown:
         fail(f"modèle : blocs {tags}")
     return out
 
@@ -339,7 +360,7 @@ def generate(read, gc_dir, say):
             for e in C["pvr"].read_pvm(d).entries}
     models, textures = [], []
     for k, m in enumerate(model_list(gc)):
-        model = build_model(C, prs.decompress(gm.files[m]))
+        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN)
         pvm, n = build_texture(C, prs.decompress(gt.files[m]), used)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:

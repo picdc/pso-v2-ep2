@@ -12,11 +12,13 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x267
+FIRST, LAST = 0x254, 0x26B
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
-NEUFS = ARMES + BOUCLIERS + UNITES
+ARMES_178 = [(0, 3, 8), (0, 3, 9), (0, 7, 8), (0, 5, 8)]             # YAMATO, ASUKA, RED SCORPIO, MAHU
+NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178
+ARMES = ARMES + ARMES_178
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
 
@@ -62,7 +64,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 5, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 9, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -71,7 +73,7 @@ class Donnees(unittest.TestCase):
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
-                         [f"archives : {objets.MODELES + 5} et {objets.TEXTURES + 5} fichiers"])
+                         [f"archives : {objets.MODELES + 9} et {objets.TEXTURES + 9} fichiers"])
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -79,7 +81,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 10)
+        self.assertEqual(len(g), 15)
 
 
 @functools.lru_cache(None)
@@ -103,12 +105,12 @@ class Extension(unittest.TestCase):
         """Chaque variante neuve est trouvée ; celles du jeu, jamais."""
         img, seg, sym = built()
         s = Script()
-        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 12), (0x0B, 6), (0x10, 6), (0x10, 9), (3, 8)]
+        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 12), (0x0B, 6), (0x10, 6), (0x10, 9), (3, 7), (5, 7)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
         r = Machine(img, {}, seg).run(s)
-        self.assertTrue(all(r[:9]) and len(set(r[:9])) == 9)
-        self.assertEqual(r[9:], [0] * 7)
+        self.assertTrue(all(r[:13]) and len(set(r[:13])) == 13)
+        self.assertEqual(r[13:], [0] * 8)
 
     def boutique(self, fn, liste, nombre, depart, tours):
         """Codes vendus à chaque arrivage, à partir d'une liste déjà remplie."""
@@ -128,7 +130,7 @@ class Extension(unittest.TestCase):
     def test_boutiques(self):
         """Listes jamais dépassées ; tous les objets passent en quelques arrivages."""
         for fn, liste, nombre, place, tours, voulu in (
-                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 3, ARMES),
+                ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 5, ARMES),
                 ("ext176_sell_shields", ARMURES_LISTE, ARMURES_N, 21, 6, BOUCLIERS + UNITES)):
             for depart in (place, 8):
                 r = self.boutique(fn, liste, nombre, depart, tours)

@@ -137,7 +137,9 @@ L'ItemPMT de la Ver.2 n'a pas de table de combinaisons : sans code nouveau, ces 
 **État (phase 176, [dc/292](dc/292-objets-temple.md))** : points 1 à 4 faits, 14 objets essayés dans Flycast. Codes DC :
 DARK BRIDGE 000B07, FLOWEN'S SWORD 000208 à 00020B, DB's SWORD 000108 et 000109, YASHA 001007, KAMUI 001008, BARRIER 01023A à
 01023E. Unités Cure/… faites aussi (phase 177,
-[dc/293](dc/293-unites-cure.md)) : 010344 à 010349. Il reste 448 octets dans le tampon d'ItemPMT.
+[dc/293](dc/293-unites-cure.md)) : 010344 à 010349. Point 6 fait en phase 178
+([dc/294](dc/294-armes-genres-absents.md)), avec des classes voisines : YAMATO 000308, ASUKA 000309, RED SCORPIO 000708,
+MAHU 000508. Reste du point 5 : Moola, Parts of EGG BLASTER, amplificateurs, AddSlot, cadeaux.
 
 **Non-régression** : `tests/test_donnees_objets.py` contrôle déjà les objets d'origine (ItemPMT, textes, modèles, étoiles,
 butin, boutiques). À lancer sur chaque image produite.

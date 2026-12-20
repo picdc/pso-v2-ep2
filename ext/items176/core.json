@@ -17,11 +17,11 @@
       "edits": [
         {
           "find": "// @addr 8C0759A8 _activate__11TItemWeaponFv\n",
-          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C0759A8 _activate__11TItemWeaponFv\n"
+          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C0759A8 _activate__11TItemWeaponFv\n"
         },
         {
           "find": "void TItemWeapon::activate() {\n    create_photon_effect();\n    if (item_data1_1 < 0x89) {\n",
-          "replace": "void TItemWeapon::activate() {\n    const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n    if (x) {\n        trail_base_node = x->trail_base;\n        trail_tip_node = x->trail_tip;\n    }\n    create_photon_effect();\n    if (x) {\n        texture_request = item_texture_request(owner->char_class, 0, x->model, x->texture);\n    } else if (item_data1_1 < 0x89) {\n"
+          "replace": "void TItemWeapon::activate() {\n    const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n    if (x) {\n        trail_base_node = x->trail_base;\n        trail_tip_node = x->trail_tip;\n        if (x->alt_base >= 0) {\n            alt_trail_base_node = x->alt_base;\n            alt_trail_tip_node = x->alt_tip;\n        }\n        if (x->shot_node)\n            shot_node_index = x->shot_node;\n    }\n    create_photon_effect();\n    if (x) {\n        texture_request = item_texture_request(owner->char_class, 0, x->model, x->texture);\n    } else if (item_data1_1 < 0x89) {\n"
         }
       ]
     },
@@ -33,7 +33,7 @@
       "edits": [
         {
           "find": "// @addr 8C076238 _load_model_data__11TItemWeapon\n",
-          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
+          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
         },
         {
           "find": "        if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n",
@@ -99,22 +99,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000267",
+      "value": "0000026B",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "000000F0",
-      "comment": "ItemTexture.afs : 235 -> 240 fichiers"
+      "value": "000000F4",
+      "comment": "ItemTexture.afs : 235 -> 244 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "000000E9",
-      "comment": "ItemModel.afs : 228 -> 233 fichiers"
+      "value": "000000ED",
+      "comment": "ItemModel.afs : 228 -> 237 fichiers"
     },
     {
       "kind": "word",

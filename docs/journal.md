@@ -488,3 +488,10 @@ Doc : `docs/dc/293-unites-cure.md`.
 - Les six unités du GC. Elles empêchent leur état ; elles ne soignent pas un état déjà là, malgré leur description (code GC relu).
 - Six mots de la vtable du joueur, aucun détour. Essai réel avec une Poison Lily, et contre-épreuve avec une autre unité.
 - Construction d'image : cartes converties en parallèle, même somme. Suite : fichiers longs découpés.
+
+## 2026-12-20 — Phase 178 : YAMATO, ASUKA, RED SCORPIO, MAHU
+
+Doc : `docs/dc/294-armes-genres-absents.md`.
+- Trois genres GC absents de la Ver.2 : classes Dagger, Rifle et Slicer à la place, avec leurs animations et portées.
+- Une arme sans couleur de photon ne doit pas désigner de nœud photon : le jeu le peint en noir (MAHU).
+- Premier essai faux : le scénario n'équipait rien et les monstres mouraient aux poings. Il vérifie maintenant l'arme en main.

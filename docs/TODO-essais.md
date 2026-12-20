@@ -103,6 +103,9 @@ Spaceship » et « Ep.II Control Tower », puis le téléporteur près de la por
 - [ ] Tour (phase 184, quête « Ep.II Control Tower ») : East puis West à pied, jusqu'à la sortie ; sons des cinq nouveaux monstres,
   musique, fluidité (huit espèces à la fois), obscurité des niveaux 3 et 5 de la West. Dans Flycast : East entière et Ultimate
   sont bons ; la fin de la West n'a pas été jouée.
+- [ ] Épisode 2 en jeu libre (phase 190, doc 310) : hors ligne, « Episode 2 », téléporteur principal, une zone à pied jusqu'à son
+  boss, retour en ville ; puis une quête Ep1 et une quête Ep2 depuis l'épisode 2 ; puis Episode 1 : tout comme avant.
+  Image : `../scratch/p190/gdi/disc.gdi`. Garder une copie de la VMU. Musique : jamais écoutée.
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
 - [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
       _Jamais écoutés par l'agent._

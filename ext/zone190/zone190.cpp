@@ -1,0 +1,448 @@
+// Phase 190 (docs/dc/310-choix-episode.md) : choisir l'épisode 1 ou 2 hors ligne.
+//
+//   - quest_floor_maps_active = 3 : jeu libre de l'épisode 2 (1 défi, 2 quête Ep2, phase 148). Chaque étage vise alors la zone
+//     0x12 et une variante de carte ; les numéros d'étage sont ceux du GC ;
+//   - placements : table setdatae2.rel, à la place de SetDataTableOff.rel ;
+//   - téléporteur principal : zones prêtes, sous leur nom ; musique et zone de butin par étage ;
+//   - écran d'épisode : classe DC TAdNetModeSelect (cadre, fond, curseur), avec d'autres textes.
+// En ligne, en défi et en épisode 1, les fonctions du jeu sont appelées telles quelles.
+// @flags -O4
+
+extern "C" {
+
+struct MapVariation { long a, b; };
+struct QuestFloorMap { long area, a, b; };
+struct THeap;
+struct DropHandlers { long f_0000, f_0004; void (*resolve)(long *area); };
+struct DropContext { DropHandlers *handlers; };
+struct SetArea190;
+
+extern long quest_floor_maps_active;                     // 8C527F44
+extern QuestFloorMap quest_floor_maps[18];               // 8C4F2450
+extern MapVariation map_variations[18];                  // 8C4F23C0
+extern short next_enemy_entity_id;                       // 8C42D682
+extern short next_object_entity_id;                      // 8C42D684
+extern unsigned long map_object_state_count;             // 8C47F814
+extern unsigned long map_enemy_state_count;              // 8C47F818
+extern unsigned long map_object_sets_state_count;        // 8C4EC688
+extern unsigned long map_enemy_sets_state_count;         // 8C4EC68C
+extern unsigned long map_object_sets_entity_count;       // 8C4EC690
+extern unsigned long map_enemy_sets_entity_count;        // 8C4EC694
+extern unsigned long current_floor;                      // 8C45C904
+extern unsigned long main_warp_unlocked;                 // 8C4F3660
+extern char ***language_text;                            // 8C477C80
+extern long city_main_warp_text_ids[10];                 // 8C2944B0
+extern DropContext *item_drop_ctx;                       // 8C4EBD5C
+extern long is_in_quest;
+extern long set_data_count_8C47F860;                     // 8C47F860
+extern long set_data_count;                              // 8C47F864
+extern long *set_data_table;                             // 8C47F868
+extern void *set_data_table_buffer;                      // 8C47F86C
+extern long frontend_next_screen;                        // 8C334B78
+extern long frontend_screen_request;                     // 8C4F3940
+extern void *frontend_screen;                            // 8C4F3944
+extern char title_choice_flag;                           // 8C4F3920
+extern THeap *obj_heap;                                  // 8C4EA2E0
+extern void *net_mode_texlist_current;                   // 8C480EA0
+// @sym 8C527F44 quest_floor_maps_active
+// @sym 8C4F2450 quest_floor_maps
+// @sym 8C4F23C0 map_variations
+// @sym 8C42D682 next_enemy_entity_id
+// @sym 8C42D684 next_object_entity_id
+// @sym 8C47F814 map_object_state_count
+// @sym 8C47F818 map_enemy_state_count
+// @sym 8C4EC688 map_object_sets_state_count
+// @sym 8C4EC68C map_enemy_sets_state_count
+// @sym 8C4EC690 map_object_sets_entity_count
+// @sym 8C4EC694 map_enemy_sets_entity_count
+// @sym 8C45C904 current_floor
+// @sym 8C4F3660 main_warp_unlocked
+// @sym 8C477C80 language_text
+// @sym 8C2944B0 city_main_warp_text_ids
+// @sym 8C4EBD5C item_drop_ctx
+// @sym 8C47F860 set_data_count_8C47F860
+// @sym 8C47F864 set_data_count
+// @sym 8C47F868 set_data_table
+// @sym 8C47F86C set_data_table_buffer
+// @sym 8C334B78 frontend_next_screen
+// @sym 8C4F3940 frontend_screen_request
+// @sym 8C4F3944 frontend_screen
+// @sym 8C4F3920 title_choice_flag
+// @sym 8C480EA0 net_mode_texlist_current
+
+long get_current_sequence(void);                         // 8C01C25C
+long rand(void);                                         // 8C12BD28
+long *load_rel_file_into(const char *name, void *buf);   // 8C105748
+void challenge_mode_area_init(void);                     // 8C242D34
+void set_data_table_load(void);                          // 8C09F2B8
+void set_data_table_reload(void);                        // 8C09F3C4
+void map_variations_randomize(void);                     // 8C1A9FC0
+void quest_floor_handlers_reset(void);                   // 8C1738E4
+void main_warp_unlock_from_story_flags(void);            // 8C1BE398
+void TObjCityMainWarp_open_prompt(void *w);              // 8C1BE564
+long area_transition_get_kind(long *t);                  // 8C0E7A38
+void item_drop_resolve_area(long *area);                 // 8C1642C4
+void title_screen_load_assets(void);                     // 8C03F490
+void frontend_screen_create_requested(void);             // 8C1CC4D4
+void frontend_goto_difficulty(void);                     // 8C1CCA78
+void frontend_goto_net_mode(void);                       // 8C1CCA60
+void snd_play_bgm(const char *name);                     // 8C100798
+void snd_stop_bgm(void);                                 // 8C100894
+void *THeap_heap_alloc(THeap *h, unsigned long n);       // 8C122AC8
+long load_object_set_file(long floor, long map, long set);   // 8C186734
+long load_enemy_set_file(long floor, long map, long set);    // 8C1868E8
+void map_object_sets_assign_ids(long floor);                 // 8C186A9C
+void map_enemy_sets_assign_ids(long floor);                  // 8C186B5C
+void map_load_all_object_set_files(void);                    // 8C186614
+void map_load_all_enemy_set_files(void);                     // 8C1866A4
+void set_events_load_all_areas(void);                        // 8C1870A8
+long set_events_load_area_file(long floor, long map, long set);   // 8C1870E0
+void map_object_sets_clear_flags(void);                      // 8C1868C4
+void map_enemy_sets_clear_flags(void);                       // 8C186A78
+// @sym 8C1868C4 map_object_sets_clear_flags
+// @sym 8C186A78 map_enemy_sets_clear_flags
+// @sym 8C186734 load_object_set_file
+// @sym 8C1868E8 load_enemy_set_file
+// @sym 8C186A9C map_object_sets_assign_ids
+// @sym 8C186B5C map_enemy_sets_assign_ids
+// @sym 8C186614 map_load_all_object_set_files
+// @sym 8C1866A4 map_load_all_enemy_set_files
+// @sym 8C1870A8 set_events_load_all_areas
+// @sym 8C1870E0 set_events_load_area_file
+// @sym 8C01C25C get_current_sequence
+// @sym 8C12BD28 rand
+// @sym 8C105748 load_rel_file_into
+// @sym 8C242D34 challenge_mode_area_init
+// @sym 8C09F2B8 set_data_table_load
+// @sym 8C09F3C4 set_data_table_reload
+// @sym 8C1A9FC0 map_variations_randomize
+// @sym 8C1738E4 quest_floor_handlers_reset
+// @sym 8C1BE398 main_warp_unlock_from_story_flags
+// @sym 8C1BE564 TObjCityMainWarp_open_prompt
+// @sym 8C0E7A38 area_transition_get_kind
+// @sym 8C1642C4 item_drop_resolve_area
+// @sym 8C03F490 title_screen_load_assets
+// @sym 8C1CC4D4 frontend_screen_create_requested
+// @sym 8C1CCA78 frontend_goto_difficulty
+// @sym 8C1CCA60 frontend_goto_net_mode
+// @sym 8C100798 snd_play_bgm
+// @sym 8C100894 snd_stop_bgm
+
+long ext166_variant(void);
+void ext184_area_init(void);
+void ext184_area_release(void);
+const char *ext175_area_name(long area);
+
+#define ZONE_EP2 0x12
+#define FREE_EP2 3
+#define OFFLINE 15                                       // séquence du jeu hors ligne
+#define READY 0x1FF                                      // lignes du téléporteur : étages 1 à 9
+#define SCREEN_EPISODE 24
+
+// étage -> première variante, nombre de cartes, nombre de jeux de placements, zone de butin (1 à 10). Cartes à 0 : zone absente
+struct Floor190 { unsigned char first, maps, sets, drop; };
+extern const Floor190 ext190_floors[18] = {
+    { 0, 0, 0, 1 },
+    { 9, 2, 1, 1 }, { 11, 2, 1, 2 }, { 13, 2, 1, 3 }, { 15, 2, 1, 4 },                        // Temple, Vaisseau
+    { 3, 1, 3, 8 }, { 2, 1, 3, 5 }, { 4, 1, 3, 6 }, { 0, 2, 2, 7 }, { 5, 1, 3, 8 },           // CCA, Jungles, Montagne, Côte
+    { 0, 0, 0, 9 }, { 0, 0, 0, 10 },                                                          // fonds marins : absents
+    { 6, 1, 1, 9 }, { 0, 0, 0, 10 }, { 7, 1, 1, 3 },                                          // Gryphon, (Olga), Barba Ray
+    { 0, 0, 0, 10 },                                                                          // 15 : le salon du jeu, aucune attaque possible
+    { 8, 1, 1, 5 }, { 0, 0, 0, 10 },                                                          // Gol Dragon (étage 15 du GC)
+};
+
+long ext190_episode;                                     // 0 : épisode 1 ; 1 : épisode 2
+
+static long pick(long n) { return (rand() * n) >> 15; }
+
+// Jeu libre de l'épisode 2 : table des étages et tirage des cartes
+static void floors_apply(void) {
+    for (long i = 0; i < 18; i++) {
+        const Floor190 *f = &ext190_floors[i];
+        long v = f->maps ? f->first + pick(f->maps) : 0;
+        map_variations[i].a = v;
+        map_variations[i].b = f->maps ? pick(f->sets) : 0;
+        quest_floor_maps[i].area = f->maps ? ZONE_EP2 : 0;
+        quest_floor_maps[i].a = v;
+        quest_floor_maps[i].b = 0;
+    }
+    quest_floor_maps_active = FREE_EP2;
+}
+
+static void sets_load(void) {
+    if (set_data_table_buffer == 0)
+        return;
+    set_data_table = load_rel_file_into("setdatae2.rel", set_data_table_buffer);
+    set_data_count = set_data_table ? *set_data_table : 0;
+    set_data_count_8C47F860 = set_data_count;
+}
+
+static long free_ep2(void) { return quest_floor_maps_active == FREE_EP2; }
+
+// ---- débuts et fins de partie ---------------------------------------------------------------------------------
+void ext190_game_begin(void) {                           // premier mot de la table d'initialisation hors ligne
+    challenge_mode_area_init();
+    if (ext190_episode && get_current_sequence() == OFFLINE)
+        floors_apply();
+}
+
+void ext190_set_table_load(void) {
+    set_data_table_load();
+    if (free_ep2())
+        sets_load();
+}
+
+// Le jeu ne charge d'avance que les placements des étages 0 à 15 ; en jeu libre d'épisode 2, les 18. Ils sont rangés dans l'ordre des
+// étages : pas d'ajout après coup. Mêmes comptes que 8C186614 et 8C1866A4
+void ext190_object_sets(void) {
+    if (!free_ep2()) {
+        map_load_all_object_set_files();
+        return;
+    }
+    for (long i = 0; i < 18; i++)
+        if (load_object_set_file(i, map_variations[i].a, map_variations[i].b))
+            map_object_sets_assign_ids(i);
+    map_object_sets_clear_flags();
+    next_object_entity_id += map_object_sets_entity_count;
+    map_object_state_count = map_object_sets_state_count;
+}
+
+void ext190_enemy_sets(void) {
+    if (!free_ep2()) {
+        map_load_all_enemy_set_files();
+        return;
+    }
+    for (long i = 0; i < 18; i++)
+        if (load_enemy_set_file(i, map_variations[i].a, map_variations[i].b))
+            map_enemy_sets_assign_ids(i);
+    map_enemy_sets_clear_flags();
+    next_enemy_entity_id += map_enemy_sets_entity_count;
+    map_enemy_state_count = map_enemy_sets_state_count;
+}
+
+void ext190_events(void) {
+    set_events_load_all_areas();
+    if (free_ep2())
+        for (long i = 16; i < 18; i++)
+            set_events_load_area_file(i, map_variations[i].a, map_variations[i].b);
+}
+
+void ext190_quest_begin(void) {                          // une quête retrouve les étages et les placements de l'épisode 1
+    if (free_ep2()) {
+        quest_floor_maps_active = 0;
+        set_data_table_reload();
+        map_variations_randomize();
+    }
+    quest_floor_handlers_reset();
+}
+
+void ext190_quest_end(void) {                            // retour au jeu libre : l'épisode choisi est rétabli
+    quest_floor_maps_active = 0;                         // sinon une quête Ep2 laissait ses étages (docs/18, lot 5)
+    map_variations_randomize();
+    if (ext190_episode) {
+        floors_apply();
+        sets_load();
+    }
+}
+
+void ext190_title(void) {
+    ext190_episode = 0;
+    title_screen_load_assets();
+}
+
+// ---- zones ----------------------------------------------------------------------------------------------------
+// En épisode 2, seul le sens du passage compte
+long ext190_transition_kind(long *t) {
+    if (free_ep2())
+        return t[1] >= t[0];
+    return area_transition_get_kind(t);
+}
+
+static long music_on;
+
+void ext190_area_init(void) {
+    ext184_area_init();
+    music_on = 0;
+    if (!free_ep2())                                     // dans une quête, son script choisit la musique
+        return;
+    long v = ext166_variant();
+    if (v >= 6 && v <= 8)                                // arènes : la leur
+        return;
+    music_on = 1;
+    snd_play_bgm(v < 9 || v > 16 ? "jungle.adx" : v < 13 ? "r_n.adx" : "s_n.adx");
+}
+
+void ext190_area_release(void) {
+    if (music_on)
+        snd_stop_bgm();
+    music_on = 0;
+    ext184_area_release();
+}
+
+void ext190_drop_area(long *area) {
+    if (free_ep2() && area) {
+        *area = ext190_floors[current_floor < 18 ? current_floor : 0].drop;
+        item_drop_ctx->handlers->resolve(area);
+        return;
+    }
+    item_drop_resolve_area(area);
+}
+
+// ---- téléporteur principal ------------------------------------------------------------------------------------
+void ext190_warps_unlock(void) {
+    if (free_ep2())
+        main_warp_unlocked = READY;
+    else
+        main_warp_unlock_from_story_flags();
+}
+
+// Le jeu lit les noms dans language_text[11] : une copie de la table, le temps de l'appel
+static char *warp_names[64];
+static char **text_tables[16];
+
+void ext190_open_prompt(void *w) {
+    char ***real = language_text;
+    if (free_ep2()) {
+        long i;
+        for (i = 0; i < 16; i++)
+            text_tables[i] = real[i];
+        for (i = 0; i < 10; i++)
+            warp_names[city_main_warp_text_ids[i] & 63] = (char *)ext175_area_name(i + 1);
+        text_tables[11] = warp_names;
+        language_text = text_tables;
+    }
+    TObjCityMainWarp_open_prompt(w);
+    language_text = real;
+}
+
+// ---- écran « Episode Select » ---------------------------------------------------------------------------------
+struct QuadTex { float x1, y1, x2, y2, u1, v1, u2, v2; };
+struct Window190 { char _pad_0000[0x5C]; float height; };
+struct Screen190 {                   // TAdNetModeSelect
+    const char *name;
+    char _pad_0004[0x18 - 0x04];
+    const void *const *vt;           // +0x018
+    char _pad_001C[0x20 - 0x1C];
+    long leave_timer;                // +0x020
+    long cursor, result;             // +0x024
+    char _pad_002C[0x13C - 0x2C];
+    unsigned char alpha;             // +0x13C
+    char _pad_013D[0x151 - 0x13D];
+    char decided;                    // +0x151
+    Window190 *window;               // +0x154
+};
+void *TAdNetModeSelect_ctor(void *s);                    // 8C0EBABC
+long net_mode_select_read_input(Screen190 *s);           // 8C0EBFC8
+void net_mode_select_layout_cursor(Screen190 *s);        // 8C0EC32C
+void net_mode_select_close_guide(Screen190 *s);          // 8C0EC4B0
+void net_mode_select_draw_frame(Screen190 *s, char decided);   // 8C0EC4E8
+void frontend_camera_set_default(void);                  // 8C1CCC10
+void snd_play_se_at_pos(long id, void *pos, long a, long b);   // 8C05FF54
+void guide_button_set_depth(float depth);                // 8C1B0898
+void njColorBlendingMode(long target, long mode);        // 8C38D9F8
+void njSetTexture(void *t);                              // 8C38F718
+void njQuadTextureStart(long trans);                     // 8C397DF4
+void njQuadTextureEnd(void);                             // 8C397E52
+unsigned long text_get_max_line_width(const char *s);    // 8C04BC38
+void draw_text_at_depth(float x, float y, const char *s, long color, float z);   // 8C04B5A0
+extern char TAdNetModeSelect_dtor[], TObject_slot5[], TObject_slot6[];
+// @sym 8C0EBABC TAdNetModeSelect_ctor
+// @sym 8C0EBF68 TAdNetModeSelect_dtor
+// @sym 8C0111CC TObject_slot5
+// @sym 8C033470 TObject_slot6
+// @sym 8C0EBFC8 net_mode_select_read_input
+// @sym 8C0EC32C net_mode_select_layout_cursor
+// @sym 8C0EC4B0 net_mode_select_close_guide
+// @sym 8C0EC4E8 net_mode_select_draw_frame
+// @sym 8C1CCC10 frontend_camera_set_default
+// @sym 8C05FF54 snd_play_se_at_pos
+// @sym 8C1B0898 guide_button_set_depth
+// @sym 8C38D9F8 njColorBlendingMode
+// @sym 8C397DF4 njQuadTextureStart
+// @sym 8C397E52 njQuadTextureEnd
+// @sym 8C04BC38 text_get_max_line_width
+// @sym 8C04B5A0 draw_text_at_depth
+
+static void screen_run_task(Screen190 *s) {
+    frontend_camera_set_default();
+    if (s->decided == 0) {
+        s->result = net_mode_select_read_input(s) & 3;
+        if (s->result) {
+            if (s->result & 1)
+                s->result = 1;
+            snd_play_se_at_pos(s->result == 1 ? 0x50001 : 0x50016, 0, 0, 0);
+            s->decided = 1;
+            net_mode_select_close_guide(s);
+        }
+    } else if (++s->leave_timer > 5) {
+        if (s->result == 1) {
+            ext190_episode = s->cursor;
+            frontend_goto_difficulty();
+        } else
+            frontend_goto_net_mode();
+    }
+    net_mode_select_layout_cursor(s);
+}
+
+static void centered(const char *s, float y, float z) {
+    draw_text_at_depth((640.0f - (float)text_get_max_line_width(s)) / 2.0f, y, s, -1, z);
+}
+
+static void screen_render(Screen190 *s) {
+    float z = -1.0f;
+    if (s->window) {
+        z = -1.0f / (s->window->height + 0.1495f);
+        guide_button_set_depth(z);
+    }
+    njColorBlendingMode(0, 8);
+    njColorBlendingMode(1, 10);
+    njSetTexture(net_mode_texlist_current);
+    njQuadTextureStart(1);
+    net_mode_select_draw_frame(s, s->decided);
+    njQuadTextureEnd();
+    njColorBlendingMode(0, 8);
+    njColorBlendingMode(1, 6);
+    centered("Episode 1", 184.0f, z);
+    centered("Episode 2", 277.0f, z);
+    if (s->decided == 0) {
+        centered("Please select an episode.", 375.0f, z);
+        centered(s->cursor ? "VR areas and Gal Da Val Island" : "Forest, Caves, Mines and Ruins", 395.0f, z);
+    }
+}
+
+static const void *const screen_vt[] = { 0, 0, TAdNetModeSelect_dtor, (void *)screen_run_task, (void *)screen_render,
+                                         TObject_slot5, TObject_slot6 };
+
+// Sous-titre du bandeau (TAdTitle, genre 1) : le nôtre jusqu'à la création de l'écran suivant
+#define TITLE_TEXT language_text[18][1]
+static char *title_text;
+
+void ext190_screen_create(void) {
+    if (title_text) {
+        TITLE_TEXT = title_text;
+        title_text = 0;
+    }
+    if (frontend_next_screen != SCREEN_EPISODE) {
+        frontend_screen_create_requested();
+        return;
+    }
+    Screen190 *s = (Screen190 *)THeap_heap_alloc(obj_heap, 0x158);
+    if (s) {
+        char keep = title_choice_flag;
+        title_choice_flag = 1;                           // la musique du menu continue
+        TAdNetModeSelect_ctor(s);
+        title_choice_flag = keep;
+        title_text = TITLE_TEXT;
+        TITLE_TEXT = (char *)"Select an episode.";
+        s->vt = screen_vt;
+        s->cursor = ext190_episode;
+    }
+    frontend_screen = s;
+}
+
+void ext190_goto_episode(void) {
+    frontend_next_screen = SCREEN_EPISODE;
+    frontend_screen_request = 1;
+}
+
+}

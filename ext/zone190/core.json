@@ -1,0 +1,159 @@
+{
+  "name": "zone190-core",
+  "comment": "Phase 190 (docs/dc/310-choix-episode.md) : choix de l'épisode hors ligne ; la zone complète est construite par tools/dc/zone190.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone190.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C313BE8",
+      "expect": "8C242D34",
+      "target": "ext190_game_begin",
+      "comment": "offline_game_init_table[0] : table des étages"
+    },
+    {
+      "kind": "word",
+      "at": "8C313C60",
+      "expect": "8C09F2B8",
+      "target": "ext190_set_table_load",
+      "comment": "offline_game_init_table[15] : table de placements"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E82BC",
+      "expect": "8C1738E4",
+      "target": "ext190_quest_begin",
+      "comment": "game_mode_offline_start_quest"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E846C",
+      "expect": "8C1A9FC0",
+      "target": "ext190_quest_end",
+      "comment": "offline_quest_restart_area"
+    },
+    {
+      "kind": "word",
+      "at": "8C334BD4",
+      "expect": "8C03F490",
+      "target": "ext190_title",
+      "comment": "table d'initialisation du frontal : écran titre"
+    },
+    {
+      "kind": "word",
+      "at": "8C01E910",
+      "expect": "8C0E7A38",
+      "target": "ext190_transition_kind",
+      "comment": "player_find_spawn_set"
+    },
+    {
+      "kind": "word",
+      "at": "8C18A2A0",
+      "expect": "8C0E7A38",
+      "target": "ext190_transition_kind",
+      "comment": "TLoadCtrl_create_for_mode"
+    },
+    {
+      "kind": "word",
+      "at": "8C158CD4",
+      "expect": "8C1642C4",
+      "target": "ext190_drop_area",
+      "comment": "zone de butin : variations"
+    },
+    {
+      "kind": "word",
+      "at": "8C158D14",
+      "expect": "8C1642C4",
+      "target": "ext190_drop_area",
+      "comment": "zone de butin : boîtes"
+    },
+    {
+      "kind": "word",
+      "at": "8C158D5C",
+      "expect": "8C1642C4",
+      "target": "ext190_drop_area",
+      "comment": "zone de butin : ennemis"
+    },
+    {
+      "kind": "word",
+      "at": "8C1BE364",
+      "expect": "8C1BE398",
+      "target": "ext190_warps_unlock",
+      "comment": "téléporteur principal : initialisation"
+    },
+    {
+      "kind": "word",
+      "at": "8C1BE6C8",
+      "expect": "8C1BE398",
+      "target": "ext190_warps_unlock",
+      "comment": "téléporteur principal : invite"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E84A4",
+      "expect": "8C1BE398",
+      "target": "ext190_warps_unlock",
+      "comment": "téléporteur principal : fin de quête"
+    },
+    {
+      "kind": "word",
+      "at": "8C280B34",
+      "expect": "8C1BE564",
+      "target": "ext190_open_prompt",
+      "comment": "TObjCityMainWarp::open_prompt (vtable)"
+    },
+    {
+      "kind": "word",
+      "at": "8C1CC2E8",
+      "expect": "8C1CC4D4",
+      "target": "ext190_screen_create",
+      "comment": "création des écrans du frontal"
+    },
+    {
+      "kind": "word",
+      "at": "8C0EC228",
+      "expect": "8C1CCA78",
+      "target": "ext190_goto_episode",
+      "comment": "choix du mode -> épisode"
+    },
+    {
+      "kind": "word",
+      "at": "8C1CC148",
+      "expect": "8C1CCA78",
+      "target": "ext190_goto_episode",
+      "comment": "séquence 12 -> épisode"
+    },
+    {
+      "kind": "word",
+      "at": "8C0ED544",
+      "expect": "8C1CCA60",
+      "target": "ext190_goto_episode",
+      "comment": "difficulté, bouton B -> épisode"
+    },
+    {
+      "kind": "word",
+      "at": "8C18657C",
+      "expect": "8C186614",
+      "target": "ext190_object_sets",
+      "comment": "map_sets_load_all_areas : objets des étages 16 et 17"
+    },
+    {
+      "kind": "word",
+      "at": "8C186580",
+      "expect": "8C1866A4",
+      "target": "ext190_enemy_sets",
+      "comment": "map_sets_load_all_areas : ennemis des étages 16 et 17"
+    },
+    {
+      "kind": "word",
+      "at": "8C187090",
+      "expect": "8C1870A8",
+      "target": "ext190_events",
+      "comment": "set_events_init : événements des étages 16 et 17"
+    }
+  ]
+}

@@ -524,3 +524,14 @@ Doc : `docs/dc/299-addslot-cadeaux.md`. Le plan du Temple (doc 16 §4) est termi
 Demande de l'utilisateur : une session pour les objets, une pour les lieux, puis les petites règles et les statistiques de
 l'Ultimate d'Ep1&2, en gardant les améliorations du jeu seul avec PNJ. Résultat : `docs/21-coordination.md`.
 - Deux limites communes à régler tôt : la place dans l'extension, et les numéros de modèles d'objets sur un octet.
+
+## 2026-12-20 — Phase 190 : choisir l'épisode hors ligne
+
+Doc : `docs/dc/310-choix-episode.md`. Étape 1 du plan 18. Écran « Episode 1 / Episode 2 » avant la difficulté.
+- Douze étages de l'épisode 2 en jeu libre, aux numéros du GC : neuf zones et trois boss. 81 fichiers de placements, une table de 2,4 Ko.
+- Corrigé : après une quête Ep2 hors ligne, les étages de la quête restaient en place.
+- Premier essai faux : table sans l'étage 0, donc une ville sans marchands ni téléporteur.
+- Démarrer une partie directement dans la Jungle Est fige le jeu, faute de mémoire : seul un outil d'essai le fait. Par les
+  téléporteurs, il reste 146 Ko libres.
+- Défaut trouvé en voulant tuer le Gol Dragon : à l'étage 15, le personnage n'attaque pas, c'est le salon du jeu. Passé à l'étage 16, dont
+  le jeu ne charge pas les placements : trois fonctions de plus. Les essais « l'arène se charge, le boss vit » ne l'auraient jamais montré.

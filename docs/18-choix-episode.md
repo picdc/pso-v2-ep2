@@ -1,6 +1,7 @@
 # 18 — Plan : choisir l'épisode 1 ou 2 dans la Ver.2
 
-_2026-12-20. **Plan seulement : rien n'est programmé, rien n'a été essayé en jeu.** À lancer quand l'utilisateur le demandera._
+_2026-12-20. **Étape 1 faite : phase 190, [doc 310](dc/310-choix-episode.md)**, qui corrige ce plan là où ils diffèrent (zones prêtes, Ultimate,
+variantes). Étapes 2 à 4 : à faire._
 
 But : hors ligne, choisir « Episode 1 » ou « Episode 2 » avant la difficulté, comme sur GameCube. Le choix décide des zones
 où mène le téléporteur principal. Aujourd'hui, les zones Ep2 ne s'ouvrent que par des quêtes.
@@ -45,7 +46,7 @@ Nos zones converties sont des variantes de la seule zone DC 0x12 (docs 255 à 28
 | 0xC | Gal Gryphon | 0x1E | `map_boss05` | 6 | prêt |
 | 0xD | Olga Flow | 0x1F | `map_boss06` | — | absent |
 | 0xE | Barba Ray | 0x20 | `map_boss07` | 7 | prêt |
-| 0xF | Gol Dragon | 0x21 | `map_boss08` | 8 | prêt |
+| 0xF, puis **0x10** | Gol Dragon | 0x21 | `map_boss08` | 8 | prêt |
 | 0x10, 0x11 | Côte de nuit, Tour | 0x22, 0x23 | `map_jungle06/07` | — | hors plan (quêtes seulement) |
 
 « Prêt » veut dire : jouable par une quête dans Flycast. Aucune zone n'a été essayée sur console.
@@ -168,8 +169,7 @@ Remède : `episode_apply()` remet aussi le drapeau à 0 et la table à l'identit
 - **`is_boss_area`** (8C032B3C) est déjà corrigé pour les variantes 6 à 8 (docs 281 à 289).
 - **Code propre à une quête.** Le code des phases 152 à 175 peut tester un étage fixe : Gal Gryphon à l'étage 6, Barba Ray à 5,
   Gol Dragon à 4. Ici ils sont à 0xC, 0xE et 0xF. Tester la **variante**, jamais l'étage.
-- **Étage 0xF** : c'est aussi l'étage du salon. `is_current_area_lobby` (8C02C194) lit la zone, donc pas de confusion là [lu].
-  Chercher les autres comparaisons de `current_floor` à 0xF.
+- **Étage 0xF** : c'est aussi l'étage du salon : le personnage n'y attaque pas [vu, phase 190]. Le Gol Dragon est donc à 0x10 (doc 310, §2).
 - **Scripts de quête.** Démo d'entrée, musique ou téléporteur de sortie des boss : certains viennent de la quête. À reprendre
   dans le code de l'arène.
 

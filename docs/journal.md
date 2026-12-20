@@ -510,3 +510,11 @@ Doc : `docs/dc/297-merge.md`. Base passée à `zone184`.
 - Trouvé en jeu : `extension.py` laissait la table de sauts d'un « switch » viser le code d'origine. La copie y retournait sans
   rien dire. Corrigé, avec un test ; une autre fonction était touchée (`item_test_usage_flags`), sans effet visible.
 - Suite complète : 538 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.
+
+## 2026-12-20 — Phase 185 : AddSlot et deux cadeaux
+
+Doc : `docs/dc/299-addslot-cadeaux.md`. Le plan du Temple (doc 16 §4) est terminé.
+- AddSlot, Easter Egg et Jack-O'-Lantern, essayés dans Flycast, gardés après redémarrage.
+- Christmas Present laissé : ses neuf objets servent à des mags absents de la Ver.2.
+- Piège : un même code change de sens entre les deux jeux (030E0B à 030E15). Le contrôle compare maintenant les noms.
+- Suite complète : 540 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.

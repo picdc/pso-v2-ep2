@@ -141,7 +141,8 @@ DARK BRIDGE 000B07, FLOWEN'S SWORD 000208 à 00020B, DB's SWORD 000108 et 000109
 ([dc/294](dc/294-armes-genres-absents.md)), avec des classes voisines : YAMATO 000308, ASUKA 000309, RED SCORPIO 000708,
 MAHU 000508. Phase 179 ([dc/295](dc/295-combinaisons.md)) :
 Moola 030E25 et Parts of EGG BLASTER 030E26, avec leurs combinaisons. Phase 183 ([dc/297](dc/297-merge.md)) : les trois
-amplificateurs et RESTA, BARTA, ZONDE MERGE. Reste du point 5 : AddSlot et les trois cadeaux.
+amplificateurs et RESTA, BARTA, ZONDE MERGE. Phase 185 ([dc/299](dc/299-addslot-cadeaux.md)) : AddSlot,
+Easter Egg et Jack-O'-Lantern. Reste Christmas Present, sans objet : ce qu'il donne sert à des mags absents de la Ver.2.
 
 **Non-régression** : `tests/test_donnees_objets.py` contrôle déjà les objets d'origine (ItemPMT, textes, modèles, étoiles,
 butin, boutiques). À lancer sur chaque image produite.

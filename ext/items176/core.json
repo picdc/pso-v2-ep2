@@ -8,7 +8,8 @@
     "items176.cpp",
     "units177.cpp",
     "combi179.cpp",
-    "merge183.cpp"
+    "merge183.cpp",
+    "gift185.cpp"
   ],
   "proof_functions": [
     {
@@ -181,7 +182,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000273",
+      "value": "00000276",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {

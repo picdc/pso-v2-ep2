@@ -30,6 +30,8 @@ void player_send_unequip_item(Object *p, unsigned long id);             // 8C022
 void player_send_delete_inventory_item(Object *p, unsigned long id, long n);         // 8C02330C
 void player_create_inventory_item(Object *p, ItemData *d);              // 8C023BB4
 void player_send_equip_item(Object *p, unsigned long id, long slot);    // 8C02231C
+long ext185_usable(Object *p, ItemData *d);                             // gift185.cpp : AddSlot et cadeaux
+void ext185_use(Object *self, ItemData *tool);
 extern long local_slot;                                                 // 8C428D48
 extern ItemData shop_tool_list[18];                                     // 8C4ECC20
 extern long shop_tool_count;                                            // 8C4ECD88
@@ -46,7 +48,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 13, TOOLS = 5, TOOL_FIRST = 0x25, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 13, TOOLS = 8, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },       // Moola : Cane -> SUMMIT MOON
@@ -109,7 +111,9 @@ static const Combi179 *find(Object *p, ItemData *tool, ItemData *piece) {
 // Appelée par item_test_usage_flags : faux si « Use » doit être grisé.
 extern "C" long ext179_usable(Object *p, ItemData *d) {
     ItemData piece;
-    return !is_tool(d) || find(p, d, &piece) != 0;
+    if (!is_tool(d))
+        return 1;
+    return d->b2 >= GIFT_FIRST ? ext185_usable(p, d) : find(p, d, &piece) != 0;
 }
 
 // Méthode « use » (+0xB0) de ces outils. Seul le joueur qui s'en sert agit : les autres reçoivent ses sous-commandes.
@@ -119,9 +123,15 @@ extern "C" void ext179_use(Object *self) {
     const Combi179 *c;
     unsigned long units[4];
     long i, k, armor;
-    if (!p || p != get_player_by_id(local_slot))
+    if (!p)
         return;
     read_item(self, &tool);
+    if (tool.b2 >= GIFT_FIRST) {
+        ext185_use(self, &tool);
+        return;
+    }
+    if (p != get_player_by_id(local_slot))
+        return;
     c = find(p, &tool, &piece);
     if (!c)
         return;

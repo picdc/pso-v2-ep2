@@ -1,4 +1,5 @@
 """Phase 176, objets du Temple : fiches, textes, modèles, textures ; table de l'extension, boutiques."""
+import collections
 import functools
 import json
 import pathlib
@@ -13,14 +14,15 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x273
+FIRST, LAST = 0x254, 0x276
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
 ARMES_178 = [(0, 3, 8), (0, 3, 9), (0, 7, 8), (0, 5, 8)]             # YAMATO, ASUKA, RED SCORPIO, MAHU
 OUTILS = [(3, 14, 0x25 + k) for k in range(5)]                      # Moola, Parts of EGG BLASTER (179), trois Amplifier (183)
 MERGES = [(1, 2, 0x3F + k) for k in range(3)]                       # RESTA, BARTA, ZONDE MERGE (183)
-NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178 + OUTILS + MERGES
+CADEAUX = [(3, 14, 0x2A + k) for k in range(3)]                     # AddSlot, Easter Egg, Jack-O'-Lantern (185)
+NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178 + OUTILS + MERGES + CADEAUX
 ARMES = ARMES + ARMES_178
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -192,7 +194,7 @@ class Extension(unittest.TestCase):
                (0x25, [(2, garment)], 1, 1, 1), (0x26, [(6, cane)], 200, 1, 0), (0x26, [(6, (0, 6, 4, 0, 0))], 90, 1, 1),
                (0x26, [(6, (0, 6, 5, 0, 0))], 200, 1, 0), (0x27, [(2, (1, 2, 0x3A, 0, 0))], 1, 1, 1),
                (0x28, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x28, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
-               (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2A, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1), (0x24, [], 1, 1, 1)]
+               (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2D, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1), (0x24, [], 1, 1, 1)]
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)
@@ -200,7 +202,7 @@ class Extension(unittest.TestCase):
             o = prepare(s, outil, portes, niv)
             u, = m.run(s.call(sym["ext179_usable"], joueur, o + 0x40))
             self.assertEqual(u, voulu, (hex(outil), portes, niv))
-            if outil in (0x24, 0x2A):
+            if outil in (0x24, 0x2D):
                 continue
             s = Script()
             prepare(s, outil, portes, niv)
@@ -213,6 +215,51 @@ class Extension(unittest.TestCase):
         vus = [(m.stubs[e[0]][0], *e[1:4]) for e in log_entries(raw)]
         self.assertEqual([v[2:] for v in vus if v[0] == met], [(0xFFFFFFFF, 0), (0x102, 9), (0x103, 12)])
         self.assertEqual([v[2] for v in vus if v[0] in (ote, jette)], [0x101, 0x101])
+
+    def test_addslot(self):
+        """Un emplacement de plus, quatre au plus, chez le joueur comme chez les autres ; grisé sans armure ou à quatre."""
+        img, seg, sym = built()
+        joueur, outil, armure, donnees = USER, USER + 0x1400, USER + 0x1800, USER + 0x1C00
+        for local in (joueur, 0):
+            m = Machine(img, {0x8C021EF8: (local, False), 0x8C023BB4: (0, False)}, seg)
+            for depart, porte, apres in ((0, 1, 1), (3, 1, 4), (4, 1, 4), (2, 0, 2)):
+                s = Script().fill(joueur, 0, 0x2000).w32(outil + 0x13C, joueur).w32(armure + 0x1D8, depart | 0x55667700)
+                s.w32(joueur + 0xBCC + 8, armure * porte).w32(donnees, 0x2A0E03)
+                usable, _, d = m.run(s.call(sym["ext185_usable"], joueur, donnees).call(sym["ext185_use"], outil, donnees)
+                                     .dump(armure + 0x1D8, 4))
+                self.assertEqual((usable, d), (int(apres > depart), apres | 0x55667700))
+
+    def test_cadeaux(self):
+        """Chaque tirage possible donne un objet de la table, avec les poids du GC ; un autre joueur ne crée rien."""
+        img, seg, sym = built()
+        joueur, outil, donnees, sac = USER, USER + 0x1400, USER + 0x1C00, USER + 0x1D00
+        src = (REPO / "ext/items176/gift185.cpp").read_text()
+        table = [tuple(int(x, 0) for x in l.strip(" {},").split(",")) for l in src.splitlines() if l.startswith("    { 0x2")]
+        self.assertEqual([sum(t[4] for t in table if t[0] == g) for g in (0x2B, 0x2C)], [93, 74])
+        noms, fiches = objets.Textes(*(disque().lire(f"TEXTENGLISH.PR{k}") for k in (2, 3))), objets.pmt().fiches
+        self.assertEqual([noms.lire(objets.NOMS, fiches[x[1:4]][0]).decode() for x in table], [
+            "SONIC KNUCKLE", "WOK OF AKIKO'S SHOP", "ROCKET PUNCH", "HUGE BATTLE FAN", "RABBIT WAND", "DRILL LAUNCHER", "MARINA'S BAG",
+            "PANTHER'S CLAW", "Cell of MAG 502", "Cell of MAG 213", "Parts of RoboChao", "Heart of Opa Opa", "Heart of Pian",
+            "Heart of Chao"])
+        for g in (0x2B, 0x2C):
+            poids = {t[1] | t[2] << 8 | t[3] << 16: t[4] for t in table if t[0] == g}
+            vus = collections.Counter()
+            for tirage in range(sum(poids.values())):
+                m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C023BB4: (0, True),
+                                  0x8C12BD28: (tirage + 3 * sum(poids.values()), False)}, seg)
+                s = Script().fill(joueur, 0, 0x2000).w32(outil + 0x13C, joueur).w32(donnees, 0x0E03 | g << 16)
+                raw, = m.run(s.call(sym["ext185_use"], outil, donnees, keep=False).dump(LOG, 256))
+                (e,) = [e for e in log_entries(raw) if m.stubs[e[0]][0] == 0x8C023BB4]
+                self.assertEqual((e[1], e[6]), (joueur, 0))
+                vus[e[5]] += 1
+            self.assertEqual(vus, poids)
+        m = Machine(img, {0x8C021EF8: (0, False), 0x8C023BB4: (0, False), 0x8C12BD28: (0, False)}, seg)
+        s = Script().fill(joueur, 0, 0x2000).w32(outil + 0x13C, joueur).w32(donnees, 0x2B0E03)
+        raw, = m.run(s.call(sym["ext185_use"], outil, donnees, keep=False).dump(LOG, 256))
+        self.assertEqual([m.stubs[e[0]][0] for e in log_entries(raw)], [0x8C021EF8])
+        for n, voulu in ((29, 1), (30, 0)):
+            s = Script().fill(joueur, 0, 0x2000).w32(joueur + 0xBC8, sac).w32(sac + 0x20, n).w32(donnees, 0x2B0E03)
+            self.assertEqual(m.run(s.call(sym["ext185_usable"], joueur, donnees)), [voulu])
 
     def test_merge(self):
         """Gain du porteur d'un MERGE : sa technique seule, et jamais un monstre ni un autre bouclier."""

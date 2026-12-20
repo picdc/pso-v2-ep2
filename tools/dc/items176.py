@@ -50,9 +50,11 @@ CURES = [22, 23, 25, 26, 27, 24]                                            # po
 UNKNOWN_UNIT_STAT = 28
 TOOLS = [(0x08, 0x25), (0x0C, 0x26),                                        # Moola, Parts of EGG BLASTER (phase 179) : variantes GC, DC
          (0x16, 0x27), (0x1D, 0x28), (0x20, 0x29)]                          # Amplifier of Resta, Barta, Zonde (phase 183)
+GIFTS = [(0x0F, 0, 0x2A), (0x15, 1, 0x2B), (0x15, 2, 0x2C)]                 # AddSlot, Easter Egg, Jack-O'-Lantern (phase 185) : groupe, variante GC, variante DC
+GIFTS_ABSENT = {"AMORE ROSE", "Heart of Chu Chu", "Heart of KAPU KAPU"}     # donnés sur GC, inconnus du DC : retirés du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
 
@@ -82,9 +84,9 @@ def gc_unit(gc, var):
     return gc.pools["unit"][s + var]
 
 
-def gc_tool(gc, var):
+def gc_tool(gc, var, group=TOOL_GROUP):
     """Fiche GC, avec le bit « Use » que la Ver.2 demande pour proposer l'usage."""
-    n, s = gc.refs["tool"][TOOL_GROUP]
+    n, s = gc.refs["tool"][group]
     if var >= n:
         fail(f"GC : outil {var:#x} absent")
     r = dict(gc.pools["tool"][s + var])
@@ -98,7 +100,8 @@ def items():
     return (w[:OLD_WEAPONS] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
             + [((1, 3, k), gc_unit, (v,)) for v, k in UNITS] + w[OLD_WEAPONS:]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS]
-            + [((1, 2, k), gc_shield, (v,)) for v, k in MERGES])
+            + [((1, 2, k), gc_shield, (v,)) for v, k in MERGES]
+            + [((3, TOOL_GROUP, k), gc_tool, (v, g)) for g, v, k in GIFTS])
 
 
 def ids():
@@ -191,8 +194,34 @@ def check_combis(C, gc_raw):
     rows = [tuple(int(x, 0) for x in re.findall(r"\w+", m)) for m in re.findall(r"^    \{ (.+) \},", body[:body.index("\n};")], re.M)]
     if rows != gc_combis(C, gc_raw):
         fail(f"{EXT}/combi179.cpp : table {rows}, attendue {gc_combis(C, gc_raw)}")
-    if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}," not in src:
+    if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS) + len(GIFTS)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}, GIFT_FIRST = 0x{GIFTS[0][2]:X}," not in src:
         fail(f"{EXT}/combi179.cpp : nombres inattendus")
+
+
+def check_gifts(C, gc_raw, gc, dc_raw, pr, gc_pr2):
+    """Table de gift185.cpp : celle du GC (ItemPMT, racine +0x50), sans les objets que la Ver.2 n'a pas. Un code n'a pas toujours
+    le même sens (030E0B : Heart of Chu Chu sur GC, badge sur DC) : l'objet doit aussi avoir le même nom."""
+    u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
+    n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x50))
+    P, text = C["itempmt"], C["text"]
+    theirs, mine = P._code_index(gc), P._code_index(P.parse(C["prs"].decompress(dc_raw), False))
+    gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
+    rows, absent = [], set()
+    for i, dc in [(v, k) for g, v, k in GIFTS if g == 0x15]:
+        m, p = struct.unpack_from(">II", gc_raw, at + 8 * i)
+        for j in range(m):
+            *code, w = gc_raw[p + 4 * j:p + 4 * j + 4]
+            name = gnames[theirs[tuple(code)]["id"]]
+            r = mine.get(tuple(code))
+            if r and ts.get_bytes(3, r["id"]) == name:
+                rows.append((dc, *code, w))
+            else:
+                absent.add(name.decode("latin-1"))
+    src = (EXT / "gift185.cpp").read_text(encoding="utf-8")
+    body = src[src.index("gifts[GIFTS] = {"):]
+    got = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("\n};")], re.M)]
+    if got != rows or absent != GIFTS_ABSENT or f"GIFTS = {len(rows)}, ADDSLOT = 0x{GIFTS[0][2]:X}," not in src:
+        fail(f"{EXT}/gift185.cpp : table {got}, attendue {rows} ; absents {absent}")
 
 
 def check_source(gc):
@@ -297,8 +326,11 @@ def build_pmt(C, dc_raw, gc):
     n, s = dc.refs["tool"][TOOL_GROUP]
     if n != TOOLS[0][1]:
         fail(f"ItemPMT : {n} outils dans le groupe {TOOL_GROUP:#x}")
-    new = [{f: gc_tool(gc, v).get(f, 0) for f, _ in P.KINDS["tool"][0]} for v, _k in TOOLS]
-    for rec, (_v, k) in zip(new, TOOLS):
+    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS
+    if [k for _g, _v, k in tools] != list(range(n, n + len(tools))):
+        fail("outils : variantes DC non contiguës")
+    new = [{f: gc_tool(gc, v, g).get(f, 0) for f, _ in P.KINDS["tool"][0]} for g, v, _k in tools]
+    for rec, (_g, _v, k) in zip(new, tools):
         rec["id"] = num[(3, TOOL_GROUP, k)]
     dc.pools["tool"][s + n:s + n] = new
     dc.refs["tool"] = [(m + len(new), t) if h == TOOL_GROUP else (m, t + (len(new) if t >= s + n else 0))
@@ -446,6 +478,7 @@ def generate(read, gc_dir, say):
     check_merges(gc, gc_raw)
     out = {}
     old = read(FILES[0])
+    check_gifts(C, gc_raw, gc, old, [read(f"PSO/TEXTENGLISH.PR{k}") for k in (2, 3)], gcd.read("TextEnglish.pr2"))
     body = build_pmt(C, old, gc)
     say(check_pmt(C, old, body, gc))
     out[FILES[0]] = prs.compress(body)

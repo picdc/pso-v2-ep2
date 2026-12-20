@@ -165,7 +165,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p179/gdi/disc.gdi` (celle de la phase 175, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p183/gdi/disc.gdi` (celle de la phase 182, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -176,3 +176,6 @@ Image : `../scratch/p179/gdi/disc.gdi` (celle de la phase 175, plus les objets).
 - [ ] Combinaisons (phase 179) : acheter Moola ou Parts of EGG BLASTER à la boutique d'outils, équiper une pièce compatible
       (doc 295 §1), « Use ».
       _Agent, Flycast, 2026-12-20 : les trois résultats obtenus, gardés après redémarrage._
+- [ ] Amplificateurs (phase 183) : RECOVERY, BLUE ou YELLOW BARRIER équipé, « Use » de l'amplificateur qui va avec (doc 297 §1).
+      À deux joueurs : Resta doit soigner un allié deux fois plus loin avec RESTA MERGE.
+      _Agent, Flycast, 2026-12-20 : les trois boucliers obtenus, portée × 2 et dégâts × 1,3 mesurés ; pas essayé à deux._

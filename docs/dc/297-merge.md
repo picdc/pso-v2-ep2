@@ -42,3 +42,23 @@ signe. L'outil dirige maintenant ces adresses vers la copie. Une seule autre fon
 
 Limite : la barre de choix des techniques et les équipiers PNJ ne connaissent pas ce gain. L'éclat coloré que le GC ajoute au
 soin d'un porteur (80236780) n'est pas repris.
+
+## 4. Essais dans Flycast
+
+FOnewearl de niveau 200, techniques au niveau 15, Forêt 1. Techniques lancées au bouton ; dégâts lus sur les PV des Booma.
+
+| Mesure | Sans MERGE | Avec le sien | Avec un autre MERGE |
+|---|---|---|---|
+| Portée de Resta (entrée du curseur) | 195 | 390 | 195 (ZONDE) |
+| Barta | 124 | 161 | 124 (ZONDE, RESTA) |
+| Zonde | 199 | 259 | 199 (BARTA, RESTA) |
+
+- Les trois combinaisons ont été faites au menu, une pièce après l'autre. Sans le bon bouclier, « Use » est grisé.
+- Modèle posé sur le bras gauche, texture correcte. RESTA MERGE est vert, ZONDE MERGE jaune ; BARTA MERGE n'a pas été vu de près.
+- Quit Game puis redémarrage à froid : les trois MERGE sont là, ZONDE MERGE toujours équipé.
+- Pas vu : un allié soigné à plus de 195 (une seule console), achat des amplificateurs en boutique, jeu en ligne, console.
+
+## 5. Contrôles
+
+Base : `zone182` (Temple et Vaisseau compris). Suite complète : 508 tests, 0 échec, 17 sautés. Image : « contrôle : OK »,
+piste 3 sha1 `4fa9d95ad1c1673029b37d8643bbec50440f8788`.

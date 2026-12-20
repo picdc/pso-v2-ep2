@@ -502,3 +502,11 @@ Doc : `docs/dc/295-combinaisons.md`.
 - Moola et Parts of EGG BLASTER. Leurs résultats (SUMMIT MOON, AURA FIELD, EGG BLASTER) existaient déjà en Ver.2.
 - Table du GC recopiée pour ces deux outils et comparée à chaque construction. Aucune nouvelle commande réseau.
 - Base passée de `zone174` à `zone175` : l'image contient le Temple et les objets.
+
+## 2026-12-20 — Phase 183 : amplificateurs et MERGE
+
+Doc : `docs/dc/297-merge.md`. Base passée à `zone182`.
+- Trois outils et trois boucliers à modèle. Portée de Resta × 2, Barta et Zonde × 1,3 : mesurés dans Flycast.
+- Trouvé en jeu : `extension.py` laissait la table de sauts d'un « switch » viser le code d'origine. La copie y retournait sans
+  rien dire. Corrigé, avec un test ; une autre fonction était touchée (`item_test_usage_flags`), sans effet visible.
+- Suite complète : 508 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.

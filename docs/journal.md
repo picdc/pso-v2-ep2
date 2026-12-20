@@ -518,3 +518,9 @@ Doc : `docs/dc/299-addslot-cadeaux.md`. Le plan du Temple (doc 16 §4) est termi
 - Christmas Present laissé : ses neuf objets servent à des mags absents de la Ver.2.
 - Piège : un même code change de sens entre les deux jeux (030E0B à 030E15). Le contrôle compare maintenant les noms.
 - Suite complète : 540 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.
+
+## 2026-12-20 — Répartition entre les sessions
+
+Demande de l'utilisateur : une session pour les objets, une pour les lieux, puis les petites règles et les statistiques de
+l'Ultimate d'Ep1&2, en gardant les améliorations du jeu seul avec PNJ. Résultat : `docs/21-coordination.md`.
+- Deux limites communes à régler tôt : la place dans l'extension, et les numéros de modèles d'objets sur un octet.

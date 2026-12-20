@@ -57,6 +57,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - [docs/18-choix-episode.md](docs/18-choix-episode.md) : plan (non commencé) pour choisir l'épisode 1 ou 2 hors ligne.
 - [docs/19-portage-gc-vers-dc.md](docs/19-portage-gc-vers-dc.md) : étude et plan du sens inverse, le jeu GameCube porté sur Dreamcast.
 - [docs/20-regles-gc.md](docs/20-regles-gc.md) : inventaire des règles de jeu GameCube qui diffèrent de la Ver.2, avec un avis pour chacune.
+- [docs/21-coordination.md](docs/21-coordination.md) : répartition du travail entre les sessions (lieux, objets, règles), ordre, limites partagées.
 
 ## Reproduire l'extraction
 

@@ -1,0 +1,70 @@
+# 21 — Répartition du travail : lieux, objets, règles
+
+_2026-12-20. Demande de l'utilisateur : une session importe les objets, une autre les lieux, une troisième coordonne.
+But : le contenu de PSO Ep1&2 dans la Ver.2, selon [00](00-plan.md) et [18](18-choix-episode.md). Ensuite seulement, les petites
+règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2. Les améliorations du jeu seul avec PNJ
+(phase 170) restent._
+
+## 1. Qui fait quoi
+
+| | Lieux | Objets | Coordination |
+|---|---|---|---|
+| Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
+| Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
+| Phases | 190 à 199 | 186 à 189, puis 200 à 219 | 220 et suivantes |
+| Docs `docs/dc/` | 310 à 319 | 304 à 309, puis 320 à 339 | 340 et suivantes |
+| Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
+
+Les docs 300 à 303 sont prises.
+
+## 2. Ordre
+
+**Lieux**
+
+1. Phase 190 : choix de l'épisode hors ligne (en cours). Corrige aussi le drapeau laissé à 2 après une quête (doc 18, lot 5).
+2. Place dans l'extension (§3). Avant tout nouveau monstre.
+3. Olga Flow, puis les Fonds marins haut et bas. Ces derniers dépassent la mémoire : mesurer d'abord (doc 11).
+4. Labo à l'étage 0, quêtes du Labo (doc 15), progression de l'épisode 2 (doc 18, étape 2).
+5. Côte de nuit, variante `_02` de la Montagne.
+
+**Objets**
+
+1. Phase 186 : Vaisseau (en cours).
+2. Limite des numéros de modèles (§3). Avant de dépasser 255.
+3. Les autres zones de l'épisode 2, puis celles de l'épisode 1, puis les objets hors zones (doc 17).
+4. Butin par monstre et par zone (ItemRT, ItemPT) : les objets tombent au lieu d'être vendus en boutique.
+5. En dernier : armes de rang S, anneaux de couleur.
+
+**Règles**, quand les deux listes ci-dessus sont finies ou que l'utilisateur le demande : doc 20 §2, puis l'Ultimate d'Ep1&2.
+
+**Hors de cette liste** : synchroniser en ligne les monstres et boss de l'épisode 2 (doc 18, étape 4). À décider avec l'utilisateur.
+
+## 3. Ce qui est partagé
+
+| Ressource | État | Responsable | Règle |
+|---|---|---|---|
+| Extension, 512 Ko en 8CF80000 | environ 30 Ko libres après la Tour (doc 298) | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Numéros de modèles d'objets, un octet (8C19373C) | 247 avec la phase 186 | Objets | élargir avant de continuer |
+| ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |
+| BattleParam de l'épisode 2 | déplacé par zone (docs 291, 296) | Lieux | garder les quatre difficultés du GC, Ultimate compris |
+| BattleParam de l'épisode 1 | celui du disque | Coordination | ne pas y toucher |
+| Zone ou étage donné au tirage du butin (8C1642C4) | phase 190 | Lieux | dire à Objets les numéros retenus |
+| PNJ, `ext/npc170` | fait | Coordination | aucune régression ; signaler tout mot du jeu modifié en commun |
+
+Dans chaque doc de phase : octets pris dans l'extension et mots du jeu modifiés.
+
+## 4. Fusions
+
+- Chacun reste dans son dossier et n'écrit que ses fichiers. `master` avance en avance rapide, sans fichier d'un autre.
+- Fichiers communs (`journal.md`, `README.md`, `00-plan.md`, `TODO-essais.md`, `extension.py`) : petits ajouts, les deux côtés gardés
+  en cas de conflit. Prévenir avant de changer le comportement d'`extension.py` ou d'une table commune.
+- Les objets se construisent sur la dernière base des lieux fusionnée, jamais sur une base en cours.
+- Après chaque phase : suite de tests complète, puis un court message à la coordination.
+- Machine partagée : quatre cœurs en tout pour les gros calculs, donc `-j 2` si l'autre session travaille.
+- Ne rien pousser.
+
+## 5. Statistiques de l'Ultimate d'Ep1&2
+
+À faire après les petites règles. Les monstres GC seuls rendraient l'Ultimate trop facile avec les armes de l'Enhancement Pack :
+hors ligne, 0,54 fois les PV et 0,25 fois la défense (doc 20 §7). Monstres, armes et butin doivent donc venir ensemble du GC.
+Des PNJ équipiers suivent : leur équipement et leurs dégâts sont à mesurer dans cet équilibre.

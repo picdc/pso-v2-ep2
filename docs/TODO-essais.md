@@ -81,14 +81,17 @@ Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 
 
 - [ ] `../scratch/p149/demo/disc.gdi` : texte ajouté au titre, expérience ×10.
 
-## Zones de l'Épisode II (phases 163 à 172)
+## Zones de l'Épisode II (phases 163 à 173)
 
-Image : `../scratch/p172/gdi/disc.gdi` (elle remplace celles des phases 152 à 171 ;
+Image : `../scratch/p173/gdi/disc.gdi` (elle remplace celles des phases 152 à 172 ;
 celles d'avant la 168 ont perdu des cartes du mode versus : `docs/dc/281-arene-gryphon.md` §3).
 Guilde, quêtes « Ep.II foes of zone 0x12 » et « Ep.II eastern jungle », puis le téléporteur près de la porte du télépipe.
 
 - [ ] Interface GC (phase 171) : plaques, palette et radar lisibles sur un vrai téléviseur, coins d'écran compris.
 - [ ] Arène du Gal Gryphon (phase 172) : fluidité avec l'herbe, les dalles et les piliers ; sons du vent et de la chute.
+- [ ] Barba Ray (phase 173, garde, « Barba Ray ») : sons, musique, fluidité pendant le rayon et avec neuf écrevisses,
+  difficulté des dégâts, Ultimate (confusion, paralysie), objet lâché. Dans Flycast : démo, combat, bris de la coque et
+  des articulations, mort par de vrais coups, quai et téléporteur sont bons.
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
 - [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
       _Jamais écoutés par l'agent._

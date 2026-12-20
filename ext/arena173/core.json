@@ -1,0 +1,8 @@
+{
+  "name": "arena173-core",
+  "comment": "Phase 173 (docs/dc/287-arene-barba-ray.md) : arène du Barba Ray. ext173_area_init et ext173_area_release remplacent celles de la phase 172 dans area_table, ext173_demo_entries celles de la phase 168 ; branchement par tools/dc/zone173.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["arena173.cpp"]
+}

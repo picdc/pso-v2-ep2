@@ -137,13 +137,13 @@ class Arene(unittest.TestCase):
             self.assertEqual(struct.unpack("<3i", calls), (0, 1, 1) if boss else (1, 0, 0))
 
     def test_zone_de_boss(self):
-        """is_boss_area : zones 0x0B à 0x0E comme dans le jeu, plus la seule variante 6 de la zone 0x12."""
+        """is_boss_area : zones 0x0B à 0x0E comme dans le jeu, plus les variantes 6 et 7 (phase 173) de la zone 0x12."""
         img, seg, sym = built()
         for zone in range(0x13):
-            for variant in (0, 5, 6):
+            for variant in (0, 5, 6, 7):
                 m = Machine(img, {0x8C032B10: (zone, False)}, seg)
                 got = m.run(Script().w32(sym["ext168_test_variant"], variant).call(0x8C032B3C))
-                self.assertEqual(bool(got[0]), 0xB <= zone <= 0xE or (zone == 0x12 and variant == 6), (zone, variant))
+                self.assertEqual(bool(got[0]), 0xB <= zone <= 0xE or (zone == 0x12 and variant >= 6), (zone, variant))
 
     def test_drapeaux_et_table(self):
         img, seg, sym = built()

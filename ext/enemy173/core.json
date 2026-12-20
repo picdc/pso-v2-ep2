@@ -1,0 +1,13 @@
+{
+  "name": "enemy173-core",
+  "comment": "Phase 173, lot A (docs/dc/286-barba-ray.md) : boss Barba Ray (0xCB), ses objets et ses paramètres de combat. Aucun branchement : ajouter { 0xCB, ext173_barba_create, ... } et la paire ext173_barba_load_assets / release_assets aux tables de la zone. Il faut aussi une source de données (bp_dc.cpp, ext.json, ou gc_data173.cpp, générée par tools/dc/enemy173.py convert) et les quatre fonctions ext173_tunnel_* de l'arène (ext/arena173 ; doublures : tunnel_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "barba.cpp",
+    "barba_fx.cpp",
+    "crawfish.cpp",
+    "bp173.cpp"
+  ]
+}

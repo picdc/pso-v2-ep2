@@ -106,6 +106,7 @@ OBJ_ASSETS = None                    # (table de ressources des objets de la zon
 EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la banque 3 : (id GC, nom)
 EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
 EXTRA_MAPS = []                      # autres cartes GC, dans le même dossier : base (même PVM que zone152.MAP) ou (PVM, base)
+NO_SKY = set()                       # cartes de EXTRA_MAPS sans ciel (fichiers S) : le jeu s'en passe (8C09F48C)
 LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante de carte ; vide : zone152.GC_ZONE pour toutes
 ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
@@ -125,7 +126,8 @@ def map_names():
     """Fichiers DC de toutes les cartes."""
     out = list(zone152.MAP_FILES)
     for pvm, m in map(map_pair, EXTRA_MAPS):
-        out += [f.replace(zone152.MAP.upper(), m.upper()) for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())]
+        out += [f.replace(zone152.MAP.upper(), m.upper()) for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())
+                and not (m in NO_SKY and f[len(zone152.MAP)] == "S")]
         out += [pvm.upper() + ".PVM"] * (pvm.upper() + ".PVM" not in out)
     return out
 

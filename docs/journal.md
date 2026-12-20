@@ -348,3 +348,17 @@ Demande de l'utilisateur : une version de newserv qui corresponde à notre modif
 - Le disque annonce 0x2A au lieu de 0x26 (un octet). newserv, branche locale `feature/dc-v25`, le sépare des disques d'origine.
 - Essayé à trois consoles, dans les deux sens. Un newserv sans la branche le déconnecte.
 - Doc : `docs/dc/303-version.md`.
+
+## 2026-12-20 — Barba Ray et son tunnel (phase 173)
+
+- `ext/enemy173/` (boss, écrevisses, tentacules, rayon), `ext/arena173/` (tunnel, quai, téléporteur), `tools/dc/enemy173.py`,
+  `tools/dc/zone173.py`. Variante 7 de la zone 0x12, étage 5. Docs 286 et 287.
+- Essais Flycast : trois défauts que l'essai qemu ne voyait pas, corrigés.
+  1. Téléporteur posé à 285 de haut : le jeu donne aux créations la fiche **+ 4 octets** (8C01D694).
+  2. Jeu figé à l'arrivée des écrevisses : `TObject` a `prev` en +8 (en boucle) et `next` en +0xC (8C0330E4) ; la doublure de
+     l'essai avait la même inversion. Elle suit maintenant le jeu.
+  3. Polygones géants après le bris d'une articulation : les os 0x62.. portent les sommets d'autres surfaces. On cache les
+     surfaces 1 + 2i et 2 + 2i, comme De Rol Le.
+- Mesuré : combat de 60 entrées de script, coque, articulation et mort par de vrais coups de sabre ; tas rendu en ville
+  identique (2 109 696 ; 160 octets de moins tant que le joueur est empoisonné) ; tas libre pendant le combat 1,26 Mo.
+- `zone154.NO_SKY` : carte sans fichiers de ciel. `is_boss_area` (168) accepte les variantes 6 et 7.

@@ -427,3 +427,14 @@ Demande de l'utilisateur : écrire le plan, à exécuter plus tard. Résultat : 
 - Le `SetDataTableOff.rel` du GC donne les noms des placements Ep2, mais il dépasse le tampon du DC (0x1800).
 - Vu en lisant, pas essayé : après une quête Ep2 hors ligne, `quest_floor_maps_active` reste à 2 en jeu libre. Grottes 1
   mènerait alors au Centre de contrôle. Remède dans le plan, lot 5. Essai ajouté à `docs/TODO-essais.md`.
+
+## 2026-12-20 — Phase 175 : le Temple, Alpha et Beta
+
+Doc : `docs/dc/291-temple.md`. Troisième quête « Ep.II VR Temple » : quatre parcours, jusqu'au Barba Ray.
+- Presque tout existait dans la Ver.2. Un seul objet porté : la porte à quatre lampes.
+- Fiches de combat de l'épisode II et sons déplacés le temps de la visite, remis en ville.
+- Trouvé en construisant : un échantillon de son partagé était copié six fois ; textures de la clé et du plafond absentes.
+- Trouvé dans Flycast : d'un étage à un étage plus bas, le jeu prend le départ du retour. Étages réordonnés.
+- Les zones Ep2 ont leur nom dans les téléporteurs.
+- Construction : les cartes se convertissent quatre à la fois.
+- Suite complète : 471 tests, 0 échec, 17 sautés. Console et sons : non vérifiés.

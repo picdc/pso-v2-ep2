@@ -1,0 +1,33 @@
+{
+  "name": "zone175-core",
+  "comment": "Phase 175 (docs/dc/291-temple.md) : Temple Alpha et Beta, porte à quatre lampes. ext175_area_init et ext175_area_release remplacent celles de la phase 174 dans area_table ; la zone complète est construite par tools/dc/zone175.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone175.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C336860",
+      "expect": "8C3368BA",
+      "target": "ext175_bgm_name",
+      "comment": "quest_bgm_name_table[7] : « mambo.adx » -> « r_n.adx » (aucune quête du disque ne la joue)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0894A0",
+      "expect": "8C04C9D4",
+      "target": "ext175_area_name",
+      "comment": "TObjAreaWarp_open_prompt : nom de la zone d'arrivée"
+    },
+    {
+      "kind": "word",
+      "at": "8C1D7FD4",
+      "expect": "8C04C9D4",
+      "target": "ext175_area_name",
+      "comment": "TWindowSubAreaMapDisp : nom de la zone courante"
+    }
+  ]
+}

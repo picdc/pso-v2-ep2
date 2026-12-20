@@ -32,6 +32,7 @@ Merillia / Meriltas 0xD5, Gee 0xD9, Sinow Berill / Spigell 0xD4) liés ensemble.
 Les sorties contiennent les deux jeux : hors du dépôt.
 """
 import argparse
+from concurrent import futures
 import hashlib
 import importlib.util
 import json
@@ -122,6 +123,27 @@ EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier 
 def map_pair(m):
     """(PVM, base) d'une carte de EXTRA_MAPS."""
     return m if isinstance(m, tuple) else (zone152.MAP[:-3], m)
+
+
+def convert_maps(gc, work, mapdir, say):
+    """Cartes de EXTRA_MAPS, quatre à la fois : chacune dans son dossier (deux cartes peuvent écrire le même PVM), puis
+    réunies dans l'ordre."""
+    names = [m for _p, m in map(map_pair, EXTRA_MAPS)]
+    tmp = work / "map-tmp"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir()
+
+    def one(m):
+        return zone152.cli("map", gc / "Scene", m, tmp / m, "--budget", hex(zone152.DBUF), *MAP_ARGS.get(m, ()),
+                           "--log", work / f"{m}-log.json")
+    with futures.ThreadPoolExecutor(4) as pool:
+        outs = list(pool.map(one, names))
+    for m, out in zip(names, outs):
+        for p in sorted((tmp / m).iterdir()):
+            shutil.copyfile(p, mapdir / p.name)
+        say(f"carte {m} : " + out.strip().splitlines()[-1])
+    shutil.rmtree(tmp)
 
 
 def map_names():
@@ -254,7 +276,7 @@ def check_tables(reloc, img, gen_bp, say):
     for name, tab, entry, end_word, extra in (
             ("ext152_object_create", 0x8C2F7630, 16, 0xFFFF, [(0x0002, 0x8C033FCC), (0x000E, 0x8C1858FC)]
              + [(t, sym.get(f) if isinstance(f, str) else f) for t, f in OBJ_CREATE]),
-            ("ext154_enemy_create", 0x8C2FA298, 16, 0xFFFF, [(t, sym.get(f)) for t, f, _k in CREATE]),
+            ("ext154_enemy_create", 0x8C2FA298, 16, 0xFFFF, [(t, sym.get(f) if isinstance(f, str) else f) for t, f, _k in CREATE]),
             ("ext154_enemy_assets", 0x8C2FA8A4, 8, 0,
              [(sym.get(p + "_load_assets"), sym.get(p + "_release_assets")) for p in ASSETS])):
         k = 0
@@ -724,10 +746,7 @@ def main():
     out = zone152.cli("map", gc / "Scene", zone152.MAP, mapdir, "--budget", hex(zone152.DBUF),
                       "--log", work / "map-log.json")
     say("carte : " + out.strip().splitlines()[-1])
-    for _p, m in map(map_pair, EXTRA_MAPS):
-        out = zone152.cli("map", gc / "Scene", m, mapdir, "--budget", hex(zone152.DBUF), *MAP_ARGS.get(m, ()),
-                          "--log", work / f"{m}-log.json")
-        say(f"carte {m} : " + out.strip().splitlines()[-1])
+    convert_maps(gc, work, mapdir, say)
     map_files = map_names()
     map_files += sorted(p.name for p in mapdir.glob("*.TAM"))      # animations de textures, si la carte en a
     if sorted(p.name for p in mapdir.iterdir()) != sorted(map_files):

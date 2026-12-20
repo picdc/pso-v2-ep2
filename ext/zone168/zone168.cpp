@@ -131,7 +131,7 @@ void ext168_area_release(void) {
 long ext168_is_boss_area(void) {
     long a = get_current_map_area();
     if (a == ZONE_EP2)
-        return ext166_variant() >= VAR_BOSS;             // 7 : Barba Ray (phase 173), 8 : Gol Dragon (174)
+        return (unsigned long)(ext166_variant() - VAR_BOSS) < 3;   // 7 : Barba Ray (173), 8 : Gol Dragon (174) ; 9 à 12 : Temple
     return (unsigned long)(a - 0xB) < 4;
 }
 

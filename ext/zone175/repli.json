@@ -1,0 +1,13 @@
+{
+  "name": "zone175-repli",
+  "comment": "Phase 175 : core.json sans table de sons, pour une liaison sans disque.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "se175.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

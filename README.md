@@ -101,7 +101,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149, 152, 154–157, 159, 161, 163–174)
+## Images DC (phases 140, 142–149, 152, 154–157, 159, 161, 163–175)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -127,6 +127,7 @@ python3 -I tools/dc/zone171.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone172.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le décor de l'arène du Gal Gryphon (172)
 python3 -I tools/dc/zone173.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Barba Ray et son tunnel (173)
 python3 -I tools/dc/zone174.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Gol Dragon et son arène (174)
+python3 -I tools/dc/zone175.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Temple Alpha et Beta (175)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

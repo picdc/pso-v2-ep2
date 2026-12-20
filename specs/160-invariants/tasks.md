@@ -16,7 +16,7 @@
 ## Lot 4 — Sauvegarde et progression (fait, 2026-12-19)
 - [x] Fausse carte mémoire, cinq chemins de sauvegarde en jeu et sauvegarde hors ligne (`tests/invariants_sauvegarde.py`)
 - [x] Fiche, version 1, Guild Cards, banque, drapeaux, zones, difficultés, quêtes : 16 règles (docs/dc/263)
-- [ ] Menus d'erreur de la sauvegarde (avec le lot 8)
+- [x] Menus d'erreur de la sauvegarde (avec le lot 8)
 
 ## Lot 6 — Quêtes (fait, 2026-12-19)
 - [x] 17 règles ; les 119 opcodes du disque ont un test (`tests/invariants_quetes.py`, docs/dc/273)
@@ -53,5 +53,11 @@
 - [x] 15 règles : commandes, sous-commandes, chiffrement, trois consoles simulées (`tests/invariants_reseau.py`, docs/dc/272)
 - [ ] Paquets des boss (routage seulement), mort d'un joueur envoyée, délais de la pile
 
-## Lots 8 et 10
-En cours ou pas commencés. Voir `plan.md` §7.
+## Lot 8 — Menus (fait, 2026-12-20)
+- [x] 14 règles : menus, saisie, textes, menu principal, 24 écrans du titre, erreurs de carte (`tests/invariants_menus.py`, docs/dc/275)
+- [ ] Clavier USB, salon en ligne, plan et tableau de quête
+
+## Lot 10 — Mutations (fait, 2026-12-20)
+- [x] Campagne complète : 80,7 % des 17 362 mutations vues (`tests/campagne.py`, `tests/campagne.csv`, docs/dc/276)
+- [x] Huit règles de sauvegarde de plus
+- [ ] Objectif de 80 % : atteint en combat et objets ; réseau 77,6 % et sauvegarde 73,8 % en brut, écarts expliqués

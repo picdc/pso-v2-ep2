@@ -258,3 +258,9 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 
 - 17 règles de plus, 147 en tout ; les 21 quêtes du disque jouées à blanc jusqu'à leur réussite, mémoire rendue.
 - Doc : `docs/dc/273-invariants-quetes.md`.
+
+## 2026-12-20 — Lots 8 et 10 : menus et mutations (phase 160)
+
+- 14 règles pour les menus, 8 de plus pour la sauvegarde : 169 en tout. Docs : `docs/dc/275-invariants-menus.md`, `276-mutations.md`.
+- Campagne : 80,7 % des mutations vues ; menus 70,3 % et sauvegarde 73,8 %, les plus faibles.
+- Bogues d'origine : menu créé deux fois (numéro de série), fichier illisible relu sans fin, compteur de sauvegardes décalé.

@@ -162,3 +162,11 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 - [ ] Hors ligne : lancer une quête Ep2, la quitter à la Guilde, puis prendre le téléporteur vers **Grottes 1**, sans éteindre.
       Arrive-t-on bien dans les Grottes ? Le code laisse penser que non.
+
+## Objets du Temple sur console (phase 176)
+
+Image : `../scratch/p176/gdi/disc.gdi` (celle de la phase 174, plus les objets). Garder une copie de la VMU.
+
+- [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
+- [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
+      _Agent, Flycast, 2026-12-20 : achat, équipement, coups, sauvegarde et rechargement bons ; blocage non vu._

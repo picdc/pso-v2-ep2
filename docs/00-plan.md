@@ -94,7 +94,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | # | Étape | Dépend de | Lots |
 |---|---|---|---:|
 | O1 | Une arme GC dont le modèle est en `.nj` (7 cas sur 303) : entrée ItemPMT, modèle, texture, nom — **fait, essayé dans Flycast, pas sur console** (phase 146, `docs/dc/251-arme-gc-1.md` : DARK BRIDGE en boutique d'armes) | F1–F5, patch de la taille ItemPMT (0x6800) et de la borne 0x88 | 1–2 |
-| O2 | Armes dont le modèle est en GJ | F6 | 1 par famille |
+| O2 | Armes dont le modèle est en GJ — **lots 1 à 3 du Temple faits, essayés dans Flycast, pas sur console** (phase 176, `docs/dc/292-objets-temple.md` : FLOWEN'S SWORD, DB's SWORD, YASHA, KAMUI, cinq BARRIER) | F6 | 1 par famille |
 | O3 | Objets dont l'effet est du code (spéciaux, effets d'arme) | M2, L3 | au cas par cas |
 
 ### Z — Zones

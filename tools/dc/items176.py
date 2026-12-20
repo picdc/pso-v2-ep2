@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Phase 176 (docs/dc/292-objets-temple.md) : objets rares du Temple ajoutés à l'image de la phase 174.
+
+  python3 -I tools/dc/items176.py build --cdi CDI --gc-files DIR --gdi DIR [--work DIR]
+  python3 -I tools/dc/items176.py data --cdi CDI --gc-files DIR --work DIR      # fichiers d'objets seuls, relus
+
+Neuf armes et cinq boucliers du GC prennent des variantes libres de groupes du DC. Les fiches, textes, modèles et textures
+sont tirés des deux disques à la construction ; rien n'en est gardé dans le dépôt. DARK BRIDGE (phase 146) en fait partie :
+ext/items176 remplace ext/weapon146, dont il reprend les adresses. Reprend tools/dc/weapon146.py et tools/dc/zone174.py.
+"""
+import importlib.util
+import os
+import pathlib
+import re
+import struct
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+EP2 = HERE.parents[1]
+
+
+def _load(name):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+w146 = _load("weapon146")
+EXT = EP2 / "ext" / "items176"
+SECTOR = 2048
+FIRST_ID = w146.NEW_ID
+# (classe GC, variante GC, groupe DC, variante DC) ; l'id DC suit l'ordre, d'abord les armes
+WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DARK BRIDGE
+           (0x8F, 0, 0x02, 8), (0x8F, 2, 0x02, 9), (0x8F, 5, 0x02, 10), (0x8F, 7, 0x02, 11),   # FLOWEN'S SWORD
+           (0x90, 1, 0x01, 8), (0x90, 8, 0x01, 9),                          # DB's SWORD
+           (0x8A, 1, 0x10, 7), (0x8A, 2, 0x10, 8)]                          # YASHA, KAMUI
+SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
+KINDS = {0x8A: (16, 1)}                                                     # genre GC remplacé, comme AGITO
+SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) - 1
+FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
+    f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
+
+
+def fail(msg):
+    raise SystemExit("items176: " + msg)
+
+
+def gc_weapon(gc, cls, var):
+    n, s = gc.refs["weapon"][cls]
+    if var >= n:
+        fail(f"GC : arme {cls:#x}/{var} absente")
+    return gc.pools["weapon"][s + var]
+
+
+def gc_shield(gc, var):
+    n, s = gc.refs["armor"][1]
+    if var >= n:
+        fail(f"GC : bouclier {var:#x} absent")
+    return gc.pools["armor"][s + var]
+
+
+def gc_records(gc):
+    """Fiches GC dans l'ordre des ids DC."""
+    return [gc_weapon(gc, c, v) for c, v, _g, _k in WEAPONS] + [gc_shield(gc, v) for v, _k in SHIELDS]
+
+
+def model_list(gc):
+    """Modèles GC distincts, dans l'ordre des entrées ajoutées aux deux archives."""
+    out = []
+    for c, v, _g, _k in WEAPONS:
+        r = gc_weapon(gc, c, v)
+        if r["model"] != r["texture"]:
+            fail(f"GC : arme {c:#x}/{v}, modèle {r['model']} et texture {r['texture']} différents")
+        if r["model"] not in out:
+            out.append(r["model"])
+    return out
+
+
+def weapon_table(gc):
+    """Table attendue dans items176.cpp : groupe, variante, modèle + 1, texture, nœuds photon, nœuds de la traînée."""
+    s8 = lambda x: x - 256 if x > 127 else x
+    m, out = model_list(gc), []
+    for c, v, g, k in WEAPONS:
+        r = gc_weapon(gc, c, v)
+        i = m.index(r["model"])
+        out.append((g, k, w146.DC_MODELS + i + 1, w146.DC_TEXTURES + i, s8(r["a1_0"]), s8(r["a1_1"]), r["trail1_x"], r["trail1_y"]))
+    return out
+
+
+def check_source(gc):
+    """La table et les nombres de l'extension sont ceux des fiches GC."""
+    src = (EXT / "items176.cpp").read_text(encoding="utf-8")
+    body = src[src.index("weapons[WEAPONS] = {"):]
+    rows = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("};")], re.M)]
+    if rows != weapon_table(gc):
+        fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
+    if f"WEAPONS = {len(WEAPONS)}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
+        fail(f"{EXT}/items176.cpp : nombres inattendus")
+    n, man = len(model_list(gc)), (EXT / "core.json").read_text(encoding="utf-8")
+    for at, v in (("8C15894C", LAST_ID), ("8C1941F8", w146.DC_TEXTURES + n), ("8C194214", w146.DC_MODELS + n),
+                  ("8C194224", 12 * w146.SLOT_NEW), ("8C194548", w146.SLOT_NEW)):
+        if not re.search(rf'"at": "{at}",\s+"expect": "\w+",\s+"value": "{v:08X}"', man):
+            fail(f"{EXT}/core.json : mot {at}, {v:08X} attendu")
+
+
+# ---- ItemPMT ---------------------------------------------------------------------------------
+def build_pmt(C, dc_raw, gc):
+    P = C["itempmt"]
+    dc = P.parse(C["prs"].decompress(dc_raw), False)
+    used = {r["id"] for t in P.ITEM_TABLES for r in dc.pools[t]}
+    if max(used) != FIRST_ID - 1:
+        fail(f"ItemPMT : dernier id {max(used):#x}")
+    gkind, dkind = P.blob_elements(gc, "weapon_kind"), P.blob_elements(dc, "weapon_kind")
+    sb = dc.blobs["stat_boost"]
+    boosts, gboosts = [sb[6 * i:6 * i + 6] for i in range(len(sb) // 6)], P.blob_elements(gc, "stat_boost")
+    if any(sb[6 * len(boosts):]):
+        fail("ItemPMT : fin de la table des bonus non nulle")
+
+    def boost(i):
+        """Index DC du bonus GC : le même s'il a le même contenu, sinon une entrée de plus."""
+        if not i:
+            return 0
+        b = struct.pack("<BBHH", *gboosts[i])
+        if i < len(boosts) and boosts[i] == b:
+            return i
+        if b not in boosts:
+            boosts.append(b)
+        return boosts.index(b)
+
+    # armes : le groupe est recopié en fin de réservoir, suivi des nouvelles
+    pool = dc.pools["weapon"]
+    for g in dict.fromkeys(g for _c, _v, g, _k in WEAPONS):
+        n, s = dc.refs["weapon"][g]
+        recs = [dict(r) for r in pool[s:s + n]]
+        for i, (c, v, g2, k) in enumerate(WEAPONS):
+            if g2 != g:
+                continue
+            if k != len(recs):
+                fail(f"groupe {g:#x} : variante {k} attendue, {len(recs)} trouvée")
+            gk, dk = gkind[c][0], dkind[g][0]
+            if (gk, dk) != KINDS.get(c, (dk, dk)):
+                fail(f"arme GC {c:#x} : genre {gk}, genre {dk} du groupe {g:#x}")
+            r = gc_weapon(gc, c, v)
+            if r["mst"]:
+                fail(f"arme GC {c:#x}/{v} : bonus de MST non repris par le DC")
+            new = {f: r.get(f, 0) for f, _ in P.KINDS["weapon"][0]}
+            new.update(id=FIRST_ID + i, stat_boost=boost(r["stat_boost"]))
+            recs.append(new)
+        dc.refs["weapon"][g] = (len(recs), len(pool))
+        pool.extend(recs)
+    # boucliers : insérés avant l'entrée « ???? », que le jeu prend au rang « nombre de boucliers »
+    (fn, fs), (n, s) = dc.refs["armor"]
+    if n != SHIELDS[0][1] or s != 0 or fs <= n:
+        fail(f"ItemPMT : boucliers {n} au rang {s}, armures au rang {fs}")
+    effects = {r["block_effect"] for r in dc.pools["armor"][s:s + n]}
+    new = []
+    for i, (v, _k) in enumerate(SHIELDS):
+        r = gc_shield(gc, v)
+        if r["stat_boost"] or r["tech_boost"] or r["block_effect"] not in effects:
+            fail(f"bouclier GC {v:#x} : champ inconnu du DC {r}")
+        rec = {f: r.get(f, 0) for f, _ in P.KINDS["armor"][0]}
+        rec["id"] = FIRST_ID + len(WEAPONS) + i
+        new.append(rec)
+    dc.pools["armor"][n:n] = new
+    dc.refs["armor"] = [(fn, fs + len(new)), (n + len(new), s)]
+    se = dc.blobs["shield_effect"]
+    if len(se) != 8 * (n + 1):
+        fail(f"ItemPMT : sons des boucliers, {len(se)} octets")
+    dc.blobs["shield_effect"] = se[:8 * n] + se[8 * SHIELD_SE_LIKE:8 * SHIELD_SE_LIKE + 8] * len(new) + se[8 * n:]
+    # étoiles et bonus
+    stars = bytearray(dc.blobs["star_value"])
+    if len(stars) != w146.STAR_LAST_DC - w146.STAR_FIRST + 2:
+        fail(f"ItemPMT : table des étoiles de {len(stars)} octets")
+    stars += bytes(LAST_ID - w146.STAR_FIRST + 1 - len(stars))
+    for i, r in enumerate(gc_records(gc)):
+        stars[FIRST_ID + i - w146.STAR_FIRST] = gc.blobs["star_value"][r["id"] - w146.GC_V3_FIRST_ID]
+    for name, b in (("star_value", bytes(stars)), ("stat_boost", b"".join(boosts))):
+        dc.blobs[name] = b + bytes(-len(b) % 4)
+    body = P.build_v2(dc)
+    if len(body) > w146.PMT_BUFFER:
+        fail(f"ItemPMT : {len(body)} octets, tampon {w146.PMT_BUFFER}")
+    return body
+
+
+def check_pmt(C, dc_raw, body, gc):
+    """Objets du DC identiques par code, les nouveaux conformes au GC, tables d'origine gardées."""
+    P = C["itempmt"]
+    a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
+    ca, cb = P._code_index(a), P._code_index(b)
+    codes = [(0, g, k) for _c, _v, g, k in WEAPONS] + [(1, 2, k) for _v, k in SHIELDS]
+    bad = [k for k in ca if cb.get(k) != ca[k]]
+    extra = sorted(set(cb) - set(ca))
+    if bad or extra != sorted(codes):
+        fail(f"ItemPMT relu : objets changés {bad[:5]}, nouveaux {extra}")
+    for code, i, r in zip(codes, range(FIRST_ID, LAST_ID + 1), gc_records(gc)):
+        n = cb[code]
+        diff = [f for f in n if f in r and f not in ("id", "stat_boost") and n[f] != r[f]]
+        star = b.blobs["star_value"][i - w146.STAR_FIRST]
+        if diff or n["id"] != i or star != gc.blobs["star_value"][r["id"] - w146.GC_V3_FIRST_ID]:
+            fail(f"ItemPMT relu : {code}, champs {diff}, id {n['id']:#x}, étoiles {star}")
+        if P.blob_elements(b, "stat_boost")[n["stat_boost"]] != P.blob_elements(gc, "stat_boost")[r["stat_boost"]]:
+            fail(f"ItemPMT relu : {code}, bonus de stats")
+    ph = [t.pools["armor"][t.refs["armor"][1][1] + t.refs["armor"][1][0]] for t in (a, b)]
+    if ph[0] != ph[1]:
+        fail("ItemPMT relu : l'entrée « ???? » des boucliers a changé")
+    for name, x in a.blobs.items():
+        y = b.blobs[name]
+        keep = x[:-8] if name == "shield_effect" else x
+        if y[:len(keep)] != keep or (name not in ("star_value", "stat_boost", "shield_effect") and x != y):
+            fail(f"ItemPMT relu : table {name} changée")
+    return f"ItemPMT : {len(body)} octets sur {w146.PMT_BUFFER}, {len(ca)} objets du DC identiques, {len(codes)} nouveaux conformes au GC"
+
+
+# ---- modèles et textures -----------------------------------------------------------------------
+def build_model(C, raw):
+    """NJ ou GJ du GC -> blocs NJTL et NJCM du DC (sans mouvement : aucune de ces classes d'armes n'en lit)."""
+    from convert import gj2nj                            # noqa: E402
+    nj = C["nj"]
+    conv = gj2nj.convert(raw, gj2nj.Opts())[0] if raw[:2] == b"GJ" else nj.convert(raw, True)[0]
+    chunks, keep = nj.iff_chunks(conv)[0], []
+    for k, (tag, p, sz) in enumerate(chunks):
+        if tag != "NMDM" and not (tag == "POF0" and k and chunks[k - 1][0] == "NMDM"):
+            keep.append(conv[p - 8:p + sz])
+    out = b"".join(keep)
+    tags = [t for t, _p, _s in nj.iff_chunks(out)[0]]
+    if tags != ["NJTL", "POF0", "NJCM", "POF0"]:
+        fail(f"modèle : blocs {tags}")
+    return out
+
+
+def texlist_count(C, model):
+    p = next(p for t, p, _s in C["nj"].iff_chunks(model)[0] if t == "NJTL")
+    return struct.unpack_from("<I", model, p + 4)[0]
+
+
+def build_texture(C, raw, used):
+    """GVM -> PVM ; index global du GC, ou un neuf s'il est pris : le jeu partage les textures de même index."""
+    g = C["gvr"].read_gvm(raw)
+    out = []
+    for e, t in zip(g.entries, g.textures):
+        gbix = e.get("gbix", 0)
+        if gbix in used:
+            gbix = max(used) + 1
+        used.add(gbix)
+        out.append((e["name"], C["gvm2pvm"].convert_texture(t)[0], gbix))
+    return C["pvr"].write_pvm(C["pvr"].new_pvm(out, flags=0x109)), len(out)
+
+
+def afs_extend(C, old, blobs, count):
+    """Même taille de fichier : la zone d'index raccourcit des secteurs ajoutés, les entrées descendent."""
+    afs = C["afs"]
+    arc = afs.read(old)
+    if len(arc.files) != count or arc.header_size != 0x80000:
+        fail(f"AFS : {len(arc.files)} entrées, index {arc.header_size:#x}")
+    k = sum((len(b) + SECTOR - 1) // SECTOR for b in blobs)
+    out = afs.write(afs.AfsArchive(arc.files + blobs, 0x80000 - k * SECTOR, None))
+    if len(out) != len(old) or afs.read(out).files != arc.files + blobs:
+        fail("AFS : relecture différente")
+    return out
+
+
+# ---- textes ------------------------------------------------------------------------------------
+def build_text(C, pr2, pr3, gc_pr2, gids):
+    text = C["text"]
+    ts, info = text.read_pair(pr2, pr3)
+    names, descs = text.gc_collections(text.load(gc_pr2, True))[:2]
+    old = w146.array_pointers(ts)
+    if ts.count(3) != FIRST_ID or ts.count(8) != w146.DESC_COUNT_DC or \
+            ts.array_order.index(9) != ts.array_order.index(8) + 1:
+        fail("textes : collections inattendues")
+    for k in range(FIRST_ID - w146.DESC_COUNT_DC):       # les mags lisaient déjà la collection 9 : mêmes mots
+        ts.collections[8].append(ts.collections[9][k])
+        ts.is_ptr[8].append(ts.is_ptr[9][k])
+    for i, g in enumerate(gids):
+        ts.set(3, FIRST_ID + i, names[g])
+        ts.set(8, FIRST_ID + i, descs[g])
+    w146.remap_array_pointers(ts, old)
+    out = text.write_pair(ts, info["seed_pr2"], info["seed_pr3"])
+    a, b = text.read_pair(pr2, pr3)[0], text.read_pair(*out)[0]
+    for c in range(a.n):
+        for k in range(a.count(c)):
+            if a.is_ptr[c][k] and a.collections[c][k] < len(a.pool):
+                same = a.get_bytes(c, k) == b.get_bytes(c, k)
+            elif a.is_ptr[c][k]:
+                same = w146.same_array_pos(a, b, c, k)
+            else:
+                same = a.collections[c][k] == b.collections[c][k]
+            if not same:
+                fail(f"textes relus : {c}/{k} changé")
+    new = [(b.get_bytes(3, FIRST_ID + i), b.get_bytes(8, FIRST_ID + i)) for i in range(len(gids))]
+    if new != [(names[g], descs[g]) for g in gids]:
+        fail("textes relus : noms ou descriptions différents du GC")
+    return out, [n for n, _d in new]
+
+
+# ---- fichiers du disque ------------------------------------------------------------------------
+def generate(read, gc_dir, say):
+    """{fichier : octets}. read(nom) : contenu actuel du disque."""
+    C = w146.converters(EP2)
+    gcd = w146.GcDisc(str(gc_dir))
+    prs, afs = C["prs"], C["afs"]
+    gc = C["itempmt"].parse(prs.decompress(gcd.read("ItemPMT.prs")), True)
+    check_source(gc)
+    out = {}
+    old = read(FILES[0])
+    body = build_pmt(C, old, gc)
+    say(check_pmt(C, old, body, gc))
+    out[FILES[0]] = prs.compress(body)
+    gm, gt = afs.read(gcd.read("ItemModel.afs")), afs.read(gcd.read("ItemTexture.afs"))
+    dm, dt = read(FILES[1]), read(FILES[2])
+    used = {e.get("gbix") or 0 for f in afs.read(dt).files for d in [prs.decompress(f)] if d[:4] == b"PVMH"
+            for e in C["pvr"].read_pvm(d).entries}
+    models, textures = [], []
+    for k, m in enumerate(model_list(gc)):
+        model = build_model(C, prs.decompress(gm.files[m]))
+        pvm, n = build_texture(C, prs.decompress(gt.files[m]), used)
+        place = w146.slot_use(C, model)
+        if texlist_count(C, model) != n or place > w146.SLOT_NEW:
+            fail(f"modèle GC {m} : {texlist_count(C, model)} textures nommées, {n} fournies, place {place:#x}")
+        models.append(prs.compress(model))
+        textures.append(prs.compress(pvm))
+        for b in (models[-1], textures[-1]):
+            if (len(b) + SECTOR - 1) // SECTOR * SECTOR > w146.READ_BUFFER:
+                fail(f"modèle GC {m} : {len(b)} octets compressés, tampon {w146.READ_BUFFER:#x}")
+        say(f"modèle GC {m} : entrées {w146.DC_MODELS + k:#x} et {w146.DC_TEXTURES + k:#x}, place {place:#x} "
+            f"sur {w146.SLOT_NEW:#x}, {n} texture(s), PVM {len(pvm)} octets")
+    out[FILES[1]] = afs_extend(C, dm, models, w146.DC_MODELS)
+    out[FILES[2]] = afs_extend(C, dt, textures, w146.DC_TEXTURES)
+    gids = [r["id"] for r in gc_records(gc)]
+    for dcl, gcl in w146.LANGS:
+        p = [f"PSO/TEXT{dcl}.PR{k}" for k in (2, 3)]
+        (out[p[0]], out[p[1]]), names = build_text(C, read(p[0]), read(p[1]), gcd.read(f"Text{gcl}.pr2"), gids)
+        if dcl == "ENGLISH":
+            say("noms : " + ", ".join(f"{FIRST_ID + i:#x} {n.decode('latin-1')}" for i, n in enumerate(names)))
+    return out
+
+
+def patch_files(base, gc_dir):
+    def run(iso, say):
+        out = dict(base(iso, say)) if base else {}
+        if set(out) & set(FILES):
+            fail(f"fichiers d'objets déjà changés par la chaîne : {sorted(set(out) & set(FILES))}")
+        out.update(generate(iso.read_file, gc_dir, say))
+        return out
+    return run
+
+
+def configure(work, gc=None):
+    zone174 = _load("zone174")
+    zone174.configure(work, gc)
+    zone154 = zone174.zone154
+    zone154.INCLUDES.append(EXT / "core.json")
+    if gc:
+        zone154.PATCH_FILES = patch_files(zone154.PATCH_FILES, gc)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in ("build", "selftest", "data"):
+        sys.exit(__doc__)
+    zone174 = _load("zone174")
+    arg = zone174.zone161.arg
+    work = arg("--work") or (arg("--gdi") and arg("--gdi").parent / "items176-work")
+    if not work:
+        sys.exit("--work ou --gdi nécessaire")
+    work = pathlib.Path(work).resolve()
+    if EP2 in work.parents or zone174.zone154.ROOT in work.parents:
+        sys.exit(f"{work} : les sorties contiennent le jeu, les garder hors du dépôt")
+    work.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(EP2 / "tools"))
+    if sys.argv[1] == "data":
+        iso = _load("cdi_iso").CdiIso(os.path.expanduser(str(arg("--cdi"))))
+        for n, b in generate(iso.read_file, arg("--gc-files"), print).items():
+            (work / n.rsplit("/", 1)[1]).write_bytes(b)
+        return 0
+    if "--work" not in sys.argv:
+        sys.argv += ["--work", str(work)]
+    configure(work, arg("--gc-files"))
+    return zone174.zone154.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -152,7 +152,7 @@ Image `PSOV2_EP_weapon146.cdi`, hors ligne, FOnewm d'essai de niveau 200 (MST 93
 | Sauvegarde | « Quit Game », redémarrage à froid : toujours là et équipée |
 | Même carte, disque sans l'arme | « ???? », « Cannot Equip », allure d'une Rod, pas de plantage |
 
-**À vérifier : la couleur.** L'arme est orange vif, même à l'ombre ; sa texture est brune (au plus 132, 90, 66 ; à l'écran
+**Couleur (expliquée en phase 176, [292](292-objets-temple.md) §4 : mélange additif du modèle GC).** L'arme est orange vif, même à l'ombre ; sa texture est brune (au plus 132, 90, 66 ; à l'écran
 jusqu'à 255). Les drapeaux de bande relus dans le modèle GC ignorent la lumière (0x1B), ce qui explique l'ombre, pas
 l'excès de lumière. Pas de comparaison avec une GameCube : défaut ou aspect voulu, on ne sait pas.
 

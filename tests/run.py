@@ -16,7 +16,7 @@ import unittest
 HERE = pathlib.Path(__file__).resolve().parent
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--slow", action="store_true", help="ajoute les constructions d'images")
-ap.add_argument("-j", type=int, default=1, metavar="N", help="N processus : un par fichier, un par image reconstruite")
+ap.add_argument("-j", type=int, default=1, metavar="N", help="N processus : un par fichier, un par test pour les plus longs")
 ap.add_argument("-v", action="store_true")
 g = ap.add_argument_group("comparaison")
 g.add_argument("--image", help="exécutable modifié (DP_ADDRESS.JPN décodé)")
@@ -50,7 +50,7 @@ noms += [m for m in a.motifs if "." in m]                              # nom com
 if a.j > 1:
     lots = []
     for n in noms:
-        if a.slow and n == "test_image_reconstruction":
+        if n == "test_comparer" or a.slow and n == "test_image_reconstruction":    # les plus longs : un par test
             lots += [t.id() for c in unittest.defaultTestLoader.loadTestsFromName(n) for t in c]
         else:
             lots.append(n)

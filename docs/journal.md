@@ -473,3 +473,11 @@ Doc : `docs/dc/298-tour.md`. Cinquième quête « Ep.II Control Tower » : East 
 - Vu dans Flycast et corrigé : le Delbiter portait le nom du Chaos Bringer, sa classe parente.
 - Il reste environ 30 Ko d'extension.
 - Suite complète : 513 tests, 17 sautés ; un échec, une attente du test des noms de zones à mettre à jour, corrigée et relancée. Console et sons : non vérifiés.
+
+## 2026-12-20 — Phase 176 : quatorze objets du Temple
+
+Demande de l'utilisateur. Doc : `docs/dc/292-objets-temple.md`.
+- FLOWEN'S SWORD ×4, DB's SWORD ×2, YASHA, KAMUI, cinq BARRIER, et DARK BRIDGE reprise dans la même extension.
+- Boutiques : trois armes et deux BARRIER par arrivage, à tour de rôle. Tout vendre d'un coup vidait la liste du reste.
+- DARK BRIDGE : sa couleur vive vient du mélange additif de son modèle GC. Des armes d'origine ont le même.
+- Deux épées du GC ont les mêmes index globaux de texture : index neufs, sinon le jeu les partage.

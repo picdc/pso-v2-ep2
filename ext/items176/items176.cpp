@@ -1,0 +1,82 @@
+// @unit items176
+// @flags -O4
+// Phase 176 (docs/dc/292-objets-temple.md) : armes et boucliers GC ajoutés à des groupes du DC.
+//
+// Le jeu choisit le modèle, la texture et les nœuds photon d'après le groupe de l'arme. Pour les variantes de cette table,
+// les fonctions recompilées (core.json) les prennent ici. tools/dc/items176.py compare la table aux fiches du GC.
+struct ItemData {
+    unsigned char type, group, b2, b3, b4, b5;
+    unsigned char extra[6];
+    long id;
+    long data2;
+};
+struct Weapon176 {
+    unsigned char group, variant;
+    unsigned char model;             // entrée d'ItemModel.afs + 1 (item_texture_request retire 1)
+    unsigned char texture;           // entrée d'ItemTexture.afs
+    signed char photon, photon2;     // nœuds dessinés en photon, -1 = aucun
+    signed char trail_base, trail_tip;
+};
+extern "C" {
+void ItemData_clear(ItemData *it);               // 8C1C833C
+extern ItemData shop_equipment_list[16];         // 8C4EC784
+extern long shop_equipment_count;                // 8C4EC8C8
+extern ItemData shop_armor_items[21];            // 8C4ECA68
+extern long shop_armor_count;                    // 8C4ECA60
+}
+// @sym 8C1C833C ItemData_clear
+// @sym 8C4EC784 shop_equipment_list
+// @sym 8C4EC8C8 shop_equipment_count
+// @sym 8C4ECA68 shop_armor_items
+// @sym 8C4ECA60 shop_armor_count
+
+enum { WEAPONS = 9, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+       WEAPON_SALE = 3, SHIELD_SALE = 2 };
+
+static const Weapon176 weapons[WEAPONS] = {
+    { 0x0B, 7, 0xE5, 0xEB, -1, -1, -1, -1 },     // DARK BRIDGE
+    { 0x02, 8, 0xE6, 0xEC, 1, -1, 4, 3 },        // FLOWEN'S SWORD 3060
+    { 0x02, 9, 0xE6, 0xEC, 1, -1, 4, 3 },        // FLOWEN'S SWORD 3067
+    { 0x02, 10, 0xE6, 0xEC, 1, -1, 4, 3 },       // FLOWEN'S SWORD 3082
+    { 0x02, 11, 0xE6, 0xEC, 1, -1, 4, 3 },       // FLOWEN'S SWORD 3084
+    { 0x01, 8, 0xE7, 0xED, 1, -1, 4, 3 },        // DB's SWORD 3067
+    { 0x01, 9, 0xE7, 0xED, 1, -1, 4, 3 },        // DB's SWORD 3077
+    { 0x10, 7, 0xE8, 0xEE, -1, -1, -1, -1 },     // YASHA
+    { 0x10, 8, 0xE9, 0xEF, -1, -1, -1, -1 },     // KAMUI
+};
+
+extern "C" const Weapon176 *ext176_find(long group, long variant) {
+    long i;
+    for (i = 0; i < WEAPONS; i++) {
+        if (weapons[i].group == group && weapons[i].variant == variant)
+            return &weapons[i];
+    }
+    return 0;
+}
+
+static void put(ItemData *it, long type, long group, long b2) {
+    ItemData_clear(it);
+    it->type = type;
+    it->group = group;
+    it->b2 = b2;
+}
+
+// Boutiques : à chaque arrivage, quelques objets neufs à tour de rôle, à la place des derniers articles tirés. Au niveau
+// 200 les deux listes sont déjà pleines (16 et 21 places) : les vendre tous d'un coup viderait la boutique du reste.
+static unsigned long arrivals[2];
+
+extern "C" void ext176_sell_weapons(void) {
+    long i = arrivals[0]++ % (WEAPONS / WEAPON_SALE);
+    if (shop_equipment_count > WEAPON_LIST - WEAPON_SALE)
+        shop_equipment_count = WEAPON_LIST - WEAPON_SALE;
+    for (; i < WEAPONS; i += WEAPONS / WEAPON_SALE)
+        put(&shop_equipment_list[shop_equipment_count++], 0, weapons[i].group, weapons[i].variant);
+}
+
+extern "C" void ext176_sell_shields(void) {
+    long i, n = arrivals[1]++ * SHIELD_SALE;
+    if (shop_armor_count > ARMOR_LIST - SHIELD_SALE)
+        shop_armor_count = ARMOR_LIST - SHIELD_SALE;
+    for (i = 0; i < SHIELD_SALE; i++)
+        put(&shop_armor_items[shop_armor_count++], 1, 2, SHIELD_FIRST + (n + i) % SHIELDS);
+}

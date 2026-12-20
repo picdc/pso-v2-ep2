@@ -134,5 +134,9 @@ L'ItemPMT de la Ver.2 n'a pas de table de combinaisons : sans code nouveau, ces 
 5. Outils, unités, cadeaux : utiles seulement avec leur code.
 6. YAMATO, ASUKA, RED SCORPIO, MAHU : genres absents de la Ver.2.
 
+**État (phase 176, [dc/292](dc/292-objets-temple.md))** : points 1 à 4 faits, 14 objets essayés dans Flycast. Codes DC :
+DARK BRIDGE 000B07, FLOWEN'S SWORD 000208 à 00020B, DB's SWORD 000108 et 000109, YASHA 001007, KAMUI 001008, BARRIER 01023A à
+01023E. Il reste 512 octets dans le tampon d'ItemPMT.
+
 **Non-régression** : `tests/test_donnees_objets.py` contrôle déjà les objets d'origine (ItemPMT, textes, modèles, étoiles,
 butin, boutiques). À lancer sur chaque image produite.

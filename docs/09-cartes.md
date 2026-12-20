@@ -266,3 +266,11 @@ python3 -I tools/study/zone_model.py conv ../scratch/p153/maps_b0x100000 ../scra
 
 `gsl_all` : liens vers les GSL converties de p151 et les trois de p153 ; les PVM de carte des dossiers
 bornés sont des liens vers `maps/` (la conversion bornée se fait sans textures).
+
+## Grands triangles du sol (phase 174)
+
+Le DC jette tout triangle dont un sommet passe derrière la caméra (dessins Simple et Easy). Le GC le découpe. Le sol de
+`map_boss08` a des triangles de 401 unités : vu dans Flycast, des pans entiers du sol disparaissaient sous le joueur.
+`cli.py map --split-floor ARÊTE,YBAS,YHAUT` recoupe les triangles du sol trop longs (`gj.split_triangles`), arête par arête,
+donc sans fente. Pour cette carte : 60 unités, y de −20 à 20, 8 162 triangles de plus. À essayer sur toute carte dont le sol
+clignote par morceaux.

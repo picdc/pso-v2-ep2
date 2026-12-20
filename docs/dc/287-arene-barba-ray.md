@@ -41,3 +41,6 @@ De Rol Le GC (`map_boss02jm`) ; les joueurs sont posés sur le radeau.
 - Le quai se raccorde en 12 s environ ; on y monte à pied ; le téléporteur ramène en ville.
 - Tas : 2 109 696 octets libres en ville avant et après ; 1,26 Mo libres pendant le combat.
 - Défaut corrigé : les créations d'objets reçoivent la fiche **+ 4 octets** (position à +0xC, 8C01D694).
+- Défaut trouvé pendant la phase 174, corrigé : la ligne du boss dans la table de création réservait 0 rang d'ennemi. Le GC en
+  réserve **47**. Sans eux, les articulations et les écrevisses marquaient l'état des monstres suivants de la quête.
+  L'image de la phase 173 a ce défaut ; celle de la phase 174 ne l'a plus.

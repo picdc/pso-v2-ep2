@@ -1,0 +1,14 @@
+{
+  "name": "enemy174",
+  "comment": "Phase 174, lot A (docs/dc/288-gol-dragon.md) : la classe seule, avec les données de repli et la doublure de l'arène, sans branchement : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "bp_dc.cpp",
+    "arena_stub.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

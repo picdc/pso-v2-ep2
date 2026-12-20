@@ -237,7 +237,13 @@ void TObject_render_nodes(void *v) {
             ((Fn)c->vt[2 + 2])(c), TObject_render_nodes(c);
 }
 static long ents;
-void *TObjEneDD_ctor(void *o, void *parent) { TObject_ctor(o, parent); zero(o, 0x20, 0x3A8); ents++; return o; }
+void *TObjEneDD_ctor(void *o, void *parent) {
+    TObject_ctor(o, parent);
+    zero(o, 0x20, 0x3A8);
+    ((BrEnemy *)o)->phase = 0x41A3;                 // le vrai constructeur laisse la phase telle que le tas la donne
+    ents++;
+    return o;
+}
 void *TObjEneDD_dtor(void *o, short del) { ents--; return TObject_dtor(o, del); }
 void *TObjEneDD_ST_ctor(void *o, void *parent) { TObjEneDD_ctor(o, parent); zero(o, 0x3A8, 0x3DC); return o; }
 void *TObjEneDD_ST_dtor(void *o, short del) { return TObjEneDD_dtor(o, del); }

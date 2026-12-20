@@ -1,0 +1,8 @@
+{
+  "name": "arena174-core",
+  "comment": "Phase 174 (docs/dc/289-arene-gol-dragon.md) : arène du Gol Dragon. ext174_area_init et ext174_area_release remplacent celles de la phase 173 dans area_table, ext174_demo_entries celles de la phase 173 ; branchement par tools/dc/zone174.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["arena174.cpp"]
+}

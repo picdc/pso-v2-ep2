@@ -36,6 +36,7 @@ EXT, BOSS_EXT = EP2 / "ext" / "arena173", EP2 / "ext" / "enemy173"
 MAP, SET, FLOOR, VARIANT, LIGHT = "map_boss07", "map_boss02jm", 0x05, 7, 0x20
 ROUTE = [(FLOOR, VARIANT, MAP, SET)]
 BARBA, DEROLLE = 0xCB, 0xC1
+CHILDREN = 47                            # rangs d'ennemis réservés après le boss (table GC) : articulations, écrevisses
 CAMS = {"ZONE173_OPCAM.BML": ("bo07opcam.rel", "bo07opcam.njm", 150),
         "ZONE173_ENCAM.BML": ("Bo07EnCam.rel", "bo07encam.njm", 200)}
 SE_BASE, SE_OUT, ADX = "PSO/SE_BOSS02.MLT", "/PSO/SE_BOSS07.MLT", "delo2.adx"
@@ -186,10 +187,10 @@ def enemy_table(work):
                    lambda m: f"ext154_enemy_create[ENE_TEMPLE + {int(m[1]) + 1}]", s)
     if n != 1 or s.count(end) != 1 or s.count("struct CE154 {") != 1:
         raise SystemExit("zone154_tables.cpp : table des ennemis inattendue")
-    s = s.replace(end, f"    {{ {BARBA:#x}, (unsigned long)ext173_barba_create, 250000.0f, 0 }},\n" + end)
+    s = s.replace(end, f"    {{ {BARBA:#x}, (unsigned long)ext173_barba_create, 250000.0f, {CHILDREN} }},\n" + end)
     s = s.replace("struct CE154 {", "void *ext173_barba_create(void *rec);\nstruct CE154 {")
     p.write_text(s, encoding="utf-8")
-    zone154.CREATE = zone154.CREATE + [(BARBA, "ext173_barba_create", 0)]
+    zone154.CREATE = zone154.CREATE + [(BARBA, "ext173_barba_create", CHILDREN)]
 
 
 def configure(work, gc=None):

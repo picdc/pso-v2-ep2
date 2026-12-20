@@ -363,7 +363,7 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best', share_lists=True):
+                 direct_budget=None, stitch='best', share_lists=True, split_floor=None):
         self.direct = direct
         self.share_lists = share_lists    # listes partagées entre sections, comme le GC et le DC              # répartit les statiques entre n.rel et d.rel comme le DC
         # direct_budget : taille du tampon de compilation de la zone (area_direct_compile_buffer_sizes) ;
@@ -371,6 +371,7 @@ class Opts:
         # restent alors dans n.rel (dessin Easy). None : pas de borne.
         self.direct_budget = direct_budget
         self.stitch = stitch
+        self.split_floor = split_floor    # (arête, y bas, y haut) : recoupe les grands triangles du sol (gj.split_triangles)
         self.max_vertices = max_vertices  # découpe des modèles statiques (0 : jamais)
         self.double_side = double_side
         self.ambient = ambient
@@ -413,6 +414,8 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     opts = opts or Opts()
     rep = report if report is not None else {}
     m = read_gc_nrel(data)
+    if opts.split_floor:
+        report['split_triangles'] = sum(gj.split_triangles(md, *opts.split_floor) for md in m.reader.models.values())
     uv_ids, anim_ids = tam_ids
     rep.update(magic=m.magic, sections=len(m.sections), indirect=m.stats['indirect'])
     # Par section : (statiques n.rel, statiques d.rel, animés) ; (entrée, drapeaux). Les sections

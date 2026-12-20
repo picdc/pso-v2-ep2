@@ -1,0 +1,12 @@
+{
+  "name": "enemy174-core",
+  "comment": "Phase 174, lot A (docs/dc/288-gol-dragon.md) : boss Gol Dragon (0xCC), ses objets et ses paramètres de combat. Aucun branchement : ajouter { 0xCC, ext174_dragon_create, ... } et la paire ext174_dragon_load_assets / release_assets aux tables de la zone. Il faut aussi une source de données (bp_dc.cpp, repli.json, ou gc_data174.cpp, générée par tools/dc/enemy174.py convert) et ext174_arena_pillar_hit de l'arène (ext/arena174 ; doublure : arena_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "goldragon.cpp",
+    "goldragon_fx.cpp",
+    "bp174.cpp"
+  ]
+}

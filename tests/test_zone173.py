@@ -163,6 +163,20 @@ class Fichiers(unittest.TestCase):
         self.assertEqual([struct.unpack_from("<f", x, 0x14)[0] for x in rows[:4]], [12.0] * 4)
         self.assertEqual((struct.unpack_from("<H", e)[0], len(e)), (0xCB, 0x48))
 
+    def test_rangs_reserves(self):
+        """Les enfants du boss ont leurs rangs d'ennemis : sinon ils marquent l'état des monstres suivants de la quête."""
+        z = self.z
+        saved = z.zone154.CREATE
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "zone154_tables.cpp"
+            p.write_text("struct CE154 {\next154_enemy_create[ENE_TEMPLE + 1]\n    { 0xFFFF, 0, 250000.0f, 0 },\n", encoding="utf-8")
+            try:
+                z.enemy_table(pathlib.Path(d))
+                self.assertEqual(z.zone154.CREATE[-1][::2], (0xCB, 47))
+            finally:
+                z.zone154.CREATE = saved
+            self.assertIn("ext173_barba_create, 250000.0f, 47 },", p.read_text(encoding="utf-8"))
+
     def test_sortie(self):
         """Le téléporteur du code et la sortie du script sont au même endroit."""
         src = (self.z.EXT / "arena173.cpp").read_text(encoding="utf-8")

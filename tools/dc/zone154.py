@@ -107,6 +107,8 @@ EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la 
 EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
 EXTRA_MAPS = []                      # autres cartes GC, dans le même dossier : base (même PVM que zone152.MAP) ou (PVM, base)
 NO_SKY = set()                       # cartes de EXTRA_MAPS sans ciel (fichiers S) : le jeu s'en passe (8C09F48C)
+MAP_ARGS = {}                        # {carte: options de plus pour « cli.py map »}
+STILL_SKY = set()                    # cartes dont le ciel n'a pas de motion (le jeu ne la charge jamais)
 LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante de carte ; vide : zone152.GC_ZONE pour toutes
 ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
@@ -127,7 +129,7 @@ def map_names():
     out = list(zone152.MAP_FILES)
     for pvm, m in map(map_pair, EXTRA_MAPS):
         out += [f.replace(zone152.MAP.upper(), m.upper()) for f in zone152.MAP_FILES if f.startswith(zone152.MAP.upper())
-                and not (m in NO_SKY and f[len(zone152.MAP)] == "S")]
+                and not (m in NO_SKY and f[len(zone152.MAP)] == "S") and not (m in STILL_SKY and f.endswith("S.NJM"))]
         out += [pvm.upper() + ".PVM"] * (pvm.upper() + ".PVM" not in out)
     return out
 
@@ -723,7 +725,8 @@ def main():
                       "--log", work / "map-log.json")
     say("carte : " + out.strip().splitlines()[-1])
     for _p, m in map(map_pair, EXTRA_MAPS):
-        out = zone152.cli("map", gc / "Scene", m, mapdir, "--budget", hex(zone152.DBUF), "--log", work / f"{m}-log.json")
+        out = zone152.cli("map", gc / "Scene", m, mapdir, "--budget", hex(zone152.DBUF), *MAP_ARGS.get(m, ()),
+                          "--log", work / f"{m}-log.json")
         say(f"carte {m} : " + out.strip().splitlines()[-1])
     map_files = map_names()
     map_files += sorted(p.name for p in mapdir.glob("*.TAM"))      # animations de textures, si la carte en a

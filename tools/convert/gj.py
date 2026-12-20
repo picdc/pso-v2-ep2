@@ -343,6 +343,55 @@ def model_values(rd, md):
     return md.values
 
 
+def split_triangles(md, edge, lo, hi):
+    """Recoupe les triangles dont une arête dépasse `edge` et dont les trois sommets ont lo <= y <= hi.
+
+    Le DC jette tout triangle qui passe derrière la caméra (dessins Simple et Easy), le GC le découpe : un grand triangle de
+    sol sous les pieds du joueur disparaît. La coupe se décide arête par arête : deux triangles voisins restent joints.
+    Rend le nombre de triangles ajoutés."""
+    P, mids, added = md.values[ATTR_POS], {}, 0
+
+    def long2(a, b):
+        return sum((x - y) ** 2 for x, y in zip(P[a[ATTR_POS]], P[b[ATTR_POS]]))
+
+    def middle(a, b):
+        k = tuple(sorted((tuple(sorted(a.items())), tuple(sorted(b.items())))))
+        if k not in mids:
+            v = {}
+            for at, i in a.items():
+                if i == b[at]:
+                    v[at] = i
+                    continue
+                vals = md.values[at]
+                m = tuple((x + y) / 2 for x, y in zip(vals[i], vals[b[at]]))
+                vals.append(tuple(int(round(x)) for x in m) if at in (ATTR_CLR0, ATTR_CLR1) else m)
+                v[at] = len(vals) - 1
+            mids[k] = v
+        return mids[k]
+
+    def cut(t):
+        d = [long2(t[i], t[(i + 1) % 3]) for i in range(3)]
+        i = max(range(3), key=lambda j: round(d[j], 3))
+        if d[i] <= edge * edge:
+            return [t]
+        a, b, c = t[i], t[(i + 1) % 3], t[(i + 2) % 3]
+        m = middle(a, b)
+        return cut((a, m, c)) + cut((m, b, c))
+
+    for me in md.opaque + md.trans:
+        out = []
+        for kind, verts in me.prims:
+            tri = prim_triangles(kind, verts)
+            new = [cut(t) if all(lo <= P[v[ATTR_POS]][1] <= hi for v in t) else [t] for t in tri]
+            if all(len(x) == 1 for x in new):
+                out.append((kind, verts))
+                continue
+            added += sum(len(x) - 1 for x in new)
+            out.append((0x90, [v for x in new for t in x for v in t]))
+        me.prims = out
+    return added
+
+
 def prim_triangles(kind, verts):
     """Triangles (orientés comme la console les forme) d'une primitive GX."""
     out = []

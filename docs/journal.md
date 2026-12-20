@@ -391,3 +391,14 @@ Demande de l'utilisateur : les objets exclusifs à Ep1&2 de la première zone de
 - 28 objets absents de la Ver.2 sur 135. Les répliques FLOWEN'S SWORD et DB's SWORD ne tombent qu'au Temple.
 - Les plus simples : ces répliques et les cinq BARRIER. YAMATO, ASUKA, RED SCORPIO et MAHU ont un genre d'arme que la
   Ver.2 n'a pas.
+
+## 2026-12-20 — Phase 174 : le Gol Dragon et son arène
+
+Docs : `docs/dc/288-gol-dragon.md`, `docs/dc/289-arene-gol-dragon.md`, `docs/09-cartes.md` (grands triangles).
+- Boss complet, copies comprises ; arène avec écrans, colonnes et salle de démo. Variante 8, étage 4.
+- Trois défauts trouvés dans Flycast ou en relisant la table du GC :
+  1. Copie née dans une phase quelconque : le boss restait sous terre. `TObjEnemy` ne pose pas sa phase.
+  2. Pans du sol absents sous le joueur : grands triangles jetés par le DC. Sol recoupé à la conversion.
+  3. Rangs enfants non réservés dans la table de création, **déjà dans la phase 173** : 47 pour Barba Ray, 5 ici.
+- Suite complète : 454 tests, 0 échec, 17 sautés. Barba Ray et Gal Gryphon revérifiés sur la nouvelle image.
+- Écarts : pas de synchro en ligne, écrans sans vidéo en direct, objet rare pris sur la ligne du Dragon.

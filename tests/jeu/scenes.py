@@ -88,10 +88,10 @@ def vider(p, f):
             h.write(p.lire(a, 0x40000))
 
 
-def jouer(gdi, nom, zones, pnj=3, ecran=94, coeurs="0-1", vidages=None):
+def jouer(gdi, nom, zones, pnj=3, ecran=94, coeurs="0-1", vidages=None, patch=None):
     r, monstres = {}, classes()
     try:
-        with Partie(gdi, nom, ecran, coeurs, serveur=True) as p:
+        with Partie(gdi, nom, ecran, coeurs, serveur=True, patch=patch) as p:
             p.images(60)
             p.accelerer()
             menu_mode(p)
@@ -135,8 +135,9 @@ def main():
     ap.add_argument("--ecran", type=int, default=94)
     ap.add_argument("--coeurs", default="0-1")
     ap.add_argument("--vidages")
+    ap.add_argument("--patch", help="patch newserv envoyé d'office : patches/newserv/FrameTimes.s, pour un disque sans l'afficheur")
     a = ap.parse_args()
-    r = jouer(a.gdi, a.nom, [int(x) for x in a.zones.split(",")], a.pnj, a.ecran, a.coeurs, a.vidages)
+    r = jouer(a.gdi, a.nom, [int(x) for x in a.zones.split(",") if x], a.pnj, a.ecran, a.coeurs, a.vidages, a.patch)
     for k, v in r.items():
         print(f"{k:9}", v)
     sys.exit("panne" in r)

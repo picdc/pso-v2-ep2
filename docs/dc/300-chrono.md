@@ -103,4 +103,5 @@ Rien de tout cela n'est dans un disque. Brouillons : `pso/scratch/p180/` (`prof.
   tour du compteur, texte, et rien d'autre écrit en mémoire.
 - Comparaison à l'original : `tests/changements/180-chrono.json`.
 - Vu dans Flycast, disque avec les phases 156, 157 et 170.
-- `patches/newserv/FrameTimes.s` : relu et conforme, **pas essayé en jeu**.
+- `patches/newserv/FrameTimes.s` : envoyé par un newserv local à un disque sans afficheur, en ville ; mêmes temps (Flycast).
+- Suite complète : 360 tests, 0 échec, 32 sautés (surtout des fichiers GC absents de ce worktree).

@@ -61,7 +61,9 @@ Pièges de mesure, pour les prochaines phases :
 
 ## 4. Image et place
 
-- Les mesures du §3 viennent de l'image `items176.py` seule (phases 184 à 187). La branche a ensuite été rebasée sur la phase 190.
-- Image à jouer : `tools/dc/zone190.py build`, contrôle bon. Extension : 506 240 octets sur 523 264, **17 024 libres**.
-- Ce lot prend 1 280 octets d'extension.
+- Les mesures du §3 viennent de l'image `items176.py` seule (phases 184 à 187). La branche a ensuite été rebasée sur la phase 190, puis la 191.
+- Image à jouer : `tools/dc/zone190.py build`, contrôle bon. Extension, avec la phase 191 : 472 800 octets sur 523 264, **50 464 libres**.
+- Ce lot prend 1 280 octets d'extension et n'ajoute aucun fichier : les modèles vont dans les archives du jeu.
+- Contrôle court sur l'image de la base 191 : RAFOIE MERGE (289), YELLOWBOZE CARD et les deux épées touchent. GIZONDE MERGE n'a pas touché
+  en dix tirs (placement) : sa valeur vient de l'image précédente.
 - Non vérifié : à deux joueurs, en ligne, achat en boutique, console.

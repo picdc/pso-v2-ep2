@@ -555,5 +555,5 @@ Doc : `docs/dc/305-place-amplificateurs.md`. Table des objets et numéros de mod
 - Les seize MERGE du GC sont là. Gains mesurés dans Flycast : × 2, × 1,3 ou × 1,2, comme sur GC.
 - Premier lot dont des modèles dépassent le numéro 255 : vus en main, posés, repris.
 - Plusieurs mesures à refaire : monstres au contact qui coupent l'incantation, lignes de menu décalées après une combinaison.
-- Branche rebasée sur la phase 190 ; image refaite avec elle.
-- Suite complète sur la nouvelle base : 556 tests, 0 échecs, 0 erreurs, 17 sautés. À deux joueurs et sur console : non vérifié.
+- Branche rebasée sur les phases 190 puis 191 ; image refaite avec elles.
+- Suite complète sur la base 191 : 561 tests, 0 échecs, 0 erreurs, 17 sautés. À deux joueurs et sur console : non vérifié.

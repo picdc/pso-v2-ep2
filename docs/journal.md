@@ -578,3 +578,11 @@ Doc : `docs/dc/312-modules.md`. Le code des trois boss Ep2 quitte l'extension : 
 - Outil : clé `modules` des manifestes, lien double pour trouver les relogements, relais pour les appels du code résident.
 - 165 632 octets rendus à l'extension. Pas d'emplacement fixe : le module va dans le tas, le temps de l'arène.
 - Flycast : trois boss tués, arène à arène, mort, quête, titre, Ultimate, épisode 1. Tas rendu à l'octet près en ville.
+
+## 2026-12-20 — Phase 188 : armes restantes de l'épisode 2
+
+Doc : `docs/dc/306-armes-ep2.md`. Neuf armes, Book of HITOGATA, et sa combinaison vers DANCING HITOGATA.
+- Toutes en main et frappent dans Flycast. La combinaison marche ; gardée après redémarrage à froid.
+- Corrigé : les combinaisons gardaient les codes GC des armes.
+- Les classes barrées (NEI'S CLAW, ANGEL HARP, ZANBA) suivent le GC : pas un défaut.
+- Reporté : SANGE & YASHA et GULD MILLA, qui demandent « Use » sur une arme.

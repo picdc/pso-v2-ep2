@@ -171,7 +171,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p187/gdi191/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p188/gdi/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -194,3 +194,6 @@ Image : `../scratch/p187/gdi191/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Derniers amplificateurs et CARD (phase 187, doc 305) : BLUEFULL, PINKAL, YELLOWBOZE CARD, en main puis posées et reprises ; un des
       neuf MERGE. À deux joueurs : Deband deux fois plus loin avec DEBAND MERGE.
       _Agent, Flycast, 2026-12-20 : tout obtenu et mesuré, gardé après redémarrage ; pas essayé à deux._
+- [ ] Armes Ep2 (phase 188, doc 306) : MUSASHI, SANGE, ZANBA, HITOGATA, PARTISAN of LIGHTNING, RIKA'S et NEI'S CLAW, ANGEL HARP ;
+      Book of HITOGATA sur HITOGATA +9.
+      _Agent, Flycast, 2026-12-20 : toutes en main et frappent ; DANCING HITOGATA obtenue, gardée après redémarrage._

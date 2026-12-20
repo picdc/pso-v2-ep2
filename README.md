@@ -126,6 +126,7 @@ python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2]
 python3 -I tools/dc/npc170.py build --cdi $CDI --gdi GDI_DIR [--patchs …] --with-156 --with-157  # PNJ équipiers et patchs solo (170)
 python3 -I tools/dc/chrono180.py build --cdi $CDI --gdi GDI_DIR [--sans-npc] --with-156 --with-157  # temps par image à l'écran (180)
 python3 -I tools/dc/murs180.py build --cdi $CDI --gdi GDI_DIR [--chrono] [--sans-npc] --with-156 --with-157  # test des murs plus rapide (180)
+python3 -I tools/dc/version181.py build --cdi $CDI --gdi GDI_DIR --with-156 --with-157  # disque « V2.5 », numéro 0x2A (181, docs/dc/303)
 python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_DIR      # cadres de fenêtres arrondis d'Ep1&2 (159)
 ```
 

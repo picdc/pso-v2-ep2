@@ -340,3 +340,11 @@ Demande de l'utilisateur : lancer le lot 4 sans attendre les chiffres de la cons
 - `ext/arena172/`, `tools/dc/zone172.py` : herbe, dalles, piliers et vent du GC ; les attaques du boss les emportent.
 - Plantage trouvé et corrigé pendant l'essai : un nœud sans modèle doit garder son bit « caché ».
 - GDI `pso/scratch/p172/gdi/`, piste 3 `85ed088d…`. Doc : `docs/dc/285-decor-arene-gryphon.md`.
+
+## 2026-12-20 — Numéro de version « V2.5 » (phase 181)
+
+Demande de l'utilisateur : une version de newserv qui corresponde à notre modification.
+
+- Le disque annonce 0x2A au lieu de 0x26 (un octet). newserv, branche locale `feature/dc-v25`, le sépare des disques d'origine.
+- Essayé à trois consoles, dans les deux sens. Un newserv sans la branche le déconnecte.
+- Doc : `docs/dc/303-version.md`.

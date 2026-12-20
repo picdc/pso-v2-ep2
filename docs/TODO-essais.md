@@ -125,3 +125,11 @@ Image : `../scratch/p180/gdi-murs/disc.gdi` (comme la précédente, plus l'optim
 - [ ] Même salle qu'avec l'image précédente, avec 3 PNJ et beaucoup de monstres : photo des temps (CPU, GPU, WORST).
 - [ ] Les PNJ contournent les murs, les tirs s'arrêtent aux murs, la caméra ne passe pas au travers.
 - [ ] Hors ligne, dans le vaisseau : la porte du salon reste infranchissable.
+
+## Disque « V2.5 », en ligne (phase 181)
+
+Image : `../scratch/p181/gdi-v25/disc.gdi`. Serveur : newserv compilé depuis la branche
+`feature/dc-v25`. **Un autre serveur peut refuser ce disque.**
+
+- [ ] Connexion, création d'une équipe, retour au salon.
+- [ ] Avec un ami au disque d'origine : chacun ne voit pas l'équipe de l'autre.

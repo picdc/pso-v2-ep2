@@ -1,0 +1,40 @@
+{
+  "name": "zone191-files",
+  "comment": "Phase 191 (docs/dc/311-place-extension.md) : nos fichiers dans /PSO/EP2, à côté de ceux du jeu. Construit par tools/dc/zone168.py et suivants.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "files191.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C01BF28",
+      "expect": "8C376DF8",
+      "target": "ext191_enter_pso",
+      "comment": "game_system_init : entrée dans /PSO"
+    },
+    {
+      "kind": "word",
+      "at": "8C403CA8",
+      "expect": "8C375FA2",
+      "target": "ext191_open",
+      "comment": "table gdFs : ouverture"
+    },
+    {
+      "kind": "word",
+      "at": "8C403CAC",
+      "expect": "8C37601A",
+      "target": "ext191_open",
+      "comment": "table gdFs : ouverture rapide (même fonction)"
+    },
+    {
+      "kind": "word",
+      "at": "8C403C98",
+      "expect": "8C375EFC",
+      "target": "ext191_dir_info",
+      "comment": "table gdFs : informations d'un fichier"
+    }
+  ]
+}

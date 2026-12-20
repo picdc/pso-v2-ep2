@@ -62,11 +62,6 @@ void ext152_area_init(void);
 long ext166_variant(void);
 extern const unsigned long *const ext152_light;
 
-// Table de répertoire de gdFs : 712 entrées d'origine (gdFsInit dans system_init, 8C03071C), « . » et « .. » compris. Au-delà, les
-// derniers fichiers du dossier sont introuvables. 44 octets par entrée ; system_init aligne l'adresse à 32 octets.
-extern char ext168_gdfs_dirbuf[1024 * 44 + 32];
-char ext168_gdfs_dirbuf[1024 * 44 + 32];
-
 #define VAR_BOSS 6
 #define ZONE_EP2 0x12
 

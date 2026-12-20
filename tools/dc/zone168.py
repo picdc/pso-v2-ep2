@@ -171,7 +171,8 @@ BASE_ROUTE = zone164.route
 def configure(work, gc=None):
     zone167.configure(work, gc)
     zone144.OPS.update(OPS)
-    zone154.DIR_MAX, zone154.DIR_STRICT = 1024, True      # table agrandie par ext/zone168/core.json
+    zone154.DIR_STRICT, zone154.OURS = True, "/PSO/EP2"   # second dossier, ext/zone191 (phase 191)
+    zone154.INCLUDES.append(zone154.EP2 / "ext" / "zone191" / "core.json")
     zone164.route = route
     zone164.HANDLERS[FLOOR] = handler
     zone167.COAST = zone167.COAST + BOSS                 # dernier « parcours » de la deuxième quête

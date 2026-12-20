@@ -114,6 +114,7 @@ LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante
 ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
 DIR_STRICT = False                   # arrêter si un répertoire dépasse (phase 168 ; les images 152 à 167 dépassaient)
+OURS, DIR_OURS = None, 256            # dossier de nos fichiers (ext/zone191) et places, « . » et « .. » compris
 EDIT_MAP = None                      # fonction(mapdir, say) : retouche les fichiers DC des cartes avant leur emploi
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
@@ -654,7 +655,24 @@ def check_dirs(files, say):
     over = {d: n for d, n in dir_counts(files).items() if n > DIR_MAX}
     top = max(dir_counts(files).items(), key=lambda x: x[1])
     say(f"- répertoires : au plus {top[1]} entrées ({top[0]}) pour {DIR_MAX} : {'NON ' + str(over) if over else 'oui'}")
+    if OURS:
+        n = dir_counts(files)[OURS]
+        say(f"- {OURS} : {n} entrées pour {DIR_OURS} : {'oui' if n <= DIR_OURS else 'NON'}")
+        return not over and n <= DIR_OURS
     return not over
+
+
+def to_ours(add, iso, say):
+    """{chemin d'avant: chemin dans OURS} : fichiers ajoutés à /PSO et /PSO/SCENE. Le jeu cherche d'abord ici : noms tous nouveaux."""
+    moved = {p: f"{OURS}/{p.rsplit('/', 1)[1]}" for p in add if p.rsplit("/", 1)[0] in ("/PSO", "/PSO/SCENE")} if OURS else {}
+    names = [p.rsplit("/", 1)[1].upper() for p in moved.values()]
+    old = {p.rsplit("/", 1)[-1].upper() for p in iso.files}
+    bad = sorted({n for n in names if n in old or names.count(n) > 1})
+    if bad:
+        raise SystemExit(f"{OURS} : noms déjà pris {bad}")
+    if moved:
+        say(f"{OURS} : {len(moved)} fichiers ajoutés y vont")
+    return moved
 
 
 def budget(work, mapdir, iso, bmls, pts, mlt_end, mlt_info, cnt, say):
@@ -833,6 +851,9 @@ def main():
     add[zone152.ADX_OUT] = adx
     add.update(models)
 
+    moved = to_ours(add, iso, say)
+    add = {moved.get(p, p): b for p, b in add.items()}
+
     # 7. GDI
     say("")
     say("image GDI :")
@@ -841,6 +862,8 @@ def main():
     say("contrôles sur le GDI écrit :")
     back = gdi_build.GdiIso(res["gdi"])
     ok &= check_dirs(back.files, say) or not DIR_STRICT
+    where, read = {p.lstrip("/"): q.lstrip("/") for p, q in moved.items()}, back.read_file
+    back.read_file = lambda p: read(where.get(p.lstrip("/"), p))     # comme le jeu : notre dossier d'abord
     bj = back.read_file("DP_ADDRESS.JPN")
     ref = gdi_build.gd_fix_file("/DP_ADDRESS.JPN", repl["DP_ADDRESS.JPN"])[0]
     pk = (reloc / "ext" / "package.bin").read_bytes()

@@ -535,3 +535,8 @@ Doc : `docs/dc/310-choix-episode.md`. Étape 1 du plan 18. Écran « Episode 1 /
   téléporteurs, il reste 146 Ko libres.
 - Défaut trouvé en voulant tuer le Gol Dragon : à l'étage 15, le personnage n'attaque pas, c'est le salon du jeu. Passé à l'étage 16, dont
   le jeu ne charge pas les placements : trois fonctions de plus. Les essais « l'arène se charge, le boss vit » ne l'auraient jamais montré.
+
+## 2026-12-20 — Phase 191 : place dans l'extension, les fichiers
+
+Doc : `docs/dc/311-place-extension.md`. Nos 200 fichiers passent dans `/PSO/EP2`, avec une petite table. Celle de 45 Ko (phase 168) disparaît.
+Libre : 19 072 → 52 480 octets. Les boss pèsent 165 Ko et ne sont jamais ensemble : leur code dans un seul emplacement est l'étape suivante.

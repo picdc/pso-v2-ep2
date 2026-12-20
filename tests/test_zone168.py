@@ -151,8 +151,7 @@ class Arene(unittest.TestCase):
         rows = [struct.unpack_from("<2I", data, sym["ext168_demo_entries"] - base + 8 * k) for k in range(3)]
         self.assertEqual([f for _d, f in rows], [0x0C, 0x0C, 0x48])                 # GC 80488F20
         w = lambda a: struct.unpack_from("<I", img, a - BASE)[0]
-        self.assertEqual((w(0x8C030844), w(0x8C030848)), (sym["ext168_gdfs_dirbuf"], 1024))
-        self.assertLessEqual(sym["ext168_gdfs_dirbuf"] + 1024 * 44 + 32, base + len(data))
+        self.assertEqual((w(0x8C030844), w(0x8C030848)), (0x8C43BA80, 712))          # table de répertoire du jeu (phase 191)
 
 
 if __name__ == "__main__":

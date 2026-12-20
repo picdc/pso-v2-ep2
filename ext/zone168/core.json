@@ -6,10 +6,6 @@
   "stub_at": "8C296D00",
   "sources": ["zone168.cpp"],
   "hooks": [
-    {"kind": "detour", "at": "8C032B3C", "target": "ext168_is_boss_area"},
-    {"kind": "word", "at": "8C030844", "expect": "8C43BA80", "target": "ext168_gdfs_dirbuf",
-     "comment": "gdFsInit : table de répertoire"},
-    {"kind": "word", "at": "8C030848", "expect": "000002C8", "value": "00000400",
-     "comment": "gdFsInit : 712 -> 1024 entrées par répertoire"}
+    {"kind": "detour", "at": "8C032B3C", "target": "ext168_is_boss_area"}
   ]
 }

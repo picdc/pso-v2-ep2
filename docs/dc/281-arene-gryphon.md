@@ -27,6 +27,7 @@ L'arène (`map_boss05`) est la **variante 6** de la zone 0x12, à l'étage 6. El
 
 ## 3. Deux limites du jeu rencontrées
 
+_(Remplacé par la phase 191, doc 311 : second dossier, plus de grande table.)_
 **712 entrées par répertoire.** `system_init` appelle `gdFsInit(8, …, 0x2C8, …)`. « . », « .. » et les sous-dossiers comptent.
 Au-delà, les derniers fichiers du dossier sont introuvables, sans message.
 

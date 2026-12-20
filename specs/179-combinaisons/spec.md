@@ -17,4 +17,4 @@ Suite du plan (`docs/16-butin-temple.md` §4, point 5). La Ver.2 n'a pas de comb
 4. Les outils d'origine gardent leur comportement.
 
 ## Suite
-Amplificateurs : importer d'abord RECOVERY, BLUE et YELLOW BARRIER et les MERGE. AddSlot et les trois cadeaux : phases suivantes.
+Amplificateurs : RECOVERY, BLUE et YELLOW BARRIER sont faits (phase 176) ; il manque les MERGE et leur effet (phase 183). AddSlot et les trois cadeaux : phases suivantes.

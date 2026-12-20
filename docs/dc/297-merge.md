@@ -60,5 +60,8 @@ FOnewearl de niveau 200, techniques au niveau 15, Forêt 1. Techniques lancées 
 
 ## 5. Contrôles
 
-Base : `zone182` (Temple et Vaisseau compris). Suite complète : 508 tests, 0 échec, 17 sautés. Image : « contrôle : OK »,
-piste 3 sha1 `4fa9d95ad1c1673029b37d8643bbec50440f8788`.
+Base : `zone184` (Temple, Vaisseau et Tour compris). Suite complète : 538 tests, 0 échec, 17 sautés. Image : « contrôle : OK »,
+piste 3 sha1 `2ba0b01e507672725a50c633d768e48cfe11b1f2`. Extension : 500 256 octets sur 523 264, il en reste 23 008.
+
+Les mesures du §4 viennent de la même extension d'objets sur la base `zone182`. Refaits sur cette image : combinaisons de Resta et
+de Barta, portée de Resta 390, dégâts de Barta.

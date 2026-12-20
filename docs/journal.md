@@ -505,8 +505,8 @@ Doc : `docs/dc/295-combinaisons.md`.
 
 ## 2026-12-20 — Phase 183 : amplificateurs et MERGE
 
-Doc : `docs/dc/297-merge.md`. Base passée à `zone182`.
+Doc : `docs/dc/297-merge.md`. Base passée à `zone184`.
 - Trois outils et trois boucliers à modèle. Portée de Resta × 2, Barta et Zonde × 1,3 : mesurés dans Flycast.
 - Trouvé en jeu : `extension.py` laissait la table de sauts d'un « switch » viser le code d'origine. La copie y retournait sans
   rien dire. Corrigé, avec un test ; une autre fonction était touchée (`item_test_usage_flags`), sans effet visible.
-- Suite complète : 508 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.
+- Suite complète : 538 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.

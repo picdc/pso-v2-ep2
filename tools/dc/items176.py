@@ -6,7 +6,7 @@
 
 Neuf armes et cinq boucliers du GC prennent des variantes libres de groupes du DC. Les fiches, textes, modèles et textures
 sont tirés des deux disques à la construction ; rien n'en est gardé dans le dépôt. DARK BRIDGE (phase 146) en fait partie :
-ext/items176 remplace ext/weapon146, dont il reprend les adresses. Reprend tools/dc/weapon146.py et tools/dc/zone182.py.
+ext/items176 remplace ext/weapon146, dont il reprend les adresses. Reprend tools/dc/weapon146.py et tools/dc/zone184.py.
 """
 import importlib.util
 import os
@@ -489,9 +489,9 @@ def patch_files(base, gc_dir):
 
 
 def configure(work, gc=None):
-    zone182 = _load("zone182")
-    zone182.configure(work, gc)
-    zone154 = zone182.zone154
+    zone184 = _load("zone184")
+    zone184.configure(work, gc)
+    zone154 = zone184.zone154
     zone154.INCLUDES.append(EXT / "core.json")
     if gc:
         zone154.PATCH_FILES = patch_files(zone154.PATCH_FILES, gc)
@@ -500,13 +500,13 @@ def configure(work, gc=None):
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ("build", "selftest", "data"):
         sys.exit(__doc__)
-    zone182 = _load("zone182")
-    arg = zone182.zone161.arg
+    zone184 = _load("zone184")
+    arg = zone184.zone161.arg
     work = arg("--work") or (arg("--gdi") and arg("--gdi").parent / "items176-work")
     if not work:
         sys.exit("--work ou --gdi nécessaire")
     work = pathlib.Path(work).resolve()
-    if EP2 in work.parents or zone182.zone154.ROOT in work.parents:
+    if EP2 in work.parents or zone184.zone154.ROOT in work.parents:
         sys.exit(f"{work} : les sorties contiennent le jeu, les garder hors du dépôt")
     work.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(EP2 / "tools"))
@@ -518,7 +518,7 @@ def main():
     if "--work" not in sys.argv:
         sys.argv += ["--work", str(work)]
     configure(work, arg("--gc-files"))
-    return zone182.zone154.main()
+    return zone184.zone154.main()
 
 
 if __name__ == "__main__":

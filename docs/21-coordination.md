@@ -29,8 +29,8 @@ Les docs 300 à 303 sont prises.
 
 **Objets**
 
-1. Phase 186 : Vaisseau (en cours).
-2. Limite des numéros de modèles (§3). Avant de dépasser 255.
+1. Phase 186 : Vaisseau (faite, fusion en attente de l'accord de l'utilisateur).
+2. Phase 187 : taille d'ItemPMT et numéros de modèles (§3).
 3. Les autres zones de l'épisode 2, puis celles de l'épisode 1, puis les objets hors zones (doc 17).
 4. Butin par monstre et par zone (ItemRT, ItemPT) : les objets tombent au lieu d'être vendus en boutique.
 5. En dernier : armes de rang S, anneaux de couleur.
@@ -43,8 +43,9 @@ Les docs 300 à 303 sont prises.
 
 | Ressource | État | Responsable | Règle |
 |---|---|---|---|
-| Extension, 512 Ko en 8CF80000 | environ 30 Ko libres après la Tour (doc 298) | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
-| Numéros de modèles d'objets, un octet (8C19373C) | 247 avec la phase 186 | Objets | élargir avant de continuer |
+| Extension, 512 Ko en 8CF80000 | 21 728 octets libres avec la phase 186 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Numéros de modèles d'objets, un octet (8C19373C) | 247 avec la phase 186 ; le type 1 ajoute 0xD1, donc 255 peut être dépassé (à essayer) | Objets | phase 187 |
+| Tampon d'ItemPMT, 26 624 octets | 26 112 avec la phase 186 | Objets | phase 187 |
 | ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |
 | BattleParam de l'épisode 2 | déplacé par zone (docs 291, 296) | Lieux | garder les quatre difficultés du GC, Ultimate compris |
 | BattleParam de l'épisode 1 | celui du disque | Coordination | ne pas y toucher |

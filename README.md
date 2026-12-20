@@ -124,6 +124,7 @@ python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR               
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)
 python3 -I tools/dc/npc170.py build --cdi $CDI --gdi GDI_DIR [--patchs …] --with-156 --with-157  # PNJ équipiers et patchs solo (170)
 python3 -I tools/dc/chrono180.py build --cdi $CDI --gdi GDI_DIR [--sans-npc] --with-156 --with-157  # temps par image à l'écran (180)
+python3 -I tools/dc/murs180.py build --cdi $CDI --gdi GDI_DIR [--chrono] [--sans-npc] --with-156 --with-157  # test des murs plus rapide (180)
 python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_DIR      # cadres de fenêtres arrondis d'Ep1&2 (159)
 ```
 

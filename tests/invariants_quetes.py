@@ -11,7 +11,7 @@ import struct
 import essais as E
 from banc import ARENA, en_flottant, flottant
 from common import BASE, exe
-from invariants import DRAPEAUX, noms
+from invariants import DRAPEAUX, PERMIS, noms
 from invariants_objets import Jeu, regle
 from invariants_reseau import FIL, partie, relayer
 from invariants_sauvegarde import GCP, HORS_LIGNE, _hw, origine, sdk
@@ -884,6 +884,8 @@ def effets(j):
                 vu = effet(m, n, g)
                 m.j.fautes = garde
                 for quoi, a, c in zip(("issue", "état du fil", "registres", "octets écrits"), vu, bon[k, n, g]):
+                    if quoi == "octets écrits" and PERMIS:
+                        a, c = ([x for x in struct.iter_unpack("<2I", z) if not any(p <= x[0] < q for p, q in PERMIS)] for z in (a, c))
                     if a != c:
                         yield f"opcode {n:03X}, départ {k}, jeu {g} : {quoi} différents de l'original"
 

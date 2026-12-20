@@ -325,3 +325,12 @@ Demande de l'utilisateur : lancer les lots 2 et 3 pendant l'essai sur console.
 - Correction du lot 1 : les versions réécrites du test des murs ne sont pas identiques au bit près.
 - Aux Ruines avec 3 PNJ, 61 % de la logique sert aux PNJ à chercher leur chemin. Candidat du lot 4.
 - Doc : `docs/dc/301-filet.md`.
+
+## 2026-12-20 — Test des murs plus rapide (phase 180, lot 4)
+
+Demande de l'utilisateur : lancer le lot 4 sans attendre les chiffres de la console.
+
+- `csn_vector_test_cell_polys` réécrite sur place. Même jeu au bit près sur les 21 scènes.
+- Ruines, foule, 3 PNJ : logique simulée de 13,1 à 8,3 ms. Ailleurs : 0 à 10 % de l'image.
+- Défaut évité : le jeu donne un rayon faux à la porte du salon. Le rejet par cercle l'aurait rendue traversable.
+- Doc : `docs/dc/302-murs.md`.

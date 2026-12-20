@@ -116,3 +116,11 @@ Quatre lignes de chiffres sous les barres de vie. Explications : `docs/dc/300-ch
 - [ ] **Là où le jeu ralentit** : prendre une photo de l'écran pendant le ralentissement (ligne du haut rouge).
 - [ ] Sinon, juste après, sans changer de zone : noter la ligne `WORST`. Noter aussi la zone et la difficulté.
 - [ ] Si possible, la même salle sans PNJ.
+
+## Test des murs plus rapide, sur la vraie console (phase 180, lot 4)
+
+Image : `../scratch/p180/gdi-murs/disc.gdi` (comme la précédente, plus l'optimisation).
+
+- [ ] Même salle qu'avec l'image précédente, avec 3 PNJ et beaucoup de monstres : photo des temps (CPU, GPU, WORST).
+- [ ] Les PNJ contournent les murs, les tirs s'arrêtent aux murs, la caméra ne passe pas au travers.
+- [ ] Hors ligne, dans le vaisseau : la porte du salon reste infranchissable.

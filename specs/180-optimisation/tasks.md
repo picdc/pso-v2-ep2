@@ -22,6 +22,12 @@
 - [x] T303 Mutations, `fipr` faussée : `tests/test_code_jumeaux.py`
 - [ ] T304 Polygones inventés (types 8 et 16, sols verticaux), avant de réécrire la recherche du sol
 
-## Lots 4 à 6 : pas commencés (plan.md §5)
+## Lot 4 — Test des murs
 
-Candidat du lot 4 : le test des murs 8C011960 (docs/dc/301 §2).
+- [x] T401 Comptage : où les triangles sont écartés
+- [x] T402 `ext/murs180/murs180.s`, à la place de 8C011960, mêmes résultats au bit près
+- [x] T403 Preuves : cartes du disque, porte du salon, boîtes, arrondis, ombre, jumeaux (`tests/test_code_murs.py`)
+- [x] T404 GDI et patch newserv `FastWalls.s`
+- [ ] T405 Chiffres de la console, avant et après
+
+## Lots 5 et 6 : pas commencés (plan.md §5)

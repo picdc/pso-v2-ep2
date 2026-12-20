@@ -16,6 +16,9 @@ Manifeste (JSON) :
    "etats": [{"quoi": "en ligne", "mots": {"8C0...": "10"}}]}
 octets : plages changées (fin exclue). fonctions : celles dont l'effet change exprès. memoire (facultatif) : seules
 adresses où l'écart est permis ; [X] est le mot rangé en X. nouveau : code ajouté en zone libre.
+lectures (facultatif) : la fonction peut lire le matériel moins souvent (essais aux pointeurs absurdes) ; pas l'écrire autrement.
+admis (facultatif, à côté de changements) : [{"fonction": "...", "variante": 13, "raison": "..."}], un essai précis dont l'écart est
+expliqué ; s'il ne sert pas, c'est une faute.
 etats (facultatif) : tous les essais sont refaits avec ces mots posés en mémoire (le vidage de départ est hors ligne, en ville)."""
 import bisect
 import collections
@@ -52,7 +55,7 @@ def lire_manifeste(source):
         noms.setdefault(n, a)
     out = []
     for i, c in enumerate(d["changements"], 1):
-        inconnu = set(c) - {"quoi", "octets", "fonctions", "memoire", "nouveau"}
+        inconnu = set(c) - {"quoi", "octets", "fonctions", "memoire", "nouveau", "lectures"}
         if inconnu:
             raise Refus(f"changement {i} : clés inconnues {sorted(inconnu)}")
         for n in c.get("fonctions", []):
@@ -62,9 +65,20 @@ def lire_manifeste(source):
             if not re.fullmatch(r"(\[[0-9A-F]{8}\]\+[0-9A-F]+-\+[0-9A-F]+)|([0-9A-F]{8}-[0-9A-F]{8})", m):
                 raise Refus(f"changement {i} : mémoire illisible {m!r}")
         out.append(dict(quoi=c["quoi"], octets=[plage(x) for x in c["octets"]], nouveau=bool(c.get("nouveau")),
-                        fonctions=[noms[n] for n in c.get("fonctions", [])], memoire=c.get("memoire")))
+                        fonctions=[noms[n] for n in c.get("fonctions", [])], memoire=c.get("memoire"),
+                        lectures=bool(c.get("lectures"))))
     etats = [{int(a, 16): int(v, 16) for a, v in e["mots"].items()} for e in d.get("etats", [])]
     return d.get("nom", "?"), out, etats
+
+
+def lire_admis(source):
+    """{(fonction, variante)} du manifeste ; chacun avec une raison."""
+    d = source if isinstance(source, dict) else json.loads(pathlib.Path(source).read_text())
+    noms = {n: a for a, (n, _k) in functions().items()}
+    for x in d.get("admis", []):
+        if set(x) != {"fonction", "variante", "raison"} or not x["raison"] or x["fonction"] not in noms:
+            raise Refus(f"essai admis illisible : {x}")
+    return {(noms[x["fonction"]], x["variante"]) for x in d.get("admis", [])}
 
 
 def corpus(fns=None):
@@ -126,6 +140,7 @@ def _lot(paquet):
             mem = sorted(a for a in wx.keys() | wy.keys() if wx.get(a) != wy.get(a))
             res[f][1].append(dict(variante=v, etat=etat, perdus=perdus, vus=sorted(vus), passe=sorted(passe), issue=(x.issue, y.issue), ou=y.ou,
                                   r0=(kx[1], ky[1]), f0=(kx[2], ky[2]), materiel=kx[3] != ky[3], mem=mem[:4096],
+                                  lectures=kx[3][1] == ky[3][1] and ky[3][0] < kx[3][0],
                                   zones={i: [zone(n, m) for m in chg[i]["memoire"]] for i in passe if chg[i]["memoire"] is not None}))
     fait = [(a, n.couverture(a, b - a)) for a, b in code_neuf]
     return [(f, r[0], r[1]) for f, r in res.items()], fait, touches
@@ -147,7 +162,8 @@ def juger(chg, f, d):
         hors = [a for a in d["mem"] if not any(p <= a < q for p, q in z)]
         if hors:
             return f"{nom} : écrit hors de la mémoire déclarée ({len(hors)} octets, dont {hors[0]:08X})"
-        if d["materiel"] or d["f0"][0] != d["f0"][1] or d["r0"][0] != d["r0"][1]:
+        lu = d["lectures"] and all(chg[i]["lectures"] for i in d["passe"])
+        if d["materiel"] and not lu or d["f0"][0] != d["f0"][1] or d["r0"][0] != d["r0"][1]:
             return f"{nom} : effet autre que la mémoire déclarée ({decrire(d)})"
     return None
 
@@ -190,7 +206,9 @@ def comparer(image, manifeste, segments=None, j=1, fns=None):
             if not any(p <= a and b <= q for a, b in diffs):
                 rap["fautes"].append(f"manifeste : {c['quoi']} : rien n'a changé en {p:08X}-{q:08X}")
     neuf = [pq for c in chg if c["nouveau"] for pq in c["octets"]]
-    inv = invariants.verifier(image, segments, neuf)                             # 3. invariants
+    permis = [plage(m) for c in chg for m in c["memoire"] or [] if m[0] != "["]
+    inv = invariants.verifier(image, segments, neuf, permis=permis)              # 3. invariants
+    admis, servis = lire_admis(manifeste), set()
     reg = invariants.registre()
     rap["fautes"] += [f"invariant {i} rompu ({reg[i]['enonce']}) : {x[0]}" for i, x in inv.items()]
     rap["invariants"] = len(reg)
@@ -226,12 +244,19 @@ def comparer(image, manifeste, segments=None, j=1, fns=None):
             passes |= {i for d in ds for i in d["passe"]}
             if k:
                 lances.add(f)
-            fautes = [x for x in (juger(chg, f, d) for d in ds) if x]
+            fautes = []
+            for d in ds:
+                x = juger(chg, f, d)
+                if x and (f, d["variante"]) in admis:
+                    servis.add((f, d["variante"]))
+                elif x:
+                    fautes.append(x)
             if fautes:
                 rap["fautes"].append(fautes[0] + (f" [{len(fautes)} essais]" if len(fautes) > 1 else ""))
             elif ds:
                 direct = any(f in c["fonctions"] for c in chg)
                 rap["voulus" if direct else "propages"][functions()[f][0]] += len(ds)
+    rap["fautes"] += [f"essai admis pour rien : {functions()[f][0]}, variante {v}" for f, v in sorted(admis - servis) if fns is None or f in fns]
     touchees = {f for f in (proprio(a) for a, _b in diffs) if f} | {a for c in chg for a in c["fonctions"]}
     rap["non_lancees"] = sorted(functions()[f][0] for f in touchees - lances)
     rap["sans_effet_vu"] = [c["quoi"] for i, c in enumerate(chg, 1) if c["fonctions"] and i - 1 not in passes]

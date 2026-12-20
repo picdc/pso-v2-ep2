@@ -110,6 +110,8 @@ static void wr(Cpu *c, u32 a, u32 v, int n) {
     s64 o = off(a);
     if (c->outcome) return;
     if (o < 0 || (a & (n - 1))) { if (c->hw && !(a & (n - 1)) && ishw(a)) { c->hwn++;
+            /* kmSetUserClipping 8C3CAD4A envoie 8 mots ; 1 à 3 sont des restes de pile, que le TA ne lit pas (docs/dc/302 §4) */
+            if (c->pr == 0x8C3CAE3A && (a & 31) >= 4 && (a & 31) < 16) return;
             c->hwhash = ((c->hwhash ^ a) * 16777619u ^ (n == 4 ? v : v & ((1u << 8 * n) - 1))) * 16777619u; return; }
         bad(c, a); return; }
     u32 pg = o / PAGE;

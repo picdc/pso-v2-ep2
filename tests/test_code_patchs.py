@@ -43,7 +43,8 @@ def code_ranges():
     return {"newserv": NEWSERV_USED, "talon": (0x8C296D00, 0x8C296D00 + size),
             "156": (0x8C296E00, 0x8C296E00 + len(link156()[0])), "157": (0x8C297040, 0x8C297040 + len(link157()[0])),
             "170": (0x8C297680, 0x8C297680 + len(link170()[0])),
-            "180": (0x8C298280, mod("chrono180").STATE[1])}                  # afficheur de temps : code puis état
+            "180": (0x8C298280, mod("chrono180").STATE[0]),                  # afficheur de temps : code, puis état
+            "180 état": mod("chrono180").STATE}
 
 
 def audit(img, code, words):

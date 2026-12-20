@@ -1,0 +1,30 @@
+{
+ "nom": "Test des murs plus rapide (180, lot 4), seul",
+ "changements": [
+  {
+   "quoi": "csn_vector_test_cell_polys réécrite sur place, mêmes résultats ; les vecteurs de travail 8C4800A0 à 8C48013F ne sont plus écrits, personne ne les relit (docs/dc/302)",
+   "octets": [
+    "8C011960-8C011B94"
+   ],
+   "fonctions": [
+    "csn_vector_test_cell_polys"
+   ],
+   "memoire": [
+    "8C4800A0-8C480140"
+   ],
+   "lectures": true
+  }
+ ],
+ "admis": [
+  {
+   "fonction": "TObjHotEyeLine_find_ground_point",
+   "variante": 13,
+   "raison": "segment tiré au hasard, de x = 16 milliards à 0 : plus de précision, hors de toute carte (docs/dc/302 §3)"
+  },
+  {
+   "fonction": "npc_raycast_wall",
+   "variante": 58,
+   "raison": "segment tiré au hasard, de x = 66 milliards à 0 : plus de précision, hors de toute carte (docs/dc/302 §3)"
+  }
+ ]
+}

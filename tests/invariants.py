@@ -289,9 +289,14 @@ def tables_reseau_quetes(j):
             yield f"opcode de quête {i:03X} : {d:08X}, {h:08X}"
 
 
-def verifier(image=None, segments=None, neuf=(), ids=None, mutation=None, assez=6):
-    """{id: [fautes]} des règles qui ne tiennent pas. mutation = (adresse, octets) posée avant chaque règle."""
+PERMIS = []
+
+
+def verifier(image=None, segments=None, neuf=(), ids=None, mutation=None, assez=6, permis=()):
+    """{id: [fautes]} des règles qui ne tiennent pas. mutation = (adresse, octets) posée avant chaque règle.
+    permis : [(début, fin)] de la mémoire où l'image peut écrire autre chose que l'original (tests/comparer.py)."""
     out = {}
+    PERMIS[:] = permis
     for ident, f in REGLES.items():
         if ids and ident not in ids:
             continue

@@ -36,6 +36,16 @@ Demande de l'utilisateur : « J'aimerais que toute la partie import de l'épisod
 - Contrôle `../scratch/p150/verify.sh` : zone144, enemy145, weapon146, space147, zones148, GDI de base et de
   démonstration **identiques**. Essai Flycast et console : l'utilisateur. Doc : `docs/dc/255-zone-ep2-1.md`.
 
+## 2026-12-12 — Étude de la RAM (phase 151) et mouvements 0x2001 (phase 153)
+
+_Entrée écrite après coup, le 2026-12-20, d'après les commits et les docs._
+- Phase 151, à la demande de l'utilisateur (« regarde si la différence de RAM pourrait avoir un vrai impact ») : étude
+  sans image. Seuls les Fonds marins bloquent ; la RAM son est coûteuse ; la VRAM n'est pas un problème.
+- Phase 153 : mouvements NJM 0x2001 et 0x2005 (quaternions) et caméras lus et écrits ; aller-retour identique à l'octet
+  (DC 1 466, GC 4 551). `jungle01` et `seabed01/02` se convertissent.
+- L'estimateur du tampon `d.rel` surestimait : corrigé, il tombe juste sur 5 vidages. Chiffres de la RAM remesurés.
+- Docs : `docs/11-etude-ram.md`, `docs/09-cartes.md` §10. Outils : `tools/study/`.
+
 ## 2026-12-12 — Vrais ennemis de l'épisode II dans la Montagne (phase 154, Z4 lot 2)
 
 Demande de l'utilisateur : importer les ennemis au lieu de les remplacer par ceux de l'Ep1.
@@ -364,3 +374,12 @@ Demande de l'utilisateur : une version de newserv qui corresponde à notre modif
 - Mesuré : combat de 60 entrées de script, coque, articulation et mort par de vrais coups de sabre ; tas rendu en ville
   identique (2 109 696 ; 160 octets de moins tant que le joueur est empoisonné) ; tas libre pendant le combat 1,26 Mo.
 - `zone154.NO_SKY` : carte sans fichiers de ciel. `is_boss_area` (168) accepte les variantes 6 et 7.
+
+## 2026-12-20 — Deux études mises par écrit : newserv et les quêtes du Labo
+
+Données d'abord dans la discussion seulement ; l'utilisateur a demandé de les garder. Aucun code, aucun essai en jeu.
+- `docs/14-newserv-contenu-ajoute.md` : ce que newserv accepte d'une Ver.2 avec du contenu ajouté, et ce qu'il faut
+  adapter (zones, monstres, butin, objets).
+- `docs/15-quetes-labo.md` : les 18 quêtes 5-1 à 8-3. Huit n'ont que des monstres déjà dans la Ver.2 ; 5-1 est la
+  première à essayer.
+- Journal complété pour les phases 151 et 153.

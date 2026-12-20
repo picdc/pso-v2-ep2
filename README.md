@@ -49,6 +49,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [08-gj](docs/08-gj.md) : format GJ (Ninja GC) et conversion en Ninja chunk (F6) ;
   - [09-cartes](docs/09-cartes.md) : cartes `n.rel`, `d.rel`, `c.rel`, `t.rel`, `r.rel`, `.tam` (F7) ;
   - [10-sons](docs/10-sons.md) : bruitages MusyX (GC) → banques MLT (DC) (F8).
+  - [14-newserv-contenu-ajoute](docs/14-newserv-contenu-ajoute.md) : ce que newserv accepte d'un jeu modifié.
+  - [15-quetes-labo](docs/15-quetes-labo.md) : les 18 quêtes du Labo, ce qui manque pour chacune.
 
 ## Reproduire l'extraction
 

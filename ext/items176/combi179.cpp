@@ -48,7 +48,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 13, TOOLS = 8, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 17, TOOLS = 12, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },       // Moola : Cane -> SUMMIT MOON
@@ -62,7 +62,11 @@ static const Combi179 combis[COMBIS] = {
     { 0x26, { 0x00, 0x06, 0x03 }, { 0x00, 0x1C, 0x00 }, 255, 80 },       // Railgun
     { 0x26, { 0x00, 0x06, 0x04 }, { 0x00, 0x1C, 0x00 }, 255, 90 },       // Raygun
     { 0x27, { 0x01, 0x02, 0x3A }, { 0x01, 0x02, 0x3F }, 255, 255 },      // Amplifier of Resta : RECOVERY BARRIER -> RESTA MERGE
+    { 0x2D, { 0x01, 0x02, 0x3A }, { 0x01, 0x02, 0x42 }, 255, 255 },      // Anti -> ANTI MERGE (phase 186)
+    { 0x2E, { 0x01, 0x02, 0x3B }, { 0x01, 0x02, 0x43 }, 255, 255 },      // Shifta : ASSIST BARRIER -> SHIFTA MERGE
+    { 0x2F, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x44 }, 255, 255 },      // Foie : RED BARRIER -> FOIE MERGE
     { 0x28, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x40 }, 255, 255 },      // Barta : BLUE BARRIER -> BARTA MERGE
+    { 0x30, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x45 }, 255, 255 },      // Gibarta -> GIBARTA MERGE
     { 0x29, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x41 }, 255, 255 },      // Zonde : YELLOW BARRIER -> ZONDE MERGE
 };
 
@@ -70,6 +74,8 @@ static void read_item(void *it, ItemData *d) {
     ItemData_clear(d);
     ((long (*)(void *, ItemData *))((Object *)it)->vtable[0x84 / 4])(it, d);
 }
+
+static long is_gift(ItemData *d) { return d->b2 >= GIFT_FIRST && d->b2 <= GIFT_LAST; }
 
 static long is_tool(ItemData *d) {
     return d->type == 3 && d->group == 0x0E && d->b2 >= TOOL_FIRST && d->b2 < TOOL_FIRST + TOOLS;
@@ -113,7 +119,7 @@ extern "C" long ext179_usable(Object *p, ItemData *d) {
     ItemData piece;
     if (!is_tool(d))
         return 1;
-    return d->b2 >= GIFT_FIRST ? ext185_usable(p, d) : find(p, d, &piece) != 0;
+    return is_gift(d) ? ext185_usable(p, d) : find(p, d, &piece) != 0;
 }
 
 // Méthode « use » (+0xB0) de ces outils. Seul le joueur qui s'en sert agit : les autres reçoivent ses sous-commandes.
@@ -126,7 +132,7 @@ extern "C" void ext179_use(Object *self) {
     if (!p)
         return;
     read_item(self, &tool);
-    if (tool.b2 >= GIFT_FIRST) {
+    if (is_gift(&tool)) {
         ext185_use(self, &tool);
         return;
     }

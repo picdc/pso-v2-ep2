@@ -540,3 +540,11 @@ Doc : `docs/dc/310-choix-episode.md`. Étape 1 du plan 18. Écran « Episode 1 /
 
 Doc : `docs/dc/311-place-extension.md`. Nos 200 fichiers passent dans `/PSO/EP2`, avec une petite table. Celle de 45 Ko (phase 168) disparaît.
 Libre : 19 072 → 52 480 octets. Les boss pèsent 165 Ko et ne sont jamais ensemble : leur code dans un seul emplacement est l'étape suivante.
+
+## 2026-12-20 — Phase 186 : objets du Vaisseau
+
+Doc : `docs/dc/304-objets-vaisseau.md`. Douze objets : GUILTY LIGHT, DB's SWORD 3070, GREENILL et REDRIA CARD, quatre amplificateurs,
+quatre MERGE.
+- Portée de Shifta et d'Anti × 2, Foie et Gibarta × 1,3 : mesurés dans Flycast, chacun avec son seul MERGE.
+- ItemPMT à 512 octets de son tampon : à agrandir avant la zone suivante, avec les numéros de modèles.
+- Suite complète : 540 tests, 0 échec, 17 sautés. À deux joueurs et sur console : non vérifié.

@@ -49,12 +49,16 @@ long item_texture_request(short id, unsigned char a, unsigned char b, long c);  
 // @sym 8C021EF8 get_player_by_id
 // @sym 8C19373C item_texture_request
 
-enum { MERGES = 3, MERGE_FIRST = 0x3F, VTABLE = 50, ACTIVATE = 46, NODE = 36 };
+enum { MERGES = 7, MERGE_FIRST = 0x3F, VTABLE = 50, ACTIVATE = 46, NODE = 36 };
 
 static const Merge183 merges[MERGES] = {
-    { 0xEE, 0xF4, 15, 1.0f },        // RESTA MERGE
-    { 0xEF, 0xF5, 3, 0.3f },         // BARTA MERGE
-    { 0xF0, 0xF6, 6, 0.3f },         // ZONDE MERGE
+    { 0xF1, 0xF7, 15, 1.0f },        // RESTA MERGE
+    { 0xF2, 0xF8, 3, 0.3f },        // BARTA MERGE
+    { 0xF3, 0xF9, 6, 0.3f },        // ZONDE MERGE
+    { 0xF4, 0xFA, 16, 1.0f },        // ANTI MERGE (phase 186)
+    { 0xF5, 0xFB, 13, 1.0f },        // SHIFTA MERGE
+    { 0xF6, 0xFC, 0, 0.3f },        // FOIE MERGE
+    { 0xF7, 0xFD, 4, 0.3f },        // GIBARTA MERGE
 };
 
 static unsigned long vtable[VTABLE];
@@ -106,12 +110,12 @@ extern "C" float ext183_power(Object *p, long tech, float power) {
     return power + (power + mst * 0.5f) * gain;
 }
 
-// Réglage d'une entrée du curseur de visée : le jeu d'abord, puis la portée de Resta. Recompiler la fonction du jeu ne
+// Réglage d'une entrée du curseur de visée : le jeu d'abord, puis la portée de Shifta, Resta et Anti. Recompiler la fonction du jeu ne
 // marcherait pas : son « switch » saute par une table qui ramène dans le code d'origine.
 extern "C" void ext183_lockon_configure(LockOnCursor *c, Object *p, long k, short type, short id) {
     LockOn_configure_entry_for_action(c, p, k, type, id);
-    if (p && type == 3 && id == 15) {
+    if (p && type == 3 && (id == 13 || id == 15 || id == 16)) {
         LockOnEntry *e = &c->entries[k];
-        e->range += (e->range - e->back) * ext183_gain(p, 15);
+        e->range += (e->range - e->back) * ext183_gain(p, id);
     }
 }

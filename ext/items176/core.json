@@ -141,6 +141,38 @@
       ]
     },
     {
+      "proof": "tests/mwshc/units/TTecFoie.cpp",
+      "func": "init_params",
+      "orig": "8C0B1448",
+      "label": "ext186_foie_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B1448 init_params__8TTecFoie\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B1448 init_params__8TTecFoie\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(0, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(0, params.power);\n    params.power = ext183_power(owner, 0, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecGiBarta.cpp",
+      "func": "init_params",
+      "orig": "8C0B1F5C",
+      "label": "ext186_gibarta_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B1F5C init_params__11TTecGiBarta\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B1F5C init_params__11TTecGiBarta\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(4, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(4, params.power);\n    params.power = ext183_power(owner, 4, params.power);\n"
+        }
+      ]
+    },
+    {
       "proof": "tests/mwshc/units/TItemProShield.cpp",
       "func": "TItemProShield_create",
       "orig": "8C0E85D8",
@@ -152,7 +184,7 @@
         },
         {
           "find": "    unsigned char t = item[2];\n",
-          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x42) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
+          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x46) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
         }
       ]
     }
@@ -182,22 +214,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000276",
+      "value": "00000282",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "000000F7",
-      "comment": "ItemTexture.afs : 235 -> 247 fichiers"
+      "value": "000000FE",
+      "comment": "ItemTexture.afs : 235 -> 254 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "000000F0",
-      "comment": "ItemModel.afs : 228 -> 240 fichiers"
+      "value": "000000F7",
+      "comment": "ItemModel.afs : 228 -> 247 fichiers"
     },
     {
       "kind": "word",
@@ -281,6 +313,16 @@
       "kind": "detour",
       "at": "8C0BBB58",
       "target": "ext183_zonde_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B1448",
+      "target": "ext186_foie_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B1F5C",
+      "target": "ext186_gibarta_init_params"
     },
     {
       "kind": "detour",

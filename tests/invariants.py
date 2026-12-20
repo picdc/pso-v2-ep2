@@ -317,3 +317,4 @@ import invariants_objets  # noqa: E402,F401
 import invariants_reseau  # noqa: E402,F401
 import invariants_quetes  # noqa: E402,F401
 import invariants_moteur  # noqa: E402,F401
+import invariants_menus  # noqa: E402,F401

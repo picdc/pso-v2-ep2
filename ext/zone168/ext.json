@@ -1,0 +1,9 @@
+{
+  "name": "zone168",
+  "comment": "Phase 168 (docs/dc/281-arene-gryphon.md) : zone168.cpp avec des doublures (selftest168.cpp) ; sert aux tests (tests/test_zone168.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest168.cpp"],
+  "include": ["core.json"]
+}

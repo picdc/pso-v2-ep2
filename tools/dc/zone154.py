@@ -107,6 +107,9 @@ EXTRA_SE = []                        # sons GC ajoutés après le lot B dans la 
 EDIT_MLT = None                      # fonction(mlt, MLT, gt, groupes, modèle, say) -> banques changées par elle
 EXTRA_MAPS = []                      # autres cartes GC, dans le même dossier : base (même PVM que zone152.MAP) ou (PVM, base)
 LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante de carte ; vide : zone152.GC_ZONE pour toutes
+ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
+DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
+DIR_STRICT = False                   # arrêter si un répertoire dépasse (phase 168 ; les images 152 à 167 dépassaient)
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
 EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
@@ -207,6 +210,8 @@ def work_manifest(work, sources):
                     n += 1
         if EXTRA_MAPS and t["name"].startswith("map_variations_"):
             t["entries"]["18"]["words"]["1"] = f"{1 + len(EXTRA_MAPS):08X}"
+        if t["name"] in ZONE_WORDS:
+            t["entries"]["18"].setdefault("words", {}).update(ZONE_WORDS[t["name"]])
         if OBJ_ASSETS and t["name"] == "area_object_asset_lists":
             t["entries"]["18"] = {"words": {"0": "&" + OBJ_ASSETS[0]}}
     if n != 2:
@@ -598,6 +603,24 @@ def check_quest(iso, rom, gc_e, say, floor=FLOOR, base="MAP_JUNGLE04_00", want=N
 # Budget
 # ---------------------------------------------------------------------------------------------
 
+def dir_counts(files):
+    """{répertoire: entrées}, « . », « .. » et sous-dossiers compris."""
+    subs = {}
+    for p in files:
+        parts = p.strip("/").split("/")
+        for i in range(len(parts)):
+            subs.setdefault("/" + "/".join(parts[:i]), set()).add(parts[i])
+    return {d: len(s) + 2 for d, s in subs.items()}
+
+
+def check_dirs(files, say):
+    """Au-delà de DIR_MAX, le jeu ne voit pas les derniers fichiers du répertoire."""
+    over = {d: n for d, n in dir_counts(files).items() if n > DIR_MAX}
+    top = max(dir_counts(files).items(), key=lambda x: x[1])
+    say(f"- répertoires : au plus {top[1]} entrées ({top[0]}) pour {DIR_MAX} : {'NON ' + str(over) if over else 'oui'}")
+    return not over
+
+
 def budget(work, mapdir, iso, bmls, pts, mlt_end, mlt_info, cnt, say):
     sys.path.insert(0, str(EP2 / "tools" / "study"))
     import zone_model                                   # noqa: E402
@@ -781,6 +804,7 @@ def main():
     ok = gdi_build.check(res["gdi"], None, res["expected"], say=lambda s="": say("GDI : " + s))
     say("contrôles sur le GDI écrit :")
     back = gdi_build.GdiIso(res["gdi"])
+    ok &= check_dirs(back.files, say) or not DIR_STRICT
     bj = back.read_file("DP_ADDRESS.JPN")
     ref = gdi_build.gd_fix_file("/DP_ADDRESS.JPN", repl["DP_ADDRESS.JPN"])[0]
     pk = (reloc / "ext" / "package.bin").read_bytes()

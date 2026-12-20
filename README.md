@@ -96,7 +96,7 @@ python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUI
 
 Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
 
-## Images DC (phases 140, 142–149, 152, 154–157, 159, 161, 163–167)
+## Images DC (phases 140, 142–149, 152, 154–157, 159, 161, 163–168)
 
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
@@ -116,6 +116,7 @@ python3 -I tools/dc/zone164.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone165.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, avec ses rochers et son herbe (165)
 python3 -I tools/dc/zone166.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Jungle Nord et Centre de contrôle (166)
 python3 -I tools/dc/zone167.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus une quête : Jungle Est et Côte, Mericarol, Gi Gue (167)
+python3 -I tools/dc/zone168.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Gal Gryphon dans son arène (168)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

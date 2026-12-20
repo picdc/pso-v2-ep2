@@ -49,6 +49,13 @@ def guide(a):
     for i, (_name, k) in enumerate(AREAS):
         go = [40 + first + j for j in range(k)]
         a.label(60 + i)
+        if k == 1:                                       # un seul parcours : départ sans deuxième liste
+            a.op("mesend")
+            a.regs(zone164.R_GO, 0, zone164.ROUTES[first][0])
+            a.op("go_floor", zone164.R_GO, zone164.R_GO + 1)
+            a.op("ret")
+            first += 1
+            continue
         a.op("list", zone164.R_PICK, "\n".join([f"Route {j + 1}" for j in range(k)] + ["Any route", "Stay here"]))
         zone164.jump(a, zone164.R_PICK, go + [70 + i])
         a.op("mesend")

@@ -147,7 +147,16 @@ static void give(void *q) {
 }
 void *THeap_heap_alloc(THeap *h, unsigned long n) { return take(n); }
 void THeap_heap_free(THeap *h, void *p) { give(p); }
-void *syMalloc_wrap(unsigned long n) { return take(n); }
+// tampon provisoire de la motion d'entrée : pas de place réelle, seulement compté
+static long big_tmp, big_tmp_n;
+void *nj_texture_buffer = &nj_texture_buffer;
+void *syMalloc_wrap(unsigned long n) {
+    if (n != 0x70000)
+        return take(n);
+    big_tmp_n++;
+    return big_tmp++ ? 0 : &big_tmp;
+}
+void syFree_wrap(void *p) { if (p == &big_tmp) big_tmp--; else give(p); }
 static void zero(void *p, unsigned long a, unsigned long b) {
     for (; a < b; a++)
         ((char *)p)[a] = 0;
@@ -394,12 +403,13 @@ void enemy_turn_and_move_stop_snap_floor(void *o, long turn, float speed) {
 // ---- jeu ---------------------------------------------------------------------------------------
 static GryPlayer player;
 static long bml_fail, bml_released, hit_lists;
-static const BmlDesc168 *bml_desc;
+static const BmlDesc168 *bml_desc, *bml_intro;
+static void *intro_buffer;                         // nj_texture_buffer vu par le chargement de la motion d'entrée
 static long objs[2][4];
 static NjTexName tex[3];
 static NjTexList texlist0 = { tex, 3 };
 static BmlEntry entries[2];
-static MotionEntry motions[27];
+static MotionEntry motions[27], rest[26];           // rangs du BML GC ; rangs du BML DC sans la motion d'entrée
 static long bp_idx[16], bp_n;
 static void *cur_attack;
 static long attack_of[5];
@@ -420,7 +430,17 @@ static unsigned long draw_flag;
 
 void TBinModel_load_bml(void *m, long flags, const void *desc, long a, long b, long c) {
     BinModel *bm = (BinModel *)m;
+    if (((const BmlDesc168 *)desc)->model_count == 0) {
+        bml_intro = (const BmlDesc168 *)desc;
+        intro_buffer = nj_texture_buffer;
+        bm->entry = 0;
+        motions[7].motion = (NjMotion *)&texlist0;          // non nul, jamais lu
+        bm->motion = bml_fail == 1 ? 0 : motions + 7;       // la motion 7 du BML GC
+        return;
+    }
     bml_desc = (const BmlDesc168 *)desc;
+    for (long k = 0; k < 26; k++)
+        rest[k] = motions[k + (k >= 7)];
     bm->entry = 0;
     bm->motion = 0;
     if (bml_fail)
@@ -430,8 +450,9 @@ void TBinModel_load_bml(void *m, long flags, const void *desc, long a, long b, l
         entries[i].texlist = &texlist0;
     }
     bm->entry = entries;
-    bm->motion = motions;
+    bm->motion = rest;
 }
+void TBinModel_reset(void *m) { ((BinModel *)m)->entry = 0; ((BinModel *)m)->motion = 0; }
 void TBinModel_release(void *m, long a) { bml_released++; give(m); }
 static void *bp_get(long k, unsigned long *p) { bp_idx[bp_n++ & 15] = k; return p; }
 void *battle_param_get_stats(long k) { return bp_get(k, table); }
@@ -800,13 +821,19 @@ long selftest_main(unsigned long *out) {
     // 1. chargement manqué : pas de boss
     bml_fail = 1;
     ext168_gryphon_load_assets();
-    check(1, make(0) == 0 && bml_released == 1 && live == 0);
+    long no_intro = make(0) == 0 && bml_released == 1 && live == 0;
+    bml_fail = 2;                                   // la motion d'entrée seule
+    ext168_gryphon_load_assets();
+    check(1, no_intro && make(0) == 0 && bml_released == 3 && live == 0 && big_tmp == 0 && big_tmp_n == 2
+             && nj_texture_buffer == &nj_texture_buffer);
 
     // 2. chargement : descripteur, HUD et radar cachés
     bml_fail = 0;
     ext168_gryphon_load_assets();
-    check(2, bml_desc->model_count == 2 && bml_desc->motion_count == 27 && same(bml_desc->file, "zone168_gryphon.bml")
-             && same(bml_desc->models[1], "boss5_ss_body.nj") && same(bml_desc->motions[26], "tunout_boss5_s_body.njm")
+    check(2, bml_desc->model_count == 2 && bml_desc->motion_count == 26 && same(bml_desc->file, "zone168_gryphon.bml")
+             && same(bml_desc->models[1], "boss5_ss_body.nj") && same(bml_desc->motions[25], "tunout_boss5_s_body.njm")
+             && bml_intro->motion_count == 1 && same(bml_intro->motions[0], "op_boss5_s_body.njm")
+             && intro_buffer == &big_tmp && nj_texture_buffer == &nj_texture_buffer && big_tmp == 0
              && window0.block_flags == 1 && radar0.flags == 0x10);
 
     // 3. paramètres de combat
@@ -1213,13 +1240,13 @@ long selftest_main(unsigned long *out) {
         all &= fight(i * 2, 12000, &dead) && dead;
     for (i = 0; i < 12; i++)
         TObject_run_tasks(&root_ptcl);
-    check(39, all && reward == 5 && live == 1 && bad_free == 0 && bolt_bad == 0 && ptcl_live == 0 && listed == 0 && hit_lists == 0
+    check(39, all && reward == 5 && live == 2 && bad_free == 0 && bolt_bad == 0 && ptcl_live == 0 && listed == 0 && hit_lists == 0
               && live_max < 250 && bytes_max < 0xC000 && ext168_gryphon_get() == 0);
 
     // 40. libération
     ext168_gryphon_release_assets();
     ext168_gryphon_release_assets();
-    check(40, bml_released == 2 && live == 0 && bad_free == 0 && make(0) == 0);
+    check(40, bml_released == 5 && live == 0 && bad_free == 0 && make(0) == 0);
     return nres;
 }
 

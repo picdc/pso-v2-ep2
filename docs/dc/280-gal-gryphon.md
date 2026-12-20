@@ -21,7 +21,8 @@ Inclure `ext/enemy168/core.json` et le `gc_data168.cpp` généré (il remplace `
 | création | type 0xC0 → `ext168_gryphon_create` |
 | ressources | `ext168_gryphon_load_assets`, `ext168_gryphon_release_assets` |
 
-- Fichier disque : `/PSO/ZONE168_GRYPHON.BML`, 939 744 octets. Fait de `bm_boss5_gryphon.bml`, sans ses deux modèles
+- Fichiers disque : `/PSO/ZONE168_GRYPHON.BML`, et `/PSO/ZONE168_GRINTRO.BML` pour la motion d'entrée (trop grande pour le
+  tampon du chargeur, `281-arene-gryphon.md` §3). Faits de `bm_boss5_gryphon.bml`, sans ses deux modèles
   `lo_` (écran partagé).
 - Sons : vingt entrées de plus dans la banque 3 (`add_sounds(m, gc, say, first)`). Le premier numéro est 0x40. Pour
   le changer, changer aussi `EXT168_SE` dans `enemy168.h`.
@@ -169,6 +170,9 @@ n'y a **ni interrupteur ni téléporteur** dans ce fichier. `map_boss05d.dat` a 
 seize 0x240. `map_boss05jm.evt` a un seul événement.
 
 ## 9. Supposé, à voir en jeu
+
+_Essayé en jeu depuis, dans l'arène : `281-arene-gryphon.md` §4. L'objet 0x0008 est `TObjEvtCollision` (déclencheur de
+l'événement 1), pas du brouillard._
 
 - Les nœuds capturés donnent le corps, les pieds, les ailes, la bouche et la corne. Leur place à l'écran n'est pas vue.
 - L'ombre aplatie, le fondu derrière un pied, la courbe des éclairs et la taille des particules.

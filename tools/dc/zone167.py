@@ -154,6 +154,9 @@ class Patched:
         return self.repl[p] if p in self.repl else self.iso.read_file(p)
 
 
+EXTRA_FILES = {}                     # autres fichiers du disque, hors du calcul de mémoire de la jungle
+
+
 def quest_files(S, iso, rom, mapdir, say):
     add, rep = zone164.quest_files(S, iso, rom, mapdir, say)
     real, menu = zone144.patch_menu, {p: append_menu(b, QUEST) for p, b in rep.items()}
@@ -167,6 +170,7 @@ def quest_files(S, iso, rom, mapdir, say):
         raise SystemExit("les deux quêtes ont un fichier en commun")
     say(f"menu de la guilde : {QUEST.name} au rang {sorted({k for _b, k in menu.values()})}")
     add.update(more)
+    add.update(EXTRA_FILES)
     return add, {p: b for p, (b, _k) in menu.items()}
 
 

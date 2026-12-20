@@ -39,6 +39,7 @@ GUIDE_AT = ((-40, -8), (-45, -15), (-60, -15), (-45, -30))       # places essay�
 OPS = {"message": (0x50, "LS", 0x8C16D6E8), "list": (0x51, "BS", 0x8C16D7F4), "mesend": (0x5C, "", 0x8C16DB88),
        "switch_jmp": (0x40, "Bn", 0x8C16D658), "get_random": (0x19A, "BB", 0x8C1720A4)}
 R_PICK, R_RAND, R_GO = 40, 42, 44    # registres du guide
+HANDLERS = {}                        # étage -> fonction(asm, sortie) qui écrit le script d'arrivée à la place du commun
 
 
 def exit_first(o, exits):
@@ -126,6 +127,9 @@ def script(triggers):
     a.op("ret")
     for k, t in enumerate(triggers):
         a.label(11 + k)
+        if ROUTES[k][0] in HANDLERS:
+            HANDLERS[ROUTES[k][0]](a, t)
+            continue
         a.op("create_bgmctrl")
         a.op("enable_bgmctrl", zone152.MUSIC)
         a.regs(10, zone152.DROP_AREA)

@@ -6,13 +6,13 @@
 // parent, même type 0xC0, mêmes étapes de phase, même capture des nœuds au rendu, même fin de combat).
 //
 // Objet : TObjEneDD_ST (0x3DC) + champs propres (include/gryphon.h).
-// Vtable : copie de celle de TObjEneDD_ST (8C26DB1C) au chargement ; slots propres : 0..2, 37, 53..59, 69..71,
+// Vtable : copie de celle de TObjEneDD_ST (8C26DB1C) au chargement ; slots propres : 0..2, 13 nom, 37, 53..59, 69..71,
 // 93 phases, 94 sphères, 110 et 111 mode édition : les mêmes que ceux du Dragon.
 // Le boss suit des scripts (tables GC, gc_data168.cpp) : chaque entrée donne une phase, une durée et des
 // paramètres tirés au hasard. La phase 0x21 choisit le script suivant.
 // Étapes d'une phase : 4 entrée, 0 chaque image, 8 chaque image avant 0 (cible), 9 (fin de l'entrée), 5 sortie.
 // @flags -O4
-// @bml168 bm_boss5_gryphon.bml zone168_gryphon.bml
+// @bml168 bm_boss5_gryphon.bml zone168_gryphon.bml zone168_grintro.bml
 // @se168 0x40032D0D 0x4003A817 0x40032306 0x4003A818 0x40033C12 0x40032D10 0x40032D11 0x4003320F 0x40032D0E 0x40032802 0x40032A00 0x40033409 0x4003230C 0x40033203 0x40033204 0x40032D01 0x40032D08 0x40033C13 0x40032516 0x40032D05
 #include "include/enemy168.h"
 #include "include/gryphon.h"
@@ -51,6 +51,10 @@ void THeap_heap_free(THeap *h, void *p);                              // 8C122B3
 // @sym 8C122B3C THeap_heap_free
 void *syMalloc_wrap(unsigned long n);                                 // 8C011ECC
 // @sym 8C011ECC syMalloc_wrap
+void syFree_wrap(void *p);                                            // 8C011EC0
+// @sym 8C011EC0 syFree_wrap
+extern void *nj_texture_buffer;                                       // 8C42D660 : 0x40000 octets
+// @sym 8C42D660 nj_texture_buffer
 void *TObject_ctor(void *o, void *parent);                            // 8C0330E4
 // @sym 8C0330E4 TObject_ctor
 void *TObject_dtor(void *o, short del);                               // 8C03311C
@@ -93,6 +97,8 @@ void TBinModel_load_bml(void *m, long flags, const void *desc, long a, long b, l
 // @sym 8C03D954 TBinModel_load_bml
 void TBinModel_release(void *m, long a);                              // 8C03DF84
 // @sym 8C03DF84 TBinModel_release
+void TBinModel_reset(void *m);                                        // 8C03DF38
+// @sym 8C03DF38 TBinModel_reset
 
 void TObjEnemy_call_init_from_enemy_entry(void *e, void *rec);        // 8C05A388
 // @sym 8C05A388 TObjEnemy_call_init_from_enemy_entry
@@ -267,15 +273,21 @@ void njCalcPoint(void *m, const Vec3f *v, Vec3f *out);                // 8C3CB1C
 static const char gry_class_name[] = "TBoss5Gryphon";
 // ordre du BML GC ; l'outil retire les deux modèles lo_ (écran partagé)
 static const char *const gry_model_names[2] = { "boss5_s_body.nj", "boss5_ss_body.nj" };
-static const char *const gry_motion_names[27] = {
+static const char *const gry_motion_names[26] = {
     "fly_boss5_s_body.njm", "hoe_boss5_s_body.njm", "kakuin_boss5_s_body.njm", "kakuland_boss5_s_body.njm",
-    "kakuout_boss5_s_body.njm", "kaku_boss5_s_body.njm", "land_boss5_s_body.njm", "op_boss5_s_body.njm",
+    "kakuout_boss5_s_body.njm", "kaku_boss5_s_body.njm", "land_boss5_s_body.njm",
     "shot_boss5_s_body.njm", "stand_boss5_s_body.njm", "takeoff_boss5_s_body.njm", "walk_boss5_s_body.njm",
     "huseout_boss5_s_body.njm", "houko_boss5_s_body.njm", "huse_boss5_s_body.njm", "husein_boss5_s_body.njm",
     "dead_boss5_s_body.njm", "kiri_boss5_s_body.njm", "kiriland_boss5_s_body.njm", "kirin_boss5_s_body.njm",
     "kiriout_boss5_s_body.njm", "run_boss5_s_body.njm", "runin_boss5_s_body.njm", "runout_boss5_s_body.njm",
     "tuno_boss5_s_body.njm", "tunoin_boss5_s_body.njm", "tunout_boss5_s_body.njm" };
-static const BmlDesc168 gry_bml = { "zone168_gryphon.bml", gry_model_names, gry_motion_names, 2, 27 };
+static const BmlDesc168 gry_bml = { "zone168_gryphon.bml", gry_model_names, gry_motion_names, 2, 26 };
+// La motion d'entrée fait 448 996 octets une fois décompressée, le tampon de TBinModel_load_bml (nj_texture_buffer)
+// 0x40000 : elle a son fichier, chargé avec un tampon provisoire.
+#define INTRO_BUFFER 0x70000
+#define INTRO_MOTION 7                              // rang dans le BML GC, gardé par la table des motions
+static const char *const gry_intro_names[1] = { "op_boss5_s_body.njm" };
+static const BmlDesc168 gry_intro_bml = { "zone168_grintro.bml", 0, gry_intro_names, 0, 1 };
 
 // motions : mode 1 boucle, 2 suite, 3 arrêt. Le mot 4 du GC (numéro de la motion) est remplacé par motion_index ;
 // 0x80000000 : sans fondu.
@@ -337,7 +349,8 @@ enum { P_FLAP = 0x220, P_LANDING = 0x221, P_FOOT = 0x222, P_CHARGE = 0x202, P_SH
 #define TWO_PI 6.283184f
 #define LOW_FLOOR 6.0f
 
-static BinModel *gry_model;
+static BinModel *gry_model, *gry_intro_model;
+static MotionEntry gry_motion_list[27];              // rangs du BML GC
 static Bp168 gry_bp;
 static void *gry_vt[2 + GRY_VT];
 static Gry *gry_boss;
@@ -349,6 +362,7 @@ static void *gry_dtor(Gry *e, short del);
 static void gry_run_task(Gry *e);
 static void gry_render(Gry *e);
 static void gry_nothing(void *e) {}
+static const char *gry_get_name(Gry *e) { return "Gal Gryphon"; }
 static void gry_run_phase(Gry *e, long phase, long step);
 static void gry_update_spheres(Gry *e);
 static void gry_render_edit_mode(Gry *e);
@@ -369,25 +383,44 @@ static void gry_hud_lock(long on) {                 // fenêtres et radar caché
     }
 }
 
+void ext168_gryphon_release_assets(void);
 void ext168_gryphon_load_assets(void) {
     long i;
-    BinModel *m = (BinModel *)syMalloc_wrap(0x440);
     gry_boss = 0;
-    if (m)
-        TBinModel_load_bml(m, 1, &gry_bml, 0, 0, 0);
-    gry_model = m;
-    if (m && (m->entry == 0 || m->motion == 0 || m->entry[0].object == 0)) {
-        TBinModel_release(m, 1);                    // fichier absent ou illisible : pas de boss
-        gry_model = 0;
+    gry_model = 0;
+    BinModel *m = gry_intro_model = (BinModel *)syMalloc_wrap(0x440);
+    void *big = syMalloc_wrap(INTRO_BUFFER);
+    if (m) {
+        m->motion = 0;
+        if (big) {
+            void *old = nj_texture_buffer;
+            nj_texture_buffer = big;
+            TBinModel_load_bml(m, 1, &gry_intro_bml, 0, 0, 0);
+            nj_texture_buffer = old;
+        } else {
+            TBinModel_reset(m);
+        }
     }
-    if (gry_model == 0)
+    if (big)
+        syFree_wrap(big);
+    if (m && m->motion && m->motion[0].motion) {
+        gry_model = m = (BinModel *)syMalloc_wrap(0x440);
+        if (m)
+            TBinModel_load_bml(m, 1, &gry_bml, 0, 0, 0);
+    }
+    if (gry_model == 0 || m->entry == 0 || m->motion == 0 || m->entry[0].object == 0) {
+        ext168_gryphon_release_assets();            // fichier absent ou illisible : pas de boss
         return;
+    }
+    for (i = 0; i < 27; i++)
+        gry_motion_list[i] = i == INTRO_MOTION ? gry_intro_model->motion[0] : m->motion[i - (i > INTRO_MOTION)];
     ext168_bp_get(&gry_bp);
     for (i = 0; i < 2 + 110; i++)
         gry_vt[i] = TObjEneDD_ST_vtable[i];
     gry_vt[2 + 0] = (void *)gry_dtor;
     gry_vt[2 + 1] = (void *)gry_run_task;
     gry_vt[2 + 2] = (void *)gry_render;
+    gry_vt[2 + 13] = (void *)gry_get_name;          // nom de la cible ; celui du parent vient de la table du Dragon
     gry_vt[2 + 37] = (void *)gry_nothing;           // search_target
     for (i = 53; i < 60; i++)
         gry_vt[2 + i] = (void *)gry_nothing;        // statuts : poison, paralysie, lenteur, confusion, gel, choc
@@ -405,6 +438,10 @@ void ext168_gryphon_release_assets(void) {
     if (gry_model) {
         TBinModel_release(gry_model, 1);
         gry_model = 0;
+    }
+    if (gry_intro_model) {
+        TBinModel_release(gry_intro_model, 1);
+        gry_intro_model = 0;
     }
 }
 
@@ -1926,7 +1963,7 @@ void *ext168_gryphon_create(void *rec) {
     TObjEnemy_setup_collision_spheres(e, s, 10);
     e->motion_ctrl = 0;
     e->motion_table = gry_motions;
-    e->motion_list = gry_model->motion;
+    e->motion_list = gry_motion_list;
     e->motion_index = M_STAND;
     TObjMotion_set_motion(e, e->motion_index);
     TObjEnemy_init_battle_params(e, gry_bp.stats, gry_bp.attack[AT_BASE], gry_bp.resist);

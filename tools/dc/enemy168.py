@@ -78,6 +78,8 @@ selftest_buf:\t.zero\t4096
 """
 
 
+TEX_BUFFER = 0x40000                     # nj_texture_buffer (8C42D660) : tampon de décompression de TBinModel_load_bml
+
 def _load(name):
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     m = importlib.util.module_from_spec(spec)
@@ -194,7 +196,7 @@ def convert_models(gc, work, say=print):
     sys.path.insert(0, str(EP2 / "tools"))
     from convert import bml                              # noqa: E402
     gc, work = pathlib.Path(gc), pathlib.Path(work)
-    gname, dname = tag("bml168")[:2]
+    gname, dname, iname = tag("bml168")[:3]
     src, tmp = gc / gname, work / ("conv_" + dname)
     r = subprocess.run([sys.executable, "-I", str(EP2 / "tools" / "convert" / "cli.py"), "conv", str(src), str(tmp),
                         "--log", str(work / (dname + ".log.json"))], capture_output=True, text=True)
@@ -205,16 +207,27 @@ def convert_models(gc, work, say=print):
     for e in arc.entries:
         if e.name.endswith(".gj"):
             e.name = e.name[:-3] + ".nj"
-    data = bml.write(arc, False)
-    back = [e.name for e in bml.read(data, False).entries]
-    want = re.findall(r'"([\w]+\.njm?)"', (EXT / "gryphon.cpp").read_text())
-    if back != want:
-        raise SystemExit(f"{dname} : entrées {back}, attendu {want}")
-    out = work / dname.upper()
-    out.write_bytes(data)
-    say(f"modèle : {gname} ({src.stat().st_size} octets GC) -> /PSO/{out.name} {len(data)} octets, sha1 "
-        f"{sha1(data)[:12]}… ; {len(back)} entrées dans l'ordre du descripteur")
-    return {"/PSO/" + out.name: data}
+    # une entrée trop grande pour le tampon du jeu a son propre fichier (INTRO_BUFFER, gryphon.cpp)
+    big = [e for e in arc.entries if e.dsize > TEX_BUFFER]
+    src_cpp = (EXT / "gryphon.cpp").read_text()
+    want = re.findall(r'"([\w]+\.njm?)"', src_cpp)
+    limit = int(re.search(r"#define INTRO_BUFFER (0x\w+)", src_cpp)[1], 16)
+    names = [e.name for e in arc.entries if e not in big] + [e.name for e in big]
+    if names != want or len(big) != 1 or big[0].dsize > limit or any(e.tex_dsize > TEX_BUFFER for e in arc.entries):
+        raise SystemExit(f"{dname} : entrées {names} (grandes : {[(e.name, e.dsize) for e in big]}), attendu {want}")
+    arc.entries, files = [e for e in arc.entries if e not in big], {}
+    say(f"modèle : {gname} ({src.stat().st_size} octets GC)")
+    for name, ents in ((dname, arc.entries), (iname, big)):
+        arc.entries = ents
+        data = bml.write(arc, False)
+        back = [(e.name, e.payload()) for e in bml.read(data, False).entries]
+        if back != [(e.name, e.payload()) for e in ents]:
+            raise SystemExit(f"{name} : relecture différente")
+        out = work / name.upper()
+        out.write_bytes(data)
+        files["/PSO/" + out.name] = data
+        say(f"  -> /PSO/{out.name} {len(data)} octets, sha1 {sha1(data)[:12]}… ; {len(ents)} entrées")
+    return files
 
 
 def bp_rows(bp):
@@ -353,7 +366,7 @@ def convert(a, say):
         say(f"essai avec les données du disque, quatre combats simulés : {len(st[0])} cas OK")
     sys.path.insert(0, str(EP2 / "tools" / "study"))
     import zone_model                                    # noqa: E402
-    h, v = zone_model.loose_mem(str(work), [tag("bml168")[1].upper()])
+    h, v = zone_model.loose_mem(str(work), [x.upper() for x in tag("bml168")[1:3]])
     say(f"mémoire du BML (modèle de docs/11) : tas {h} octets, VRAM {v} octets")
     if a.sounds:
         from convert import mlt                          # noqa: E402

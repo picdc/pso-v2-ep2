@@ -272,6 +272,13 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - Ennemis chargés selon la carte : la Jungle Nord passe de 301 à 512 Ko libres. Jungle Est : 133 Ko, la plus juste.
 - GDI `pso/scratch/p167/gdi/`, piste 3 `ced3a4d4…`. Doc : `docs/dc/279-jungle-est-cote.md`.
 
+## 2026-12-20 — Gal Gryphon (phase 168)
+
+- `tools/dc/zone168.py` : boss et arène GC, variante 6 de la zone 0x12, choisis par le garde de la deuxième quête.
+- Vu dans Flycast : démo d'entrée, attaques, mort, sortie. 579 Ko libres au plus bas, tout est rendu en ville.
+- Défaut trouvé dans les images 152 à 167 : `SCENE` dépasse 712 entrées, des cartes versus sont perdues. Corrigé ici.
+- GDI `pso/scratch/p168/gdi/`, piste 3 `ce0f7140…`. Doc : `docs/dc/281-arene-gryphon.md`.
+
 ## 2026-12-20 — PNJ équipiers (phase 170)
 
 Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et en ajouter pour les PNJ.

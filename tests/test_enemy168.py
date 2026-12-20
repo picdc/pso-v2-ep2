@@ -2,6 +2,7 @@
 import os
 import shutil
 import struct
+import sys
 import unittest
 
 from common import REPO, needs, tool
@@ -115,8 +116,13 @@ class Donnees(unittest.TestCase):
     def test_modele(self):
         with quiet():
             out = tool("enemy168").convert_models(GC, WORK_B)
-        self.assertEqual(list(out), ["/PSO/ZONE168_GRYPHON.BML"])
-        self.assertEqual(len(out["/PSO/ZONE168_GRYPHON.BML"]), 939744)
+        self.assertEqual(list(out), ["/PSO/ZONE168_GRYPHON.BML", "/PSO/ZONE168_GRINTRO.BML"])
+        sys.path.insert(0, str(REPO / "tools"))
+        from convert import bml
+        ents = [bml.read(d, False).entries for d in out.values()]
+        self.assertEqual([len(e) for e in ents], [28, 1])
+        self.assertLessEqual(max(x.dsize for x in ents[0]), 0x40000)                    # tampon du chargeur DC
+        self.assertEqual([(x.name, x.dsize) for x in ents[1]], [("op_boss5_s_body.njm", 448996)])
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@
   "limit": "8CFFFC00",
   "stub_at": "8C296D00",
   "sources": [
-    "items176.cpp"
+    "items176.cpp",
+    "units177.cpp"
   ],
   "proof_functions": [
     {
@@ -98,7 +99,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000261",
+      "value": "00000267",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
@@ -128,6 +129,48 @@
       "expect": "00001C00",
       "value": "00002000",
       "comment": "place d'un modèle 0x1C00 -> 0x2000"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C918",
+      "expect": "8C046A14",
+      "target": "ext177_poison",
+      "comment": "vtable de TObjPlayer, place 55 (phase 177)"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C91C",
+      "expect": "8C046AD8",
+      "target": "ext177_paralysis",
+      "comment": "vtable de TObjPlayer, place 56 (phase 177)"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C920",
+      "expect": "8C046BE8",
+      "target": "ext177_slow",
+      "comment": "vtable de TObjPlayer, place 57 (phase 177)"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C924",
+      "expect": "8C046CE0",
+      "target": "ext177_confusion",
+      "comment": "vtable de TObjPlayer, place 58 (phase 177)"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C928",
+      "expect": "8C046DC8",
+      "target": "ext177_freeze",
+      "comment": "vtable de TObjPlayer, place 59 (phase 177)"
+    },
+    {
+      "kind": "word",
+      "at": "8C26C92C",
+      "expect": "8C046F74",
+      "target": "ext177_shock",
+      "comment": "vtable de TObjPlayer, place 60 (phase 177)"
     }
   ]
 }

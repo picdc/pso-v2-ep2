@@ -8,13 +8,15 @@ import unittest
 
 import test_donnees_objets as objets
 from common import REPO, needs, tool
-from test_code_machine import Machine, Script, _run, needs_build, needs_qemu
+from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, needs_build, needs_qemu
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x261
+FIRST, LAST = 0x254, 0x267
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
+UNITES = [(1, 3, 0x44 + k) for k in range(6)]
+NEUFS = ARMES + BOUCLIERS + UNITES
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
 
@@ -37,12 +39,12 @@ class Donnees(unittest.TestCase):
         """Lecteur indépendant de l'outil : mêmes défauts que le disque d'origine, objets d'origine gardés à l'octet."""
         self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
         a, b = objets.pmt(), pmt()
-        self.assertEqual(sorted(set(b.fiches) - set(a.fiches)), sorted(ARMES + BOUCLIERS))
+        self.assertEqual(sorted(set(b.fiches) - set(a.fiches)), sorted(NEUFS))
         for code, (i, x) in a.fiches.items():
             n = {0: 0x18, 1: 0x0C if code[1] == 3 else 0x18, 2: 0x14, 3: 0x10}[code[0]]
             j, y = b.fiches[code]
             self.assertEqual((i, a.d[x:x + n]), (j, b.d[y:y + n]), code)
-        self.assertEqual([b.fiches[c][0] for c in ARMES + BOUCLIERS], list(range(FIRST, LAST + 1)))
+        self.assertEqual([b.fiches[c][0] for c in NEUFS], list(range(FIRST, LAST + 1)))
 
     def test_textes(self):
         """Nom et description de chaque objet neuf, dans les cinq langues ; les autres comme à l'origine."""
@@ -127,11 +129,32 @@ class Extension(unittest.TestCase):
         """Listes jamais dépassées ; tous les objets passent en quelques arrivages."""
         for fn, liste, nombre, place, tours, voulu in (
                 ("ext176_sell_weapons", ARMES_LISTE, ARMES_N, 16, 3, ARMES),
-                ("ext176_sell_shields", ARMURES_LISTE, ARMURES_N, 21, 5, BOUCLIERS)):
+                ("ext176_sell_shields", ARMURES_LISTE, ARMURES_N, 21, 6, BOUCLIERS + UNITES)):
             for depart in (place, 8):
                 r = self.boutique(fn, liste, nombre, depart, tours)
                 self.assertTrue(all(n == min(place, depart + len(c)) for n, c in r))
                 self.assertEqual({x for _n, c in r for x in c}, set(voulu))
+
+    def test_etats(self):
+        """Chaque unité Cure ne garde que de son état ; sans elle, la méthode du jeu est appelée."""
+        img, seg, sym = built()
+        etats = [("poison", 0x8C046A14, 22), ("paralysis", 0x8C046AD8, 23), ("slow", 0x8C046BE8, 25),
+                 ("confusion", 0x8C046CE0, 26), ("freeze", 0x8C046DC8, 27), ("shock", 0x8C046F74, 24)]
+        for k, (nom, base, _e) in enumerate(etats):                          # vtable du joueur, et elle seule
+            mot = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
+            self.assertEqual((mot(0x8C26C918 + 4 * k), mot(0x8C26D318 + 4 * k)), (sym["ext177_" + nom], base))
+        m = Machine(img, {a: (0, False) for _n, a, _e in etats}, seg)
+        joueur, unite = USER, USER + 0x1000
+        for place in (None, 9, 12):
+            for porte in (22, 23, 24, 25, 26, 27, 19):
+                s = Script().fill(joueur, 0, 0xC00).fill(unite, 0, 0x210).w32(unite + 0x1D8, porte)
+                if place:
+                    s.w32(joueur + 0xBCC + 4 * place, unite)
+                for nom, _a, _e in etats:
+                    s.call(sym["ext177_" + nom], joueur, 0x1234, keep=False)
+                raw, = m.run(s.dump(LOG, 1024))
+                vus = [(m.stubs[e[0]][0], e[1]) for e in log_entries(raw)]
+                self.assertEqual(vus, [(a, joueur) for _n, a, e in etats if not place or e != porte])
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA60 shop_armor_count
 
 enum { WEAPONS = 9, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
-       WEAPON_SALE = 3, SHIELD_SALE = 2 };
+       WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
     { 0x0B, 7, 0xE5, 0xEB, -1, -1, -1, -1 },     // DARK BRIDGE
@@ -75,8 +75,9 @@ extern "C" void ext176_sell_weapons(void) {
 
 extern "C" void ext176_sell_shields(void) {
     long i, n = arrivals[1]++ * SHIELD_SALE;
-    if (shop_armor_count > ARMOR_LIST - SHIELD_SALE)
-        shop_armor_count = ARMOR_LIST - SHIELD_SALE;
+    if (shop_armor_count > ARMOR_LIST - SHIELD_SALE - 1)
+        shop_armor_count = ARMOR_LIST - SHIELD_SALE - 1;
     for (i = 0; i < SHIELD_SALE; i++)
         put(&shop_armor_items[shop_armor_count++], 1, 2, SHIELD_FIRST + (n + i) % SHIELDS);
+    put(&shop_armor_items[shop_armor_count++], 1, 3, UNIT_FIRST + (arrivals[1] - 1) % UNITS);     // phase 177
 }

@@ -48,10 +48,10 @@ suite = unittest.TestSuite()
 noms = [p.stem for p in sorted(HERE.glob("test_*.py")) if not a.motifs or any(m in p.stem for m in a.motifs)]
 noms += [m for m in a.motifs if "." in m]                              # nom complet : module.Classe.test
 if a.j > 1:
-    lots = []
+    lots, longs = [], []                                                # les plus longs : un lot par test, lancés d'abord
     for n in noms:
-        if n == "test_comparer" or a.slow and n == "test_image_reconstruction":    # les plus longs : un par test
-            lots += [t.id() for c in unittest.defaultTestLoader.loadTestsFromName(n) for t in c]
+        if n in ("test_comparer", "test_enemy173", "test_enemy174") or a.slow and n == "test_image_reconstruction":
+            longs += [t.id() for c in unittest.defaultTestLoader.loadTestsFromName(n) for t in c]
         else:
             lots.append(n)
 
@@ -61,7 +61,7 @@ if a.j > 1:
                                  capture_output=True, text=True)
     total, rc = [0] * 5, 0
     with concurrent.futures.ThreadPoolExecutor(a.j) as ex:
-        for n, r in ex.map(lancer, lots):
+        for n, r in ex.map(lancer, longs + lots):
             fin = r.stdout.splitlines()[-1] if r.stdout.strip() else ""
             c = re.fullmatch(r"(\d+) tests, (\d+) échecs, (\d+) erreurs, (\d+) sautés, (\d+) défauts connus", fin)
             vide = c and c[1] == "0"                                    # fichier d'outils sans test

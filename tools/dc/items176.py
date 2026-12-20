@@ -38,8 +38,11 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
            (0x8A, 1, 0x10, 7), (0x8A, 2, 0x10, 8)]                          # YASHA, KAMUI
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
 KINDS = {0x8A: (16, 1)}                                                     # genre GC remplacé, comme AGITO
+UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
+CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
+UNKNOWN_UNIT_STAT = 28
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
 
@@ -62,9 +65,16 @@ def gc_shield(gc, var):
     return gc.pools["armor"][s + var]
 
 
+def gc_unit(gc, var):
+    n, s = gc.refs["unit"][0]
+    if var >= n:
+        fail(f"GC : unité {var:#x} absente")
+    return gc.pools["unit"][s + var]
+
+
 def gc_records(gc):
     """Fiches GC dans l'ordre des ids DC."""
-    return [gc_weapon(gc, c, v) for c, v, _g, _k in WEAPONS] + [gc_shield(gc, v) for v, _k in SHIELDS]
+    return [gc_weapon(gc, c, v) for c, v, _g, _k in WEAPONS] + [gc_shield(gc, v) for v, _k in SHIELDS] + [gc_unit(gc, v) for v, _k in UNITS]
 
 
 def model_list(gc):
@@ -99,6 +109,9 @@ def check_source(gc):
         fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
     if f"WEAPONS = {len(WEAPONS)}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
         fail(f"{EXT}/items176.cpp : nombres inattendus")
+    if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
+            [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
+        fail(f"{EXT} : unités inattendues")
     n, man = len(model_list(gc)), (EXT / "core.json").read_text(encoding="utf-8")
     for at, v in (("8C15894C", LAST_ID), ("8C1941F8", w146.DC_TEXTURES + n), ("8C194214", w146.DC_MODELS + n),
                   ("8C194224", 12 * w146.SLOT_NEW), ("8C194548", w146.SLOT_NEW)):
@@ -170,6 +183,17 @@ def build_pmt(C, dc_raw, gc):
     if len(se) != 8 * (n + 1):
         fail(f"ItemPMT : sons des boucliers, {len(se)} octets")
     dc.blobs["shield_effect"] = se[:8 * n] + se[8 * SHIELD_SE_LIKE:8 * SHIELD_SE_LIKE + 8] * len(new) + se[8 * n:]
+    # unités : insérées avant « ???? », qui prend l'effet 28 comme sur GC (le 22 est maintenant Cure/Poison)
+    (n, s), = dc.refs["unit"]
+    last = dc.pools["unit"][s + n]
+    if n != UNITS[0][1] or s != 0 or last["stat"] != CURES[0]:
+        fail(f"ItemPMT : {n} unités, dernière {last}")
+    last["stat"] = UNKNOWN_UNIT_STAT
+    new = [{f: gc_unit(gc, v).get(f, 0) for f, _ in P.KINDS["unit"][0]} for v, _k in UNITS]
+    for i, rec in enumerate(new):
+        rec["id"] = FIRST_ID + len(WEAPONS) + len(SHIELDS) + i
+    dc.pools["unit"][n:n] = new
+    dc.refs["unit"] = [(n + len(new), s)]
     # étoiles et bonus
     stars = bytearray(dc.blobs["star_value"])
     if len(stars) != w146.STAR_LAST_DC - w146.STAR_FIRST + 2:
@@ -190,7 +214,7 @@ def check_pmt(C, dc_raw, body, gc):
     P = C["itempmt"]
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
     ca, cb = P._code_index(a), P._code_index(b)
-    codes = [(0, g, k) for _c, _v, g, k in WEAPONS] + [(1, 2, k) for _v, k in SHIELDS]
+    codes = [(0, g, k) for _c, _v, g, k in WEAPONS] + [(1, 2, k) for _v, k in SHIELDS] + [(1, 3, k) for _v, k in UNITS]
     bad = [k for k in ca if cb.get(k) != ca[k]]
     extra = sorted(set(cb) - set(ca))
     if bad or extra != sorted(codes):
@@ -201,7 +225,7 @@ def check_pmt(C, dc_raw, body, gc):
         star = b.blobs["star_value"][i - w146.STAR_FIRST]
         if diff or n["id"] != i or star != gc.blobs["star_value"][r["id"] - w146.GC_V3_FIRST_ID]:
             fail(f"ItemPMT relu : {code}, champs {diff}, id {n['id']:#x}, étoiles {star}")
-        if P.blob_elements(b, "stat_boost")[n["stat_boost"]] != P.blob_elements(gc, "stat_boost")[r["stat_boost"]]:
+        if "stat_boost" in n and P.blob_elements(b, "stat_boost")[n["stat_boost"]] != P.blob_elements(gc, "stat_boost")[r["stat_boost"]]:
             fail(f"ItemPMT relu : {code}, bonus de stats")
     ph = [t.pools["armor"][t.refs["armor"][1][1] + t.refs["armor"][1][0]] for t in (a, b)]
     if ph[0] != ph[1]:

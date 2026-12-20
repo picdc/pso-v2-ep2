@@ -481,3 +481,10 @@ Demande de l'utilisateur. Doc : `docs/dc/292-objets-temple.md`.
 - Boutiques : trois armes et deux BARRIER par arrivage, à tour de rôle. Tout vendre d'un coup vidait la liste du reste.
 - DARK BRIDGE : sa couleur vive vient du mélange additif de son modèle GC. Des armes d'origine ont le même.
 - Deux épées du GC ont les mêmes index globaux de texture : index neufs, sinon le jeu les partage.
+
+## 2026-12-20 — Phase 177 : unités Cure/…
+
+Doc : `docs/dc/293-unites-cure.md`.
+- Les six unités du GC. Elles empêchent leur état ; elles ne soignent pas un état déjà là, malgré leur description (code GC relu).
+- Six mots de la vtable du joueur, aucun détour. Essai réel avec une Poison Lily, et contre-épreuve avec une autre unité.
+- Construction d'image : cartes converties en parallèle, même somme. Suite : fichiers longs découpés.

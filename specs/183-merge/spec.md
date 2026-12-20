@@ -11,9 +11,13 @@ aussi (phase 179).
 - Lecture : 8011C26C, rangée en +0x194 par TItemProShield (et en +0x1E0 par les armes).
 - Modèles de bouclier 30, 34 et 33. Le DC n'a pas cette table.
 
-## Points probables en Ver.2 (à confirmer)
-`TTecResta_init_params` 8C0B99C0, `TTecBarta_init_params` 8C0AD6AC, l'équivalent pour Zonde ; bouclier équipé : place 2 du
-joueur (+0xBCC).
+## Points d'entrée en Ver.2 (lus dans les preuves de decomp)
+- `init_params` de `TTecResta` 8C0B99C0 (technique 15, `params.range`, rayon = portée + 5), `TTecBarta` 8C0AD6AC (3) et
+  `TTecZonde` 8C0BBB58 (6, `params.power`). Le gain se met après le calcul du niveau. Reste à lire : où est rangé le lanceur.
+- Bouclier équipé : place 2 de +0xBCC du joueur. Un monstre lance aussi ces classes : vérifier que le lanceur est un joueur.
+- Modèles : `TItemProShield_create` 8C0E85D8 ne donne un modèle qu'aux types 39 à 57 (`TItemProShieldModel`, archive propre,
+  entrée type - 39). Les nôtres seront après 3E. Reste à choisir : agrandir cette archive ou passer par ItemModel comme nos armes.
+- Place et mélange du modèle sur GC : fonction 801181C4, à lire.
 
 ## Critères
 1. Trois amplificateurs et trois MERGE, fiches et modèles du GC ; objets d'origine et des phases 176 à 179 inchangés.

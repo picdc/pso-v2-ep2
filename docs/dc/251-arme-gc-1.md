@@ -138,6 +138,27 @@ dernière place. Prix (formule de 8C1C8370, calculé) : 400² / 5,0 = **32 000 m
    de 0x2000).
 7. Sauver, quitter, recharger : l'arme reste dans le sac.
 
+### Résultat dans Flycast (agent, 2026-12-20)
+
+Image `PSOV2_EP_weapon146.cdi`, hors ligne, FOnewm d'essai de niveau 200 (MST 934). Captures : `pso/scratch/p146/essai/captures/`.
+
+| Point | Vu |
+|---|---|
+| Boutique | en vente, nom en jaune, **96 000** mésètes (le triple du prix calculé au §5) |
+| Achat, équipement | ATP +400, ATA +34, DFP +50, MST requis 900 ; description et 11 étoiles |
+| En main (Forêt 1) | le bon modèle, tenu comme une canne, suit les animations |
+| Combat | attaques normale et forte : dégâts affichés, trois Boomas tués |
+| Changement d'arme | DARK BRIDGE → rien → Rod → DARK BRIDGE, sans défaut |
+| Sauvegarde | « Quit Game », redémarrage à froid : toujours là et équipée |
+| Même carte, disque sans l'arme | « ???? », « Cannot Equip », allure d'une Rod, pas de plantage |
+
+**À vérifier : la couleur.** L'arme est orange vif, même à l'ombre ; sa texture est brune (au plus 132, 90, 66 ; à l'écran
+jusqu'à 255). Les drapeaux de bande relus dans le modèle GC ignorent la lumière (0x1B), ce qui explique l'ombre, pas
+l'excès de lumière. Pas de comparaison avec une GameCube : défaut ou aspect voulu, on ne sait pas.
+
+Non essayé : techniques lancées avec l'arme, vente, banque, en ligne, vraie console. Le personnage a été posé près du
+comptoir et des monstres par l'outil ; achat, équipement, attaques et sauvegarde passent par les boutons.
+
 ## 8. Mesuré, supposé, écarts
 
 | Point | Niveau |
@@ -149,7 +170,7 @@ dernière place. Prix (formule de 8C1C8370, calculé) : 400² / 5,0 = **32 000 m
 | Nœud photon retiré, pas de mouvement `NMDM` | choix ; aspect exact supposé |
 | Portée, sons, diviseur de vente : ceux de Rod (GC : portée 14 au lieu de 17) | écart assumé |
 | `tech_boost` GC (bonus de techniques) | non repris : table V3 absente |
-| Personnage sauvé avec l'arme chargé dans un jeu sans patch | l'objet devient « ???? » (supposé) |
+| Personnage sauvé avec l'arme chargé dans un jeu sans patch | l'objet devient « ???? » (vu dans Flycast, §7) |
 
 ## 9. Recette pour un autre objet GC
 

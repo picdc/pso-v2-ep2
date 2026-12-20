@@ -402,3 +402,12 @@ Docs : `docs/dc/288-gol-dragon.md`, `docs/dc/289-arene-gol-dragon.md`, `docs/09-
   3. Rangs enfants non réservés dans la table de création, **déjà dans la phase 173** : 47 pour Barba Ray, 5 ici.
 - Suite complète : 454 tests, 0 échec, 17 sautés. Barba Ray et Gal Gryphon revérifiés sur la nouvelle image.
 - Écarts : pas de synchro en ligne, écrans sans vidéo en direct, objet rare pris sur la ligne du Dragon.
+
+## 2026-12-20 — DARK BRIDGE essayée dans Flycast
+
+Demande de l'utilisateur. Résultat : `docs/dc/251-arme-gc-1.md` §7.
+- Achat, équipement, modèle en main, dégâts, changement d'arme, sauvegarde et rechargement : bons.
+- Sur un disque sans l'arme : « ???? », sans plantage.
+- À éclaircir : l'arme est bien plus lumineuse que sa texture.
+- Pour les essais : un joueur déplacé par l'outil garde son ancien numéro de salle (+0x32 en Forêt) ; sans le corriger,
+  aucun monstre n'est visé.

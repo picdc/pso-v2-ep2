@@ -121,13 +121,13 @@ L'ItemPMT de la Ver.2 n'a pas de table de combinaisons : sans code nouveau, ces 
 | Table des objets | tampon de 0x6800 (26 624 octets) ; 25 184 pris avec DARK BRIDGE, donc 1 440 libres ; ajouter une variante recopie son groupe : à mesurer, agrandir si besoin |
 | Identifiants, étoiles, textes | un id neuf par objet, trois tables à prolonger (doc 251 §3) |
 | Support | image disque : modèles, textures et textes sont des fichiers du disque |
-| Sauvegarde | sur un jeu sans patch, l'objet deviendrait « ???? » (supposé) : essayer sur une copie |
+| Sauvegarde | sur un jeu sans patch, l'objet devient « ???? », sans plantage (vu avec DARK BRIDGE) : essayer sur une copie |
 | En ligne | objets à ajouter aux tables DC V2 de newserv ; même image pour tous (V2.5, [14](14-newserv-contenu-ajoute.md)) |
 | Accès | même objet caché, il faut un moyen d'essai : la boutique, comme DARK BRIDGE |
 
 ## 4. Ordre conseillé
 
-1. Essayer DARK BRIDGE (phase 146) : la méthode n'a jamais été vue en jeu.
+1. DARK BRIDGE (phase 146) : essayée dans Flycast, la méthode marche (doc 251 §7). Reste sa couleur trop vive à éclaircir.
 2. FLOWEN'S SWORD et DB's SWORD (6 variantes des groupes 2 et 1), avec l'allure ordinaire ; leurs modèles ensuite.
 3. Les cinq BARRIER, données seules.
 4. YASHA et KAMUI en genre sabre, comme AGITO.

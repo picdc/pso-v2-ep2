@@ -138,3 +138,11 @@ Image : `../scratch/p181/gdi-v25/disc.gdi`. Serveur : newserv compilé depuis la
 
 - [ ] Connexion, création d'une équipe, retour au salon.
 - [ ] Avec un ami au disque d'origine : chacun ne voit pas l'équipe de l'autre.
+
+## DARK BRIDGE sur console (phase 146)
+
+Image : `../scratch/p146/PSOV2_EP_weapon146_mst0.cdi` (sans exigence de MST). Garder une copie de la VMU.
+
+- [ ] Hors ligne, avec une force : l'acheter à la boutique d'armes (96 000 mésètes), l'équiper, frapper en Forêt 1.
+      _Agent, Flycast, 2026-12-20 : tout marche (image normale, MST 900)._
+- [ ] Regarder sa couleur : orange vif dans Flycast. Pareil sur console ? Et sur GameCube ?

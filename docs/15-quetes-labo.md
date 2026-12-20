@@ -13,7 +13,7 @@ newserv. **Rien n'a été essayé en jeu, aucune quête n'est convertie.**_
 | 7-1 à 7-4 | Jungle, Montagne, Côte, Centre de contrôle | tous réécrits, pas encore vus sur console | réunir plusieurs zones dans une quête |
 | 7-5 | les mêmes, plus un boss | Gal Gryphon réécrit | pareil, avec l'arène |
 | 5-5 | Temple et boss | Barba Ray réécrit (phase 173) | brancher l'arène |
-| 6-5 | Vaisseau et boss | Gol Dragon absent de master | réécrire le boss |
+| 6-5 | Vaisseau et boss | Gol Dragon réécrit (phase 174) | brancher l'arène |
 | 8-1 à 8-3 | Fonds marins | six monstres et Olga Flow absents | la zone ne tient pas en mémoire ([11-etude-ram.md](11-etude-ram.md)) |
 
 Soit 8 quêtes sans nouveau monstre, 13 avec la série 7.

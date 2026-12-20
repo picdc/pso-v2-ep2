@@ -1,0 +1,13 @@
+{
+  "name": "enemy184b",
+  "comment": "Phase 184, lot B (scratch/p184/b/doc.md) : les classes seules, sans données GC ni branchement : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "gc_none.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

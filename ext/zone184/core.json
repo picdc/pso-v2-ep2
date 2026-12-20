@@ -1,0 +1,10 @@
+{
+  "name": "zone184-core",
+  "comment": "Phase 184 (docs/dc/298-tour.md) : la Tour. ext184_area_init et ext184_area_release remplacent celles de la phase 182 dans area_table ; la zone complète est construite par tools/dc/zone184.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone184.cpp"
+  ]
+}

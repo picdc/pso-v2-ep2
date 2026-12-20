@@ -464,3 +464,12 @@ Doc : `docs/dc/296-vaisseau.md`. Quatrième quête « Ep.II VR Spaceship » : qu
 - Trouvé dans Flycast : le boss devenait intouchable après un combat dans la Beta. Le jeu réserve les identifiants des enfants
   d'ennemis d'après le numéro d'étage. Corrigé pour toutes les quêtes Ep2 (`zone154.children`).
 - Suite complète : 483 tests, 0 échec, 17 sautés. Console et sons : non vérifiés.
+
+## 2026-12-20 — Phase 184 : la Tour
+
+Doc : `docs/dc/298-tour.md`. Cinquième quête « Ep.II Control Tower » : East et West, dix niveaux, l'Epsilon au sommet.
+- Le disque GC n'a pas de placements pour cette carte : ils viennent des quêtes officielles 223 et 224 (copie locale de newserv).
+- Quatre monstres réécrits (Delbiter, Recobox, Epsilon, Ill Gill), plus le Del Lily, variante de la fleur du DC.
+- Vu dans Flycast et corrigé : le Delbiter portait le nom du Chaos Bringer, sa classe parente.
+- Il reste environ 30 Ko d'extension.
+- Suite complète : 513 tests, 17 sautés ; un échec, une attente du test des noms de zones à mettre à jour, corrigée et relancée. Console et sons : non vérifiés.

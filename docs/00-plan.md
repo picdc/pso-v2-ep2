@@ -112,6 +112,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | Z8 | Choisir l'épisode 1 ou 2 hors ligne, zones Ep2 en jeu libre — **plan écrit, non commencé** ([18](18-choix-episode.md)) | Z4, Z5 | 5 |
 | Z9 | Temple Alpha et Beta, jusqu'au Barba Ray — **fait sauf essai console** (phase 175, `docs/dc/291-temple.md`) : monstres et objets du DC, porte à quatre lampes portée | Z5 | fait |
 | Z10 | Vaisseau Alpha et Beta, jusqu'au Gol Dragon — **fait sauf essai console** (phase 182, `docs/dc/296-vaisseau.md`) : monstres et objets du DC, porte à quatre lampes ; identifiants des enfants d'ennemis corrigés dans toutes les quêtes Ep2 | Z9 | fait |
+| Z11 | La Tour, jusqu'à l'Epsilon — **fait sauf essai console** (phase 184, `docs/dc/298-tour.md`) : Delbiter, Recobox, Epsilon, Ill Gill et Del Lily portés ; placements des quêtes officielles 223 et 224. Reste environ 30 Ko d'extension | Z10 | fait |
 
 ## 3. Ordre conseillé
 

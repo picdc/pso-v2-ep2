@@ -261,7 +261,10 @@ typedef float (*FnDmg163)(void *, void *, float);
 #define VT163(o, n) ((o)->vt[2 + (n)])
 #define VIEW163(o, d, r) (((FnView163)VT163(o, 11))((o), (d), (r)))
 
-static BinModel *door_model, *key_model, *trap_model, *saw_model, *box_model[2];
+static BinModel *door_model, *key_model, *trap_model, *box_model[2];
+extern BinModel *ext163_saw_model;                       // lu aussi par la scie de la Tour (ext/zone184)
+BinModel *ext163_saw_model;
+#define saw_model ext163_saw_model
 static void *door_vt[2 + 22], *key_vt[2 + 25], *trap_vt[2 + 94], *saw_vt[2 + 16], *box_vt[2 + 89];
 
 // ---- fichiers ------------------------------------------------------------------------------------

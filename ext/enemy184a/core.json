@@ -1,0 +1,8 @@
+{
+  "name": "enemy184a-core",
+  "comment": "Phase 184, lot A (docs/dc/298-tour.md) : classe Delbiter (0xDC), rayon et paramètres de combat. Aucun branchement : ajouter { 0xDC, ext184a_delbiter_create, 250000.0f, 0 } et la paire ext184a_delbiter_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext184a_bp_table et ext184a_ptcl_table : gc_none.cpp (ext.json) ou gc_data184a.cpp, générée par tools/dc/enemy184a.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["delbiter.cpp", "bp184a.cpp"]
+}

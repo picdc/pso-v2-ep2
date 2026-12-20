@@ -96,7 +96,8 @@ class Noms(unittest.TestCase):
         img, seg, sym = built()
         for area, floor, zone, variant, want in ((0x0A, 0, 0x12, 9, "Temple Alpha"), (0x11, 0, 0x12, 12, "Temple Beta"),
                                                  (0x12, 5, 0x12, 7, "Barba Ray"), (0x12, 0x11, 0x12, 0, "Mountain"),
-                                                 (0x12, 5, 0x12, 16, "Spaceship Beta"), (0x12, 5, 0x12, 17, None), (3, 3, 3, 0, None), (0, 0, 0, 0, None)):
+                                                 (0x12, 5, 0x12, 16, "Spaceship Beta"), (0x12, 5, 0x12, 17, "Tower"),
+                                                 (0x12, 5, 0x12, 18, None), (3, 3, 3, 0, None), (0, 0, 0, 0, None)):
             m = Machine(img, {0x8C04C9D4: (0x5A5A, False)}, seg)
             f = floor if area == 0x12 else area
             s = Script().w32(MAPS_ACTIVE, 1).w32(0x8C45C904, floor).w32(FLOOR_MAPS + 12 * f, zone).w32(FLOOR_MAPS + 12 * f + 4, variant)

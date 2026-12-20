@@ -1,6 +1,6 @@
 # Spec: Phase 184 — La Tour
 
-Demande de l'utilisateur (2026-12-20) : « La tour ». Doc prévue : `docs/dc/298-tour.md`.
+Demande de l'utilisateur (2026-12-20) : « La tour ». Doc : `docs/dc/298-tour.md`.
 
 ## Constat
 - Carte GC `map_jungle07`, zone 0x23 (35), cinq variantes `_00` à `_04`. Elle tient en mémoire (`docs/11-etude-ram.md`).

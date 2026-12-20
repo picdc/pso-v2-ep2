@@ -1,0 +1,17 @@
+{
+  "name": "zone184-monstres",
+  "comment": "Phase 184 : la Tour et ses monstres, sans leurs tables de combat et de particules (tools/dc/zone184.py ajoute les vraies).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "enemies184.cpp"
+  ],
+  "include": [
+    "core.json",
+    "../enemy184a/core.json",
+    "../enemy184b/core.json",
+    "../enemy184c/core.json",
+    "../enemy184d/core.json"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "enemy184c-core",
+  "comment": "Phase 184, lot C : classes Epsilon (0xE0 en zone 35 du GC, étages de la Tour) et garde (Epsigard), paramètres de combat. Aucun branchement : ajouter { 0xE0, ext184c_epsilon_create, 250000.0f, 4 } et la paire ext184c_epsilon_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext184c_bp_table et ext184c_ptcl_table : gc_none.cpp (ext.json) ou gc_data184c.cpp, générée par tools/dc/enemy184c.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["epsilon.cpp", "bp184c.cpp"]
+}

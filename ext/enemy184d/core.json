@@ -1,0 +1,8 @@
+{
+  "name": "enemy184d-core",
+  "comment": "Phase 184, lot D : Ill Gill (type 0xE1) et son ombre, Del Lily (type 0x61 de la Tour). Aucun branchement : ext184d_illgill_create, ext184d_lily_create et leurs paires load_assets / release_assets sont mises dans les tables de zone par un autre manifeste. Il faut aussi une source qui définit ext184d_ill_bp_table, ext184d_lily_bp_table et ext184d_particle_table : bp_dc.cpp (ext.json) ou gc_data184d.cpp, générée par tools/dc/enemy184d.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["illgill.cpp", "lily.cpp"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "zone184",
+  "comment": "Phase 184 : zone184.cpp avec des doublures ; sert aux tests (tests/test_zone184.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "selftest184.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

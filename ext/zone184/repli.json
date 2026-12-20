@@ -1,0 +1,16 @@
+{
+  "name": "zone184-repli",
+  "comment": "Phase 184 : monstres.json avec des tables vides, pour une liaison sans disque.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "../enemy184a/gc_none.cpp",
+    "../enemy184b/gc_none.cpp",
+    "../enemy184c/gc_none.cpp",
+    "../enemy184d/bp_dc.cpp"
+  ],
+  "include": [
+    "monstres.json"
+  ]
+}

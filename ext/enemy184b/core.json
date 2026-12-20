@@ -1,0 +1,11 @@
+{
+  "name": "enemy184b-core",
+  "comment": "Phase 184, lot B (scratch/p184/b/doc.md) : classes Recobox, Recon et bombe (0xDF) et paramètres de combat. Aucun branchement : ajouter { 0xDF, ext184b_recobox_create, 250000.0f, 0 } (0 enfant par défaut : le nombre vient de la fiche) et la paire ext184b_recobox_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext184b_bp_table et ext184b_ptcl_table : gc_none.cpp (ext.json) ou gc_data184b.cpp, générée par tools/dc/enemy184b.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "recobox.cpp",
+    "bp184b.cpp"
+  ]
+}

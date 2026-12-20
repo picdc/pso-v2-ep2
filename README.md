@@ -58,6 +58,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - [docs/19-portage-gc-vers-dc.md](docs/19-portage-gc-vers-dc.md) : étude et plan du sens inverse, le jeu GameCube porté sur Dreamcast.
 - [docs/20-regles-gc.md](docs/20-regles-gc.md) : inventaire des règles de jeu GameCube qui diffèrent de la Ver.2, avec un avis pour chacune.
 - [docs/21-coordination.md](docs/21-coordination.md) : répartition du travail entre les sessions (lieux, objets, règles), ordre, limites partagées.
+- [docs/22-ep2-en-ligne-pnj.md](docs/22-ep2-en-ligne-pnj.md) : étude, jouer l'épisode 2 en ligne seul avec les PNJ de newserv.
 
 ## Reproduire l'extraction
 

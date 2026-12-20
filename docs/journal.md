@@ -540,3 +540,10 @@ Doc : `docs/dc/310-choix-episode.md`. Étape 1 du plan 18. Écran « Episode 1 /
 
 Doc : `docs/dc/311-place-extension.md`. Nos 200 fichiers passent dans `/PSO/EP2`, avec une petite table. Celle de 45 Ko (phase 168) disparaît.
 Libre : 19 072 → 52 480 octets. Les boss pèsent 165 Ko et ne sont jamais ensemble : leur code dans un seul emplacement est l'étape suivante.
+
+## 2026-12-20 — Étude : l'épisode 2 en ligne, seul avec des PNJ
+
+Demande de l'utilisateur (« Oui » à l'étude). Résultat : `docs/22-ep2-en-ligne-pnj.md`. Rien n'est programmé.
+- Bloquant : newserv ne connaît pas les placements Ep2 pour la V2 ; le premier coup sur un monstre inconnu déconnecte le joueur.
+- Conseillé : une partie « Ep2 V2.5 » fermée aux autres, où le serveur relaie sans contrôler ; côté jeu, les accroches de la phase 190
+  aussi en ligne.

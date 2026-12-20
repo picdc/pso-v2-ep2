@@ -44,5 +44,8 @@ Forêt 1, niveau 200. Le scénario lit le code de l'arme en main avant de frappe
 
 ## 4. Place
 
+- Image complète (`zone192.py`, base de la phase 192) : contrôle bon, 215 968 octets libres. Essai court dessus : ZANBA,
+  HITOGATA et Book of HITOGATA bons.
+- Suite complète : 568 tests, 0 échec, 17 sautés.
 - Extension : 160 octets de plus. Aucun fichier ajouté : modèles et textures vont dans les archives du jeu (39 entrées en tout).
 - Mots du jeu modifiés : aucun de plus.

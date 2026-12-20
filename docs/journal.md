@@ -586,3 +586,4 @@ Doc : `docs/dc/306-armes-ep2.md`. Neuf armes, Book of HITOGATA, et sa combinaiso
 - Corrigé : les combinaisons gardaient les codes GC des armes.
 - Les classes barrées (NEI'S CLAW, ANGEL HARP, ZANBA) suivent le GC : pas un défaut.
 - Reporté : SANGE & YASHA et GULD MILLA, qui demandent « Use » sur une arme.
+- Rebasée sur la phase 192 ; suite : 568 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.

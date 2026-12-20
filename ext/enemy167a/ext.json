@@ -1,0 +1,9 @@
+{
+  "name": "enemy167a",
+  "comment": "Phase 167, lot A (docs/dc/277-gi-gue.md) : la classe seule, paramètres de combat du Nano Dragon DC et particules DC (bp_dc.cpp), sans branchement (rien n'appelle la fabrique) : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["bp_dc.cpp"],
+  "include": ["core.json"]
+}

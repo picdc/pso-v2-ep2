@@ -31,7 +31,7 @@ Table de création, puis table des ressources :
    `python3 -I tools/dc/enemy167b.py --data DIR --gc-files disc/extract/files`
 2. Mettre `DIR/ZONE167B_MERI.BML` sur le disque, dans `PSO/`.
 3. Inclure `ext/enemy167b/core.json` et ajouter la source `DIR/gc_data167b.cpp`. Ne pas garder `gc_none.cpp` avec elle.
-4. Ajouter les 11 sons GC (§6) à la banque 3 de la zone.
+4. Ajouter les 11 sons GC (§6) à la banque 4 de la zone.
 
 Sans `gc_data167b.cpp`, la classe se rabat sur les entrées DC de mêmes indices. Les valeurs de combat sont alors fausses.
 
@@ -103,21 +103,22 @@ Famille convertie. Le tas est la taille décompressée du modèle et des motions
 
 ## 6. Sons
 
-Ids GC de l'ensemble 12, dans l'ordre. L'outil en donne la liste ; il ne construit pas la banque.
+Ids GC de l'ensemble 12, dans l'ordre. L'outil en donne la liste ; `tools/dc/zone167.py` les ajoute à la banque 4.
+La banque 3 ne convient pas : `sdShotPlay` (8C352220) refuse un numéro au-delà de 0x7F.
 
 | DC | GC | Son |
 |---|---|---|
-| 0x30080 | 0x3B211 | pas de la charge |
-| 0x30081 | 0x3A80A | gaz |
-| 0x30082 | 0x3A809 | charge du gaz |
-| 0x30083 | 0x3AD0F | rire |
-| 0x30084 | 0x3AA0B | mort |
-| 0x30085 | 0x3AA0C | recul |
-| 0x30086 | 0x3A808 | malédiction |
-| 0x30087 | 0x3AD0E | réveil, départ de charge |
-| 0x30088 | 0x3A40D | griffes |
-| 0x30089 | 0x3A307 | crachat |
-| 0x3008A | 0x3A810 | souffle entretenu |
+| 0x40017 | 0x3B211 | pas de la charge |
+| 0x40018 | 0x3A80A | gaz |
+| 0x40019 | 0x3A809 | charge du gaz |
+| 0x4001A | 0x3AD0F | rire |
+| 0x4001B | 0x3AA0B | mort |
+| 0x4001C | 0x3AA0C | recul |
+| 0x4001D | 0x3A808 | malédiction |
+| 0x4001E | 0x3AD0E | réveil, départ de charge |
+| 0x4001F | 0x3A40D | griffes |
+| 0x40020 | 0x3A307 | crachat |
+| 0x40021 | 0x3A810 | souffle entretenu |
 
 ## 7. Écarts au GC
 

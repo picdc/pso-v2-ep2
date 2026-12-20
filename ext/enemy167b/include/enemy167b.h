@@ -33,9 +33,9 @@ extern const unsigned long *const ext167b_bp_table;
 extern const unsigned long *const ext167b_ptcl_table;
 
 // ---- sons -------------------------------------------------------------------------------------
-// Banque 3 de la banque de zone : ids DC réservés au lot, 0x30080..0x3008F (11 utilisés). La ligne « @se167b »
-// de mericarol.cpp donne les ids GC dans l'ordre.
-#define EXT167B_SE 0x30080
+// Banque 4 de la banque de zone : 0x40017..0x40021. Pas la banque 3 : sdShotPlay refuse un numéro au-delà de 0x7F.
+// La ligne « @se167b » de mericarol.cpp donne les ids GC dans l'ordre.
+#define EXT167B_SE 0x40017
 
 typedef void (*Fn167b)(void *);
 typedef long (*FnL167b)(void *);

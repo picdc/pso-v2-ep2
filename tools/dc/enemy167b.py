@@ -13,7 +13,7 @@ Data (GC disc, extracted): what the integration needs, written to DIR (contains 
   gc_data167b.cpp    combat entries of BattleParamEntry_lab.dat ("@bp167b" line of bp167b.cpp, 4 difficulties) and
                      particle entries 0x207..0x20D of particleentryaNN.dat (ext167b_bp_table, ext167b_ptcl_table).
                      Put it in the manifest in place of gc_none.cpp, with ext/enemy167b/core.json.
-Sounds: se_ids() gives the GC ids (set 12) to add to bank 3, in order, from DC id 0x30080 on.
+Sounds: se_ids() gives the GC ids (set 12) to add to bank 4, in order, from DC id 0x40017 on (sdShotPlay refuses any number above 0x7F).
 
 Link: --link DIR links ext/enemy167b/ext.json (or core.json + gc_data167b.cpp with --data) and prints the sizes.
 
@@ -48,7 +48,7 @@ BP_FILE = "BattleParamEntry_lab.dat"
 BP_SIZES = (0x24, 0x30, 0x20, 0x30)               # stats, attack, resist, movement (0x60 entries x 4 difficulties)
 PTCL_FILE = "particleentrya25.dat"                # area 0x19 (jungle03); ids 0x200..0x23F, 0x98 bytes each
 PTCL_FIRST, PTCL_N, PTCL_SIZE = 0x207, 7, 0x98
-SE_SET, SE_FIRST, SE_COUNT, SE_PITCH = 12, 0x30080, 11, 0x7000
+SE_SET, SE_FIRST, SE_COUNT, SE_PITCH = 12, 0x40017, 11, 0x7000
 
 
 def _load(name):

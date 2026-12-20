@@ -1,0 +1,8 @@
+{
+  "name": "enemy167a-core",
+  "comment": "Phase 167, lot A (docs/dc/277-gi-gue.md) : classe Gi Gue (type 0xDA), son tir guidé, son missile, sa barrière et ses paramètres de combat. Aucun branchement : ext167a_gigue_create et la paire ext167a_gigue_load_assets / release_assets sont mises dans les tables de zone par un autre manifeste. Il faut aussi une source qui définit ext167a_bp_table et ext167a_particle_table : bp_dc.cpp (ext.json) ou gc_data167a.cpp, générée par tools/dc/enemy167a.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["gigue.cpp", "bp167a.cpp"]
+}

@@ -7,7 +7,8 @@
   "sources": [
     "items176.cpp",
     "units177.cpp",
-    "combi179.cpp"
+    "combi179.cpp",
+    "merge183.cpp"
   ],
   "proof_functions": [
     {
@@ -105,6 +106,54 @@
           "replace": "    ext179_sell_tool();\n    shop_items_sort(shop_tool_items, shop_tool_count, 2);\n"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecBarta.cpp",
+      "func": "init_params",
+      "orig": "8C0AD6AC",
+      "label": "ext183_barta_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0AD6AC init_params__9TTecBarta\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0AD6AC init_params__9TTecBarta\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(3, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(3, params.power);\n    params.power = ext183_power(owner, 3, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecZonde.cpp",
+      "func": "init_params",
+      "orig": "8C0BBB58",
+      "label": "ext183_zonde_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0BBB58 init_params__9TTecZonde\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0BBB58 init_params__9TTecZonde\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(6, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(6, params.power);\n    params.power = ext183_power(owner, 6, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemProShield.cpp",
+      "func": "TItemProShield_create",
+      "orig": "8C0E85D8",
+      "label": "ext183_shield_create",
+      "edits": [
+        {
+          "find": "// @addr 8C0E85D8 TItemProShield_create\n",
+          "replace": "extern \"C\" void ext183_setup(void *o);\n// @addr 8C0E85D8 TItemProShield_create\n"
+        },
+        {
+          "find": "    unsigned char t = item[2];\n",
+          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x42) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -132,22 +181,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "0000026D",
+      "value": "00000273",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "000000F4",
-      "comment": "ItemTexture.afs : 235 -> 244 fichiers"
+      "value": "000000F7",
+      "comment": "ItemTexture.afs : 235 -> 247 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "000000ED",
-      "comment": "ItemModel.afs : 228 -> 237 fichiers"
+      "value": "000000F0",
+      "comment": "ItemModel.afs : 228 -> 240 fichiers"
     },
     {
       "kind": "word",
@@ -221,6 +270,28 @@
       "expect": "8C0E74E0",
       "target": "ext179_create",
       "comment": "item_object_create_funcs[0x0E] (phase 179)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0AD6AC",
+      "target": "ext183_barta_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0BBB58",
+      "target": "ext183_zonde_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0E85D8",
+      "target": "ext183_shield_create"
+    },
+    {
+      "kind": "word",
+      "at": "8C0DA17C",
+      "expect": "8C0D98CC",
+      "target": "ext183_lockon_configure",
+      "comment": "LockOn_update_palette_entries : seul appel de LockOn_configure_entry_for_action (phase 183)"
     }
   ]
 }

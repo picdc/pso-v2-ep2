@@ -290,7 +290,10 @@ def proof_function(mp, mwc, exe, work, spec, label):
     for off, sym, typ, add in nrel:
         if typ != 1:
             fail(f"{name} (modifiée) : relocation de type {typ}")
-        relocs.append((off, syms.get(sym), sym, add))
+        # fonction + décalage : table de sauts d'un « switch ». Elle doit viser la copie, sinon le premier saut ramène dans
+        # le code d'origine et la modification ne sert à rien, sans aucun signe.
+        own = add != 0 and syms.get(sym) == orig
+        relocs.append((off, None if own else syms.get(sym), "_" + label if own else sym, add))
     return name, bytes(ndata), relocs, len(bdata)
 
 

@@ -40,16 +40,19 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
            (0x8B, 2, 0x07, 8), (0x8C, 1, 0x05, 8)]                          # RED SCORPIO, MAHU
 OLD_WEAPONS = 9                                                             # armes d'avant la phase 178 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
+MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41)]                          # RESTA, BARTA, ZONDE MERGE (phase 183)
+GC_SHIELD_MODELS, GC_SHIELD_TEXTURES = 0x10A, 0x11F                         # premières entrées des boucliers dans les archives du GC
 # genres GC absents de la Ver.2 -> genre du groupe choisi : sabre (comme AGITO), dague, fusil, slicer
 KINDS = {0x8A: (16, 1), 0x89: (15, 3), 0x8B: (17, 7), 0x8C: (18, 5)}
 THROWN = {175}                                                              # modèles GC repris comme objet lancé (second NJCM)
 UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
 CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
 UNKNOWN_UNIT_STAT = 28
-TOOLS = [(0x08, 0x25), (0x0C, 0x26)]                                        # Moola, Parts of EGG BLASTER (phase 179) : variantes GC, DC
+TOOLS = [(0x08, 0x25), (0x0C, 0x26),                                        # Moola, Parts of EGG BLASTER (phase 179) : variantes GC, DC
+         (0x16, 0x27), (0x1D, 0x28), (0x20, 0x29)]                          # Amplifier of Resta, Barta, Zonde (phase 183)
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
 
@@ -94,7 +97,8 @@ def items():
     w = [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in WEAPONS]
     return (w[:OLD_WEAPONS] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
             + [((1, 3, k), gc_unit, (v,)) for v, k in UNITS] + w[OLD_WEAPONS:]
-            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS])
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS]
+            + [((1, 2, k), gc_shield, (v,)) for v, k in MERGES])
 
 
 def ids():
@@ -119,6 +123,33 @@ def model_list(gc):
     return out
 
 
+def archive_list(gc):
+    """(modèle, texture) : entrées des archives du GC à ajouter, les armes puis les MERGE."""
+    out = [(m, m) for m in model_list(gc)]
+    for v, _k in MERGES:
+        r = gc_shield(gc, v)
+        out.append((GC_SHIELD_MODELS + r["model"], GC_SHIELD_TEXTURES + r["texture"]))
+    return out
+
+
+def check_merges(gc, gc_raw):
+    """Table de merge183.cpp : modèle + 1, texture, technique et gain du GC (ItemPMT, racine +0x4C : trois couples de 8 octets)."""
+    u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
+    boosts, n, rows = u(u(len(gc_raw) - 16) + 0x4C), len(model_list(gc)), []
+    for i, (v, _k) in enumerate(MERGES):
+        at = boosts + 24 * gc_shield(gc, v)["tech_boost"]
+        if gc_raw[at + 8] != 0xFF or gc_raw[at + 16] != 0xFF:
+            fail(f"bouclier GC {v:#x} : plus d'une technique renforcée")
+        rows.append((w146.DC_MODELS + n + i + 1, w146.DC_TEXTURES + n + i, gc_raw[at],
+                     round(struct.unpack_from(">f", gc_raw, at + 4)[0], 4)))
+    src = (EXT / "merge183.cpp").read_text(encoding="utf-8")
+    body = src[src.index("merges[MERGES] = {"):]
+    got = [(int(a, 0), int(b, 0), int(t), float(g)) for a, b, t, g in
+           re.findall(r"^    \{ (\w+), (\w+), (\d+), ([\d.]+)f \},", body[:body.index("\n};")], re.M)]
+    if got != rows or f"MERGES = {len(rows)}, MERGE_FIRST = 0x{MERGES[0][1]:X}," not in src:
+        fail(f"{EXT}/merge183.cpp : table {got}, attendue {rows}")
+
+
 def weapon_table(gc):
     """Table attendue dans items176.cpp : groupe, variante, modèle + 1, texture, nœuds photon, traînées, nœud du canon."""
     s8 = lambda x: x - 256 if x > 127 else x
@@ -136,13 +167,21 @@ def gc_combis(C, gc_raw):
     """Combinaisons du GC pour TOOLS, sous la forme de combi179.cpp. Aucune n'a de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    dc, out = dict(TOOLS), []
+    dc, out, var = dict(TOOLS), [], dict(SHIELDS + MERGES)
+
+    def code(c):
+        """Code DC d'un code GC : seuls les boucliers repris changent de variante."""
+        if tuple(c[:2]) == (1, 2):
+            if c[2] not in var:
+                fail(f"combinaison : bouclier GC {c[2]:#x} non repris")
+            return (1, 2, var[c[2]])
+        return tuple(c)
     for k in range(n):
         b = gc_raw[at + 16 * k:at + 16 * k + 16]
         if b[0] == 3 and b[1] == TOOL_GROUP and b[2] in dc:
             if b[9] != 0xFF or b[12] != 0xFF:
                 fail(f"combinaison {k} : condition de mag ou de section non reprise")
-            out.append((dc[b[2]], *b[3:6], *b[6:9], b[10], b[11]))
+            out.append((dc[b[2]], *code(b[3:6]), *code(b[6:9]), b[10], b[11]))
     return out
 
 
@@ -168,7 +207,7 @@ def check_source(gc):
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
         fail(f"{EXT} : unités inattendues")
-    n, man = len(model_list(gc)), (EXT / "core.json").read_text(encoding="utf-8")
+    n, man = len(archive_list(gc)), (EXT / "core.json").read_text(encoding="utf-8")
     for at, v in (("8C15894C", LAST_ID), ("8C1941F8", w146.DC_TEXTURES + n), ("8C194214", w146.DC_MODELS + n),
                   ("8C194224", 12 * w146.SLOT_NEW), ("8C194548", w146.SLOT_NEW)):
         if not re.search(rf'"at": "{at}",\s+"expect": "\w+",\s+"value": "{v:08X}"', man):
@@ -230,12 +269,12 @@ def build_pmt(C, dc_raw, gc):
         fail(f"ItemPMT : boucliers {n} au rang {s}, armures au rang {fs}")
     effects = {r["block_effect"] for r in dc.pools["armor"][s:s + n]}
     new = []
-    for i, (v, _k) in enumerate(SHIELDS):
+    for v, k in SHIELDS + MERGES:
         r = gc_shield(gc, v)
-        if r["stat_boost"] or r["tech_boost"] or r["block_effect"] not in effects:
+        if r["stat_boost"] or bool(r["tech_boost"]) != ((v, k) in MERGES) or r["block_effect"] not in effects:
             fail(f"bouclier GC {v:#x} : champ inconnu du DC {r}")
         rec = {f: r.get(f, 0) for f, _ in P.KINDS["armor"][0]}
-        rec["id"] = num[(1, 2, _k)]
+        rec["id"] = num[(1, 2, k)]
         new.append(rec)
     dc.pools["armor"][n:n] = new
     dc.refs["armor"] = [(fn, fs + len(new)), (n + len(new), s)]
@@ -404,6 +443,7 @@ def generate(read, gc_dir, say):
     gc = C["itempmt"].parse(gc_raw, True)
     check_source(gc)
     check_combis(C, gc_raw)
+    check_merges(gc, gc_raw)
     out = {}
     old = read(FILES[0])
     body = build_pmt(C, old, gc)
@@ -414,9 +454,9 @@ def generate(read, gc_dir, say):
     used = {e.get("gbix") or 0 for f in afs.read(dt).files for d in [prs.decompress(f)] if d[:4] == b"PVMH"
             for e in C["pvr"].read_pvm(d).entries}
     models, textures = [], []
-    for k, m in enumerate(model_list(gc)):
+    for k, (m, t) in enumerate(archive_list(gc)):
         model = build_model(C, prs.decompress(gm.files[m]), m in THROWN)
-        pvm, n = build_texture(C, prs.decompress(gt.files[m]), used)
+        pvm, n = build_texture(C, prs.decompress(gt.files[t]), used)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:
             fail(f"modèle GC {m} : {texlist_count(C, model)} textures nommées, {n} fournies, place {place:#x}")

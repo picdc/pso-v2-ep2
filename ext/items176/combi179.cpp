@@ -46,7 +46,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 10, TOOLS = 2, TOOL_FIRST = 0x25, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 13, TOOLS = 5, TOOL_FIRST = 0x25, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },       // Moola : Cane -> SUMMIT MOON
@@ -59,6 +59,9 @@ static const Combi179 combis[COMBIS] = {
     { 0x26, { 0x00, 0x06, 0x02 }, { 0x00, 0x1C, 0x00 }, 255, 70 },       // Lockgun
     { 0x26, { 0x00, 0x06, 0x03 }, { 0x00, 0x1C, 0x00 }, 255, 80 },       // Railgun
     { 0x26, { 0x00, 0x06, 0x04 }, { 0x00, 0x1C, 0x00 }, 255, 90 },       // Raygun
+    { 0x27, { 0x01, 0x02, 0x3A }, { 0x01, 0x02, 0x3F }, 255, 255 },      // Amplifier of Resta : RECOVERY BARRIER -> RESTA MERGE
+    { 0x28, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x40 }, 255, 255 },      // Barta : BLUE BARRIER -> BARTA MERGE
+    { 0x29, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x41 }, 255, 255 },      // Zonde : YELLOW BARRIER -> ZONDE MERGE
 };
 
 static void read_item(void *it, ItemData *d) {
@@ -109,7 +112,7 @@ extern "C" long ext179_usable(Object *p, ItemData *d) {
     return !is_tool(d) || find(p, d, &piece) != 0;
 }
 
-// Méthode « use » (+0xB0) des deux outils. Seul le joueur qui s'en sert agit : les autres reçoivent ses sous-commandes.
+// Méthode « use » (+0xB0) de ces outils. Seul le joueur qui s'en sert agit : les autres reçoivent ses sous-commandes.
 extern "C" void ext179_use(Object *self) {
     Object *p = self->owner;
     ItemData tool, piece, d;
@@ -167,7 +170,7 @@ extern "C" Object *ext179_create(ItemData *d) {
     return o;
 }
 
-// Boutique d'outils : un des deux par arrivage, à la place du dernier article si la liste est pleine.
+// Boutique d'outils : un de ces outils par arrivage, à la place du dernier article si la liste est pleine.
 static unsigned long arrivals;
 
 extern "C" void ext179_sell_tool(void) {

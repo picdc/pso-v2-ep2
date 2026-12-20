@@ -418,3 +418,12 @@ Demande de l'utilisateur. Résultat : `docs/17-objets-absents.md`, `analysis/obj
 - 327 codes sans équivalent exact ; 97 tombent en butin rare dans une zone. Le Temple redonne les 28 objets de la doc 16.
 - Fabriques d'armes : table 8049EFD8 ; d'outils : 8049F280. Combinaisons : 8011C290. Cadeaux : 8011C1D8.
 - 38 objets restent sans source trouvée, anneaux et rang S non comptés.
+
+## 2026-12-20 — Plan du choix de l'épisode
+
+Demande de l'utilisateur : écrire le plan, à exécuter plus tard. Résultat : `docs/18-choix-episode.md`. Rien n'est programmé.
+- Moyen : la table étage → zone des quêtes (8C4F2450), remplie en jeu libre, étages numérotés comme sur le GC.
+- Point d'accroche : les rangs 0 et 15 de `offline_game_init_table` (8C313BE8). Le jeu en ligne a sa propre table.
+- Le `SetDataTableOff.rel` du GC donne les noms des placements Ep2, mais il dépasse le tampon du DC (0x1800).
+- Vu en lisant, pas essayé : après une quête Ep2 hors ligne, `quest_floor_maps_active` reste à 2 en jeu libre. Grottes 1
+  mènerait alors au Centre de contrôle. Remède dans le plan, lot 5. Essai ajouté à `docs/TODO-essais.md`.

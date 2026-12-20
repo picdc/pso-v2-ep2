@@ -109,6 +109,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | Z6 | Objets GC absents des zones faites — **grande porte, brouillard, repères faits sauf essai console** (phase 169, `docs/dc/282-objets-169.md`). Capsule écartée : elle attend un script de zone que le DC n'a pas | Z4 | fait |
 | Z6b | Radar vide dans toutes les zones Ep2 — **corrigé** (phase 169, `docs/dc/282-objets-169.md` §9), vu dans les six zones sous Flycast | Z4 | fait |
 | Z7 | Interface de combat GC, demandée par l'utilisateur le 2026-12-20 : plaques, palette d'actions, radar, menus — **fait sauf essai console** (phase 171, `docs/dc/284-interface-combat-gc.md`). Reste au style DC : curseur de visée, carte en grand | Z6 | fait |
+| Z8 | Choisir l'épisode 1 ou 2 hors ligne, zones Ep2 en jeu libre — **plan écrit, non commencé** ([18](18-choix-episode.md)) | Z4, Z5 | 5 |
 
 ## 3. Ordre conseillé
 

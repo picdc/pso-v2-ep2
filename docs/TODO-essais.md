@@ -146,3 +146,10 @@ Image : `../scratch/p146/PSOV2_EP_weapon146_mst0.cdi` (sans exigence de MST). Ga
 - [ ] Hors ligne, avec une force : l'acheter à la boutique d'armes (96 000 mésètes), l'équiper, frapper en Forêt 1.
       _Agent, Flycast, 2026-12-20 : tout marche (image normale, MST 900)._
 - [ ] Regarder sa couleur : orange vif dans Flycast. Pareil sur console ? Et sur GameCube ?
+
+## Jeu libre après une quête Ep2 (défaut probable, lu dans le code)
+
+Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `docs/18-choix-episode.md`, lot 5.
+
+- [ ] Hors ligne : lancer une quête Ep2, la quitter à la Guilde, puis prendre le téléporteur vers **Grottes 1**, sans éteindre.
+      Arrive-t-on bien dans les Grottes ? Le code laisse penser que non.

@@ -1,0 +1,12 @@
+{
+  "name": "enemy168-core",
+  "comment": "Phase 168, lot A (docs/dc/280-gal-gryphon.md) : boss Gal Gryphon (0xC0), ses objets et ses paramètres de combat. Aucun branchement : ajouter { 0xC0, ext168_gryphon_create, ... } et la paire ext168_gryphon_load_assets / release_assets aux tables de la zone. Il faut aussi une source de données : bp_dc.cpp (ext.json) ou gc_data168.cpp, générée par tools/dc/enemy168.py convert.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "gryphon.cpp",
+    "gryphon_fx.cpp",
+    "bp168.cpp"
+  ]
+}

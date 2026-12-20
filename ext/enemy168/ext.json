@@ -1,0 +1,13 @@
+{
+  "name": "enemy168",
+  "comment": "Phase 168, lot A (docs/dc/280-gal-gryphon.md) : la classe seule, avec les données de repli, sans branchement : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "bp_dc.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

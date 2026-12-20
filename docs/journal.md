@@ -383,3 +383,11 @@ Données d'abord dans la discussion seulement ; l'utilisateur a demandé de les 
 - `docs/15-quetes-labo.md` : les 18 quêtes 5-1 à 8-3. Huit n'ont que des monstres déjà dans la Ver.2 ; 5-1 est la
   première à essayer.
 - Journal complété pour les phases 151 et 153.
+
+## 2026-12-20 — Étude du butin du Temple VR
+
+Demande de l'utilisateur : les objets exclusifs à Ep1&2 de la première zone de l'épisode II, et s'ils sont portables.
+Étude sans code ni essai en jeu : `docs/16-butin-temple.md`.
+- 28 objets absents de la Ver.2 sur 135. Les répliques FLOWEN'S SWORD et DB's SWORD ne tombent qu'au Temple.
+- Les plus simples : ces répliques et les cinq BARRIER. YAMATO, ASUKA, RED SCORPIO et MAHU ont un genre d'arme que la
+  Ver.2 n'a pas.

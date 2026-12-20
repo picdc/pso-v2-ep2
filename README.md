@@ -51,6 +51,7 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [10-sons](docs/10-sons.md) : bruitages MusyX (GC) → banques MLT (DC) (F8).
   - [14-newserv-contenu-ajoute](docs/14-newserv-contenu-ajoute.md) : ce que newserv accepte d'un jeu modifié.
   - [15-quetes-labo](docs/15-quetes-labo.md) : les 18 quêtes du Labo, ce qui manque pour chacune.
+  - [16-butin-temple](docs/16-butin-temple.md) : les 28 objets rares du Temple VR absents de la Ver.2, une fiche par objet.
 
 ## Reproduire l'extraction
 

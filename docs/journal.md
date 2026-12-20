@@ -438,3 +438,11 @@ Doc : `docs/dc/291-temple.md`. Troisième quête « Ep.II VR Temple » : quatre 
 - Les zones Ep2 ont leur nom dans les téléporteurs.
 - Construction : les cartes se convertissent quatre à la fois.
 - Suite complète : 471 tests, 0 échec, 17 sautés. Console et sons : non vérifiés.
+
+## 2026-12-20 — Étude : porter le jeu GameCube sur Dreamcast
+
+Demande de l'utilisateur. Résultat : `docs/19-portage-gc-vers-dc.md`, outil `tools/study/portage_inverse.py`. Rien n'est programmé.
+- Chemin retenu : source DC + différences du GC. Écartés : traduction du PowerPC, C de Ghidra recompilé.
+- Le jeu GC touche la machine presque seulement par 525 fonctions du SDK ; la plupart des appels vont à Ninja, présent sur DC.
+  Environ 88 fonctions appellent GX et 6 écrivent des sommets directement : à réécrire.
+- Premier essai à faire : la vitesse des zones Ep2 sur une vraie console. Multijoueur local retiré (choix de l'utilisateur).

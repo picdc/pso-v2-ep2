@@ -54,6 +54,8 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
   - [16-butin-temple](docs/16-butin-temple.md) : les 28 objets rares du Temple VR absents de la Ver.2, une fiche par objet.
 - [docs/17-objets-absents.md](docs/17-objets-absents.md) : tous les objets GC absents de la Ver.2, zone par zone et hors zones, avec leur
   emplacement dans `PsoV3.dol` (liste : `analysis/objets-absents.tsv`).
+- [docs/18-choix-episode.md](docs/18-choix-episode.md) : plan (non commencé) pour choisir l'épisode 1 ou 2 hors ligne.
+- [docs/19-portage-gc-vers-dc.md](docs/19-portage-gc-vers-dc.md) : étude et plan du sens inverse, le jeu GameCube porté sur Dreamcast.
 
 ## Reproduire l'extraction
 

@@ -446,3 +446,12 @@ Demande de l'utilisateur. Résultat : `docs/19-portage-gc-vers-dc.md`, outil `to
 - Le jeu GC touche la machine presque seulement par 525 fonctions du SDK ; la plupart des appels vont à Ninja, présent sur DC.
   Environ 88 fonctions appellent GX et 6 écrivent des sommets directement : à réécrire.
 - Premier essai à faire : la vitesse des zones Ep2 sur une vraie console. Multijoueur local retiré (choix de l'utilisateur).
+
+## 2026-12-20 — Inventaire des règles GameCube
+
+Demande de l'utilisateur. Résultat : `docs/20-regles-gc.md`, outil `tools/study/regles_tables.py`. Rien n'est programmé.
+- Trouvé en comparant : le disque n'a pas l'équilibrage du Ver.2 d'origine. L'Enhancement Pack change 117 armes sur 233, les
+  plafonds de stats et le butin rare d'Ultimate. Gains par niveau et EXP : d'origine.
+- `BattleParamEntry` est en petit-boutiste sur GC aussi.
+- Petit et utile : rares permis en quête, bonus fort conservé, mesetas gardés à la mort, repos, tekker à 100 %.
+- Bogue Ver.2 vu en lisant : Rabarta n'emploie jamais sa formule du niveau 16 et plus (8C0B7AF0).

@@ -1,0 +1,189 @@
+{
+ "nom": "PNJ équipiers et patchs de PSO solo enhancement (168, avec 156 et 157)",
+ "changements": [
+  {
+   "quoi": "progression en ligne recopiée dans la fiche : entrée 0x75 de la table des sous-commandes",
+   "octets": [
+    "8C2F91F0-8C2F91F4"
+   ],
+   "fonctions": [
+    "sub6x75_handler"
+   ],
+   "memoire": [
+    "[8C4EC4E4]+44-+244"
+   ]
+  },
+  {
+   "quoi": "code de la phase 156 ; le jeu en recopie une partie dans l'index du dictionnaire japonais (docs/dc/262 §5)",
+   "octets": [
+    "8C296E00-8C296FF0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  },
+  {
+   "quoi": "avis des frais validé d'office",
+   "octets": [
+    "8C1E5E58-8C1E5E5C"
+   ],
+   "fonctions": [
+    "TAdOnlineFeeNotice_ctor"
+   ]
+  },
+  {
+   "quoi": "avis du serveur validé d'office",
+   "octets": [
+    "8C23D304-8C23D308"
+   ],
+   "fonctions": [
+    "TAdServerNotice_ctor"
+   ]
+  },
+  {
+   "quoi": "fournisseur d'accès choisi d'office",
+   "octets": [
+    "8C23DDB4-8C23DDB8"
+   ],
+   "fonctions": [
+    "TAdIspSelect_ctor"
+   ]
+  },
+  {
+   "quoi": "règles du serveur validées d'office",
+   "octets": [
+    "8C260FA0-8C260FA4"
+   ],
+   "fonctions": [
+    "TAdServerRules_ctor"
+   ]
+  },
+  {
+   "quoi": "code de la phase 157",
+   "octets": [
+    "8C297040-8C297190"
+   ],
+   "nouveau": true
+  },
+  {
+   "quoi": "PNJ équipiers : code de la phase 168, dans les pages vides du dictionnaire japonais (docs/dc/279)",
+   "octets": [
+    "8C297680-8C297DE0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_temp"
+   ],
+   "memoire": [
+    "8C4FA8F1-8C4FC8F1"
+   ]
+  },
+  {
+   "quoi": "IA des PNJ : réserve en ville, réanimation du meneur",
+   "octets": [
+    "8C275084-8C275088"
+   ],
+   "fonctions": [
+    "TNpcPlayer_run_task"
+   ]
+  },
+  {
+   "quoi": "IA des PNJ : mates et fluids malgré un état",
+   "octets": [
+    "8C10CA0C-8C10CA10"
+   ],
+   "fonctions": [
+    "TNpcPlayer_run_task"
+   ]
+  },
+  {
+   "quoi": "création d'un PNJ : atomiseurs lunaires",
+   "octets": [
+    "8C2F9178-8C2F917C"
+   ],
+   "fonctions": [
+    "sub6x69_handler"
+   ]
+  },
+  {
+   "quoi": "ExpShare : expérience quand le PNJ tue seul",
+   "octets": [
+    "8C012980-8C01298C"
+   ],
+   "fonctions": [
+    "enemy_award_experience"
+   ]
+  },
+  {
+   "quoi": "ExpShare : trampoline",
+   "octets": [
+    "8C296BA0-8C296BD0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  },
+  {
+   "quoi": "NoWeaponDrop : arme gardée à la mort",
+   "octets": [
+    "8C02BBA0-8C02BBA4"
+   ],
+   "fonctions": [
+    "noweapondrop_flag_reader"
+   ]
+  },
+  {
+   "quoi": "NpcRevive : curseur sur un PNJ mort",
+   "octets": [
+    "8C0D9EE8-8C0D9EEC"
+   ],
+   "fonctions": [
+    "LockOn_set_revive_target_masks"
+   ]
+  },
+  {
+   "quoi": "NpcRevive : lueur sur un PNJ mort",
+   "octets": [
+    "8C03B94E-8C03B950",
+    "8C1EF654-8C1EF658",
+    "8C1EF5C4-8C1EF5C8"
+   ],
+   "fonctions": [
+    "Player_create_revivable_effect",
+    "player_phase_death_update",
+    "player_phase_death_enter"
+   ]
+  },
+  {
+   "quoi": "NpcRevive : trampoline",
+   "octets": [
+    "8C296C80-8C296CB0"
+   ],
+   "nouveau": true,
+   "fonctions": [
+    "read_index"
+   ],
+   "memoire": [
+    "8C4FCD08-8C4FDD08"
+   ]
+  }
+ ],
+ "etats": [
+  {
+   "quoi": "en ligne, sous-commande posée par ce client",
+   "mots": {
+    "8C42D600": "10",
+    "8C429500": "8E002000",
+    "8C4732C8": "1"
+   }
+  }
+ ]
+}

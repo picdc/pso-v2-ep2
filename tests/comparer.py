@@ -138,6 +138,8 @@ def juger(chg, f, d):
         return f"{nom} : ne rend pas les registres {' '.join(d['perdus'])} ({decrire(d)})"
     if not d["passe"]:
         return f"{nom} : effet changé sans passer par une fonction déclarée ({decrire(d)})"
+    if d["issue"] == ("limite", "limite"):           # l'original non plus ne finit pas (il attend le réseau) : rien à comparer
+        return None
     if d["issue"][1] != "retour":
         return f"{nom} : ne rend plus la main ({d['issue'][1]} en {d['ou']:08X})"
     if d["zones"] and set(d["zones"]) == set(d["passe"]):

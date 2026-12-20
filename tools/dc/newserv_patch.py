@@ -115,11 +115,11 @@ def run(cmd):
     return r.stdout
 
 
-def loader_code(work):
+def loader_code(work, source=LOADER):
     """Bytes of the loader, assembled at offset 4 of the B2 code (its data block follows)."""
     work = pathlib.Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    (work / "loader.s").write_text(LOADER)
+    (work / "loader.s").write_text(source)
     run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(work / "loader.o"), str(work / "loader.s")])
     run(["sh-elf-objcopy", "-O", "binary", "-j", ".text", str(work / "loader.o"), str(work / "loader.bin")])
     code = (work / "loader.bin").read_bytes()
@@ -149,6 +149,116 @@ def parse_blob(blob, work):
         raise SystemExit(f"code B2 : charge {len(payload)} octets, longueur annoncée {w[6]}")
     return dict(guard=(w[0], w[1]), hook=(w[2], w[3], w[4]), dest=w[5], payload=payload, loader=code,
                 data_off=o)
+
+
+# ---- several hooks (phase 168, docs/dc/279) ------------------------------------------------------------
+# Same checks and same results as LOADER, for a list of hook words: every hook is checked before anything is
+# written. Data block: guard address, guard value, destination, length, number of hooks, then address / original
+# value / our value for each hook, then the payload.
+LOADER_MULTI = """\t.text
+\t.global _start
+_start:
+\tmova\tL_data,r0
+\tmov\tr0,r7
+\tmov.l\t@r7+,r1        ! guard address
+\tmov.l\t@r7+,r3        ! guard value
+\tmov.l\t@r1,r2
+\tcmp/eq\tr2,r3
+\tbf\tL_ret2
+\tmov.l\tr8,@-r15
+\tmov.l\tr9,@-r15
+\tmov.l\t@r7+,r4        ! destination (32-byte aligned)
+\tmov.l\t@r7+,r6        ! length in bytes (multiple of 4)
+\tmov.l\t@r7+,r8        ! number of hooks
+\tmov\tr7,r9            ! first hook
+\tmov\tr8,r5
+L_hook:
+\tmov.l\t@r7+,r1
+\tmov.l\t@r1,r2
+\tmov.l\t@r7+,r3
+\tcmp/eq\tr2,r3
+\tbt/s\tL_hook_ok
+\tmov.l\t@r7+,r3
+\tcmp/eq\tr2,r3
+\tbf\tL_ret3
+L_hook_ok:
+\tdt\tr5
+\tbf\tL_hook
+\tmov\t#0,r0             ! r7 = payload
+L_chk:
+\tcmp/hs\tr6,r0
+\tbt\tL_copy
+\tmov.l\t@(r0,r4),r2
+\ttst\tr2,r2
+\tbt\tL_chk_next
+\tmov.l\t@(r0,r7),r3
+\tcmp/eq\tr2,r3
+\tbf\tL_ret4
+L_chk_next:
+\tbra\tL_chk
+\tadd\t#4,r0
+L_copy:
+\tmov\t#0,r0
+L_cp:
+\tcmp/hs\tr6,r0
+\tbt\tL_flush
+\tmov.l\t@(r0,r7),r2
+\tmov.l\tr2,@(r0,r4)
+\tbra\tL_cp
+\tadd\t#4,r0
+L_flush:
+\tadd\tr4,r6
+L_fl:
+\tocbwb\t@r4
+\tadd\t#32,r4
+\tcmp/hs\tr6,r4
+\tbf\tL_fl
+L_set:
+\tmov.l\t@r9+,r1        ! hook words last
+\tadd\t#4,r9
+\tmov.l\t@r9+,r2
+\tdt\tr8
+\tbf/s\tL_set
+\tmov.l\tr2,@r1
+\tbra\tL_end
+\tmov\t#1,r0
+L_ret3:
+\tbra\tL_end
+\tmov\t#3,r0
+L_ret4:
+\tmov\t#4,r0
+L_end:
+\tmov.l\t@r15+,r9
+\trts
+\tmov.l\t@r15+,r8
+L_ret2:
+\trts
+\tmov\t#2,r0
+\t.balign 4
+L_data:
+"""
+
+
+def make_blob_multi(work, guard, hooks, dest, payload):
+    """B2 code with several hooks [(addr, old, new)]."""
+    if dest % 32 or len(payload) % 4 or not hooks:
+        raise SystemExit("destination non alignée sur 32, charge non multiple de 4 ou aucun branchement")
+    data = struct.pack("<5I", guard[0], guard[1], dest, len(payload), len(hooks))
+    data += b"".join(struct.pack("<3I", *h) for h in hooks)
+    return struct.pack("<I", 4) + loader_code(work, LOADER_MULTI) + data + payload
+
+
+def parse_blob_multi(blob, work):
+    code = loader_code(work, LOADER_MULTI)
+    if struct.unpack_from("<I", blob, 0)[0] != 4 or blob[4:4 + len(code)] != code:
+        raise SystemExit("code B2 : chargeur différent du nôtre")
+    o = 4 + len(code)
+    g, v, dest, size, n = struct.unpack_from("<5I", blob, o)
+    hooks = [struct.unpack_from("<3I", blob, o + 20 + 12 * i) for i in range(n)]
+    payload = blob[o + 20 + 12 * n:]
+    if len(payload) != size:
+        raise SystemExit(f"code B2 : charge {len(payload)} octets, longueur annoncée {size}")
+    return dict(guard=(g, v), hooks=hooks, dest=dest, payload=payload)
 
 
 def write_s(path, blob, meta, versions, header_comment):

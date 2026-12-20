@@ -25,6 +25,12 @@ HEAP_WORD, ENTRY_WORD, INIT = 0x8C030820, 0x8C01002C, 0x8C34D788
 GD_WORD, GD_PVD = 0x8C403CE8, 0x0000B06E      # gdg_fs_pvd : 45000 + 150 + 16 sur un GD-ROM (docs/dc/254 §1.5)
 
 
+def link168():
+    tool = mod("npc168")
+    with quiet():
+        return tool.link(WORK_B / "link168")
+
+
 def span(a, n):
     return set(range(a, a + n))
 
@@ -35,7 +41,8 @@ def code_ranges():
     size = len(mod("extension").build_stub(WORK_B / "stub", 0x8C296D00, 0x8CC09800)[0])
     assert min(stub) >= 0x8C296D00 and max(stub) < 0x8C296D00 + size
     return {"newserv": NEWSERV_USED, "talon": (0x8C296D00, 0x8C296D00 + size),
-            "156": (0x8C296E00, 0x8C296E00 + len(link156()[0])), "157": (0x8C297040, 0x8C297040 + len(link157()[0]))}
+            "156": (0x8C296E00, 0x8C296E00 + len(link156()[0])), "157": (0x8C297040, 0x8C297040 + len(link157()[0])),
+            "168": (0x8C297680, 0x8C297680 + len(link168()[0]))}
 
 
 def audit(img, code, words):
@@ -139,7 +146,7 @@ class Octets(unittest.TestCase):
         r = code_ranges()
         ends = sorted(r.values())
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])), r)
-        for k in ("talon", "156", "157"):
+        for k in ("talon", "156", "157", "168"):
             self.assertTrue(FREE[0] <= r[k][0] < r[k][1] <= FREE[1], (k, r[k]))
 
     def test_mutations_vues(self):

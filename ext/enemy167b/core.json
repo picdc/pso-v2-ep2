@@ -1,0 +1,8 @@
+{
+  "name": "enemy167b-core",
+  "comment": "Phase 167, lot B (docs/dc/274-mericarol.md) : classe Mericarol / Merikle / Mericus (0xD6), bombe, malédiction, gaz et paramètres de combat. Aucun branchement : ajouter { 0xD6, ext167b_mericarol_create, 250000.0f, 0 } et la paire ext167b_mericarol_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext167b_bp_table et ext167b_ptcl_table : gc_none.cpp (ext.json) ou gc_data167b.cpp, générée par tools/dc/enemy167b.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["mericarol.cpp", "bp167b.cpp"]
+}

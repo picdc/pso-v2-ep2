@@ -564,3 +564,10 @@ Doc : `docs/dc/305-place-amplificateurs.md`. Table des objets et numéros de mod
 - Plusieurs mesures à refaire : monstres au contact qui coupent l'incantation, lignes de menu décalées après une combinaison.
 - Branche rebasée sur les phases 190 puis 191 ; image refaite avec elles.
 - Suite complète sur la base 191 : 561 tests, 0 échecs, 0 erreurs, 17 sautés. À deux joueurs et sur console : non vérifié.
+
+## 2026-12-20 — Partie « épisode 2 V2.5 » dans newserv (doc 22, lot 3)
+
+Demande de l'utilisateur (« Oui »). newserv local, branche `feature/dc-v25`, commit `88e387b5`, non poussé. Doc 22 §7.
+- Partie fermée aux autres, butin par la console, erreurs de carte relayées au lieu de déconnecter.
+- Essai Flycast (`tests/jeu/ep2_solo.py`) : marquage, refus d'un deuxième joueur, `$npc`, coup sur un ennemi inconnu ; témoin conforme.
+- Butin par le serveur : possible plus tard, avec les tables Ep2 de la session Objets et notre ItemPMT (doc 22).

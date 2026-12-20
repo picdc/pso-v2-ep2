@@ -77,3 +77,45 @@ Les lots 1 et 2 touchent le code de la session Lieux (`ext/zone190`) : à faire 
   des ids que le serveur ne connaît pas, en plus des coups.
 - Ce que fait le jeu en ligne des variantes reçues pour les étages Ep2.
 - Que la progression partagée (155) ne prenne pas un drapeau Ep2 pour un drapeau Ep1.
+
+## 7. Lot 3 fait : la partie « épisode 2 V2.5 » dans newserv
+
+_2026-12-20. Demande de l'utilisateur (« Oui »). Branche locale `feature/dc-v25` du newserv (`../scratch/p181/newserv`), commit
+`88e387b5`, **non poussé**._
+
+- **Demande** : un client DC V2 de sous-version 0x2A qui envoie 2 dans l'octet `episode` de C1. Le jeu ne le fait pas encore (lot 1).
+- **Effet** : partie marquée `V25_EP2_SOLO`, mode normal seulement. Le serveur garde ses cartes de l'épisode 1.
+  - Tout autre joueur est refusé, avec le message des parties « Solo ».
+  - Butin : client seulement ; `$dropmode` n'accepte que `client` ou `none`.
+  - Une sous-commande qui lève une erreur est notée dans le journal (« Ignored error in subcommand ») et relayée, sans déconnexion.
+  - Un objet lâché par un monstre ou une caisse inconnus du serveur (6x5F) est quand même posé au sol côté serveur, pour qu'on puisse
+    le ramasser. Un objet au code inconnu de newserv est noté sous son code.
+- **Ailleurs, rien ne change** : le contrôle se fait par le drapeau de la partie.
+
+**Essais** (`tests/jeu/ep2_solo.py`, Flycast isolé, disque V2.5 de la phase 181 ; l'octet est forcé par l'essai en 8C02F3F0) :
+
+| | Épisode 2 forcé | Témoin |
+|---|---|---|
+| partie marquée | oui | non |
+| une deuxième V2.5 rejoint | non (reste au salon) | oui |
+| `$npc 10` | PNJ créé | PNJ créé |
+| 6x0A vers l'ennemi 0xFFF | relayé, « Ignored error », toujours connecté | « Error processing client command » : le serveur ferme la connexion |
+
+Trouvé en essayant : un ennemi **qui existe** dans la carte Ep1 du serveur (0x7FF) est accepté sans erreur, et le serveur met à jour
+un autre ennemi (E-8D8). Seul, c'est sans effet visible.
+
+Tests de newserv : mêmes résultats qu'avant (17 sur 19 ; `game-tables` sans `bindiff`, les mêmes 15 relectures de journaux en échec).
+
+Non essayé : un objet lâché par un monstre inconnu (6x5F), le ramassage, une vraie zone Ep2 en ligne (lots 1 et 2).
+
+## 8. Butin tiré par le serveur (question de l'utilisateur)
+
+Possible, mais après le lot butin de la session Objets. Il faut trois choses dans newserv, pour les seules parties `V25_EP2_SOLO` :
+
+1. **Le monstre** : prendre le type (`rt_index`) et l'étage dans la demande 6x60 du jeu, au lieu de les chercher sur la carte serveur.
+   Zone de butin : la table étage → zone de la phase 190 (doc 310 §3).
+2. **Les tables** : celles de l'épisode 2 que la session Objets écrira pour le disque (ItemPT, ItemRT, codes DC). Le serveur et le jeu
+   tireraient alors dans les mêmes tables.
+3. **Les objets** : notre ItemPMT, celle de l'image, comme table « V2.5 ». Sans elle, newserv ne connaît pas les objets portés.
+
+Le mode serveur ne servirait qu'à jouer à plusieurs (butin séparé). Seul avec des PNJ, le butin du jeu suffit.

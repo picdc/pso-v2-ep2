@@ -168,7 +168,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p186/gdi/disc.gdi` (celle de la phase 184, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p187/gdi190/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -187,4 +187,7 @@ Image : `../scratch/p186/gdi/disc.gdi` (celle de la phase 184, plus les objets).
       _Agent, Flycast, 2026-12-20 : tout obtenu, gardé après redémarrage ; pas essayé à deux._
 - [ ] Objets du Vaisseau (phase 186, doc 304) : GUILTY LIGHT, DB's SWORD, GREENILL et REDRIA CARD ; amplificateurs d'Anti, Shifta, Foie,
       Gibarta. À deux joueurs : Shifta et Anti doivent atteindre un allié deux fois plus loin avec leur MERGE.
+      _Agent, Flycast, 2026-12-20 : tout obtenu et mesuré, gardé après redémarrage ; pas essayé à deux._
+- [ ] Derniers amplificateurs et CARD (phase 187, doc 305) : BLUEFULL, PINKAL, YELLOWBOZE CARD, en main puis posées et reprises ; un des
+      neuf MERGE. À deux joueurs : Deband deux fois plus loin avec DEBAND MERGE.
       _Agent, Flycast, 2026-12-20 : tout obtenu et mesuré, gardé après redémarrage ; pas essayé à deux._

@@ -29,11 +29,10 @@ Les docs 300 à 303 sont prises.
 
 **Objets**
 
-1. Phase 186 : Vaisseau (faite, fusion en attente de l'accord de l'utilisateur).
-2. Phase 187 : taille d'ItemPMT et numéros de modèles (§3).
-3. Les autres zones de l'épisode 2, puis celles de l'épisode 1, puis les objets hors zones (doc 17).
-4. Butin par monstre et par zone (ItemRT, ItemPT) : les objets tombent au lieu d'être vendus en boutique.
-5. En dernier : armes de rang S, anneaux de couleur.
+1. Phases 186 (Vaisseau) et 187 (limites, derniers amplificateurs, trois CARD) : faites, fusion en attente de l'accord de l'utilisateur.
+2. Les autres zones de l'épisode 2, puis celles de l'épisode 1, puis les objets hors zones (doc 17).
+3. Butin par monstre et par zone (ItemRT, ItemPT) : les objets tombent au lieu d'être vendus en boutique.
+4. En dernier : armes de rang S, anneaux de couleur.
 
 **Règles**, quand les deux listes ci-dessus sont finies ou que l'utilisateur le demande : doc 20 §2, puis l'Ultimate d'Ep1&2.
 
@@ -43,9 +42,9 @@ Les docs 300 à 303 sont prises.
 
 | Ressource | État | Responsable | Règle |
 |---|---|---|---|
-| Extension, 512 Ko en 8CF80000 | 19 072 octets libres avec la phase 190 (objets 176 à 185) ; la 186 en prend 736 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
-| Numéros de modèles d'objets, un octet (8C19373C) | 247 avec la phase 186 ; le type 1 ajoute 0xD1, donc 255 peut être dépassé (à essayer) | Objets | phase 187 |
-| Tampon d'ItemPMT, 26 624 octets | 26 112 avec la phase 186 | Objets | phase 187 |
+| Extension, 512 Ko en 8CF80000 | 17 024 octets libres avec la phase 190 et les objets 176 à 187 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Numéros de modèles d'objets (8C19373C) | 258 avec la phase 187, 464 au plus par le type 1 (vu en jeu jusqu'à 258) | Objets | levée, doc 305 |
+| Tampon d'ItemPMT, 30 720 octets depuis la phase 187 | 26 688 | Objets | levée, doc 305 ; mot 8C15840C |
 | ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |
 | BattleParam de l'épisode 2 | déplacé par zone (docs 291, 296) | Lieux | garder les quatre difficultés du GC, Ultimate compris |
 | BattleParam de l'épisode 1 | celui du disque | Coordination | ne pas y toucher |

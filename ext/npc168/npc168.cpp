@@ -1,4 +1,4 @@
-// Phase 168 (docs/dc/279-pnj.md) : PNJ équipiers. Trois comportements ajoutés à l'IA d'origine (TNpcPlayer,
+// Phase 168 (docs/dc/280-pnj.md) : PNJ équipiers. Trois comportements ajoutés à l'IA d'origine (TNpcPlayer,
 // decomp/docs/arch/38-pnj-equipiers.md) :
 //   1. de retour en ville (zone 0), le PNJ retrouve ses mates, ses fluids et ses atomiseurs lunaires ;
 //   2. si le meneur meurt, un PNJ vivant qui a un atomiseur lunaire court vers lui et l'utilise (6x33, la commande du jeu) ;

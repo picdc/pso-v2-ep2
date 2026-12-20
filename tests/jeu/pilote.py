@@ -65,7 +65,7 @@ class Partie:
             cfg = CFG.replace("[network]\n", f"[network]\nDCNet = no\nDNS = {IP}\n")
             self.serveur(NEWSERV, self.d / "serveur", patch)
             lancer += ["sh", "-c", f'ip link set lo up && ip addr add {IP}/24 dev lo && cd "$1" && shift && '
-                       '{ setpriv --pdeathsig TERM "$1" > newserv.log 2>&1 < /dev/null & } && shift && exec "$@"', "sh",
+                       '{ setpriv --pdeathsig TERM "$1" > newserv.log 2>&1 <> ordres & } && shift && exec "$@"', "sh",
                        str(self.d / "serveur"), str(NEWSERV / "build-newserv/newserv")]
         if chez:
             cfg = CFG.replace("[network]\n", f"[network]\nDCNet = no\nDNS = {IP}\n")
@@ -119,10 +119,24 @@ class Partie:
             c = d / "system/client-functions"
             c.unlink()
             shutil.copytree(src / "newserv/system/client-functions", c)
+            shutil.copy(ICI / "Appel.s", c)
             shutil.copy(patch, c)
             assert t.count('"AutoPatches": [') == 1
             t = t.replace('"AutoPatches": [', f'"AutoPatches": ["{pathlib.Path(patch).stem}",')
+        assert t.count('  // "RunInteractiveShell": false,') == 1
+        t = t.replace('  // "RunInteractiveShell": false,', '  "RunInteractiveShell": true,')
         (d / "system/config.json").write_text(t)
+        os.mkfifo(d / "ordres")
+
+    def ordre(self, texte, n=40):
+        """Une ligne tapée à la console de newserv, par exemple « cc $npc 10 1 »."""
+        with open(self.d / "serveur/ordres", "w") as f:
+            f.write(texte + "\n")
+        self.images(n)
+
+    def appel(self, fn, *a, n=10):
+        """Appelle une fonction du jeu sur la console (B2, tests/jeu/Appel.s) ; demande patch=."""
+        self.ordre("cc $patch Appel " + " ".join(f"{k}=0x{v & 0xFFFFFFFF:X}" for k, v in zip(("fn", "a", "b", "c"), (fn, *a))), n)
 
     def __enter__(self):
         return self

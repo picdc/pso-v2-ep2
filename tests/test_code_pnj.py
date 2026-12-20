@@ -1,4 +1,4 @@
-"""Phase 168 (docs/dc/279) : PNJ équipiers et patchs de PSO solo enhancement, joués par le vrai code du jeu.
+"""Phase 168 (docs/dc/280) : PNJ équipiers et patchs de PSO solo enhancement, joués par le vrai code du jeu.
 
 Banc : pso-ram.bin (en ville, hors ligne, un joueur), un PNJ créé par la vraie commande 6x69, puis des images entières
 de la tâche principale (TMainTask_run_task). L'original sert de témoin : chaque comportement doit y manquer."""
@@ -394,6 +394,28 @@ class Anciens(unittest.TestCase):
             self.assertEqual(vus, n)
             s.run(0x8C0D9ED0, 4, 9, ARENA)
             self.assertEqual(s.b.r32(ARENA + 0x10), 0x78000 if not n else 0x70000)
+
+
+@pret
+class Dictionnaire(unittest.TestCase):
+    """La zone libre est un dictionnaire japonais vide, que le jeu lit vraiment (docs/dc/280 §5)."""
+    NOEUDS = (0x8C4F97A0, 0x8C4FA8F1 - 0x8C4F97A0)           # nœuds, table de hachage, pointeurs de page
+
+    def test_pages_vides(self):
+        t = outil()
+        img = image("equipiers")
+        for p in range(t.PAGES, t.ZONE[1], t.PAGE):
+            self.assertEqual(img[p - BASE:p - BASE + 4], bytes(4), hex(p))
+        self.assertFalse(t.page_starts_empty(0x8C297600, b"\x01" * 0x100))
+        self.assertTrue(t.page_starts_empty(0x8C297680, b"\x01" * 0x300))
+
+    def test_lecture(self):
+        """comkan_init ne prend pas notre code pour des mots appris : mêmes tables que l'original."""
+        vus = []
+        for s in (scene(), scene("equipiers", "experience", "armes", "ranimer", "infini")):
+            s.run(0x8C1F912A)
+            vus.append(s.b.peek(*self.NOEUDS))
+        self.assertEqual(*vus)
 
 
 @pret

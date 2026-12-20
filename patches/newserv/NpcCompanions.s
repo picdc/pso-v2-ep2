@@ -1,4 +1,4 @@
-# Phase 168 (pso-v2-ep2, docs/dc/279-pnj.md). Written by tools/dc/npc168.py: do not edit.
+# Phase 168 (pso-v2-ep2, docs/dc/280-pnj.md). Written by tools/dc/npc168.py: do not edit.
 # NPC companions ($npc, quests) led by this client: consumables refilled on Pioneer 2, the NPC revives
 # the player with a Moon Atomizer (3 per NPC), mates and fluids used while poisoned, paralysed
 # or confused. Source: ext/npc168/npc168.cpp.

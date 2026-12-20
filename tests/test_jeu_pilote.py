@@ -46,6 +46,17 @@ class Jeu(unittest.TestCase):
                 self.assertEqual(etats[-1] if etats else None, dernier, (zone, diff))
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
+    def test_pnj(self):
+        """Phase 168 : soins empoisonné, réanimation du meneur, réserve en ville ; patch envoyé par newserv."""
+        r = pnj.jouer(GDI, "test-pnj", 97, "0-3", patch=pnj.CORRECTIF)
+        self.assertNotIn("panne", r)
+        self.assertEqual((r["creation"], r["retour"]), ([10, 10, 3], [10, 10, 3]))
+        for etat in ("poison", "paralysie"):
+            self.assertLess(r[etat]["apres"][0], r[etat]["avant"][0], etat)
+        self.assertTrue(r["reanime"]["marche"])
+        self.assertEqual(r["reanime"]["sac"][2], 2)
+
+    @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_annulation(self):
         """B pendant la numérotation, deux fois : retour aux menus, pas de nouvel appel ; puis connexion normale."""
         with pilote.Partie(GDI, "test-annuler", 97, "0-3", serveur=True) as p:

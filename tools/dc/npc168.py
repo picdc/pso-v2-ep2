@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Companion NPC patches (phase 168, docs/dc/279-pnj.md).
+"""Companion NPC patches (phase 168, docs/dc/280-pnj.md).
 
 New behaviours of the NPCs of the player's party, compiled from ext/npc168/npc168.cpp and linked at CODE_AT in the
 free zone of the executable, after the code of phase 157; three data words change:
@@ -290,7 +290,7 @@ def newserv(a):
     blob = ns.make_blob_multi(work / "ns", GUARD, hooks, CODE_AT, payload)
     out = pathlib.Path(a.out or NEWSERV_S).resolve()
     ns.write_s(out, blob, META, ["2OEF"],
-               "Phase 168 (pso-v2-ep2, docs/dc/279-pnj.md). Written by tools/dc/npc168.py: do not edit.\n"
+               "Phase 168 (pso-v2-ep2, docs/dc/280-pnj.md). Written by tools/dc/npc168.py: do not edit.\n"
                "NPC companions ($npc, quests) led by this client: consumables refilled on Pioneer 2, the NPC revives\n"
                f"the player with a Moon Atomizer ({a.atomiseurs} per NPC), mates and fluids used while poisoned, paralysed\n"
                "or confused. Source: ext/npc168/npc168.cpp.\n\n"

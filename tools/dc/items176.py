@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Phase 176 (docs/dc/292-objets-temple.md) : objets rares du Temple ajoutés à l'image de la phase 174.
+"""Phase 176 (docs/dc/292-objets-temple.md) : objets rares du Temple ajoutés à l'image de la phase 175.
 
   python3 -I tools/dc/items176.py build --cdi CDI --gc-files DIR --gdi DIR [--work DIR]
   python3 -I tools/dc/items176.py data --cdi CDI --gc-files DIR --work DIR      # fichiers d'objets seuls, relus
 
 Neuf armes et cinq boucliers du GC prennent des variantes libres de groupes du DC. Les fiches, textes, modèles et textures
 sont tirés des deux disques à la construction ; rien n'en est gardé dans le dépôt. DARK BRIDGE (phase 146) en fait partie :
-ext/items176 remplace ext/weapon146, dont il reprend les adresses. Reprend tools/dc/weapon146.py et tools/dc/zone174.py.
+ext/items176 remplace ext/weapon146, dont il reprend les adresses. Reprend tools/dc/weapon146.py et tools/dc/zone175.py.
 """
 import importlib.util
 import os
@@ -46,8 +46,10 @@ THROWN = {175}                                                              # mo
 UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
 CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
 UNKNOWN_UNIT_STAT = 28
+TOOLS = [(0x08, 0x25), (0x0C, 0x26)]                                        # Moola, Parts of EGG BLASTER (phase 179) : variantes GC, DC
+TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
 
@@ -77,11 +79,22 @@ def gc_unit(gc, var):
     return gc.pools["unit"][s + var]
 
 
+def gc_tool(gc, var):
+    """Fiche GC, avec le bit « Use » que la Ver.2 demande pour proposer l'usage."""
+    n, s = gc.refs["tool"][TOOL_GROUP]
+    if var >= n:
+        fail(f"GC : outil {var:#x} absent")
+    r = dict(gc.pools["tool"][s + var])
+    r["flags"] |= TOOL_USE
+    return r
+
+
 def items():
     """(code DC, lecteur de fiche, classe ou variante GC…) dans l'ordre des ids : une phase de plus s'ajoute à la fin."""
     w = [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in WEAPONS]
     return (w[:OLD_WEAPONS] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
-            + [((1, 3, k), gc_unit, (v,)) for v, k in UNITS] + w[OLD_WEAPONS:])
+            + [((1, 3, k), gc_unit, (v,)) for v, k in UNITS] + w[OLD_WEAPONS:]
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS])
 
 
 def ids():
@@ -119,6 +132,30 @@ def weapon_table(gc):
     return out
 
 
+def gc_combis(C, gc_raw):
+    """Combinaisons du GC pour TOOLS, sous la forme de combi179.cpp. Aucune n'a de condition de mag ni de section."""
+    u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
+    n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
+    dc, out = dict(TOOLS), []
+    for k in range(n):
+        b = gc_raw[at + 16 * k:at + 16 * k + 16]
+        if b[0] == 3 and b[1] == TOOL_GROUP and b[2] in dc:
+            if b[9] != 0xFF or b[12] != 0xFF:
+                fail(f"combinaison {k} : condition de mag ou de section non reprise")
+            out.append((dc[b[2]], *b[3:6], *b[6:9], b[10], b[11]))
+    return out
+
+
+def check_combis(C, gc_raw):
+    src = (EXT / "combi179.cpp").read_text(encoding="utf-8")
+    body = src[src.index("combis[COMBIS] = {"):]
+    rows = [tuple(int(x, 0) for x in re.findall(r"\w+", m)) for m in re.findall(r"^    \{ (.+) \},", body[:body.index("\n};")], re.M)]
+    if rows != gc_combis(C, gc_raw):
+        fail(f"{EXT}/combi179.cpp : table {rows}, attendue {gc_combis(C, gc_raw)}")
+    if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}," not in src:
+        fail(f"{EXT}/combi179.cpp : nombres inattendus")
+
+
 def check_source(gc):
     """La table et les nombres de l'extension sont ceux des fiches GC."""
     src = (EXT / "items176.cpp").read_text(encoding="utf-8")
@@ -136,6 +173,12 @@ def check_source(gc):
                   ("8C194224", 12 * w146.SLOT_NEW), ("8C194548", w146.SLOT_NEW)):
         if not re.search(rf'"at": "{at}",\s+"expect": "\w+",\s+"value": "{v:08X}"', man):
             fail(f"{EXT}/core.json : mot {at}, {v:08X} attendu")
+
+
+def gc_stars(gc, r):
+    """Étoiles d'une fiche GC ; les outils n'en ont pas (ids avant la table)."""
+    k = r["id"] - w146.GC_V3_FIRST_ID
+    return gc.blobs["star_value"][k] if k >= 0 else 0
 
 
 # ---- ItemPMT ---------------------------------------------------------------------------------
@@ -211,13 +254,23 @@ def build_pmt(C, dc_raw, gc):
         rec["id"] = num[(1, 3, UNITS[i][1])]
     dc.pools["unit"][n:n] = new
     dc.refs["unit"] = [(n + len(new), s)]
+    # outils : à la fin de leur groupe ; l'entrée « ???? » du groupe suivant descend
+    n, s = dc.refs["tool"][TOOL_GROUP]
+    if n != TOOLS[0][1]:
+        fail(f"ItemPMT : {n} outils dans le groupe {TOOL_GROUP:#x}")
+    new = [{f: gc_tool(gc, v).get(f, 0) for f, _ in P.KINDS["tool"][0]} for v, _k in TOOLS]
+    for rec, (_v, k) in zip(new, TOOLS):
+        rec["id"] = num[(3, TOOL_GROUP, k)]
+    dc.pools["tool"][s + n:s + n] = new
+    dc.refs["tool"] = [(m + len(new), t) if h == TOOL_GROUP else (m, t + (len(new) if t >= s + n else 0))
+                       for h, (m, t) in enumerate(dc.refs["tool"])]
     # étoiles et bonus
     stars = bytearray(dc.blobs["star_value"])
     if len(stars) != w146.STAR_LAST_DC - w146.STAR_FIRST + 2:
         fail(f"ItemPMT : table des étoiles de {len(stars)} octets")
     stars += bytes(LAST_ID - w146.STAR_FIRST + 1 - len(stars))
     for i, r in enumerate(gc_records(gc)):
-        stars[FIRST_ID + i - w146.STAR_FIRST] = gc.blobs["star_value"][r["id"] - w146.GC_V3_FIRST_ID]
+        stars[FIRST_ID + i - w146.STAR_FIRST] = gc_stars(gc, r)
     for name, b in (("star_value", bytes(stars)), ("stat_boost", b"".join(boosts))):
         dc.blobs[name] = b + bytes(-len(b) % 4)
     body = P.build_v2(dc)
@@ -240,7 +293,7 @@ def check_pmt(C, dc_raw, body, gc):
         n = cb[code]
         diff = [f for f in n if f in r and f not in ("id", "stat_boost") and n[f] != r[f]]
         star = b.blobs["star_value"][i - w146.STAR_FIRST]
-        if diff or n["id"] != i or star != gc.blobs["star_value"][r["id"] - w146.GC_V3_FIRST_ID]:
+        if diff or n["id"] != i or star != gc_stars(gc, r):
             fail(f"ItemPMT relu : {code}, champs {diff}, id {n['id']:#x}, étoiles {star}")
         if "stat_boost" in n and P.blob_elements(b, "stat_boost")[n["stat_boost"]] != P.blob_elements(gc, "stat_boost")[r["stat_boost"]]:
             fail(f"ItemPMT relu : {code}, bonus de stats")
@@ -347,8 +400,10 @@ def generate(read, gc_dir, say):
     C = w146.converters(EP2)
     gcd = w146.GcDisc(str(gc_dir))
     prs, afs = C["prs"], C["afs"]
-    gc = C["itempmt"].parse(prs.decompress(gcd.read("ItemPMT.prs")), True)
+    gc_raw = prs.decompress(gcd.read("ItemPMT.prs"))
+    gc = C["itempmt"].parse(gc_raw, True)
     check_source(gc)
+    check_combis(C, gc_raw)
     out = {}
     old = read(FILES[0])
     body = build_pmt(C, old, gc)
@@ -394,9 +449,9 @@ def patch_files(base, gc_dir):
 
 
 def configure(work, gc=None):
-    zone174 = _load("zone174")
-    zone174.configure(work, gc)
-    zone154 = zone174.zone154
+    zone175 = _load("zone175")
+    zone175.configure(work, gc)
+    zone154 = zone175.zone154
     zone154.INCLUDES.append(EXT / "core.json")
     if gc:
         zone154.PATCH_FILES = patch_files(zone154.PATCH_FILES, gc)
@@ -405,13 +460,13 @@ def configure(work, gc=None):
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in ("build", "selftest", "data"):
         sys.exit(__doc__)
-    zone174 = _load("zone174")
-    arg = zone174.zone161.arg
+    zone175 = _load("zone175")
+    arg = zone175.zone161.arg
     work = arg("--work") or (arg("--gdi") and arg("--gdi").parent / "items176-work")
     if not work:
         sys.exit("--work ou --gdi nécessaire")
     work = pathlib.Path(work).resolve()
-    if EP2 in work.parents or zone174.zone154.ROOT in work.parents:
+    if EP2 in work.parents or zone175.zone154.ROOT in work.parents:
         sys.exit(f"{work} : les sorties contiennent le jeu, les garder hors du dépôt")
     work.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(EP2 / "tools"))
@@ -423,7 +478,7 @@ def main():
     if "--work" not in sys.argv:
         sys.argv += ["--work", str(work)]
     configure(work, arg("--gc-files"))
-    return zone174.zone154.main()
+    return zone175.zone154.main()
 
 
 if __name__ == "__main__":

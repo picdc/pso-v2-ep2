@@ -165,7 +165,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p178/gdi/disc.gdi` (celle de la phase 174, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p179/gdi/disc.gdi` (celle de la phase 175, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -173,3 +173,6 @@ Image : `../scratch/p178/gdi/disc.gdi` (celle de la phase 174, plus les objets).
 - [ ] Unités Cure/… (phase 177) : en porter une, se faire infliger son état. Les cinq autres que Cure/Poison n'ont pas été vues en jeu.
       _Agent, Flycast, 2026-12-20 : Cure/Poison empêche l'empoisonnement ; Cure/Paralysis non, comme voulu._
 - [ ] YAMATO, ASUKA (chasseur), RED SCORPIO (ranger), MAHU (force, MST 480) (phase 178) : regarder l'arme, frapper en Forêt 1.
+- [ ] Combinaisons (phase 179) : acheter Moola ou Parts of EGG BLASTER à la boutique d'outils, équiper une pièce compatible
+      (doc 295 §1), « Use ».
+      _Agent, Flycast, 2026-12-20 : les trois résultats obtenus, gardés après redémarrage._

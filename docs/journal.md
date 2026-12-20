@@ -495,3 +495,10 @@ Doc : `docs/dc/294-armes-genres-absents.md`.
 - Trois genres GC absents de la Ver.2 : classes Dagger, Rifle et Slicer à la place, avec leurs animations et portées.
 - Une arme sans couleur de photon ne doit pas désigner de nœud photon : le jeu le peint en noir (MAHU).
 - Premier essai faux : le scénario n'équipait rien et les monstres mouraient aux poings. Il vérifie maintenant l'arme en main.
+
+## 2026-12-20 — Phase 179 : combinaisons d'objets
+
+Doc : `docs/dc/295-combinaisons.md`.
+- Moola et Parts of EGG BLASTER. Leurs résultats (SUMMIT MOON, AURA FIELD, EGG BLASTER) existaient déjà en Ver.2.
+- Table du GC recopiée pour ces deux outils et comparée à chaque construction. Aucune nouvelle commande réseau.
+- Base passée de `zone174` à `zone175` : l'image contient le Temple et les objets.

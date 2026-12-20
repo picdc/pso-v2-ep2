@@ -50,6 +50,6 @@ mémoire, pour que les crachats touchent.
 
 - Suite complète : 475 tests, 0 échec, 17 sautés. Image : « contrôle : OK », piste 3 sha1
   `c3f3a34d560b1ea1e42dff6a81a66e7388124add`.
-- `tools/dc/zone154.py` convertit les cartes quatre à la fois : 4 min 16 au lieu de 7 min 06 (les deux constructions lancées
+- `tools/dc/zone154.py` (version d'alors, remplacée au rebase par celle de la phase 175) convertit les cartes quatre à la fois : 4 min 16 au lieu de 7 min 06 (les deux constructions lancées
   presque ensemble, machine chargée), **image identique à l'octet**.
 - `tests/run.py -j` lance d'abord les trois fichiers longs, test par test.

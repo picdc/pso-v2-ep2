@@ -139,7 +139,8 @@ DARK BRIDGE 000B07, FLOWEN'S SWORD 000208 à 00020B, DB's SWORD 000108 et 000109
 01023E. Unités Cure/… faites aussi (phase 177,
 [dc/293](dc/293-unites-cure.md)) : 010344 à 010349. Point 6 fait en phase 178
 ([dc/294](dc/294-armes-genres-absents.md)), avec des classes voisines : YAMATO 000308, ASUKA 000309, RED SCORPIO 000708,
-MAHU 000508. Reste du point 5 : Moola, Parts of EGG BLASTER, amplificateurs, AddSlot, cadeaux.
+MAHU 000508. Phase 179 ([dc/295](dc/295-combinaisons.md)) :
+Moola 030E25 et Parts of EGG BLASTER 030E26, avec leurs combinaisons. Reste du point 5 : amplificateurs, AddSlot, cadeaux.
 
 **Non-régression** : `tests/test_donnees_objets.py` contrôle déjà les objets d'origine (ItemPMT, textes, modèles, étoiles,
 butin, boutiques). À lancer sur chaque image produite.

@@ -12,12 +12,13 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x26B
+FIRST, LAST = 0x254, 0x26D
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
 ARMES_178 = [(0, 3, 8), (0, 3, 9), (0, 7, 8), (0, 5, 8)]             # YAMATO, ASUKA, RED SCORPIO, MAHU
-NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178
+OUTILS = [(3, 14, 0x25), (3, 14, 0x26)]                             # Moola, Parts of EGG BLASTER (179)
+NEUFS = ARMES + BOUCLIERS + UNITES + ARMES_178 + OUTILS
 ARMES = ARMES + ARMES_178
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -157,6 +158,57 @@ class Extension(unittest.TestCase):
                 raw, = m.run(s.dump(LOG, 1024))
                 vus = [(m.stubs[e[0]][0], e[1]) for e in log_entries(raw)]
                 self.assertEqual(vus, [(a, joueur) for _n, a, e in etats if not place or e != porte])
+
+    def test_combinaisons(self):
+        """Usage permis ou grisé, puis sous-commandes envoyées : déséquiper, supprimer, créer, équiper, unités remises."""
+        img, seg, sym = built()
+        mot = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
+        self.assertEqual((mot(0x8C313A34 + 4 * 14), mot(0x8C313A34 + 4 * 13)), (sym["ext179_create"], 0x8C0E74E0))
+        joueur, code, lire, niveau = USER, USER + 0x1000, USER + 0x1200, USER + 0x1240
+        ote, jette, cree, met = 0x8C022538, 0x8C02330C, 0x8C023BB4, 0x8C02231C
+
+        def prepare(s, outil, portes, niv):
+            # ItemData gardé en +0x40 de l'objet ; lecture (vtable +0x84) et niveau (+0x4C) en trois lignes de SH-4
+            prog = struct.pack("<24H", 0xE040, 0x340C, *(0x6146, 0x2512, 0x7504) * 5, 0x000B, 9, *(9,) * 5)
+            s.fill(joueur, 0, 0x2000)
+            for k, (v,) in enumerate(struct.iter_unpack("<I", prog)):
+                s.w32(lire + 4 * k, v)
+            s.w32(niveau, 0x000B504F).w32(niveau + 4, 0x00090009)
+            s.w32(code + 0x84, lire).w32(code + 0x4C, niveau).w32(joueur + 0x18, code).w32(joueur + 0x3C, niv - 1)
+            objets_ = [(None, (3, 14, outil, 0, 0))] + portes
+            for k, (place, (a, b, c, d, e)) in enumerate(objets_):
+                o = USER + 0x1400 + 0x180 * k
+                s.w32(o + 0x18, code).w32(o + 0x13C, joueur)
+                s.w32(o + 0x40, a | b << 8 | c << 16 | d << 24).w32(o + 0x44, e << 8).w32(o + 0x4C, 0x100 + k)
+                if place is not None:
+                    s.w32(joueur + 0xBCC + 4 * place, o)
+            return USER + 0x1400
+
+        cane, garment = (0, 10, 0, 55, 0), (1, 1, 0x1C, 0, 4)
+        cas = [(0x25, [(6, cane)], 100, 1, 1), (0x25, [(6, cane)], 99, 1, 0), (0x25, [(6, (0, 10, 0, 54, 0))], 100, 1, 0),
+               (0x25, [(6, cane)], 100, 0, 0), (0x25, [], 200, 1, 0), (0x25, [(6, cane), (2, garment)], 200, 1, 0),
+               (0x25, [(2, garment)], 1, 1, 1), (0x26, [(6, cane)], 200, 1, 0), (0x26, [(6, (0, 6, 4, 0, 0))], 90, 1, 1),
+               (0x26, [(6, (0, 6, 5, 0, 0))], 200, 1, 0), (0x24, [], 1, 1, 1)]
+        for outil, portes, niv, permis, voulu in cas:
+            m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
+                                                         (cree, 0), (met, 0))}, seg)
+            s = Script()
+            o = prepare(s, outil, portes, niv)
+            u, = m.run(s.call(sym["ext179_usable"], joueur, o + 0x40))
+            self.assertEqual(u, voulu, (hex(outil), portes, niv))
+            if outil == 0x24:
+                continue
+            s = Script()
+            prepare(s, outil, portes, niv)
+            raw, = m.run(s.call(sym["ext179_use"], o, keep=False).dump(LOG, 1024))
+            vus = [m.stubs[e[0]][0] for e in log_entries(raw)]
+            self.assertEqual([a for a in vus if a in (ote, jette, cree, met)], [ote, jette, cree, met] * voulu)
+        s = Script()                                                         # armure : deux unités remises à leur place
+        o = prepare(s, 0x25, [(2, garment), (9, (1, 3, 0, 0, 0)), (12, (1, 3, 1, 0, 0))], 1)
+        raw, = m.run(s.call(sym["ext179_use"], o, keep=False).dump(LOG, 1024))
+        vus = [(m.stubs[e[0]][0], *e[1:4]) for e in log_entries(raw)]
+        self.assertEqual([v[2:] for v in vus if v[0] == met], [(0xFFFFFFFF, 0), (0x102, 9), (0x103, 12)])
+        self.assertEqual([v[2] for v in vus if v[0] in (ote, jette)], [0x101, 0x101])
 
 
 if __name__ == "__main__":

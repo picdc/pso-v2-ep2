@@ -6,7 +6,8 @@
   "stub_at": "8C296D00",
   "sources": [
     "items176.cpp",
-    "units177.cpp"
+    "units177.cpp",
+    "combi179.cpp"
   ],
   "proof_functions": [
     {
@@ -72,6 +73,38 @@
           "replace": "    shop_generate_armor_units();\n    ext176_sell_shields();\n}\n"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/item.cpp",
+      "func": "item_test_usage_flags",
+      "orig": "8C1C93B8",
+      "label": "ext179_item_test_usage_flags",
+      "edits": [
+        {
+          "find": "// @addr 8C1C93B8 _item_test_usage_flags\n",
+          "replace": "extern \"C\" long ext179_usable(Player *p, ItemData *d);\n// @addr 8C1C93B8 _item_test_usage_flags\n"
+        },
+        {
+          "find": "        case 12:\n            if (!mag_meets_item_requirement(p, d->data1[2]))\n                f |= 1;\n            break;\n",
+          "replace": "        case 12:\n            if (!mag_meets_item_requirement(p, d->data1[2]))\n                f |= 1;\n            break;\n        case 14:\n            if (!ext179_usable(p, d))\n                f |= 1;\n            break;\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/str_TToolRandom.cpp",
+      "func": "shop_generate_tool_list",
+      "orig": "8C190068",
+      "label": "ext179_shop_generate_tool_list",
+      "edits": [
+        {
+          "find": "// @addr 8C190068 _shop_generate_tool_list\n",
+          "replace": "extern \"C\" void ext179_sell_tool(void);\n// @addr 8C190068 _shop_generate_tool_list\n"
+        },
+        {
+          "find": "    shop_items_sort(shop_tool_items, shop_tool_count, 2);\n",
+          "replace": "    ext179_sell_tool();\n    shop_items_sort(shop_tool_items, shop_tool_count, 2);\n"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -99,7 +132,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "0000026B",
+      "value": "0000026D",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
@@ -171,6 +204,23 @@
       "expect": "8C046F74",
       "target": "ext177_shock",
       "comment": "vtable de TObjPlayer, place 60 (phase 177)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C1C93B8",
+      "target": "ext179_item_test_usage_flags"
+    },
+    {
+      "kind": "detour",
+      "at": "8C190068",
+      "target": "ext179_shop_generate_tool_list"
+    },
+    {
+      "kind": "word",
+      "at": "8C313A6C",
+      "expect": "8C0E74E0",
+      "target": "ext179_create",
+      "comment": "item_object_create_funcs[0x0E] (phase 179)"
     }
   ]
 }

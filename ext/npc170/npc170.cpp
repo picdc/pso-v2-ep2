@@ -1,13 +1,13 @@
-// Phase 168 (docs/dc/280-pnj.md) : PNJ équipiers. Trois comportements ajoutés à l'IA d'origine (TNpcPlayer,
+// Phase 170 (docs/dc/290-pnj.md) : PNJ équipiers. Trois comportements ajoutés à l'IA d'origine (TNpcPlayer,
 // decomp/docs/arch/38-pnj-equipiers.md) :
 //   1. de retour en ville (zone 0), le PNJ retrouve ses mates, ses fluids et ses atomiseurs lunaires ;
 //   2. si le meneur meurt, un PNJ vivant qui a un atomiseur lunaire court vers lui et l'utilise (6x33, la commande du jeu) ;
 //   3. empoisonné, paralysé ou confus, il prend quand même ses mates (PV bas) et ses fluids (PT bas).
 //
-// Branchements (tools/dc/npc168.py), trois mots de données :
-//   8C275084 vtable de TNpcPlayer, run_task          -> npc168_run_task
-//   8C10CA0C mot du pool de TNpcPlayer_run_task       -> npc168_decide_mode (au lieu de TNpcPlayer_decide_mode)
-//   8C2F9178 table des sous-commandes, 6x69           -> npc168_sub6x69 (atomiseurs à la création)
+// Branchements (tools/dc/npc170.py), trois mots de données :
+//   8C275084 vtable de TNpcPlayer, run_task          -> npc170_run_task
+//   8C10CA0C mot du pool de TNpcPlayer_run_task       -> npc170_decide_mode (au lieu de TNpcPlayer_decide_mode)
+//   8C2F9178 table des sous-commandes, 6x69           -> npc170_sub6x69 (atomiseurs à la création)
 // Le code n'écrit jamais dans sa propre zone : le chargeur newserv la compare au fichier à chaque connexion.
 // @flags -O4
 
@@ -137,7 +137,7 @@ extern InvItem *npc_items_ultimate[64];
 #define REVIVE_DELAY  60                 // images après la chute
 
 // Atomiseurs lunaires par PNJ (mot écrit par l'outil ; non nul, donc en .data ; 0 se règle dans l'outil par -1).
-extern "C" long npc168_atomizers = 3;
+extern "C" long npc170_atomizers = 3;
 
 // Pile d'outils (3, kind) du PNJ remise à n ; recréée si elle a été vidée (le jeu détruit une pile à zéro).
 static void set_stack(Player *p, const ItemData *model, long n) {
@@ -158,12 +158,12 @@ static void set_stack(Player *p, const ItemData *model, long n) {
 }
 
 static void give_atomizers(Player *p) {
-    if (npc168_atomizers > 0) {
+    if (npc170_atomizers > 0) {
         ItemData d;
         ItemData_clear(&d);
         d.data1[0] = 3;
         d.data1[1] = 4;
-        set_stack(p, &d, npc168_atomizers);
+        set_stack(p, &d, npc170_atomizers);
     }
 }
 
@@ -214,7 +214,7 @@ static long rescue(TNpcPlayer *n, Player *leader, Player *self) {
     return 1;
 }
 
-extern "C" void npc168_run_task(TNpcPlayer *n) {
+extern "C" void npc170_run_task(TNpcPlayer *n) {
     if (n->leader_ctrl && n->self_ctrl && !n->busy
         && !TNpcPlayer_refresh_player(n->leader_ctrl) && !TNpcPlayer_refresh_player(n->self_ctrl)) {
         Player *self = n->self_ctrl->player;
@@ -234,7 +234,7 @@ extern "C" void npc168_run_task(TNpcPlayer *n) {
 
 // L'IA d'origine traite l'état d'abord et, sans Anti, s'arrête là. Ici : mate si les PV sont bas, fluid si les PT
 // sont bas et qu'Anti est impossible ; le bit « état » de cette image est retiré, la suite est celle d'origine.
-extern "C" void npc168_decide_mode(TNpcPlayer *n) {
+extern "C" void npc170_decide_mode(TNpcPlayer *n) {
     NpcCtrl *c = n->self_ctrl;
     unsigned long f = c->frame_flags2;
     if (f & 2) {
@@ -250,7 +250,7 @@ extern "C" void npc168_decide_mode(TNpcPlayer *n) {
     TNpcPlayer_decide_mode(n);
 }
 
-extern "C" void npc168_sub6x69(Pkt6x69 *pkt) {
+extern "C" void npc170_sub6x69(Pkt6x69 *pkt) {
     sub6x69_handler(pkt);
     if (pkt->mode == 0 && pkt->leader != 0xFFFF && pkt->client < 4) {
         Player *p = get_player_by_id(pkt->client);

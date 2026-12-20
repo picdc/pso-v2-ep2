@@ -1,4 +1,4 @@
-"""Phase 168 (docs/dc/280) : PNJ équipiers et patchs de PSO solo enhancement, joués par le vrai code du jeu.
+"""Phase 170 (docs/dc/290) : PNJ équipiers et patchs de PSO solo enhancement, joués par le vrai code du jeu.
 
 Banc : pso-ram.bin (en ville, hors ligne, un joueur), un PNJ créé par la vraie commande 6x69, puis des images entières
 de la tâche principale (TMainTask_run_task). L'original sert de témoin : chaque comportement doit y manquer."""
@@ -22,13 +22,13 @@ MORT, DEBOUT = 15, 1
 
 @functools.lru_cache(None)
 def outil():
-    return mod("npc168")
+    return mod("npc170")
 
 
 @functools.lru_cache(None)
 def blocs(patchs, atomiseurs=3):
     with contextlib.redirect_stdout(io.StringIO()):
-        return outil().blocks(list(patchs), WORK_B / f"npc168-{atomiseurs}", atomiseurs, lambda *_: None)
+        return outil().blocks(list(patchs), WORK_B / f"npc170-{atomiseurs}", atomiseurs, lambda *_: None)
 
 
 @functools.lru_cache(None)
@@ -398,7 +398,7 @@ class Anciens(unittest.TestCase):
 
 @pret
 class Dictionnaire(unittest.TestCase):
-    """La zone libre est un dictionnaire japonais vide, que le jeu lit vraiment (docs/dc/280 §5)."""
+    """La zone libre est un dictionnaire japonais vide, que le jeu lit vraiment (docs/dc/290 §5)."""
     NOEUDS = (0x8C4F97A0, 0x8C4FA8F1 - 0x8C4F97A0)           # nœuds, table de hachage, pointeurs de page
 
     def test_pages_vides(self):
@@ -424,14 +424,14 @@ class Newserv(unittest.TestCase):
 
     def test_fichier(self):
         ns = mod("newserv_patch")
-        info = ns.parse_blob_multi(ns.read_s(self.S)[0], WORK_B / "ns168")
-        self.assertEqual(info["payload"], blocs(("equipiers",))[0][2], "à refaire : tools/dc/npc168.py newserv")
+        info = ns.parse_blob_multi(ns.read_s(self.S)[0], WORK_B / "ns170")
+        self.assertEqual(info["payload"], blocs(("equipiers",))[0][2], "à refaire : tools/dc/npc170.py newserv")
 
     def test_chargeur(self):
         """Le .s, exécuté sous qemu-sh4, laisse l'exécutable patché ; deux fois : pareil ; mot pris : rien."""
         ns = mod("newserv_patch")
         blob = ns.read_s(self.S)[0]
-        w = WORK_B / "ns168-run"
+        w = WORK_B / "ns170-run"
         r, une = ns.run_loader(w, blob, exe(), BASE)
         self.assertEqual((r, une == image("equipiers")), (1, True))
         self.assertEqual(ns.run_loader(w, blob, une, BASE), (1, une))

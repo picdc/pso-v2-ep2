@@ -1,9 +1,9 @@
-"""PNJ équipiers en vrai jeu : newserv local, Flycast isolé (phase 168, docs/dc/280).
+"""PNJ équipiers en vrai jeu : newserv local, Flycast isolé (phase 170, docs/dc/290).
 
 python3 tests/jeu/pnj.py GDI NOM [--ecran 94] [--coeurs 0-1] [--sans-157] [--patch X.s]
 
 Partie en Hard, un PNJ ($npc 10), puis : empoisonné et PV bas en Forêt 1, meneur tué, retour en ville avec un sac entamé.
-Témoin : un disque sans la phase 168 ; rien de tout cela ne doit arriver. --patch : NpcCompanions.s par le serveur.
+Témoin : un disque sans la phase 170 ; rien de tout cela ne doit arriver. --patch : NpcCompanions.s par le serveur.
 Écrit resultat.json et des photos dans le dossier de la partie."""
 import argparse
 import json

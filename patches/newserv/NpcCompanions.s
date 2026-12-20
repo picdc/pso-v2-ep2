@@ -1,7 +1,7 @@
-# Phase 168 (pso-v2-ep2, docs/dc/280-pnj.md). Written by tools/dc/npc168.py: do not edit.
+# Phase 170 (pso-v2-ep2, docs/dc/290-pnj.md). Written by tools/dc/npc170.py: do not edit.
 # NPC companions ($npc, quests) led by this client: consumables refilled on Pioneer 2, the NPC revives
 # the player with a Moon Atomizer (3 per NPC), mates and fluids used while poisoned, paralysed
-# or confused. Source: ext/npc168/npc168.cpp.
+# or confused. Source: ext/npc170/npc170.cpp.
 #
 # Content: our loader (tools/dc/newserv_patch.py, LOADER_MULTI), its data block, then the code.
 #   guard     8C2F9174 must be 00070069, else returns 2

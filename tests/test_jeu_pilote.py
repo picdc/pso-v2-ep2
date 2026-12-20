@@ -48,7 +48,7 @@ class Jeu(unittest.TestCase):
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_pnj(self):
-        """Phase 168 : soins empoisonné, réanimation du meneur, réserve en ville ; patch envoyé par newserv."""
+        """Phase 170 : soins empoisonné, réanimation du meneur, réserve en ville ; patch envoyé par newserv."""
         r = pnj.jouer(GDI, "test-pnj", 97, "0-3", patch=pnj.CORRECTIF)
         self.assertNotIn("panne", r)
         self.assertEqual((r["creation"], r["retour"]), ([10, 10, 3], [10, 10, 3]))

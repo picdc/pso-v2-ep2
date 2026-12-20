@@ -272,13 +272,13 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - Ennemis chargés selon la carte : la Jungle Nord passe de 301 à 512 Ko libres. Jungle Est : 133 Ko, la plus juste.
 - GDI `pso/scratch/p167/gdi/`, piste 3 `ced3a4d4…`. Doc : `docs/dc/279-jungle-est-cote.md`.
 
-## 2026-12-20 — PNJ équipiers (phase 168)
+## 2026-12-20 — PNJ équipiers (phase 170)
 
 Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et en ajouter pour les PNJ.
 
-- `tools/dc/npc168.py` : quatre patchs du fork appliqués au disque ; nouveautés : réserve refaite en ville, le PNJ ranime le
+- `tools/dc/npc170.py` : quatre patchs du fork appliqués au disque ; nouveautés : réserve refaite en ville, le PNJ ranime le
   joueur (3 atomiseurs lunaires), mates et fluids malgré un état. Aussi en patch newserv (`NpcCompanions.s`).
 - Vu dans Flycast avec un newserv local : disque, patch newserv, et témoin d'origine.
 - Trouvé : la zone libre contient des pages que le jeu lit à l'initialisation de la saisie japonaise ; leurs débuts
   doivent rester à zéro.
-- GDI `pso/scratch/p168/gdi/`, piste 3 `533592b3…`. Doc : `docs/dc/280-pnj.md`.
+- GDI `pso/scratch/p170/gdi/`, piste 3 `533592b3…`. Doc : `docs/dc/290-pnj.md`.

@@ -57,9 +57,9 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Avec un disque **sans** patch : `$patch ProgressionOnlineToOffline` affiche 1, puis refaire un essai du §4.
       _Agent, 2026-12-19 : Dragon → Grottes fonctionne, patch envoyé d'office (`AutoPatches`)._
 
-## PNJ équipiers (phase 168)
+## PNJ équipiers (phase 170)
 
-Image : `../scratch/p168/gdi/disc.gdi` (connexion rapide et progression comprises).
+Image : `../scratch/p170/gdi/disc.gdi` (connexion rapide et progression comprises).
 Partie seul, puis `$npc 10`. Pour un disque sans patch : `patches/newserv/NpcCompanions.s` sur le serveur.
 
 - [ ] Mourir près d'un PNJ : il vient et te relève, sans retour en ville.

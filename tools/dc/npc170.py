@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Companion NPC patches (phase 168, docs/dc/280-pnj.md).
+"""Companion NPC patches (phase 170, docs/dc/290-pnj.md).
 
-New behaviours of the NPCs of the player's party, compiled from ext/npc168/npc168.cpp and linked at CODE_AT in the
+New behaviours of the NPCs of the player's party, compiled from ext/npc170/npc170.cpp and linked at CODE_AT in the
 free zone of the executable, after the code of phase 157; three data words change:
   equipiers  consumables refilled on Pioneer 2, the NPC revives the player (Moon Atomizer), mates and fluids used
              while poisoned, paralysed or confused
@@ -13,8 +13,8 @@ same addresses (newserv may send its own version again):
   infini      NpcInfiniteItems: NPC stacks never shrink (not in the default: the refill makes it useless)
 
 Commands:
-  python3 -I tools/dc/npc168.py newserv [--out patches/newserv/NpcCompanions.s] [--atomiseurs N]
-  python3 -I tools/dc/npc168.py build --cdi IN_EP.cdi --gdi DIR [--patchs LIST|tout] [--atomiseurs N]
+  python3 -I tools/dc/npc170.py newserv [--out patches/newserv/NpcCompanions.s] [--atomiseurs N]
+  python3 -I tools/dc/npc170.py build --cdi IN_EP.cdi --gdi DIR [--patchs LIST|tout] [--atomiseurs N]
                                 [--with-156] [--with-157] [--connexion 1|2] [--work DIR]
 Checks of the behaviours: tests/test_code_pnj.py. GDIs stay out of the repository.
 """
@@ -42,7 +42,7 @@ def _load(name):
 c157 = _load("connect157")
 LOAD, ZONE, u32, read_dec, diff_runs = c157.LOAD, c157.ZONE, c157.u32, c157.read_dec, c157.diff_runs
 
-SRC = EP2 / "ext" / "npc168" / "npc168.cpp"
+SRC = EP2 / "ext" / "npc170" / "npc170.cpp"
 # The "free zone" is an empty Japanese input dictionary (8C296274): index at 8C296674, then eight pages of learnt words.
 # read_temp (8C1F6974) parses every page as a chain of records, the first halfword being the length of the first one:
 # code over the start of a page is taken for words. The code goes inside the pages and leaves their first word at 0.
@@ -50,10 +50,10 @@ PAGES, PAGE = 0x8C297674, 0x400
 CODE_AT = 0x8C297680                     # page 0, 32-byte aligned, after phase 157 (ends at 8C297190)
 TAKEN = [(0x8C296BA0, 0x8C296CB0, "trampolines newserv"), (0x8C296D00, 0x8C296DDC, "talon d'extension"),
          (0x8C296E00, 0x8C297030, "code de la phase 156"), (0x8C297040, 0x8C297190, "code de la phase 157")]
-ATOM_SYM = "_npc168_atomizers"
-HOOKS = [(0x8C275084, 0x8C10C8C0, "_npc168_run_task", "vtable de TNpcPlayer, run_task"),
-         (0x8C10CA0C, 0x8C10CA18, "_npc168_decide_mode", "TNpcPlayer_run_task -> TNpcPlayer_decide_mode"),
-         (0x8C2F9178, 0x8C110984, "_npc168_sub6x69", "table des sous-commandes, entrée 0x69")]
+ATOM_SYM = "_npc170_atomizers"
+HOOKS = [(0x8C275084, 0x8C10C8C0, "_npc170_run_task", "vtable de TNpcPlayer, run_task"),
+         (0x8C10CA0C, 0x8C10CA18, "_npc170_decide_mode", "TNpcPlayer_run_task -> TNpcPlayer_decide_mode"),
+         (0x8C2F9178, 0x8C110984, "_npc170_sub6x69", "table des sous-commandes, entrée 0x69")]
 GUARD = (0x8C2F9174, 0x00070069)         # key of entry 0x69 of the subcommand table
 NEWSERV_S = EP2 / "patches" / "newserv" / "NpcCompanions.s"
 META = {"visibility": "all", "name": "NPC companions",
@@ -179,12 +179,12 @@ def page_starts_empty(a, new):
 
 
 def link(work, say=print, atomizers=3):
-    """npc168.cpp compiled by mwshc, linked at CODE_AT. Returns (payload, {symbol: address})."""
+    """npc170.cpp compiled by mwshc, linked at CODE_AT. Returns (payload, {symbol: address})."""
     if not 0 <= atomizers <= 10:
         raise SystemExit("--atomiseurs : 0 à 10")
     ext = _load("extension")
     mwc = ext.load_module("make_patch").load_mwc()
-    work = pathlib.Path(work) / "link168"
+    work = pathlib.Path(work) / "link170"
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -221,7 +221,7 @@ def link(work, say=print, atomizers=3):
     payload = bytearray((work / "code.bin").read_bytes())
     if nm["__code_end"] - CODE_AT != len(payload) or nm["__bss_end"] != nm["__code_end"]:
         raise SystemExit("lien : taille inattendue ou bss non vide")
-    own = {n: v for n, v in nm.items() if n.startswith("_npc168")}
+    own = {n: v for n, v in nm.items() if n.startswith("_npc170")}
     if u32(payload, own[ATOM_SYM], CODE_AT) != 3:
         raise SystemExit("mot des atomiseurs : valeur liée inattendue")
     struct.pack_into("<I", payload, own[ATOM_SYM] - CODE_AT, atomizers)
@@ -280,7 +280,7 @@ def patched_exe(image, bl):
 
 # ---- newserv -------------------------------------------------------------------------------------------
 def newserv(a):
-    work = pathlib.Path(a.work or EP2.parent / "scratch" / "p168" / "work").resolve()
+    work = pathlib.Path(a.work or EP2.parent / "scratch" / "p170" / "work").resolve()
     ns = _load("newserv_patch")
     bl = blocks(["equipiers"], work, a.atomiseurs)
     if not checks(read_dec(), bl):
@@ -290,10 +290,10 @@ def newserv(a):
     blob = ns.make_blob_multi(work / "ns", GUARD, hooks, CODE_AT, payload)
     out = pathlib.Path(a.out or NEWSERV_S).resolve()
     ns.write_s(out, blob, META, ["2OEF"],
-               "Phase 168 (pso-v2-ep2, docs/dc/280-pnj.md). Written by tools/dc/npc168.py: do not edit.\n"
+               "Phase 170 (pso-v2-ep2, docs/dc/290-pnj.md). Written by tools/dc/npc170.py: do not edit.\n"
                "NPC companions ($npc, quests) led by this client: consumables refilled on Pioneer 2, the NPC revives\n"
                f"the player with a Moon Atomizer ({a.atomiseurs} per NPC), mates and fluids used while poisoned, paralysed\n"
-               "or confused. Source: ext/npc168/npc168.cpp.\n\n"
+               "or confused. Source: ext/npc170/npc170.cpp.\n\n"
                "Content: our loader (tools/dc/newserv_patch.py, LOADER_MULTI), its data block, then the code.\n"
                f"  guard     {GUARD[0]:08X} must be {GUARD[1]:08X}, else returns 2\n"
                + "".join(f"  hook      {h[0]:08X}: {h[1]:08X} -> {h[2]:08X}\n" for h in hooks)

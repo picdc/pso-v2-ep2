@@ -151,7 +151,7 @@ def parse_blob(blob, work):
                 data_off=o)
 
 
-# ---- several hooks (phase 168, docs/dc/279) ------------------------------------------------------------
+# ---- several hooks (phase 170, docs/dc/279) ------------------------------------------------------------
 # Same checks and same results as LOADER, for a list of hook words: every hook is checked before anything is
 # written. Data block: guard address, guard value, destination, length, number of hooks, then address / original
 # value / our value for each hook, then the payload.

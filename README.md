@@ -119,7 +119,7 @@ python3 -I tools/dc/zone167.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)
-python3 -I tools/dc/npc168.py build --cdi $CDI --gdi GDI_DIR [--patchs …] --with-156 --with-157  # PNJ équipiers et patchs solo (168)
+python3 -I tools/dc/npc170.py build --cdi $CDI --gdi GDI_DIR [--patchs …] --with-156 --with-157  # PNJ équipiers et patchs solo (170)
 python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_DIR      # cadres de fenêtres arrondis d'Ep1&2 (159)
 ```
 
@@ -129,7 +129,7 @@ python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_
 **Patch client newserv** (phase 156) : `patches/newserv/ProgressionOnlineToOffline.s` (version 2OEF), produit par
 `python3 -I tools/dc/progress156.py newserv` ; essai `progress156.py selftest --work DIR [--gdi DIR/disc.gdi]`.
 À copier dans `system/client-functions/` de newserv, puis l'activer (`AutoPatches` ou menu Patches) :
-docs/dc/258 §2.5. De même, `NpcCompanions.s` (phase 168, PNJ équipiers) : `npc168.py newserv`, docs/dc/280.
+docs/dc/258 §2.5. De même, `NpcCompanions.s` (phase 170, PNJ équipiers) : `npc170.py newserv`, docs/dc/290.
 
 ## Tests de la V2 et des patchs
 

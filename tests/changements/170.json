@@ -1,5 +1,5 @@
 {
- "nom": "PNJ équipiers et patchs de PSO solo enhancement (168, avec 156 et 157)",
+ "nom": "PNJ équipiers et patchs de PSO solo enhancement (170, avec 156 et 157)",
  "changements": [
   {
    "quoi": "progression en ligne recopiée dans la fiche : entrée 0x75 de la table des sous-commandes",
@@ -70,7 +70,7 @@
    "nouveau": true
   },
   {
-   "quoi": "PNJ équipiers : code de la phase 168, dans les pages vides du dictionnaire japonais (docs/dc/280)",
+   "quoi": "PNJ équipiers : code de la phase 170, dans les pages vides du dictionnaire japonais (docs/dc/290)",
    "octets": [
     "8C297680-8C297DE0"
    ],

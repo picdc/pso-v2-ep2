@@ -1,4 +1,4 @@
-# Phase 168 : PNJ équipiers et patchs de PSO solo enhancement
+# Phase 170 : PNJ équipiers et patchs de PSO solo enhancement
 
 Demande de l'utilisateur (2026-12-20) : réappliquer les patchs faits pour PSO solo enhancement, et en ajouter d'autres.
 

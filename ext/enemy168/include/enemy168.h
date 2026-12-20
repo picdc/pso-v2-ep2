@@ -29,6 +29,7 @@ extern const unsigned long *const ext168_bp_table;         // [4 difficultés][E
 #define EXT168_PTCL_N 38
 #define EXT168_PTCL_WORDS 38
 extern const unsigned long *const ext168_ptcl_table;
+const unsigned long *ext168_ptcl(void);   // ext168_ptcl_table, pour le code résident (phase 192 : 0 sans le module)
 
 // entrée de script GC (0x48 octets) : une phase, sa durée et ses paramètres tirés au hasard
 struct ScriptInt { long v, rnd; };
@@ -58,7 +59,7 @@ struct Arena168 {
     void (*pillars)(Vec3f *at, AttackDesc168 *d);   // piliers : corps ou ailes
     void (*pillar_demo)(void);                      // image 265 de l'entrée : chute d'un pilier
 };
-extern Arena168 ext168_arena;
+extern Arena168 ext168_arena;              // arena168.cpp : résident (phase 192)
 
 void *ext168_gryphon_create(void *rec);
 void ext168_gryphon_load_assets(void);

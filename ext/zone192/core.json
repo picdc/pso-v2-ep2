@@ -1,0 +1,8 @@
+{
+  "name": "zone192-core",
+  "comment": "Phase 192 (docs/dc/312-modules.md) : chargeur de modules et entrée/sortie des arènes. Les modules eux-mêmes sont déclarés par tools/dc/zone192.py (clé \"modules\").",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["modules192.cpp", "zone192.cpp"]
+}

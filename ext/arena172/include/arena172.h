@@ -28,7 +28,7 @@ struct Arena168 {
     void (*pillar_demo)(void);
 };
 extern Arena168 ext168_arena;
-extern const unsigned long *const ext168_ptcl_table;      // entrées GC 0x200..0x225, 38 mots chacune
+const unsigned long *ext168_ptcl(void);   // entrées GC 0x200..0x225, 38 mots chacune ; 0 : absentes (phase 192)
 
 struct Obj172 {                     // TObject, 0x20
     const char *name;

@@ -356,7 +356,6 @@ static void *gry_vt[2 + GRY_VT];
 static Gry *gry_boss;
 static long gry_node, gry_next;                     // capture des nœuds : nœud courant, point suivant
 static Vec3f *gry_out;
-Arena168 ext168_arena = { 0, 0, 0 };
 
 static void *gry_dtor(Gry *e, short del);
 static void gry_run_task(Gry *e);

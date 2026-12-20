@@ -106,6 +106,9 @@ Spaceship » et « Ep.II Control Tower », puis le téléporteur près de la por
 - [ ] Épisode 2 en jeu libre (phase 190, doc 310) : hors ligne, « Episode 2 », téléporteur principal, une zone à pied jusqu'à son
   boss, retour en ville ; puis une quête Ep1 et une quête Ep2 depuis l'épisode 2 ; puis Episode 1 : tout comme avant.
   Image : `../scratch/p191/gdi/disc.gdi`. Garder une copie de la VMU. Musique : jamais écoutée.
+- [ ] Boss chargés à la demande (phase 192, doc 312) : en Episode 2, chaque boss (Gryphon, Barba Ray, Gol Dragon) apparaît, se bat,
+  meurt ; sortie, ville ; une arène puis une autre. Pas d'attente anormale à l'entrée de l'arène.
+  Image : `../scratch/p192/gdi/disc.gdi`. _Agent, Flycast : tout bon (base 191 sans les objets 186–187)._
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
 - [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
       _Jamais écoutés par l'agent._

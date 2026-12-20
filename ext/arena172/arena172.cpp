@@ -118,11 +118,12 @@ static void drop(void *o) {
 
 static void *particle(Vec3f *p, long id, long mode) {
     static const long none[3] = { 0, 0, 0 };
-    if (!ext168_ptcl_table)
+    const unsigned long *t = ext168_ptcl();
+    if (!t)
         return 0;
     void *c = THeap_heap_alloc(obj_heap, 0x68);
     if (c)
-        TParticleCtrl_ctor4(c, p, none, ext168_ptcl_table + (id - 0x200) * 38, mode, 0, 0, 0, 0x40);
+        TParticleCtrl_ctor4(c, p, none, t + (id - 0x200) * 38, mode, 0, 0, 0, 0x40);
     return c;
 }
 

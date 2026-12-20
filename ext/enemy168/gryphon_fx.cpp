@@ -11,6 +11,8 @@
 
 extern "C" {
 
+const unsigned long *ext168_ptcl(void) { return ext168_ptcl_table; }
+
 struct THeap;
 struct DemoState { char kind, flag; unsigned short flags; };
 extern THeap *obj_heap;                                   // 8C4EA2E0

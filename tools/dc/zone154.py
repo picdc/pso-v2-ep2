@@ -850,6 +850,8 @@ def main():
     add[zone152.SE_OUT] = mlt_data
     add[zone152.ADX_OUT] = adx
     add.update(models)
+    for f in sorted((reloc / "ext" / "modules").glob("*.BIN")):     # phase 192 : code chargé à la demande
+        add[f"/PSO/{f.name}"] = f.read_bytes()
 
     moved = to_ours(add, iso, say)
     add = {moved.get(p, p): b for p, b in add.items()}

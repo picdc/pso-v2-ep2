@@ -137,6 +137,7 @@ python3 -I tools/dc/zone182.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone184.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la Tour (184), placements lus dans newserv
 python3 -I tools/dc/items176.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus 64 objets de l'épisode 2 (176, 178, 179, 183, 185 à 187) et les 6 unités Cure/… (177)
 python3 -I tools/dc/zone190.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # tout ce qui précède, plus le choix de l'épisode hors ligne (190)
+python3 -I tools/dc/zone192.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, code des trois boss chargé à la demande (192)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

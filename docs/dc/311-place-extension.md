@@ -50,7 +50,7 @@ Pas fait ici. Tailles mesurées (code, données et bss, à 5 % près) :
 | Gol Dragon et son arène | 49 000 |
 | Gros monstres, chacun | 10 000 à 23 000 |
 
-**Proposition pour la phase 192** : commencer par les boss seuls. Deux boss ne sont jamais chargés ensemble. Un emplacement de 64 Ko,
+_Fait autrement en phase 192 (doc 312) : le module va dans le tas, sans emplacement fixe._ **Proposition pour la phase 192** : commencer par les boss seuls. Deux boss ne sont jamais chargés ensemble. Un emplacement de 64 Ko,
 rempli à l'entrée de l'arène, rendrait environ 100 Ko, et Olga Flow s'y logerait. Les monstres des zones, qui se mélangent
 davantage, peuvent attendre.
 

@@ -1,0 +1,9 @@
+{
+  "name": "zone192",
+  "comment": "Phase 192 : chargeur de modules seul, avec un module d'essai ; sert aux tests (tests/test_zone192.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["modules192.cpp", "selftest192.cpp", "selftest192_mod.cpp"],
+  "modules": {"TEST192": ["selftest192_mod.cpp"]}
+}

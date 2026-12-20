@@ -571,3 +571,10 @@ Demande de l'utilisateur (« Oui »). newserv local, branche `feature/dc-v25`, c
 - Partie fermée aux autres, butin par la console, erreurs de carte relayées au lieu de déconnecter.
 - Essai Flycast (`tests/jeu/ep2_solo.py`) : marquage, refus d'un deuxième joueur, `$npc`, coup sur un ennemi inconnu ; témoin conforme.
 - Butin par le serveur : possible plus tard, avec les tables Ep2 de la session Objets et notre ItemPMT (doc 22).
+
+## 2026-12-20 — Phase 192 : boss chargés à la demande
+
+Doc : `docs/dc/312-modules.md`. Le code des trois boss Ep2 quitte l'extension : un fichier par boss, lu à l'entrée de l'arène.
+- Outil : clé `modules` des manifestes, lien double pour trouver les relogements, relais pour les appels du code résident.
+- 165 632 octets rendus à l'extension. Pas d'emplacement fixe : le module va dans le tas, le temps de l'arène.
+- Flycast : trois boss tués, arène à arène, mort, quête, titre, Ultimate, épisode 1. Tas rendu à l'octet près en ville.

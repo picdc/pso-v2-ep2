@@ -37,7 +37,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 EP2 = HERE.parents[1]
 ROOT = (EP2 / "decomp").resolve()
 EXT = EP2 / "ext" / "enemy168"
-SOURCES = ["gryphon.cpp", "gryphon_fx.cpp", "bp168.cpp"]   # puis l'essai
+SOURCES = ["gryphon.cpp", "gryphon_fx.cpp", "bp168.cpp", "arena168.cpp"]   # puis l'essai
 TEST = "selftest_gryphon.cpp"
 VARIANTS = {"gc": "", "dc": "#define SELFTEST_DC 1\n", "real": "#define SELFTEST_REAL 1\n"}
 

@@ -203,6 +203,93 @@ def object_to_asm(raw, tag):
     return "\n".join(out) + "\n", glob, undef
 
 
+# ---- modules (phase 192, docs/dc/312) ---------------------------------------------------------
+# A module is a group of sources linked apart, loaded by the resident code into a heap block (ext/zone192)
+# and freed after use. Resident -> module: only functions, through a thunk that jumps through
+# _ext_ovl_ptrs[k] (the "absent" function, which returns 0, while the module is not loaded). Module ->
+# resident and game: direct. Module -> other module: refused. File: header, exports, relocations, payload.
+MOD_MAGIC, MOD_A, MOD_B = 0x4D4F5350, 0x0C000000, 0x0E000000    # 'PSOM' ; two link addresses
+
+
+def module_thunks(work, mod_asm, wanted, mod_glob):
+    """Resident side: one thunk per module function the resident code uses, and the pointer table."""
+    called = sorted(n for n in wanted if n in mod_glob)
+    bad = []
+    for n in called:
+        k = mod_glob[n]
+        o = [f for f, _t, g, _u in mod_asm[k] if n in g][0]
+        obj = work / ("m_" + o[:-2] + ".o")
+        run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(obj), "-"], input=[t for f, t, _g, _u in mod_asm[k] if f == o][0])
+        kind = [l.split()[1] for l in run(["sh-elf-nm", str(obj)]).splitlines() if l.split()[-1] == n]
+        if kind != ["T"]:
+            bad.append(f"{n} ({k})")
+    if bad:
+        fail("le code résident lit des données de module : " + ", ".join(bad))
+    out = ["\t.section .text.ovl,\"ax\",@progbits", "\t.balign 4", "\t.global _ext_ovl_absent",
+           "_ext_ovl_absent:", "\trts", "\tmov #0,r0"]
+    for k, n in enumerate(called):
+        out += ["\t.balign 4", f"\t.global {asm_name(n)}", f"{asm_name(n)}:", "\tmov.l 1f,r0", "\tmov.l @r0,r0",
+                "\tjmp @r0", "\tnop", "\t.balign 4", f"1:\t.long _ext_ovl_ptrs+{4 * k}"]
+    out += ["\t.section .data.ovl,\"aw\",@progbits", "\t.balign 4", "\t.global _ext_ovl_count",
+            f"_ext_ovl_count:\t.long {len(called)}", "\t.global _ext_ovl_ptrs", "_ext_ovl_ptrs:"]
+    out += ["\t.long _ext_ovl_absent"] * max(len(called), 1)
+    return "\n".join(out) + "\n", called
+
+
+def build_modules(work, out, mod_asm, called, syms, nm, base, ext_end, say):
+    """Each module linked twice (MOD_A, MOD_B): words that differ by MOD_B - MOD_A are its relocations."""
+    (out / "modules").mkdir(exist_ok=True)
+    resident = {n: v for n, v in nm.items() if base <= v < ext_end}
+    for name, srcs in sorted(mod_asm.items()):
+        objs = []
+        for f, t, _g, _u in srcs:
+            o = work / ("m_" + f[:-2] + ".o")
+            run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(o), "-"], input=t)
+            objs.append(str(o))
+        mine = set().union(*(g for _f, _t, g, _u in srcs))
+        need = set().union(*(u for _f, _t, _g, u in srcs)) - mine
+        bad = sorted(n for n in need if n not in resident and n not in syms)
+        if bad:
+            fail(f"module {name} : symboles introuvables (ou d'un autre module) : {bad[:8]}")
+        imgs = []
+        for at in (MOD_A, MOD_B):
+            ld = ["OUTPUT_FORMAT(elf32-shl)", "OUTPUT_ARCH(sh)", "SECTIONS {", f"  . = {at:#x};",
+                  "  .mod : { *(.text.*) *(.rodata.*) *(.data.*) . = ALIGN(32); }", "  __mod_load_end = .;",
+                  "  .modbss (NOLOAD) : { *(.bss.*) . = ALIGN(32); }", "  __mod_end = .;", "}"]
+            ld += [f"{asm_name(n)} = {resident.get(n, syms.get(n)):#x};" for n in sorted(need)]
+            (work / f"m_{name}.ld").write_text("\n".join(ld) + "\n")
+            elf = work / f"m_{name}_{at:x}.elf"
+            run(["sh-elf-ld", "-EL", "-T", str(work / f"m_{name}.ld"), "-o", str(elf), *objs])
+            run(["sh-elf-objcopy", "-O", "binary", "-j", ".mod", str(elf), str(elf) + ".bin"])
+            mnm = {l.split()[2]: int(l.split()[0], 16) for l in run(["sh-elf-nm", str(elf)]).splitlines()}
+            imgs.append(((pathlib.Path(str(elf) + ".bin")).read_bytes(), mnm))
+        (a, na), (b, _nb) = imgs
+        if len(a) != len(b) or len(a) != na["__mod_load_end"] - MOD_A:
+            fail(f"module {name} : tailles différentes entre les deux liens")
+        relocs = [o for o in range(0, len(a) - 3, 4)
+                  if struct.unpack_from("<I", a, o)[0] != struct.unpack_from("<I", b, o)[0]]
+        for o in relocs:
+            if struct.unpack_from("<I", b, o)[0] - struct.unpack_from("<I", a, o)[0] != MOD_B - MOD_A:
+                fail(f"module {name} : mot +0x{o:X} relogé de façon inattendue")
+        for o in range(0, len(a) - 1, 2):
+            if a[o:o + 2] != b[o:o + 2] and not any(r <= o < r + 4 for r in relocs):
+                fail(f"module {name} : octets différents hors d'un mot aligné en +0x{o:X}")
+        payload = bytearray(a)
+        for o in relocs:
+            struct.pack_into("<I", payload, o, struct.unpack_from("<I", a, o)[0] - MOD_A)
+        bss = na["__mod_end"] - na["__mod_load_end"]
+        exports = [(k, na[n] - MOD_A) for k, n in enumerate(called) if n in mine]
+        tables = b"".join(struct.pack("<II", k, v) for k, v in exports) + b"".join(struct.pack("<I", o) for o in relocs)
+        head = 32 + len(tables)
+        head += (-head) % 32
+        body = tables.ljust(head - 32, b"\0") + bytes(payload)
+        csum = sum(struct.unpack(f"<{len(body) // 4}I", body)) & 0xFFFFFFFF
+        hdr = struct.pack("<8I", MOD_MAGIC, 1, head, len(payload), bss, len(exports), len(relocs), csum)
+        (out / "modules" / f"{name}.BIN").write_bytes(hdr + body)
+        say(f"module {name} : {len(payload)} octets + bss {bss}, {len(exports)} fonctions appelées du code résident, "
+            f"{len(relocs)} mots relogés, {len(srcs)} sources ; fichier modules/{name}.BIN ({len(hdr) + len(body)} octets)")
+
+
 # ---- symbols of the game ---------------------------------------------------------------------
 def game_symbols():
     """'_' + C name -> address, from functions.csv and globals.csv (names with one address only)."""
@@ -239,6 +326,7 @@ def load_manifest(path, seen=None):
     out["proof_functions"] = list(man.get("proof_functions", []))
     out["hooks"] = list(man.get("hooks", []))
     out["names"] = [man.get("name", path.parent.name)]
+    out["modules"] = {k: [str((path.parent / x).resolve()) for x in v] for k, v in man.get("modules", {}).items()}
     for inc in man.get("include", []):
         sub = load_manifest(path.parent / inc, seen)
         for s in sub["sources"]:
@@ -247,6 +335,8 @@ def load_manifest(path, seen=None):
         out["proof_functions"] += [p for p in sub["proof_functions"] if p not in out["proof_functions"]]
         out["hooks"] += [h for h in sub["hooks"] if h not in out["hooks"]]
         out["names"] += sub["names"]
+        for k, v in sub["modules"].items():
+            out["modules"].setdefault(k, []).extend(x for x in v if x not in out["modules"][k])
     return out
 
 
@@ -513,6 +603,11 @@ def main():
 
     # 2. extension objects
     asm, ext_undef, ext_glob = [], set(), set()
+    in_module = {x: k for k, v in man.get("modules", {}).items() for x in v}       # phase 192 : source -> module
+    mod_asm = {k: [] for k in man.get("modules", {})}
+    for x in in_module:
+        if x not in man["sources"]:
+            fail(f"module {in_module[x]} : {x} n'est pas une source du manifeste")
     gsyms, ambiguous = game_symbols()
     at_map = {}
     for i, s in enumerate(man.get("sources", [])):
@@ -530,6 +625,10 @@ def main():
         tmp.mkdir()
         mwc.compile_source(src, [], str(tmp))
         t, glob, undef = object_to_asm((tmp / "out.o").read_bytes(), f"e{i}")
+        if str(src) in in_module:
+            mod_asm[in_module[str(src)]].append((f"src{i}.s", t, set(glob), undef))
+            say(f"source : {s} -> {len(glob)} symboles globaux, {len(undef)} externes ; module {in_module[str(src)]}")
+            continue
         asm.append((f"src{i}.s", t))
         ext_glob |= set(glob)
         ext_undef |= undef
@@ -543,6 +642,11 @@ def main():
         ext_undef |= undef
         say(f"fonction de preuve : {name} de {spec['proof']} ({bsize} -> {len(data)} octets), "
             f"{len(relocs)} relocations lues dans l'image, étiquette _{label}")
+    mod_glob = {n: k for k, v in mod_asm.items() for _f, _t, g, _u in v for n in g}
+    if mod_asm:
+        t, called = module_thunks(work, mod_asm, ext_undef - ext_glob, mod_glob)
+        asm.append(("modules.s", t))
+        ext_glob |= set(called) | {"_ext_ovl_ptrs", "_ext_ovl_absent", "_ext_ovl_count"}
     defs = {}
     for n in sorted(ext_undef - ext_glob):
         if n in at_map:
@@ -582,6 +686,8 @@ def main():
                                  "".join(f"{v:08X} {n} (jeu)\n" for n, v in sorted(defs.items())))
     say(f"lien : sh-elf-ld, extension {base:08X}..{load_end:08X} (chargée, {len(payload)} octets) + "
         f"bss ..{ext_end:08X} ; {len(defs)} symboles du jeu ; carte ext.map")
+    if mod_asm:
+        build_modules(work, out, mod_asm, called, {**gsyms, **at_map, **defs}, nm, base, ext_end, say)
 
     # 3. hooks
     starts = {int(r["address"], 16): int(r["size"]) for r in csv.DictReader(open(ROOT / "symbols" / "functions.csv"))}

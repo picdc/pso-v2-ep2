@@ -7,6 +7,7 @@
   "sources": [
     "gryphon.cpp",
     "gryphon_fx.cpp",
-    "bp168.cpp"
+    "bp168.cpp",
+    "arena168.cpp"
   ]
 }

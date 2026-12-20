@@ -1,0 +1,8 @@
+{
+  "name": "arena172-core",
+  "comment": "Phase 172 (docs/dc/285-decor-arene-gryphon.md) : décor de l'arène du Gal Gryphon. ext172_area_init et ext172_area_release remplacent celles de la phase 168 dans area_table ; branchement par tools/dc/zone172.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["arena172.cpp"]
+}

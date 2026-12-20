@@ -334,3 +334,9 @@ Demande de l'utilisateur : lancer le lot 4 sans attendre les chiffres de la cons
 - Ruines, foule, 3 PNJ : logique simulée de 13,1 à 8,3 ms. Ailleurs : 0 à 10 % de l'image.
 - Défaut évité : le jeu donne un rayon faux à la porte du salon. Le rejet par cercle l'aurait rendue traversable.
 - Doc : `docs/dc/302-murs.md`.
+
+## 2026-12-20 — Décor de l'arène du Gal Gryphon (phase 172)
+
+- `ext/arena172/`, `tools/dc/zone172.py` : herbe, dalles, piliers et vent du GC ; les attaques du boss les emportent.
+- Plantage trouvé et corrigé pendant l'essai : un nœud sans modèle doit garder son bit « caché ».
+- GDI `pso/scratch/p172/gdi/`, piste 3 `85ed088d…`. Doc : `docs/dc/285-decor-arene-gryphon.md`.

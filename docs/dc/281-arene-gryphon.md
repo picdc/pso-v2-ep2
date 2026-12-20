@@ -65,7 +65,7 @@ ne dépasse.
 ## 5. Pas fait, pas vérifié
 
 - Sons, musique, fluidité, console. Combat complet sans aide. Ultimate. Aucune partie versus lancée.
-- Décor propre à l'arène (`TObjBoss5Ctrl` GC : herbe et dalles soufflées, piliers) et son d'ambiance : absents.
+- Décor propre à l'arène : ajouté en phase 172 (`285-decor-arene-gryphon.md`).
 - Objet rare : ligne du Dragon. En ligne : le boss n'est pas synchronisé.
 
 ## 6. Contrôles

@@ -1,0 +1,9 @@
+{
+  "name": "arena172",
+  "comment": "Phase 172 : arena172.cpp avec des doublures (selftest172.cpp) ; sert aux tests (tests/test_arena172.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest172.cpp"],
+  "include": ["core.json"]
+}

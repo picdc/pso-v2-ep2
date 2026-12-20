@@ -1,0 +1,109 @@
+{
+  "name": "ui171-core",
+  "comment": "Phase 171 (docs/dc/284-interface-combat-gc.md) : interface de combat GC. L'image est construite par tools/dc/zone171.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "combat171.cpp",
+    "../ui143/party.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C0DB4E8",
+      "expect": "8C328AD4",
+      "target": "ext171_texlist",
+      "comment": "draw_8C0DB3A0 : liste de 13 textures au lieu de 11"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E2A70",
+      "expect": "8C313164",
+      "target": "ext171_status_def",
+      "comment": "TWindowStatus : définition"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E2B74",
+      "expect": "8C290E40",
+      "target": "ext171_condition_pos",
+      "comment": "TWindowStatus_run_task : place des icônes d'état"
+    },
+    {
+      "kind": "word",
+      "at": "8C272CEC",
+      "expect": "8C0E2B18",
+      "target": "ext171_status_run_task",
+      "comment": "TWindowStatus, vtable : run_task"
+    },
+    {
+      "kind": "word",
+      "at": "8C272CF0",
+      "expect": "8C0E2B8C",
+      "target": "ext171_status_render",
+      "comment": "TWindowStatus, vtable : render"
+    },
+    {
+      "kind": "word",
+      "at": "8C103874",
+      "expect": "8C316F28",
+      "target": "ext171_palette_def",
+      "comment": "TWindowActionPalette : définition"
+    },
+    {
+      "kind": "word",
+      "at": "8C274BB4",
+      "expect": "8C1038E4",
+      "target": "ext171_palette_run_task",
+      "comment": "TWindowActionPalette, vtable : run_task"
+    },
+    {
+      "kind": "word",
+      "at": "8C274BB8",
+      "expect": "8C103B0C",
+      "target": "ext171_palette_render",
+      "comment": "TWindowActionPalette, vtable : render"
+    },
+    {
+      "kind": "word",
+      "at": "8C10388C",
+      "expect": "43E40000",
+      "value": "43E70000",
+      "comment": "TWindowActionPalette : abscisse ouverte 456 -> 462 (GC 471 - 9)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0E3654",
+      "expect": "8C313274",
+      "target": "ext171_party_def",
+      "comment": "littéral de TWindowSimpleStatus_ctor 8C0E35F8 : définition de fenêtre"
+    },
+    {
+      "kind": "word",
+      "at": "8C272D0C",
+      "expect": "8C0E36EC",
+      "target": "ext_party_run_task",
+      "comment": "slot 1 (run_task) de la vtable TWindowSimpleStatus 8C272D00"
+    },
+    {
+      "kind": "word",
+      "at": "8C272D10",
+      "expect": "8C0E37E4",
+      "target": "ext171_party_render",
+      "comment": "slot 2 (render) de la vtable TWindowSimpleStatus 8C272D00"
+    },
+    {
+      "kind": "word",
+      "at": "8C0DD49C",
+      "expect": "422C0000",
+      "value": "425C0000",
+      "comment": "8C0DD37C update_simple_status_windows : pas 43.0 -> 55.0 (GC)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C102614",
+      "target": "ext171_radar_frame"
+    }
+  ]
+}

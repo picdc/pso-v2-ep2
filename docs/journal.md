@@ -288,6 +288,13 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - GDI `pso/scratch/p169/gdi/`, piste 3 `dec94584…`. Docs : `docs/dc/282-objets-169.md`, `283-decor-hors-ecran.md`.
 - Suite : 368 tests distincts, 0 échec, 17 sautés.
 
+## 2026-12-20 — Interface de combat GC (phase 171)
+
+- `ext/ui171/`, `tools/dc/ui171.py`, `tools/dc/zone171.py` : plaques du joueur et des coéquipiers, palette d'actions, radar,
+  barres des menus.
+- Vu dans Flycast, seul et à deux consoles. VRAM : 36 864 octets de moins.
+- GDI `pso/scratch/p171ui/gdi/`, piste 3 `9075f372…`. Doc : `docs/dc/284-interface-combat-gc.md`.
+
 ## 2026-12-20 — PNJ équipiers (phase 170)
 
 Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et en ajouter pour les PNJ.

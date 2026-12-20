@@ -108,7 +108,7 @@ Les écrans de titre et de création de personnage GC (`TAd*GC`, `TChCr*`) et l'
 | Z5 | Un boss Ep2 — **Gal Gryphon fait sauf essai console** (phase 168, `docs/dc/281-arene-gryphon.md`) | Z4 | 4–6 par boss |
 | Z6 | Objets GC absents des zones faites — **grande porte, brouillard, repères faits sauf essai console** (phase 169, `docs/dc/282-objets-169.md`). Capsule écartée : elle attend un script de zone que le DC n'a pas | Z4 | fait |
 | Z6b | Radar vide dans toutes les zones Ep2 — **corrigé** (phase 169, `docs/dc/282-objets-169.md` §9), vu dans les six zones sous Flycast | Z4 | fait |
-| Z7 | Interface de combat GC, demandée par l'utilisateur le 2026-12-20, **après Z6** : plaque du joueur et palette d'actions, puis radar, barres de sélection et curseurs. Même contenu, apparence GC (lots B et C de `docs/12`, `docs/dc/248`, `261`) | Z6 | Objets GC absents des zones faites — **grande porte, brouillard, repères faits sauf essai console** (phase 169, `docs/dc/282-objets-169.md`). Capsule écartée : elle attend un script de zone que le DC n'a pas | Z4 | fait |
+| Z7 | Interface de combat GC, demandée par l'utilisateur le 2026-12-20 : plaques, palette d'actions, radar, menus — **fait sauf essai console** (phase 171, `docs/dc/284-interface-combat-gc.md`). Reste au style DC : curseur de visée, carte en grand | Z6 | fait |
 
 ## 3. Ordre conseillé
 

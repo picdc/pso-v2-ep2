@@ -1,0 +1,9 @@
+{
+  "name": "ui171",
+  "comment": "Phase 171 (docs/dc/284-interface-combat-gc.md) : combat171.cpp seul ; sert aux tests (tests/test_ui171.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest171.cpp"],
+  "include": ["core.json"]
+}

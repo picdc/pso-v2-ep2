@@ -28,11 +28,17 @@ REGS = ctypes.c_uint32 * 64
 GARDE = [0x5AFE0000 + 0x101 * i for i in range(8, 15)]        # r8..r14 à l'entrée : une fonction doit les rendre
 
 
+class Bruit(ctypes.Structure):
+    _fields_ = [("reg", ctypes.c_uint32), ("off", ctypes.c_uint32), ("n", ctypes.c_uint32), ("amp", ctypes.c_float)]
+
+
 @functools.lru_cache(None)
-def lib():
+def lib(profil=False):
     flags = ["-O2", "-frounding-math", "-fno-strict-aliasing", "-ffp-contract=off", "-shared", "-fPIC"]
     if " fma" in pathlib.Path("/proc/cpuinfo").read_text():
         flags.append("-mfma")
+    if profil:
+        flags.append("-DPROFIL")
     h = hashlib.sha1(SRC.read_bytes() + " ".join(flags).encode()).hexdigest()[:12]
     so = CACHE / f"sh4-{h}.so"
     if not so.exists():
@@ -47,7 +53,7 @@ def lib():
     so.sh4_poke.argtypes = so.sh4_peek.argtypes = [P, U, ctypes.c_char_p, U]
     so.sh4_stubs.argtypes = [P, P, P, U]
     so.sh4_watch.argtypes = [P, U]
-    so.sh4_hardware.argtypes = [P, U]
+    so.sh4_hardware.argtypes = so.sh4_approx.argtypes = [P, U]
     so.sh4_mark.argtypes = [P, U, U, U]
     so.sh4_seen.restype, so.sh4_seen.argtypes = P, [P]
     so.sh4_run.argtypes = [P, U, P, U, ctypes.c_int]
@@ -55,6 +61,13 @@ def lib():
     so.sh4_log.restype, so.sh4_log.argtypes = ctypes.POINTER(ctypes.c_uint32), [P]
     so.sh4_cover.restype, so.sh4_cover.argtypes = P, [P]
     so.sh4_cover_clear.argtypes = [P, U, U]
+    so.sh4_shadow.argtypes = [P, U, U, U, U, U, P, U, P, U]
+    so.sh4_shadow_result.argtypes = [P, P]
+    so.sh4_diff.restype, so.sh4_diff.argtypes = U, [P, P, P, U, P, U]
+    if profil:
+        so.sh4_cost.restype, so.sh4_cost.argtypes = ctypes.c_uint64, [P]
+        so.sh4_prof_clear.argtypes = [P]
+        so.sh4_prof.argtypes = [P, P]
     return so
 
 
@@ -84,10 +97,11 @@ class Resultat:
 
 
 class Banc:
-    """image : exécutable (4 Mo, en 8C010000) ; segments : {adresse: octets} ajoutés (extension)."""
+    """image : exécutable (4 Mo, en 8C010000) ; segments : {adresse: octets} ajoutés (extension) ; ram : autre vidage."""
 
-    def __init__(self, image=None, segments=None):
-        self.c = lib().sh4_new(dump())
+    def __init__(self, image=None, segments=None, ram=None, profil=False):
+        self.l = lib(profil)
+        self.c = self.l.sh4_new(ram or dump())
         self.image = image if image is not None else exe()
         if image is not None and image != exe():
             for a, b in runs(exe(), image):
@@ -99,21 +113,21 @@ class Banc:
 
     def __del__(self):
         if getattr(self, "c", None):
-            lib().sh4_free(self.c)
+            self.l.sh4_free(self.c)
             self.c = None
 
     def poke(self, a, b):
         """Change l'état de départ (gardé par reset)."""
-        if not lib().sh4_poke(self.c, a, bytes(b), len(b)):
+        if not self.l.sh4_poke(self.c, a, bytes(b), len(b)):
             raise ValueError(f"{a:08X} hors de la mémoire du banc")
 
     def figer(self):
         """L'état laissé par les run précédents devient l'état de départ."""
-        lib().sh4_keep(self.c)
+        self.l.sh4_keep(self.c)
 
     def peek(self, a, n):
         b = ctypes.create_string_buffer(n)
-        if not lib().sh4_peek(self.c, a, b, n):
+        if not self.l.sh4_peek(self.c, a, b, n):
             raise ValueError(f"{a:08X} hors de la mémoire du banc")
         return b.raw
 
@@ -128,28 +142,28 @@ class Banc:
         self._stubs = dict(d)
         a = (ctypes.c_uint32 * (len(d) + 1))(*d)
         b = (ctypes.c_uint32 * (len(d) + 1))(*[v & 0xFFFFFFFF for v in d.values()])
-        lib().sh4_stubs(self.c, a, b, len(d))
+        self.l.sh4_stubs(self.c, a, b, len(d))
 
     def materiel_factice(self, oui=True):
         """Lectures du matériel à 0, écritures notées ; sinon un accès arrête l'essai (issue « matériel »)."""
-        lib().sh4_hardware(self.c, int(oui))
+        self.l.sh4_hardware(self.c, int(oui))
 
     def suivre(self, a):
         """Compte les appels à une fonction (Resultat.suivis)."""
-        lib().sh4_watch(self.c, a)
+        self.l.sh4_watch(self.c, a)
 
     def marquer(self, a, n, ident):
         """Note des octets changés ; vus() dit lesquels le dernier run a lus ou exécutés."""
-        lib().sh4_mark(self.c, a, n, ident)
+        self.l.sh4_mark(self.c, a, n, ident)
 
     def vus(self):
-        b = ctypes.string_at(lib().sh4_seen(self.c), 256)
+        b = ctypes.string_at(self.l.sh4_seen(self.c), 256)
         return {i for i in range(1, 256) if b[i]}
 
     def run(self, fn, args=(), fargs=(), pas=200000, suite=False, ecrits=True, r15=STACK, fpscr=FPSCR, r0=0, garde=True):
         """Appelle fn. args : r4.. ; fargs : bits de fr4... suite=True garde la mémoire du run précédent."""
         if not suite:
-            lib().sh4_reset(self.c)
+            self.l.sh4_reset(self.c)
         g = REGS()
         g[0] = r0
         if garde:
@@ -159,27 +173,27 @@ class Banc:
         for i, v in enumerate(fargs):
             g[20 + i] = v
         g[15], g[32] = r15, fpscr
-        lib().sh4_run(self.c, fn, g, pas, int(suite))
+        self.l.sh4_run(self.c, fn, g, pas, int(suite))
         x = Resultat()
         x.issue, x.ou, x.pas, x.suivis = ISSUES[g[33]], g[34], g[35], g[36]
         x.r, x.f = list(g[:16]), list(g[16:32])
         x.materiel = (g[59], g[60])                  # accès au matériel factice : nombre, hachage des écritures
         x.journal = []
         if g[37]:
-            lg, names = lib().sh4_log(self.c), list(self._stubs)
+            lg, names = self.l.sh4_log(self.c), list(self._stubs)
             x.journal = [(names[lg[5 * k]], *lg[5 * k + 1:5 * k + 5]) for k in range(min(g[37], 256))]
         x.ecrits, x.n_ecrits = b"", 0
         if ecrits:
-            n = lib().sh4_writes(self.c, self._w, 0x4000, STACK_LO, STACK)
+            n = self.l.sh4_writes(self.c, self._w, 0x4000, STACK_LO, STACK)
             x.n_ecrits, x.ecrits = n, bytes(memoryview(self._w).cast("B")[:8 * min(n, 0x4000)])
         return x
 
     def couverture(self, a, n):
         """Un octet par demi-mot : exécuté ou non, depuis couverture_zero."""
-        return ctypes.string_at(lib().sh4_cover(self.c) + ((a - RAM) >> 1), n >> 1)
+        return ctypes.string_at(self.l.sh4_cover(self.c) + ((a - RAM) >> 1), n >> 1)
 
     def couverture_zero(self, a=RAM, n=0x1000000):
-        lib().sh4_cover_clear(self.c, a, n)
+        self.l.sh4_cover_clear(self.c, a, n)
 
 
 def ecrits(res):

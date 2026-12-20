@@ -199,6 +199,26 @@ class Partie:
         b = b"".join(struct.pack("<I", int(h[i:i + 8], 16)) for i in range(0, len(h), 8))
         return b[a & 3:(a & 3) + n]
 
+    def copier_memoire(self, f):
+        """Les 16 Mo de mémoire, d'un seul coup, pendant que le jeu attend l'écran dans njWaitVSync (entre deux trames)."""
+        f = pathlib.Path(f).resolve()
+        self.lua(f"""local m = flycast.memory
+          return function(k)
+            if k > 600 then error("le jeu n'attend jamais l'écran") end
+            local d = (m.read32(0x8C58D144) - m.read32(0x8C58D148)) & 0xFFFFFFFF      -- entrée, sortie de njWaitVSync
+            if d == 0 or d >= 0x80000000 then return false end
+            local h = assert(io.open("{f}", "wb"))
+            for a = 0x8C000000, 0x8CFFFFFF, 0x1000 do
+              local t = {{}}
+              for i = 0, 1023 do t[i + 1] = string.pack("<I4", m.read32(a + 4 * i) & 0xFFFFFFFF) end
+              h:write(table.concat(t))
+            end
+            h:close()
+            return true
+          end""", 60)
+        if f.stat().st_size != 0x1000000:
+            raise Panne(f"copie de la mémoire incomplète : {f}")
+
     def w32(self, a, v):
         self.lua(f"flycast.memory.write32({a}, {v & 0xFFFFFFFF})")
 

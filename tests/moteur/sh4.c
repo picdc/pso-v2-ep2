@@ -1,8 +1,10 @@
 /* Interpréteur SH-4 des tests (phase 160). Processeur seul : ni caches, ni exceptions, ni matériel.
  * Mémoire : 16 Mio de RAM (8C, AC, 0C) et une arène à ARENA pour les objets d'essai. Chaque page écrite est notée :
  * on relève les octets changés, puis on rend la mémoire de départ. Tout est déterministe ; rien n'est aléatoire.
- * Contrôlé contre qemu-sh4 par tests/test_moteur.py. */
+ * Contrôlé contre qemu-sh4 par tests/test_moteur.py.
+ * Avec -DPROFIL : coût de chaque instruction, caches compris (docs/dc/301 §2). Ombre : sh4_shadow, plus bas. */
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +18,14 @@ enum { RAM_SIZE = 0x1000000, ARENA = 0x8E000000, ARENA_SIZE = 0x40000, PAGE = 40
 enum { RET = 0, FAULT, HARDWARE, ILLEGAL, LIMIT, TRAP };       /* issues */
 
 typedef struct { u32 at, ret, hits; } Stub;
+typedef struct { u32 reg, off, n; float amp; } Bruit;          /* flottants d'entrée à bousculer : *(reg + off)[n] ; n = 0 : bits off du registre */
+typedef struct { u32 o, n, old, fin; } Ecrit;
+typedef struct {
+    u32 at, alt, ret, tours, nbruit, nign, graine;            /* fonction, remplaçante ; ret : 1 = r0, 2 = fr0 */
+    Bruit bruit[8]; u32 ign[8][2];
+    u32 on, cas, ecarts, premier[40];                         /* 1er écart : raison, adresse, valeurs, registres d'entrée */
+    Ecrit *log; u32 nlog, max;
+} Ombre;
 typedef struct {
     u32 r[16], bank[8], pr, mach, macl, gbr, vbr, ssr, spc, sgr, dbr, sr, fpscr, fpul, pc;
     union { u32 i[16]; float f[16]; } fr, xf;
@@ -30,6 +40,13 @@ typedef struct {
     u8 *mark;                         /* par mot de RAM : 0, ou numéro du changement qui couvre ce mot */
     u32 hw, hwhash, hwn;              /* matériel factice : lectures à 0, écritures résumées par un hachage */
     u8 seen[256];                     /* changements lus ou exécutés pendant le run */
+    Ombre om;
+    u32 approx;                       /* fipr, ftrv, fsrra : dernier bit faussé, voir flou */
+#ifdef PROFIL
+    u64 cout, propre[RAM_SIZE / 2], cumul[RAM_SIZE / 2]; u32 n[RAM_SIZE / 2], defauts[RAM_SIZE / 2], appels[RAM_SIZE / 2];
+    u32 itag[256], dtag[512], la, np; u8 pile[RAM_SIZE / 2];
+    struct { u32 fn, ret; u64 c0; } sp[4096];
+#endif
 } Cpu;
 
 #define T (c->sr & 1)
@@ -51,7 +68,36 @@ static int bad(Cpu *c, u32 a) {
     if (ishw(a)) return stop(c, HARDWARE, a);
     return stop(c, FAULT, a);
 }
+#ifdef PROFIL
+/* Caches du SH-4 de la Dreamcast : 8 Ko d'instructions, 16 Ko de données, directs, lignes de 32 octets. */
+enum { DEFAUT = 24 };
+static inline void paye(Cpu *c, u32 k) { c->cout += k; c->propre[c->la] += k; }
+static inline void cache(Cpu *c, u32 a, u32 *tag, u32 lignes) {
+    u32 p = a & 0x1FFFFFFF, l = p >> 5;
+    if (p < 0x0C000000 || p >= 0x10000000 || a >> 29 == 5 || tag[l & (lignes - 1)] == l) return;
+    tag[l & (lignes - 1)] = l; c->defauts[c->la]++; paye(c, DEFAUT);
+}
+static void entre(Cpu *c, u32 fn, u32 ret) {
+    s64 o = off(fn); if (o < 0 || o >= RAM_SIZE || c->np >= 4096) return;
+    c->appels[o >> 1]++; c->sp[c->np].fn = c->pile[o >> 1] ? ~0u : (u32)(o >> 1); c->sp[c->np].ret = ret; c->sp[c->np++].c0 = c->cout; c->pile[o >> 1] = 1;
+}
+static void sort(Cpu *c, u32 to) {
+    u32 k = c->np; while (k && c->sp[k - 1].ret != to) k--;
+    if (k) while (c->np >= k) { c->np--; u32 f = c->sp[c->np].fn; if (f != ~0u) { c->cumul[f] += c->cout - c->sp[c->np].c0; c->pile[f] = 0; } if (!c->np) break; }
+}
+#define PROF(x) do { x; } while (0)
+#else
+#define PROF(x) do { } while (0)
+#endif
+
+static void note(Cpu *c, u32 o, u32 n) {                      /* journal des écritures de l'ombre, pour revenir en arrière */
+    Ombre *m = &c->om;
+    if (m->nlog == m->max) { m->max = m->max ? 2 * m->max : 4096; m->log = realloc(m->log, m->max * sizeof *m->log); }
+    Ecrit *e = &m->log[m->nlog++]; e->o = o; e->n = n; e->old = 0; memcpy(&e->old, c->ram + o, n);
+}
+
 static u32 rd(Cpu *c, u32 a, int n) {
+    PROF(cache(c, a, c->dtag, 512));
     s64 o = off(a);
     if (o < 0 || (a & (n - 1))) { if (c->hw && !(a & (n - 1)) && ishw(a)) { c->hwn++; return 0; } return bad(c, a), 0; }
     if (o < RAM_SIZE) c->seen[c->mark[o >> 2]] = 1;
@@ -60,6 +106,7 @@ static u32 rd(Cpu *c, u32 a, int n) {
     u32 v; memcpy(&v, c->ram + o, 4); return v;
 }
 static void wr(Cpu *c, u32 a, u32 v, int n) {
+    PROF(cache(c, a, c->dtag, 512));
     s64 o = off(a);
     if (c->outcome) return;
     if (o < 0 || (a & (n - 1))) { if (c->hw && !(a & (n - 1)) && ishw(a)) { c->hwn++;
@@ -67,6 +114,7 @@ static void wr(Cpu *c, u32 a, u32 v, int n) {
         bad(c, a); return; }
     u32 pg = o / PAGE;
     if (!c->isdirty[pg]) { c->isdirty[pg] = 1; c->dirty[c->ndirty++] = pg; }
+    if (c->om.on) note(c, o, n);
     memcpy(c->ram + o, &v, n);
 }
 
@@ -103,6 +151,10 @@ static void fmov_st(Cpu *c, int m, u32 a) {
     wr(c, a, b[m & 14], 4); wr(c, a + 4, b[(m & 14) + 1], 4);
 }
 
+/* La vraie puce arrondit ces instructions à sa façon. Faussées ici exprès, elles ne valent plus la même somme écrite avec
+ * fmul et fadd : une remplaçante qui les abandonne est vue. */
+static inline u32 flou(Cpu *c, u32 i) { u32 e = i >> 23 & 255; return c->approx && e && e != 255 ? i ^ 1 : i; }
+
 static void fpu(Cpu *c, u32 op) {
     int n = op >> 8 & 15, m = op >> 4 & 15, sz = c->fpscr & 0x100000 ? 8 : 4, dbl = c->fpscr >> 19 & 1;
     u32 *r = c->r;
@@ -136,14 +188,14 @@ static void fpu(Cpu *c, u32 op) {
         case 4: c->fr.i[dbl ? n & 14 : n] ^= 0x80000000; return;
         case 5: c->fr.i[dbl ? n & 14 : n] &= 0x7FFFFFFF; return;
         case 6: if (dbl) { dx = sqrt(getd(c, n)); setd(c, n, dx); } else { x = sqrtf(a); c->fr.i[n] = canon(x); } return;
-        case 7: if (dbl) break; x = sqrtf(a); x = 1.0f / x; c->fr.i[n] = canon(x); return;
+        case 7: if (dbl) break; x = sqrtf(a); x = 1.0f / x; c->fr.i[n] = flou(c, canon(x)); return;
         case 8: c->fr.i[n] = 0; return;
         case 9: c->fr.i[n] = 0x3F800000; return;
         case 10: if (!dbl) break; { float s; memcpy(&s, &c->fpul, 4); dx = s; setd(c, n, dx); } return;
         case 11: if (!dbl) break; x = (float)getd(c, n); c->fpul = canon(x); return;
         case 14: { int p = n & 12, q = (n & 3) << 2; volatile float s = 0;     /* fipr */
                    for (int k = 0; k < 4; k++) s = s + c->fr.f[p + k] * c->fr.f[q + k];
-                   c->fr.i[p + 3] = canon(s); return; }
+                   c->fr.i[p + 3] = flou(c, canon(s)); return; }
         case 15:
             if (n == 3) { c->fpscr ^= 0x100000; return; }
             if (n == 11) { set_fpscr(c, c->fpscr ^ 0x200000); return; }
@@ -153,7 +205,7 @@ static void fpu(Cpu *c, u32 op) {
                 for (int i = 0; i < 4; i++) { volatile float s = 0;
                     for (int k = 0; k < 4; k++) s = s + c->xf.f[i + 4 * k] * c->fr.f[p + k];
                     v[i] = s; }
-                for (int i = 0; i < 4; i++) c->fr.i[p + i] = canon(v[i]);
+                for (int i = 0; i < 4; i++) c->fr.i[p + i] = flou(c, canon(v[i]));
                 return; }
         }
     }
@@ -319,8 +371,16 @@ static u32 fetch(Cpu *c, u32 pc) {
     s64 o = off(pc);
     if (o < 0 || (pc & 1)) return bad(c, pc), 9;
     if (o < RAM_SIZE) { c->cover[o >> 1] = 1; c->seen[c->mark[o >> 2]] = 1; }
-    u16 v; memcpy(&v, c->ram + o, 2); return v;
+    u16 v; memcpy(&v, c->ram + o, 2);
+#ifdef PROFIL
+    c->la = o < RAM_SIZE ? o >> 1 : 0; c->n[c->la]++;
+    paye(c, (v & 0xF00F) == 0xF003 || (v & 0xF0FF) == 0xF06D ? 11 : 1);            /* fdiv, fsqrt */
+    cache(c, pc, c->itag, 256);
+#endif
+    return v;
 }
+
+static void ombre(Cpu *c);
 
 static void loop(Cpu *c, u32 limit) {
     u32 *r = c->r;
@@ -355,7 +415,9 @@ static void loop(Cpu *c, u32 limit) {
                 || (h == 0 && (s & 0xDF) == 0x03)) { stop(c, ILLEGAL, pc + 2); return; }
             if (!c->outcome) { c->steps++; exec(c, pc + 2, s); } }
         if (c->outcome) return;
+        PROF(paye(c, 1); if (link) entre(c, to, pc + 4); else if (op == 0x000B) sort(c, to));
         if (to == c->watch) c->watch_hits++;
+        if (c->om.at && to == c->om.at && link && !c->om.on) { ombre(c); if (c->outcome) return; }
         s64 o = off(to);
         if (c->nstub && o >= 0 && o < RAM_SIZE && c->stubmap[o / PAGE])
             for (u32 k = 0; k < c->nstub; k++) if (c->stub[k].at == to) {
@@ -365,14 +427,114 @@ static void loop(Cpu *c, u32 limit) {
     }
 }
 
+/* ---- ombre : à chaque appel de at, at et alt partent du même état ; leurs effets doivent être les mêmes ---- */
+typedef struct { u32 r[16], bank[8], pr, mach, macl, gbr, vbr, ssr, spc, sgr, dbr, sr, fpscr, fpul, pc, fr[16], xf[16], hwhash, hwn, steps; } Regs;
+static void garde(Cpu *c, Regs *g) { memcpy(g, c, offsetof(Regs, fr)); memcpy(g->fr, c->fr.i, 64); memcpy(g->xf, c->xf.i, 64); g->hwhash = c->hwhash; g->hwn = c->hwn; g->steps = c->steps; }
+static void rends(Cpu *c, const Regs *g) { memcpy(c, g, offsetof(Regs, fr)); memcpy(c->fr.i, g->fr, 64); memcpy(c->xf.i, g->xf, 64); c->hwhash = g->hwhash; c->hwn = g->hwn; c->steps = g->steps; fpmode(c); }
+static void defais(Cpu *c, u32 de) { Ombre *m = &c->om; while (m->nlog > de) { Ecrit *e = &m->log[--m->nlog]; memcpy(c->ram + e->o, &e->old, e->n); } }
+static u32 hasard(Ombre *m) { m->graine ^= m->graine << 13; m->graine ^= m->graine >> 17; m->graine ^= m->graine << 5; return m->graine; }
+static u32 essai(Cpu *c, u32 fn, const Regs *e, Regs *s) {   /* joue fn depuis e ; sortie dans s ; rend l'issue */
+    u32 why;
+    rends(c, e); c->pr = STOP; c->pc = fn; c->steps = 0;
+    loop(c, 5000000);
+    why = c->outcome; c->outcome = 0; garde(c, s);
+    return why;
+}
+static int ignore(Cpu *c, u32 o, u32 sp) {
+    u32 a = o < RAM_SIZE ? 0x8C000000 + o : ARENA + (o - RAM_SIZE);
+    if (a < sp && a >= sp - 0x8000) return 1;                /* pile morte de la fonction */
+    for (u32 i = 0; i < c->om.nign; i++) if (a >= c->om.ign[i][0] && a < c->om.ign[i][1]) return 1;
+    return 0;
+}
+static void ecart(Cpu *c, const Regs *e, u32 raison, u32 ou, u32 a, u32 b) {
+    u32 *p = c->om.premier;
+    if (!c->om.ecarts++) { p[0] = raison; p[1] = ou; p[2] = a; p[3] = b; memcpy(p + 4, e->r, 64); memcpy(p + 20, e->fr, 64); }
+}
+static void compare(Cpu *c, const Regs *e) {
+    Ombre *m = &c->om; Regs a, b; u32 de = m->nlog, na, avant = m->ecarts, ia, ib;
+    m->cas++;
+    ia = essai(c, m->at, e, &a);
+    na = m->nlog - de;
+    Ecrit *A = malloc((na + 1) * sizeof *A);
+    for (u32 i = 0; i < na; i++) { A[i] = m->log[de + i]; memcpy(&A[i].fin, c->ram + A[i].o, A[i].n); }
+    defais(c, de);
+    ib = essai(c, m->alt, e, &b);
+    if (ia != ib) ecart(c, e, 1, 0, ia, ib);
+    for (u32 i = 0; i < na && m->ecarts == avant; i++)                       /* ce que at a écrit, alt l'a aussi */
+        if (memcmp(c->ram + A[i].o, &A[i].fin, A[i].n) && !ignore(c, A[i].o, e->r[15])) { u32 v = 0; memcpy(&v, c->ram + A[i].o, A[i].n); ecart(c, e, 2, A[i].o, A[i].fin, v); }
+    u32 nb = m->nlog - de; Ecrit *B = malloc((nb + 1) * sizeof *B);
+    for (u32 i = 0; i < nb; i++) { B[i] = m->log[de + i]; memcpy(&B[i].fin, c->ram + B[i].o, B[i].n); }
+    defais(c, de);
+    for (u32 i = 0; i < na; i++) { note(c, A[i].o, A[i].n); memcpy(c->ram + A[i].o, &A[i].fin, A[i].n); }
+    for (u32 i = 0; i < nb && m->ecarts == avant; i++)                       /* et alt n'a rien écrit d'autre */
+        if (memcmp(c->ram + B[i].o, &B[i].fin, B[i].n) && !ignore(c, B[i].o, e->r[15])) { u32 v = 0; memcpy(&v, c->ram + B[i].o, B[i].n); ecart(c, e, 3, B[i].o, v, B[i].fin); }
+    defais(c, de);
+    free(A); free(B);
+    if (m->ecarts == avant && (m->ret & 1) && a.r[0] != b.r[0]) ecart(c, e, 4, 0, a.r[0], b.r[0]);
+    if (m->ecarts == avant && (m->ret & 2) && a.fr[0] != b.fr[0]) ecart(c, e, 5, 0, a.fr[0], b.fr[0]);
+    for (u32 i = 8; i < 16 && m->ecarts == avant; i++) if (b.r[i] != a.r[i]) ecart(c, e, 6, i, a.r[i], b.r[i]);
+    for (u32 i = 12; i < 16 && m->ecarts == avant; i++) if (b.fr[i] != a.fr[i]) ecart(c, e, 7, i, a.fr[i], b.fr[i]);
+    if (m->ecarts == avant && a.fpscr != b.fpscr) ecart(c, e, 8, 0, a.fpscr, b.fpscr);
+    if (m->ecarts == avant && (a.hwhash != b.hwhash || a.hwn != b.hwn)) ecart(c, e, 9, 0, a.hwhash, b.hwhash);
+}
+static void ombre(Cpu *c) {                                  /* après les essais, l'appel d'origine se déroule normalement */
+    Ombre *m = &c->om; Regs e; u32 wh = c->watch_hits, nl = c->nlog;
+    garde(c, &e); m->on = 1; m->nlog = 0;
+    compare(c, &e);
+    for (u32 t = 0; t < m->tours && !c->outcome; t++) {
+        Regs v = e;
+        for (u32 k = 0; k < m->nbruit; k++) if (!m->bruit[k].n) v.r[m->bruit[k].reg] ^= hasard(m) & m->bruit[k].off;
+        rends(c, &e);
+        for (u32 k = 0; k < m->nbruit; k++) {
+            Bruit *b = &m->bruit[k]; u32 grille = hasard(m) & 3;
+            for (u32 i = 0; i < b->n; i++) {
+                u32 a = e.r[b->reg] + b->off + 4 * i; float f;
+                s64 o = off(a); if (o < 0 || (a & 3)) continue;
+                memcpy(&f, c->ram + o, 4);
+                f += b->amp * ((s32)hasard(m) / 2147483648.0f);
+                if (!grille) f = nearbyintf(f / 5) * 5;        /* une fois sur quatre : sur la grille, donc au bord des polygones */
+                u32 v; memcpy(&v, &f, 4); wr(c, a, v, 4);
+            }
+        }
+        compare(c, &v); defais(c, 0);
+    }
+    defais(c, 0); rends(c, &e); m->on = 0; c->watch_hits = wh; c->nlog = nl;
+}
+
 /* ---- interface (ctypes) ---- */
+void sh4_shadow(Cpu *c, u32 at, u32 alt, u32 ret, u32 tours, u32 graine, const Bruit *b, u32 nb, const u32 *ign, u32 ni) {
+    Ombre *m = &c->om;
+    m->at = at; m->alt = alt; m->ret = ret; m->tours = tours; m->graine = graine ? graine : 1; m->cas = m->ecarts = 0;
+    m->nbruit = nb < 8 ? nb : 8; memcpy(m->bruit, b, m->nbruit * sizeof *b);
+    m->nign = ni < 8 ? ni : 8; memcpy(m->ign, ign, m->nign * 8);
+}
+void sh4_shadow_result(Cpu *c, u32 *out) { out[0] = c->om.cas; out[1] = c->om.ecarts; memcpy(out + 2, c->om.premier, sizeof c->om.premier); }
+/* deux machines : octets de RAM différents, hors des plages ign ; rend leur nombre, les premières adresses dans out */
+u32 sh4_diff(Cpu *a, Cpu *b, u32 *out, u32 max, const u32 *ign, u32 ni) {
+    u32 n = 0;
+    for (u32 p = 0; p < RAM_SIZE / PAGE; p++) {
+        if (!(a->isdirty[p] | b->isdirty[p]) || !memcmp(a->ram + p * PAGE, b->ram + p * PAGE, PAGE)) continue;
+        for (u32 o = p * PAGE; o < (p + 1) * PAGE; o++) if (a->ram[o] != b->ram[o]) {
+            u32 ad = 0x8C000000 + o, k = 0;
+            while (k < ni && !(ad >= ign[2 * k] && ad < ign[2 * k + 1])) k++;
+            if (k < ni) continue;
+            if (n < max) out[n] = ad;
+            n++; }
+    }
+    return n;
+}
+#ifdef PROFIL
+u64 sh4_cost(Cpu *c) { return c->cout; }
+void sh4_prof_clear(Cpu *c) { memset(c->propre, 0, sizeof c->propre); memset(c->cumul, 0, sizeof c->cumul); memset(c->n, 0, sizeof c->n); memset(c->defauts, 0, sizeof c->defauts); memset(c->appels, 0, sizeof c->appels); memset(c->pile, 0, sizeof c->pile); c->np = 0; c->cout = 0; }
+void sh4_prof(Cpu *c, const void **t) { t[0] = c->propre; t[1] = c->cumul; t[2] = c->n; t[3] = c->defauts; t[4] = c->appels; }
+#endif
 Cpu *sh4_new(const u8 *ram) {
     Cpu *c = calloc(1, sizeof *c);
     c->ram = calloc(1, RAM_SIZE + ARENA_SIZE); c->base = calloc(1, RAM_SIZE + ARENA_SIZE); c->cover = calloc(1, RAM_SIZE / 2); c->mark = calloc(1, RAM_SIZE / 4);
     memcpy(c->ram, ram, RAM_SIZE); memcpy(c->base, ram, RAM_SIZE);
     return c;
 }
-void sh4_free(Cpu *c) { free(c->ram); free(c->base); free(c->cover); free(c->mark); free(c); }
+void sh4_free(Cpu *c) { free(c->ram); free(c->base); free(c->cover); free(c->mark); free(c->om.log); free(c); }
 /* change la mémoire de départ */
 int sh4_poke(Cpu *c, u32 a, const u8 *b, u32 n) {
     s64 o = off(a);
@@ -392,6 +554,7 @@ void sh4_stubs(Cpu *c, const u32 *at, const u32 *ret, u32 n) {
 }
 void sh4_mark(Cpu *c, u32 a, u32 n, u32 id) { s64 o = off(a); if (o >= 0 && o + n <= RAM_SIZE) for (u32 i = o >> 2; i <= (o + n - 1) >> 2; i++) c->mark[i] = id; }
 const u8 *sh4_seen(Cpu *c) { return c->seen; }
+void sh4_approx(Cpu *c, u32 on) { c->approx = on; }
 void sh4_hardware(Cpu *c, u32 on) { c->hw = on; }
 void sh4_watch(Cpu *c, u32 a) { c->watch = a; }
 /* regs : r0..r15, fr0..fr15, fpscr en entrée ; les mêmes en sortie, puis issue, adresse, pas, appels suivis, talons */

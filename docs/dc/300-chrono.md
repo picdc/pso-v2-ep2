@@ -50,7 +50,7 @@ mémoire. Le vidage est ensuite rejoué sur le banc, avec des caches simulés (2
 | Mines 1 | 9 | 5,2 + 11,8 ; 19,7 | **8,2 + 17,4** |
 | Ruines 1 | 5 | 5,0 + 5,9 ; 13,6 | ? |
 
-`?` : le banc s'arrête sur du matériel non simulé ou une adresse hors mémoire.
+`?` : copie de la mémoire incohérente. Corrigé, avec des mesures plus sûres, dans docs/dc/301 §1-2.
 
 - Flycast ne ralentit jamais : le ralentissement **n'est pas reproduit**.
 - Le banc donne environ 26 ms aux Mines, sans le son, le réseau ni les interruptions. Il en reste 7. Une salle plus
@@ -94,6 +94,7 @@ images avec chaque version, puis toute la mémoire est comparée : seuls des res
   ces écarts sont à confirmer sur console.
 - Les versions réécrites remplacent `fipr` par des multiplications : l'arrondi peut différer. Pour le niveau A (même
   résultat au bit près), il faudra garder `fipr`, ou le prouver sur des millions de cas (T3).
+- **Corrigé par docs/dc/301 §4** : ces versions réécrites, et celles de SHC, diffèrent bien d'un bit sur certaines entrées.
 
 Rien de tout cela n'est dans un disque. Brouillons : `pso/scratch/p180/` (`prof.py`, `comp/`, `vidages/`).
 

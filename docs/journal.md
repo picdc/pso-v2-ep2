@@ -308,3 +308,13 @@ Demande de l'utilisateur : lancer le lot 1 ; le jeu ralentit sur une vraie Dream
   réseau. Le processeur est le premier suspect ; la console doit trancher.
 - Compilateur : 1 % de la logique à source égale. Réécrire le test des murs : 5 à 7 %.
 - GDI `pso/scratch/p180/gdi/`, piste 3 `76d669a1…`. Doc : `docs/dc/300-chrono.md`.
+
+## 2026-12-20 — Scènes de référence et filet (phase 180, lots 2 et 3)
+
+Demande de l'utilisateur : lancer les lots 2 et 3 pendant l'essai sur console.
+
+- 21 scènes (ville, 4 zones, Dragon ; 0, 1 ou 3 PNJ), rejouées sans erreur. Les copies du lot 1 étaient incohérentes : corrigé.
+- `tests/profil.py`, `tests/jumeaux.py`, `tests/test_code_jumeaux.py`. 149 instructions abîmées sur 156 vues par l'ombre.
+- Correction du lot 1 : les versions réécrites du test des murs ne sont pas identiques au bit près.
+- Aux Ruines avec 3 PNJ, 61 % de la logique sert aux PNJ à chercher leur chemin. Candidat du lot 4.
+- Doc : `docs/dc/301-filet.md`.

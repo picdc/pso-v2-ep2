@@ -136,6 +136,9 @@ docs/dc/258 §2.5. De même, `NpcCompanions.s` (phase 170, PNJ équipiers) : `np
 
 ## Tests de la V2 et des patchs
 
+Optimisations (phase 180, docs/dc/301) : `python3 tests/profil.py` (coût des scènes), `python3 tests/jumeaux.py --image X.bin`
+(même jeu, pas plus lent ?).
+
 ```
 python3 tests/run.py -j 6            # rapide (environ 20 s)
 python3 tests/run.py --slow -j 8     # avec les images reconstruites (environ 1 min 40, 7 Go de disque)

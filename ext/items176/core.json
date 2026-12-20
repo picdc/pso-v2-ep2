@@ -20,11 +20,11 @@
       "edits": [
         {
           "find": "// @addr 8C0759A8 _activate__11TItemWeaponFv\n",
-          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C0759A8 _activate__11TItemWeaponFv\n"
+          "replace": "struct Weapon176 { unsigned char group, variant; unsigned short model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C0759A8 _activate__11TItemWeaponFv\n"
         },
         {
           "find": "void TItemWeapon::activate() {\n    create_photon_effect();\n    if (item_data1_1 < 0x89) {\n",
-          "replace": "void TItemWeapon::activate() {\n    const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n    if (x) {\n        trail_base_node = x->trail_base;\n        trail_tip_node = x->trail_tip;\n        if (x->alt_base >= 0) {\n            alt_trail_base_node = x->alt_base;\n            alt_trail_tip_node = x->alt_tip;\n        }\n        if (x->shot_node)\n            shot_node_index = x->shot_node;\n    }\n    create_photon_effect();\n    if (x) {\n        texture_request = item_texture_request(owner->char_class, 0, x->model, x->texture);\n    } else if (item_data1_1 < 0x89) {\n"
+          "replace": "void TItemWeapon::activate() {\n    const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n    if (x) {\n        trail_base_node = x->trail_base;\n        trail_tip_node = x->trail_tip;\n        if (x->alt_base >= 0) {\n            alt_trail_base_node = x->alt_base;\n            alt_trail_tip_node = x->alt_tip;\n        }\n        if (x->shot_node)\n            shot_node_index = x->shot_node;\n    }\n    create_photon_effect();\n    if (x) {\n        texture_request = item_texture_request(owner->char_class, 1, x->model - 0xD1, x->texture);\n    } else if (item_data1_1 < 0x89) {\n"
         }
       ]
     },
@@ -36,7 +36,7 @@
       "edits": [
         {
           "find": "// @addr 8C076238 _load_model_data__11TItemWeapon\n",
-          "replace": "struct Weapon176 { unsigned char group, variant, model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
+          "replace": "struct Weapon176 { unsigned char group, variant; unsigned short model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
         },
         {
           "find": "        if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n",
@@ -173,6 +173,86 @@
       ]
     },
     {
+      "proof": "tests/mwshc/units/TTecGiFoie.cpp",
+      "func": "init_params",
+      "orig": "8C0B28BC",
+      "label": "ext187_gifoie_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B28BC init_params__10TTecGiFoie\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B28BC init_params__10TTecGiFoie\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(1, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(1, params.power);\n    params.power = ext183_power(owner, 1, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecRaFoie.cpp",
+      "func": "init_params",
+      "orig": "8C0B89AC",
+      "label": "ext187_rafoie_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B89AC init_params__10TTecRaFoie\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B89AC init_params__10TTecRaFoie\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(2, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(2, params.power);\n    params.power = ext183_power(owner, 2, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecRaBarta.cpp",
+      "func": "init_params",
+      "orig": "8C0B7AF0",
+      "label": "ext187_rabarta_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B7AF0 init_params__11TTecRaBarta\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B7AF0 init_params__11TTecRaBarta\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(5, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(5, params.power);\n    params.power = ext183_power(owner, 5, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecGiZonde.cpp",
+      "func": "init_params",
+      "orig": "8C0B32DC",
+      "label": "ext187_gizonde_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B32DC init_params__11TTecGiZonde\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B32DC init_params__11TTecGiZonde\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(7, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(7, params.power);\n    params.power = ext183_power(owner, 7, params.power);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TTecRaZonde.cpp",
+      "func": "init_params",
+      "orig": "8C0B9054",
+      "label": "ext187_razonde_init_params",
+      "edits": [
+        {
+          "find": "// @addr 8C0B9054 init_params__11TTecRaZonde\n",
+          "replace": "extern \"C\" float ext183_power(void *p, long tech, float power);\n// @addr 8C0B9054 init_params__11TTecRaZonde\n"
+        },
+        {
+          "find": "    params.power = technique_add_mode_modifier(8, params.power);\n",
+          "replace": "    params.power = technique_add_mode_modifier(8, params.power);\n    params.power = ext183_power(owner, 8, params.power);\n"
+        }
+      ]
+    },
+    {
       "proof": "tests/mwshc/units/TItemProShield.cpp",
       "func": "TItemProShield_create",
       "orig": "8C0E85D8",
@@ -184,7 +264,7 @@
         },
         {
           "find": "    unsigned char t = item[2];\n",
-          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x46) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
+          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x4F) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
         }
       ]
     }
@@ -214,22 +294,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000282",
+      "value": "00000299",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "000000FE",
-      "comment": "ItemTexture.afs : 235 -> 254 fichiers"
+      "value": "0000010A",
+      "comment": "ItemTexture.afs : 235 -> 266 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "000000F7",
-      "comment": "ItemModel.afs : 228 -> 247 fichiers"
+      "value": "00000103",
+      "comment": "ItemModel.afs : 228 -> 259 fichiers"
     },
     {
       "kind": "word",
@@ -323,6 +403,38 @@
       "kind": "detour",
       "at": "8C0B1F5C",
       "target": "ext186_gibarta_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B28BC",
+      "target": "ext187_gifoie_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B89AC",
+      "target": "ext187_rafoie_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B7AF0",
+      "target": "ext187_rabarta_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B32DC",
+      "target": "ext187_gizonde_init_params"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0B9054",
+      "target": "ext187_razonde_init_params"
+    },
+    {
+      "kind": "word",
+      "at": "8C15840C",
+      "expect": "00006800",
+      "value": "00007800",
+      "comment": "item_pmt_load : tampon de l'ItemPMT"
     },
     {
       "kind": "detour",

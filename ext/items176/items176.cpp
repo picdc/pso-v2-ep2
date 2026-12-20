@@ -12,8 +12,7 @@ struct ItemData {
 };
 struct Weapon176 {
     unsigned char group, variant;
-    unsigned char model;             // entrée d'ItemModel.afs + 1 (item_texture_request retire 1)
-    unsigned char texture;           // entrée d'ItemTexture.afs
+    unsigned short model, texture;   // entrées d'ItemModel.afs et d'ItemTexture.afs ; modèle à partir de 0xD1 (phase 187)
     signed char photon, photon2;     // nœuds dessinés en photon, -1 = aucun
     signed char trail_base, trail_tip;
     signed char alt_base, alt_tip;   // traînée de la main gauche, -1 = aucune
@@ -32,27 +31,32 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 17, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 22, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
-    { 0x0B, 7, 0xE5, 0xEB, -1, -1, -1, -1, -1, -1, 0 },     // DARK BRIDGE
-    { 0x02, 8, 0xE6, 0xEC, 1, -1, 4, 3, -1, -1, 0 },        // FLOWEN'S SWORD 3060
-    { 0x02, 9, 0xE6, 0xEC, 1, -1, 4, 3, -1, -1, 0 },        // FLOWEN'S SWORD 3067
-    { 0x02, 10, 0xE6, 0xEC, 1, -1, 4, 3, -1, -1, 0 },       // FLOWEN'S SWORD 3082
-    { 0x02, 11, 0xE6, 0xEC, 1, -1, 4, 3, -1, -1, 0 },       // FLOWEN'S SWORD 3084
-    { 0x01, 8, 0xE7, 0xED, 1, -1, 4, 3, -1, -1, 0 },        // DB's SWORD 3067
-    { 0x01, 9, 0xE7, 0xED, 1, -1, 4, 3, -1, -1, 0 },        // DB's SWORD 3077
-    { 0x10, 7, 0xE8, 0xEE, -1, -1, -1, -1, -1, -1, 0 },     // YASHA
-    { 0x10, 8, 0xE9, 0xEF, -1, -1, -1, -1, -1, -1, 0 },     // KAMUI
-    { 0x03, 8, 0xEA, 0xF0, 1, -1, 3, 2, 3, 2, 0 },        // YAMATO (phase 178)
-    { 0x03, 9, 0xEB, 0xF1, 1, -1, 3, 2, 3, 2, 0 },        // ASUKA
-    { 0x07, 8, 0xEC, 0xF2, -1, -1, -1, -1, -1, -1, 3 },    // RED SCORPIO
-    { 0x05, 8, 0xED, 0xF3, -1, -1, -1, -1, -1, -1, 0 },    // MAHU
-    { 0x07, 9, 0xEE, 0xF4, -1, -1, -1, -1, -1, -1, 3 },    // GUILTY LIGHT (phase 186)
-    { 0x01, 10, 0xE7, 0xED, 1, -1, 4, 3, -1, -1, 0 },      // DB's SWORD 3070
-    { 0x05, 9, 0xEF, 0xF5, 0, -1, -1, -1, -1, -1, 0 },     // GREENILL CARD
-    { 0x05, 10, 0xF0, 0xF6, 0, -1, -1, -1, -1, -1, 0 },    // REDRIA CARD
+    { 0x0B, 7, 0xF4, 0xFB, -1, -1, -1, -1, -1, -1, 0 },   // DARK BRIDGE
+    { 0x02, 8, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x02, 9, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x02, 10, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x02, 11, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x01, 8, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x01, 9, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x10, 7, 0xF7, 0xFE, -1, -1, -1, -1, -1, -1, 0 },   // YASHA
+    { 0x10, 8, 0xF8, 0xFF, -1, -1, -1, -1, -1, -1, 0 },   // KAMUI
+    { 0x03, 8, 0xF9, 0x100, 1, -1, 3, 2, 3, 2, 0 },   // YAMATO
+    { 0x03, 9, 0xFA, 0x101, 1, -1, 3, 2, 3, 2, 0 },   // ASUKA
+    { 0x07, 8, 0xFB, 0x102, -1, -1, -1, -1, -1, -1, 3 },   // RED SCORPIO
+    { 0x05, 8, 0xFC, 0x103, -1, -1, -1, -1, -1, -1, 0 },   // MAHU
+    { 0x07, 9, 0xFD, 0x104, -1, -1, -1, -1, -1, -1, 3 },   // GUILTY LIGHT
+    { 0x01, 10, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x05, 9, 0xFE, 0x105, 0, -1, -1, -1, -1, -1, 0 },   // GREENILL CARD
+    { 0x05, 10, 0xFF, 0x106, 0, -1, -1, -1, -1, -1, 0 },   // REDRIA CARD
+    { 0x05, 11, 0x100, 0x107, 0, -1, -1, -1, -1, -1, 0 },   // BLUEFULL CARD
+    { 0x05, 12, 0x101, 0x108, 0, -1, -1, -1, -1, -1, 0 },   // PINKAL CARD
+    { 0x05, 13, 0x102, 0x109, 0, -1, -1, -1, -1, -1, 0 },   // YELLOWBOZE CARD
+    { 0x02, 12, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x01, 11, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {
@@ -80,7 +84,7 @@ extern "C" void ext176_sell_weapons(void) {
     if (shop_equipment_count > WEAPON_LIST - WEAPON_SALE)
         shop_equipment_count = WEAPON_LIST - WEAPON_SALE;
     for (i = 0; i < WEAPON_SALE; i++) {
-        const Weapon176 *w = &weapons[(n + i) * 4 % WEAPONS];        // familles mélangées : 4 et 17 sont premiers entre eux
+        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 22 sont premiers entre eux
         put(&shop_equipment_list[shop_equipment_count++], 0, w->group, w->variant);
     }
 }

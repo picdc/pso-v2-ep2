@@ -12,6 +12,7 @@ import enligne  # noqa: E402
 import fai  # noqa: E402
 import multi  # noqa: E402
 import pilote  # noqa: E402
+import pnj  # noqa: E402
 import visite  # noqa: E402
 
 GDI = pilote.REPO.parent / "scratch/p157/gdi/disc.gdi"

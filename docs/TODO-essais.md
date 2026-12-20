@@ -57,6 +57,20 @@ Pourquoi : mes anciens GDI effaçaient la liste des cartes de cette zone. C'est 
 - [ ] Avec un disque **sans** patch : `$patch ProgressionOnlineToOffline` affiche 1, puis refaire un essai du §4.
       _Agent, 2026-12-19 : Dragon → Grottes fonctionne, patch envoyé d'office (`AutoPatches`)._
 
+## PNJ équipiers (phase 168)
+
+Image : `../scratch/p168/gdi/disc.gdi` (connexion rapide et progression comprises).
+Partie seul, puis `$npc 10`. Pour un disque sans patch : `patches/newserv/NpcCompanions.s` sur le serveur.
+
+- [ ] Mourir près d'un PNJ : il vient et te relève, sans retour en ville.
+      _Agent, Flycast + newserv local, 2026-12-20 : oui, sans monstre autour._
+- [ ] Idem **en plein combat**, et dans une salle de boss.
+- [ ] PNJ empoisonné et blessé : il prend un mate. _Agent, 2026-12-20 : oui._
+- [ ] Retour en ville : son sac est plein de nouveau. _Agent, 2026-12-20 : oui._
+- [ ] Laisser un PNJ tuer seul un ennemi : tu reçois l'expérience.
+- [ ] Ranimer un PNJ avec un atomiseur ou Reverser : le curseur le vise, la lueur est là.
+- [ ] Dans une quête hors ligne avec PNJ : mourir. Le PNJ a-t-il le temps ? _Sans doute non._
+
 ## 6. Saisie en japonais (facultatif)
 
 Nos patchs occupent une partie de l'index du dictionnaire japonais (docs/dc/262 §5). Aucun effet trouvé hors du jeu.

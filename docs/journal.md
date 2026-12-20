@@ -271,3 +271,14 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - Mericarol et Gi Gue portés et vus en combat dans Flycast. Bois flotté de la Côte.
 - Ennemis chargés selon la carte : la Jungle Nord passe de 301 à 512 Ko libres. Jungle Est : 133 Ko, la plus juste.
 - GDI `pso/scratch/p167/gdi/`, piste 3 `ced3a4d4…`. Doc : `docs/dc/279-jungle-est-cote.md`.
+
+## 2026-12-20 — PNJ équipiers (phase 168)
+
+Demande de l'utilisateur : réappliquer les patchs de PSO solo enhancement, et en ajouter pour les PNJ.
+
+- `tools/dc/npc168.py` : quatre patchs du fork appliqués au disque ; nouveautés : réserve refaite en ville, le PNJ ranime le
+  joueur (3 atomiseurs lunaires), mates et fluids malgré un état. Aussi en patch newserv (`NpcCompanions.s`).
+- Vu dans Flycast avec un newserv local : disque, patch newserv, et témoin d'origine.
+- Trouvé : la zone libre contient des pages que le jeu lit à l'initialisation de la saisie japonaise ; leurs débuts
+  doivent rester à zéro.
+- GDI `pso/scratch/p168/gdi/`, piste 3 `533592b3…`. Doc : `docs/dc/280-pnj.md`.

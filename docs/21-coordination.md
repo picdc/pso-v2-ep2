@@ -21,11 +21,11 @@ Les docs 300 à 303 sont prises.
 
 **Lieux**
 
-1. Phase 190 : choix de l'épisode hors ligne (en cours). Corrige aussi le drapeau laissé à 2 après une quête (doc 18, lot 5).
-2. Place dans l'extension (§3). Avant tout nouveau monstre.
+1. Phase 190 : choix de l'épisode hors ligne (**faite**, f8ae44e, doc 310).
+2. Phase 191 : place dans l'extension, code des monstres et boss par zone (§3). Avant tout nouveau monstre.
 3. Olga Flow, puis les Fonds marins haut et bas. Ces derniers dépassent la mémoire : mesurer d'abord (doc 11).
 4. Labo à l'étage 0, quêtes du Labo (doc 15), progression de l'épisode 2 (doc 18, étape 2).
-5. Côte de nuit, variante `_02` de la Montagne.
+5. Côte de nuit (étage 0x10 pris par le Gol Dragon : il lui faut un autre numéro), variante `_02` de la Montagne.
 
 **Objets**
 
@@ -43,13 +43,13 @@ Les docs 300 à 303 sont prises.
 
 | Ressource | État | Responsable | Règle |
 |---|---|---|---|
-| Extension, 512 Ko en 8CF80000 | 21 728 octets libres avec la phase 186 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Extension, 512 Ko en 8CF80000 | 19 072 octets libres avec la phase 190 (objets 176 à 185) ; la 186 en prend 736 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
 | Numéros de modèles d'objets, un octet (8C19373C) | 247 avec la phase 186 ; le type 1 ajoute 0xD1, donc 255 peut être dépassé (à essayer) | Objets | phase 187 |
 | Tampon d'ItemPMT, 26 624 octets | 26 112 avec la phase 186 | Objets | phase 187 |
 | ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |
 | BattleParam de l'épisode 2 | déplacé par zone (docs 291, 296) | Lieux | garder les quatre difficultés du GC, Ultimate compris |
 | BattleParam de l'épisode 1 | celui du disque | Coordination | ne pas y toucher |
-| Zone ou étage donné au tirage du butin (8C1642C4) | phase 190 | Lieux | dire à Objets les numéros retenus |
+| Zone ou étage donné au tirage du butin (8C1642C4) | phase 190 | Lieux | étages → zones de butin en Ep2 : 1 à 4 inchangés, 5→8, 6→5, 7→6, 8→7, 9→8, 0xC→9, 0xE→3, 0x10→5 ; quêtes Ep2 : 10 ; tables encore de l'Ep1 |
 | PNJ, `ext/npc170` | fait | Coordination | aucune régression ; signaler tout mot du jeu modifié en commun |
 
 Dans chaque doc de phase : octets pris dans l'extension et mots du jeu modifiés.

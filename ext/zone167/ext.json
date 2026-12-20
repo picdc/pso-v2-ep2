@@ -1,0 +1,9 @@
+{
+  "name": "zone167",
+  "comment": "Phase 167 (docs/dc/279-jungle-est-cote.md) : zone167.cpp avec des doublures (selftest167.cpp) ; sert aux tests (tests/test_zone167.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest167.cpp"],
+  "include": ["core.json"]
+}

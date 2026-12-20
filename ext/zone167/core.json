@@ -1,0 +1,8 @@
+{
+  "name": "zone167-core",
+  "comment": "Phase 167 (docs/dc/279-jungle-est-cote.md) : ressources selon la carte et bois flotté. La zone complète est construite par tools/dc/zone167.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone167.cpp"]
+}

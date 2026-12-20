@@ -64,7 +64,7 @@ def used_switches(objs, evt):
     """Interrupteurs cités par les événements (opcodes 0xA, 0xB) et par les objets placés (param4, param5)."""
     out = {struct.unpack("<H", a)[0] for e in zone152.evt_check(evt) for op, a in e[4] if op in (0xA, 0xB)}
     for x in objs:
-        if struct.unpack_from("<H", x)[0] != 0x0205:
+        if struct.unpack_from("<H", x)[0] not in (0x0205, 0x008B):      # 0x8B : param4 n'est pas un interrupteur (220 à 280)
             out |= {v & 0xFF for v in struct.unpack_from("<2I", x, 0x34) if v < 0x100}
     return out
 

@@ -264,3 +264,10 @@ Demande de l'utilisateur : « N'attends pas mon signal pour continuer ».
 - 14 règles pour les menus, 8 de plus pour la sauvegarde : 169 en tout. Docs : `docs/dc/275-invariants-menus.md`, `276-mutations.md`.
 - Campagne : 80,7 % des mutations vues ; menus 70,3 % et sauvegarde 73,8 %, les plus faibles.
 - Bogues d'origine : menu créé deux fois (numéro de série), fichier illisible relu sans fin, compteur de sauvegardes décalé.
+
+## 2026-12-20 — Jungle Est et Côte (phase 167)
+
+- `tools/dc/zone167.py` : deux cartes GC et six parcours dans une deuxième quête, ajoutée au menu de la guilde.
+- Mericarol et Gi Gue portés et vus en combat dans Flycast. Bois flotté de la Côte.
+- Ennemis chargés selon la carte : la Jungle Nord passe de 301 à 512 Ko libres. Jungle Est : 133 Ko, la plus juste.
+- GDI `pso/scratch/p167/gdi/`, piste 3 `ced3a4d4…`. Doc : `docs/dc/279-jungle-est-cote.md`.

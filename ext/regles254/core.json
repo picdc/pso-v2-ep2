@@ -1,0 +1,11 @@
+{
+ "name": "regles254",
+ "comment": "Phase 254 (docs/dc/374-antidote.md) : règle GC 20. Le cas 6 est ajouté à ext179_item_test_usage_flags (ext/items176/core.json).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles254.cpp"
+ ],
+ "hooks": []
+}

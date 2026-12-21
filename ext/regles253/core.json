@@ -1,0 +1,70 @@
+{
+ "name": "regles253",
+ "comment": "Phase 253 (docs/dc/373-tekker.md) : règles GC 18 (plafond des % à 100) et 19 (grind d'une arme rare gardé). 8C19D2DC et 8C19D198 recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles253.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/str_TJudgeItem.cpp",
+   "func": "tekker_adjust_grind",
+   "orig": "8C19D198",
+   "label": "ext253_adjust_grind",
+   "edits": [
+    {
+     "find": "// @addr 8C19D198 _tekker_adjust_grind\n",
+     "replace": "extern \"C\" long ext253_keep_grind(ItemData *item);\nextern \"C\" long ext253_bonus_max(void);\n// @addr 8C19D198 _tekker_adjust_grind\n"
+    },
+    {
+     "find": "    unsigned char max;\n    BAG_FILL_DRAW(v, judge_item_rel->grind);\n",
+     "replace": "    unsigned char max;\n    if (ext253_keep_grind(item))\n        return;\n    BAG_FILL_DRAW(v, judge_item_rel->grind);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/str_TJudgeItem.cpp",
+   "func": "tekker_adjust_bonuses",
+   "orig": "8C19D2DC",
+   "label": "ext253_adjust_bonuses",
+   "edits": [
+    {
+     "find": "// @addr 8C19D198 _tekker_adjust_grind\n",
+     "replace": "extern \"C\" long ext253_keep_grind(ItemData *item);\nextern \"C\" long ext253_bonus_max(void);\n// @addr 8C19D198 _tekker_adjust_grind\n"
+    },
+    {
+     "find": "extern \"C\" void tekker_adjust_bonuses(ItemData *item) {\n    long v;\n",
+     "replace": "extern \"C\" void tekker_adjust_bonuses(ItemData *item) {\n    long v;\n    long cap = ext253_bonus_max();\n"
+    },
+    {
+     "find": "    if ((signed char)item->attr1 > 60)\n        item->attr1 = 60;\n",
+     "replace": "    if ((signed char)item->attr1 > cap)\n        item->attr1 = cap;\n"
+    },
+    {
+     "find": "    if ((signed char)item->attr2 > 60)\n        item->attr2 = 60;\n",
+     "replace": "    if ((signed char)item->attr2 > cap)\n        item->attr2 = cap;\n"
+    },
+    {
+     "find": "    if ((signed char)item->attr3 > 60)\n        item->attr3 = 60;\n",
+     "replace": "    if ((signed char)item->attr3 > cap)\n        item->attr3 = cap;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C19D198",
+   "target": "ext253_adjust_grind",
+   "comment": "tekker_adjust_grind (règle 19)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C19D2DC",
+   "target": "ext253_adjust_bonuses",
+   "comment": "tekker_adjust_bonuses (règle 18)"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "name": "regles251",
+ "comment": "Phase 251 (docs/dc/371-rares-en-quete.md) : règle GC 16, rares en quête hors ligne. 8C21A284 et sa copie dépliée dans 8C21A2E8, recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles251.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemDrop.cpp",
+   "func": "item_drop_rare_allowed",
+   "orig": "8C21A284",
+   "label": "ext251_rare_allowed",
+   "edits": [
+    {
+     "find": "// @addr 8C21A284 item_drop_rare_allowed\n",
+     "replace": "extern \"C\" long ext251_rare_in_quest(void);\n// @addr 8C21A284 item_drop_rare_allowed\n"
+    },
+    {
+     "find": "    if (is_in_quest == 0 && !item_drop_in_challenge())\n",
+     "replace": "    if ((is_in_quest == 0 || ext251_rare_in_quest()) && !item_drop_in_challenge())\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemDrop.cpp",
+   "func": "item_drop_apply_mode_restrictions",
+   "orig": "8C21A2E8",
+   "label": "ext251_apply_mode_restrictions",
+   "edits": [
+    {
+     "find": "// @addr 8C21A284 item_drop_rare_allowed\n",
+     "replace": "extern \"C\" long ext251_rare_in_quest(void);\n// @addr 8C21A284 item_drop_rare_allowed\n"
+    },
+    {
+     "find": "    if (is_in_quest == 0 && !item_drop_in_challenge())\n",
+     "replace": "    if ((is_in_quest == 0 || ext251_rare_in_quest()) && !item_drop_in_challenge())\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C21A284",
+   "target": "ext251_rare_allowed",
+   "comment": "item_drop_rare_allowed (appelée par 8C2199F0 et 8C219B04)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C21A2E8",
+   "target": "ext251_apply_mode_restrictions",
+   "comment": "item_drop_apply_mode_restrictions (copie dépliée de 8C21A284)"
+  }
+ ]
+}

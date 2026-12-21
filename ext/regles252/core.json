@@ -1,0 +1,36 @@
+{
+ "name": "regles252",
+ "comment": "Phase 252 (docs/dc/372-mesetas-mort.md) : règle GC 17, mesetas perdus à la mort en bataille seulement. 8C023950 recompilée de sa preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles252.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_drop_items_on_death",
+   "orig": "8C023950",
+   "label": "ext252_drop_items_on_death",
+   "edits": [
+    {
+     "find": "// @addr 8C023950 _player_drop_items_on_death\n",
+     "replace": "extern \"C\" long ext252_drop_meseta(void);\n// @addr 8C023950 _player_drop_items_on_death\n"
+    },
+    {
+     "find": "    if (*(long *)(p->stats + 0x10)) {\n        death_drop_items[n].c = 0xFFFFFFFF;\n",
+     "replace": "    if (*(long *)(p->stats + 0x10) && ext252_drop_meseta()) {\n        death_drop_items[n].c = 0xFFFFFFFF;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C023950",
+   "target": "ext252_drop_items_on_death",
+   "comment": "player_drop_items_on_death (appelée par player_die_and_send_6x89_6x4D seulement)"
+  }
+ ]
+}

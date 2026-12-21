@@ -28,6 +28,7 @@ change pas : le talon écrit les mots comme les autres branchements, et seulemen
 - `tools/dc/zone216.py` : appelle `regles250.configure`. Toute chaîne de construction qui reprend la 216 a donc le bloc
   (Objets 217 à 219, Lieux 234 et suite).
 - `tests/test_regles250.py` : 7 tests.
+- Modules des règles : `MODULES` de `tools/dc/regles250.py` (251, 252, 253, 255) ; 254 est inclus par `ext/items176`.
 
 ## Usage dans un module
 
@@ -75,12 +76,12 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 13 | (réservé) | Lieux | 236–249 | | |
 | 14 | (réservé) | Lieux | 236–249 | | |
 | 15 | (réservé) | Lieux | 236–249 | | |
-| 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 (doc 20, à relire) | prévue |
-| 17 | Mesetas perdus à la mort en combat seulement | Objets | 252 | 8C023950 (doc 20, à relire) | prévue |
-| 18 | Tekker : plafond à 100 % | Objets | 253 | 8C19D2DC (doc 20, à relire) | prévue |
-| 19 | Tekker : grind d'une arme rare gardé | Objets | 253 | 8C19D198 (doc 20, à relire) | prévue |
-| 20 | Antidote et antiparalysie refusés hors maladie | Objets | 254 | à trouver | prévue |
-| 21 | Scape Doll : PV et PT pleins | Objets | 255 | à trouver | prévue |
+| 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 item_drop_rare_allowed, 8C21A2E8 item_drop_apply_mode_restrictions | faite (doc 371) |
+| 17 | Mesetas perdus à la mort en bataille seulement | Objets | 252 | 8C023950 player_drop_items_on_death | faite (doc 372) |
+| 18 | Tekker : plafond des % à 100 | Objets | 253 | 8C19D2DC tekker_adjust_bonuses | faite (doc 373) |
+| 19 | Tekker : grind d'une arme rare gardé | Objets | 253 | 8C19D198 tekker_adjust_grind | faite (doc 373) |
+| 20 | Antidote et antiparalysie refusés hors maladie | Objets | 254 | 8C1C93B8 item_test_usage_flags (copie ext179) | faite (doc 374) |
+| 21 | Scape Doll : PV et PT pleins | Objets | 255 | 8C02AD64 player_use_scape_doll | faite (doc 375) |
 | 22 | (libre) | Objets | | | |
 | 23 | (libre) | Objets | | | |
 | 24 | (libre) | Objets | | | |

@@ -60,13 +60,14 @@ class Bloc(unittest.TestCase):
             r().take_off(["--regle-off", "seize"])
 
     def test_configure(self):
-        """configure ajoute la copie de travail aux manifestes liés, une seule fois."""
+        """configure ajoute la copie de travail et les modules des règles aux manifestes liés, une seule fois."""
         class Z:
             INCLUDES = []
         with tempfile.TemporaryDirectory() as t:
             r().configure(t, Z, ["x", "--regle-off", "20"])
             r().configure(t, Z, ["x"])
-            self.assertEqual(Z.INCLUDES, [pathlib.Path(t) / "regles250.json"])
+            self.assertEqual(Z.INCLUDES, [pathlib.Path(t) / "regles250.json"]
+                             + [r().EP2 / "ext" / m / "core.json" for m in r().MODULES])
 
     def test_tableau_du_doc_370(self):
         """Lignes 0 à 31 ; 0 à 15 à Lieux, 16 à 31 à Objets."""

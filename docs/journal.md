@@ -871,3 +871,15 @@ Doc : `docs/dc/356-regles-lieux.md`. Règles 0 à 4 du bloc de la 250 : Shifta/D
 (Newman, androïde), pièges rechargés partout, Anti de groupe au niveau 2, formule haute du Rabarta (bogue du DC).
 `ext/regle236` à `ext/regle240`, `tools/dc/regles236.py` (reprend la 234). Paquet +2 208 octets, 282 mots posés.
 Test : `tests/test_regles236.py` (7). Pas encore vu en jeu.
+## Phase 251 — Règle 16 : rares en quête hors ligne (2026-12-21)
+
+Doc : `docs/dc/371-rares-en-quete.md`. GC 80106344 relu : rare permis hors défi (1 ou 4 joueurs) et sans tricheur ; ni
+quête ni réseau. Ver.2 8C21A284 et sa copie dépliée 8C21A2E8 recompilées avec `is_in_quest == 0 || ext251_rare_in_quest()`
+(`regle(16) && is_offline_game()`). Pas de troisième copie. Test : `tests/test_regles251.py` (3).
+
+## Phases 252 à 255 — Règles 17 à 21 (2026-12-21)
+
+Docs : `docs/dc/372` (mesetas à la mort, 8C023950), `373` (tekker : plafond 100 en 8C19D2DC, grind des rares en
+8C19D198), `374` (antidote : cas 6 dans la copie de 8C1C93B8 de la phase 179), `375` (Scape Doll, 8C02AD64). Chaque
+fonction recompilée de sa preuve ; modules `ext/regles252` à `255`, liés par `tools/dc/regles250.py`. Test :
+`tests/test_regles25x.py` (8).

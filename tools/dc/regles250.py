@@ -24,6 +24,8 @@ HEADER = EXT / "include" / "regles.h"
 CORE = EXT / "core.json"
 DOC = EP2 / "docs" / "dc" / "370-regles-gc.md"
 LIEUX, OBJETS = range(0, 16), range(16, 32)
+# Modules des règles, liés après le bloc (un dossier ext/NOM/core.json chacun).
+MODULES = ["regles251", "regles252", "regles253", "regles255"]   # regles254 : inclus par ext/items176 (cas 6 de 8C1C93B8)
 USE = re.compile(r"\bregle\(\s*([^)\s]*)\s*\)")
 
 
@@ -83,8 +85,9 @@ def take_off(argv):
 def configure(work, zone154, argv=None):
     off = take_off(sys.argv if argv is None else argv)
     p = manifest(work, off)
-    if p not in zone154.INCLUDES:
-        zone154.INCLUDES.append(p)
+    for q in [p] + [EP2 / "ext" / m / "core.json" for m in MODULES]:
+        if q not in zone154.INCLUDES:
+            zone154.INCLUDES.append(q)
     addr, n = layout()
     print(f"phase 250 : bloc des règles GC en {addr:08X}..{addr + n:08X} ; désactivées : {sorted(off) or 'aucune'}")
     return off

@@ -1,0 +1,36 @@
+{
+ "name": "regles255",
+ "comment": "Phase 255 (docs/dc/375-scape-doll.md) : règle GC 21, Scape Doll : PV et PT pleins. 8C02AD64 recompilée de sa preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles255.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_use_scape_doll",
+   "orig": "8C02AD64",
+   "label": "ext255_use_scape_doll",
+   "edits": [
+    {
+     "find": "// @addr 8C02AD64 _player_use_scape_doll\n",
+     "replace": "extern \"C\" long ext255_full_restore(void);\n// @addr 8C02AD64 _player_use_scape_doll\n"
+    },
+    {
+     "find": "        player_revive_restore_hp(p);\n        p->reset_state();\n",
+     "replace": "        if (ext255_full_restore()) {\n            entity_set_hp_clamped(p, p->max_hp);\n            p->current_tp = p->max_tp;\n        } else {\n            player_revive_restore_hp(p);\n        }\n        p->reset_state();\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C02AD64",
+   "target": "ext255_use_scape_doll",
+   "comment": "player_use_scape_doll (appelée par LocalPlayer_death_update seulement)"
+  }
+ ]
+}

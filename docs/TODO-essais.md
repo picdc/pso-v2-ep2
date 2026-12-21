@@ -330,3 +330,17 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
 - [ ] Règle 2 (phase 238, doc 356) : RAcast en Normal, pièges rechargés au Labo selon le niveau (100/7+2, 100/9+2, 100/11+2 au niveau 100).
 - [ ] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
 - [ ] Règle 4 (phase 240, doc 356) : Rabarta niveau 16 et plus hors bataille, dégâts de la formule haute ; niveau 15 inchangé.
+- [ ] Règle 16 (phase 251, doc 371) : rares en quête hors ligne. Hors ligne, lancer une quête de Forêt, casser des
+      caisses et tuer des Rappy jusqu'à un objet rare (nom en jaune). Le même essai en ligne : aucun rare en quête.
+      En défi : aucun rare. Pour comparer : octet 8C2B7D50 à 0 → plus aucun rare en quête hors ligne.
+- [ ] Règle 17 (phase 252, doc 372) : mesetas à la mort. Hors ligne, avec quelques mesetas, mourir en Forêt 1 : pas de
+      tas de mesetas au sol, le compte ne baisse pas. En bataille (en ligne) : le tas tombe. Octet 8C2B7D51 à 0 → le
+      tas retombe à chaque mort.
+- [ ] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (????) chez le tekker :
+      un % peut dépasser 60 (jusqu'à 100). Une arme rare non identifiée garde son grind au jugement. Octets 8C2B7D52
+      (plafond) et 8C2B7D53 (grind) à 0 → plafond 60, grind tiré au sort.
+- [ ] Règle 20 (phase 254, doc 374) : antidote. Sans être empoisonné, ouvrir l'inventaire : Antidote et Antiparalysis
+      grisés, refusés. Empoisonné (Poison Lily, Forêt 2), l'Antidote marche ; paralysé, l'Antiparalysis marche.
+      Octet 8C2B7D54 à 0 → ils s'emploient toujours (gaspillés).
+- [ ] Règle 21 (phase 255, doc 375) : Scape Doll. En Ultimate hors quête, avec une Scape Doll, mourir sur le terrain :
+      retour avec PV et PT pleins (au lieu de 1 PV). Octet 8C2B7D55 à 0 → 1 PV.

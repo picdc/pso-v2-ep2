@@ -939,3 +939,9 @@ Docs : `docs/dc/391` à `393`. `ext/equilibrage271`, `tools/dc/equilibrage271.py
 19 x 12 dans 8C16380C et dans la copie ext179 de 8C1C93B8 (un motif de plus, copie de travail d'items176 faite en liant,
 `zone154.MANIFEST_EDITS`). 273 : 24 armes, gain ajouté à celui des MERGE (`ext273_power`), Grants. Test :
 `tests/test_equilibrage271.py`.
+
+## Phase 274 — Étude : armes de rang S (2026-12-21)
+
+Doc : `docs/dc/394-armes-rang-s-etude.md`. Sans code. Cinq types GC (A5 à A9) au-delà de la borne 0x89 du Ver.2, qui y lit
+un type encodé v2 ; proposition 0x89 à 0x8D. Spéciaux de rang S en data1[2] (GC), absents du Ver.2 ; effet GC à localiser.
+Découpage 275 à 279.

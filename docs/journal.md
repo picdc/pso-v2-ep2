@@ -899,3 +899,10 @@ Doc : `docs/dc/376-equilibrage-objets-etude.md`. Sans code. ItemRT Ep1 : médian
 0,36), mais chance moyenne × 3,4 / 1,3 / 1,45 / 0,55. ItemPT et ItemRT se transposent tels quels (outils de la 202). ItemPMT :
 218 armes sur 233 changées par le GC, 112 aussi par l'EP. Hors V2 : MST d'arme, tech_boost, niveaux max par classe,
 réindexation des bonus de stats. Option proposée : `--equilibrage ep|gc`.
+
+## Phase 235 — Vérification du Dolmolm et du Morfos (2026-12-21)
+
+Doc : `docs/dc/355-verification-fonds-marins.md`. Aucun vrai écart, rien de changé.
+- Banc GC/DC, 4 essais par côté (3 retenus pour le Morfos GC) : fiches identiques, mêmes dégâts (42, 75 ; 69, 73), même cadence.
+- Gestes du Morfos vus dans Flycast : bras, tir, toupie, mur, recul.
+- Ul Gibbon : 0x80000 GC = 0x100000 DC (décalage d'un rang des bits de sphère) ; le filtre GC 800195E8 n'a pas d'équivalent DC.

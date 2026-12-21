@@ -715,3 +715,10 @@ Doc : `docs/dc/327-mags-niveau-100.md`. Neuf mags du GC (types 0x39 à 0x41) : f
 Bornes 57 → 66 dans TItemMag. Évolution du niveau 100 du GC avant celle du niveau 50.
 - Flycast : les neuf portés ; Varaha → Rati au niveau 100, gardé dans la sauvegarde.
 - Suite : 609 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée, marge 206 336.
+
+## 2026-12-21 — Phase 197 : ressources d'ennemis par étage
+
+Mesure des Fonds marins d'abord : la carte haute ne tient pas (retour au titre ; doc 317a). Levier A : en jeu libre de
+l'épisode 2, les sept classes de l'épisode 1 de la zone 0x12 ne sont chargées que si un placement de l'étage les emploie.
+Levier D : hors ligne, plus de tampon de démo (128 Ko ; aucun fichier PSO_DEMO sur le disque). Jungle Est : 51 Ko → 402 Ko
+libres ; +0,29 à +0,41 Mo par étage de la jungle. Doc `docs/dc/317-ressources-par-etage.md`.

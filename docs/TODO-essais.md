@@ -255,3 +255,9 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
       _Agent, Flycast, 2026-12-21 : ANGEL'S WING et MARK3 obtenus, stats gardées ; deux cadeaux ouverts. Autres consoles non vues._
 - [ ] Mags du niveau 100 (phase 209, doc 327) : porter Deva … Nidra ; nourrir un mag de niveau 99 aux stats égales.
       _Agent, Flycast, 2026-12-21 : les neuf vus ; Varaha → Rati au niveau 100 (HUmar PURPLENUM). Autres classes non vues._
+
+
+## Ressources d'ennemis par étage (phase 197)
+
+- [ ] Jeu libre de l'épisode 2 : Jungle Est, Centre de contrôle, Montagne ; combattre un Sinow Berill.
+

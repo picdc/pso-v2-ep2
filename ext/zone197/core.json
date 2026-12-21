@@ -1,0 +1,40 @@
+{
+  "name": "zone197-core",
+  "comment": "Phase 197 (docs/dc/317-ressources-par-etage.md) : en jeu libre Ep2, ennemis de l'épisode 1 chargés seulement si l'étage en a ; hors ligne, pas de tampon de démo.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone197.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C03C70C",
+      "expect": "8C03C730",
+      "target": "ext197_load",
+      "comment": "current_area_load_enemy_assets -> area_load_enemy_assets"
+    },
+    {
+      "kind": "word",
+      "at": "8C03C72C",
+      "expect": "8C03C758",
+      "target": "ext197_release",
+      "comment": "current_area_release_enemy_assets -> area_release_enemy_assets"
+    },
+    {
+      "kind": "word",
+      "at": "8C313C90",
+      "expect": "8C09CE50",
+      "target": "ext197_demo_init",
+      "comment": "offline_game_init_table[42] : demo_record_buffer_init"
+    },
+    {
+      "kind": "word",
+      "at": "8C313C94",
+      "expect": "8C09CE98",
+      "target": "ext197_demo_release",
+      "comment": "offline_game_init_table[42] : demo_record_buffer_release"
+    }
+  ]
+}

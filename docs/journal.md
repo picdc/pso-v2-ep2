@@ -722,3 +722,10 @@ Doc : `docs/dc/328-fatsia.md`. FATSIA en variante 1 de PLANTAIN LEAF, MST +20 pa
 Combinaison Magic Water et retour au butin. Stats de mag −1 : comportement d'origine (8C1C924C), noté dans TODO-essais.
 - Flycast : MST 670 pour 650 ; Magic Water → PLANTAIN HUGE FAN.
 - Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 304.
+
+## 2026-12-21 — Phase 211 : Parasitic gene "Flow"
+
+Doc : `docs/dc/329-flow.md`. Outil 030E68 ; combinaisons vers DARK BRIDGE (Rod à Striker) ; celles vers DARK FLOW et
+DARK METEOR attendent ces armes. Retour au butin : plus aucun rare retiré.
+- Flycast : Rod +75 → DARK BRIDGE (MST 900) ; grisé à MST 650.
+- Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 272.

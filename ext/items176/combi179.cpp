@@ -48,10 +48,14 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 151, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
-       TOOLS2_FIRST = 0x5C, TOOLS2 = 12, XMAS = 0x67, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 155, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
+       TOOLS2_FIRST = 0x5C, TOOLS2 = 13, XMAS = 0x67, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
+    { 0x68, { 0x00, 0x0B, 0x00 }, { 0x00, 0x0B, 0x07 }, 75, 100 },    // Parasitic gene "Flow" : Rod -> DARK BRIDGE
+    { 0x68, { 0x00, 0x0B, 0x01 }, { 0x00, 0x0B, 0x07 }, 50, 110 },    // Parasitic gene "Flow" : Pole -> DARK BRIDGE
+    { 0x68, { 0x00, 0x0B, 0x02 }, { 0x00, 0x0B, 0x07 }, 30, 120 },    // Parasitic gene "Flow" : Pillar -> DARK BRIDGE
+    { 0x68, { 0x00, 0x0B, 0x03 }, { 0x00, 0x0B, 0x07 }, 20, 130 },    // Parasitic gene "Flow" : Striker -> DARK BRIDGE
     { 0x3B, { 0x00, 0x05, 0x00 }, { 0x00, 0x05, 0x10 }, 20, 100 },      // Magic Stone "Iritista" : Slicer -> RAINBOW BATON
     { 0x3B, { 0x00, 0x05, 0x01 }, { 0x00, 0x05, 0x10 }, 20, 110 },      // Magic Stone "Iritista" : Spinner -> RAINBOW BATON
     { 0x3B, { 0x00, 0x05, 0x02 }, { 0x00, 0x05, 0x10 }, 15, 120 },      // Magic Stone "Iritista" : Cutter -> RAINBOW BATON

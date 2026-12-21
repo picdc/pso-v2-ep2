@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p210/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p211/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -259,3 +259,5 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
       porte des drapeaux). Les fiches de personnage de test doivent donner des stats paires.
 - [ ] FATSIA (phase 210, doc 328) : équiper (MST +20) ; Magic Water → PLANTAIN HUGE FAN ; la voir tomber (Gee U, Meriltas U).
       _Agent, Flycast, 2026-12-21 : MST 670 pour 650, TP max +30, combinaison faite. Butin non vu._
+- [ ] Parasitic gene "Flow" (phase 211, doc 329) : sur Rod +75 et plus, niveau 100, MST 900 → DARK BRIDGE.
+      _Agent, Flycast, 2026-12-21 : grisé à MST 650, DARK BRIDGE à MST 900. Butin non vu._

@@ -45,8 +45,9 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
            (0x89, 0, 0x03, 10), (0x8A, 0, 0x10, 9), (0x97, 0, 0x02, 13),    # MUSASHI, SANGE, ZANBA (phase 188)
            (0x8C, 2, 0x05, 14), (0x8C, 3, 0x05, 15),                        # HITOGATA, DANCING HITOGATA
            (0x95, 0, 0x0E, 3), (0x98, 0, 0x0D, 3), (0x9B, 0, 0x0D, 4),      # PARTISAN of LIGHTNING, RIKA'S CLAW, NEI'S CLAW
-           (0x99, 0, 0x07, 10)]                                             # ANGEL HARP
-OLD_WEAPONS = (9, 13, 17, 22)                                               # armes d'avant les phases 178, 186, 187 et 188 : ids gardés
+           (0x99, 0, 0x07, 10),                                             # ANGEL HARP
+           (0x89, 3, 0x03, 11)]                                             # SANGE & YASHA (phase 189)
+OLD_WEAPONS = (9, 13, 17, 22, 31)                                           # armes d'avant les phases 178, 186, 187, 188 et 189 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
 MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41),                          # RESTA, BARTA, ZONDE MERGE (phase 183)
           (0x3B, 0x42), (0x3C, 0x43), (0x3E, 0x44), (0x43, 0x45),           # ANTI, SHIFTA, FOIE, GIBARTA MERGE (phase 186)
@@ -115,7 +116,7 @@ def gc_tool(gc, var, group=TOOL_GROUP):
 def items():
     """(code DC, lecteur de fiche, classe ou variante GC…) dans l'ordre des ids : une phase de plus s'ajoute à la fin."""
     w = [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in WEAPONS]
-    (a, b, c, f), (d, e), (g, h) = OLD_WEAPONS, OLD_MERGES, OLD_AMPS
+    (a, b, c, f, i), (d, e), (g, h) = OLD_WEAPONS, OLD_MERGES, OLD_AMPS
     amps = [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in AMPS]
     merges = [((1, 2, k), gc_shield, (v,)) for v, k in MERGES]
     return (w[:a] + [((1, 2, k), gc_shield, (v,)) for v, k in SHIELDS]
@@ -123,7 +124,7 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS]
             + merges[:d]
             + [((3, TOOL_GROUP, k), gc_tool, (v, g)) for g, v, k in GIFTS]
-            + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:] + amps[h:])
+            + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:i] + amps[h:] + w[i:])
 
 
 def ids():
@@ -217,6 +218,39 @@ def check_combis(C, gc_raw):
         fail(f"{EXT}/combi179.cpp : table {rows}, attendue {gc_combis(C, gc_raw)}")
     if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS) + len(GIFTS) + len(AMPS)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}, GIFT_FIRST = 0x{GIFTS[0][2]:X}, GIFT_LAST = 0x{GIFTS[-1][2]:X}," not in src:
         fail(f"{EXT}/combi179.cpp : nombres inattendus")
+
+
+def check_weapon_combis(C, gc_raw, gc, dc_raw, pr, gc_pr2):
+    """Table de combi189.cpp : combinaisons du GC où l'objet utilisé est une arme (racine +0x44, type 0). Les armes reprises
+    changent de code ; les autres doivent exister en Ver.2 sous le même code et le même nom. Pas de condition de mag ni de section."""
+    u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
+    n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS}
+    P, text = C["itempmt"], C["text"]
+    theirs, mine = P._code_index(gc), P._code_index(P.parse(C["prs"].decompress(dc_raw), False))
+    gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
+
+    def code(c):
+        if (c[1], c[2]) in arms:
+            return arms[(c[1], c[2])]
+        r = mine.get(tuple(c))
+        if not r or ts.get_bytes(3, r["id"]) != gnames[theirs[tuple(c)]["id"]]:
+            fail(f"combinaison d'armes : {bytes(c).hex()} absente de la Ver.2")
+        return tuple(c[1:])
+    rows = []
+    for k in range(n):
+        b = gc_raw[at + 16 * k:at + 16 * k + 16]
+        if b[0] == 0:
+            if b[3] != 0 or b[6] != 0 or b[9] != 0xFF or b[12] != 0xFF:
+                fail(f"combinaison {k} : pièce non arme, ou condition de mag ou de section")
+            rows.append((*code(b[0:3]), *code(b[3:6]), *code(b[6:9]), b[10], b[11]))
+    src = (EXT / "combi189.cpp").read_text(encoding="utf-8")
+    body = src[src.index("combis[COMBIS] = {"):]
+    got = [tuple(int(x, 0) for x in re.findall(r"\w+", m)) for m in re.findall(r"^    \{ (.+) \},", body[:body.index("\n};")], re.M)]
+    if got != rows:
+        fail(f"{EXT}/combi189.cpp : table {got}, attendue {rows}")
+    if f"COMBIS = {len(rows)}," not in src:
+        fail(f"{EXT}/combi189.cpp : nombre inattendu")
 
 
 def check_gifts(C, gc_raw, gc, dc_raw, pr, gc_pr2):
@@ -499,7 +533,9 @@ def generate(read, gc_dir, say):
     check_merges(gc, gc_raw)
     out = {}
     old = read(FILES[0])
-    check_gifts(C, gc_raw, gc, old, [read(f"PSO/TEXTENGLISH.PR{k}") for k in (2, 3)], gcd.read("TextEnglish.pr2"))
+    pr = [read(f"PSO/TEXTENGLISH.PR{k}") for k in (2, 3)]
+    check_gifts(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
+    check_weapon_combis(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
     body = build_pmt(C, old, gc)
     say(check_pmt(C, old, body, gc))
     out[FILES[0]] = prs.compress(body)

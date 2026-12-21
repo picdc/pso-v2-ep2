@@ -23,7 +23,7 @@ _2026-12-20. Spec : `specs/188-armes-ep2/spec.md`. Suite de [305](305-place-ampl
 
 ## 2. Hors lot
 
-- SANGE & YASHA, GULD MILLA : sur GC, on « utilise » une arme. Il faut d'abord ajouter « Use » aux armes dans le menu.
+- SANGE & YASHA, GULD MILLA : sur GC, on « utilise » une arme. Faits en phase 189 ([307](307-use-armes.md)).
 - DARK FLOW, DARK METEOR : il faut Parasitic gene "Flow", qui vient d'Olga Flow (Lieux).
 
 ## 3. Essais dans Flycast

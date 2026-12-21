@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x2A3
+FIRST, LAST = 0x254, 0x2A4
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -30,7 +30,9 @@ ARMES_187 = [(0, 5, 11), (0, 5, 12), (0, 5, 13), (0, 2, 12), (0, 1, 11)]   # tro
 NEUFS += ARMES_187 + [(3, 14, 0x31 + k) for k in range(9)] + [(1, 2, 0x46 + k) for k in range(9)]   # outils et MERGE (187)
 ARMES_188 = [(0, 3, 10), (0, 0x10, 9), (0, 2, 13), (0, 5, 14), (0, 5, 15), (0, 0x0E, 3), (0, 0x0D, 3), (0, 0x0D, 4), (0, 7, 10)]
 NEUFS += ARMES_188 + [(3, 14, 0x3A)]                                          # Book of HITOGATA (188)
-ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188
+ARMES_189 = [(0, 3, 11)]                                                     # SANGE & YASHA
+NEUFS += ARMES_189
+ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
 
@@ -77,7 +79,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 39, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 40, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -86,7 +88,7 @@ class Donnees(unittest.TestCase):
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
-                         [f"archives : {objets.MODELES + 39} et {objets.TEXTURES + 39} fichiers"])
+                         [f"archives : {objets.MODELES + 40} et {objets.TEXTURES + 40} fichiers"])
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -94,7 +96,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 47)
+        self.assertEqual(len(g), 49)
 
 
 @functools.lru_cache(None)
@@ -109,6 +111,28 @@ def built():
     for a, v in struct.iter_unpack("<II", pk[32:32 + 8 * n]):
         struct.pack_into("<I", img, a - 0x8C010000, v)
     return bytes(img), {base: pk[32 + 8 * n:] + bytes(bss)}, sym
+
+
+OTE, JETTE, CREE, MET = 0x8C022538, 0x8C02330C, 0x8C023BB4, 0x8C02231C   # sous-commandes 6x26, 6x29, 6x2B, 6x25
+
+
+def preparer(s, premier, portes, niv):
+    """Joueur en USER, de niveau niv ; l'objet « premier » (5 octets de code) en USER + 0x1400, puis les pièces portées
+    [(place, code)]. ItemData gardé en +0x40 de l'objet ; lecture (vtable +0x84) et niveau (+0x4C) en trois lignes de SH-4."""
+    joueur, code, lire, niveau = USER, USER + 0x1000, USER + 0x1200, USER + 0x1240
+    prog = struct.pack("<24H", 0xE040, 0x340C, *(0x6146, 0x2512, 0x7504) * 5, 0x000B, 9, *(9,) * 5)
+    s.fill(joueur, 0, 0x2000)
+    for k, (v,) in enumerate(struct.iter_unpack("<I", prog)):
+        s.w32(lire + 4 * k, v)
+    s.w32(niveau, 0x000B504F).w32(niveau + 4, 0x00090009)
+    s.w32(code + 0x84, lire).w32(code + 0x4C, niveau).w32(joueur + 0x18, code).w32(joueur + 0x3C, niv - 1)
+    for k, (place, (a, b, c, d, e)) in enumerate([(None, premier)] + portes):
+        o = USER + 0x1400 + 0x180 * k
+        s.w32(o + 0x18, code).w32(o + 0x13C, joueur)
+        s.w32(o + 0x40, a | b << 8 | c << 16 | d << 24).w32(o + 0x44, e << 8).w32(o + 0x4C, 0x100 + k)
+        if place is not None:
+            s.w32(joueur + 0xBCC + 4 * place, o)
+    return USER + 0x1400
 
 
 @needs_qemu
@@ -183,25 +207,11 @@ class Extension(unittest.TestCase):
         img, seg, sym = built()
         mot = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
         self.assertEqual((mot(0x8C313A34 + 4 * 14), mot(0x8C313A34 + 4 * 13)), (sym["ext179_create"], 0x8C0E74E0))
-        joueur, code, lire, niveau = USER, USER + 0x1000, USER + 0x1200, USER + 0x1240
-        ote, jette, cree, met = 0x8C022538, 0x8C02330C, 0x8C023BB4, 0x8C02231C
+        joueur = USER
+        ote, jette, cree, met = OTE, JETTE, CREE, MET
 
         def prepare(s, outil, portes, niv):
-            # ItemData gardé en +0x40 de l'objet ; lecture (vtable +0x84) et niveau (+0x4C) en trois lignes de SH-4
-            prog = struct.pack("<24H", 0xE040, 0x340C, *(0x6146, 0x2512, 0x7504) * 5, 0x000B, 9, *(9,) * 5)
-            s.fill(joueur, 0, 0x2000)
-            for k, (v,) in enumerate(struct.iter_unpack("<I", prog)):
-                s.w32(lire + 4 * k, v)
-            s.w32(niveau, 0x000B504F).w32(niveau + 4, 0x00090009)
-            s.w32(code + 0x84, lire).w32(code + 0x4C, niveau).w32(joueur + 0x18, code).w32(joueur + 0x3C, niv - 1)
-            objets_ = [(None, (3, 14, outil, 0, 0))] + portes
-            for k, (place, (a, b, c, d, e)) in enumerate(objets_):
-                o = USER + 0x1400 + 0x180 * k
-                s.w32(o + 0x18, code).w32(o + 0x13C, joueur)
-                s.w32(o + 0x40, a | b << 8 | c << 16 | d << 24).w32(o + 0x44, e << 8).w32(o + 0x4C, 0x100 + k)
-                if place is not None:
-                    s.w32(joueur + 0xBCC + 4 * place, o)
-            return USER + 0x1400
+            return preparer(s, (3, 14, outil, 0, 0), portes, niv)
 
         cane, garment = (0, 10, 0, 55, 0), (1, 1, 0x1C, 0, 4)
         cas = [(0x25, [(6, cane)], 100, 1, 1), (0x25, [(6, cane)], 99, 1, 0), (0x25, [(6, (0, 10, 0, 54, 0))], 100, 1, 0),
@@ -236,6 +246,42 @@ class Extension(unittest.TestCase):
         vus = [(m.stubs[e[0]][0], *e[1:4]) for e in log_entries(raw)]
         self.assertEqual([v[2:] for v in vus if v[0] == met], [(0xFFFFFFFF, 0), (0x102, 9), (0x103, 12)])
         self.assertEqual([v[2] for v in vus if v[0] in (ote, jette)], [0x101, 0x101])
+
+    def test_combinaisons_d_armes(self):
+        """« Use » sur SANGE, YASHA, HANDGUN:GULD, HANDGUN:MILLA : proposé, grisé selon la pièce portée, le grind et le niveau ;
+        puis déséquiper et supprimer la pièce, supprimer l'arme utilisée, créer, équiper. Les autres armes : rien."""
+        img, seg, sym = built()
+        joueur = USER
+        sange, yasha, guld, milla = (0, 0x10, 9, 0, 0), (0, 0x10, 7, 0, 0), (0, 0x42, 0, 9, 0), (0, 0x43, 0, 9, 0)
+        cas = [(sange, [(0, yasha)], 100, 1, 1), (yasha, [(0, sange)], 100, 1, 1), (sange, [(0, yasha)], 99, 1, 0),
+               (sange, [(0, yasha)], 100, 0, 0), (sange, [], 200, 1, 0), (sange, [(0, milla)], 200, 1, 0),
+               (guld, [(0, milla)], 100, 1, 1), (milla, [(0, guld)], 100, 1, 1), (guld, [(0, (0, 0x43, 0, 8, 0))], 200, 1, 0),
+               (guld, [(0, milla)], 99, 1, 0), (guld, [(0, yasha)], 200, 1, 0), ((0, 0x10, 8, 0, 0), [(0, yasha)], 200, 1, None), ((0, 0x10, 8, 0, 0), [], 200, 0, None),
+               ((3, 14, 0x25, 0, 0), [(0, yasha)], 200, 1, None)]
+        for arme, portes, niv, permis, voulu in cas:
+            m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C074838, USER + 0x1400), (OTE, 0),
+                                                         (JETTE, 0), (CREE, 0), (MET, 0))}, seg)
+            s = Script()
+            o = preparer(s, arme, portes, niv)
+            a, u = m.run(s.call(sym["ext189_has_use"], o + 0x40).call(sym["ext189_usable"], joueur, o + 0x40))
+            self.assertEqual(a, voulu is not None, arme)
+            if voulu is not None:
+                self.assertEqual(u, voulu, (arme, portes, niv))
+            if arme[0] == 0:                                                 # drapeaux : « Use » proposé, grisé par la combinaison seule
+                s = Script()
+                preparer(s, arme, portes, niv)
+                f2, f1 = m.run(s.call(sym["ext179_item_test_usage_flags"], o + 0x40, 2, joueur)
+                               .call(sym["ext179_item_test_usage_flags"], o + 0x40, 1, joueur))
+                self.assertEqual((f2, f1), (1, 1 - voulu) if voulu is not None else (0, 1 - permis), (arme, portes, niv))
+            s = Script()
+            preparer(s, arme, portes, niv)
+            r, raw = m.run(s.call(sym["ext189_use"], joueur, 0x100).dump(LOG, 1024))
+            vus = [(m.stubs[e[0]][0], *e[1:3]) for e in log_entries(raw) if m.stubs[e[0]][0] in (OTE, JETTE, CREE, MET)]
+            self.assertEqual(r, voulu is not None)
+            attendu = [(OTE, joueur, 0x101), (JETTE, joueur, 0x101), (JETTE, joueur, 0x100), (CREE, joueur), (MET, joueur)]
+            self.assertEqual([v[:len(w)] for v, w in zip(vus, attendu)] if voulu else vus, attendu if voulu else [])
+        mot = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
+        self.assertEqual(mot(0x8C0240F0 + 8), sym["ext189_player_send_use_item_6x27"])
 
     def test_addslot(self):
         """Un emplacement de plus, quatre au plus, chez le joueur comme chez les autres ; grisé sans armure ou à quatre."""

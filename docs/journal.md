@@ -587,3 +587,11 @@ Doc : `docs/dc/306-armes-ep2.md`. Neuf armes, Book of HITOGATA, et sa combinaiso
 - Les classes barrées (NEI'S CLAW, ANGEL HARP, ZANBA) suivent le GC : pas un défaut.
 - Reporté : SANGE & YASHA et GULD MILLA, qui demandent « Use » sur une arme.
 - Rebasée sur la phase 192 ; suite : 568 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.
+
+## 2026-12-21 — Phase 189 : « Use » sur les armes
+
+Doc : `docs/dc/307-use-armes.md`. SANGE & YASHA (neuve, 00030B) et GULD MILLA (déjà en Ver.2), comme sur GC.
+- « Use » proposé pour SANGE, YASHA, HANDGUN:GULD, HANDGUN:MILLA ; grisé selon la seule combinaison.
+- Corrigé en cours d'essai : le jeu grisait « Use » si l'arme utilisée n'était pas équipable (MILLA pour un homme).
+- Flycast : les deux combinaisons, dans les deux sens ; attribut de l'arme équipée gardé ; gardées après redémarrage.
+- Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.

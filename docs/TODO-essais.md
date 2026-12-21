@@ -171,7 +171,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p188/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p189/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -197,3 +197,6 @@ Image : `../scratch/p188/gdi192/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Armes Ep2 (phase 188, doc 306) : MUSASHI, SANGE, ZANBA, HITOGATA, PARTISAN of LIGHTNING, RIKA'S et NEI'S CLAW, ANGEL HARP ;
       Book of HITOGATA sur HITOGATA +9.
       _Agent, Flycast, 2026-12-20 : toutes en main et frappent ; DANCING HITOGATA obtenue, gardée après redémarrage._
+- [ ] « Use » sur une arme (phase 189, doc 307) : SANGE sur YASHA équipée, niveau 100 ; HANDGUN:MILLA sur GULD +9 équipée.
+      Aussi par la « Short list ».
+      _Agent, Flycast, 2026-12-21 : SANGE & YASHA et GULD MILLA obtenues dans les deux sens, frappent, gardées après redémarrage._

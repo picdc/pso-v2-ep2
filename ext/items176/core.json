@@ -9,7 +9,8 @@
     "units177.cpp",
     "combi179.cpp",
     "merge183.cpp",
-    "gift185.cpp"
+    "gift185.cpp",
+    "combi189.cpp"
   ],
   "proof_functions": [
     {
@@ -84,7 +85,11 @@
       "edits": [
         {
           "find": "// @addr 8C1C93B8 _item_test_usage_flags\n",
-          "replace": "extern \"C\" long ext179_usable(Player *p, ItemData *d);\n// @addr 8C1C93B8 _item_test_usage_flags\n"
+          "replace": "extern \"C\" long ext179_usable(Player *p, ItemData *d);\nextern \"C\" long ext189_has_use(ItemData *d);\nextern \"C\" long ext189_usable(Player *p, ItemData *d);\n// @addr 8C1C93B8 _item_test_usage_flags\n"
+        },
+        {
+          "find": "            f |= 0x10001;\n        break;\n",
+          "replace": "            f |= 0x10001;\n        if (ext189_has_use(d)) {\n            f = (f & ~1) | 2;\n            if (!ext189_usable(p, d))\n                f |= 1;\n        }\n        break;\n"
         },
         {
           "find": "        case 12:\n            if (!mag_meets_item_requirement(p, d->data1[2]))\n                f |= 1;\n            break;\n",
@@ -105,6 +110,22 @@
         {
           "find": "    shop_items_sort(shop_tool_items, shop_tool_count, 2);\n",
           "replace": "    ext179_sell_tool();\n    shop_items_sort(shop_tool_items, shop_tool_count, 2);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+      "func": "player_send_use_item_6x27",
+      "orig": "8C0240F0",
+      "label": "ext189_player_send_use_item_6x27",
+      "edits": [
+        {
+          "find": "// @addr 8C0240F0 _player_send_use_item_6x27\n",
+          "replace": "extern \"C\" long ext189_use(TObjPlayer *p, unsigned long id);\n// @addr 8C0240F0 _player_send_use_item_6x27\n"
+        },
+        {
+          "find": "    if (!player_can_use_tool(p, it))\n        return 0;\n",
+          "replace": "    if (ext189_use(p, id))\n        return 0;\n    if (!player_can_use_tool(p, it))\n        return 0;\n"
         }
       ]
     },
@@ -294,22 +315,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "000002A3",
+      "value": "000002A4",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "00000112",
-      "comment": "ItemTexture.afs : 235 -> 274 fichiers"
+      "value": "00000113",
+      "comment": "ItemTexture.afs : 235 -> 275 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "0000010B",
-      "comment": "ItemModel.afs : 228 -> 267 fichiers"
+      "value": "0000010C",
+      "comment": "ItemModel.afs : 228 -> 268 fichiers"
     },
     {
       "kind": "word",
@@ -376,6 +397,11 @@
       "kind": "detour",
       "at": "8C190068",
       "target": "ext179_shop_generate_tool_list"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0240F0",
+      "target": "ext189_player_send_use_item_6x27"
     },
     {
       "kind": "word",

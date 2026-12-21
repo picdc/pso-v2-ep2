@@ -42,7 +42,7 @@ Les docs 300 à 303 sont prises.
 
 | Ressource | État | Responsable | Règle |
 |---|---|---|---|
-| Extension, 512 Ko en 8CF80000 | 215 968 octets libres avec la phase 192 et les objets 176 à 188 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Extension, 512 Ko en 8CF80000 | 214 688 octets libres avec la phase 192 et les objets 176 à 189 | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
 | Numéros de modèles d'objets (8C19373C) | 258 avec la phase 187, 464 au plus par le type 1 (vu en jeu jusqu'à 258) | Objets | levée, doc 305 |
 | Tampon d'ItemPMT, 30 720 octets depuis la phase 187 | 26 688 | Objets | levée, doc 305 ; mot 8C15840C |
 | ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |

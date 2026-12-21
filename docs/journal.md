@@ -708,3 +708,10 @@ Doc : `docs/dc/340-cartes-plus-legeres.md` (coordination, à la demande de l'uti
 manque réel pour la carte seule 0,53 à 0,70 Mo. Modèles en double du `n.rel` partagés (G1, −622 Ko mesuré, rien de visible) ;
 tampon d'objets réservé aux modèles non partagés (G2, −61 Ko) ; sans `d.rel` pour cette carte (E, −455 Ko, rendu plus lent).
 Collision : rien à gagner sans réécrire du code DC. Pas encore essayé dans Flycast.
+
+## 2026-12-21 — Phase 209 : mags du niveau 100
+
+Doc : `docs/dc/327-mags-niveau-100.md`. Neuf mags du GC (types 0x39 à 0x41) : fiches, modèles, lignes d'ItemMagEdit.
+Bornes 57 → 66 dans TItemMag. Évolution du niveau 100 du GC avant celle du niveau 50.
+- Flycast : les neuf portés ; Varaha → Rati au niveau 100, gardé dans la sauvegarde.
+- Suite : 609 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée, marge 206 336.

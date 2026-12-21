@@ -102,9 +102,14 @@ COMBI_RENAMED = {(2, 0x38, 0)}                                               # D
 GIFTS_ABSENT = {"AMORE ROSE"}                                                # donné sur GC, inconnu du DC : retiré du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 - 1
+# mags du niveau 100 du GC (phase 209) : types 0x39 à 0x41, mêmes numéros en Ver.2 ; « ???? » passe de 0x39 à 0x42
+MAGS = list(range(0x39, 0x42))
+MAG_FALLBACK, MAG_FALLBACK_GC = 0x39, 0x42                                  # rang de l'entrée « ???? » : DC d'origine, GC (et DC patché)
+GC_MAG_MODELS, GC_MAG_TEXTURES = 0xC7, 0xDC                                 # GC 8043E0B8 / 8043E0C0 : premières entrées des mags dans les archives
+MAG_LEVEL100_AT = 0x8043E138                                                # GC : table de 18 types (FUN_80111b5c), lue dans PsoV3.dol
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
-    f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS"]
+    f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
 LOOT_EP2 = 40
 PT_SIZES = [12, 12, 12, 36, 5, 5, 0x64 * 4, 0x64, 0x64, 10 * 4, None, 30, 60, 10, 10, 28 * 10 * 2, 190, 380, None, 10, 70]
@@ -137,6 +142,13 @@ def gc_unit(gc, var):
     if var >= n:
         fail(f"GC : unité {var:#x} absente")
     return gc.pools["unit"][s + var]
+
+
+def gc_mag(gc, t):
+    n, s = gc.refs["mag"][0]
+    if t >= n:
+        fail(f"GC : mag {t:#x} absent")
+    return gc.pools["mag"][s + t]
 
 
 def gc_tool(gc, var, group=TOOL_GROUP, use=True):
@@ -172,7 +184,8 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v, g, None)) for g, v, k in KEEPSAKES]
             + [((1, 2, k), gc_shield, (v,)) for v, k in MODELED]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in CELLS]
-            + [((3, TOOL_GROUP, XMAS[2]), gc_tool, (XMAS[1], XMAS[0]))])
+            + [((3, TOOL_GROUP, XMAS[2]), gc_tool, (XMAS[1], XMAS[0]))]
+            + [((2, t, 0), gc_mag, (t,)) for t in MAGS])
 
 
 def ids():
@@ -198,12 +211,83 @@ def model_list(gc):
 def archive_list(gc):
     """(modèle, texture) : entrées des archives du GC à ajouter, les MERGE, les armes, puis les boucliers de la phase 207."""
     shield = lambda vs: [(GC_SHIELD_MODELS + x["model"], GC_SHIELD_TEXTURES + x["texture"]) for x in (gc_shield(gc, v) for v in vs)]
-    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED)
+    mag = [(GC_MAG_MODELS + gc_mag(gc, t)["model"], GC_MAG_TEXTURES + gc_mag(gc, t)["texture"]) for t in MAGS]
+    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag
+
+
+def mag_table(gc):
+    """Table attendue dans mag209.cpp : entrées de modèle et de texture des neuf mags."""
+    i = len(archive_list(gc)) - len(MAGS)
+    return [(w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j) for j in range(len(MAGS))]
+
+
+def dol_read(dol, addr, n):
+    """Octets d'un exécutable GC à l'adresse donnée (sections texte et données)."""
+    off, at, size = (struct.unpack_from(">18I", dol, k) for k in (0, 0x48, 0x90))
+    for o, a, z in zip(off, at, size):
+        if z and a <= addr and addr + n <= a + z:
+            return dol[o + addr - a:o + addr - a + n]
+    fail(f"PsoV3.dol : {addr:#x} hors des sections")
+
+
+def check_mags(gc, dol):
+    """mag209.cpp : modèles, table du niveau 100 lue dans le DOL du GC, bornes."""
+    src = (EXT / "mag209.cpp").read_text(encoding="utf-8")
+    got = [tuple(int(x, 0) for x in m) for m in re.findall(r"^    \{ (0x\w+), (0x\w+) \},", src, re.M)]
+    if got != mag_table(gc):
+        fail(f"{EXT}/mag209.cpp : modèles {got}, attendus {mag_table(gc)}")
+    t = dol_read(dol, MAG_LEVEL100_AT, 18)
+    if "level100[18] = { " + ", ".join(f"0x{x:02X}" for x in t) + " };" not in src or not set(t) <= set(MAGS):
+        fail(f"{EXT}/mag209.cpp : table du niveau 100, attendue {t.hex()}")
+    if f"FIRST = 0x{MAGS[0]:X}, MAGS = {len(MAGS)}, FALLBACK = 0x{MAG_FALLBACK_GC:X}, DC_FALLBACK = 0x{MAG_FALLBACK:X}," not in src:
+        fail(f"{EXT}/mag209.cpp : bornes inattendues")
+
+
+def build_mag_edit(C, dc_prs, gc_prs):
+    """ItemMagEdit : lignes par type du DC (0 à 0x38), puis celles des neuf mags du GC, puis la ligne « ???? » du DC.
+    Couleurs et palettes : celles du DC (palettes identiques au GC, au boutisme près)."""
+    from convert import rel                                                  # noqa: E402
+    d, g = C["prs"].decompress(dc_prs), C["prs"].decompress(gc_prs)
+    rd, rg = rel.read_relocs(d, False)[0], rel.read_relocs(g, True)[0]
+    ad, ag = struct.unpack_from("<6I", d, rd), struct.unpack_from(">6I", g, rg)
+    td, tg = struct.unpack_from("<2I", d, ad[0]), struct.unpack_from(">2I", g, ag[0])
+    n = MAG_FALLBACK + 1
+    if ad[1] - ad[0] != 8 or td[1] - td[0] != 12 * n or ad[0] - td[1] != 12 * n or ad[2] - ad[1] != (2 * n + 3) // 4 * 4:
+        fail("ItemMagEdit du DC : disposition inattendue")
+    pal_d, pal_g = d[ad[2]:ad[3]], g[ag[2]:ag[3]]
+    if len(pal_d) != len(pal_g) or any(struct.unpack_from("<BBhhh", pal_d, k) != struct.unpack_from(">BBhhh", pal_g, k)
+                                       for k in range(0, len(pal_d), 8)):
+        fail("ItemMagEdit : palettes du GC différentes")
+
+    def rows(dt, gt, size):
+        out = dt[:size * MAG_FALLBACK]
+        if out != gt[:size * MAG_FALLBACK]:
+            fail(f"ItemMagEdit : lignes 0 à 0x38 différentes du GC ({size} octets)")
+        return out + gt[size * MAGS[0]:size * (MAGS[-1] + 1)] + dt[size * MAG_FALLBACK:size * n]
+
+    sub0 = rows(d[td[0]:], g[tg[0]:], 12)
+    sub1 = d[td[1]:td[1] + 12 * MAG_FALLBACK] + g[tg[0] + 12 * MAGS[0]:tg[0] + 12 * (MAGS[-1] + 1)] + d[td[1] + 12 * MAG_FALLBACK:td[1] + 12 * n]
+    pairs, f0c, stages = rows(d[ad[1]:], g[ag[1]:], 2), rows(d[ad[3]:], g[ag[3]:], 1), rows(d[ad[5]:], g[ag[5]:], 1)
+    if any(g[ag[5] + t] != 4 for t in MAGS) or any(x != 0xFF and x >= len(pal_d) // 8 for x in pairs):
+        fail("ItemMagEdit : stade ou palette inattendus")
+    pad = lambda b: b + bytes(-len(b) % 4)
+    body = bytearray(d[:td[0]])
+    a0 = len(body); body += sub0
+    a1 = len(body); body += sub1
+    ptr = len(body); body += struct.pack("<2I", a0, a1)
+    places = []
+    for blob in (pairs, pal_d, f0c, d[ad[4]:ad[5]], stages):
+        places.append(len(body)); body += pad(blob)
+    root = len(body); body += struct.pack("<6I", ptr, *places)
+    out = rel.build(bytes(body), [ptr, ptr + 4] + [root + 4 * k for k in range(6)], root, False)
+    if len(out) > 0x1000:
+        fail(f"ItemMagEdit : {len(out)} octets, tampon 0x1000")
+    return C["prs"].compress(out), f"ItemMagEdit : {len(d)} -> {len(out)} octets, {n + len(MAGS)} types"
 
 
 def modeled_table(gc):
     """Table attendue dans shield207.cpp : variante DC, entrées de modèle et de texture, nœud, mélange additif."""
-    i = len(archive_list(gc)) - len(MODELED)
+    i = len(archive_list(gc)) - len(MAGS) - len(MODELED)
     return [(k, w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j, *MODELED_POSE.get(v, (36, 0))) for j, (v, k) in enumerate(MODELED)]
 
 
@@ -399,9 +483,9 @@ def check_source(gc):
 
 
 def gc_stars(gc, r):
-    """Étoiles d'une fiche GC ; les outils n'en ont pas (ids avant la table)."""
+    """Étoiles d'une fiche GC ; les outils n'en ont pas (ids avant la table), ni les mags du niveau 100 (ids après)."""
     k = r["id"] - w146.GC_V3_FIRST_ID
-    return gc.blobs["star_value"][k] if k >= 0 else 0
+    return gc.blobs["star_value"][k] if 0 <= k < len(gc.blobs["star_value"]) else 0
 
 
 # ---- ItemPMT ---------------------------------------------------------------------------------
@@ -500,6 +584,15 @@ def build_pmt(C, dc_raw, gc):
     dc.pools["tool"][s + n:s + n] = new
     dc.refs["tool"] = [(m + len(new), t) if h == PARTS_GROUP else (m, t + (len(new) if t >= s + n else 0))
                        for h, (m, t) in enumerate(dc.refs["tool"])]
+    # mags (phase 209) : insérés avant « ???? », que le jeu prend au rang « nombre de mags »
+    (n, s), = dc.refs["mag"]
+    if n != MAG_FALLBACK or s != 0 or len(dc.pools["mag"]) != n + 1:
+        fail(f"ItemPMT : {n} mags au rang {s}, {len(dc.pools['mag'])} fiches")
+    new = [{f: gc_mag(gc, t).get(f, 0) for f, _ in P.KINDS["mag"][0]} for t in MAGS]
+    for rec, t in zip(new, MAGS):
+        rec["id"] = num[(2, t, 0)]
+    dc.pools["mag"][n:n] = new
+    dc.refs["mag"] = [(n + len(new), s)]
     # étoiles et bonus
     stars = bytearray(dc.blobs["star_value"])
     if len(stars) != w146.STAR_LAST_DC - w146.STAR_FIRST + 2:
@@ -536,6 +629,8 @@ def check_pmt(C, dc_raw, body, gc):
     ph = [t.pools["armor"][t.refs["armor"][1][1] + t.refs["armor"][1][0]] for t in (a, b)]
     if ph[0] != ph[1]:
         fail("ItemPMT relu : l'entrée « ???? » des boucliers a changé")
+    if a.pools["mag"][a.refs["mag"][0][0]] != b.pools["mag"][b.refs["mag"][0][0]] or b.refs["mag"][0][0] != MAG_FALLBACK_GC:
+        fail("ItemPMT relu : l'entrée « ???? » des mags a changé")
     for name, x in a.blobs.items():
         y = b.blobs[name]
         keep = x[:-8] if name == "shield_effect" else x
@@ -545,9 +640,10 @@ def check_pmt(C, dc_raw, body, gc):
 
 
 # ---- modèles et textures -----------------------------------------------------------------------
-def build_model(C, raw, thrown=False):
-    """NJ ou GJ du GC -> blocs NJTL et NJCM du DC (sans mouvement : aucune de ces classes d'armes n'en lit)."""
-    from convert import gj2nj                            # noqa: E402
+def build_model(C, raw, thrown=False, motion=False):
+    """NJ ou GJ du GC -> blocs NJTL et NJCM du DC (sans mouvement : aucune de ces classes d'armes n'en lit).
+    motion : un mag garde son NMDM (le DC le joue sur le mag équipé, 8C07F400)."""
+    from convert import gj2nj, njm                       # noqa: E402
     nj = C["nj"]
     conv = gj2nj.convert(raw, gj2nj.Opts())[0] if raw[:2] == b"GJ" else nj.convert(raw, True)[0]
     chunks, keep = nj.iff_chunks(conv)[0], []
@@ -558,9 +654,15 @@ def build_model(C, raw, thrown=False):
         keep = keep[:4]
     if thrown:                                           # comme Slicer : second NJCM = l'objet lancé
         keep += keep[2:4]
+    moved = motion and raw[:2] != b"GJ" and any(t == "NMDM" for t, _p, _s in chunks)
+    if moved:
+        rc = nj.iff_chunks(raw)[0]
+        k = next(i for i, c in enumerate(rc) if c[0] == "NMDM")
+        sub = b"".join(raw[p - 8:p + sz] for _t, p, sz in rc[k:k + 2])
+        keep.append(njm.convert(sub, True)[0])
     out = b"".join(keep)
     tags = [t for t, _p, _s in nj.iff_chunks(out)[0]]
-    if tags != ["NJTL", "POF0", "NJCM", "POF0"] + ["NJCM", "POF0"] * thrown:
+    if tags != ["NJTL", "POF0", "NJCM", "POF0"] + ["NJCM", "POF0"] * thrown + ["NMDM", "POF0"] * moved:
         fail(f"modèle : blocs {tags}")
     return out
 
@@ -610,7 +712,7 @@ def build_text(C, pr2, pr3, gc_pr2, gids):
         ts.is_ptr[8].append(ts.is_ptr[9][k])
     for i, g in enumerate(gids):
         ts.set(3, FIRST_ID + i, names[g])
-        ts.set(8, FIRST_ID + i, descs[g])
+        ts.set(8, FIRST_ID + i, descs[g] if g < len(descs) else b"")   # mags du niveau 100 : pas de description sur GC
     w146.remap_array_pointers(ts, old)
     out = text.write_pair(ts, info["seed_pr2"], info["seed_pr3"])
     a, b = text.read_pair(pr2, pr3)[0], text.read_pair(*out)[0]
@@ -625,7 +727,7 @@ def build_text(C, pr2, pr3, gc_pr2, gids):
             if not same:
                 fail(f"textes relus : {c}/{k} changé")
     new = [(b.get_bytes(3, FIRST_ID + i), b.get_bytes(8, FIRST_ID + i)) for i in range(len(gids))]
-    if new != [(names[g], descs[g]) for g in gids]:
+    if new != [(names[g], descs[g] if g < len(descs) else b"") for g in gids]:
         fail("textes relus : noms ou descriptions différents du GC")
     return out, [n for n, _d in new]
 
@@ -641,6 +743,7 @@ def generate(read, gc_dir, say):
     check_source(gc)
     check_combis(C, gc_raw)
     check_merges(gc, gc_raw)
+    check_mags(gc, gcd.read("PsoV3.dol"))
     out = {}
     old = read(FILES[0])
     pr = [read(f"PSO/TEXTENGLISH.PR{k}") for k in (2, 3)]
@@ -656,7 +759,7 @@ def generate(read, gc_dir, say):
             for e in C["pvr"].read_pvm(d).entries}
     models, textures = [], []
     for k, (m, t) in enumerate(archive_list(gc)):
-        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN)
+        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, k >= len(archive_list(gc)) - len(MAGS))
         pvm, n = build_texture(C, prs.decompress(gt.files[t]), used)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:
@@ -676,6 +779,8 @@ def generate(read, gc_dir, say):
         (out[p[0]], out[p[1]]), names = build_text(C, read(p[0]), read(p[1]), gcd.read(f"Text{gcl}.pr2"), gids)
         if dcl == "ENGLISH":
             say("noms : " + ", ".join(f"{FIRST_ID + i:#x} {n.decode('latin-1')}" for i, n in enumerate(names)))
+    out[FILES[-1]], msg = build_mag_edit(C, read(FILES[-1]), gcd.read("ItemMagEdit.prs"))
+    say(msg)
     out.update(build_loot(C, read, gcd, gc, old, pr, say))
     return out
 
@@ -698,6 +803,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})
     ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS + KEEPSAKES + [XMAS]})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in CELLS})
+    ported.update({(2, t, 0): (2, t, 0) for t in MAGS})
     ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})
 
     def code(c):

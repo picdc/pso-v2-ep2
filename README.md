@@ -145,6 +145,7 @@ python3 -I tools/dc/zone196.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone197.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les ressources par étage (197)
 python3 -I tools/dc/zone199.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les Fonds marins (199)
 python3 -I tools/dc/zone230.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Dolmolm (230)
+python3 -I tools/dc/zone231.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Objets (215) et le Morfos (231)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

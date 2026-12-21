@@ -44,7 +44,6 @@ SEASIDE = 9                                              # son téléporteur de 
 OLGA, CHILDREN = 0xCA, 512                               # TBoss6PlotFalz : 512 rangs réservés (table GC 804991A8)
 INSTANCE = 0x3E0 + 0x7B4                                 # contrôleur et la plus grande forme
 ENDING_WARP = 0x02BC                                     # TObjAreaWarpEndingJung -> TObjAreaWarpForest, vers la ville
-ROOM2_X = -10000.0                                       # OLGA193_ROOM2_X (olga193.h) : centre de la salle 2
 DROPPED = {0x0092}                                       # caisses du GC : modèle absent de la zone 0x12
 MODULE = "ZONE193_CODE"
 FORM_SRC, TUBE_SRC, TUBE_TEX = "boss06_plotfalz_dat.bml", "boss06_tube_dat.bml", "boss06_tube_dat.GVM"
@@ -241,14 +240,8 @@ def rules(base):
     def run(floor):
         r = base(floor)
         if floor == FLOOR:                               # jeu hors ligne GC : sortie vers la fin de l'épisode (0x02BC)
-            kind, warp = r[0x0201]
-
-            def exit_room2(x):                           # le combat finit dans la salle 2 : la sortie y est posée
-                warp(x)
-                px = struct.unpack_from("<f", x, 0x10)[0]
-                if px > ROOM2_X / 2:                     # la règle peut passer deux fois sur le même objet
-                    struct.pack_into("<f", x, 0x10, px + ROOM2_X)
-            r = {**r, **{t: (None, "drop") for t in DROPPED}, ENDING_WARP: (kind, exit_room2), 0x0201: (kind, exit_room2)}
+            # la sortie est dans la section 1 (salle 2, origine -10000) : sa position GC est déjà la bonne
+            r = {**r, **{t: (None, "drop") for t in DROPPED}, ENDING_WARP: r[0x0201]}
         if floor == SEASIDE:
             kind, warp = r[0x0201]
 

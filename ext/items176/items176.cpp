@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 55, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -89,6 +89,7 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x0D, 5, 0x116, 0x11D, -1, -1, 2, 1, 4, 3, 0 },   // MORNING GLORY
     { 0x0E, 4, 0x117, 0x11E, 1, 2, 6, 5, 7, 8, 0 },   // DEMOLITION COMET
     { 0x06, 8, 0x118, 0x11F, 1, -1, -1, -1, -1, -1, 2 },   // RUBY BULLET
+    { 0x56, 1, 0x128, 0x12F, -1, -1, 2, 1, -1, -1, 0 },   // FATSIA (phase 210)
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {
@@ -116,7 +117,7 @@ extern "C" void ext176_sell_weapons(void) {
     if (shop_equipment_count > WEAPON_LIST - WEAPON_SALE)
         shop_equipment_count = WEAPON_LIST - WEAPON_SALE;
     for (i = 0; i < WEAPON_SALE; i++) {
-        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 54 sont premiers entre eux
+        const Weapon176 *w = &weapons[(n + i) * 5 % SHOP_WEAPONS];   // familles mélangées : 5 et 54 premiers entre eux ; FATSIA (rare) non vendue
         put(&shop_equipment_list[shop_equipment_count++], 0, w->group, w->variant);
     }
 }

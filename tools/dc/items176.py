@@ -91,7 +91,7 @@ SAME_LOOK = [(g, 1, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]           # B
 KEEPSAKES = [(g, v, 0x42 + k) for k, (g, v) in enumerate(
     [(0x10, v) for v in range(3)] + [(0x14, v) for v in (0, 1, *range(3, 12))] + [(0x16, v) for v in range(7)] + [(0x17, v) for v in range(5)])]
 PHOTON_DROP_CLASS = 0x1A                                                    # classe d'outil du butin GC remplacée par Photon Drop
-COMBI_LATER = {(0, 0x56, 1)}                                                 # FATSIA (Magic Water) : pas encore portée, ligne écartée
+COMBI_LATER = set()                                                          # pièces de combinaison pas encore portées (FATSIA : phase 210)
 PARTS, PARTS_GROUP = [(0x0C + k, 0x09 + k) for k in range(8)], 0x0D        # Gi Gue's body … Rappy's Wing (phase 200), sans usage
 PMT_SIZE, PMT_AT = 0x9800, "8C15840C"                                       # tampon de l'ItemPMT : 0x6800 à l'origine, 0x7800 (187), 0x9800 (204)
 # cellules de mag du GC (phase 208) : combinaisons sur le mag équipé ; puis le Christmas Present (groupe GC, variante GC, variante DC)
@@ -107,7 +107,11 @@ MAGS = list(range(0x39, 0x42))
 MAG_FALLBACK, MAG_FALLBACK_GC = 0x39, 0x42                                  # rang de l'entrée « ???? » : DC d'origine, GC (et DC patché)
 GC_MAG_MODELS, GC_MAG_TEXTURES = 0xC7, 0xDC                                 # GC 8043E0B8 / 8043E0C0 : premières entrées des mags dans les archives
 MAG_LEVEL100_AT = 0x8043E138                                                # GC : table de 18 types (FUN_80111b5c), lue dans PsoV3.dol
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) - 1
+# armes ajoutées après la phase 209 (en fin d'ids et d'archives) : FATSIA (phase 210), variante 1 de PLANTAIN LEAF
+LATE_WEAPONS = [(0x56, 1, 0x56, 1)]
+SHOP_WEAPONS = 54                                                           # armes de la table vendues en boutique (avant LATE_WEAPONS)
+MST_BOOST = 5                                                               # bonus de MST : champ « mst » du GC, entrée stat_boost (5, 0, n, 0) du DC
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -185,7 +189,8 @@ def items():
             + [((1, 2, k), gc_shield, (v,)) for v, k in MODELED]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in CELLS]
             + [((3, TOOL_GROUP, XMAS[2]), gc_tool, (XMAS[1], XMAS[0]))]
-            + [((2, t, 0), gc_mag, (t,)) for t in MAGS])
+            + [((2, t, 0), gc_mag, (t,)) for t in MAGS]
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS])
 
 
 def ids():
@@ -212,12 +217,13 @@ def archive_list(gc):
     """(modèle, texture) : entrées des archives du GC à ajouter, les MERGE, les armes, puis les boucliers de la phase 207."""
     shield = lambda vs: [(GC_SHIELD_MODELS + x["model"], GC_SHIELD_TEXTURES + x["texture"]) for x in (gc_shield(gc, v) for v in vs)]
     mag = [(GC_MAG_MODELS + gc_mag(gc, t)["model"], GC_MAG_TEXTURES + gc_mag(gc, t)["texture"]) for t in MAGS]
-    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag
+    late = [(gc_weapon(gc, c, v)["model"], gc_weapon(gc, c, v)["texture"]) for c, v, _g, _k in LATE_WEAPONS]
+    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag + late
 
 
 def mag_table(gc):
     """Table attendue dans mag209.cpp : entrées de modèle et de texture des neuf mags."""
-    i = len(archive_list(gc)) - len(MAGS)
+    i = len(archive_list(gc)) - len(LATE_WEAPONS) - len(MAGS)
     return [(w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j) for j in range(len(MAGS))]
 
 
@@ -287,7 +293,7 @@ def build_mag_edit(C, dc_prs, gc_prs):
 
 def modeled_table(gc):
     """Table attendue dans shield207.cpp : variante DC, entrées de modèle et de texture, nœud, mélange additif."""
-    i = len(archive_list(gc)) - len(MAGS) - len(MODELED)
+    i = len(archive_list(gc)) - len(LATE_WEAPONS) - len(MAGS) - len(MODELED)
     return [(k, w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j, *MODELED_POSE.get(v, (36, 0))) for j, (v, k) in enumerate(MODELED)]
 
 
@@ -313,10 +319,10 @@ def check_merges(gc, gc_raw):
 def weapon_table(gc):
     """Table attendue dans items176.cpp : groupe, variante, modèle, texture, nœuds photon, traînées, nœud du canon."""
     s8 = lambda x: x - 256 if x > 127 else x
-    m, out = model_list(gc), []
-    for c, v, g, k in WEAPONS:
+    m, out, late = model_list(gc), [], len(archive_list(gc)) - len(LATE_WEAPONS)
+    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS):
         r = gc_weapon(gc, c, v)
-        i = len(MERGES) + m.index((r["model"], r["texture"]))   # dans les archives, les MERGE passent devant
+        i = len(MERGES) + m.index((r["model"], r["texture"])) if j < len(WEAPONS) else late + j - len(WEAPONS)   # MERGE devant
         node = s8(r["a1_0"]) if r["photon"] != 255 else -1      # sans photon, le jeu peindrait ce nœud en noir
         out.append((g, k, w146.DC_MODELS + i, w146.DC_TEXTURES + i, node, s8(r["a1_1"]), r["trail1_x"], r["trail1_y"],
                     r["trail2_x"], r["trail2_y"], r["projectile"]))
@@ -328,7 +334,7 @@ def gc_combis(C, gc_raw):
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
     dc, out, var = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS), [], dict(SHIELDS + MERGES + RINGS + MODELED)
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
 
     def code(c):
         """Code DC d'un code GC : les boucliers repris changent de variante, les armes reprises de groupe et de variante."""
@@ -369,7 +375,7 @@ def check_combi_names(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    ported = {(0, c, v) for c, v, _g, _k in WEAPONS + SAME_LOOK} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS + MODELED} | COMBI_LATER
+    ported = {(0, c, v) for c, v, _g, _k in WEAPONS + SAME_LOOK + LATE_WEAPONS} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS + MODELED} | COMBI_LATER
     dc = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS)
     for k in range(n):
         b = gc_raw[at + 16 * k:at + 16 * k + 16]
@@ -391,7 +397,7 @@ def check_weapon_combis(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     changent de code ; les autres doivent exister en Ver.2 sous le même code et le même nom. Pas de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
     P, text = C["itempmt"], C["text"]
     theirs, mine = P._code_index(gc), P._code_index(P.parse(C["prs"].decompress(dc_raw), False))
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
@@ -456,7 +462,7 @@ def check_source(gc):
     rows = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("};")], re.M)]
     if rows != weapon_table(gc):
         fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
-    if f"WEAPONS = {len(WEAPONS)}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
+    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS)}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
         fail(f"{EXT}/items176.cpp : nombres inattendus")
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
@@ -515,7 +521,7 @@ def build_pmt(C, dc_raw, gc):
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
     refs = dc.refs["weapon"]
-    for c, v, g, k in WEAPONS + SAME_LOOK:
+    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS:
         n, s = refs[g]
         if k != n:
             fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
@@ -523,10 +529,15 @@ def build_pmt(C, dc_raw, gc):
         if (gk, dk) != KINDS.get(c, (dk, dk)):
             fail(f"arme GC {c:#x} : genre {gk}, genre {dk} du groupe {g:#x}")
         r = gc_weapon(gc, c, v)
-        if r["mst"]:
-            fail(f"arme GC {c:#x}/{v} : bonus de MST non repris par le DC")
+        if r["mst"] and r["stat_boost"]:
+            fail(f"arme GC {c:#x}/{v} : bonus de MST et autre bonus")
         new = {f: r.get(f, 0) for f, _ in P.KINDS["weapon"][0]}
         new.update(id=num[(0, g, k)], stat_boost=boost(r["stat_boost"]))
+        if r["mst"]:                                                         # Ver.2 : la MST d'une arme est un bonus de stat
+            b = struct.pack("<BBHH", MST_BOOST, 0, r["mst"], 0)
+            if b not in boosts:
+                boosts.append(b)
+            new["stat_boost"] = boosts.index(b)
         if any(t < s + n < t + m for h, (m, t) in enumerate(refs) if h != g):
             fail(f"groupe {g:#x} : sa fin est à l'intérieur d'un autre groupe")
         pool.insert(s + n, new)
@@ -624,7 +635,8 @@ def check_pmt(C, dc_raw, body, gc):
         star = b.blobs["star_value"][i - w146.STAR_FIRST]
         if diff or n["id"] != i or star != gc_stars(gc, r):
             fail(f"ItemPMT relu : {code}, champs {diff}, id {n['id']:#x}, étoiles {star}")
-        if "stat_boost" in n and P.blob_elements(b, "stat_boost")[n["stat_boost"]] != P.blob_elements(gc, "stat_boost")[r["stat_boost"]]:
+        want = (MST_BOOST, 0, r["mst"], 0) if r.get("mst") else P.blob_elements(gc, "stat_boost")[r.get("stat_boost", 0)]
+        if "stat_boost" in n and P.blob_elements(b, "stat_boost")[n["stat_boost"]] != want:
             fail(f"ItemPMT relu : {code}, bonus de stats")
     ph = [t.pools["armor"][t.refs["armor"][1][1] + t.refs["armor"][1][0]] for t in (a, b)]
     if ph[0] != ph[1]:
@@ -797,7 +809,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     norm = lambda b: b.replace(b"\xb0", b"-")                                # VISK-235W (GC), VISK°235W (DC)
     for c, r in mine.items():
         by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
-    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
+    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
     ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS + MODELED})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})

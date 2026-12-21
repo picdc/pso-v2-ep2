@@ -26,7 +26,7 @@ quatre fonctions recompilées (`ext/items176/core.json`). Tests : `tests/test_it
   s'il a le même nom anglais, sinon l'unique code DC de ce nom. Exceptions notées : VISK-235W, WALS-MK2, JUSTY-23ST
   (« ° » au lieu de « - » sur DC) et YASMINKOV 9000M (9200M sur DC, même arme, doc 17).
 - Trois rares sans équivalent, retirés (case vide) : FATSIA (005601), Parasitic gene "Flow" (030E01),
-  Christmas Present (031500). À reprendre quand ces objets seront portés. Christmas Present est revenu en phase 208.
+  Christmas Present (031500). À reprendre quand ces objets seront portés. Christmas Present est revenu en phase 208, FATSIA en phase 210.
 - AFS : 80 entrées, index en 0x800 octets (au lieu de 0x80000). Même taille de fichier qu'avant ; les 40 entrées DC
   identiques à l'octet.
 

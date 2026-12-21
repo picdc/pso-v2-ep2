@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p209/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p210/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -255,3 +255,7 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
       _Agent, Flycast, 2026-12-21 : ANGEL'S WING et MARK3 obtenus, stats gardées ; deux cadeaux ouverts. Autres consoles non vues._
 - [ ] Mags du niveau 100 (phase 209, doc 327) : porter Deva … Nidra ; nourrir un mag de niveau 99 aux stats égales.
       _Agent, Flycast, 2026-12-21 : les neuf vus ; Varaha → Rati au niveau 100 (HUmar PURPLENUM). Autres classes non vues._
+      Comportement d'origine : une stat de mag impaire perd 1 au chargement (8C1C924C `mag_stats_from_item_data` : le bit faible
+      porte des drapeaux). Les fiches de personnage de test doivent donner des stats paires.
+- [ ] FATSIA (phase 210, doc 328) : équiper (MST +20) ; Magic Water → PLANTAIN HUGE FAN ; la voir tomber (Gee U, Meriltas U).
+      _Agent, Flycast, 2026-12-21 : MST 670 pour 650, TP max +30, combinaison faite. Butin non vu._

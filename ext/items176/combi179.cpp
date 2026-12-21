@@ -48,7 +48,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 150, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
+enum { COMBIS = 151, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
        TOOLS2_FIRST = 0x5C, TOOLS2 = 12, XMAS = 0x67, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
@@ -62,6 +62,7 @@ static const Combi179 combis[COMBIS] = {
     { 0x3C, { 0x00, 0x30, 0x00 }, { 0x00, 0x1F, 0x00 }, 255, 100 },      // Syncesta : DOUBLE CANNON -> LAVIS CANNON
     { 0x3C, { 0x00, 0x1F, 0x00 }, { 0x00, 0x38, 0x00 }, 255, 100 },      // Syncesta : LAVIS CANNON -> LAVIS BLADE
     { 0x40, { 0x00, 0x56, 0x00 }, { 0x00, 0x5D, 0x00 }, 255, 100 },   // Magic Water : PLANTAIN LEAF -> PLANTAIN FAN
+    { 0x40, { 0x00, 0x56, 0x01 }, { 0x00, 0x63, 0x00 }, 255, 100 },   // Magic Water : FATSIA -> PLANTAIN HUGE FAN
     { 0x41, { 0x01, 0x01, 0x1D }, { 0x01, 0x01, 0x20 }, 255, 255 },   // Parasitic cell Type D : STINK FRAME -> PARASITE WEAR:De Rol
     { 0x41, { 0x01, 0x01, 0x20 }, { 0x01, 0x01, 0x21 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:De Rol -> PARASITE WEAR:Nelgal
     { 0x41, { 0x01, 0x01, 0x21 }, { 0x01, 0x01, 0x22 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:Nelgal -> PARASITE WEAR:Vajulla

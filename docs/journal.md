@@ -715,3 +715,10 @@ Doc : `docs/dc/327-mags-niveau-100.md`. Neuf mags du GC (types 0x39 à 0x41) : f
 Bornes 57 → 66 dans TItemMag. Évolution du niveau 100 du GC avant celle du niveau 50.
 - Flycast : les neuf portés ; Varaha → Rati au niveau 100, gardé dans la sauvegarde.
 - Suite : 609 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée, marge 206 336.
+
+## 2026-12-21 — Phase 210 : FATSIA
+
+Doc : `docs/dc/328-fatsia.md`. FATSIA en variante 1 de PLANTAIN LEAF, MST +20 par l'entrée de bonus (5, 0, 20, 0).
+Combinaison Magic Water et retour au butin. Stats de mag −1 : comportement d'origine (8C1C924C), noté dans TODO-essais.
+- Flycast : MST 670 pour 650 ; Magic Water → PLANTAIN HUGE FAN.
+- Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 304.

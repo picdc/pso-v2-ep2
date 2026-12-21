@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x333
+FIRST, LAST = 0x254, 0x334
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -48,6 +48,7 @@ NEUFS += MODELES_207
 NEUFS += [(3, 14, 0x5C + k) for k in range(12)]                       # cellules de mag, Christmas Present (208)
 MAGS_209 = [(2, 0x39 + k, 0) for k in range(9)]                       # mags du niveau 100 (209)
 NEUFS += MAGS_209
+NEUFS += [(0, 0x56, 1)]                                               # FATSIA (210)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -86,7 +87,7 @@ class Donnees(unittest.TestCase):
             noms = [f"TEXT{lang}.PR{k}" for k in (2, 3)]
             t, o = objets.Textes(*(f[n] for n in noms)), objets.Textes(*(disque().lire(n) for n in noms))
             for i in range(FIRST, LAST + 1):
-                self.assertTrue(t.lire(objets.NOMS, i) and (t.lire(objets.DESCRIPTIONS, i) or i > LAST - 9), (lang, hex(i)))  # mags 209 : sans description, comme sur GC
+                self.assertTrue(t.lire(objets.NOMS, i) and (t.lire(objets.DESCRIPTIONS, i) or 0x32B <= i <= 0x333), (lang, hex(i)))  # mags 209 : sans description, comme sur GC
             for i, _ in objets.pmt().fiches.values():
                 self.assertEqual(t.lire(objets.NOMS, i), o.lire(objets.NOMS, i))
 
@@ -95,7 +96,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 68, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 69, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -107,7 +108,7 @@ class Donnees(unittest.TestCase):
         # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
         # les mags de la phase 209 prennent leurs entrées dans mag209.cpp, contrôlé par l'outil
         autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207 + MAGS_209)]
-        self.assertEqual(autres, [f"archives : {objets.MODELES + 68} et {objets.TEXTURES + 68} fichiers"])
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 69} et {objets.TEXTURES + 69} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -137,8 +138,8 @@ class Donnees(unittest.TestCase):
                     gm = struct.unpack_from(">I", e, q)[0]
                     self.assertEqual(sum(1 for x in rares[:0x65] if x[0]),
                                      sum(1 for i in range(0x65) if e[gm + 4 * i] and e[gm + 4 * i + 1:gm + 4 * i + 4].hex()
-                                         not in ("005601", "030e01")), k)
-        self.assertIn("rares absents de la Ver.2, retirés : ['005601', '030e01']", "\n".join(notes))
+                                         not in ("030e01",)), k)
+        self.assertIn("rares absents de la Ver.2, retirés : ['030e01']", "\n".join(notes))
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -146,7 +147,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 87)
+        self.assertEqual(len(g), 88)
 
 
 @functools.lru_cache(None)
@@ -285,7 +286,7 @@ class Extension(unittest.TestCase):
                (0x3E, [(6, (0, 0x6D, 0, 20, 0))], 1, 1, 1), (0x3E, [(6, (0, 0x6D, 0, 19, 0))], 200, 1, 0),
                (0x3E, [(6, (0, 0x15, 1, 30, 0))], 200, 1, 0),
                (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 100, 1, 1), (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 99, 1, 0),   # Blue-black stone
-               (0x40, [(6, (0, 0x56, 0, 0, 0))], 100, 1, 1), (0x40, [(6, (0, 0x56, 1, 0, 0))], 200, 1, 0),    # Magic Water, pas FATSIA
+               (0x40, [(6, (0, 0x56, 0, 0, 0))], 100, 1, 1), (0x40, [(6, (0, 0x56, 1, 0, 0))], 200, 1, 1),    # Magic Water ; FATSIA (210)
                (0x41, [(2, (1, 1, 0x1D, 0, 0))], 1, 1, 1), (0x41, [(2, (1, 1, 0x22, 0, 0))], 1, 1, 1),        # Parasitic cell Type D
                (0x41, [(2, (1, 1, 0x2F, 0, 0))], 1, 1, 0),
                (0x5D, [(1, (2, 0x05, 100, 0, 0))], 1, 1, 1), (0x5D, [(1, (2, 0x05, 99, 0, 0))], 200, 1, 0),      # Heart of Angel (208)

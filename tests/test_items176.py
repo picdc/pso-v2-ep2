@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x2F5
+FIRST, LAST = 0x254, 0x2FE
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -40,6 +40,8 @@ ARMES_201 = [(0, 2, 17)] + [(0, 1, 12 + k) for k in range(5)] + [(0, 5, 17 + k) 
 NEUFS += ARMES_201
 ANNEAUX = [(1, 2, 0x4F + k) for k in range(48)]                               # anneaux de couleur (203)
 NEUFS += ANNEAUX
+ARMES_205 = [(0, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]        # BURNING VISIT … POWER MASER (205)
+NEUFS += ARMES_205 + [(3, 14, 0x3E + k) for k in range(4)]            # Photon Booster, Blue-black stone, Magic Water, Parasitic cell (205)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -261,7 +263,7 @@ class Extension(unittest.TestCase):
                (0x28, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x28, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
                (0x29, [(2, (1, 2, 0x3E, 0, 0))], 1, 1, 1), (0x2D, [(2, (1, 2, 0x3A, 0, 0))], 1, 1, 1), (0x2E, [(2, (1, 2, 0x3B, 0, 0))], 1, 1, 1),
                (0x2F, [(2, (1, 2, 0x3C, 0, 0))], 1, 1, 1), (0x30, [(2, (1, 2, 0x3D, 0, 0))], 1, 1, 1),
-               (0x30, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x3E, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1),
+               (0x30, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 0), (0x42, [(2, (1, 2, 0x3A, 0, 0))], 200, 1, 1),
                (0x3A, [(6, (0, 5, 0x0E, 9, 0))], 100, 1, 1), (0x3A, [(6, (0, 5, 0x0E, 8, 0))], 100, 1, 0),
                (0x3A, [(6, (0, 5, 0x0E, 9, 0))], 99, 1, 0), (0x3A, [(6, (0, 5, 0x0D, 9, 0))], 200, 1, 0),
                *((o, [(2, (1, 2, b, 0, 0))], 1, 1, 1) for o, b in zip(range(0x31, 0x3A), (
@@ -270,7 +272,14 @@ class Extension(unittest.TestCase):
                (0x3B, [(6, (0, 5, 4, 10, 0))], 140, 1, 1), (0x3B, [(6, (0, 5, 4, 10, 0))], 139, 1, 0),
                (0x3C, [(6, (0, 0x38, 0, 0, 0))], 100, 1, 1), (0x3C, [(6, (0, 0x38, 0, 0, 0))], 99, 1, 0),   # Syncesta
                (0x3C, [(6, (0, 0x1F, 0, 0, 0))], 100, 1, 1), (0x3D, [(6, (0, 0x0C, 3, 10, 0))], 130, 1, 1), # Star Amplifier
-               (0x3D, [(2, garment)], 1, 1, 1), (0x3D, [(6, (0, 0x0C, 0, 14, 0))], 200, 1, 0)]
+               (0x3D, [(2, garment)], 1, 1, 1), (0x3D, [(6, (0, 0x0C, 0, 14, 0))], 200, 1, 0),
+               (0x3E, [(6, (0, 0x15, 0, 9, 0))], 1, 1, 1), (0x3E, [(6, (0, 0x15, 0, 8, 0))], 200, 1, 0),        # Photon Booster (205)
+               (0x3E, [(6, (0, 0x6D, 0, 20, 0))], 1, 1, 1), (0x3E, [(6, (0, 0x6D, 0, 19, 0))], 200, 1, 0),
+               (0x3E, [(6, (0, 0x15, 1, 30, 0))], 200, 1, 0),
+               (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 100, 1, 1), (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 99, 1, 0),   # Blue-black stone
+               (0x40, [(6, (0, 0x56, 0, 0, 0))], 100, 1, 1), (0x40, [(6, (0, 0x56, 1, 0, 0))], 200, 1, 0),    # Magic Water, pas FATSIA
+               (0x41, [(2, (1, 1, 0x1D, 0, 0))], 1, 1, 1), (0x41, [(2, (1, 1, 0x22, 0, 0))], 1, 1, 1),        # Parasitic cell Type D
+               (0x41, [(2, (1, 1, 0x2F, 0, 0))], 1, 1, 0)]
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)
@@ -278,7 +287,7 @@ class Extension(unittest.TestCase):
             o = prepare(s, outil, portes, niv)
             u, = m.run(s.call(sym["ext179_usable"], joueur, o + 0x40))
             self.assertEqual(u, voulu, (hex(outil), portes, niv))
-            if outil in (0x24, 0x3E):
+            if outil in (0x24, 0x42):
                 continue
             s = Script()
             prepare(s, outil, portes, niv)

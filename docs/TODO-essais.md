@@ -216,3 +216,6 @@ Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Anneaux de couleur (phase 203, doc 321) : BLUE, GREEN, YELLOW, PURPLE, WHITE, BLACK RING (01024F à 01027E) ; chacun montre
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
+- [ ] Outils de combinaison (phase 205, doc 323) : Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D ;
+      BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER.
+      _Agent, Flycast, 2026-12-21 : les dix combinaisons faites (HUmar, RAmar, RAcast, FOnewearl) ; gardées après redémarrage._

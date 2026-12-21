@@ -649,3 +649,11 @@ TItemProShieldModel).
 Doc : `docs/dc/322-place-itempmt.md`. Tampon 0x7800 → 0x9800 (mot 8C15840C), avant les objets hors zone et les mags.
 - Flycast, Olga Flow forme 2 (pire cas) : 436 800 octets libres, 8 192 de moins qu'avec l'image 203.
 - Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 205 : outils de combinaison hors zone
+
+Doc : `docs/dc/323-outils-combinaison.md`. Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D (030E3E à 030E41)
+et les cinq armes qu'ils donnent (variante 1 de leur groupe, modèle du DC). 10 combinaisons de plus (50).
+- Flycast : les dix combinaisons faites, avec quatre classes ; gardées après redémarrage.
+- La ligne FATSIA de Magic Water attend FATSIA.
+- Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.

@@ -413,7 +413,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "000002F5",
+      "value": "000002FE",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {

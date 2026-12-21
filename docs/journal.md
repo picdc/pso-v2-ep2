@@ -701,3 +701,10 @@ Doc : `docs/dc/326-cellules-noel.md`. 11 cellules de mag et le Christmas Present
 Armes de rang S : reportées (décision de l'utilisateur, plan O4).
 - Flycast : ANGEL'S WING et MARK3 obtenus, données relues dans la sauvegarde ; deux cadeaux ouverts.
 - Suite : 618 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Étude 340 : cartes plus légères (Fonds marins)
+
+Doc : `docs/dc/340-cartes-plus-legeres.md` (coordination, à la demande de l'utilisateur). Le `D.REL` n'est pas gardé en mémoire :
+manque réel pour la carte seule 0,53 à 0,70 Mo. Modèles en double du `n.rel` partagés (G1, −622 Ko mesuré, rien de visible) ;
+tampon d'objets réservé aux modèles non partagés (G2, −61 Ko) ; sans `d.rel` pour cette carte (E, −455 Ko, rendu plus lent).
+Collision : rien à gagner sans réécrire du code DC. Pas encore essayé dans Flycast.

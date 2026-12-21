@@ -101,3 +101,8 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 ## Essai dans Flycast (2026-12-21)
 
 Image de la phase 250, Labo en jeu (étage 0) : les huit mots 8C2B7D40..8C2B7D5C valent `01010101`. Le talon a posé le bloc, et rien ne l'écrase jusqu'au jeu.
+
+Contrôle de la zone (demande de la coordination ; decomp doc 40 la classe « hypothèse »). Même image, sans `--regle-off`.
+Le banc fait un changement d'étage (Labo → étage 1, Temple de l'épisode 2), puis un combat : 18 ennemis au départ, 12 après,
+donc 6 tués. Les 32 octets valent toujours 01 après le chargement et après le combat. À refaire après une quête, une mort et un
+retour en ville (ligne dans `docs/TODO-essais.md`).

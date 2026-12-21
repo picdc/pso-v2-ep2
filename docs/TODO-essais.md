@@ -322,3 +322,5 @@ Chaque règle a un octet en `8C2B7D40 + N` : 1 = règle GC (défaut), 0 = Ver.2.
 Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou reconstruire avec `--regle-off N`.
 
 - [ ] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.
+- [ ] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête, une mort et un retour en ville.
+      _Agent, Flycast, 2026-12-21 : 01 partout au Labo, après un changement d'étage et après un combat (6 ennemis tués)._

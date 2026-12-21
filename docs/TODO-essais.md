@@ -290,5 +290,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Sinow Zoa / Zele et Deldepth au combat dans les Fonds marins (doc 333) : techniques, mines, furtivité, sons.
       _Agent, Flycast, 2026-12-21 : Zoa (haut, salle 60) et Deldepth (haut, salle 70) créés, ils bougent et blessent. Attaques à distance non vues._
-- [ ] L'Epsilon de la Tour apparaît toujours (0xE0 aiguillé par la variante, phase 215). Vu sous qemu seulement.
+- [x] L'Epsilon de la Tour apparaît toujours (0xE0 aiguillé par la variante, phase 215).
+      _Agent, Flycast, 2026-12-21 : Epsilon et quatre gardes créés, Epsilon tué._
 - [ ] ATA exigée par DARK METEOR (phase 212) : la Flow reste grisée à ATA de base 166 (193 avec le Shot) ; le jeu semble comparer sans l'arme remplacée. À vérifier.

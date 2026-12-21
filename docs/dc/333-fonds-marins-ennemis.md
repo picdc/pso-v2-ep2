@@ -153,4 +153,7 @@ déclencheurs (objets de type 8, coordonnées absolues) ; un simple téléport d
 - Les 150 Ko de marge sont tenus aux deux étages.
 
 Pas vu : Barta, Megid et mines de Deldepth en jeu (vus sous qemu) ; Sinow Zele ; furtivité et téléportation de Zoa ;
-les sons ; l'Epsilon de la Tour avec cette image (aiguillage vérifié sous qemu seulement) ; la console.
+les sons ; la console.
+
+Tour (même image, quête 7 de la liste, étage 0x11, variante 17) : `TObjEneEpsilonBody` et ses quatre `TObjEneEpsilonGuard`
+créés ; Epsilon tué (PV 2500 → 0, phase 9). L'aiguillage de 0xE0 rend bien l'Epsilon hors des Fonds marins.

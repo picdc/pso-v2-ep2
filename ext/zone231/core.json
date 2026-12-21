@@ -1,0 +1,13 @@
+{
+  "name": "zone231-core",
+  "comment": "Phase 231 (docs/dc/351-morfos.md) : le Morfos dans les Fonds marins bas. ext231_area_init et ext231_area_release remplacent celles de la phase 230 dans area_table ; construit par tools/dc/zone231.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone231.cpp"
+  ],
+  "include": [
+    "../enemy231/core.json"
+  ]
+}

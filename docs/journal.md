@@ -784,3 +784,9 @@ Sons dans `SE_TOWER.MLT` : Zoa banque 3, 0x50..0x56 ; Deldepth banque 4, 0x24..0
 - Image complète : contrôle OK ; extension marge 187 616 ; `/PSO/EP2` 264/384 ; tas pire cas 228 568 (haut), 142 556 (bas),
   soit environ 368 Ko et 305 Ko libres.
 - Suite : 649 tests, 0 échec, 17 sautés. Pas encore vu dans Flycast.
+
+## 2026-12-21 — Phase 231 : le Morfos
+
+Réécriture du Morfos (ext/enemy231, 32 cas sous qemu-sh4), placée au bas des Fonds marins et chargée là seulement, après
+l'init d'Objets (215). Tas libre, toutes familles chargées : 405 824 en haut, 240 480 en bas. Sons 0x66..0x6B dans
+SE_TOWER.MLT (partage avec Objets noté). Doc `docs/dc/351-morfos.md`.

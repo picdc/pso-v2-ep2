@@ -1,0 +1,10 @@
+{
+  "name": "enemy231-core",
+  "comment": "Phase 231 (scratch/p231/doc.md) : Morfos (0xDE), son bras et son tir. Aucun branchement : ajouter { 0xDE, ext231_morfos_create, 250000.0f, 0 } (0 enfant, comme les tables GC) et la paire ext231_morfos_load_assets / release_assets aux tables de la zone. Fiches : BattleParamEntry_lab.dat du GC déjà chargé (stats, résistance, mouvement 0x40 ; attaque 0x40 et 0x50). Il faut aussi une source qui définit ext231_ptcl_table : gc_none.cpp (ext.json) ou gc_data231.cpp, générée par tools/dc/enemy231.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "morfos.cpp"
+  ]
+}

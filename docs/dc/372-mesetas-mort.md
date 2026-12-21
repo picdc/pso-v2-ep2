@@ -28,3 +28,15 @@ règle : hors bataille, il retire l'arme au lieu de la lâcher quand le drapeau 
   Détour en 8C023950. Source : `ext/regles252/`.
 - `--regle-off 17`, ou l'octet 8C2B7D51 à 0 : retour au Ver.2.
 - `tests/test_regles25x.py`, classe `Mesetas`.
+
+## Essai dans Flycast (2026-12-21)
+
+Image `../scratch/p251` (règles 16 à 21), hors ligne, étage 1 de l'épisode 2. Le joueur meurt (PV mis à 0 en RAM, puis contact
+d'un ennemi) ; « Do you wish to return to Pioneer 2? » s'affiche.
+
+| Octet 8C2B7D51 | Objets apparus à la mort |
+|---|---|
+| 1 (règle GC) | `TItemWpnSaber` seul (l'arme équipée) |
+| 0 (Ver.2) | `TItemWpnSaber` et `TItemMoney` (le tas de mesetas) |
+
+Pas vu : la bataille en ligne.

@@ -107,3 +107,5 @@ Contrôle de la zone (demande de la coordination ; decomp doc 40 la classe « hy
 Le banc fait un changement d'étage (Labo → étage 1, Temple de l'épisode 2), puis un combat : 18 ennemis au départ, 12 après,
 donc 6 tués. Les 32 octets valent toujours 01 après le chargement et après le combat. À refaire après une quête, une mort et un
 retour en ville (ligne dans `docs/TODO-essais.md`).
+
+Second contrôle (image des phases 251 à 255) : les 32 octets valent toujours 01 après une mort du joueur et le retour à Pioneer 2.

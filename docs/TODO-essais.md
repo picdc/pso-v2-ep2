@@ -322,7 +322,7 @@ Chaque règle a un octet en `8C2B7D40 + N` : 1 = règle GC (défaut), 0 = Ver.2.
 Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou reconstruire avec `--regle-off N`.
 
 - [ ] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.
-- [ ] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête, une mort et un retour en ville.
+- [ ] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête (mort et retour en ville : vus).
       _Agent, Flycast, 2026-12-21 : 01 partout au Labo, après un changement d'étage et après un combat (6 ennemis tués)._
 
 - [ ] Règle 0 (phase 236, doc 356) : Shifta 30 lancé, puis Shifta 1 : l'effet et sa durée restent ceux du 30 (octet 0 à 0 : le 1 remplace).
@@ -336,6 +336,7 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
 - [ ] Règle 17 (phase 252, doc 372) : mesetas à la mort. Hors ligne, avec quelques mesetas, mourir en Forêt 1 : pas de
       tas de mesetas au sol, le compte ne baisse pas. En bataille (en ligne) : le tas tombe. Octet 8C2B7D51 à 0 → le
       tas retombe à chaque mort.
+      _Agent, Flycast, 2026-12-21 : hors ligne, règle à 1 → arme seule ; octet à 0 → arme et `TItemMoney`. Bataille non vue._
 - [ ] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (????) chez le tekker :
       un % peut dépasser 60 (jusqu'à 100). Une arme rare non identifiée garde son grind au jugement. Octets 8C2B7D52
       (plafond) et 8C2B7D53 (grind) à 0 → plafond 60, grind tiré au sort.

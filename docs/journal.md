@@ -656,3 +656,11 @@ Le Labo du GC est la variante 1 de la ville : l'étage 0 du jeu libre de l'épis
 en PNJ du DC. Six mots de réserve détournés : entretien du Principal, voitures volantes, zones de musique, points de retour (mort,
 télépipe). Vu dans Flycast. Interruption par un redémarrage, reprise le même jour. Correction d'Olga Flow : demande de butin, indice
 0x4F (0x4E a un taux de 0 dans l'ItemPTl). Doc `docs/dc/314-labo.md`.
+
+## 2026-12-21 — Phase 205 : outils de combinaison hors zone
+
+Doc : `docs/dc/323-outils-combinaison.md`. Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D (030E3E à 030E41)
+et les cinq armes qu'ils donnent (variante 1 de leur groupe, modèle du DC). 10 combinaisons de plus (50).
+- Flycast : les dix combinaisons faites, avec quatre classes ; gardées après redémarrage.
+- La ligne FATSIA de Magic Water attend FATSIA.
+- Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.

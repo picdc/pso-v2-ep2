@@ -223,3 +223,7 @@ Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les
   du Chef et retour ; téléporteur principal vers une zone ; retour par télépipe (devant les Luker) et après la mort.
 - [ ] Episode 1 : la ville reste Pioneer 2 (entretien du Principal compris pour un nouveau personnage).
 - [ ] Olga Flow lâche un objet à sa mort (correction de la phase 194).
+
+- [ ] Outils de combinaison (phase 205, doc 323) : Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D ;
+      BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER.
+      _Agent, Flycast, 2026-12-21 : les dix combinaisons faites (HUmar, RAmar, RAcast, FOnewearl) ; gardées après redémarrage._

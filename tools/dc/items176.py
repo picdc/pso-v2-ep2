@@ -81,12 +81,16 @@ AMPS = [(0x17, 0x2D), (0x18, 0x2E), (0x1A, 0x2F), (0x1E, 0x30),             # Am
         (0x0A, 0x3A)]                                                     # Book of HITOGATA (phase 188) : pas un amplificateur, même liste
 OLD_AMPS = (4, 13)
 TOOLS200 = [(0x02, 0x3B), (0x04, 0x3C), (0x09, 0x3D)]                     # Iritista, Syncesta, Star Amplifier (phase 200)
+TOOLS205 = [(0x27, 0x3E), (0x03, 0x3F), (0x05, 0x40), (0x06, 0x41)]       # Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D (205)
+# armes données par ces outils (phase 205) : variante 1 d'un groupe du DC, même genre ; le jeu prend le modèle du groupe
+SAME_LOOK = [(g, 1, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]           # BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER
+COMBI_LATER = {(0, 0x56, 1)}                                                 # FATSIA (Magic Water) : pas encore portée, ligne écartée
 PARTS, PARTS_GROUP = [(0x0C + k, 0x09 + k) for k in range(8)], 0x0D        # Gi Gue's body … Rappy's Wing (phase 200), sans usage
 PMT_SIZE, PMT_AT = 0x9800, "8C15840C"                                       # tampon de l'ItemPMT : 0x6800 à l'origine, 0x7800 (187), 0x9800 (204)
 GIFTS_ABSENT = {"AMORE ROSE", "Heart of Chu Chu", "Heart of KAPU KAPU"}     # donnés sur GC, inconnus du DC : retirés du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -148,7 +152,9 @@ def items():
             + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:i] + amps[h:] + w[i:OLD_WEAPONS_200]
             + [((3, PARTS_GROUP, k), gc_tool, (v, PARTS_GROUP, False)) for v, k in PARTS]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200] + w[OLD_WEAPONS_200:]
-            + [((1, 2, k), gc_shield, (v,)) for v, k in RINGS])
+            + [((1, 2, k), gc_shield, (v,)) for v, k in RINGS]
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SAME_LOOK]
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS205])
 
 
 def ids():
@@ -213,8 +219,8 @@ def gc_combis(C, gc_raw):
     """Combinaisons du GC pour TOOLS et AMPS, sous la forme de combi179.cpp. Aucune n'a de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    dc, out, var = dict(TOOLS + AMPS + TOOLS200), [], dict(SHIELDS + MERGES + RINGS)
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS}
+    dc, out, var = dict(TOOLS + AMPS + TOOLS200 + TOOLS205), [], dict(SHIELDS + MERGES + RINGS)
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
 
     def code(c):
         """Code DC d'un code GC : les boucliers repris changent de variante, les armes reprises de groupe et de variante."""
@@ -230,6 +236,8 @@ def gc_combis(C, gc_raw):
         if b[0] == 3 and b[1] == TOOL_GROUP and b[2] in dc:
             if b[9] != 0xFF or b[12] != 0xFF:
                 fail(f"combinaison {k} : condition de mag ou de section non reprise")
+            if {tuple(b[3:6]), tuple(b[6:9])} & COMBI_LATER:
+                continue
             out.append((dc[b[2]], *code(b[3:6]), *code(b[6:9]), b[10], b[11]))
     return out
 
@@ -240,7 +248,7 @@ def check_combis(C, gc_raw):
     rows = [tuple(int(x, 0) for x in re.findall(r"\w+", m)) for m in re.findall(r"^    \{ (.+) \},", body[:body.index("\n};")], re.M)]
     if rows != gc_combis(C, gc_raw):
         fail(f"{EXT}/combi179.cpp : table {rows}, attendue {gc_combis(C, gc_raw)}")
-    if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS) + len(GIFTS) + len(AMPS) + len(TOOLS200)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}, GIFT_FIRST = 0x{GIFTS[0][2]:X}, GIFT_LAST = 0x{GIFTS[-1][2]:X}," not in src:
+    if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(TOOLS205)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}, GIFT_FIRST = 0x{GIFTS[0][2]:X}, GIFT_LAST = 0x{GIFTS[-1][2]:X}," not in src:
         fail(f"{EXT}/combi179.cpp : nombres inattendus")
 
 
@@ -251,8 +259,8 @@ def check_combi_names(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    ported = {(0, c, v) for c, v, _g, _k in WEAPONS} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS}
-    dc = dict(TOOLS + AMPS + TOOLS200)
+    ported = {(0, c, v) for c, v, _g, _k in WEAPONS + SAME_LOOK} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS} | COMBI_LATER
+    dc = dict(TOOLS + AMPS + TOOLS200 + TOOLS205)
     for k in range(n):
         b = gc_raw[at + 16 * k:at + 16 * k + 16]
         if b[0] == 3 and b[1] == TOOL_GROUP and b[2] in dc:
@@ -269,7 +277,7 @@ def check_weapon_combis(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     changent de code ; les autres doivent exister en Ver.2 sous le même code et le même nom. Pas de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS}
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
     P, text = C["itempmt"], C["text"]
     theirs, mine = P._code_index(gc), P._code_index(P.parse(C["prs"].decompress(dc_raw), False))
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
@@ -381,7 +389,7 @@ def build_pmt(C, dc_raw, gc):
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
     refs = dc.refs["weapon"]
-    for c, v, g, k in WEAPONS:
+    for c, v, g, k in WEAPONS + SAME_LOOK:
         n, s = refs[g]
         if k != n:
             fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
@@ -431,7 +439,7 @@ def build_pmt(C, dc_raw, gc):
     n, s = dc.refs["tool"][TOOL_GROUP]
     if n != TOOLS[0][1]:
         fail(f"ItemPMT : {n} outils dans le groupe {TOOL_GROUP:#x}")
-    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200]
+    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200 + TOOLS205]
     if [k for _g, _v, k in tools] != list(range(n, n + len(tools))):
         fail("outils : variantes DC non contiguës")
     new = [{f: gc_tool(gc, v, g).get(f, 0) for f, _ in P.KINDS["tool"][0]} for g, v, _k in tools]
@@ -642,10 +650,10 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     norm = lambda b: b.replace(b"\xb0", b"-")                                # VISK-235W (GC), VISK°235W (DC)
     for c, r in mine.items():
         by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
-    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS}
+    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK}
     ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
-    ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200})
+    ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})
     ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS})
     ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})
 

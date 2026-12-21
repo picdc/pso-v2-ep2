@@ -48,7 +48,7 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 40, TOOLS = 25, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 50, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x3B, { 0x00, 0x05, 0x00 }, { 0x00, 0x05, 0x10 }, 20, 100 },      // Magic Stone "Iritista" : Slicer -> RAINBOW BATON
@@ -56,9 +56,15 @@ static const Combi179 combis[COMBIS] = {
     { 0x3B, { 0x00, 0x05, 0x02 }, { 0x00, 0x05, 0x10 }, 15, 120 },      // Magic Stone "Iritista" : Cutter -> RAINBOW BATON
     { 0x3B, { 0x00, 0x05, 0x03 }, { 0x00, 0x05, 0x10 }, 15, 130 },      // Magic Stone "Iritista" : Sawcer -> RAINBOW BATON
     { 0x3B, { 0x00, 0x05, 0x04 }, { 0x00, 0x05, 0x10 }, 10, 140 },      // Magic Stone "Iritista" : Diska -> RAINBOW BATON
+    { 0x3F, { 0x00, 0x2F, 0x00 }, { 0x00, 0x2F, 0x01 }, 25, 100 },    // Blue-black stone : MONKEY KING BAR -> BLACK KING BAR
     { 0x3C, { 0x00, 0x38, 0x00 }, { 0x00, 0x30, 0x00 }, 255, 100 },      // Syncesta : LAVIS BLADE -> DOUBLE CANNON
     { 0x3C, { 0x00, 0x30, 0x00 }, { 0x00, 0x1F, 0x00 }, 255, 100 },      // Syncesta : DOUBLE CANNON -> LAVIS CANNON
     { 0x3C, { 0x00, 0x1F, 0x00 }, { 0x00, 0x38, 0x00 }, 255, 100 },      // Syncesta : LAVIS CANNON -> LAVIS BLADE
+    { 0x40, { 0x00, 0x56, 0x00 }, { 0x00, 0x5D, 0x00 }, 255, 100 },   // Magic Water : PLANTAIN LEAF -> PLANTAIN FAN
+    { 0x41, { 0x01, 0x01, 0x1D }, { 0x01, 0x01, 0x20 }, 255, 255 },   // Parasitic cell Type D : STINK FRAME -> PARASITE WEAR:De Rol
+    { 0x41, { 0x01, 0x01, 0x20 }, { 0x01, 0x01, 0x21 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:De Rol -> PARASITE WEAR:Nelgal
+    { 0x41, { 0x01, 0x01, 0x21 }, { 0x01, 0x01, 0x22 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:Nelgal -> PARASITE WEAR:Vajulla
+    { 0x41, { 0x01, 0x01, 0x22 }, { 0x01, 0x01, 0x2F }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:Vajulla -> VIRUS ARMOR:Lafuteria
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },      // magic rock "Moola" : Cane -> SUMMIT MOON
     { 0x25, { 0x00, 0x0A, 0x01 }, { 0x00, 0x4F, 0x00 }, 40, 110 },      // magic rock "Moola" : Stick -> SUMMIT MOON
     { 0x25, { 0x00, 0x0A, 0x02 }, { 0x00, 0x4F, 0x00 }, 25, 120 },      // magic rock "Moola" : Mace -> SUMMIT MOON
@@ -91,6 +97,10 @@ static const Combi179 combis[COMBIS] = {
     { 0x34, { 0x01, 0x02, 0x3C }, { 0x01, 0x02, 0x49 }, 255, 255 },      // Amplifier of Red : RED BARRIER -> RED MERGE
     { 0x36, { 0x01, 0x02, 0x3D }, { 0x01, 0x02, 0x4B }, 255, 255 },      // Amplifier of Blue : BLUE BARRIER -> BLUE MERGE
     { 0x39, { 0x01, 0x02, 0x3E }, { 0x01, 0x02, 0x4E }, 255, 255 },      // Amplifier of Yellow : YELLOW BARRIER -> YELLOW MERGE
+    { 0x3E, { 0x00, 0x15, 0x00 }, { 0x00, 0x15, 0x01 }, 9, 255 },     // Photon Booster : FLAME VISIT -> BURNING VISIT
+    { 0x3E, { 0x00, 0x4E, 0x00 }, { 0x00, 0x4E, 0x01 }, 9, 255 },     // Photon Booster : PANZER FAUST -> IRON FAUST
+    { 0x3E, { 0x00, 0x45, 0x00 }, { 0x00, 0x45, 0x01 }, 9, 255 },     // Photon Booster : FROZEN SHOOTER -> SNOW QUEEN
+    { 0x3E, { 0x00, 0x6D, 0x00 }, { 0x00, 0x6D, 0x01 }, 20, 255 },    // Photon Booster : MASER BEAM -> POWER MASER
 };
 
 static void read_item(void *it, ItemData *d) {

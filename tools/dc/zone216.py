@@ -45,6 +45,7 @@ zone199 = zone215.zone199
 zone154, zone161, zone167, zone184, zone190 = zone215.zone154, zone215.zone161, zone215.zone167, zone215.zone184, zone215.zone190
 zone175, zone152, zone144 = zone215.zone175, zone199.zone152, zone199.zone152.zone144
 zone194 = _load("zone194")
+regles250 = _load("regles250")
 
 EXT = EP2 / "ext" / "zone216"
 HOOK232 = None                           # phase 232 (ext190_quest_hook) : None = selon la copie de zone190.cpp
@@ -339,6 +340,7 @@ def configure(work, gc=None):
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + [(QUEST_COL_A, QUEST_COL_A_CREATE)]
     zone152.OBJECTS[QUEST_COL_A] = (QUEST_COL_A, "keep")
     zone154.INCLUDES.append(EXT / "core.json")
+    regles250.configure(work, zone154)               # phase 250 : bloc des règles GC (--regle-off N)
     with232 = HOOK232
     if with232 is None:
         with232 = "ext190_quest_hook" in (pathlib.Path(work) / "zone190_193.cpp").read_text(encoding="utf-8")

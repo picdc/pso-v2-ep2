@@ -1,0 +1,103 @@
+# 370 — Bloc des règles GC (phase 250)
+
+_2026-12-21. Spec : `specs/250-bloc-regles/spec.md`. Règles : doc 20 §2, doc 21 §2._
+
+## But
+
+Un seul jeu d'options pour les petites règles GC, commun à Lieux et Objets. Chaque règle a un octet. Il vaut 1 par
+défaut (règle GC) ; 0 rend le comportement Ver.2 d'origine.
+
+## Le bloc
+
+| Quoi | Valeur | Niveau |
+|---|---|---|
+| Adresse | **8C2B7D40..8C2B7D60**, 32 octets | mesuré |
+| Zone | 8C2B7D34..8C2B7E74, zone libre (`decomp/docs/arch/40-patch-sh4.md` §1.3) : zéros dans l'image | mesuré |
+| Usage par le jeu | aucun mot de l'image ne pointe dedans ; zéros dans les 23 vidages de `decomp/dumps/` (en jeu aussi) | mesuré |
+| Écriture | au démarrage, par le talon de l'extension : huit mots de `ext/regles250/core.json` (`expect` 0) | mesuré (construction) |
+| Numéros | 0 à 15 : Lieux ; 16 à 31 : Objets | décision de la coordination |
+
+Le bloc est hors de l'extension. Son adresse ne bouge donc pas quand le code change. L'exécutable sur le disque ne
+change pas : le talon écrit les mots comme les autres branchements, et seulement si le paquet est valide.
+
+## Fichiers
+
+- `ext/regles250/include/regles.h` : `EXT_REGLES`, `EXT_REGLES_N`, `regle(n)`. C'est la seule définition.
+- `ext/regles250/core.json` : les huit mots, tous à `01010101`.
+- `tools/dc/regles250.py` : copie de travail du manifeste, option `--regle-off N`, contrôle du tableau.
+- `tools/dc/zone216.py` : appelle `regles250.configure`. Toute chaîne de construction qui reprend la 216 a donc le bloc
+  (Objets 217 à 219, Lieux 234 et suite).
+- `tests/test_regles250.py` : 7 tests.
+
+## Usage dans un module
+
+1. Lien dans le dossier `include/` du module : `ln -s ../../regles250/include/regles.h ext/MODULE/include/regles.h`.
+   `mwshc` ne voit que le dossier `include/` de la source ; `extension.py` le copie en suivant le lien.
+2. `#include "include/regles.h"`, puis `if (regle(3)) { règle GC } else { Ver.2 }`. Le numéro **en chiffres** : le
+   test le cherche.
+3. Une ligne dans le tableau ci-dessous (nom, phase, fonction Ver.2 touchée), et une dans `docs/TODO-essais.md`.
+
+`regle(n)` lit l'octet à chaque appel (`volatile`) : pas de symbole, pas de relocation, un `mov.l` de l'adresse et un
+`mov.b`.
+
+## Désactiver une règle
+
+À la construction : `--regle-off N`, répétable, sur la ligne de toute chaîne (`zone219.py build ... --regle-off 16`).
+`regles250.configure` retire l'option avant l'analyse de `zone154`, puis écrit `regles250.json` dans le dossier de
+travail. Le journal de construction l'affiche : « phase 250 : bloc des règles GC en 8C2B7D40..8C2B7D60 ; désactivées : [16] ».
+
+Pourquoi une option et pas une variable d'environnement : elle se voit dans `build.sh` et dans le journal. Une variable
+oubliée dans le shell change une image sans trace.
+
+En jeu (essai) : l'octet `8C2B7D40 + N` se change à chaud dans un éditeur de mémoire (Flycast : triches). L'effet suit
+dès la lecture suivante.
+
+## Tableau des règles
+
+Le test `tests/test_regles250.py` lit ce tableau. Chaque `regle(N)` de `ext/` doit y avoir une ligne remplie, avec une
+fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session Objets.
+
+| N | Règle | Session | Phase | Fonction Ver.2 touchée | État |
+|---|---|---|---|---|---|
+| 0 | (réservé) | Lieux | 236–249 | | |
+| 1 | (réservé) | Lieux | 236–249 | | |
+| 2 | (réservé) | Lieux | 236–249 | | |
+| 3 | (réservé) | Lieux | 236–249 | | |
+| 4 | (réservé) | Lieux | 236–249 | | |
+| 5 | (réservé) | Lieux | 236–249 | | |
+| 6 | (réservé) | Lieux | 236–249 | | |
+| 7 | (réservé) | Lieux | 236–249 | | |
+| 8 | (réservé) | Lieux | 236–249 | | |
+| 9 | (réservé) | Lieux | 236–249 | | |
+| 10 | (réservé) | Lieux | 236–249 | | |
+| 11 | (réservé) | Lieux | 236–249 | | |
+| 12 | (réservé) | Lieux | 236–249 | | |
+| 13 | (réservé) | Lieux | 236–249 | | |
+| 14 | (réservé) | Lieux | 236–249 | | |
+| 15 | (réservé) | Lieux | 236–249 | | |
+| 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 (doc 20, à relire) | prévue |
+| 17 | Mesetas perdus à la mort en combat seulement | Objets | 252 | 8C023950 (doc 20, à relire) | prévue |
+| 18 | Tekker : plafond à 100 % | Objets | 253 | 8C19D2DC (doc 20, à relire) | prévue |
+| 19 | Tekker : grind d'une arme rare gardé | Objets | 253 | 8C19D198 (doc 20, à relire) | prévue |
+| 20 | Antidote et antiparalysie refusés hors maladie | Objets | 254 | à trouver | prévue |
+| 21 | Scape Doll : PV et PT pleins | Objets | 255 | à trouver | prévue |
+| 22 | (libre) | Objets | | | |
+| 23 | (libre) | Objets | | | |
+| 24 | (libre) | Objets | | | |
+| 25 | (libre) | Objets | | | |
+| 26 | (libre) | Objets | | | |
+| 27 | (libre) | Objets | | | |
+| 28 | (libre) | Objets | | | |
+| 29 | (libre) | Objets | | | |
+| 30 | (libre) | Objets | | | |
+| 31 | (libre) | Objets | | | |
+
+## Limites
+
+- La zone 8C2B7D34 est classée « hypothèse » au doc 40 de decomp. Les vidages la montrent nulle en jeu ; aucun mot n'y
+  pointe. Si un jour une règle se comporte mal sans raison, regarder d'abord si le jeu y écrit.
+- Le bloc n'existe que si l'extension est chargée. Sans elle, aucun code ne le lit.
+
+## Essai dans Flycast (2026-12-21)
+
+Image de la phase 250, Labo en jeu (étage 0) : les huit mots 8C2B7D40..8C2B7D5C valent `01010101`. Le talon a posé le bloc, et rien ne l'écrase jusqu'au jeu.

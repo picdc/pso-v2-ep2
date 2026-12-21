@@ -315,3 +315,10 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] Quêtes 7-1 à 8-3 (phases 218 et 219, docs 336 et 337) : clés de la jungle (7-x), Gal Gryphon (7-5), récompenses converties
       (MUSASHI, YAMATO, PHOTON LAUNCHER, GUILTY LIGHT, MAHU), fin de la 8-3 (elle reste ouverte au Labo après `p_return_guild`).
       _Agent, Flycast, 2026-12-21 : 8-2 prise ; tas des étages 11 et 12 relevé (185 et 273 Ko au plus bas), vagues en partie._
+
+## Règles GC (phases 250 et suite, doc 370)
+
+Chaque règle a un octet en `8C2B7D40 + N` : 1 = règle GC (défaut), 0 = Ver.2. Pour comparer sans reconstruire :
+Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou reconstruire avec `--regle-off N`.
+
+- [ ] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.

@@ -858,3 +858,9 @@ Doc : `docs/dc/337-quetes-labo-4.md`. `tools/dc/zone219.py` reprend `zone218.py`
 `olga_flow_is_dead`, `qexit`, compteurs. Fonds marins par variante (8-2 met le bas à l'étage 12). Tas de la 8-2 estimé :
 176 et 197 Ko libres (seuil 150).
 - Image : contrôle OK ; dix-huit quêtes relues conformes ; `/PSO/EP2` 309/384. Pas encore vu dans Flycast.
+
+## Phase 250 — Bloc des règles GC (2026-12-21)
+
+Doc : `docs/dc/370-regles-gc.md`. 32 octets en 8C2B7D40 (zone libre de l'exécutable, nulle dans les 23 vidages), écrits
+par le talon : huit mots de `ext/regles250/core.json`. En-tête `ext/regles250/include/regles.h` (`regle(n)`).
+`tools/dc/regles250.py` : `--regle-off N`, appelé par `zone216.configure`. Test : `tests/test_regles250.py` (7).

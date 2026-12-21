@@ -643,3 +643,9 @@ TItemProShieldModel).
 - Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
 - ItemPMT : 29 248 octets sur 30 720. Extension : marge 211 776.
 - Les armes de rang S passent en dernier, en étude seulement (accord de la coordination).
+
+## 2026-12-21 — Phase 204 : place pour l'ItemPMT
+
+Doc : `docs/dc/322-place-itempmt.md`. Tampon 0x7800 → 0x9800 (mot 8C15840C), avant les objets hors zone et les mags.
+- Flycast, Olga Flow forme 2 (pire cas) : 436 800 octets libres, 8 192 de moins qu'avec l'image 203.
+- Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.

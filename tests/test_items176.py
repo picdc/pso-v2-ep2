@@ -61,7 +61,7 @@ def pmt():
 class Donnees(unittest.TestCase):
     def test_fiches(self):
         """Lecteur indépendant de l'outil : mêmes défauts que le disque d'origine, objets d'origine gardés à l'octet."""
-        with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x7800):           # agrandi en phase 187, voir test_tampon_de_la_table
+        with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x9800):           # agrandi en phases 187 et 204, voir test_tampon_de_la_table
             self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
         a, b = objets.pmt(), pmt()
         self.assertEqual(sorted(set(b.fiches) - set(a.fiches)), sorted(NEUFS))
@@ -208,7 +208,7 @@ class Extension(unittest.TestCase):
     def test_tampon_de_la_table(self):
         """L'ItemPMT tient dans le tampon que le jeu patché alloue."""
         taille, = struct.unpack_from("<I", built()[0], 0x8C15840C - 0x8C010000)
-        self.assertEqual(taille, 0x7800)
+        self.assertEqual(taille, 0x9800)
         self.assertLessEqual(len(objets.prs(fichiers()[0]["ITEMPMT.PRS"])), taille)
 
     def test_boutiques(self):

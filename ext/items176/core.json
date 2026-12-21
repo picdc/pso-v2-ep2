@@ -557,7 +557,7 @@
       "kind": "word",
       "at": "8C15840C",
       "expect": "00006800",
-      "value": "00007800",
+      "value": "00009800",
       "comment": "item_pmt_load : tampon de l'ItemPMT"
     },
     {

@@ -945,3 +945,19 @@ Docs : `docs/dc/391` à `393`. `ext/equilibrage271`, `tools/dc/equilibrage271.py
 Doc : `docs/dc/394-armes-rang-s-etude.md`. Sans code. Cinq types GC (A5 à A9) au-delà de la borne 0x89 du Ver.2, qui y lit
 un type encodé v2 ; proposition 0x89 à 0x8D. Spéciaux de rang S en data1[2] (GC), absents du Ver.2 ; effet GC à localiser.
 Découpage 275 à 279.
+
+## Phase 245 — Étude : Côte de nuit et Montagne _02 (2026-12-21)
+
+Doc : `docs/dc/359-cote-de-nuit-montagne-02-etude.md`. Rien n'est programmé.
+- Ni le jeu libre GC ni les quêtes du Labo ne les utilisent. Côte de nuit : 7 quêtes en ligne (événements, VR). Montagne _02 :
+  mode défi Ep2, stage 3.
+- La Côte de nuit est la Côte (mêmes rendu, collisions, textures) avec un autre ciel ; en quête, pas d'étage à trouver.
+- Proposition : attendre une quête ; nouvelle source de quêtes à demander à l'utilisateur.
+
+## Phase 246 — Étude : curseur de visée et carte en grand au style GC (2026-12-21)
+
+Doc : `docs/dc/360-curseur-carte-etude.md`. Rien n'est programmé.
+- Curseur : trois modèles GC (`bm_ply_lock_on_cursor.bml`) contre un modèle DC (8C2EE3B4) ; les couleurs suivent les boutons
+  de la palette, donc restent celles du DC (doc 284 §3).
+- Carte en grand : même fenêtre ; quatre icônes GC (L, R, flèches) et le cadre diffèrent.
+- Proposition : photos côte à côte d'abord, puis modèles du curseur, puis icônes.

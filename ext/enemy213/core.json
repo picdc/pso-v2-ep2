@@ -1,0 +1,8 @@
+{
+  "name": "enemy213-core",
+  "comment": "Phase 213 (docs/dc/331-sinow-zoa.md) : classe Sinow Zoa / Sinow Zele (0xE0) et paramètres de combat. Aucun branchement : ajouter { 0xE0, ext213_zoa_create, 250000.0f, 0 } et la paire ext213_zoa_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext213_bp_table : gc_none.cpp (ext.json) ou gc_data213.cpp, générée par tools/dc/enemy213.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zoa.cpp", "bp213.cpp"]
+}

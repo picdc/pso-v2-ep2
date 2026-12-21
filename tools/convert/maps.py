@@ -30,7 +30,7 @@ propres au GC (projection, texture indirecte, passe), sans équivalent DC.
 import math
 import struct
 
-from . import rel, gj, gj2nj, nj
+from . import rel, gj, gj2nj, nj, share
 
 # --- constantes (sens : docs/09-cartes.md) ---
 GC_FOG_OFF = 0x1
@@ -363,8 +363,11 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best', share_lists=True, split_floor=None):
+                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True):
         self.direct = direct
+        # share_models : un modèle GJ réutilisé par plusieurs objets n'est écrit qu'une fois (share.py) ;
+        # ces objets restent alors dans n.rel, le tampon de compilation va aux modèles propres (phase 198)
+        self.share_models = share_models
         self.share_lists = share_lists    # listes partagées entre sections, comme le GC et le DC              # répartit les statiques entre n.rel et d.rel comme le DC
         # direct_budget : taille du tampon de compilation de la zone (area_direct_compile_buffer_sizes) ;
         # au-delà, le jeu ne dessine plus les objets suivants (scene_compile_direct_objects) : ils
@@ -423,6 +426,14 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     # partage aussi ses listes, et ne compile qu'une fois une entrée statique (bit 0x100).
     plan = []
     shared = {}
+    reused = set()                        # objets dont un modèle GJ sert aussi à un autre objet
+    if opts.share_models:
+        users = {}
+        for o, tree in m.objects.items():
+            for ob in gj.walk(tree):
+                if ob.model is not None:
+                    users.setdefault(ob.model.off, set()).add(o)
+        reused = {o for us in users.values() if len(us) > 1 for o in us}
     for s in m.sections:
         sk = s.skey if opts.share_lists else ('s-', len(plan))
         ak = s.akey if opts.share_lists else ('a-', len(plan))
@@ -430,7 +441,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
             ns, ds = [], []
             for e in s.statics:
                 fl = entry_flags(e, uv_ids, anim_ids)
-                if opts.direct and static_goes_direct(e, fl):
+                if opts.direct and static_goes_direct(e, fl) and e.obj not in reused:
                     ds.append((e, DC_DIRECT | (fl & DC_FOG_OFF)))
                 else:
                     ns.append((e, fl))
@@ -504,6 +515,9 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
         d.put('4I', 0, 0, 0, 0)
         d.ptr(root + 8, secs)
         drel = d.rel(root)
+        if opts.share_models:
+            rep['d_rel_unshared'] = len(drel)
+            drel = share.share_models(drel)
         rep['d_rel_size'] = len(drel)
         rep['d_statics'] = sum(len(ds) for _, ds, _ in _uniq_plan(plan))
         rep['direct_compile_estimate'] = direct_compile_size_drel(drel)
@@ -578,6 +592,11 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
     n.ptr(root + 8, secs)
     n.ptr(root + 0xC, tl)
     nrel = n.rel(root)
+    if opts.share_models:
+        r = {}
+        rep['n_rel_unshared'] = len(nrel)
+        nrel = share.share_models(nrel, r)
+        rep.update(shared_models=r['share_shared'], reused_objects=len(reused))
     up = _uniq_plan(plan)
     rep.update(n_rel_size=len(nrel), n_statics=sum(len(ns) for ns, _, _ in up),
                anims=sum(len(an) for _, _, an in up), textures=len(m.texnames))

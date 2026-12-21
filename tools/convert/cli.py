@@ -235,7 +235,8 @@ def _textures_of(d):
 def cmd_map(a):
     o = maps.Opts(direct=not a.no_direct, max_vertices=a.max_vertices,
                   direct_budget=int(a.budget, 0) if a.budget else None,
-                  split_floor=[float(x) for x in a.split_floor.split(',')] if a.split_floor else None)
+                  split_floor=[float(x) for x in a.split_floor.split(',')] if a.split_floor else None,
+                  share_models=not getattr(a, 'no_share', False))
     rep = maps.convert_map(a.scene, a.base, a.outdir, opts=o, textures=not a.no_tex, tex_mode=a.tex_mode)
     n = rep.get('n_rel', {})
     print('sections %s, statiques n.rel %s, d.rel %s, animés %s, compilation directe estimée %s octets'
@@ -467,6 +468,7 @@ def main(argv=None):
     p.add_argument('base')
     p.add_argument('outdir')
     p.add_argument('--budget')
+    p.add_argument('--no-share', action='store_true', help='un modèle par objet, sans partage (avant la phase 198)')
     p.add_argument('--no-direct', action='store_true')
     p.add_argument('--no-tex', action='store_true')
     p.add_argument('--tex-mode', default='auto')

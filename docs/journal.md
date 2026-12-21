@@ -737,3 +737,10 @@ Doc : `docs/dc/329-flow.md`. Outil 030E68 ; combinaisons vers DARK BRIDGE (Rod �
 DARK METEOR attendent ces armes. Retour au butin : plus aucun rare retiré.
 - Flycast : Rod +75 → DARK BRIDGE (MST 900) ; grisé à MST 650.
 - Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 272.
+
+## 2026-12-21 — Phase 198 : modèles partagés dans les cartes
+
+Leviers G1 et G2 de l'étude 340. `tools/convert/share.py` : un modèle que le GC réutilise n'est écrit qu'une fois (hors
+défilement UV et animation de texture) ; le tampon de compilation va aux objets à modèles propres. Fonds marins haut :
+`N.REL` 1 254 848 → 571 072 ; la carte tient (518 880 octets libres sans ennemis, au lieu du retour au titre). Gol Dragon
++109 Ko. Images inchangées. Suite : 619 tests, 0 échec, 17 sautés. Doc `docs/dc/318-modeles-partages.md`.

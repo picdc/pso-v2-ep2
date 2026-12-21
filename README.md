@@ -97,7 +97,7 @@ python3 -I tools/convert/tests/test_roundtrip.py DOSSIER_DC   # allers-retours �
 ```sh
 python3 -I tools/convert/cli.py gj2nj MODÈLE.gj SORTIE.nj --png contrôle.png   # GJ -> chunk (F6)
 python3 -I tools/convert/tests/test_gj.py disc/extract/files DOSSIER_DC BROUILLON
-python3 -I tools/convert/cli.py map disc/extract/files/Scene map_jungle01_00 SORTIE/   # carte (F7)
+python3 -I tools/convert/cli.py map disc/extract/files/Scene map_jungle01_00 SORTIE/   # carte (F7)  ; modèles partagés par défaut, --no-share pour un modèle par objet (198)
 python3 -I tools/convert/tests/test_maps.py disc/extract/files DOSSIER_DC BROUILLON
 python3 -I tools/convert/cli.py se-add DC/SE_DUEL01.MLT GC/sound.bin GC/PsoV3.dol SORTIE.MLT \
     --set 16 --ids 0x4003AD00,0x4003A801       # bruitages GC -> banque DC (F8)

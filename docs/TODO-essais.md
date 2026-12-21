@@ -268,3 +268,8 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Parasitic gene "Flow" (phase 211, doc 329) : sur Rod +75 et plus, niveau 100, MST 900 → DARK BRIDGE.
       _Agent, Flycast, 2026-12-21 : grisé à MST 650, DARK BRIDGE à MST 900. Butin non vu._
+
+## Modèles partagés (phase 198)
+
+- [ ] Centre de contrôle, arènes de Gal Gryphon et Gol Dragon : décor identique, combat normal.
+

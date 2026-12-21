@@ -72,3 +72,6 @@ Dans chaque doc de phase : octets pris dans l'extension et mots du jeu modifiés
 À faire après les petites règles. Les monstres GC seuls rendraient l'Ultimate trop facile avec les armes de l'Enhancement Pack :
 hors ligne, 0,54 fois les PV et 0,25 fois la défense (doc 20 §7). Monstres, armes et butin doivent donc venir ensemble du GC.
 Des PNJ équipiers suivent : leur équipement et leurs dégâts sont à mesurer dans cet équilibre.
+Tables des joueurs aussi : la table d'attaque par classe diffère (RAcaseal : GC 1/5/730, DC 1/3/680 ; doc 343).
+Décider s'il faut porter la table du GC, voire toute PlyLevelTbl, avec le reste. Armes de rang S reportées ici
+(décision de l'utilisateur, 2026-12-21).

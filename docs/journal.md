@@ -826,3 +826,11 @@ ajouté à la réussite. `ext/zone216` : opcode F8BC, garde des drapeaux 0x42..0
 
 Selftest du talon au-delà de 256 mots (31e615e). Code des phases 230 et 231 dans `ZONE215_CODE` : −23 Ko au résident,
 −24 Ko de tas aux Fonds marins (216 Ko libres en bas). Doc `docs/dc/354-module-fonds-marins.md`.
+
+
+## 2026-12-21 — Doc 343 : écarts du banc GC/DC vérifiés
+
+Doc : `docs/dc/343-ecarts-banc.md` (coordination). Même unité de temps des deux côtés (2 retraces par trame). Ul Gibbon :
+19,0 ± 3,0 coups (GC) contre 18,2 ± 5,1 (DC) sur 5 400 trames : l'écart de la phase 220 était du bruit ; code comparé identique
+sauf la touche à la réception du saut arrière. ATP du joueur : champs différents (GC sans le min de la table) ; vrai petit écart
+de la table d'attaque de classe (RAcaseal GC 1/5/730, DC 1/3/680), noté pour les stats Ultimate (doc 21 §5).

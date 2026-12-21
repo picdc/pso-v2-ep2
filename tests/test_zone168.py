@@ -6,7 +6,7 @@ from unittest import mock
 
 from common import BASE, REPO, exe, needs, tool, u32
 from test_code_machine import USER, Machine, Script, extension, needs_build, needs_qemu
-from test_zone164 import Parcours as P164
+import test_zone164
 
 GC = REPO / "disc" / "extract" / "files"
 SETS = [GC / ("map_boss05jm" + n) for n in ("o.dat", "e.dat", ".evt")]
@@ -15,7 +15,7 @@ DEMO = 0x8C47FBC8                                        # demo_camera_models
 
 
 class Quete(unittest.TestCase):
-    run_label = P164.run_label
+    run_label = test_zone164.Parcours.run_label
 
     @classmethod
     def setUpClass(cls):

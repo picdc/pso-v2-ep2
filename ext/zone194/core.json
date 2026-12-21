@@ -1,0 +1,54 @@
+{
+  "name": "zone194-core",
+  "comment": "Phase 194 (docs/dc/314-labo.md) : le Labo, variante 1 de la ville. Les entrées 0 des tables map_variations_* sont posées par tools/dc/zone194.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone194.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C0208B0",
+      "expect": "8C177DDC",
+      "target": "ext194_intro_flag",
+      "comment": "réserve de TObjPlayer_reset_spawn_position (8C0206C4) : test du drapeau 11, quatre appels"
+    },
+    {
+      "kind": "word",
+      "at": "8C122E5C",
+      "expect": "8C1C1328",
+      "target": "ext194_air_cars",
+      "comment": "area_city_init : constructeur de TObjCityAirCar_Ctrl"
+    },
+    {
+      "kind": "word",
+      "at": "8C0215A4",
+      "expect": "8C2F2FE4",
+      "target": "ext194_return_point",
+      "comment": "retour à l'infirmerie après la mort (TObjPlayer)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4E54",
+      "expect": "8C290B08",
+      "target": "ext194_pipe_angles",
+      "comment": "player_take_telepipe_spawn_point : angles d'arrivée"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4E58",
+      "expect": "8C290AD8",
+      "target": "ext194_pipe_points",
+      "comment": "player_take_telepipe_spawn_point : points d'arrivée en ville"
+    },
+    {
+      "kind": "word",
+      "at": "8C122E4C",
+      "expect": "8C1AA55C",
+      "target": "ext194_bgm_cols",
+      "comment": "area_city_init : zones de musique de la ville"
+    }
+  ]
+}

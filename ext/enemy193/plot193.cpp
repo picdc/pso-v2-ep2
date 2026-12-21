@@ -83,8 +83,10 @@ long TObjPlayer_is_in_current_area(void *p);                          // 8C02C14
 // @sym 8C02C148 TObjPlayer_is_in_current_area
 OlgaEnemy *get_player_by_id(long id);                                 // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
-void enemy_award_experience(void *e);                                 // 8C012884
-// @sym 8C012884 enemy_award_experience
+void enemy_award_exp_and_request_drop(void *e);                       // 8C0129F4 : expérience, puis demande de butin (6x60)
+// @sym 8C0129F4 enemy_award_exp_and_request_drop
+void TObjEnemy_set_drop_rt_index(void *e, long i);                    // 8C05BC88
+// @sym 8C05BC88 TObjEnemy_set_drop_rt_index
 void enemy_send_state_6x0A(void *e, EnemyState *s);                   // 8C012E2C
 // @sym 8C012E2C enemy_send_state_6x0A
 void entity_send_set_entry_cleared(void *e);                          // 8C09EA34
@@ -359,10 +361,17 @@ static void finish(OlgaPlot *p) {                   // GC 802AAC24 : expérience
     EnemyState st;
     OlgaEnemy *pl = get_player_by_id(local_slot);
     if (pl) {
-        Vec3f saved = *(Vec3f *)((char *)p + 0x324);
+        // butin aux pieds du joueur, comme le GC (802AAC24) : enemy_request_item_drop (8C1633A0) lit la position +0x3C et la
+        // salle +0x2C ; enemy_award_experience, la position +0x324.
+        Vec3f saved = *(Vec3f *)((char *)p + 0x324), at = *(Vec3f *)((char *)p + 0x3C);
+        short room = *(short *)((char *)p + 0x2C);
         *(Vec3f *)((char *)p + 0x324) = pl->pos;
-        enemy_award_experience(p);
+        *(Vec3f *)((char *)p + 0x3C) = pl->pos;
+        *(short *)((char *)p + 0x2C) = *(short *)((char *)pl + 0x2C);
+        enemy_award_exp_and_request_drop(p);
         *(Vec3f *)((char *)p + 0x324) = saved;
+        *(Vec3f *)((char *)p + 0x3C) = at;
+        *(short *)((char *)p + 0x2C) = room;
     }
     st.flags = 0x800;
     st.f_04 = st.f_06 = 0;
@@ -521,6 +530,7 @@ void *ext193_plot_create(void *rec) {
         p->defeated = 1;
     enemy_reset_map_state_entry(p);
     TObjEnemy_init_position(p);
+    TObjEnemy_set_drop_rt_index(p, 0x4F);           // indice GC du butin d'Olga Flow : 0x4F (ItemPTl : taux 100 ; 0x4E : 0)
     p->e.entity_flags |= 0x2000000;               // ni cible ni collision (GC +0x30)
     ext193_plot_obj = p;
     p->child_next = 1;

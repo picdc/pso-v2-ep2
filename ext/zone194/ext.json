@@ -1,0 +1,11 @@
+{
+  "name": "zone194",
+  "comment": "Phase 194 : zone194.cpp seul ; sert aux tests (tests/test_zone194.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [],
+  "include": [
+    "core.json"
+  ]
+}

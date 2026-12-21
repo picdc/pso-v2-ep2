@@ -216,3 +216,10 @@ Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Anneaux de couleur (phase 203, doc 321) : BLUE, GREEN, YELLOW, PURPLE, WHITE, BLACK RING (01024F à 01027E) ; chacun montre
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
+
+## Labo, étage 0 de l'épisode 2 (phase 194)
+
+- [ ] Episode 2 hors ligne : départ à l'entrée du Labo ; guilde, banque, boutiques, infirmerie, tekker ; téléporteur vers le bureau
+  du Chef et retour ; téléporteur principal vers une zone ; retour par télépipe (devant les Luker) et après la mort.
+- [ ] Episode 1 : la ville reste Pioneer 2 (entretien du Principal compris pour un nouveau personnage).
+- [ ] Olga Flow lâche un objet à sa mort (correction de la phase 194).

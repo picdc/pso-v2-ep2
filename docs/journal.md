@@ -649,3 +649,10 @@ TItemProShieldModel).
 Doc : `docs/dc/322-place-itempmt.md`. Tampon 0x7800 → 0x9800 (mot 8C15840C), avant les objets hors zone et les mags.
 - Flycast, Olga Flow forme 2 (pire cas) : 436 800 octets libres, 8 192 de moins qu'avec l'image 203.
 - Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 194 : le Labo
+
+Le Labo du GC est la variante 1 de la ville : l'étage 0 du jeu libre de l'épisode 2 le choisit. 24 objets et 19 PNJ repris, retypés
+en PNJ du DC. Six mots de réserve détournés : entretien du Principal, voitures volantes, zones de musique, points de retour (mort,
+télépipe). Vu dans Flycast. Interruption par un redémarrage, reprise le même jour. Correction d'Olga Flow : demande de butin, indice
+0x4F (0x4E a un taux de 0 dans l'ItemPTl). Doc `docs/dc/314-labo.md`.

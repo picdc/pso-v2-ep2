@@ -406,6 +406,7 @@ def check_tables(reloc, img, say):
     return ok, sym
 
 
+CHANGED = {}                                            # {(zone, n° de FUNCS152): symbole attendu}, zones 0..0x11
 FUNCS152 = ["get_current_map_area", "area_get_direct_compile_buffer_size", "map_variations_get_pairs(z)",
             "area_allows_item_drops(z)", "remap_enemy_effect_se(0x30001)", "remap_enemy_se_id(0x30005, 0)"]
 
@@ -427,7 +428,11 @@ def qemu_test(work, reloc, sym, say):
     old_r = zone148.run_qemu(work / "qemu-old", orig, False)
     k = len(zone148.FUNCS)
     tab = lambda r, z: r[z * k:(z + 1) * k]
-    same = all(tab(new_r, z) == tab(old_r, z) for z in range(0x12))
+    olds = [list(tab(old_r, z)) for z in range(0x12)]
+    for (z, i), nm in CHANGED.items():                  # changements voulus d'une phase suivante (phase 194 : ville)
+        olds[z][i] = sym[nm]
+        say(f"  zone {z:#x} : {FUNCS152[i]} -> {nm} ({sym[nm]:08X}), changement voulu")
+    same = all(list(tab(new_r, z)) == olds[z] for z in range(0x12))
     got = tab(new_r, ZONE)
     t11 = tab(new_r, 0x11)
     want = [ZONE, DBUF, sym["ext152_map_pairs"], 1, t11[4], t11[5]]

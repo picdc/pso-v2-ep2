@@ -127,10 +127,15 @@ Image `zone216.py` sur master 5a6eb1e (chaîne 233 → 231 → 215 → 230, croc
 | Banque ouverte, dépôt, fermeture | la fiche reçoit la banque, mais 8C177E6C n'est **pas** appelé (marqueur intact) : les drapeaux de la fiche ne bougent pas |
 | Menu, « Quit Game », oui | 8C177E6C appelé (marqueur écrasé) ; la fiche garde 0x19 / 0x80 alors que la quête les avait effacés |
 | Personnage rechargé | progression revenue : 0x19 / 0x80 |
+| Seconde partie : « Skip conversation? », non | présentation du chef jouée jusqu'au bout ; 0x4A posé (octet 9 = 0x20) |
+| Parler à l'aide (bureau du chef) | « Go down the slope, turn left, and you will… » (texte de la quête) |
+| Joueur sorti du bureau par téléport | le script réagit : « Hey, hunter, where do you think you're going? » |
 
 - Correction de l'étude : fermer la banque ne sauve pas les drapeaux de quête (mesuré). « Quitter » le fait.
 - Après « quitter », `ext216_snap_on` reste à 1 ; sans effet : l'enrobage demande aussi une quête en cours, et le début de
   la quête suivante reprend un instantané.
 
-Pas vu : la quête jouée jusqu'au bout (Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213) ; la fin de
+Pas vu (le banc ne marche pas à pied d'une salle à l'autre ; un téléport laisse le décor noir) : la quête jouée jusqu'au bout (Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213) ; la fin de
 quête normale (`ext216_quest_hook(0)`) ; les noms Ep2 au téléporteur en quête.
+- « Skip conversation? » s'affiche sans les choix Oui / Non visibles ; A choisit la première réponse. À revoir (fenêtre de choix
+  du DC, opcode de la question).

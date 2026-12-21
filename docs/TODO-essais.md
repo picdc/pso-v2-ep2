@@ -308,4 +308,5 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 ## Quêtes du Labo (phase 216)
 
 - [ ] 5-1 jouée jusqu'au bout : Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213 posé, progression revenue.
-      _Agent, Flycast, 2026-12-21 : menu, départ, garde des drapeaux au « quitter » et au rechargement vus. Fin non jouée._
+      _Agent, Flycast, 2026-12-21 : menu, départ, présentation du chef (0x4A), aide, garde des drapeaux au « quitter » et au
+      rechargement vus. Fin non jouée : il faut marcher du Labo au Temple (le banc ne sait pas). « Skip conversation? » sans choix visibles._

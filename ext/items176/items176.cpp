@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 55, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 57, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -90,6 +90,8 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x0E, 4, 0x117, 0x11E, 1, 2, 6, 5, 7, 8, 0 },   // DEMOLITION COMET
     { 0x06, 8, 0x118, 0x11F, 1, -1, -1, -1, -1, -1, 2 },   // RUBY BULLET
     { 0x56, 1, 0x128, 0x12F, -1, -1, 2, 1, -1, -1, 0 },   // FATSIA (phase 210)
+    { 0x02, 18, 0x129, 0x130, 1, -1, 4, 3, -1, -1, 0 },   // DARK FLOW (phase 212)
+    { 0x09, 8, 0x12A, 0x131, -1, -1, -1, -1, -1, -1, 0 },   // DARK METEOR (phase 212)
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {

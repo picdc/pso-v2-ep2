@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x335
+FIRST, LAST = 0x254, 0x337
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -50,6 +50,7 @@ MAGS_209 = [(2, 0x39 + k, 0) for k in range(9)]                       # mags du 
 NEUFS += MAGS_209
 NEUFS += [(0, 0x56, 1)]                                               # FATSIA (210)
 NEUFS += [(3, 14, 0x68)]                                              # Parasitic gene "Flow" (211)
+NEUFS += [(0, 0x02, 18), (0, 0x09, 8)]                                # DARK FLOW, DARK METEOR (212)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -97,7 +98,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 69, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 71, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -109,7 +110,7 @@ class Donnees(unittest.TestCase):
         # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
         # les mags de la phase 209 prennent leurs entrées dans mag209.cpp, contrôlé par l'outil
         autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207 + MAGS_209)]
-        self.assertEqual(autres, [f"archives : {objets.MODELES + 69} et {objets.TEXTURES + 69} fichiers"])
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 71} et {objets.TEXTURES + 71} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -148,7 +149,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 88)
+        self.assertEqual(len(g), 91)
 
 
 @functools.lru_cache(None)
@@ -194,11 +195,12 @@ class Extension(unittest.TestCase):
         """Chaque variante neuve est trouvée ; celles du jeu, jamais."""
         img, seg, sym = built()
         s = Script()
-        codes = [c[1:] for c in ARMES] + [(1, 7), (2, 7), (2, 18), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 24)]
+        tardives = [(0x56, 1), (2, 18), (9, 8)]                                      # FATSIA (210), DARK FLOW, DARK METEOR (212)
+        codes = [c[1:] for c in ARMES] + tardives + [(1, 7), (2, 7), (2, 19), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 24)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
         r = Machine(img, {}, seg).run(s)
-        n = len(ARMES)
+        n = len(ARMES) + len(tardives)
         self.assertTrue(all(r[:n]) and len(set(r[:n])) == n)
         self.assertEqual(r[n:], [0] * 8)
 
@@ -296,7 +298,7 @@ class Extension(unittest.TestCase):
                (0x62, [(1, (2, 0x31, 60, 0, 0))], 70, 1, 1), (0x62, [(1, (2, 0x31, 59, 0, 0))], 70, 1, 0),   # MASTER SYSTEM
                (0x5E, [(1, (2, 0x2F, 100, 0, 0))], 1, 1, 1),
                (0x68, [(6, (0, 0x0B, 0, 75, 0))], 100, 1, 1), (0x68, [(6, (0, 0x0B, 0, 74, 0))], 100, 1, 0),   # Flow : Rod +75 (211)
-               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 99, 1, 0), (0x68, [(6, (0, 0x02, 0, 50, 0))], 200, 1, 0)]   # niveau 100 ; Sword : plus tard                                                 # Devil : DEVIL'S WING -> TAIL
+               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 99, 1, 0), (0x68, [(6, (0, 0x02, 0, 50, 0))], 200, 1, 1)]   # niveau 100 ; Sword +50 → DARK FLOW (212)                                                 # Devil : DEVIL'S WING -> TAIL
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)

@@ -91,7 +91,7 @@ SAME_LOOK = [(g, 1, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]           # B
 KEEPSAKES = [(g, v, 0x42 + k) for k, (g, v) in enumerate(
     [(0x10, v) for v in range(3)] + [(0x14, v) for v in (0, 1, *range(3, 12))] + [(0x16, v) for v in range(7)] + [(0x17, v) for v in range(5)])]
 PHOTON_DROP_CLASS = 0x1A                                                    # classe d'outil du butin GC remplacée par Photon Drop
-COMBI_LATER = {(0, 0x9D, 0), (0, 0x9E, 0)}                                   # pas encore portées : DARK FLOW, DARK METEOR (Parasitic gene "Flow")
+COMBI_LATER = set()                                                          # pièces de combinaison pas encore portées (aucune depuis la phase 212)
 PARTS, PARTS_GROUP = [(0x0C + k, 0x09 + k) for k in range(8)], 0x0D        # Gi Gue's body … Rappy's Wing (phase 200), sans usage
 PMT_SIZE, PMT_AT = 0x9800, "8C15840C"                                       # tampon de l'ItemPMT : 0x6800 à l'origine, 0x7800 (187), 0x9800 (204)
 # cellules de mag du GC (phase 208) : combinaisons sur le mag équipé ; puis le Christmas Present (groupe GC, variante GC, variante DC)
@@ -109,7 +109,9 @@ MAG_FALLBACK, MAG_FALLBACK_GC = 0x39, 0x42                                  # ra
 GC_MAG_MODELS, GC_MAG_TEXTURES = 0xC7, 0xDC                                 # GC 8043E0B8 / 8043E0C0 : premières entrées des mags dans les archives
 MAG_LEVEL100_AT = 0x8043E138                                                # GC : table de 18 types (FUN_80111b5c), lue dans PsoV3.dol
 # armes ajoutées après la phase 209 (en fin d'ids et d'archives) : FATSIA (phase 210), variante 1 de PLANTAIN LEAF
-LATE_WEAPONS = [(0x56, 1, 0x56, 1)]
+LATE_WEAPONS = [(0x56, 1, 0x56, 1),
+                (0x9D, 0, 0x02, 18), (0x9E, 0, 0x09, 8)]                     # DARK FLOW (épée), DARK METEOR (Shot) : phase 212
+LATE_BEFORE_FLOW = 1                                                        # ids : FATSIA, puis la Flow (211), puis les autres
 SHOP_WEAPONS = 54                                                           # armes de la table vendues en boutique (avant LATE_WEAPONS)
 MST_BOOST = 5                                                               # bonus de MST : champ « mst » du GC, entrée stat_boost (5, 0, n, 0) du DC
 LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
@@ -191,8 +193,9 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in CELLS]
             + [((3, TOOL_GROUP, XMAS[2]), gc_tool, (XMAS[1], XMAS[0]))]
             + [((2, t, 0), gc_mag, (t,)) for t in MAGS]
-            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS]
-            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS211])
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[:LATE_BEFORE_FLOW]]
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS211]
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[LATE_BEFORE_FLOW:]])
 
 
 def ids():

@@ -48,10 +48,20 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 155, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
+enum { COMBIS = 165, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
        TOOLS2_FIRST = 0x5C, TOOLS2 = 13, XMAS = 0x67, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
+    { 0x68, { 0x00, 0x02, 0x00 }, { 0x00, 0x02, 0x12 }, 46, 100 },    // Parasitic gene "Flow" : Sword -> DARK FLOW
+    { 0x68, { 0x00, 0x02, 0x01 }, { 0x00, 0x02, 0x12 }, 32, 110 },    // Parasitic gene "Flow" : Gigush -> DARK FLOW
+    { 0x68, { 0x00, 0x02, 0x02 }, { 0x00, 0x02, 0x12 }, 18, 120 },    // Parasitic gene "Flow" : Breaker -> DARK FLOW
+    { 0x68, { 0x00, 0x02, 0x03 }, { 0x00, 0x02, 0x12 }, 16, 130 },    // Parasitic gene "Flow" : Claymore -> DARK FLOW
+    { 0x68, { 0x00, 0x02, 0x04 }, { 0x00, 0x02, 0x12 }, 10, 140 },    // Parasitic gene "Flow" : Calibur -> DARK FLOW
+    { 0x68, { 0x00, 0x09, 0x00 }, { 0x00, 0x09, 0x08 }, 20, 100 },    // Parasitic gene "Flow" : Shot -> DARK METEOR
+    { 0x68, { 0x00, 0x09, 0x01 }, { 0x00, 0x09, 0x08 }, 20, 110 },    // Parasitic gene "Flow" : Spread -> DARK METEOR
+    { 0x68, { 0x00, 0x09, 0x02 }, { 0x00, 0x09, 0x08 }, 15, 120 },    // Parasitic gene "Flow" : Cannon -> DARK METEOR
+    { 0x68, { 0x00, 0x09, 0x03 }, { 0x00, 0x09, 0x08 }, 15, 130 },    // Parasitic gene "Flow" : Launcher -> DARK METEOR
+    { 0x68, { 0x00, 0x09, 0x04 }, { 0x00, 0x09, 0x08 }, 10, 140 },    // Parasitic gene "Flow" : Arms -> DARK METEOR
     { 0x68, { 0x00, 0x0B, 0x00 }, { 0x00, 0x0B, 0x07 }, 75, 100 },    // Parasitic gene "Flow" : Rod -> DARK BRIDGE
     { 0x68, { 0x00, 0x0B, 0x01 }, { 0x00, 0x0B, 0x07 }, 50, 110 },    // Parasitic gene "Flow" : Pole -> DARK BRIDGE
     { 0x68, { 0x00, 0x0B, 0x02 }, { 0x00, 0x0B, 0x07 }, 30, 120 },    // Parasitic gene "Flow" : Pillar -> DARK BRIDGE

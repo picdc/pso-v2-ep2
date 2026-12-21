@@ -744,3 +744,10 @@ Leviers G1 et G2 de l'étude 340. `tools/convert/share.py` : un modèle que le G
 défilement UV et animation de texture) ; le tampon de compilation va aux objets à modèles propres. Fonds marins haut :
 `N.REL` 1 254 848 → 571 072 ; la carte tient (518 880 octets libres sans ennemis, au lieu du retour au titre). Gol Dragon
 +109 Ko. Images inchangées. Suite : 619 tests, 0 échec, 17 sautés. Doc `docs/dc/318-modeles-partages.md`.
+
+## 2026-12-21 — Phase 212 : DARK FLOW et DARK METEOR
+
+Doc : `docs/dc/330-dark-flow-meteor.md`. Variantes 000212 et 000908 ; lignes Flow rétablies (165). Image de la chaîne
+complète (`zone197.py`) : les phases 208 à 211 avaient été construites par `zone193.py`, sans 194 à 197 (marges corrigées).
+- Flycast : DARK FLOW et DARK METEOR obtenues par la Flow, modèles vus.
+- Suite : 615 tests, 0 échec, 17 sautés ; image zone197.py contrôlée, marge 203 744.

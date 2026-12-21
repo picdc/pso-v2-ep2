@@ -19,8 +19,8 @@ _2026-12-21. Étude : doc 376 §4, §5. Option : doc 377 (`gc_any()`)._
 
 - Bonus de stats : réindexés par contenu (`boost`), un ajout en fin de table s'il manque.
 - MST d'une arme GC (champ V3) : un bonus de stat 5, comme pour les armes ajoutées, si l'arme n'a pas d'autre bonus.
-  7 armes ont les deux. Leur MST est perdue : 002300, 004F00, 005000, 005100, 005300, 005400, 005800. Elle est à
-  reprendre en phase 271.
+  7 armes ont les deux : 002300, 004F00, 005000, 005100, 005300, 005400, 005800. Depuis la phase 271 (doc 391), leur MST
+  va dans la seconde case de l'entrée, lue par `ext271_mst`.
 - Fiche DC partagée par plusieurs codes, avec des valeurs GC différentes : gardée. Un seul cas, 001000.
 - `check_pmt` relit tout : les lignes communes sont conformes au GC, les autres objets du DC identiques.
 

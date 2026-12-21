@@ -1,0 +1,278 @@
+"""Phases 271 à 273 : MST des armes, niveaux max de technique, bonus de technique des armes (ext/equilibrage271,
+tools/dc/equilibrage271.py, docs/dc/391 à 393). Liés seulement en --equilibrage gc."""
+import functools
+import json
+import pathlib
+import struct
+import sys
+import tempfile
+import types
+import unittest
+
+from common import DECOMP, REPO, needs, tool
+from test_code_machine import USER, Machine, Script, _run, needs_build, needs_qemu
+from test_donnees_lecture import SOURCE, disque
+from test_items176 import preparer
+
+GC = REPO / "disc" / "extract" / "files"
+EXT = REPO / "ext" / "equilibrage271"
+ITEMS = REPO / "ext" / "items176" / "core.json"
+DEUX_BONUS = ["002300", "004f00", "005000", "005100", "005300", "005400", "005800"]
+f32 = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
+fl = lambda r: struct.unpack("<f", struct.pack("<I", r))[0]
+
+
+@functools.lru_cache(None)
+def mods():
+    it = tool("items176")
+    return it, it._load("equilibrage271"), it._load("equilibrage")
+
+
+def manifest():
+    return json.loads((EXT / "core.json").read_text(encoding="utf-8"))
+
+
+class Manifeste(unittest.TestCase):
+    def test_detours_et_motifs(self):
+        """Trois fonctions recompilées de leur preuve, chaque motif trouvé une fois, détournées vers leur copie."""
+        m = manifest()
+        pf = {p["orig"]: p for p in m["proof_functions"]}
+        self.assertEqual(sorted(pf), ["8C0B3C58", "8C16380C", "8C1C85FC"])
+        self.assertEqual({h["at"]: h["target"] for h in m["hooks"]}, {k: p["label"] for k, p in pf.items()})
+        for p in pf.values():
+            text = (DECOMP / p["proof"]).read_text()
+            for e in p["edits"]:
+                self.assertEqual(text.count(e["find"]), 1, e["find"])
+                text = text.replace(e["find"], e["replace"])
+        self.assertIn("x->s2 += ext271_mst(item_pmt_get_stat_boost(0, i->sub, i->_x));", json.dumps(pf["8C1C85FC"]))
+        self.assertIn("ext272_refused(p, d->data1[4], d->data1[2])", json.dumps(pf["8C16380C"]))
+        self.assertIn("ext273_power(owner, 9, params.power)", json.dumps(pf["8C0B3C58"]))
+
+    def test_aucun_autre_detour_sur_ces_fonctions(self):
+        """Les trois adresses ne sont détournées par aucun autre manifeste d'ext/."""
+        for p in sorted((REPO / "ext").rglob("*.json")):
+            if p.parent == EXT:
+                continue
+            t = p.read_text(encoding="utf-8", errors="replace")
+            for a in ("8C1C85FC", "8C16380C", "8C0B3C58"):
+                self.assertNotIn(f'"at": "{a}"', t, p)
+
+    def copie(self, src):
+        _it, eq, _e = mods()
+        with tempfile.TemporaryDirectory() as d:
+            out = eq.items_copy(d, [REPO / "ext/regles250/core.json", src])
+            self.assertEqual(out[0], REPO / "ext/regles250/core.json")
+            return json.loads(pathlib.Path(out[1]).read_text(encoding="utf-8"))
+
+    def test_copie_d_items176(self):
+        """8C1C93B8 : un motif de plus (un seul détour) ; ext183_power -> ext273_power ; le curseur vers ext273."""
+        man, orig = self.copie(ITEMS), json.loads(ITEMS.read_text(encoding="utf-8"))
+        usage = [f for f in man["proof_functions"] if f["orig"] == "8C1C93B8"][0]
+        first = [f for f in orig["proof_functions"] if f["orig"] == "8C1C93B8"][0]["edits"]
+        self.assertEqual(usage["edits"][:len(first)], first)
+        self.assertEqual(usage["edits"][-2:], mods()[1].USAGE_EDITS)
+        text = (DECOMP / usage["proof"]).read_text()
+        for e in usage["edits"]:
+            self.assertEqual(text.count(e["find"]), 1, e["find"])
+            text = text.replace(e["find"], e["replace"])
+        self.assertNotIn("lv > 14", text[text.index("_item_test_usage_flags"):])
+        self.assertEqual(len([h for h in man["hooks"] if h["at"] == "8C1C93B8"]), 1)
+        self.assertNotIn("ext183_power(", json.dumps(man["proof_functions"]))
+        self.assertEqual(json.dumps(man["proof_functions"]).count("ext273_power(owner"), 9)
+        self.assertEqual([h["target"] for h in man["hooks"] if h["at"] == "8C0DA17C"], ["ext273_lockon_configure"])
+        self.assertTrue(all(pathlib.Path(s).is_absolute() and pathlib.Path(s).exists() for s in man["sources"] + man["include"]))
+        rest = lambda m: [h for h in m["hooks"] if h["at"] != "8C0DA17C"]
+        self.assertEqual(rest(man), rest(orig))
+
+    def test_copie_apres_le_rabarta(self):
+        """Après la fusion du Rabarta de Lieux (regles236.merge_rabarta), la copie part de la sienne."""
+        r = tool("regles236")
+        keep = list(r.zone154.INCLUDES)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                r.zone154.INCLUDES[:] = [ITEMS]
+                r.merge_rabarta(d)
+                src = r.zone154.INCLUDES[0]
+                self.assertNotEqual(src, ITEMS)
+                man = self.copie(src)
+        finally:
+            r.zone154.INCLUDES[:] = keep
+        self.assertTrue(man["name"].endswith("+regle240+equilibrage271"))
+        rab = [f for f in man["proof_functions"] if f["orig"] == "8C0B7AF0"][0]
+        self.assertIn("ext240_niveau(level, effect_level)", json.dumps(rab["edits"]))
+        self.assertIn("ext273_power(owner, 5, params.power)", json.dumps(rab["edits"]))
+
+    def test_ep_rien_gc_tout(self):
+        """En ep : ni manifeste ni retouche (image d'aujourd'hui). En gc : les deux, une fois."""
+        _it, eq, e = mods()
+        keep = e.RAW
+        z = types.SimpleNamespace(INCLUDES=[], MANIFEST_EDITS=[])
+        try:
+            e.set_choice("ep")
+            self.assertFalse(eq.configure("/nonexistent", z))
+            self.assertEqual((z.INCLUDES, z.MANIFEST_EDITS), ([], []))
+            e.set_choice("gc:U")
+            self.assertTrue(eq.configure("/nonexistent", z))
+            eq.configure("/nonexistent", z)
+            self.assertEqual((z.INCLUDES, z.MANIFEST_EDITS), ([eq.CORE], [eq.items_copy]))
+        finally:
+            e.set_choice(keep)
+
+    def test_branchements(self):
+        z216 = (REPO / "tools/dc/zone216.py").read_text(encoding="utf-8")
+        self.assertIn("    equilibrage.configure(work)                      # phase 257 : --equilibrage ep|gc|gc:LISTE\n"
+                      "    equilibrage271.configure(work, zone154)", z216)
+        z154 = (REPO / "tools/dc/zone154.py").read_text(encoding="utf-8")
+        self.assertIn("    for edit in MANIFEST_EDITS:\n        includes = edit(work, includes)\n", z154)
+
+
+class Donnees(unittest.TestCase):
+    def test_boost_with_mst(self):
+        it = mods()[0]
+        self.assertEqual(it.boost_with_mst((0, 0, 0, 0), 30), (5, 0, 30, 0))
+        self.assertEqual(it.boost_with_mst((3, 0, 40, 0), 30), (3, 5, 40, 30))
+        self.assertEqual(it.boost_with_mst((3, 0, 40, 0), 0), (3, 0, 40, 0))
+        with self.assertRaises(SystemExit):
+            it.boost_with_mst((7, 11, 5, 15), 10)
+
+    @needs(SOURCE, GC)
+    def test_tables_du_gc(self):
+        """Tables de eq272.cpp et eq273.cpp conformes à l'ItemPMT du GC ; les sept armes à deux bonus gardent leur MST."""
+        it, eq, _e = mods()
+        sys.path.insert(0, str(REPO / "tools"))
+        C = it.w146.converters(REPO)
+        gcd = it.w146.GcDisc(str(GC))
+        raw = C["prs"].decompress(gcd.read("ItemPMT.prs"))
+        gc = C["itempmt"].parse(raw, True)
+        read = lambda n: disque().lire(n.rsplit("/", 1)[1])
+        old, pr = read("PSO/ITEMPMT.PRS"), [read(f"PSO/TEXTENGLISH.PR{k}") for k in (2, 3)]
+        code = it.loot_code_map(C, gc, old, pr, gcd.read("TextEnglish.pr2"))
+        self.assertIn("24 armes à bonus de technique", eq.check(C, raw, gc, code))
+        self.assertEqual(eq.max_tech(raw)[16][:2], [4, 6])                  # Anti : HUmar 5, HUnewearl 7
+        common = it.common_codes(C, gc, old, pr, gcd.read("TextEnglish.pr2"))
+        notes = []
+        body = it.build_pmt(C, old, gc, common, notes.append)
+        self.assertTrue(any(f"MST en seconde case (arme à deux bonus, phase 271) : {DEUX_BONUS}" in n for n in notes), notes)
+        P = C["itempmt"]
+        m = P.parse(body, False)
+        sb, idx = P.blob_elements(m, "stat_boost"), P._code_index(m)
+        for k in DEUX_BONUS:
+            e = sb[idx[tuple(bytes.fromhex(k))]["stat_boost"]]
+            self.assertEqual(e[1], 5, k)
+            self.assertEqual(e[3], P._code_index(gc)[tuple(bytes.fromhex(k))]["mst"], k)
+        dc = P.parse(C["prs"].decompress(old), False)
+        self.assertFalse([e for e in P.blob_elements(dc, "stat_boost") if e[1] == 5])   # le disque : aucune seconde case MST
+
+
+@functools.lru_cache(None)
+def built():
+    """ext/items176 (copie de travail retouchée) et ext/equilibrage271 liés ensemble, branchements posés."""
+    _it, eq, _e = mods()
+    with tempfile.TemporaryDirectory() as d:
+        d = pathlib.Path(d)
+        inc = eq.items_copy(d, [ITEMS])
+        core = json.loads(ITEMS.read_text(encoding="utf-8"))
+        g = {"name": "t271", "base": core["base"], "limit": core["limit"], "stub_at": core["stub_at"], "sources": [],
+             "hooks": [], "include": [str(inc[0]), str(eq.CORE)]}
+        (d / "all.json").write_text(json.dumps(g))
+        _run(["python3", "-I", str(REPO / "tools/dc/extension.py"), str(d / "all.json"), "--out", str(d / "o")])
+        o = d / "o"
+        sym = {x.split()[1].lstrip("_"): int(x.split()[0], 16) for x in (o / "ext.map").read_text().splitlines()}
+        pk, img = (o / "package.bin").read_bytes(), bytearray((o / "exe.bin").read_bytes())
+    _m, _v, base, _size, bss, _c, n, _z = struct.unpack_from("<8I", pk)
+    for a, v in struct.iter_unpack("<II", pk[32:32 + 8 * n]):
+        struct.pack_into("<I", img, a - 0x8C010000, v)
+    return bytes(img), {base: pk[32 + 8 * n:] + bytes(bss)}, sym
+
+
+@needs_qemu
+@needs_build
+class Extension(unittest.TestCase):
+    def test_mst_seconde_case(self):
+        """ext271_mst : la seconde case si c'est la MST (5), sinon rien ; la copie de 8C1C85FC l'ajoute à la MST."""
+        img, seg, sym = built()
+        b = USER + 0x100
+        s = Script()
+        for e in ((3, 5, 45, 55), (3, 0, 45, 0), (7, 11, 5, 15), (5, 0, 30, 0), (1, 2, 10, 10)):
+            s.data(b, struct.pack("<BBHH", *e)).call(sym["ext271_mst"], b)
+        s.call(sym["ext271_mst"], 0)
+        self.assertEqual(Machine(img, {}, seg).run(s), [55, 0, 0, 0, 0, 0])
+        # item_compute_stat_bonuses détourné : arme 00 4F 00, fiche ATP 0, bonus (3, 5, 45, 55) -> EVP +45, MST +55
+        self.assertEqual(struct.unpack_from("<4HI", img, 0x8C1C85FC - 0x8C010000)[4], sym["ext271_item_compute_stat_bonuses"])
+        item, pmt, boost, a, dd, x = (USER + 0x200 + 0x40 * k for k in range(6))
+        m = Machine(img, {0x8C1C7BC0: (pmt, False), 0x8C158BC8: (boost, False), 0x8C021EF8: (USER, False)}, seg)
+        s = Script().fill(USER, 0, 0x400).data(item, bytes([0, 0x4F, 0, 0])).data(boost, struct.pack("<BBHH", 3, 5, 45, 55))
+        # relais : x et r (0) sur la pile, comme les 5e et 6e arguments
+        relais = struct.pack("<12H2I", 0x4F22, 0xE000, 0x2F06, 0xD004, 0x2F06, 0xD104, 0x410B, 0x0009, 0x7F08, 0x4F26,
+                             0x000B, 0x0009, x, 0x8C1C85FC)
+        for k, (v,) in enumerate(struct.iter_unpack("<I", relais)):
+            s.w32(USER + 0x1000 + 4 * k, v)
+        r = m.run(s.call(USER + 0x1000, item, USER, a, dd).dump(x, 4).dump(dd, 2))
+        self.assertEqual(struct.unpack("<hh", struct.pack("<I", r[1]))[1], 55)                  # x->s2 : MST
+        self.assertEqual(struct.unpack("<h", r[2])[0], 45)                   # d->evp
+
+    def test_niveaux_max(self):
+        """ext272_refused : la table du GC pour chaque classe et chaque technique (niveau max permis, le suivant refusé)."""
+        img, seg, sym = built()
+        table = mods()[1].source_max_tech()
+        for c in range(12):
+            s = Script()
+            for t in range(19):
+                mx = table[t][c]
+                s.call(sym["ext272_refused"], USER, t, 0 if mx == 255 else mx).call(sym["ext272_refused"], USER, t, 0 if mx == 255 else mx + 1)
+            r = Machine(img, {0x8C02C320: (c, False)}, seg).run(s)
+            want = [x for t in range(19) for x in ((1, 1) if table[t][c] == 255 else (0, 1))]
+            self.assertEqual(r, want, c)
+        r = Machine(img, {0x8C02C320: (0, False)}, seg).run(Script().call(sym["ext272_refused"], USER, 19, 0))
+        self.assertEqual(r, [1])
+
+    def puissance(self, arme, merge, tech, pid=0):
+        img, seg, sym = built()
+        joueur, stats, relais = USER, USER + 0x1E00, USER + 0x1F00
+        s = Script()
+        o = preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+        s.w32(joueur + 0x20, pid).w32(joueur + 0x184, stats).w32(stats, 400 << 16)
+        if merge:
+            sh = o + 0x180 * 2
+            s.w32(sh + 0x18, USER + 0x1000).w32(sh + 0x138, merge).w32(sh + 0x13C, joueur)
+            s.call(sym["ext183_setup"], sh, keep=False).w32(joueur + 0xBCC + 8, sh)
+        code = struct.pack("<10HI", 0x4F22, 0x465A, 0xF40D, 0xD003, 0x400B, 9, 0x4F26, 0xF01D, 0x000B, 0x005A, sym["ext273_power"])
+        for k, (v,) in enumerate(struct.iter_unpack("<I", code)):
+            s.w32(relais + 4 * k, v)
+        m = Machine(img, {0x8C021EF8: (joueur, False)}, seg)
+        return fl(m.run(s.call(relais, joueur, tech, f32(100.0)))[0])
+
+    def test_gain_de_l_arme(self):
+        """Puissance x : 100 + (100 + 400 x 0,5) x gain ; l'arme et le MERGE s'ajoutent, comme GC 8022BE64."""
+        agni, bridge, nei = (0, 0x0C, 0x04, 0, 0), (0, 0x0B, 0x07, 0, 0), (0, 0x0D, 0x04, 0, 0)
+        cas = [(agni, 0, 0, 160.0), (agni, 0, 2, 160.0), (agni, 0, 3, 100.0), (bridge, 0, 9, 160.0), (bridge, 0, 18, 400.0),
+               (nei, 0, 6, 160.0), (nei, 0, 7, 100.0), (None, 0, 0, 100.0), ((0, 0x0C, 0x03, 0, 0), 0, 0, 100.0),
+               ((1, 0x0C, 0x04, 0, 0), 0, 0, 100.0), (agni, 0x44, 0, 250.0), (None, 0x44, 0, 190.0), (agni, 0x44, 1, 160.0)]
+        for arme, merge, tech, voulu in cas:
+            self.assertAlmostEqual(self.puissance(arme, merge, tech), voulu, 3, (arme, merge, tech))
+        self.assertEqual(self.puissance(agni, 0, 0, pid=4), 100.0)          # un monstre : rien
+
+    def test_curseur(self):
+        """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""
+        img, seg, sym = built()
+        self.assertEqual(struct.unpack_from("<I", img, 0x8C0DA17C - 0x8C010000)[0], sym["ext273_lockon_configure"])
+        joueur, curseur, relais = USER, USER + 0x1C00, USER + 0x1F00
+        m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C0D98CC: (0, False)}, seg)
+        for arme, merge, tech, voulu in (((0, 0x3A, 0, 0, 0), 0, 15, 395.0), ((0, 0x3A, 0, 0, 0), 0x3F, 15, 590.0),
+                                         ((0, 0x3A, 0, 0, 0), 0, 13, 200.0), ((0, 0x58, 0, 0, 0), 0, 13, 395.0), (None, 0, 15, 200.0)):
+            s = Script()
+            o = preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+            if merge:
+                sh = o + 0x180 * 2
+                s.w32(sh + 0x18, USER + 0x1000).w32(sh + 0x138, merge).w32(sh + 0x13C, joueur)
+                s.call(sym["ext183_setup"], sh, keep=False).w32(joueur + 0xBCC + 12, sh)
+            s.w32(curseur + 0x40 + 2 * 0xFC + 0x2C, f32(200.0)).w32(curseur + 0x40 + 2 * 0xFC + 0x40, f32(5.0))
+            for k, (v,) in enumerate(struct.iter_unpack("<I", struct.pack("<10HI", 0x4F22, 0xE000 | tech, 0x2F06, 0xD003, 0x400B,
+                                                                          9, 0x7F04, 0x4F26, 0x000B, 9, sym["ext273_lockon_configure"]))):
+                s.w32(relais + 4 * k, v)
+            r, = m.run(s.call(relais, curseur, joueur, 2, 3, keep=False).dump(curseur + 0x40 + 2 * 0xFC + 0x2C, 4))
+            self.assertEqual(fl(r), voulu, (arme, merge, tech))
+
+
+if __name__ == "__main__":
+    unittest.main()

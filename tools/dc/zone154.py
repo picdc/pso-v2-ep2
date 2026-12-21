@@ -99,6 +99,7 @@ OBJ_HEAP_FREE_MIN = 213960           # docs/11 §2.2 : obj_heap libre le plus ba
 # Réglages d'une phase qui corrige cette image (tools/dc/zone161.py) ; vides : l'image de la phase 154
 CORE = EXT / "core.json"             # manifeste des tables et des lots
 INCLUDES = []                        # autres manifestes à lier
+MANIFEST_EDITS = []                  # fonctions(work, manifestes) -> manifestes, appliquées en liant (phase 271)
 EDITS = []                           # autres mots à changer (format de ext/zone152/zones.json)
 DROP = set()                         # ennemis du Temple retirés : types de création et chargeurs de ressources
 PATCH_FILES = None                   # fonction(iso, say) -> {fichier du disque : octets}
@@ -246,9 +247,12 @@ def work_manifest(work, sources):
     if n != 2:
         raise SystemExit(f"zones.json : {n} mots de table d'ennemis remplacés (attendu 2)")
     core152 = json.loads((EP2 / "ext" / "zone152" / "core.json").read_text())
+    includes = list(INCLUDES)
+    for edit in MANIFEST_EDITS:
+        includes = edit(work, includes)
     g = {"name": "zone154-gen", "comment": "généré par tools/dc/zone154.py", "base": man["base"],
          "limit": man["limit"], "stub_at": man["stub_at"], "sources": [str(s) for s in sources],
-         "hooks": core152["hooks"], "include": [str(CORE)] + [str(p) for p in INCLUDES]}
+         "hooks": core152["hooks"], "include": [str(CORE)] + [str(p) for p in includes]}
     (work / "gen154.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     man["include"] = [str((zone152.MANIFEST.parent / "../zones148/ext.json").resolve()), str(work / "gen154.json")]
     man["edits"] = man["edits"] + EDITS

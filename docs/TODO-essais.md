@@ -354,3 +354,11 @@ Image `--equilibrage gc` : `../scratch/p257/gc/gdi/disc.gdi`.
       SILENCE CLAW 335–345 et ATA 50 dans l'ItemPMT en RAM. Pas vus : drop de monstre, rare, fiche d'arme à l'écran._
 - [ ] Inventaire, une arme commune (ex. DRAGON SLAYER) : ATP 345–352, grind max 34 (disque : 270–300, 9).
 - [ ] Une boutique : prix des disques de technique ×5 (1000 → 5000).
+
+Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271/gc/gdi/disc.gdi`.
+- [ ] 271 : FOmar, équiper SUMMIT MOON (code 004F00, via la Lieux de test ou un drop) : MST +55 et EVP +45 à l'écran
+      d'état. Image `ep` : MST +55 seulement (EVP absent).
+- [ ] 272 : HUmar, disque Anti niveau 6 : grisé, refusé (GC : max 5). HUnewearl, disque Foie niveau 16 : accepté
+      (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
+- [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
+      sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.

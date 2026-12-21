@@ -924,3 +924,11 @@ Doc : `docs/dc/377-option-equilibrage.md`. `tools/dc/equilibrage.py` : `--equili
 Docs : `docs/dc/378` (ItemPT et ItemRT Ep1 selon `gc(difficulte)`, 3 rares sans équivalent vidés et listés) et `379`
 (ItemPMT : 500 lignes communes reprises selon `gc_any()`, bonus de stats réindexés, 30 656 octets sur 38 912). Tests :
 `tests/test_butin258.py` (3), `tests/test_pmt259.py` (5).
+
+## Phases 271 à 273 — MST, niveaux max et bonus de technique du GC (2026-12-21)
+
+Docs : `docs/dc/391` à `393`. `ext/equilibrage271`, `tools/dc/equilibrage271.py`, liés seulement en `--equilibrage gc`
+(appel dans `zone216.configure`). 271 : MST des 7 armes à deux bonus en seconde case, copie de 8C1C85FC. 272 : table GC
+19 x 12 dans 8C16380C et dans la copie ext179 de 8C1C93B8 (un motif de plus, copie de travail d'items176 faite en liant,
+`zone154.MANIFEST_EDITS`). 273 : 24 armes, gain ajouté à celui des MERGE (`ext273_power`), Grants. Test :
+`tests/test_equilibrage271.py`.

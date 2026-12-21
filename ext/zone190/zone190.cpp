@@ -254,7 +254,15 @@ void ext190_events(void) {
             set_events_load_area_file(i, map_variations[i].a, map_variations[i].b);
 }
 
+// Phase 232 : points d'appel pour d'autres phases (quêtes du Labo, Objets), nuls par défaut.
+//   ext190_quest_hook(1) au début d'une quête, ext190_quest_hook(0) à sa fin (avant le retour à l'épisode choisi) ;
+//   ext190_prompt_name_hook(ligne 1..10) : nom de la ligne du téléporteur principal, ou 0 pour garder celui du jeu.
+void (*ext190_quest_hook)(long begin);
+const char *(*ext190_prompt_name_hook)(long line);
+
 void ext190_quest_begin(void) {                          // une quête retrouve les étages et les placements de l'épisode 1
+    if (ext190_quest_hook)
+        ext190_quest_hook(1);
     if (free_ep2()) {
         quest_floor_maps_active = 0;
         set_data_table_reload();
@@ -264,6 +272,8 @@ void ext190_quest_begin(void) {                          // une quête retrouve 
 }
 
 void ext190_quest_end(void) {                            // retour au jeu libre : l'épisode choisi est rétabli
+    if (ext190_quest_hook)
+        ext190_quest_hook(0);
     quest_floor_maps_active = 0;                         // sinon une quête Ep2 laissait ses étages (docs/18, lot 5)
     map_variations_randomize();
     if (ext190_episode) {
@@ -350,15 +360,24 @@ static char **text_tables[16];
 
 void ext190_open_prompt(void *w) {
     char ***real = language_text;
-    if (free_ep2()) {
+    long ep2 = free_ep2();
+    if (ep2 || ext190_prompt_name_hook) {
         long i;
         for (i = 0; i < 16; i++)
             text_tables[i] = real[i];
-        for (i = 0; i < 10; i++)
-            warp_names[city_main_warp_text_ids[i] & 63] = (char *)ext175_area_name(i + 1);
+        for (i = 0; i < 64; i++)
+            warp_names[i] = real[11][i];
+        for (i = 0; i < 10; i++) {
+            const char *n = ext190_prompt_name_hook ? ext190_prompt_name_hook(i + 1) : 0;   // phase 232
+            if (n == 0 && ep2)
+                n = ext175_area_name(i + 1);
+            if (n)
+                warp_names[city_main_warp_text_ids[i] & 63] = (char *)n;
+        }
         text_tables[11] = warp_names;
         language_text = text_tables;
-        main_warp_unlocked = ext190_ep2_mask();          // phase 195 : les drapeaux ont pu changer depuis l'arrivée en ville
+        if (ep2)
+            main_warp_unlocked = ext190_ep2_mask();      // phase 195 : les drapeaux ont pu changer depuis l'arrivée en ville
     }
     TObjCityMainWarp_open_prompt(w);
     language_text = real;

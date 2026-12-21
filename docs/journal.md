@@ -790,3 +790,8 @@ Sons dans `SE_TOWER.MLT` : Zoa banque 3, 0x50..0x56 ; Deldepth banque 4, 0x24..0
 Réécriture du Morfos (ext/enemy231, 32 cas sous qemu-sh4), placée au bas des Fonds marins et chargée là seulement, après
 l'init d'Objets (215). Tas libre, toutes familles chargées : 405 824 en haut, 240 480 en bas. Sons 0x66..0x6B dans
 SE_TOWER.MLT (partage avec Objets noté). Doc `docs/dc/351-morfos.md`.
+
+## 2026-12-21 — Phase 232 : points d'appel pour les quêtes du Labo
+
+`ext190_quest_hook` (début, fin de quête) et `ext190_prompt_name_hook` (noms du téléporteur principal), nuls par défaut,
+pour les quêtes du Labo d'Objets. Doc `docs/dc/352-crochets-de-quete.md`.

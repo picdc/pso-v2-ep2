@@ -186,10 +186,41 @@ class Partie(unittest.TestCase):
                 if play:
                     self.assertEqual(code[got[0][1] - base:].split(b"\0")[0], play)
 
+    def test_crochet_de_quete(self):
+        """Phase 232 : ext190_quest_hook, s'il est posé, est appelé avec 1 au début d'une quête, avec 0 à sa fin, en premier."""
+        sym = built()[2]
+        for begin, fn in ((1, "ext190_quest_begin"), (0, "ext190_quest_end")):
+            s = ep().w32(ACTIVE, 3).w32(sym["ext190_quest_hook"], TITLE).call(sym[fn], keep=False).dump(LOG, 0x1000)
+            got = calls(machine().run(s)[0])
+            self.assertEqual(got[0][:2], (TITLE, begin), fn)
+            self.assertEqual([x[0] for x in got].count(TITLE), 1)
+            plain = [x[0] for x in calls(machine().run(ep().w32(ACTIVE, 3).call(sym[fn], keep=False).dump(LOG, 0x1000))[0])]
+            self.assertEqual([x[0] for x in got[1:]], plain)
+
 
 @needs_qemu
 @needs_build
 class Ecrans(unittest.TestCase):
+    def test_noms_du_crochet(self):
+        """Phase 232 : ext190_prompt_name_hook donne le nom d'une ligne, en quête comme en jeu libre ; 0 garde celui du jeu."""
+        img, seg, sym = built()
+        stubs = [MENU, ITEM, FIT, LAY, STORY, CREATE]
+        name = P + 0x300
+        for hook_ret, active, want in ((name, 0, name), (0, 0, 0x1006)):
+            m = Machine(img, {a: (0, False) for a in stubs} | {MENU: (P + 0x400, False), CREATE: (hook_ret, False)}, seg)
+            s = ep().w32(ACTIVE, active).w32(UNLOCKED, 1).w32(TEXT, P + 0x600).w32(sym["ext190_prompt_name_hook"], CREATE)
+            for k in range(16):
+                s.w32(P + 0x600 + 4 * k, P + 0x700)
+            for k in range(64):
+                s.w32(P + 0x700 + 4 * k, 0x1000 + k)
+            s.call(sym["ext190_open_prompt"], P, keep=False).dump(TEXT, 4).dump(LOG, 0x800)
+            t, log = m.run(s)
+            self.assertEqual(t, P + 0x600)
+            ents = log_entries(log)
+            self.assertEqual([x[1] for x in ents if stubs[x[0]] == CREATE], list(range(1, 11)))
+            self.assertEqual([x[2] for x in ents if stubs[x[0]] == ITEM], [want])
+
+
     def test_teleporteur_principal(self):
         """Fonction d'origine du jeu, avec nos textes : neuf zones dans l'ordre, puis la table des textes est rendue."""
         img, seg, sym = built()

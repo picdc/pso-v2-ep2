@@ -1,0 +1,72 @@
+// @flags -O4
+// Phase 194 (docs/dc/314-labo.md) : le Labo du GC (carte map_labo00_00) est la variante 1 de la ville (zone 0). Le jeu libre
+// de l'épisode 2 la choisit pour l'étage 0 (ext190_floors[0], copie faite par tools/dc/zone194.py) ; ailleurs, variante 0 : la
+// ville du jeu. Les tables map_variations_normal et _ultimate (entrée 0) visent ces paires, à deux cartes au lieu d'une.
+extern "C" {
+
+extern const char map_city_pvm[];                         // 8C32FF48 "map_city00"
+extern const char map_city_base[];                        // 8C32FF53 "map_city00_00"
+extern const char map_acity_pvm[];                        // 8C330420 "map_acity00" (Ultimate)
+extern const char map_acity_base[];                       // 8C33042C "map_acity00_00"
+// @sym 8C32FF48 map_city_pvm
+// @sym 8C32FF53 map_city_base
+// @sym 8C330420 map_acity_pvm
+// @sym 8C33042C map_acity_base
+
+static const char labo_pvm[] = "map_labo00";
+static const char labo_base[] = "map_labo00_00";
+extern const char *const ext194_city_pairs[4] = { map_city_pvm, map_city_base, labo_pvm, labo_base };
+extern const char *const ext194_city_pairs_ult[4] = { map_acity_pvm, map_acity_base, labo_pvm, labo_base };
+
+// 8C0206C4 TObjPlayer_reset_spawn_position : hors ligne, un personnage sans le drapeau 11 (entretien du Principal) est posé
+// en (0, 0, -2015), dans le bureau de la ville. Le Labo n'a rien là : le joueur tombe et revient en (0, 0, 0). Les quatre appels
+// du test passent par un seul mot de la réserve (8C0208B0) : au Labo, le drapeau vaut 1 et le joueur prend un départ du Labo.
+long quest_flag_get_for_difficulty(long diff, long flag);  // 8C177DDC
+extern long current_floor, current_map_variation;
+// @sym 8C177DDC quest_flag_get_for_difficulty
+// @sym 8C45C904 current_floor
+// @sym 8C45C908 current_map_variation
+
+long ext194_intro_flag(long diff, long flag) {
+    if (current_floor == 0 && current_map_variation == 1)
+        return 1;
+    return quest_flag_get_for_difficulty(diff, flag);
+}
+
+
+// Le code de la ville suppose sa géométrie à trois endroits (docs/dc/314a-labo-etude.md §5). area_city_init (8C122D80) construit
+// TObjCityAirCar_Ctrl par un mot de sa réserve (8C122E5C) : notre fonction passe par là à chaque entrée en ville, choisit les
+// points de retour de la variante et, au Labo, remplace les voitures volantes par un TObject vide (même bloc de 0x7C octets).
+// Points de retour : mort (8C0215A4, au lieu de 8C2F2FE4 l'infirmerie de la ville) et télépipe (8C0B4E58 / 8C0B4E54, au lieu de
+// 8C290AD8 / 8C290B08). Au Labo : 40 unités devant l'infirmière ((-12, 0, -215), angle 0x2500) et 20 unités devant les quatre
+// TObjLuker (salle 30, origine (100, 0, -70)), dans leur direction.
+struct V194 { float x, y, z; };
+extern V194 city_return_point;                           // 8C2F2FE4 TObjPlayer_reset_vector_table[0]
+extern V194 town_spawn_points[4];                        // 8C290AD8
+extern long town_spawn_angles[4];                        // 8C290B08
+void *TObjCityAirCar_Ctrl_ctor(void *self, void *parent); // 8C1C1328
+void *TObject_ctor(void *self, void *parent);            // 8C0330E4
+// @sym 8C2F2FE4 city_return_point
+// @sym 8C290AD8 town_spawn_points
+// @sym 8C290B08 town_spawn_angles
+// @sym 8C1C1328 TObjCityAirCar_Ctrl_ctor
+// @sym 8C0330E4 TObject_ctor
+
+static const V194 labo_return = { 19.5f, 0.0f, -190.4f };
+static const V194 labo_pipes[4] = { { 255.9f, -30.0f, -205.9f }, { 285.9f, -30.0f, -205.9f },
+                                    { 311.5f, -30.0f, -207.3f }, { 341.5f, -30.0f, -177.3f } };
+static const long labo_pipe_angles[4] = { 0xE000, 0xE000, 0xD000, 0xD000 };
+V194 ext194_return_point;
+V194 ext194_pipe_points[4];
+long ext194_pipe_angles[4];
+
+void *ext194_air_cars(void *self, void *parent) {
+    int labo = current_map_variation == 1;
+    ext194_return_point = labo ? labo_return : city_return_point;
+    for (int i = 0; i < 4; i++) {
+        ext194_pipe_points[i] = labo ? labo_pipes[i] : town_spawn_points[i];
+        ext194_pipe_angles[i] = labo ? labo_pipe_angles[i] : town_spawn_angles[i];
+    }
+    return labo ? TObject_ctor(self, parent) : TObjCityAirCar_Ctrl_ctor(self, parent);
+}
+}

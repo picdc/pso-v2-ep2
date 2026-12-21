@@ -257,7 +257,8 @@ def quest_files(base, gc):
 def check_free(iso, say):
     """Depuis l'image : chaque jeu de la table se lit, à son étage, et ses téléporteurs mènent à des zones prêtes."""
     floors = read_table(iso.read_file(OUT_TABLE.lstrip("/")))
-    ok, seen = floors[0] == read_table(iso.read_file(DC_TABLE))[0] != [], 0
+    city = read_table(iso.read_file(DC_TABLE))[0]
+    ok, seen = floors[0][:len(city)] == city != [], 0              # étage 0 : la ville d'abord (phase 194 : puis le Labo)
     for floor, vs in enumerate(floors[1:], 1):
         for v in vs:
             for name, enemy, _mp in v:

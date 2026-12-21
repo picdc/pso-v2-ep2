@@ -140,6 +140,7 @@ const char *ext175_area_name(long area);
 #define SCREEN_EPISODE 24
 
 // étage -> première variante, nombre de cartes, nombre de jeux de placements, zone de butin (1 à 10). Cartes à 0 : zone absente
+// (étage 0 : variante de la ville, zone 0 ; cartes à 0 : celle du jeu)
 struct Floor190 { unsigned char first, maps, sets, drop; };
 extern const Floor190 ext190_floors[18] = {
     { 0, 0, 0, 1 },
@@ -162,7 +163,7 @@ static void floors_apply(void) {
         long v = f->maps ? f->first + pick(f->maps) : 0;
         map_variations[i].a = v;
         map_variations[i].b = f->maps ? pick(f->sets) : 0;
-        quest_floor_maps[i].area = f->maps ? ZONE_EP2 : 0;
+        quest_floor_maps[i].area = f->maps && i ? ZONE_EP2 : 0;          // étage 0 : la ville (zone 0), une de ses variantes
         quest_floor_maps[i].a = v;
         quest_floor_maps[i].b = 0;
     }

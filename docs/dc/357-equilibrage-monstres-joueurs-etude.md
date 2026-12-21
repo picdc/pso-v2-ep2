@@ -116,9 +116,11 @@ GC / DC : de 1,08 (niveau 51) à 0,67 (niveau 179). Au-delà de 110 environ, le 
 | Stats de base | à relever | ne touchent que les nouveaux personnages |
 | Classes GC 9 à 11 | non | hors tâche |
 
-**À décider (utilisateur)** : l'option unique, avec `gc_any()`, porterait aussi la courbe d'EXP. Je propose de la porter
-avec les gains, l'effet sur un personnage existant étant un gain de niveaux une seule fois. L'autre choix : garder la
-courbe du DC. Les gains et la table d'attaque n'ont pas cet effet.
+**Décisions de l'utilisateur (2026-12-21, relayées par la coordination)** :
+1. L'équilibrage GC vaut pour les quatre difficultés : la forme visée est `--equilibrage gc`. `gc:LISTE` reste possible,
+   mais ce n'est pas la cible.
+2. La courbe d'EXP du GC est portée avec les gains (phase 244, juste après la 243). Un personnage existant gagne donc une
+   fois des niveaux (§4).
 
 ## 6. Coût
 
@@ -130,7 +132,11 @@ courbe du DC. Les gains et la table d'attaque n'ont pas cet effet.
 | Lecture GC de PlyLevelTbl | — | — | déchiffrer `PlyLevelTbl.cpt` à la construction (format PRC du GC, à écrire d'après les faits connus) ; sinon lecture en mémoire, non reproductible par l'outil | contre la lecture Dolphin de cette étude |
 
 Taille : BattleParam P (pas de code) ; joueurs M, surtout à cause du déchiffrement et du choix (a)/(b).
-Ordre proposé : BattleParam Ep1 (phase 242), puis table d'attaque et gains (243), puis EXP si l'utilisateur la veut (244).
+Ordre retenu : BattleParam Ep1 (phase 242), table d'attaque et gains (243), courbe d'EXP (244).
+
+Lecture de `PlyLevelTbl.cpt` vérifiée (brouillon `../scratch/p241/prc.py`) : en-tête gros-boutiste (taille 0x7100, graine),
+flux chiffré par le chiffre PSO v2 (mots gros-boutistes, dernier mot partiel compris), puis PRS. Les 28 928 octets
+contiennent les gains lus dans Dolphin.
 
 ## 7. Liens avec Objets et la coordination
 

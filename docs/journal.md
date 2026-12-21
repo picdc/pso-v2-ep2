@@ -864,3 +864,10 @@ Doc : `docs/dc/337-quetes-labo-4.md`. `tools/dc/zone219.py` reprend `zone218.py`
 Doc : `docs/dc/370-regles-gc.md`. 32 octets en 8C2B7D40 (zone libre de l'exécutable, nulle dans les 23 vidages), écrits
 par le talon : huit mots de `ext/regles250/core.json`. En-tête `ext/regles250/include/regles.h` (`regle(n)`).
 `tools/dc/regles250.py` : `--regle-off N`, appelé par `zone216.configure`. Test : `tests/test_regles250.py` (7).
+
+## Phases 236 à 240 — Petites règles GC de Lieux (2026-12-21)
+
+Doc : `docs/dc/356-regles-lieux.md`. Règles 0 à 4 du bloc de la 250 : Shifta/Deband plus faible sans effet, repos
+(Newman, androïde), pièges rechargés partout, Anti de groupe au niveau 2, formule haute du Rabarta (bogue du DC).
+`ext/regle236` à `ext/regle240`, `tools/dc/regles236.py` (reprend la 234). Paquet +2 208 octets, 282 mots posés.
+Test : `tests/test_regles236.py` (7). Pas encore vu en jeu.

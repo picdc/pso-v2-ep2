@@ -324,3 +324,9 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
 - [ ] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.
 - [ ] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête, une mort et un retour en ville.
       _Agent, Flycast, 2026-12-21 : 01 partout au Labo, après un changement d'étage et après un combat (6 ennemis tués)._
+
+- [ ] Règle 0 (phase 236, doc 356) : Shifta 30 lancé, puis Shifta 1 : l'effet et sa durée restent ceux du 30 (octet 0 à 0 : le 1 remplace).
+- [ ] Règle 1 (phase 237, doc 356) : Newman debout sans bouger, +1 PT par période ; androïde, +1 PV ; rien au salon.
+- [ ] Règle 2 (phase 238, doc 356) : RAcast en Normal, pièges rechargés au Labo selon le niveau (100/7+2, 100/9+2, 100/11+2 au niveau 100).
+- [ ] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
+- [ ] Règle 4 (phase 240, doc 356) : Rabarta niveau 16 et plus hors bataille, dégâts de la formule haute ; niveau 15 inchangé.

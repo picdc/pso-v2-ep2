@@ -1,0 +1,23 @@
+{
+  "name": "regle237",
+  "comment": "Phase 237 (docs/dc/356-regles-lieux.md) : repos du Newman (+1 PT) et de l'androïde (+1 PV) dans l'état debout, période selon le niveau, comme sur GC (801D09D4, 801AF7AC). player_phase_stand_update est recompilée depuis sa preuve avec un appel à ext237_repos.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["regle237.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TObjWarpBoss_8C1E7C88.cpp",
+      "func": "player_phase_stand_update",
+      "orig": "8C1E99FC",
+      "label": "ext237_stand_update",
+      "edits": [
+        {"find": "// @addr 8C1E99FC player_phase_stand_update\nextern \"C\" void player_phase_stand_update(TObjPlayer *p) {\n    if (player_move_with_collision(p) == 1) player_restore_history_position(p);\n}",
+         "replace": "extern \"C\" void ext237_repos(TObjPlayer *p);   // phase 237\n// @addr 8C1E99FC player_phase_stand_update\nextern \"C\" void player_phase_stand_update(TObjPlayer *p) {\n    if (player_move_with_collision(p) == 1) player_restore_history_position(p);\n    ext237_repos(p);\n}"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C1E99FC", "target": "ext237_stand_update"}
+  ]
+}

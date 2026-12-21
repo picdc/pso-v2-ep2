@@ -1,0 +1,25 @@
+{
+  "name": "regle240",
+  "comment": "Phase 240 (docs/dc/356-regles-lieux.md) : Rabarta, formule haute au niveau 16 et plus (GC 80237094 teste le niveau ; DC 8C0B7AF0 teste effect_level, jamais 15). TTecRaBarta::init_params est recompilée depuis sa preuve.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["regle240.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TTecRaBarta.cpp",
+      "func": "init_params",
+      "orig": "8C0B7AF0",
+      "label": "ext240_rabarta_init_params",
+      "edits": [
+        {"find": "// @addr 8C0B7AF0 init_params__11TTecRaBarta\n",
+         "replace": "extern \"C\" long ext240_niveau(long level, long effect_level);   // phase 240\n// @addr 8C0B7AF0 init_params__11TTecRaBarta\n"},
+        {"find": "    if (effect_level >= 15 && !is_battle_mode()) {",
+         "replace": "    if (ext240_niveau(level, effect_level) >= 15 && !is_battle_mode()) {"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C0B7AF0", "target": "ext240_rabarta_init_params"}
+  ]
+}

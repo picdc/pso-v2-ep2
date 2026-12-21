@@ -9,8 +9,8 @@ cadre de la carte en grand »). Le radar vide des zones Ep2 est déjà corrigé 
   l'exécutable. Même façon de dessiner, avec une couleur par entrée de palette. On peut porter les modèles ; les
   couleurs restent celles du DC (§2.3).
 - **Carte en grand** : même fenêtre des deux côtés (`TWindowSubAreaMapDisp`), même carte (`rader_map_draw_full_map`).
-  Ce qui diffère : le cadre de la fenêtre, et quatre petites icônes (L, R, deux flèches) prises dans la planche GC
-  `f256_hyouji`. Le reste de l'interface GC (phase 171) a déjà ces planches.
+  Ce qui diffère : le cadre, l'aide du zoom et la boussole (doc 361, photos). Les quatre flèches existent des deux côtés
+  (planche GC `f256_hyouji`, déjà convertie en phase 171).
 - Coût de rendu : négligeable dans les deux cas (quelques polygones, quatre quads).
 - Taille : curseur P à M, carte P. Premier pas proposé : des photos GC et DC côte à côte, pour voir l'écart avant de coder.
 
@@ -49,12 +49,13 @@ cadre de la carte en grand »). Le radar vide des zones Ep2 est déjà corrigé 
 `TWindowSubAreaMapDisp` (rendu 802713CC) : cadre de fenêtre (`TWindowBase_draw_frame`), carte, puis, quand la carte est
 ouverte :
 - textes « L:Zoom in » et « R:Zoom out » en (+487, +41) et (+487, +97) (802712B4, textes 0x11B et 0x11C) ;
-- quatre quads de la planche `f256_hyouji` (80271090), avec fondu à l'ouverture :
+- quatre quads de la planche `f256_hyouji` (80271090), avec fondu à l'ouverture. Ce sont les quatre flèches de défilement,
+  présentes aussi sur DC (correction après les photos du doc 361) :
 
-| Icône | Écran (x, y) | Planche (u, v) |
+| Flèche | Écran (x, y) | Planche (u, v) |
 |---|---|---|
-| L | 16..28, 346..360 | 0,871..0,918, 0,164..0,219 |
-| R | 484..496, 346..360 | 0,930..0,977, 0,164..0,219 |
+| flèche gauche | 16..28, 346..360 | 0,871..0,918, 0,164..0,219 |
+| flèche droite | 484..496, 346..360 | 0,930..0,977, 0,164..0,219 |
 | flèche haut | 249..263, 272..284 | 0,938..0,992, 0..0,047 |
 | flèche bas | 249..263, 420..432 | 0,938..0,992, 0,109..0,156 |
 

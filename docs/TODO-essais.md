@@ -109,6 +109,10 @@ Spaceship » et « Ep.II Control Tower », puis le téléporteur près de la por
 - [ ] Boss chargés à la demande (phase 192, doc 312) : en Episode 2, chaque boss (Gryphon, Barba Ray, Gol Dragon) apparaît, se bat,
   meurt ; sortie, ville ; une arène puis une autre. Pas d'attente anormale à l'entrée de l'arène.
   Image : `../scratch/p192/gdi/disc.gdi`. _Agent, Flycast : tout bon (base 191 sans les objets 186–187)._
+- [ ] Olga Flow (phase 193, doc 313) : Episode 2, Côte, téléporteur de fin -> arène ; les deux formes, les cinq démos, le passage
+  dans la salle 2, la sortie vers la ville. Écouter les sons et les trois musiques. Regarder le tas en Ultimate et à plusieurs.
+  Image : `../scratch/p193/gdi/disc.gdi`. _Agent, Flycast : combat complet sans plantage (PV
+  des formes mis à 0 à la main) ; carré noir autour du joueur pendant la forme 2._
 - [ ] La Montagne tourne sur console : pas de ralentissement gênant, pas de polygones manquants.
 - [ ] Les sons : bris de caisse, piège qui se ferme, alarme et ronronnement des barrières, bouton, nid.
       _Jamais écoutés par l'agent._

@@ -610,3 +610,15 @@ Doc : `docs/dc/309-armes-ep1.md`. 18 armes des Grottes, Mines, Ruines et de Vol 
 - Flycast : toutes en main et frappent (HUmar, FOnewearl, RAmar) ; gardées après redémarrage.
 - Hors lot : FATSIA, à cause de son bonus de MST.
 - Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.
+
+## 2026-12-21 — Phase 193 : Olga Flow
+
+Doc : `docs/dc/313-olga-flow.md` (lots : 313a forme 1, 313b forme 2, 313c démos). Étage 0xD du jeu libre Ep2, carte GC
+map_boss06 (variante 18), par le téléporteur de fin de la Côte. Contrôleur du GC, deux formes, cinq démos, tube.
+- Code en module (129 Ko, chargé dans l'arène) ; résident : 1 248 octets, il reste 213 280 octets à l'extension.
+- Modèle coupé en deux fichiers, un par forme ; tas libre mesuré : 792 800 (forme 1), 454 720 (forme 2).
+- Sons : banque du Dragon vidée, 15 sons de la forme 2 et 4 de la forme 1 laissés de côté ; marge AICA 4 Ko.
+- Flycast : combat complet sans plantage (PV des formes mis à 0 à la main), sortie vers la ville. Défaut : carré noir
+  autour du joueur pendant la forme 2.
+- Écarts : pas de fin d'épisode (état 8) ni de TBoss6Thanks ; objets au sol non déplacés vers la salle 2.
+- Suite : 593 tests, 0 échec, 17 sautés ; image complète (`zone193.py`) contrôlée.

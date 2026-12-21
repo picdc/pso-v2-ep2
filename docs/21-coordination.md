@@ -57,13 +57,16 @@ Les rares en quête **en ligne** restent interdits : le butin du serveur est un 
 
 | Ressource | État | Responsable | Règle |
 |---|---|---|---|
-| Extension, 512 Ko en 8CF80000 | 203 744 octets libres avec la chaîne `zone197.py` (phases 192 à 197), les objets 176 à 189, 200, 201, 203, 205 à 212 et le butin Ep2 (202) | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
+| Extension, 512 Ko en 8CF80000 | 185 344 octets libres avec `image260.py --equilibrage gc` (2026-12-21, tout le portage, règles, équilibrage) | Lieux | proposer le chargement du code par zone ; l'agrandir prend sur le tas des zones |
 | Numéros de modèles d'objets (8C19373C) | 258 avec la phase 187, 464 au plus par le type 1 (vu en jeu jusqu'à 258) | Objets | levée, doc 305 |
 | Tampon d'ItemPMT, 30 720 octets depuis la phase 187 | 26 688 | Objets | levée, doc 305 ; mot 8C15840C |
 | ItemPMT, textes d'objets, ItemRT, ItemPT | — | Objets | les règles passeront par leur outil |
 | BattleParam de l'épisode 2 | déplacé par zone (docs 291, 296) | Lieux | garder les quatre difficultés du GC, Ultimate compris |
-| BattleParam de l'épisode 1 | celui du disque | Coordination | ne pas y toucher |
+| BattleParam de l'épisode 1 | celui du disque en ep ; GC en gc (phase 242) | Lieux | par `equilibrage.gc(d)` seulement |
 | Zone ou étage donné au tirage du butin (8C1642C4) | phase 190 | Lieux | étages → zones de butin en Ep2 : 1 à 4 inchangés, 5→8, 6→5, 7→6, 8→7, 9→8, 0xC→9, 0xE→3, 0x10→5 ; quêtes Ep2 : 10 ; tables encore de l'Ep1 |
+| Bloc des règles GC, 8C2B7D40..8C2B7D5F | règles 0 à 4 (Lieux), 16 à 21 (Objets) | Objets (phase 250) | numéros 0 à 15 Lieux, 16 à 31 Objets ; tableau au doc 370 |
+| Opcodes de quête neufs (table DC 8C3243xx) | F8BC (216, Objets), F8BD à F8C4 (248, Lieux) | Coordination | prochain libre : F8C5 ; le dire avant de le prendre |
+| Traducteur de quêtes `tools/dc/quest216.py` | Labo (Objets) ; décodage par étiquettes et q201 (Lieux, 248) | Objets | les 18 quêtes du Labo identiques à l'octet près (test) |
 | PNJ, `ext/npc170` | fait | Coordination | aucune régression ; signaler tout mot du jeu modifié en commun |
 
 Dans chaque doc de phase : octets pris dans l'extension et mots du jeu modifiés.

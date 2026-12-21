@@ -1,0 +1,8 @@
+{
+  "name": "enemy214-core",
+  "comment": "Phase 214 (docs/dc/332-deldepth.md) : classe Deldepth (0xDB) et sa mine, paramètres de combat. Aucun branchement : ajouter { 0xDB, ext214_deldepth_create, 250000.0f, 0 } et la paire ext214_deldepth_load_assets / release_assets aux tables de la zone. Il faut aussi une source qui définit ext214_bp_table : gc_none.cpp (ext.json) ou gc_data214.cpp, générée par tools/dc/enemy214.py --data.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["deldepth.cpp", "bp214.cpp"]
+}

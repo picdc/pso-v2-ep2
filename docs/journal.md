@@ -811,3 +811,13 @@ monstres aux mêmes positions. Ul Gibbon et Merillia : PV, ATP, EVP, DFP, ATA id
 
 Variantes 23 à 26 de la zone 0x12 (`map_ruins01_02`, `map_ruins02_02`, `map_space01_02`, `map_space02_02`), pour les quêtes
 5-3 et 6-3. Pas de placements _02 en jeu libre sur GC : jeu libre inchangé. Côte de nuit reportée. Doc `docs/dc/353-temple-vaisseau-02.md`.
+
+## 2026-12-21 — Phase 216 : traducteur de quêtes GC -> DC, 5-1 au Labo
+
+Doc : `docs/dc/334-quetes-labo-1.md`. `tools/dc/quest216.py` traduit un script GC (pile -> arguments en ligne au format de la
+table DC, remplacés F904/F8D6/F8D8/F930/F80D/A8, retirés `set_episode`/`initial_floor`, neuf F8BC, refus des inconnus).
+`tools/dc/zone216.py` reprend `zone215.py` : 5-1 (q421) au menu du Labo après la Tour, Labo + Temple Alpha, `gset 0x213`
+ajouté à la réussite. `ext/zone216` : opcode F8BC, garde des drapeaux 0x42..0x63 (début, fin, copie de 8C177E6C par le mot
+8C177EBC) ; début et fin par relais (sans la 232) ou par les crochets de la 232, choisi d'après la copie de zone190.cpp.
+- Image complète : contrôle OK ; extension marge 186 912 ; **256 mots posés, limite du selftest atteinte** ; `/PSO/EP2` 265/384.
+- Pas encore vu dans Flycast.

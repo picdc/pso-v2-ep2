@@ -1,0 +1,569 @@
+#!/usr/bin/env python3
+"""Phase 216 (docs/dc/334-quetes-labo-1.md) : traducteur de scripts de quête GC (V3) vers la Ver.2 DC.
+
+  python3 -I tools/dc/quest216.py DOSSIER_DES_QUETES 421 [--rom decomp/build/baserom.bin]
+
+Lit q<N>-gc-e.bin (PRS) d'une copie de quêtes et écrit le rapport de traduction (aucun fichier n'est écrit : les quêtes
+construites restent hors du dépôt, c'est tools/dc/zone216.py qui les met dans l'image).
+
+Le format est lu d'après des faits publics (noms d'opcodes, types d'arguments, codes). Aucun code d'un autre outil.
+
+- En-tête : le même au GC et au DC (0x1D4 octets : code, étiquettes, taille, langue, numéro, titre, résumé, texte).
+- Arguments : le GC (V3) empile les arguments de certains opcodes (arg_push* 0x48..0x4E) ; le DC les veut en ligne,
+  au format de sa table (8C3235C8, lue dans l'image). Un registre empilé devient sa valeur, connue d'un leti du même bloc,
+  d'un registre posé une seule fois dans tout le script, ou r250 (get_client_id : 0 hors ligne).
+- Opcodes sans équivalent au DC : remplacés (fleti, caméras fixes, chat_box), retirés (set_episode, initial_floor), ou
+  confiés à un opcode neuf de l'extension (get_player_room -> F8BC, ext/zone216). Un opcode inconnu arrête tout.
+- map_designate_ex : zones et variantes du GC -> zone 0x12 et variantes du DC (Labo : zone 0, variante 1), plus le
+  map_designate (C4) que les quêtes DC emploient (comme zone164).
+- Drapeau de fin : posé à la réussite s'il manque (5-1 lit 0x213 sans jamais le poser ; les autres posent 0x213 + 2k).
+"""
+import argparse
+import pathlib
+import struct
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+EP2 = HERE.parents[1]
+
+HEAD = 0x1D4
+CLIENT_ID = 0                      # get_client_id hors ligne (local_slot, 8C0E7AB4 game_mode_offline_init)
+FIRST_QUEST, END_FLAG = 421, 0x213 # 5-1 ; drapeau de fin de la quête k : 0x213 + 2k (newserv government-console-ep2)
+
+# ---------------------------------------------------------------------------------------------
+# Opcodes du GC (V3) employés par les quêtes du Labo : nom, arguments en ligne, arguments empilés.
+#   B octet, W mot, L long, F flottant, S chaîne ; « Wn » : W puis n octets ; « Bn » : B puis n mots.
+#   empilés : None si l'opcode ne lit pas la pile ; sinon les types attendus, dans l'ordre d'empilement.
+# Registres écrits (pour le suivi des constantes) : liste de (rang de l'argument, nombre).
+# ---------------------------------------------------------------------------------------------
+def _op(name, inline="", pushed=None, writes=()):
+    return dict(name=name, inline=inline, pushed=pushed, writes=list(writes))
+
+
+GC_OPS = {
+    0x00: _op("nop"), 0x01: _op("ret"), 0x02: _op("sync"),
+    0x05: _op("va_start"), 0x06: _op("va_end"), 0x07: _op("va_call", "W"),
+    0x08: _op("let", "BB", writes=[(0, 1)]), 0x09: _op("leti", "BL", writes=[(0, 1)]),
+    0x10: _op("set", "B", writes=[(0, 1)]), 0x11: _op("clear", "B", writes=[(0, 1)]), 0x12: _op("rev", "B", writes=[(0, 1)]),
+    0x13: _op("gset", "W"), 0x14: _op("gclear", "W"), 0x15: _op("grev", "W"),
+    0x16: _op("glet", "WB"), 0x17: _op("gget", "WB", writes=[(1, 1)]),
+    **{k: _op(n, f, writes=[(0, 1)]) for k, n, f in (
+        (0x18, "add", "BB"), (0x19, "addi", "BL"), (0x1A, "sub", "BB"), (0x1B, "subi", "BL"), (0x1C, "mul", "BB"),
+        (0x1D, "muli", "BL"), (0x1E, "div", "BB"), (0x1F, "divi", "BL"), (0x20, "and", "BB"), (0x21, "andi", "BL"),
+        (0x22, "or", "BB"), (0x23, "ori", "BL"), (0x24, "xor", "BB"), (0x25, "xori", "BL"))},
+    0x28: _op("jmp", "W"), 0x29: _op("call", "W"), 0x2A: _op("jmp_on", "Wn"), 0x2B: _op("jmp_off", "Wn"),
+    **{k: _op(n, f) for k, n, f in (
+        (0x2C, "jmp_eq", "BBW"), (0x2D, "jmpi_eq", "BLW"), (0x2E, "jmp_ne", "BBW"), (0x2F, "jmpi_ne", "BLW"),
+        (0x30, "ujmp_gt", "BBW"), (0x31, "ujmpi_gt", "BLW"), (0x32, "jmp_gt", "BBW"), (0x33, "jmpi_gt", "BLW"),
+        (0x34, "ujmp_lt", "BBW"), (0x35, "ujmpi_lt", "BLW"), (0x36, "jmp_lt", "BBW"), (0x37, "jmpi_lt", "BLW"),
+        (0x38, "ujmp_ge", "BBW"), (0x39, "ujmpi_ge", "BLW"), (0x3A, "jmp_ge", "BBW"), (0x3B, "jmpi_ge", "BLW"),
+        (0x3C, "ujmp_le", "BBW"), (0x3D, "ujmpi_le", "BLW"), (0x3E, "jmp_le", "BBW"), (0x3F, "jmpi_le", "BLW"))},
+    0x40: _op("switch_jmp", "Bn"), 0x41: _op("switch_call", "Bn"),
+    0x48: _op("arg_pushr", "B"), 0x49: _op("arg_pushl", "L"), 0x4A: _op("arg_pushb", "B"), 0x4B: _op("arg_pushw", "W"),
+    0x4E: _op("arg_pushs", "S"),
+    0x50: _op("message", pushed="LS"), 0x51: _op("list", pushed="BS", writes=[("p0", 1)]),
+    0x52: _op("fadein"), 0x53: _op("fadeout"), 0x54: _op("sound_effect", pushed="L"), 0x55: _op("bgm", pushed="L"),
+    0x5A: _op("window_msg", pushed="S"), 0x5B: _op("add_msg", pushed="S"), 0x5C: _op("message_end"),
+    0x5D: _op("gettime", "B", writes=[(0, 1)]), 0x5E: _op("window_msg_end"),
+    0x64: _op("npc_talk_off"), 0x65: _op("npc_talk_on"), 0x6A: _op("p_dead", pushed="LL"),
+    0x6B: _op("p_disablewarp"), 0x6C: _op("p_enablewarp"), 0x70: _op("p_action_disable"), 0x71: _op("p_action_enable"),
+    0x72: _op("disable_movement1", pushed="L"), 0x73: _op("enable_movement1", pushed="L"),
+    0x76: _op("set_player_start_position", pushed="LB"), 0x77: _op("p_return_guild"),
+    0x80: _op("cam_quake"), 0x82: _op("cam_zmin"), 0x83: _op("cam_zmout"),
+    0x87: _op("pos_pipe", "B"), 0x88: _op("if_zone_clear", "BB", writes=[(0, 1)]),
+    0x8A: _op("construct_delayed_object", "B"), 0x8C: _op("at_coords_call", "B", writes=[(0, 1)]),
+    0x8D: _op("at_coords_talk", "B", writes=[(0, 1)]),
+    0x93: _op("set_mainwarp", pushed="L"), 0x95: _op("set_floor_handler", pushed="LL"),
+    0x98: _op("hud_hide"), 0x99: _op("hud_show"), 0x9A: _op("cine_enable"), 0x9B: _op("cine_disable"),
+    0xA2: _op("set_qt_success", "W"), 0xA8: _op("pl_walk", "B"), 0xB1: _op("thread_stg", "W"),
+    0xB4: _op("item_create2", "BB", writes=[(1, 1)]), 0xC0: _op("particle", "B"), 0xC7: _op("show_timer"),
+    0xC9: _op("winset_time", "B"), 0xCD: _op("particle_id", "B"),
+    0xE1: _op("clear_mainwarp", pushed="L"), 0xE4: _op("warp_on"), 0xE5: _op("warp_off"),
+    0xE6: _op("get_client_id", "B", writes=[(0, 1)]), 0xEE: _op("pl_add_meseta2", pushed="L"),
+    0xEF: _op("sync_register2", pushed="LL"),
+    0xF808: _op("get_difficulty_level_v2", "B", writes=[(0, 1)]), 0xF809: _op("get_number_of_players", "B", writes=[(0, 1)]),
+    0xF80A: _op("get_coord_of_player", "BB", writes=[(0, 3)]), 0xF80D: _op("map_designate_ex", "B"),
+    0xF828: _op("go_floor", "BB"), 0xF82B: _op("set_switch_flag_sync", pushed="LL"),
+    0xF82D: _op("read_switch_flag", "B", writes=[(0, 2)]), 0xF87A: _op("get_chara_class", "BB", writes=[(1, 2)]),
+    0xF88A: _op("get_player_state", "BB", writes=[(1, 1)]),
+    0xF8BC: _op("set_episode", "L"), 0xF8C6: _op("qexit"), 0xF8D6: _op("fleti_fixed_camera", pushed="B"),
+    0xF8D8: _op("default_camera_pos2"), 0xF8D9: _op("set_motion_blur"), 0xF8DF: _op("toggle_freeze_enemies"),
+    0xF8E0: _op("unfreeze_enemies"), 0xF8F0: _op("turn_off_bgm_p2"), 0xF904: _op("fleti", "BF", writes=[(0, 1)]),
+    0xF923: _op("get_player_room", pushed="LB", writes=[("p1", 2)]),
+    0xF925: _op("read_counter", pushed="LB"), 0xF926: _op("write_counter", pushed="LL"),
+    0xF92D: _op("add_color_overlay", pushed="LLLLL"), 0xF930: _op("chat_box", pushed="LLLLLS"),
+    0xF934: _op("scroll_text", pushed="LLLLLFBS"), 0xF945: _op("initial_floor", pushed="L"),
+    0xF94A: _op("olga_flow_is_dead", "B", writes=[(0, 1)]),
+}
+PUSH = {0x48: "R", 0x49: "L", 0x4A: "B", 0x4B: "W", 0x4E: "S"}
+
+# Opcodes neufs du DC (ext/zone216) : opcode -> (nom, format DC, gestionnaire de l'extension, décodeur de l'image)
+NEW_OPS = {0xF8BC: ("get_player_room", "LB", "ext216_op_get_player_room", 0x8C16C928)}
+# Opcodes du GC sans équivalent : traduction (rapport « remplacés » ou « retirés »)
+REPLACED = {0xF904: "leti (valeur arrondie)", 0xF8D6: "F1 leti_fixed_camera", 0xF8D8: "F2 default_camera_pos1",
+            0xF930: "5A window_msg (texte seul)", 0xF923: "F8BC get_player_room (ext/zone216)",
+            0xF80D: "C4 map_designate + F80D (zones du DC)", 0xA8: "A8 pl_walk (L L : registre, 0)"}
+DROPPED = {0xF8BC: "set_episode (F80D vers 0x12 met le mode 2)", 0xF945: "initial_floor (toujours 0)"}
+# Arguments dont la largeur change (GC -> DC) sans changer de sens : opcodes gardés tels quels
+SAME_LIMIT = 0xF8BC
+
+# Zones du GC (map_designate_ex : zone, variante) -> (zone DC, variante DC). Étude §1.1 ; MAPS des phases 175 à 199.
+GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : variante 1 de la ville (phase 194)
+            (0x13, 0): (0x12, 9), (0x13, 1): (0x12, 10), (0x14, 0): (0x12, 11), (0x14, 1): (0x12, 12),
+            (0x15, 0): (0x12, 13), (0x15, 1): (0x12, 14), (0x16, 0): (0x12, 15), (0x16, 1): (0x12, 16),
+            (0x17, 0): (0x12, 3), (0x18, 0): (0x12, 2), (0x19, 0): (0x12, 4), (0x1A, 0): (0x12, 0), (0x1A, 1): (0x12, 1),
+            (0x1B, 0): (0x12, 5), (0x1C, 0): (0x12, 19), (0x1C, 1): (0x12, 20), (0x1D, 0): (0x12, 21), (0x1D, 1): (0x12, 22),
+            (0x1E, 0): (0x12, 6), (0x1F, 0): (0x12, 18), (0x20, 0): (0x12, 7), (0x21, 0): (0x12, 8)}
+
+
+class Refus(SystemExit):
+    """Traduction impossible : message en clair."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Lecture
+# ---------------------------------------------------------------------------------------------
+
+class Quest:
+    def __init__(self, raw):
+        if len(raw) < HEAD:
+            raise Refus("quête : en-tête tronqué")
+        code_at, tab_at, size, _u = struct.unpack_from("<4I", raw, 0)
+        if code_at != HEAD or not code_at <= tab_at <= size <= len(raw) or (size - tab_at) % 4:
+            raise Refus(f"quête : en-tête {code_at:#x} {tab_at:#x} {size:#x} (fichier {len(raw)} octets)")
+        self.lang, self.number = raw[0x10], struct.unpack_from("<H", raw, 0x12)[0]
+        txt = lambda a, n: raw[a:a + n].split(b"\0")[0].decode("latin-1")      # noqa: E731
+        self.title, self.short, self.long = txt(0x14, 0x20), txt(0x34, 0x80), txt(0xB4, 0x120)
+        self.code = raw[code_at:tab_at]
+        self.labels = list(struct.unpack_from(f"<{(size - tab_at) // 4}I", raw, tab_at))
+
+
+def gc_quest(raw):
+    """Quest d'un .bin GC, compressé (PRS) ou non."""
+    if len(raw) >= 4 and struct.unpack_from("<I", raw)[0] == HEAD:
+        return Quest(raw)
+    sys.path.insert(0, str(EP2 / "tools"))
+    from convert import prs                             # noqa: E402
+    return Quest(prs.decompress(raw))
+
+
+def read_args(code, pc, fmt, float_ok=True):
+    out = []
+    i = 0
+    while i < len(fmt):
+        f = fmt[i]
+        if f == "B":
+            out.append(code[pc]); pc += 1
+        elif f == "W":
+            out.append(struct.unpack_from("<H", code, pc)[0]); pc += 2
+        elif f in "LF":
+            out.append(struct.unpack_from("<I" if f == "L" else "<f", code, pc)[0]); pc += 4
+        elif f == "S":
+            e = code.index(0, pc)
+            out.append(bytes(code[pc:e])); pc = e + 1
+        elif f == "n":
+            n = code[pc]; pc += 1
+            w = 1 if fmt[i - 1] == "W" else 2
+            out.append([code[pc + k] if w == 1 else struct.unpack_from("<H", code, pc + 2 * k)[0] for k in range(n)])
+            pc += w * n
+        i += 1
+    return out, pc
+
+
+def decode(q):
+    """[(offset, opcode, arguments)] du script GC (balayage linéaire ; le bourrage final de nop est gardé)."""
+    code, out, pc = q.code, [], 0
+    while pc < len(code):
+        at, op = pc, code[pc]
+        pc += 1
+        if op in (0xF8, 0xF9):
+            op = (op << 8) | code[pc]
+            pc += 1
+        if op not in GC_OPS:
+            raise Refus(f"opcode GC {op:#x} inconnu à {at:#06x} : traduction refusée")
+        args, pc = read_args(code, pc, GC_OPS[op]["inline"])
+        out.append((at, op, args))
+    starts = {a for a, _o, _x in out}
+    bad = [i for i, o in enumerate(q.labels) if o != 0xFFFFFFFF and o not in starts]
+    if bad:
+        raise Refus(f"étiquettes hors d'une instruction : {bad[:8]}")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Registres
+# ---------------------------------------------------------------------------------------------
+
+def written(op, args, pushed=()):
+    """Registres écrits par une instruction GC (None : inconnu, tous)."""
+    d = GC_OPS[op]
+    regs = set()
+    for at, n in d["writes"]:
+        if isinstance(at, str):
+            v = pushed[int(at[1:])]
+            if v[0] not in "BL":
+                return None
+            base = v[1]
+        else:
+            base = args[at]
+        regs.update((base + k) & 0xFF for k in range(n))
+    return regs
+
+
+def script_constants(ins):
+    """{registre: valeur} des registres posés une seule fois dans tout le script, par un leti ; r250 = get_client_id."""
+    count, value, client = {}, {}, set()
+    pend = []
+    for _at, op, args in ins:
+        if op in PUSH:
+            pend.append((PUSH[op], args[0]))
+            continue
+        w = written(op, args, pend)
+        pend = [] if GC_OPS[op]["pushed"] is not None else pend
+        if w is None:
+            raise Refus(f"{GC_OPS[op]['name']} : registres écrits inconnus")
+        for r in w:
+            count[r] = count.get(r, 0) + 1
+        if op == 0x09:
+            value[args[0]] = args[1]
+        if op == 0xE6:
+            client.add(args[0])
+    out = {r: value[r] for r, n in count.items() if n == 1 and r in value and r not in client}
+    out.update({r: CLIENT_ID for r in client if count[r] == 1})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Écriture DC
+# ---------------------------------------------------------------------------------------------
+
+def dc_index(op):
+    return op if op < 0x100 else 0x100 + (op & 0xFF)
+
+
+def encode(op, fmt, args):
+    out = bytearray([op] if op < 0x100 else [0xF8, op & 0xFF])
+    i, k = 0, 0
+    while i < len(fmt):
+        f = fmt[i]
+        if i + 1 < len(fmt) and fmt[i + 1] == "n":
+            out += struct.pack("<H" if f == "W" else "<B", args[k])          # tête : W (jmp_on) ou B (switch)
+            lst = args[k + 1]
+            out.append(len(lst))
+            for v in lst:
+                out += struct.pack("<B" if f == "W" else "<H", v)           # liste : registres ou étiquettes
+            i, k = i + 2, k + 2
+            continue
+        a = args[k]
+        if f == "S":
+            if 0 in a or len(a) >= 1024:
+                raise Refus(f"chaîne invalide ({len(a)} octets)")
+            out += a + b"\0"
+        else:
+            lim = {"B": 0xFF, "W": 0xFFFF, "L": 0xFFFFFFFF}[f]
+            if not (0 <= a <= lim or (f == "L" and -0x80000000 <= a < 0)):
+                raise Refus(f"opcode {op:#x} : argument {a:#x} hors du format {f}")
+            out += struct.pack({"B": "<B", "W": "<H", "L": "<I"}[f], a & lim)
+        i, k = i + 1, k + 1
+    if k != len(args):
+        raise Refus(f"opcode {op:#x} : {len(args)} arguments pour {fmt}")
+    return bytes(out)
+
+
+def fmt_len(fmt):
+    """Nombre d'arguments d'un format (une liste compte pour deux : tête et liste)."""
+    return len(fmt)
+
+
+class Translation:
+    """Script DC : code, table des étiquettes, rapport."""
+
+    def __init__(self, q, dc_formats, end_flag=None):
+        self.q, self.fmts = q, dict(dc_formats)
+        for op, (_n, f, _h, _d) in NEW_OPS.items():
+            self.fmts[dc_index(op)] = (f, None)
+        self.code = bytearray()
+        self.report = {"traduits": {}, "remplacés": {}, "retirés": {}, "neufs": {}, "ajoutés": {}, "empilements": 0,
+                       "registres résolus": {}}
+        self.end_flag = end_flag
+
+    def note(self, kind, key):
+        self.report[kind][key] = self.report[kind].get(key, 0) + 1
+
+    def emit(self, op, *args):
+        f = self.fmts.get(dc_index(op))
+        if f is None:
+            raise Refus(f"opcode DC {op:#x} absent de la table de l'image")
+        self.code += encode(op, f[0], list(args))
+
+    def dc_format(self, op):
+        f = self.fmts.get(dc_index(op))
+        if f is None:
+            raise Refus(f"{GC_OPS[op]['name']} ({op:#x}) : aucun opcode DC")
+        return f[0]
+
+
+def resolve(reg, block, glob, where):
+    if reg in block:
+        return block[reg], "bloc"
+    if reg in glob:
+        return glob[reg], "script"
+    raise Refus(f"{where} : registre r{reg} empilé, valeur inconnue")
+
+
+def designate(t, base, block, glob):
+    vals = [resolve((base + k) & 0xFF, block, glob, "map_designate_ex")[0] for k in range(5)]
+    floor, zone, kind, var, _v2 = vals
+    if kind != 0 or (zone, var) not in GC_AREAS:
+        raise Refus(f"map_designate_ex : étage {floor}, zone GC {zone:#x}, type {kind}, variante {var} sans équivalent DC")
+    dz, dv = GC_AREAS[(zone, var)]
+    for k, v in enumerate((floor, 0, dv, 0)):                # map_designate (C4) : étage, type 0, variante
+        t.emit(0x09, (base + k) & 0xFF, v)
+    t.emit(0xC4, base)
+    for k, v in enumerate((floor, dz, 0, dv, 0)):            # map_designate_ex (F80D) : étage, zone, type 0, variante
+        t.emit(0x09, (base + k) & 0xFF, v)
+    t.emit(0xF80D, base)
+    for k, v in enumerate(vals):                             # registres rendus tels que le GC les laissait
+        t.emit(0x09, (base + k) & 0xFF, v)
+    return floor, (zone, var), (dz, dv)
+
+
+def push_values(op, pend, want, block, glob, t):
+    """Valeurs DC des arguments empilés, au format DC want."""
+    name = GC_OPS[op]["name"]
+    if len(pend) != len(want):
+        raise Refus(f"{name} : {len(pend)} empilements pour {want}")
+    out = []
+    for (kind, v), f in zip(pend, want):
+        if kind == "R":
+            if f == "S":
+                raise Refus(f"{name} : registre empilé pour une chaîne")
+            v, how = resolve(v, block, glob, name)
+            t.report["registres résolus"][how] = t.report["registres résolus"].get(how, 0) + 1
+        elif (kind == "S") != (f == "S"):
+            raise Refus(f"{name} : {kind} empilé pour {f}")
+        out.append(v)
+    return out
+
+
+def translate(q, dc_formats, end_flag=None):
+    """Translation (code DC, étiquettes inchangées en numéro). dc_formats : zone144.op_formats(image)."""
+    ins = decode(q)
+    glob = script_constants(ins)
+    t = Translation(q, dc_formats, end_flag)
+    starts = {o for o in q.labels if o != 0xFFFFFFFF}
+    where = {}                       # offset GC -> offset DC
+    pend, block = [], {}
+    success = None
+    for at, op, args in ins:
+        if at in starts:
+            if pend:
+                raise Refus(f"étiquette à {at:#06x} au milieu d'empilements")
+            block = {}
+        where[at] = len(t.code)
+        d = GC_OPS[op]
+        name = d["name"]
+        if op in PUSH:
+            pend.append((PUSH[op], args[0]))
+            t.report["empilements"] += 1
+            continue
+        if pend and d["pushed"] is None:
+            raise Refus(f"{name} à {at:#06x} : arguments empilés laissés")
+        w = written(op, args, pend)
+        if op == 0xF8BC:                                    # set_episode
+            t.note("retirés", name)
+        elif op == 0xF945:                                  # initial_floor
+            if [v for _k, v in pend] != [0]:
+                raise Refus(f"initial_floor {pend}")
+            t.note("retirés", name)
+        elif op == 0xF904:                                  # fleti -> leti arrondi (F1 lit des entiers)
+            t.emit(0x09, args[0], int(round(args[1])))
+            block[args[0]] = int(round(args[1]))
+            t.note("remplacés", name)
+            pend = []
+            continue
+        elif op == 0xF8D6:                                  # fleti_fixed_camera -> F1 leti_fixed_camera L
+            (base,) = push_values(op, pend, "B", block, glob, t)
+            t.emit(0xF1, base)
+            t.note("remplacés", name)
+        elif op == 0xF8D8:
+            t.emit(0xF2)
+            t.note("remplacés", name)
+        elif op == 0xF930:                                  # chat_box -> window_msg (texte seul)
+            vals = push_values(op, pend, "LLLLLS", block, glob, t)
+            t.emit(0x5A, vals[-1])
+            t.note("remplacés", name)
+        elif op == 0xF923:                                  # get_player_room -> opcode neuf
+            cid, reg = push_values(op, pend, "LB", block, glob, t)
+            t.emit(0xF8BC, cid, reg)
+            t.note("neufs", name)
+        elif op == 0xF80D:
+            designate(t, args[0], block, glob)
+            t.note("remplacés", name)
+        elif op == 0xA8:                                    # pl_walk : B (GC) -> L L (DC : registre, 0)
+            if t.dc_format(op) != "LL":
+                raise Refus("pl_walk : format DC inattendu")
+            t.emit(op, args[0], 0)
+            t.note("remplacés", name)
+        elif op < SAME_LIMIT and d["pushed"] is not None:  # même opcode, arguments en ligne
+            f = t.dc_format(op)
+            vals = push_values(op, pend, f, block, glob, t)
+            t.emit(op, *vals)
+            t.note("traduits", name)
+        elif op < SAME_LIMIT and d["pushed"] is None:
+            f = t.dc_format(op)
+            g = d["inline"]
+            if len(f) != len(g) or any(a != b and not (a in "BW" and b == "L") for a, b in zip(g, f)):
+                raise Refus(f"{name} ({op:#x}) : format GC {g!r}, DC {f!r}")
+            t.emit(op, *args)
+            if op == 0xA2:
+                success = args[0]
+            t.note("traduits", name)
+        else:
+            raise Refus(f"{name} ({op:#x}) : pas de traduction DC (opcode du GC seul)")
+        pend = []
+        if op == 0x09:
+            block[args[0]] = args[1]
+        elif op in (0x29, 0x41):                            # un appel peut tout changer
+            block = {}
+        elif w is None:
+            block = {}
+        else:
+            for r in w:
+                block.pop(r, None)
+    if pend:
+        raise Refus("empilements en fin de script")
+    labels = [where[o] if o != 0xFFFFFFFF else 0xFFFFFFFF for o in q.labels]
+    code = bytes(t.code)
+    if end_flag is not None:
+        code, labels = add_end_flag(t, code, labels, success, end_flag)
+    t.code = bytearray(code)
+    t.labels = labels
+    return t
+
+
+def add_end_flag(t, code, labels, success, flag):
+    """gset FLAG à la réussite, s'il manque : juste avant le premier ret de l'étiquette de réussite."""
+    if success is None or labels[success] == 0xFFFFFFFF:
+        raise Refus("réussite : étiquette absente")
+    prog = disasm(code, labels, t.fmts)
+    at = labels[success]
+    i = next(k for k, x in enumerate(prog) if x[0] == at)
+    while prog[i][1] != 0x01:
+        if prog[i][1] in (0x13,) and prog[i][2] == [flag]:
+            t.report["ajoutés"]["drapeau de fin"] = f"{flag:#x} déjà posé"
+            return code, labels
+        if prog[i][1] in (0x28, 0x29) or i + 1 >= len(prog):
+            raise Refus("réussite : pas de ret en ligne droite")
+        i += 1
+    ret = prog[i][0]
+    ins = encode(0x13, "W", [flag])
+    code = code[:ret] + ins + code[ret:]
+    labels = [o + len(ins) if o != 0xFFFFFFFF and o > ret else o for o in labels]
+    t.report["ajoutés"]["drapeau de fin"] = f"gset {flag:#x} (étiquette {success})"
+    return code, labels
+
+
+def disasm(code, labels, fmts):
+    """[(offset, opcode DC, arguments)] d'un code DC ; refuse un opcode absent de fmts."""
+    out, pc = [], 0
+    while pc < len(code):
+        at, op = pc, code[pc]
+        pc += 1
+        if op == 0xF8:
+            op = 0xF800 | code[pc]
+            pc += 1
+        f = fmts.get(dc_index(op))
+        if f is None:
+            raise Refus(f"DC : opcode {op:#x} inconnu à {at:#06x}")
+        args, pc = read_args(code, pc, f[0])
+        out.append((at, op, args))
+    return out
+
+
+def check(code, labels, fmts):
+    """Relecture : opcodes connus de la table, étiquettes sur des débuts d'instruction, sauts vers des étiquettes définies.
+    Rend le nombre d'instructions."""
+    full = dict(fmts)
+    for op, (_n, f, _h, _d) in NEW_OPS.items():
+        full.setdefault(dc_index(op), (f, None))
+    prog = disasm(code, labels, full)
+    starts = {a for a, _o, _x in prog}
+    if any(o != 0xFFFFFFFF and o not in starts for o in labels):
+        raise Refus("DC : étiquette hors d'une instruction")
+    defined = {i for i, o in enumerate(labels) if o != 0xFFFFFFFF}
+    for at, op, args in prog:
+        refs = []
+        if op in (0x28, 0x29, 0xB1, 0x04, 0xA2, 0x07):
+            refs = [args[0]]
+        elif 0x2C <= op <= 0x3F:
+            refs = [args[2]]
+        elif op in (0x2A, 0x2B):
+            refs = [args[0]]
+        elif op in (0x40, 0x41):
+            refs = list(args[1])
+        elif op == 0x95:
+            refs = [args[1]]
+        missing = [r for r in refs if r not in defined]
+        if missing:
+            raise Refus(f"DC : {op:#x} à {at:#06x} vise l'étiquette vide {missing}")
+    return len(prog)
+
+
+def dc_bin(code, labels, lang, q, number=None):
+    """.bin DC : en-tête 0x1D4, code (aligné à 4), étiquettes."""
+    def text(s, n):
+        b = s.encode("latin-1")
+        if len(b) >= n:
+            raise Refus(f"texte trop long ({len(b)} >= {n})")
+        return b + bytes(n - len(b))
+    code = bytes(code) + bytes(-len(code) % 4)
+    tab = b"".join(struct.pack("<I", o) for o in labels)
+    h = struct.pack("<4I", HEAD, HEAD + len(code), HEAD + len(code) + len(tab), 0xFFFFFFFF)
+    h += bytes([lang, 0]) + struct.pack("<H", q.number if number is None else number)
+    h += text(q.title, 0x20) + text(q.short, 0x80) + text(q.long, 0x120)
+    assert len(h) == HEAD
+    return h + code + tab
+
+
+# Drapeaux de fin manquants (défauts d'origine relevés, étude §2.1) : 5-1 lit 0x213 et ne le pose jamais ; 5-2 à 6-5 posent
+# 0x213 + 2k à la réussite. La série 7 et la série 8 ont leurs propres drapeaux : rien n'est ajouté sans relevé.
+END_FIXES = {421: END_FLAG}
+
+
+def end_flag(number):
+    return END_FIXES.get(number)
+
+
+def say_report(t, say):
+    r = t.report
+    for k in ("traduits", "remplacés", "retirés", "neufs"):
+        say(f"  {k} : " + (", ".join(f"{n}×{v}" for n, v in sorted(r[k].items())) or "aucun"))
+    say(f"  empilements absorbés : {r['empilements']} ; registres empilés résolus : "
+        + (", ".join(f"{k} {v}" for k, v in sorted(r["registres résolus"].items())) or "aucun"))
+    for k, v in r["ajoutés"].items():
+        say(f"  ajouté : {k} {v}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dossier")
+    ap.add_argument("numero", type=int)
+    ap.add_argument("--rom", default=str(EP2 / "decomp" / "build" / "baserom.bin"))
+    a = ap.parse_args()
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("zone144", HERE / "zone144.py")
+    zone144 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(zone144)
+    q = gc_quest((pathlib.Path(a.dossier) / f"q{a.numero}-gc-e.bin").read_bytes())
+    fmts = zone144.op_formats(open(a.rom, "rb").read())
+    t = translate(q, fmts, end_flag(a.numero))
+    n = check(bytes(t.code), t.labels, fmts)
+    print(f"q{a.numero} « {q.title} » : GC {len(q.code)} octets -> DC {len(t.code)} octets, {n} instructions, "
+          f"{sum(o != 0xFFFFFFFF for o in t.labels)} étiquettes")
+    say_report(t, print)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

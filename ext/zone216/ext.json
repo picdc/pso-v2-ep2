@@ -1,0 +1,9 @@
+{
+  "name": "zone216",
+  "comment": "Phase 216 : zone216.cpp et ses mots, avec une doublure de ext175_area_name (selftest216.cpp) ; sert aux tests (tests/test_zone216.py), jamais dans une image.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["selftest216.cpp"],
+  "include": ["core.json"]
+}

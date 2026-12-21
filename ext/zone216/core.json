@@ -1,0 +1,33 @@
+{
+ "name": "zone216-core",
+ "comment": "Phase 216 (docs/dc/334-quetes-labo-1.md) : opcode neuf F8BC get_player_room, garde des drapeaux 0x42..0x63 (début, fin, sauvegarde). Le début et la fin de quête viennent de tools/dc/zone216.py (relais216.cpp, ou phase 232).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "zone216.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C3243A8",
+   "expect": "00000000",
+   "value": "8C16C928",
+   "comment": "opcode F8BC : décodeur L B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243AC",
+   "expect": "00000000",
+   "target": "ext216_op_get_player_room",
+   "comment": "opcode F8BC : get_player_room"
+  },
+  {
+   "kind": "word",
+   "at": "8C177EBC",
+   "expect": "8C12BB60",
+   "target": "ext216_save_copy",
+   "comment": "pool de 8C177E6C quest_flags_save_to_char_file : sa copie des drapeaux vers la fiche (un mot au lieu des trois appels 8C180E9C, 8C181184, 8C181C2C ; limite de 256 mots du selftest du talon)"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "zone216-avec-progress155",
+  "comment": "Phase 216 : ext/zone216 et ext/progress155 dans la même extension (sauvegarde des drapeaux par les deux) ; sert aux tests (tests/test_zone216.py), jamais dans une image.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [],
+  "include": ["ext.json", "../progress155/ext.json"]
+}

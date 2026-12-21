@@ -265,3 +265,7 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Jeu libre de l'épisode 2 : Jungle Est, Centre de contrôle, Montagne ; combattre un Sinow Berill.
 
+## Modèles partagés (phase 198)
+
+- [ ] Centre de contrôle, arènes de Gal Gryphon et Gol Dragon : décor identique, combat normal.
+

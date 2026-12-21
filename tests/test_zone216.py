@@ -92,8 +92,8 @@ class Traducteur(unittest.TestCase):
         g = GC().label(0).raw(0xF9, 0xFF, 0x01)
         with self.assertRaisesRegex(SystemExit, "inconnu"):
             translate(g)
-        g = GC().label(0).raw(0xF8, 0xC6, 0x01)           # connu du GC, sans traduction (qexit, série 8)
-        with self.assertRaisesRegex(SystemExit, "pas de traduction"):
+        g = GC().label(0).raw(0xF8, 0xC6, 0x01)           # qexit (8-3) : traduit depuis la phase 219, opcode DC 77 requis
+        with self.assertRaisesRegex(SystemExit, "0x77 absent de la table"):
             translate(g)
 
     def test_cameras(self):

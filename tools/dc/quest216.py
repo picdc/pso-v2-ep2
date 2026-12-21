@@ -42,7 +42,7 @@ def _op(name, inline="", pushed=None, writes=()):
 
 GC_OPS = {
     0x00: _op("nop"), 0x01: _op("ret"), 0x02: _op("sync"),
-    0x05: _op("va_start"), 0x06: _op("va_end"), 0x07: _op("va_call", "W"),
+    0x05: _op("va_start"), 0x06: _op("va_end"), 0x07: _op("va_call", "W", pushed="*"),
     0x08: _op("let", "BB", writes=[(0, 1)]), 0x09: _op("leti", "BL", writes=[(0, 1)]),
     0x10: _op("set", "B", writes=[(0, 1)]), 0x11: _op("clear", "B", writes=[(0, 1)]), 0x12: _op("rev", "B", writes=[(0, 1)]),
     0x13: _op("gset", "W"), 0x14: _op("gclear", "W"), 0x15: _op("grev", "W"),
@@ -106,7 +106,24 @@ REPLACED = {0xF904: "leti (valeur arrondie)", 0xF8D6: "F1 leti_fixed_camera", 0x
             0xC0: "C0 particle (L L : registre, 0)", 0xCD: "CD particle_id (L L : registre, 0)",
             0xF934: "leti r, 1 (fin du défilement ; texte non montré : les fenêtres du DC attendent un bouton)"}
 DROPPED = {0xF8BC: "set_episode (F80D vers 0x12 met le mode 2)", 0xF945: "initial_floor (toujours 0)",
-           0xF8DF: "toggle_freeze_enemies (fin du temps : le joueur part aussitôt)", 0xF8E0: "unfreeze_enemies"}
+           0xF8DF: "toggle_freeze_enemies (fin du temps : le joueur part aussitôt)", 0xF8E0: "unfreeze_enemies",
+           0xF8D9: "set_motion_blur (effet d'image seul ; 8-2)"}
+# va_start, arguments empilés, va_call L, va_end (8-3) : les arguments vont dans r1, r2… le temps de l'appel. Au DC : copie de
+# r1..rn dans des registres libres, leti r1..rn, call L, puis remise de r1..rn.
+# olga_flow_is_dead r (8-3) : gget 0x57 (posé à la mort d'Olga Flow, ext/enemy193, phase 193). La quête efface 0x56 au départ ;
+# 0x57 l'est aussi à ce point (sinon une victoire du jeu libre compterait) ; la garde des drapeaux (phase 216) le rend à la fin.
+OLGA_DEAD, OLGA_SEEN = 0x57, 0x56
+REPLACED[0xF94A] = "gget 0x57 (mort d'Olga Flow, phase 193) ; gclear 0x57 avec celui de 0x56"
+# Fin de la 8-3 (phase 219) : compteurs de quête (F925, F926 : une case par difficulté, rien ne la lit au DC), voile noir
+# (F92D), arrêt de la musique (F8F0), qexit (F8C6 : fin de quête, retour au Labo).
+REPLACED[0xF925] = "read_counter -> leti r, 0 (pas de compteurs de quête au DC)"
+REPLACED[0xF8C6] = "qexit -> 77 p_return_guild (retour à l'étage 0, le Labo)"
+DROPPED[0xF926] = "write_counter (pas de compteurs de quête au DC)"
+DROPPED[0xF92D] = "add_color_overlay (voile noir avant « To be continued... »)"
+DROPPED[0xF8F0] = "turn_off_bgm_p2 (la quête joue bgm 0 juste après)"
+REPLACED[0x05] = "va_start : rien (la copie de r1..rn se fait à va_call)"
+REPLACED[0x07] = "va_call : let (copie), leti r1..rn, call"
+REPLACED[0x06] = "va_end : let (remise de r1..rn)"
 # Opcodes à registre de base : B au GC, « L L » au DC dont le gestionnaire ne lit que le premier (qop_A8_pl_walk, qop_C0_particle,
 # qop_CD_particle_id, qop_87_pos_pipe : un seul paramètre, l'indice du registre ; quest_opcodes.cpp de decomp).
 REG_LL = {0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe"}
@@ -115,8 +132,19 @@ REG_LL = {0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pip
 #   l'interrupteur 0x73 posé au début (la 5-4, même passage, l'écrit juste avant) ;
 # - LABEL_FIXES : étiquette absente visée par un saut. 5-3 (423), menu des fiches d'ennemis : la 8e ligne « Indi Belra »
 #   vise 0x8A9 (hors table) ; son texte est à l'étiquette 0x84F, qui suit 0x849..0x84E.
+# - LABEL_ADD : étiquette visée mais absente de la table (phase 218). 7-2 (432) : set_qt_success vise 0x14, qui n'existe pas ;
+#   la récompense (switch_call r252 des méseta, comme 0x14 dans 7-1 et 7-3) est à 0x00ED, sans étiquette.
 REG_HINTS = {429: {115: 0x73}}
 LABEL_FIXES = {423: {0x8A9: 0x84F}}
+LABEL_ADD = {432: {0x14: 0x00ED}}
+# Clés de la jungle (phase 218). Au GC, le grand bouton (TOKeyJungleMain, param4 k = 0..2) pose le drapeau de quête 0x46 + k ;
+# au DC (phase 163) il pose l'interrupteur KEY_SWITCH + k de son étage, sans rien écrire dans la sauvegarde. KEYS : numéro de
+# quête -> {drapeau: étage du bouton}, rempli d'après le .dat (zone218). Chaque gget d'un de ces drapeaux lit aussi
+# l'interrupteur : gget F, r ; leti t, étage ; leti t+1, interrupteur ; F82E t (t+2 = posé ?) ; or r, t+2.
+KEY_FLAG, KEY_SWITCH = 0x46, 0xF0
+KEYS = {}
+# Récompenses (phase 218) : fonction(12 octets GC) -> 12 octets DC, ou None si l'objet n'existe pas au DC. None : codes gardés.
+ITEMS = None
 FLOOR_PUSHED = {0x95: 0, 0xF82B: 0}                        # opcode -> rang de l'argument empilé qui est un étage
 FLOOR_REG = {0x88: 1, 0xF828: 1}                           # opcode -> rang de l'argument registre qui pointe l'étage
 # Arguments dont la largeur change (GC -> DC) sans changer de sens : opcodes gardés tels quels
@@ -406,9 +434,46 @@ def floor_letis(ins, starts):
     return out
 
 
+def free_regs(ins, n):
+    """n registres consécutifs que le script GC ne nomme nulle part (marge de 8 après chaque registre de base nommé)."""
+    used = set()
+    pend = []
+    for _at, op, args in ins:
+        if op in PUSH:
+            pend.append((PUSH[op], args[0]))
+            continue
+        bases = [a for f, a in zip(GC_OPS[op]["inline"], args) if f == "B"]
+        bases += [v for k, v in pend if k in "RB"]
+        pend = []
+        for b in bases:
+            used.update((b + k) & 0xFF for k in range(8))
+    for r in range(0x100 - n, -1, -1):
+        if not used & set(range(r, r + n)) and r + n <= 0xF0:
+            return r
+    raise Refus("aucun registre libre")
+
+
+def add_labels(q):
+    """Étiquettes ajoutées (LABEL_ADD) : la table du GC, complétée."""
+    add = LABEL_ADD.get(q.number)
+    if not add:
+        return
+    q.labels = list(q.labels) + [0xFFFFFFFF] * max(0, max(add) + 1 - len(q.labels))
+    for k, at in add.items():
+        if q.labels[k] not in (0xFFFFFFFF, at):
+            raise Refus(f"étiquette {k:#x} déjà définie")
+        q.labels[k] = at
+
+
 def translate(q, dc_formats, end_flag=None):
     """Translation (code DC, étiquettes inchangées en numéro). dc_formats : zone144.op_formats(image)."""
+    add_labels(q)
     ins = decode(q)
+    keys = KEYS.get(q.number, {})
+    tmp = free_regs(ins, 3) if keys else None
+    vsave = free_regs(ins, 8) if any(op == 0x07 for _a, op, _x in ins) else None
+    olga = any(op == 0xF94A for _a, op, _x in ins)
+    va = None
     glob = script_constants(ins)
     t = Translation(q, dc_formats, end_flag)
     starts = {o for o in q.labels if o != 0xFFFFFFFF}
@@ -466,7 +531,45 @@ def translate(q, dc_formats, end_flag=None):
         elif op == 0xF8D8:
             t.emit(0xF2)
             t.note("remplacés", name)
-        elif op in (0xF8DF, 0xF8E0):                        # gel des ennemis : rien
+        elif op == 0xF94A:                                  # olga_flow_is_dead
+            t.emit(0x17, OLGA_DEAD, args[0])
+            t.note("remplacés", name)
+        elif op == 0x14 and olga and args[0] == OLGA_SEEN:  # gclear 0x56 : et 0x57
+            t.emit(0x14, OLGA_SEEN)
+            t.emit(0x14, OLGA_DEAD)
+            t.note("remplacés", "gclear 0x56 (+ 0x57)")
+        elif op == 0x05:                                    # va_start
+            if va is not None:
+                raise Refus(f"va_start à {at:#06x} : imbriqué")
+            va = 0
+            t.note("remplacés", name)
+        elif op == 0x07:                                    # va_call : arguments empilés -> r1..rn
+            if va is None or not pend or len(pend) > 8:
+                raise Refus(f"va_call à {at:#06x} : {len(pend)} arguments hors de va_start")
+            vals = push_values(op, pend, "L" * len(pend), block, glob, t)
+            for k in range(len(vals)):
+                t.emit(0x08, vsave + k, 1 + k)
+            for k, v in enumerate(vals):
+                t.emit(0x09, 1 + k, v)
+            t.emit(0x29, args[0])
+            va = len(vals)
+            t.note("remplacés", name)
+        elif op == 0x06:                                    # va_end
+            for k in range(va or 0):
+                t.emit(0x08, 1 + k, vsave + k)
+            va = None
+            t.note("remplacés", name)
+        elif op == 0xF925:                                  # read_counter : 0
+            if len(pend) != 2 or pend[1][0] not in "BL":
+                raise Refus(f"read_counter à {at:#06x} : {pend}")
+            t.emit(0x09, pend[1][1], 0)
+            t.note("remplacés", name)
+        elif op == 0xF8C6:                                  # qexit
+            t.emit(0x77)
+            t.note("remplacés", name)
+        elif op in (0xF926, 0xF92D):                        # compteurs, voile : arguments empilés laissés
+            t.note("retirés", name)
+        elif op in (0xF8DF, 0xF8E0, 0xF8D9, 0xF8F0):        # gel des ennemis, flou de mouvement, musique : rien
             t.note("retirés", name)
         elif op == 0xF934:                                  # scroll_text -> le registre de fin vaut 1
             vals = push_values(op, pend, "LLLLLLBS", block, glob, t)
@@ -491,6 +594,28 @@ def translate(q, dc_formats, end_flag=None):
         elif op == 0xF80D:
             designate(t, args[0], block, glob)
             t.note("remplacés", name)
+        elif op == 0x17 and args[0] in keys:                # clé de la jungle : drapeau, ou interrupteur du bouton
+            t.emit(0x17, *args)
+            k = args[0] - KEY_FLAG
+            t.emit(0x09, tmp, keys[args[0]])
+            t.emit(0x09, tmp + 1, KEY_SWITCH + k)
+            t.emit(0xF82E, tmp)
+            t.emit(0x22, args[1], tmp + 2)
+            t.note("remplacés", "gget d'une clé + interrupteur")
+        elif op == 0xB4 and ITEMS is not None:              # récompense : code GC -> code DC
+            data = [block.get((args[0] + k) & 0xFF) for k in range(12)]
+            if None in data:
+                raise Refus(f"item_create2 à {at:#06x} : objet inconnu (registres hors du bloc)")
+            new = ITEMS(bytes(v & 0xFF for v in data))
+            if new is None:
+                raise Refus(f"item_create2 à {at:#06x} : {bytes(v & 0xFF for v in data).hex()} absent du DC")
+            for k in range(12):
+                if new[k] != data[k] & 0xFF:
+                    t.emit(0x09, (args[0] + k) & 0xFF, new[k])
+                    block[(args[0] + k) & 0xFF] = new[k]
+                    t.note("remplacés", "objet GC -> DC (octet)")
+            t.emit(0xB4, *args)
+            t.note("traduits", name)
         elif op in REG_LL:                                  # pl_walk, particle… : B (GC) -> L L (DC : registre, 0)
             if t.dc_format(op) != "LL":
                 raise Refus(f"{name} : format DC inattendu")
@@ -515,7 +640,7 @@ def translate(q, dc_formats, end_flag=None):
         pend = []
         if op == 0x09:
             block[args[0]] = args[1]
-        elif op in (0x29, 0x41):                            # un appel peut tout changer
+        elif op in (0x29, 0x41, 0x07, 0x06):                # un appel peut tout changer
             block = {}
         elif w is None:
             block = {}

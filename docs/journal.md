@@ -843,3 +843,18 @@ sur la 5-1), cartes _02 (23 à 26), étage 15 -> 0x10 (Gol Dragon), `scroll_text
 d'origine (5-3, 6-4). Capsules -> `TObjComputer`. Arènes de Barba Ray et du Gol Dragon avec les placements de la quête.
 - Image complète : contrôle OK, dix quêtes relues conformes ; marge 169 792 ; 256 mots ; `/PSO/EP2` 301/384.
 - Pas encore vu dans Flycast.
+
+## 2026-12-21 — Phase 218 : quêtes du Labo, série 7
+
+Doc : `docs/dc/336-quetes-labo-3.md`. `tools/dc/zone218.py` reprend `zone217.py` : 7-1 à 7-5 à la suite, menu en chaîne.
+Clés de la jungle : chaque `gget 0x46..0x48` lit aussi l'interrupteur du bouton (F82E). Gal Gryphon (7-5) avec sa sortie
+vers le Labo. 7-2 : étiquette 0x14 ajoutée. Récompenses des séries 5 à 8 : codes GC -> DC (5 armes de 7-5 converties),
+relues dans l'ItemPMT de l'image ; test qui échoue si l'une manque.
+- Image : contrôle OK ; marge 193 856 ; 256 mots ; `/PSO/EP2` 306/384. Pas encore vu dans Flycast.
+
+## 2026-12-21 — Phase 219 : quêtes du Labo, série 8, et bilan
+
+Doc : `docs/dc/337-quetes-labo-4.md`. `tools/dc/zone219.py` reprend `zone218.py` : les dix-huit quêtes. Traducteur : `va_*`,
+`olga_flow_is_dead`, `qexit`, compteurs. Fonds marins par variante (8-2 met le bas à l'étage 12). Tas de la 8-2 estimé :
+176 et 197 Ko libres (seuil 150).
+- Image : contrôle OK ; dix-huit quêtes relues conformes ; `/PSO/EP2` 309/384. Pas encore vu dans Flycast.

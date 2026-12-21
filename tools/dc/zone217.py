@@ -18,6 +18,7 @@ tools/dc/quest216.py, étendu (un seul traducteur pour toutes les phases des qu�
 """
 import importlib.util
 import pathlib
+import re
 import struct
 import sys
 
@@ -81,6 +82,46 @@ def capsule_rule(labels):
     return rule
 
 
+# Réglages des phases suivantes (219, Fonds marins) : autres ensembles où la capsule est retirée ((module, attribut)) ; entrées
+# de brouillard au-delà de 64 que les règles de l'étage savent traduire ; étage dont les règles valent pour une variante.
+DROP_SETS = []
+FOG_KEEP = lambda floor: set()                           # noqa: E731
+RULE_FLOOR = lambda floor, var: floor                    # noqa: E731
+SKIPPED = {}                                             # type GC -> raison : objets des quêtes retirés avant les règles
+ENEMY_SKIP = lambda var: {}                              # noqa: E731 ; variante -> {type d'ennemi GC: raison}
+
+
+def is_boss(floor, var):
+    """Arène : l'étage et la variante du jeu libre (8-2 met les Fonds marins à l'étage 12, celui de Gal Gryphon)."""
+    return floor in BOSS_FLOORS and var == BOSS_FLOORS[floor][1]
+
+
+def defined(labels, lab):
+    return 0 < lab < len(labels) and labels[lab] != 0xFFFFFFFF
+
+
+def live_cols(o, labels):
+    """Sphères 0x15 dont l'étiquette n'est pas dans le script de la quête (8-1, 8-2 : 270, 280, du script de zone du GC) :
+    retirées. TObjQuestColA lance son étiquette sans la vérifier ; vide, le fil boucle (doc 36)."""
+    out, n = [], 0
+    for x in objects(o):
+        if struct.unpack_from("<H", x)[0] == zone216.QUEST_COL_A and not defined(labels, struct.unpack_from("<i", x, 0x34)[0]):
+            n += 1
+            continue
+        out.append(x)
+    return b"".join(out), n
+
+
+def computer_rule(labels):
+    """TObjComputer du GC (jungle) : son param4 est une étiquette du script de zone du GC (210 à 280). Dans la quête, gardée si
+    le script de la quête la définit, 0 sinon (TObjMesBase ne lance rien pour 0 ; une étiquette vide boucle, doc 36)."""
+    def rule(x):
+        lab = struct.unpack_from("<i", x, 0x34)[0]
+        if not (0 < lab < len(labels) and labels[lab] != 0xFFFFFFFF):
+            struct.pack_into("<i", x, 0x34, 0)
+    return rule
+
+
 class Rules:
     """Règles du jeu libre, le temps d'un étage de quête : 0x15 gardé, capsule -> terminal, 0x18 retiré au Temple."""
     def __init__(self, labels):
@@ -93,12 +134,26 @@ class Rules:
             m.DROPPED = [t for t in m.DROPPED if t != CAPSULE] + ([FOG] if m is zone175 else [])
             m.RULES = {**m.RULES, CAPSULE: (COMPUTER, capsule_rule(self.labels))}
         self.obj = zone152.OBJECTS.get(CAPSULE)
-        zone152.OBJECTS[CAPSULE] = (COMPUTER, capsule_rule(self.labels))      # arènes (zone164.route)
+        zone152.OBJECTS[CAPSULE] = (COMPUTER, capsule_rule(self.labels))      # arènes (zone164.route), jungle
+        self.comp = zone152.OBJECTS.get(COMPUTER)
+        zone152.OBJECTS[COMPUTER] = (COMPUTER, computer_rule(self.labels))    # jungle : terminaux du GC (phase 218)
+        self.jungle = zone190.JUNGLE_DROP
+        zone190.JUNGLE_DROP = self.jungle - {CAPSULE}                         # jungle (phase 218) : terminal aussi
+        self.sets = [(m, a, getattr(m, a)) for m, a in DROP_SETS]
+        for m, a, v in self.sets:
+            setattr(m, a, type(v)(t for t in v if t != CAPSULE))
         return self
 
     def __exit__(self, *_a):
         for m, k, d, r in self.old:
             m.KEPT, m.DROPPED, m.RULES = k, d, r
+        zone190.JUNGLE_DROP = self.jungle
+        for m, a, v in self.sets:
+            setattr(m, a, v)
+        if self.comp is None:
+            zone152.OBJECTS.pop(COMPUTER, None)
+        else:
+            zone152.OBJECTS[COMPUTER] = self.comp
         if self.obj is None:
             zone152.OBJECTS.pop(CAPSULE, None)
         else:
@@ -109,11 +164,12 @@ def count(o, t):
     return sum(struct.unpack_from("<H", o, i)[0] == t for i in range(0, len(o) - 0x43, 0x44))
 
 
-def no_fog(o):
-    """Brouillards du GC dont l'entrée dépasse la table du DC (zone169.fog_rule les refuserait) : retirés."""
+def no_fog(o, keep=()):
+    """Brouillards du GC dont l'entrée dépasse la table du DC (zone169.fog_rule les refuserait) : retirés, sauf keep."""
     out, n = [], 0
     for x in objects(o):
-        if struct.unpack_from("<H", x)[0] == FOG and struct.unpack_from("<i", x, 0x34)[0] & 0xFFF >= FOG_ENTRIES:
+        e = struct.unpack_from("<i", x, 0x34)[0] & 0xFFF
+        if struct.unpack_from("<H", x)[0] == FOG and e >= FOG_ENTRIES and e not in keep:
             n += 1
             continue
         out.append(x)
@@ -135,19 +191,68 @@ def arena_exit(o):
 
 def field(n, blocks, floor, var, mapdir, labels, say):
     """(objets, ennemis, événements) d'un étage de Temple ou de Vaisseau."""
+    rule = RULE_FLOOR(floor, var)                       # 8-2 : étage 12 en Fonds marins bas -> règles de l'étage 11
     o, k = zone216.retype(blocks[(1, floor)])
-    o, fog = no_fog(o)
+    o, gone = live_cols(o, labels)
+    k -= gone
+    if gone:
+        say(f"q{n} étage {floor} : {gone} sphères 0x15 retirées (étiquette du script de zone du GC, absente de la quête)")
+    o, fog = no_fog(o, FOG_KEEP(rule))
+    for t, why in SKIPPED.items():
+        if count(o, t):
+            say(f"q{n} étage {floor} : {count(o, t)} objets {t:#x} retirés ({why})")
+            o = b"".join(x for x in objects(o) if struct.unpack_from("<H", x)[0] != t)
     if fog:
         say(f"q{n} étage {floor} : {fog} brouillards GC (entrée >= {FOG_ENTRIES}) retirés, absents du DC")
     nm = f"q{n}_{floor}"
-    e = blocks[(2, floor)]
+    e = blocks.get((2, floor), b"")                   # 7-1, étage 5 : aucun ennemi
     junk = [i for i in range(0, len(e) - 0x47, 0x48) if struct.unpack_from("<H", e, i)[0] == 0]
     if junk:                                             # 6-2 (427), étage 4 : une fiche de type 0 (aucun ennemi)
         e = b"".join(e[i:i + 0x48] for i in range(0, len(e) - 0x47, 0x48) if i not in junk)
         say(f"q{n} étage {floor} : {len(junk)} fiche(s) d'ennemi de type 0 retirée(s)")
-    S = {nm + "o.dat": o, nm + "e.dat": e, nm + ".evt": blocks.get((3, floor), bytes(16))}
-    with Rules(labels):
-        objs, enes, evt = zone190.zone_set(S, mapdir, floor, MAPS[var], nm, nm, say)
+    for t, why in ENEMY_SKIP(var).items():
+        k_ = [i for i in range(0, len(e) - 0x47, 0x48) if struct.unpack_from("<H", e, i)[0] == t]
+        if k_:
+            e = b"".join(e[i:i + 0x48] for i in range(0, len(e) - 0x47, 0x48) if i not in k_)
+            say(f"q{n} étage {floor} : {len(k_)} ennemis {t:#x} retirés ({why})")
+    tags = {struct.unpack_from("<H", x)[0] for x in objects(o)}
+    mark = None
+    if not tags & {0x0201, 0x0019, 0x0002}:              # 8-1, étage 11 : aucun téléporteur (on y va par go_floor)
+        start = next(x for x in objects(o) if struct.unpack_from("<H", x)[0] == 0)
+        mark = bytearray(start)                          # repère provisoire : zone190.zone_set part d'un téléporteur
+        struct.pack_into("<H", mark, 0, 0x0201)
+        struct.pack_into("<H", mark, 0xA, 0xFFFE)
+        struct.pack_into("<3f3i", mark, 0x28, 1.0, 1.0, 1.0, 0, 0, 0)
+        o += bytes(mark)
+    lost = []
+    for _try in range(32):                               # 8-3 : ennemis du GC sans sol sous eux sur la carte DC : retirés
+        S = {nm + "o.dat": o, nm + "e.dat": e, nm + ".evt": blocks.get((3, floor), bytes(16))}
+        try:
+            with Rules(labels):
+                objs, enes, evt = zone190.zone_set(S, mapdir, rule, MAPS[var], nm, nm, say)
+            break
+        except SystemExit as x:
+            m = re.fullmatch(r"ennemi (\d+) : pas de sol sous \((-?\d+), (-?\d+)\)", str(x))
+            if not m:
+                raise
+            j = int(m.group(1)) * 0x48
+            lost.append((struct.unpack_from("<H", e, j)[0], struct.unpack_from("<H", e, j + 0xC)[0],
+                         int(m.group(2)), int(m.group(3))))
+            e = e[:j] + e[j + 0x48:]
+    else:
+        raise SystemExit(f"q{n} étage {floor} : trop d'ennemis sans sol")
+    if lost:
+        say(f"q{n} étage {floor} : {len(lost)} ennemis sans sol sur la carte DC, retirés : "
+            + ", ".join(f"{t:#x} salle {r} ({x}, {z})" for t, r, x, z in lost))
+    if mark is not None:
+        left = [x for x in objs if not (struct.unpack_from("<H", x)[0] == 0x0002 and struct.unpack_from("<H", x, 0xA)[0] == 0xFFFE)]
+        if len(left) != len(objs) - 1:
+            raise SystemExit(f"q{n} étage {floor} : repère provisoire non retrouvé")
+        objs = left
+        say(f"q{n} étage {floor} : aucun téléporteur ; repère provisoire au départ du joueur, retiré après les règles")
+    if rule != floor:
+        enes = zone164.to_floor(enes, floor)
+        say(f"q{n} étage {floor} : règles de l'étage {rule} (variante {var})")
     if count(b"".join(objs), zone216.QUEST_COL_A) != k:
         raise SystemExit(f"q{n} étage {floor} : {k} TObjQuestColALock2, {count(b''.join(objs), zone216.QUEST_COL_A)} gardés")
     if floor <= 2 and count(o, FOG):
@@ -182,7 +287,7 @@ def quest_dat(n, blocks, floors, mapdir, labels, say):
         g = gc_floor(floor)
         if (1, g) not in blocks:
             raise SystemExit(f"q{n} : étage {floor:#x} désigné, aucun placement (bloc GC {g})")
-        o, e, evt = (boss(n, blocks, floor, g, mapdir, labels, say) if floor in BOSS_FLOORS
+        o, e, evt = (boss(n, blocks, floor, g, mapdir, labels, say) if is_boss(floor, floors[floor])
                      else field(n, blocks, floor, floors[floor], mapdir, labels, say))
         dat += zone144.dat_block(1, floor, b"".join(o)) + zone144.dat_block(2, floor, b"".join(e))
         dat += zone144.dat_block(3, floor, evt)
@@ -201,9 +306,9 @@ def script(n, q, fmts, say):
     k = quest216.check(bytes(t.code), t.labels, fmts)
     floors = {f: v for f, _z, v in zone216.designated(t, fmts)}
     for f, v in floors.items():
-        if f and f not in BOSS_FLOORS and v not in MAPS:
+        if f and not is_boss(f, v) and v not in MAPS:
             raise SystemExit(f"q{n} : étage {f:#x} en variante {v}, sans carte")
-        if f in BOSS_FLOORS and v != BOSS_FLOORS[f][1]:
+        if f in BOSS_FLOORS and not is_boss(f, v) and v not in MAPS:
             raise SystemExit(f"q{n} : arène {f:#x} en variante {v}")
     if floors.get(0) != 1:
         raise SystemExit(f"q{n} : le Labo (étage 0, variante 1) n'est pas désigné")
@@ -314,8 +419,9 @@ def check_one(iso, rom, fmts, n, say):
         g = gc_floor(f)
         for x in objects(blocks[(1, g)]):
             t_ = struct.unpack_from("<H", x)[0]
-            gc_cols += [struct.unpack_from("<I", x, 0x34)[0]] if t_ == zone216.ALOCK2 else []
-            gc_caps += t_ == CAPSULE
+            lab = struct.unpack_from("<i", x, 0x34)[0]
+            gc_cols += [lab] if t_ == zone216.ALOCK2 and defined(dq.labels, lab) else []
+            gc_caps += t_ in (CAPSULE, COMPUTER)                 # jungle : TObjComputer du GC aussi (gardé)
         for x in objects(blk.get((1, f), b"")):
             t_ = struct.unpack_from("<H", x)[0]
             dc_cols += [struct.unpack_from("<I", x, 0x34)[0]] if t_ == zone216.QUEST_COL_A else []

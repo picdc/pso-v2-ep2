@@ -46,6 +46,7 @@ extern const SeWord175 ext182_se_words[];                // généré par tools/
 
 #define VAR_ALPHA 13             // 13, 14 : Vaisseau Alpha ; 15, 16 : Vaisseau Beta
 #define VAR_LAST 16
+#define VAR_02 25                // 25, 26 : Vaisseau Alpha et Beta _02 (phase 233)
 
 static const char space_bgm[] = "s_n.adx";
 
@@ -138,7 +139,7 @@ static long space_on;
 
 void ext182_area_init(void) {
     long v = ext166_variant();
-    space_on = v >= VAR_ALPHA && v <= VAR_LAST;
+    space_on = (v >= VAR_ALPHA && v <= VAR_LAST) || v == VAR_02 || v == VAR_02 + 1;
     if (!space_on) {
         ext175_area_init();
         return;

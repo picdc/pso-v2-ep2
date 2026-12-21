@@ -806,3 +806,8 @@ par AreaDispatch et la demande de changement d'étage. `tests/jeu/banc_gc_dc.py`
 monstres aux mêmes positions. Ul Gibbon et Merillia : PV, ATP, EVP, DFP, ATA identiques ; mêmes dégâts (31 et 26).
 Écarts signalés : ATP et ATA du joueur (20/41, 103/98) ; Ul Gibbon plus agressif sur DC (23 coups contre 13 en 5 400 trames).
 - Suite : 633 tests, 0 échec, 17 sautés.
+
+## 2026-12-21 — Phase 233 : cartes _02 du Temple et du Vaisseau
+
+Variantes 23 à 26 de la zone 0x12 (`map_ruins01_02`, `map_ruins02_02`, `map_space01_02`, `map_space02_02`), pour les quêtes
+5-3 et 6-3. Pas de placements _02 en jeu libre sur GC : jeu libre inchangé. Côte de nuit reportée. Doc `docs/dc/353-temple-vaisseau-02.md`.

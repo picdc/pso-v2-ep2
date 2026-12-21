@@ -125,7 +125,8 @@ extern const SeWord175 ext175_se_words[];        // généré par tools/dc/zone1
 
 #define VAR_ALPHA 9              // 9, 10 : Temple Alpha ; 11, 12 : Temple Beta
 #define VAR_LAST 12
-#define VAR_NAMES 23             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184) ; 18 : Olga ; 19 à 22 : Fonds marins (199)
+#define VAR_02 23                // 23, 24 : Temple Alpha et Beta _02 (phase 233)
+#define VAR_NAMES 27             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184) ; 18 : Olga ; 19 à 22 : Fonds marins (199) ; 23 à 26 : _02 (233)
 #define SE_DOOR 0x4001B          // GC 0x4BF0B, banque 4 de se_temple.mlt
 #define SE_SPACE_DOOR 0x4001D    // GC 0x4004AA0B, banque 4 de se_space.mlt
 
@@ -447,6 +448,7 @@ static const char *const area_names[VAR_NAMES] = {
     "Temple Alpha", "Temple Alpha", "Temple Beta", "Temple Beta", "Spaceship Alpha", "Spaceship Alpha",
     "Spaceship Beta", "Spaceship Beta", "Tower", "Olga Flow",
     "Seabed Upper", "Seabed Upper", "Seabed Lower", "Seabed Lower",          // phase 199
+    "Temple Alpha", "Temple Beta", "Spaceship Alpha", "Spaceship Beta",      // phase 233 : cartes _02
 };
 
 const char *ext175_area_name(long area) {
@@ -461,7 +463,7 @@ static long temple_on;
 
 void ext175_area_init(void) {
     long v = ext166_variant();
-    temple_on = v >= VAR_ALPHA && v <= VAR_LAST;
+    temple_on = (v >= VAR_ALPHA && v <= VAR_LAST) || v == VAR_02 || v == VAR_02 + 1;
     if (!temple_on) {
         ext174_area_init();
         return;

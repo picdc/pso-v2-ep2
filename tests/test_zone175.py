@@ -98,7 +98,8 @@ class Noms(unittest.TestCase):
                                                  (0x12, 5, 0x12, 7, "Barba Ray"), (0x12, 0x11, 0x12, 0, "Mountain"),
                                                  (0x12, 5, 0x12, 16, "Spaceship Beta"), (0x12, 5, 0x12, 17, "Tower"),
                                                  (0x12, 5, 0x12, 18, "Olga Flow"), (0x12, 5, 0x12, 19, "Seabed Upper"),
-                                                 (0x12, 5, 0x12, 21, "Seabed Lower"), (0x12, 5, 0x12, 23, None),      # phase 199
+                                                 (0x12, 5, 0x12, 21, "Seabed Lower"), (0x12, 5, 0x12, 23, "Temple Alpha"),
+                                                 (0x12, 5, 0x12, 26, "Spaceship Beta"), (0x12, 5, 0x12, 27, None),     # 199, 233
                                                  (3, 3, 3, 0, None), (0, 0, 0, 0, None)):
             m = Machine(img, {0x8C04C9D4: (0x5A5A, False)}, seg)
             f = floor if area == 0x12 else area

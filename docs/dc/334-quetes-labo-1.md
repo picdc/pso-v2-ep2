@@ -89,7 +89,7 @@ Extension : 8CF80000 + 307 296 octets + bss 29 056 = 336 352 sur 523 264 (**marg
 Mots posés par le talon : **256**, la limite du selftest de `extension.py` (zone de 0x400 octets) : la prochaine phase qui
 ajoute un mot devra l'élargir. `/PSO/EP2` : 265/384. Piste 3 : sha1 `1d0ef7e0d0e902d53a1addb44826604c8c56b0e8`.
 
-## Essai dans Flycast (à faire par l'utilisateur)
+## Guide d'essai
 
 1. Au Labo, comptoir de la guilde (salle 10, vers (-100, 15), guichetier 0xFE) : menu des quêtes, ligne
    « 5-1:Test/VR Temple 1 » juste après « Ep.II Control Tower ».
@@ -115,3 +115,22 @@ qui changent à chaque construction : `work/reloc/ext/ext.map`).
 
 17 quêtes (phases 217 à 219) ; capsules de 5-4 et 6-4 ; gel des ennemis ; `va_*` ; Gol Dragon ; noms Ep2 au téléporteur
 après la 232 (crochet prêt) ; brouillard 0x18 ; curseur de verrouillage du terminal.
+
+## Essais dans Flycast (2026-12-21)
+
+Image `zone216.py` sur master 5a6eb1e (chaîne 233 → 231 → 215 → 230, crochets de la 232), « contrôle : OK ».
+
+| Geste | Vu |
+|---|---|
+| Labo, guichet de la guilde (PNJ en (-13, 0, 209)) | ligne « 5-1:Test/VR Temple 1 » après « Ep.II Control Tower », texte « What is the Lab's top-secret request? » |
+| Progression posée en RAM (0x4B, 0x4C, 0x4F, 0x58), puis quête acceptée | Labo rechargé ; arrivée au bureau du chef, « Skip conversation? » ; drapeaux effacés par la quête, instantané pris (0x19, 0x80) |
+| Banque ouverte, dépôt, fermeture | la fiche reçoit la banque, mais 8C177E6C n'est **pas** appelé (marqueur intact) : les drapeaux de la fiche ne bougent pas |
+| Menu, « Quit Game », oui | 8C177E6C appelé (marqueur écrasé) ; la fiche garde 0x19 / 0x80 alors que la quête les avait effacés |
+| Personnage rechargé | progression revenue : 0x19 / 0x80 |
+
+- Correction de l'étude : fermer la banque ne sauve pas les drapeaux de quête (mesuré). « Quitter » le fait.
+- Après « quitter », `ext216_snap_on` reste à 1 ; sans effet : l'enrobage demande aussi une quête en cours, et le début de
+  la quête suivante reprend un instantané.
+
+Pas vu : la quête jouée jusqu'au bout (Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213) ; la fin de
+quête normale (`ext216_quest_hook(0)`) ; les noms Ep2 au téléporteur en quête.

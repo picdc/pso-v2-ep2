@@ -304,3 +304,8 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] Écran d'état de Tali (RAcaseal niv. 1, Handgun) sur GC et sur DC : ATP et ATA affichés (le banc lit ATP 20 / 41,
       ATA 103 / 98 dans les champs de combat ; doc 342 §4).
 - [ ] Un combat contre un Ul Gibbon en Montagne des deux côtés : mêmes dégâts reçus à peu près.
+
+## Quêtes du Labo (phase 216)
+
+- [ ] 5-1 jouée jusqu'au bout : Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213 posé, progression revenue.
+      _Agent, Flycast, 2026-12-21 : menu, départ, garde des drapeaux au « quitter » et au rechargement vus. Fin non jouée._

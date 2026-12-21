@@ -3,7 +3,7 @@
 
   python3 -I tools/dc/zone216.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR]
 
-Reprend tools/dc/zone215.py. Source : q421-gc-e.bin et q421-gc.dat de la copie locale de newserv
+Reprend tools/dc/zone233.py (chaîne 233 → 231 → 215 → 230). Source : q421-gc-e.bin et q421-gc.dat de la copie locale de newserv
 (decomp/tools/external/pso-solo-enhancement/newserv/system/quests/government-console-ep2/, données non fiables, hors dépôt ;
 accord de l'utilisateur du 2026-12-21). Les fichiers construits ne vont que dans l'image.
 
@@ -38,7 +38,8 @@ def _load(name):
     return sys.modules[name]
 
 
-zone215 = _load("zone215")
+zone233 = _load("zone233")
+zone215 = zone233.zone231.zone215
 quest216 = _load("quest216")
 zone199 = zone215.zone199
 zone154, zone161, zone167, zone184, zone190 = zone215.zone154, zone215.zone161, zone215.zone167, zone215.zone184, zone215.zone190
@@ -332,7 +333,7 @@ def hooks_232(work):
 
 
 def configure(work, gc=None):
-    zone215.configure(work, gc)
+    zone233.configure(work, gc)
     if any(t == QUEST_COL_A for t, _f in zone154.OBJ_CREATE):
         raise SystemExit("table d'objets de la zone 0x12 : 0x15 déjà présent")
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + [(QUEST_COL_A, QUEST_COL_A_CREATE)]

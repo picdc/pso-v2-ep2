@@ -622,7 +622,7 @@ void *ext173_barba_create(void *rec) {
     TObjEnemy_init_battle_params(b, br_bp.stats[BP_BOSS], br_bp.attack[AT_BODY], br_bp.resist[BP_BOSS]);
     entity_set_attribute_abeast(b);
     e->variant_params = br_variant;
-    TObjEnemy_set_drop_rt_index(b, 45);             // case de De Rol Le DC (GC 0x49 : hors de la table DC)
+    TObjEnemy_set_drop_rt_index(b, 0x49);           // indice GC (phase 202 : tables Ep2 ; avant : 45, De Rol Le)
     e->wall_margin = 20.0f;
     TObjEneDD_ST_init_retarget_interval(b, 30);
     TObjEneDD_ST_init_los_check_interval(b, 30);

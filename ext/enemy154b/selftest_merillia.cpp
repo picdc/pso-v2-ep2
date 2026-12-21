@@ -242,7 +242,7 @@ long selftest_main(unsigned long *out) {
     Rec r0 = { 10.0f, 0.0f, 0.0f, 0.5f, 0.0f, 1.0f, 30.0f, 20.0f, 0 };
     Meril *e = (Meril *)ext154b_merillia_create(&r0);
     check(2, e && e->size == 0x400 && sizeof(Meril) == 0x400 && sizeof(MerilSpore) == 0x110 && e->variant == 0
-             && e->entry_param6 == 0 && e->drop_rt_index == 0x0D && e->model == &objs[0] && e->texlist == &objs[0]);
+             && e->entry_param6 == 0 && e->drop_rt_index == 0x34 && e->model == &objs[0] && e->texlist == &objs[0]);
     check(3, e && e->vt[2 + 1] != (void *)stub_generic && e->vt[2 + 66] != (void *)stub_generic
              && e->vt[2 + 89] != (void *)stub_generic && e->vt[2 + 92] != (void *)stub_generic
              && e->vt[2 + 97] != (void *)stub_generic && e->vt[2 + 20] == (void *)one
@@ -258,7 +258,7 @@ long selftest_main(unsigned long *out) {
     // Meriltas : param6 5 borné à 1 ; param1 et param3 nuls bornés à 0 ; param5 très négatif -> 15
     Rec r1 = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -200.0f, 5 };
     Meril *f = (Meril *)ext154b_merillia_create(&r1);
-    check(7, f && f->variant == 1 && f->entry_param6 == 1 && f->drop_rt_index == 0x0E && f->model == &objs[1]
+    check(7, f && f->variant == 1 && f->entry_param6 == 1 && f->drop_rt_index == 0x35 && f->model == &objs[1]
              && f->params->search_radius == 250.0f && f->move_step == 2.0f && f->flee_chance == 0.0f
              && f->shoot_chance == 0.0f && f->detect_radius == 15.0f
              && str_eq(((const char *(*)(void *))f->vt[2 + 13])(f), "Meriltas"));

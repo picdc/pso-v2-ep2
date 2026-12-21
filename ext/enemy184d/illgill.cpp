@@ -279,7 +279,7 @@ static VariantParams ill_params = { 400.0f, 0.9f, 0x400 };   // GC 804F3DFC
 #define SE_HIT_DEATH (SE_BASE + 11)     // GC 0x39E55
 #define SE(e, id) snd_play_se_at_pos(id, &(e)->pos, 0, 0)
 
-#define ILL_DROP_RT 30                  // table du Delsaber (GC 0x52, hors de la table DC 8C2EE5A0)
+#define ILL_DROP_RT 0x52                // indice GC (phase 202 : tables Ep2 ; avant : 30, Delsaber)
 #define BAMS(r) ((long)((r) * 65536.0f / 6.283184f))
 #define ILL_HIDDEN 0x4040000            // entity_flags : intouchable, hors de la recherche de cible
 #define ILL_INVINCIBLE 0x4000000

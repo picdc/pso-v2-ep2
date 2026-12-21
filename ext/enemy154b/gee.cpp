@@ -275,7 +275,7 @@ static const char *const gee_blink[5] = {
     "ababaababaabbababbabbbbc", "abbabbababc", "ababaaabbaaabbbabbabababbbbc", "abaaabababbac",
     "ababababaabbaabbababaabaabaaabbbbc" };
 
-#define GEE_DROP_RT 0x1C                            // DC Canadine (GC 0x36, hors de la table DC 8C2EE5A0)
+#define GEE_DROP_RT 0x36                            // indice GC (phase 202 : tables Ep2 ; avant : 0x1C, Canadine)
 #define GEE_SE_DEATH (EXT154B_SE_GEE + 0)           // GC 0x3A843 (zone 0x22 : 0x4003B20D)
 #define GEE_SE_SHOT (EXT154B_SE_GEE + 1)            // GC 0x3AD17 : tir
 #define GEE_SE_DASH (EXT154B_SE_GEE + 2)            // GC 0x3AD13 : élan

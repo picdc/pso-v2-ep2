@@ -865,7 +865,7 @@ long selftest_main(unsigned long *out) {
 
     // 5. création
     e = make(0);
-    check(5, ext168_gryphon_get() == e && e->phase == 4 && e->boss_flags == GF_NO_SPHERES && e->sphere_count == 10 && drop_rt == 44
+    check(5, ext168_gryphon_get() == e && e->phase == 4 && e->boss_flags == GF_NO_SPHERES && e->sphere_count == 10 && drop_rt == 0x4D
              && e->set_index == 0 && e->wall_margin == 20.0f && hit_lists == 1 && listed == 1 && e->colli
              && !(e->colli->c->spheres->flags & 1) && e->motion_index == 25 && e->demo_active == 1 && interaction == 1
              && window0.block_flags == 1 && sizeof(Gry) == 0x6F8 && e->o.size == 0x6F8 && e->wing_ptcl[15] == 0 && e->horns[1] == 0);

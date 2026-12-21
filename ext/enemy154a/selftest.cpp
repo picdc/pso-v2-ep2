@@ -598,13 +598,13 @@ long selftest_main(unsigned long *out) {
     Gib *u = (Gib *)ext154a_gibbon_create(&ru);
     Gib *z = (Gib *)ext154a_gibbon_create(&rz);
     check(6, u && u->size == 0x520 && !u->is_leader && u->group == 2 && u->spot_appear == 1 && u->model == objs[0]
-             && u->drop_rt_index == 7 && u->stats == (CharStats *)&bp_tab[(1 * 5 + 0) * BP_WORDS]
+             && u->drop_rt_index == 0x3B && u->stats == (CharStats *)&bp_tab[(1 * 5 + 0) * BP_WORDS]
              && u->bp_attack == (BpAttack *)&bp_tab[(1 * 5 + 0) * BP_WORDS + BP_ATTACK] && u->wall_margin == 15.0f
              && u->backjump_chance > 0.499f && u->backjump_chance < 0.501f && u->backfoie_chance > 0.349f
              && u->backfoie_chance < 0.351f && u->phase == 0 && u->attack_colli && u->attack_colli->spheres->radius == 6.0f
              && u->spheres->radius == 8.0f && u->center.y == 10.0f);
     check(7, z && z->is_leader == 1 && z->spot_appear == 0 && z->model == objs[1] && z->texlist == objmem[1]
-             && z->drop_rt_index == 8 && z->stats == (CharStats *)&bp_tab[(1 * 5 + 1) * BP_WORDS] && z->spheres->radius == 12.0f
+             && z->drop_rt_index == 0x3C && z->stats == (CharStats *)&bp_tab[(1 * 5 + 1) * BP_WORDS] && z->spheres->radius == 12.0f
              && streq(((const char *(*)(void *))z->vt[2 + 13])(z), "Zol Gibbon")
              && streq(((const char *(*)(void *))u->vt[2 + 13])(u), "Ul Gibbon"));
     check(8, u->vt[2 + 93] != (void *)stub_generic && u->vt[2 + 94] != (void *)stub_generic
@@ -699,7 +699,7 @@ long selftest_main(unsigned long *out) {
     Rec rg = { { 0.0f, 0.0f, 0.0f }, 0, 50.0f, 3.7f, 0.4f, 0.6f, 0.0f, 5 };
     Gbl *g = (Gbl *)ext154a_gibbles_create(&rg);
     check(22, g && g->size == 0x410 && g->gauge == 150 && g->gauge_max == 150 && g->mask_bit == 3 && g->target_mask == 8
-             && g->jump_chance == 0.4f && g->flinch_jump_chance == 0.6f && g->entry_param6 == 0 && g->drop_rt_index == 30
+             && g->jump_chance == 0.4f && g->flinch_jump_chance == 0.6f && g->entry_param6 == 0 && g->drop_rt_index == 0x3D
              && g->gflags == 1 && g->phase == 0 && g->colli_hand && g->colli_hand->spheres->radius == 15.0f
              && g->stats == (CharStats *)&bp_tab[(1 * 5 + 2) * BP_WORDS]
              && g->bp_attack == (BpAttack *)&bp_tab[(1 * 5 + 2) * BP_WORDS + BP_ATTACK]

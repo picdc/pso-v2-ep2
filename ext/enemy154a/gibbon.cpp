@@ -230,7 +230,7 @@ static Sphere gib_spheres[3] = {
 static VariantParams gib_params = { 225.0f, 0.0f, 0x600, 0, 0, 0, 0 };   // GC 80493FB0
 static const long gib_bp_gc[2] = { 0, 1 };              // rangs de la table générée (0x3B, 0x3C)
 static const long gib_bp_dc[2] = { 2, 3 };               // fiches DC du loup (8C290158..)
-static const long gib_drop_rt[2] = { 7, 8 };             // table de rareté DC du loup (GC : 0x3B, 0x3C)
+static const long gib_drop_rt[2] = { 0x3B, 0x3C };       // indices GC (phase 202 : tables Ep2 ; avant : 7, 8, loups)
 
 struct GibList { GibNode *head; GibNode *tail; };
 static GibList gib_all, gib_leaders;

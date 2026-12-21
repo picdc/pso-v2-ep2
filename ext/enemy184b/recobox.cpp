@@ -290,8 +290,8 @@ static const RecChipKind box_chips[3] = {
     { 5.0f, 5.0f, 5.0f, 0x400, 0x100, 5, 0.6f }, { 4.0f, 4.5f, 4.0f, 0x200, 0x100, 6, 0.5f },
     { 4.0f, 4.5f, 4.0f, 0x200, 0x100, 6, 0.5f } };
 // raretés DC du nid et du Mothmant (GC 0x43, 0x44 : hors de la table DC 8C2EE5A0)
-#define DROP_BOX 4
-#define DROP_RECON 3
+#define DROP_BOX 0x43                                // indices GC (phase 202 : tables Ep2 ; avant : 4 et 3)
+#define DROP_RECON 0x44
 // entrées de particules DC de remplacement (sans la table GC) : traînée du Mothmant, étincelle d'explosion
 static const long reco_dc_ptcl[EXT184B_PTCL_N] = { 199, 0x45 };
 enum { P_TRAIL = 0x217, P_SPARK = 0x218 };

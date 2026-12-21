@@ -871,7 +871,7 @@ long selftest_main(unsigned long *buf) {
         && same(bml_desc->models[0], "dkflower_root.nj");
     Lily *l = (Lily *)ext184d_lily_create(rec);
     check(56, n && l && sizeof(Lily) == 0x448 && (l->flower_flags & 0xC00) == 0x800 && l->attribute_flags == 8
-               && l->spheres[0].radius == 10.0f && l->spheres[1].radius == 20.0f && l->drop_rt_index == 13
+               && l->spheres[0].radius == 10.0f && l->spheres[1].radius == 20.0f && l->drop_rt_index == 0x53
                && l->current_hp == (GC_DATA ? 1000 : 400) && same(((const char *(*)(void *))VT(l, 13))(l), "Del Lily")
                && ext184d_flower_vtable[2 + 93] != l->vt[2 + 93]);
     clear_counts();

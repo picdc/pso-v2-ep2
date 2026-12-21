@@ -486,7 +486,7 @@ long selftest_main(unsigned long *out) {
     heap_fail = 0;
     Biter *e = make(0.0f, 2.0f, 0.5f, 0);
     check(4, none && e && sizeof(Biter) == 0x494 && sizeof(BiterBeam) == 0x10C && e->size == 0x494 && bp_ok && dark == 1
-             && drop_rt == 0x24 && e->phase == 1 && e->biter_flags == 1 && fade_hidden == 1 && untarget == 1);
+             && drop_rt == 0x48 && e->phase == 1 && e->biter_flags == 1 && fade_hidden == 1 && untarget == 1);
     check(5, e->spheres->r0 == 10.0f && e->spheres->flags == 0x810003 && e->claw->spheres->r0 == 15.0f
              && e->claw->spheres->flags == 0x13A03 && e->ram->spheres->local.y == 12.0f && e->center.y == 12.0f
              && near_eq(((BiterMotionDef *)e->motion_table)[4].speed, 0.1f)

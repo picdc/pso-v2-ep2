@@ -303,7 +303,7 @@ static GigueSphere gg_spheres[2] = {
 static GigueSphere gg_missile_box = { { 0.0f, 0.0f, 0.0f }, 1.0f, 1.0f, 1, 0x10003, { 0.0f, 0.0f, 0.0f }, 0.0f };
 static GigueParams gg_params = { 150.0f, 0.46296296f, 0x300 };   // GC 804E2238
 
-#define GG_DROP_RT 0x0F                             // DC Nano Dragon (GC 0x37, hors de la table DC 8C2EE5A0)
+#define GG_DROP_RT 0x37                             // indice GC (phase 202 : tables Ep2 ; avant : 0x0F, Nano Dragon)
 #define GG_SE_LAND (EXT167A_SE_GIGUE + 0)           // GC 0x3A345 : fin d'apparition, atterrissage
 #define GG_SE_FLY (EXT167A_SE_GIGUE + 1)            // GC 0x3A819 : vol (par propriétaire)
 #define GG_SE_DEATH (EXT167A_SE_GIGUE + 2)          // GC 0x3AF1C

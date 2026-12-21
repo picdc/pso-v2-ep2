@@ -221,7 +221,7 @@ long selftest_main(unsigned long *out) {
     // 2. création : Dolmolm (param6 0) puis Dolmdarl (param6 1)
     Rec r0 = { 10.0f, 0.0f, 0.0f, 0, 0.1f, 0.2f };
     Dolm *e = (Dolm *)ext145_dolm_create(&r0);
-    check(4, e && e->size == 0x400 && e->variant == 0 && e->entry_param6 == 0 && e->drop_rt_index == 10
+    check(4, e && e->size == 0x400 && e->variant == 0 && e->entry_param6 == 0 && e->drop_rt_index == 0x40
              && e->model == &objs[0] && e->texlist == &objs[0]);
     check(5, e && e->vt[2 + 1] != (void *)stub_generic && e->vt[2 + 66] != (void *)stub_generic
              && e->vt[2 + 20] == (void *)one && e->vt[2 + 93] == (void *)stub_generic);
@@ -233,7 +233,7 @@ long selftest_main(unsigned long *out) {
     check(8, fill_calls == 2 && fill_first[0] == 0x1C && fill_last[0] == 0x1D && fill_first[1] == 0x14 && fill_last[1] == 0x15);
     Rec r1 = { 0.0f, 0.0f, 0.0f, 1, 0.0f, 0.0f };
     Dolm *f = (Dolm *)ext145_dolm_create(&r1);
-    check(9, f && f->variant == 2 && f->entry_param6 == 1 && f->drop_rt_index == 11 && f->model == &objs[1]
+    check(9, f && f->variant == 2 && f->entry_param6 == 1 && f->drop_rt_index == 0x41 && f->model == &objs[1]
              && f->params->search_radius == 300.0f && f->move == (Move *)&move_tab[3 * 12]);
 
     // 3. apparition (slot 89) : fondu lancé, puis fini, puis phase 1

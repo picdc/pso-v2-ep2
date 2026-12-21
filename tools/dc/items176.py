@@ -86,7 +86,14 @@ TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bi
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
 LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
-    f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)]
+    f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS"]
+# butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
+LOOT_EP2 = 40
+PT_SIZES = [12, 12, 12, 36, 5, 5, 0x64 * 4, 0x64, 0x64, 10 * 4, None, 30, 60, 10, 10, 28 * 10 * 2, 190, 380, None, 10, 70]
+PT_U16 = {6, 9, 15}                                                         # tables de mots : octets permutés
+PT_KEEP_DC = 10                                                             # valeurs des bonus : même table GC en Ep1 et Ep2, gardée du DC
+RT_MONSTERS, RT_BOXES = 0x65, 30
+LOOT_RENAMED = {(0, 0x6C, 0)}                                                # YASMINKOV 9000M (GC), 9200M (DC) : même arme (doc 17)
 
 
 def fail(msg):
@@ -610,6 +617,117 @@ def generate(read, gc_dir, say):
         (out[p[0]], out[p[1]]), names = build_text(C, read(p[0]), read(p[1]), gcd.read(f"Text{gcl}.pr2"), gids)
         if dcl == "ENGLISH":
             say("noms : " + ", ".join(f"{FIRST_ID + i:#x} {n.decode('latin-1')}" for i, n in enumerate(names)))
+    out.update(build_loot(C, read, gcd, gc, old, pr, say))
+    return out
+
+
+# ---- butin de l'épisode 2 (phase 202) -------------------------------------------------------------------------
+def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
+    """Code GC -> code DC : objets repris par ces phases, puis même nom en Ver.2 (même code d'abord, sinon un seul code de
+    ce nom). None : absent de la Ver.2."""
+    P, text = C["itempmt"], C["text"]
+    dc = P.parse(C["prs"].decompress(dc_raw), False)
+    theirs, mine = P._code_index(gc), P._code_index(dc)
+    gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
+    by_name = {}
+    norm = lambda b: b.replace(b"\xb0", b"-")                                # VISK-235W (GC), VISK°235W (DC)
+    for c, r in mine.items():
+        by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
+    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS}
+    ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES})
+    ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
+    ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200})
+    ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS})
+    ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})
+
+    def code(c):
+        c = tuple(c)
+        if c in ported:
+            return ported[c]
+        if c in LOOT_RENAMED and c in mine:
+            return c
+        if c not in theirs:
+            return None
+        same = by_name.get(norm(gnames[theirs[c]["id"]]), [])
+        if c in same:
+            return c
+        return same[0] if len(same) == 1 else None
+    return code
+
+
+def rel_root(d, be):
+    return C_rel().read_footer(d, be)["root"]
+
+
+def C_rel():
+    from convert import rel
+    return rel
+
+
+def build_item_pt(dc, gcd):
+    """ItemPT V2 de l'épisode 2 : la disposition de l'entrée DC de même rang, les tables de l'ItemPTl du GC."""
+    out, ra, rb = bytearray(dc), rel_root(dc, False), rel_root(gcd, True)
+    od, og = struct.unpack_from("<21I", dc, ra), struct.unpack_from(">21I", gcd, rb)
+    ends = sorted({o for i, o in enumerate(od) if i != 18} | {ra})
+    for i, n in enumerate(PT_SIZES):
+        if n is None:
+            continue
+        if od[i] + n > min(e for e in ends if e > od[i]):
+            fail(f"ItemPT : table {i} de {n} octets trop grande pour sa place DC")
+        b = gcd[og[i]:og[i] + n]
+        if i in PT_U16:
+            b = b"".join(b[j + 1:j + 2] + b[j:j + 1] for j in range(0, n, 2))
+        out[od[i]:od[i] + n] = b
+    out[ra + 0x48] = gcd[rb + 0x48]                                         # armor_or_shield_type_bias
+    return bytes(out)
+
+
+def build_item_rt(dc, gcd, code, lost):
+    """ItemRT V2 de l'épisode 2 : disposition DC, rares du GC (codes DC ; absents de la Ver.2 retirés)."""
+    out, ra, rb = bytearray(dc), rel_root(dc, False), rel_root(gcd, True)
+    md, nd, ad, bd = struct.unpack_from("<4I", dc, ra)
+    mg, ng, ag, bg = struct.unpack_from(">4I", gcd, rb)
+    if ng > RT_BOXES or nd != RT_BOXES:
+        fail(f"ItemRT : {ng} rares de caisse (GC), {nd} places (DC)")
+
+    def put(dst, src):
+        p, c = gcd[src], code(gcd[src + 1:src + 4])
+        if p and c is None:
+            lost.add(gcd[src + 1:src + 4].hex())
+        out[dst:dst + 4] = bytes([p, *c]) if p and c else bytes(4)
+    for k in range(RT_MONSTERS):
+        put(md + 4 * k, mg + 4 * k)
+    for k in range(RT_BOXES):
+        if k < ng:
+            out[ad + k] = gcd[ag + k]
+            put(bd + 4 * k, bg + 4 * k)
+        else:
+            out[ad + k] = 0xFF
+            out[bd + 4 * k:bd + 4 * k + 4] = bytes(4)
+    struct.pack_into("<I", out, ra + 4, nd)
+    return bytes(out)
+
+
+def build_loot(C, read, gcd, gc, dc_pmt, pr, say):
+    """ITEMPT.AFS et ITEMRT.AFS : les 40 entrées du DC, puis 40 de l'épisode 2 ; même taille de fichier."""
+    from convert import gsl
+    code = loot_code_map(C, gc, dc_pmt, pr, gcd.read("TextEnglish.pr2"))
+    out, lost = {}, set()
+    for name, gname, build in (("PSO/ITEMPT.AFS", "itempt.gsl", lambda d, g: build_item_pt(d, g)),
+                               ("PSO/ITEMRT.AFS", "itemrt.gsl", lambda d, g: build_item_rt(d, g, code, lost))):
+        raw = read(name)
+        arc = C["afs"].read(raw)
+        if len(arc.files) != LOOT_EP2:
+            fail(f"{name} : {len(arc.files)} entrées")
+        g = {e.name: e.data for e in gsl.read(gcd.read(gname))}
+        kind = gname[4:6].upper()
+        new = [build(arc.files[k], g[f"Item{kind}l{'nhvu'[k // 10]}{k % 10}.rel"]) for k in range(LOOT_EP2)]
+        arc = C["afs"].AfsArchive(arc.files + new, "auto")
+        data = C["afs"].write(arc)
+        if len(data) > len(raw):
+            fail(f"{name} : {len(data)} octets, {len(raw)} sur le disque")
+        out[name] = data + bytes(len(raw) - len(data))
+    say(f"butin Ep2 : 40 ItemPT et 40 ItemRT ; rares absents de la Ver.2, retirés : {sorted(lost)}")
     return out
 
 

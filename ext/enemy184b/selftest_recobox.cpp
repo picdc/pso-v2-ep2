@@ -462,7 +462,7 @@ long selftest_main(unsigned long *out) {
     Recobox *b = make_at(0, 11, -45.0f, 50.0f, 1.0f, 0);
     check(4, b && sizeof(Recobox) == 0x484 && sizeof(Recon) == 0x460 && sizeof(RecBomb) == 0x64
              && sizeof(RecChip) == 0x4C && b->total_limit == 10 && b->active_limit == 1 && b->mount == 0
-             && near_eq(b->height_offset, -45.0f) && near_eq(b->radius_offset, 50.0f) && drop_rt == 4
+             && near_eq(b->height_offset, -45.0f) && near_eq(b->radius_offset, 50.0f) && drop_rt == 0x43
              && b->phase == 0 && (b->box_flags & 1) && b->slots[29] == 0xFFFF && near_eq(b->spheres->world.y, 20.0f));
     Recobox *z = make_at(0x40, 0, 0.0f, 0.0f, 0.0f, 0);
     Recobox *t1 = make_at(0x41, 11, 0.0f, 0.0f, 0.01f, 0);
@@ -519,7 +519,7 @@ long selftest_main(unsigned long *out) {
     frames(b, 1);
     Recon *r = child(b, 1);
     check(14, n == 0 && b->spawned == 1 && b->active == 1 && r && last_se == 0x30029 && r->entity_id == 0x1011
-              && r->state_index == 0x21 && r->set_entry == 0 && r->box_id == 0x1010 && drop_rt == 3
+              && r->state_index == 0x21 && r->set_entry == 0 && r->box_id == 0x1010 && drop_rt == 0x44
               && near_eq(r->cruise_height, 0.0f) && near_eq(r->orbit_radius, 100.0f) && near_eq(r->attack_height, 15.0f));
     frame(b);
     long c1 = b->phase;

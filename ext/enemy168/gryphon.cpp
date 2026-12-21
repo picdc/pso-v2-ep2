@@ -1968,7 +1968,7 @@ void *ext168_gryphon_create(void *rec) {
     TObjEnemy_init_battle_params(e, gry_bp.stats, gry_bp.attack[AT_BASE], gry_bp.resist);
     entity_set_attribute_abeast(e);
     e->variant_params = &gry_variant;
-    TObjEnemy_set_drop_rt_index(e, 44);             // case du Dragon DC (GC 0x4D : hors de la table DC)
+    TObjEnemy_set_drop_rt_index(e, 0x4D);           // indice GC (phase 202 : tables Ep2 ; avant : 44, Dragon)
     e->wall_margin = 20.0f;
     e->target_pos.x = 0.0f;
     e->target_pos.y = 0.0f;

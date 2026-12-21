@@ -96,6 +96,37 @@ class Donnees(unittest.TestCase):
         self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
                          [f"archives : {objets.MODELES + 53} et {objets.TEXTURES + 53} fichiers"])
 
+    def test_butin_ep2(self):
+        """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
+        f, notes = fichiers()                                                   # met aussi tools/ dans le chemin
+        from convert import gsl
+        codes = set(pmt().fiches)
+        for nom, gnom, taille in (("ITEMPT.AFS", "itempt.gsl", 0x940), ("ITEMRT.AFS", "itemrt.gsl", 0x280)):
+            a, b = afs(disque().lire(nom)), afs(f[nom])
+            self.assertEqual((len(f[nom]), len(b), b[:40]), (len(disque().lire(nom)), 80, a))
+            self.assertEqual({len(x) for x in b}, {taille})
+            g = {e.name: e.data for e in gsl.read((GC / gnom).read_bytes())}
+            for k in range(40):
+                d, e = b[40 + k], g[f"Item{gnom[4:6].upper()}l{'nhvu'[k // 10]}{k % 10}.rel"]
+                r, q = struct.unpack_from("<I", d, len(d) - 16)[0], struct.unpack_from(">I", e, len(e) - 16)[0]
+                self.assertEqual(d[len(d) - 32:], a[k][len(d) - 32:], (nom, k))          # même pied, mêmes pointeurs
+                if nom == "ITEMPT.AFS":
+                    o, h = struct.unpack_from("<21I", d, r), struct.unpack_from(">21I", e, q)
+                    self.assertEqual(d[o[7]:o[7] + 0x64], e[h[7]:h[7] + 0x64], k)           # taux de butin par rt
+                    self.assertEqual(d[o[8]:o[8] + 0x64], e[h[8]:h[8] + 0x64], k)           # genre d'objet par rt
+                    self.assertEqual(struct.unpack_from("<200H", d, o[6]), struct.unpack_from(">200H", e, h[6]), k)
+                    self.assertEqual(d[o[10]:o[10] + 115], a[k][o[10]:o[10] + 115], k)      # valeurs des bonus : celles du DC
+                else:
+                    m, n, ar, bo = struct.unpack_from("<4I", d, r)
+                    rares = [d[m + 4 * i:m + 4 * i + 4] for i in range(0x65)] + [d[bo + 4 * i:bo + 4 * i + 4] for i in range(30)]
+                    for x in rares:
+                        self.assertTrue(x == bytes(4) or (x[0] and tuple(x[1:]) in codes), (k, x.hex()))
+                    gm = struct.unpack_from(">I", e, q)[0]
+                    self.assertEqual(sum(1 for x in rares[:0x65] if x[0]),
+                                     sum(1 for i in range(0x65) if e[gm + 4 * i] and e[gm + 4 * i + 1:gm + 4 * i + 4].hex()
+                                         not in ("005601", "030e01", "031500")), k)
+        self.assertIn("rares absents de la Ver.2, retirés : ['005601', '030e01', '031500']", "\n".join(notes))
+
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
         pvr = tool("weapon146").converters(REPO)["pvr"]
@@ -402,6 +433,35 @@ class Extension(unittest.TestCase):
                 s.w32(relais + 4 * k, v)
             r, = m.run(s.call(relais, curseur, joueur, 2, typ, keep=False).dump(curseur + 0x40 + 2 * 0xFC + 0x2C, 4))
             self.assertEqual(struct.unpack("<f", struct.pack("<I", r))[0], voulu, (variante, typ, tech))
+
+    def test_butin_ep2(self):
+        """Tables + 40 en partie d'épisode 2 (quest_floor_maps_active 2 ou 3), rechargées à l'entrée d'une zone ; rt jusqu'à 0x63."""
+        img, seg, sym = built()
+        CHARGE, ALEA, DEFI, VARIANCES = 0x8C193A98, 0x8C219CC8, 0x8C21A2C0, 0x8C21979C
+        DIFF, SECTION, EN_DEFI, AFS0, AFS1, PT, RT, MODE = (0x8C480EC0, 0x8C341DB8, 0x8C516418, 0x8C516400, 0x8C516404,
+                                                             0x8C51640C, 0x8C516410, 0x8C527F44)
+        m = Machine(img, {CHARGE: (USER + 0x1000, False), ALEA: (0, False), DEFI: (0, False), VARIANCES: (0, False)}, seg)
+
+        def lus(mode, *fn):
+            s = Script().w32(DIFF, 2).w32(SECTION, 7).w32(EN_DEFI, 0).w32(AFS0, USER).w32(AFS1, USER + 4).w32(MODE, mode)
+            for f in fn:
+                s.call(f, keep=False)
+            raw, = m.run(s.dump(LOG, 1024))
+            return [(e[1], e[2]) for e in log_entries(raw) if m.stubs[e[0]][0] == CHARGE]
+        for mode, plus in ((0, 0), (1, 0), (2, 40), (3, 40)):
+            self.assertEqual(lus(mode, 0x8C219DE0, 0x8C219E60), [(USER, 27 + plus), (USER + 4, 27 + plus)], mode)
+        verif = sym["ext202_loot_check"]
+        self.assertEqual(lus(3, 0x8C219DE0, 0x8C219E60, verif), [(USER, 67), (USER + 4, 67)])   # rien de plus
+        s = Script().w32(DIFF, 0).w32(SECTION, 0).w32(EN_DEFI, 0).w32(AFS0, USER).w32(AFS1, USER + 4).w32(MODE, 0)
+        s.call(0x8C219DE0, keep=False).w32(MODE, 2).call(verif, keep=False).call(verif, keep=False)
+        raw, = m.run(s.dump(LOG, 1024))
+        self.assertEqual([e[2] for e in log_entries(raw) if m.stubs[e[0]][0] == CHARGE], [0, 40, 40])
+        pt, objet = USER + 0x1000, USER + 0x1800
+        for rt, taux, voulu in ((0x3D, 100, 3), (0x63, 100, 3), (0x3D, 0, 0), (0x64, 100, 0)):
+            s = Script().fill(pt, 0, 0x200).w32(pt + 0x1C, pt + 0x100).w8(pt + 0x100 + min(rt, 0x63), taux)
+            s.w32(PT, pt).w32(RT, 0).fill(objet, 0, 0x14)
+            r, = m.run(s.call(0x8C219B04, USER + 0x1C00, rt, 1, objet, keep=False).dump(objet, 4))
+            self.assertEqual(r & 0xFF, voulu, (hex(rt), taux))
 
     def test_tables_de_sauts(self):
         """Une fonction recompilée ne doit pas ressauter dans le code qu'elle remplace (table d'un « switch »)."""

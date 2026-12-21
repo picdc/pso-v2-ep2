@@ -308,7 +308,7 @@ struct MeriVariant { float search_radius; float f_04; long turn; long f_0C[4]; }
 static MeriVariant meri_variant = { 225.0f, 0.0f, 0x200, { 0, 0, 0, 0 } };
 static const unsigned long meri_trace_color[3] = { 0xFFFD42E3, 0xFF39374B, 0xFFDEFB46 };    // GC 80472050
 // table de rareté DC des trois Evil Shark (GC 0x38, 0x39, 0x3A : hors de la table DC 8C2EE5A0)
-static const long meri_drop_rt[3] = { 0x10, 0x11, 0x12 };
+static const long meri_drop_rt[3] = { 0x38, 0x39, 0x3A };          // GC (phase 202 : tables Ep2)
 // entrées de particules DC de remplacement (sans la table GC) : bombe et malédiction de la fleur, spores
 static const long meri_dc_ptcl[EXT167B_PTCL_N] = { 0xD0, 0xD0, 0xD0, 0xD0, 0xD3, 0xD3, 0xDE };
 enum { P_BOMB = 0x207, P_TRAIL_RED = 0x208, P_TRAIL_YELLOW = 0x209, P_TRAIL_BLUE = 0x20A, P_GAS1 = 0x20B,

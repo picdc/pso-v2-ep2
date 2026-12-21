@@ -192,7 +192,7 @@ static const long dolm_bp_stats[2] = { 76, 77 };
 static const long dolm_bp_attack[2] = { 79, 80 };
 static const long dolm_bp_resist[2] = { 75, 76 };
 static const long dolm_bp_move[2] = { 75, 76 };
-static const long dolm_drop_rt[2] = { 10, 11 };
+static const long dolm_drop_rt[2] = { 0x40, 0x41 };                     // GC (phase 202 : tables Ep2)
 static const unsigned long dolm_trace_color[2] = { 0xFFDE20BD, 0xFFCDDE62 };
 
 static BinModel *dolm_model;

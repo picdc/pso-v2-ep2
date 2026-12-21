@@ -619,7 +619,7 @@ void *ext184c_epsilon_create(void *rec) {
     e->turn = (long)(e->entry_param2 + 512.0f);
     e->beam_frames = ep_seconds(e->entry_param3);
     e->open_frames = ep_seconds(e->entry_param4);
-    TObjEnemy_set_drop_rt_index(e, 0x1C);                 // GC 0x54, hors de la table DC : celle de la Canadine
+    TObjEnemy_set_drop_rt_index(e, 0x54);                 // indice GC (phase 202 : tables Ep2 ; avant : 0x1C, Canadine)
     TObjEnemy_init_position(e);
     TObjEnemy_setup_collision_spheres(e, ep_body_spheres, 2);
     e->texlist = ep_model->entry[0].texlist;
@@ -1242,7 +1242,7 @@ static EpGuard *ep_guard_create(Epsilon *body, long i) {
     entity_set_collision_flags(g, 0, 0x100020);
     entity_set_attribute_machine(g);
     g->variant_params = &ep_variant;
-    TObjEnemy_set_drop_rt_index(g, 0x1C);                 // sans effet : un garde ne lâche rien
+    TObjEnemy_set_drop_rt_index(g, 0x54);                 // sans effet : un garde ne lâche rien
     g->probe = (EpBase *)THeap_heap_alloc(obj_heap, 0xE4);
     if (g->probe) {
         TObjColli_ctor(g->probe, 0);

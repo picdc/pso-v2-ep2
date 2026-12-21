@@ -299,14 +299,14 @@ long selftest_main(unsigned long *out) {
              && e->vt[2 + 93] != (void *)vt_zero && e->vt[2 + 13] != (void *)vt_zero && e->vt[2 + 25] != (void *)vt_zero
              && e->vt[2 + 118] != (void *)vt_zero && e->vt[2 + 123] != (void *)vt_zero);
     // 4. création du Berill (param1 0.5 : sol + furtif)
-    check(4, e && e->size == 0x468 && e->kind == 0 && e->stealth == 1 && e->appear_ground == 1 && e->drop_rt_index == 0x1A
+    check(4, e && e->size == 0x468 && e->kind == 0 && e->stealth == 1 && e->appear_ground == 1 && e->drop_rt_index == 0x3E
              && e->texlist == &texlist && e->phase == 0 && e->motion_index == 2 && (e->sflags & 2)
              && (coll_set & 0x10000000) && hide_n == 2 && e->wall_margin == 10.0f && e->variant_params->turn == 0x600);
     check(5, e && e->cloak_chance > 0.399f && e->cloak_chance < 0.401f && e->tech_chance > 0.599f && e->tech_chance < 0.601f
              && e->warp_chance > 0.799f && e->warp_chance < 0.801f && e->decloak_chance > 0.499f && e->decloak_chance < 0.501f
              && e->spheres && e->spheres->w3 == 8.0f && e->spheres->flags == 0x10003);
     // 6. Spigell (param1 3.5 : plafond, visible)
-    check(6, f && f->kind == 1 && f->stealth == 0 && f->appear_ground == 0 && f->drop_rt_index == 0x1B
+    check(6, f && f->kind == 1 && f->stealth == 0 && f->appear_ground == 0 && f->drop_rt_index == 0x3F
              && f->motion_index == 0 && (coll_clear & 0x10000000));
     // 7. nom affiché
     const char *n0 = ((const char *(*)(void *))e->vt[2 + 13])(e);

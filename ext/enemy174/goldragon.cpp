@@ -701,7 +701,7 @@ static Gol *gol_new(void *rec, long copy) {
     TObjEnemy_init_battle_params(b, gd_bp.stats, gd_bp.attack[AT_BODY], gd_bp.resist);
     entity_set_attribute_native(b);
     e->variant_params = gd_variant;
-    TObjEnemy_set_drop_rt_index(b, 44);             // case du Dragon DC (GC 0x4C : hors de la table DC)
+    TObjEnemy_set_drop_rt_index(b, 0x4C);           // indice GC (phase 202 : tables Ep2 ; avant : 44, Dragon)
     e->wall_margin = 20.0f;
     TObjEneDD_ST_init_retarget_interval(b, 10);
     TObjEneDD_ST_init_los_check_interval(b, 10);

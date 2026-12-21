@@ -536,7 +536,7 @@ static void gbl_ctor(Gbl *e, void *ctrl, void *rec) {
     e->phase = 0;
     e->phase_step = 0;
     e->entry_param6 = 0;
-    e->drop_rt_index = 30;                  // table de rareté du Delsaber (GC : 0x3D)
+    e->drop_rt_index = 0x3D;                // indice GC (phase 202 : tables Ep2 ; avant : 30, Delsaber)
     e->variant = 0;
     e->model = gbl_model->entry[0].object;
     e->texlist = gbl_model->entry[0].texlist;

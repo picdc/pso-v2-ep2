@@ -326,7 +326,7 @@ static const short biter_dc_ptcl[EXT184A_PTCL_N] = { 0xEE, 0xEB, 0x100, 0x100, 0
 #define KIND_CONFUSE 0x12
 #define BEAM_STEP 5.0f
 #define BEAM_LIFE 300                               // GC : sans limite
-#define DROP_RT 0x24                                // Chaos Bringer (GC 0x48 : hors de la table DC 8C2EE5A0)
+#define DROP_RT 0x48                                // indice GC (phase 202 : tables Ep2 ; avant : 0x24, Chaos Bringer)
 
 static BinModel *biter_model;
 static BiterUv *biter_uv;

@@ -494,7 +494,7 @@ long selftest_main(unsigned long *out) {
     Epsilon *e = make(0.0f, 0.0f);
     check(6, sizeof(EpBase) == 0x3DC && sizeof(Epsilon) == 0x498 && sizeof(EpGuard) == 0x444 && e->size == 0x498
              && near_eq(e->speed, 0.5f) && e->turn == 512 && e->beam_frames == 600 && e->open_frames == 600
-             && e->color == 2 && rt_index == 0x1C);
+             && e->color == 2 && rt_index == 0x54);
     n = 1;
     for (i = 0; i < 4; i++) {
         EpGuard *g = guard(i);

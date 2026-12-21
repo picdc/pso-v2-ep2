@@ -157,7 +157,7 @@ static const BmlDesc lily_bml = { lily_bml_name, lily_model_names, lily_motion_n
 #define SE_PRE_BURST (SE_BASE + 7)      // GC 0x3A341
 #define SE_TRACK (SE_BASE + 8)          // GC 0x3A840
 
-#define LILY_DROP_RT 13                 // table du Poison Lily (GC 0x53, hors de la table DC 8C2EE5A0)
+#define LILY_DROP_RT 0x53               // indice GC (phase 202 : tables Ep2 ; avant : 13, Poison Lily)
 #define LILY_BP 4                       // fiches DC du Poison Lily, sans table GC
 
 // événements d'une phase (TObjEneDD_update_phase) : 4 entrée, 0 chaque image, 3 transition, 5 sortie

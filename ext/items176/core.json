@@ -10,7 +10,8 @@
     "combi179.cpp",
     "merge183.cpp",
     "gift185.cpp",
-    "combi189.cpp"
+    "combi189.cpp",
+    "loot202.cpp"
   ],
   "proof_functions": [
     {
@@ -288,6 +289,70 @@
           "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x4F) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemDrop.cpp",
+      "func": "item_drop_item_pt_load",
+      "orig": "8C219DE0",
+      "label": "ext202_item_pt_load",
+      "edits": [
+        {
+          "find": "// @addr 8C219DE0 item_drop_item_pt_load\n",
+          "replace": "extern \"C\" long ext202_loot_offset(void);\n// @addr 8C219DE0 item_drop_item_pt_load\n"
+        },
+        {
+          "find": "    i = item_drop_section_id + difficulty * 10;\n    if (i >= 0 && i <= 40) {\n        if (item_drop_challenge == 0) {\n",
+          "replace": "    i = item_drop_section_id + difficulty * 10;\n    if (i >= 0 && i <= 40) {\n        i += ext202_loot_offset();\n        if (item_drop_challenge == 0) {\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemDrop.cpp",
+      "func": "item_drop_rare_table_load",
+      "orig": "8C219E60",
+      "label": "ext202_rare_table_load",
+      "edits": [
+        {
+          "find": "// @addr 8C219E60 item_drop_rare_table_load\n",
+          "replace": "extern \"C\" long ext202_loot_offset(void);\n// @addr 8C219E60 item_drop_rare_table_load\n"
+        },
+        {
+          "find": "        if (i >= 0 && i <= 40)\n            item_drop_rare_table = (RareTable *)afs_reader_load_file_sync(item_drop_afs1, i);\n",
+          "replace": "        if (i >= 0 && i <= 40)\n            item_drop_rare_table = (RareTable *)afs_reader_load_file_sync(item_drop_afs1, i + ext202_loot_offset());\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemDrop.cpp",
+      "func": "item_drop_generate_enemy_item",
+      "orig": "8C219B04",
+      "label": "ext202_generate_enemy_item",
+      "edits": [
+        {
+          "find": "    if (!(type <= 51))\n        return;\n",
+          "replace": "    if (!(type <= 0x63))\n        return;\n"
+        },
+        {
+          "find": "type > 0 && type < 51)",
+          "replace": "type > 0 && type < 0x64)"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/areas_8C1630BC.cpp",
+      "func": "area_create_item_objects",
+      "orig": "8C163B1C",
+      "label": "ext202_area_create_item_objects",
+      "edits": [
+        {
+          "find": "// @addr 8C163B1C area_create_item_objects\n",
+          "replace": "extern \"C\" void ext202_loot_check(void);\n// @addr 8C163B1C area_create_item_objects\n"
+        },
+        {
+          "find": "    new TItemLoad(tl_06);\n",
+          "replace": "    new TItemLoad(tl_06);\n    ext202_loot_check();\n"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -473,6 +538,40 @@
       "expect": "8C0D98CC",
       "target": "ext183_lockon_configure",
       "comment": "LockOn_update_palette_entries : seul appel de LockOn_configure_entry_for_action (phase 183)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C219DE0",
+      "target": "ext202_item_pt_load"
+    },
+    {
+      "kind": "detour",
+      "at": "8C219E60",
+      "target": "ext202_rare_table_load"
+    },
+    {
+      "kind": "detour",
+      "at": "8C219B04",
+      "target": "ext202_generate_enemy_item"
+    },
+    {
+      "kind": "detour",
+      "at": "8C163B1C",
+      "target": "ext202_area_create_item_objects"
+    },
+    {
+      "kind": "word",
+      "at": "8C218EF8",
+      "expect": "E728400B",
+      "value": "E750400B",
+      "comment": "TItemDrop : ITEMPT.AFS, 40 -> 80 entrées (mov #80,r7 ; phase 202)"
+    },
+    {
+      "kind": "word",
+      "at": "8C218F1C",
+      "expect": "7F04E728",
+      "value": "7F04E750",
+      "comment": "TItemDrop : ITEMRT.AFS, 40 -> 80 entrées (mov #80,r7 ; phase 202)"
     }
   ]
 }

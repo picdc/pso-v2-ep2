@@ -205,7 +205,7 @@ static BerVariantParams ber_vparams = { 225.0f, 0.0f, 0x600, 0, 0, 0, 0 };
 // paramètres du TBreakUpMdl (GC 8043C780 = DC 8C290D58 de Shinowa)
 static const unsigned long ber_breakup[7] = { 0x14, 0x3D8F5C29, 0x40000000, 0x3F7851EC, 0x3E4CCCCD, 0x40000000, 0x3FC00000 };
 // butin : index DC voisins (Sinow Beat 0x1A, Sinow Gold 0x1B) ; GC : Berill 0x3E, Spigell 0x3F
-static const long ber_drop_rt[2] = { 0x1A, 0x1B };
+static const long ber_drop_rt[2] = { 0x3E, 0x3F };                      // GC (phase 202 : tables Ep2)
 static const long ber_bp_entry[2] = { EXT154B_BP_BERILL, EXT154B_BP_SPIGELL };
 
 // sons (ids DC du lot B) ; GC : 0x3A838 (coup du bond) rejoue BER_SE_HIT

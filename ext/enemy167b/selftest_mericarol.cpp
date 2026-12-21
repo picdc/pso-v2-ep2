@@ -468,7 +468,7 @@ long selftest_main(unsigned long *out) {
     Meri *e = make(0);
     owner_obj = e;
     check(4, e && sizeof(Meri) == 0x460 && sizeof(MeriBomb) == 0x144 && sizeof(MeriCurse) == 0x2C
-             && sizeof(MeriGas) == 0x110 && e->size == 0x460 && bp_ok && drop_rt == 0x10 && trace_made == 2);
+             && sizeof(MeriGas) == 0x110 && e->size == 0x460 && bp_ok && drop_rt == 0x38 && trace_made == 2);
     check(5, near_eq(e->charge_chance, 0.5f) && near_eq(e->dash_speed, 2.7f) && near_eq(e->gas_chance, 0.3f)
              && e->phase == 0 && e->meri_flags == 0 && fade_hidden == 1 && untarget == 1
              && e->spheres->r0 == 25.0f && e->spheres->flags == 0x10003 && e->probe->spheres->r0 == 50.0f
@@ -476,7 +476,7 @@ long selftest_main(unsigned long *out) {
     Meri *m1 = make(1);
     long rt1 = drop_rt;
     Meri *m2 = make(2);
-    check(6, m1->variant == 1 && rt1 == 0x11 && m2->variant == 2 && drop_rt == 0x12
+    check(6, m1->variant == 1 && rt1 == 0x39 && m2->variant == 2 && drop_rt == 0x3A
              && same(((const char *(*)(Meri *))m1->vt[2 + 13])(m1), "Merikle")
              && same(((const char *(*)(Meri *))m2->vt[2 + 13])(m2), "Mericus"));
     g_rand = 0.8f;

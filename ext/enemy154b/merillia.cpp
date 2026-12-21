@@ -177,7 +177,7 @@ static MerilParams meril_params[2] = {
     { 250.0f, 0.55f, 0x400, 0, 0x1E, 0x10000, 0 },
 };
 // butin : index DC voisins (GC 0x34 Merillia, 0x35 Meriltas, hors de la table DC 8C2EE5A0)
-static const long meril_drop_rt[2] = { 0x0D, 0x0E };     // Poison Lily, Nar Lily
+static const long meril_drop_rt[2] = { 0x34, 0x35 };     // GC (phase 202 : tables Ep2 ; avant : Poison Lily, Nar Lily)
 
 #define MERIL_SE_ATTACK (EXT154B_SE_MERIL + 0)      // GC 0x3AB02 (slot 94)
 #define MERIL_SE_HIT (EXT154B_SE_MERIL + 1)         // GC 0x3B201 (slot 95, aussi au début de la sortie)

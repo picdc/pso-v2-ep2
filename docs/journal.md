@@ -961,3 +961,9 @@ Doc : `docs/dc/360-curseur-carte-etude.md`. Rien n'est programmé.
   de la palette, donc restent celles du DC (doc 284 §3).
 - Carte en grand : même fenêtre ; quatre icônes GC (L, R, flèches) et le cadre diffèrent.
 - Proposition : photos côte à côte d'abord, puis modèles du curseur, puis icônes.
+
+## Phase 246 — Photos GC et DC du curseur et de la carte en grand (2026-12-21)
+
+Doc : `docs/dc/361-curseur-carte-photos.md`. Aucun code.
+- Marque d'action : même forme, couleur selon la palette. Verrouillage GC pas encore vu (personnage GC sans arme).
+- Carte en grand : flèches identiques (correction du doc 360) ; diffèrent le cadre, l'aide du zoom et la boussole.

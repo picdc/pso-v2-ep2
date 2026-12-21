@@ -795,3 +795,14 @@ SE_TOWER.MLT (partage avec Objets noté). Doc `docs/dc/351-morfos.md`.
 
 `ext190_quest_hook` (début, fin de quête) et `ext190_prompt_name_hook` (noms du téléporteur principal), nuls par défaut,
 pour les quêtes du Labo d'Objets. Doc `docs/dc/352-crochets-de-quete.md`.
+
+
+## 2026-12-21 — Phase 220 : banc d'essai GC (Dolphin) ↔ DC (Flycast)
+
+Doc : `docs/dc/342-banc-gc-dc.md` (coordination, demande de l'utilisateur). Scripts de l'étude 341 repris dans le dépôt
+(`tests/jeu/dolphin.py`, `tests/jeu/carte_gc.py`). `tools/fiche_gc_dc.py` : la fiche de personnage a la même disposition
+sur GC et DC ; Tali (RAcaseal) recopiée de la mémoire GC à celle du DC, jouée sur DC. Dolphin va à la Montagne (étage 8)
+par AreaDispatch et la demande de changement d'étage. `tests/jeu/banc_gc_dc.py` : même étage, même variante, mêmes
+monstres aux mêmes positions. Ul Gibbon et Merillia : PV, ATP, EVP, DFP, ATA identiques ; mêmes dégâts (31 et 26).
+Écarts signalés : ATP et ATA du joueur (20/41, 103/98) ; Ul Gibbon plus agressif sur DC (23 coups contre 13 en 5 400 trames).
+- Suite : 633 tests, 0 échec, 17 sautés.

@@ -298,3 +298,9 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Tir dans le dos, mur dressé (coups de face arrêtés), toupie sous la moitié des PV, mort ; sons.
 
+
+## Banc GC ↔ DC (phase 220)
+
+- [ ] Écran d'état de Tali (RAcaseal niv. 1, Handgun) sur GC et sur DC : ATP et ATA affichés (le banc lit ATP 20 / 41,
+      ATA 103 / 98 dans les champs de combat ; doc 342 §4).
+- [ ] Un combat contre un Ul Gibbon en Montagne des deux côtés : mêmes dégâts reçus à peu près.

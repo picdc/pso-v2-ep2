@@ -98,3 +98,16 @@ Décider s'il faut porter la table du GC, voire toute PlyLevelTbl, avec le reste
 
 Chaque table GC passe par une seule option de construction (« équilibrage GC »), pour garder l'Enhancement Pack
 possible. Armes de rang S : toujours reportées.
+
+## 6. Après l'équilibrage GC : ce qui avait été mis de côté
+
+Demande de l'utilisateur (2026-12-21) : une fois l'équilibrage GC fini, reprendre tout ce qui avait été reporté.
+
+| Sujet | Session | Phases | Avant de coder |
+|---|---|---|---|
+| Armes de rang S (SWORDS, LAUNCHER, CARDS, KNUCKLE, AXE ; O4) | Objets | 274 à 279 | étude : groupes au-delà de 138, plage de rang S, spéciaux, modèles, place |
+| Côte de nuit (étage 0x10 pris par le Gol Dragon) et Montagne `_02` | Lieux | 245 à 249 | numéro d'étage, mémoire, placements |
+| Carte en grand et curseur de visée au style GC (reste de Z7, mini-carte) | Lieux, après la Côte de nuit | dans 245 à 249 | ce que fait le GC, coût de rendu |
+| Butin tiré par le serveur (newserv, branche locale `feature/dc-v25`) : tables Ep2 au format V2, rares en quête en ligne | Coordination | 261 à 269 | étude des modes de butin de newserv ; rien n'est poussé |
+
+Chaque sujet : étude d'abord, envoyée à la coordination, puis phases.

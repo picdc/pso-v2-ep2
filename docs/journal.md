@@ -722,3 +722,10 @@ Doc : `docs/dc/328-fatsia.md`. FATSIA en variante 1 de PLANTAIN LEAF, MST +20 pa
 Combinaison Magic Water et retour au butin. Stats de mag −1 : comportement d'origine (8C1C924C), noté dans TODO-essais.
 - Flycast : MST 670 pour 650 ; Magic Water → PLANTAIN HUGE FAN.
 - Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 304.
+
+## 2026-12-21 — Phase 197 : ressources d'ennemis par étage
+
+Mesure des Fonds marins d'abord : la carte haute ne tient pas (retour au titre ; doc 317a). Levier A : en jeu libre de
+l'épisode 2, les sept classes de l'épisode 1 de la zone 0x12 ne sont chargées que si un placement de l'étage les emploie.
+Levier D : hors ligne, plus de tampon de démo (128 Ko ; aucun fichier PSO_DEMO sur le disque). Jungle Est : 51 Ko → 402 Ko
+libres ; +0,29 à +0,41 Mo par étage de la jungle. Doc `docs/dc/317-ressources-par-etage.md`.

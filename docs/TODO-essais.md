@@ -259,3 +259,9 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
       porte des drapeaux). Les fiches de personnage de test doivent donner des stats paires.
 - [ ] FATSIA (phase 210, doc 328) : équiper (MST +20) ; Magic Water → PLANTAIN HUGE FAN ; la voir tomber (Gee U, Meriltas U).
       _Agent, Flycast, 2026-12-21 : MST 670 pour 650, TP max +30, combinaison faite. Butin non vu._
+
+
+## Ressources d'ennemis par étage (phase 197)
+
+- [ ] Jeu libre de l'épisode 2 : Jungle Est, Centre de contrôle, Montagne ; combattre un Sinow Berill.
+

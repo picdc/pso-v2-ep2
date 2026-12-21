@@ -6,7 +6,7 @@
 // hurlement, rayon (vol, décor, objet, durée), électrisation, recul et ses suites, mort, rendu, libération.
 // Ce qui ne l'est pas : le vrai décor, les vraies collisions, le vrai dessin, le son.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 46
+// @cases 47
 // @flags -O4
 #include "include/enemy184a.h"
 #include "include/delbiter.h"
@@ -65,8 +65,8 @@ static float scale;
 static void (*node_cb)(void *);
 static BiterSphere spheres_store[32];
 static long sphere_n, spheres_freed;
-static BiterPoly ground = { { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } };
-static BiterFloor floor0 = { 0, &ground };
+static BiterPoly ground = { { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 0, 0 };
+static BiterFloor floor0 = { 1, &ground };
 static BiterObj player, player2;
 static void *player_vt[2 + 30];
 static long recv_n, recv_kind, rush_n;
@@ -850,13 +850,23 @@ long selftest_main(unsigned long *out) {
     frames(e, 2);
     check(45, dead && dead_spots == 1 && (e->flags & 1) && defeated == 1);
 
-    // 46. libération
+    // 46. eau (phase 230) : attribut 4 du sol touché (CsnHitOut +0x18) : éclaboussures 0x49 et 0xA4, pas de galop
+    home(e, 2);
+    ground.mask = 4;
+    long n0 = once_n;
+    owner_se = 0;
+    at(e, 8.0f);
+    long wet = owner_se == 0 && once_n == n0 + 2 && once_ids[(once_n - 2) & 3] == 0x49 && once_ids[(once_n - 1) & 3] == 0xA4;
+    ground.mask = 0;
+    check(46, wet && (char *)&ground.mask - (char *)&ground == 0x18);
+
+    // 47. libération
     freed = damage_freed = spheres_freed = fades_freed = 0;
     e->howl_ptcl = hp;
     hp->flags = 0;
     ((Dtor)e->vt[2])(e, 1);
     ext184a_delbiter_release_assets();
-    check(46, freed == 1 && damage_freed == 1 && spheres_freed == 2 && fades_freed == 2 && lists_freed == 1
+    check(47, freed == 1 && damage_freed == 1 && spheres_freed == 2 && fades_freed == 2 && lists_freed == 1
               && (hp->flags & 1) && e->claw == 0 && e->ram == 0 && uv_freed == 1 && bml_released == 2
               && make(0.0f, 2.0f, 0.5f, 0) == 0);
     return nres;

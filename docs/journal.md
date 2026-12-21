@@ -758,3 +758,10 @@ complète (`zone197.py`) : les phases 208 à 211 avaient été construites par `
 (`ext/zone199`, `GSL_SEABED.GSL`), Delbiter et Recobox ; les autres familles sont retirées des placements en attendant leurs
 phases. Téléporteur principal : ligne 10 après 0x52 ou 0x53 ; bas → Olga Flow ; Côte → Centre, comme sur GC. Tas libre :
 827 424 (haut), 679 008 (bas). `/PSO/EP2` : 384 places. Suite : 624 tests, 0 échec, 17 sautés. Doc `docs/dc/319-fonds-marins.md`.
+
+## 2026-12-21 — Phase 230 : Dolmolm et Dolmdarl dans les Fonds marins
+
+Classe de la phase 145 avec les fiches GC de l'épisode II, son nom et six sons dans `SE_TOWER.MLT` ; chargée après l'init des
+Fonds marins (`ext/zone230`). Coût : 231 Ko de tas par étage (libre : 596 832 en haut, 447 808 en bas). Attribut de sol de
+`csnVectorUnder` (out->mask, +0x18) corrigé chez le Delbiter, le Gi Gue et le Gibbles (tampon de cellules trop petit).
+Doc `docs/dc/350-dolmolm-fonds-marins.md`.

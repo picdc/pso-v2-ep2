@@ -115,6 +115,7 @@ ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de z
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
 DIR_STRICT = False                   # arrêter si un répertoire dépasse (phase 168 ; les images 152 à 167 dépassaient)
 OURS, DIR_OURS = None, 384            # dossier de nos fichiers (ext/zone191) et places, « . » et « .. » compris (256 avant 199)
+ABSENT = ("PSO/ZONE145_DOLM.BML",)     # fichiers à ne pas trouver dans l'image (la phase 230 remet le Dolmolm)
 EDIT_MAP = None                      # fonction(mapdir, say) : retouche les fichiers DC des cartes avant leur emploi
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
@@ -322,8 +323,9 @@ def check_tables(reloc, img, gen_bp, say):
         say(f"- ext{lot}_bp_table ({p or 0:08X}) -> {u32(p) if p else 0:08X} "
             f"({'table GC générée' if gen_bp else 'fiches DC, bp_dc.cpp'}) : {'oui' if good else 'NON'}")
     dolm = sorted(k for k in sym if "dolm" in k.lower() or k.startswith("ext145_"))
-    ok &= not dolm
-    say(f"- symboles du Dolmolm dans l'extension : {', '.join(dolm) if dolm else 'aucun'}")
+    if ABSENT:                                           # phase 230 : le Dolmolm revient (ABSENT vide)
+        ok &= not dolm
+        say(f"- symboles du Dolmolm dans l'extension : {', '.join(dolm) if dolm else 'aucun'}")
     return ok, sym
 
 
@@ -894,8 +896,9 @@ def main():
     ok &= good
     say(f"- fichiers : {len(inside) - len(diff)} identiques au CDI, modifiés {len(diff)} ({', '.join(diff)}), "
         f"ajoutés {len(new)} : {'conforme' if good else 'INATTENDU'}")
-    absent = [p for p in ("PSO/ZONE145_DOLM.BML",) if p in back.files or "/" + p in back.files]
-    say(f"- Dolmolm absent de l'image (ZONE145_DOLM.BML) : {'oui' if not absent else 'NON'}")
+    absent = [p for p in ABSENT if p in back.files or "/" + p in back.files]
+    if ABSENT:
+        say(f"- Dolmolm absent de l'image (ZONE145_DOLM.BML) : {'oui' if not absent else 'NON'}")
     ok &= not absent
     say("- quête relue :")
     ok &= QUEST_CHECK(back, rom, S, say) if QUEST_CHECK else check_quest(back, rom, e, say)

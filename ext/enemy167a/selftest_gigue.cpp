@@ -83,7 +83,7 @@ static float g_near = 1.0e9f;                    // distance du joueur le plus p
 static long miss_n, base_hits, quake_n, lock_n, radar_n, draws, easy, shadows, motion_draws, obj_draws, freed;
 static float shadow_size;
 static long view = 1;
-static Vec3f wall_point;
+static GigueCsnOut wall_out, floor_out;
 static GigueCsnHit wall_hit, floor_hit;
 static Gigue player;
 static void *player_vt[2 + 89];
@@ -328,14 +328,17 @@ long entity_is_alive(void *e) { return 1; }
 GigueSphere *entity_spheres_collide(void *a, void *b, float d2) { return g_box ? &player_sphere : 0; }
 GigueCsnHit *csnVector(Vec3f *a, Vec3f *b, long mask) {
     if (g_wall == 2 || (g_wall == 1 && mask == 0x100)) {   // 2 : décor partout ; 1 : mur du missile
-        wall_point = *b;
-        wall_hit.point = &wall_point;
+        wall_out.point = *b;
+        wall_hit.hit = 1;
+        wall_hit.out = &wall_out;
         return &wall_hit;
     }
     return 0;
 }
 GigueCsnHit *csnVectorUnder(Vec3f *p, void *cells, unsigned long mask) {
-    floor_hit.flags = g_water ? 4 : 1;
+    floor_out.mask = g_water ? 4 : 1;                 // attribut du sol (CsnHitOut +0x18) ; le mot 0 vaut 1
+    floor_hit.hit = 1;
+    floor_hit.out = &floor_out;
     return &floor_hit;
 }
 void camera_quake(long k) { quake_n++; }

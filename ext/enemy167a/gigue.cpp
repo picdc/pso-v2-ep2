@@ -506,7 +506,7 @@ static long gg_collect_targets(Gigue *e) {
 // sol sans eau sous le point : poussière possible (drapeau 4 : eau)
 static long gg_dry_floor(Gigue *e) {
     GigueCsnHit *h = csnVectorUnder(&e->pos, e->floor_cells, 5);
-    return h && !(h->flags & 4);
+    return h && !(h->out->mask & 4);
 }
 static void gg_dust(Gigue *e) {
     if (gg_dry_floor(e))
@@ -568,7 +568,7 @@ static void gg_pick_approach_point(Gigue *e, Vec3f *dir) {
             njPopMatrixEx();
             return;
         }
-        float d = vec3_dist_xz(&e->pos, h->point) - 20.0f;
+        float d = vec3_dist_xz(&e->pos, &h->out->point) - 20.0f;
         if (d > best) {
             best = d;
             best_a = a;
@@ -1580,7 +1580,7 @@ static void gg_missile_run_task(GigueMissile *m) {
     m->tip.z += m->dir.z * m->speed;
     GigueCsnHit *h = csnVector(&m->prev_tip, &m->tip, 0x100);
     if (h) {
-        m->tip = *h->point;
+        m->tip = h->out->point;
         gg_missile_explode(m, owner, &m->tip);
         return;
     }

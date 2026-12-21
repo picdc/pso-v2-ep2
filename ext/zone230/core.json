@@ -1,0 +1,12 @@
+{
+  "name": "zone230-core",
+  "comment": "Phase 230 (docs/dc/350-dolmolm-fonds-marins.md) : Dolmolm et Dolmdarl dans les Fonds marins. ext230_area_init et ext230_area_release remplacent celles de la phase 199 dans area_table ; construit par tools/dc/zone230.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone230.cpp",
+    "../enemy145/dolmolm.cpp",
+    "../enemy145/move_dc.cpp"
+  ]
+}

@@ -17,3 +17,6 @@
 
 Reprise : branche phase-194 ; image `../scratch/p194/build.sh` (écrire `OK` dans gdi/ok si « contrôle : OK ») ; banc
 `../scratch/p194/j/` (`./ouvre.sh lab 93 2-3 ep lab`, écran 93).
+
+À reprendre aussi (signalé par la coordination, 2026-12-21) : Olga Flow ne lâche rien. `finish` du contrôleur n'appelle pas le
+butin (6x60), et le rt 0x4E est posé sur la forme 2, pas sur le contrôleur (ext/enemy193, ext/enemy193b/olga2.cpp).

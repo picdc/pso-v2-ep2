@@ -1,0 +1,27 @@
+{
+  "name": "regle239",
+  "comment": "Phase 239 (docs/dc/356-regles-lieux.md) : Anti de groupe dès le niveau 2 (GC 8022A9E8 ; DC 8C0AC89C, dès le niveau 3). TTecAnti::run_task est recompilée depuis sa preuve, seuil lu par ext239_seuil.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["regle239.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TTecAnti.cpp",
+      "func": "run_task",
+      "orig": "8C0AC89C",
+      "label": "ext239_anti_run_task",
+      "edits": [
+        {"find": "// @addr 8C0AC89C run_task__8TTecAnti\n",
+         "replace": "extern \"C\" long ext239_seuil(void);   // phase 239\n// @addr 8C0AC89C run_task__8TTecAnti\n"},
+        {"find": "    if (multi) {\n        if (level_x5 <= 1) {",
+         "replace": "    long seuil = ext239_seuil();\n    if (multi) {\n        if (level_x5 <= seuil) {"},
+        {"find": "    } else {\n        if (level_x5 <= 1)\n            on_hit_target(owner);",
+         "replace": "    } else {\n        if (level_x5 <= seuil)\n            on_hit_target(owner);"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C0AC89C", "target": "ext239_anti_run_task"}
+  ]
+}

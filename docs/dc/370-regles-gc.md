@@ -59,11 +59,11 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 
 | N | Règle | Session | Phase | Fonction Ver.2 touchée | État |
 |---|---|---|---|---|---|
-| 0 | (réservé) | Lieux | 236–249 | | |
-| 1 | (réservé) | Lieux | 236–249 | | |
-| 2 | (réservé) | Lieux | 236–249 | | |
-| 3 | (réservé) | Lieux | 236–249 | | |
-| 4 | (réservé) | Lieux | 236–249 | | |
+| 0 | Shifta/Deband (et Jellen/Zalure) plus faible n'écrase pas un effet plus fort | Lieux | 236 | 8C047288, 8C0473EC | faite |
+| 1 | Repos : Newman +1 PT, androïde +1 PV, période selon le niveau | Lieux | 237 | 8C1E99FC | faite |
+| 2 | Pièges d'androïde rechargés hors bataille dans toutes les difficultés, nombre selon classe et niveau | Lieux | 238 | 8C02C820, 8C02C8A0 | faite |
+| 3 | Anti de groupe dès le niveau 2 | Lieux | 239 | 8C0AC89C | faite |
+| 4 | Rabarta au niveau 16 et plus : formule haute (bogue du DC) | Lieux | 240 | 8C0B7AF0 | faite |
 | 5 | (réservé) | Lieux | 236–249 | | |
 | 6 | (réservé) | Lieux | 236–249 | | |
 | 7 | (réservé) | Lieux | 236–249 | | |

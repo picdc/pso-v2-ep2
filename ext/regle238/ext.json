@@ -1,0 +1,36 @@
+{
+  "name": "regle238",
+  "comment": "Phase 238 (docs/dc/356-regles-lieux.md) : pièges d'androïde rechargés hors bataille dans toutes les difficultés, nombre selon classe et niveau (GC 801C5A14, 801AFC4C). player_refill_traps et player_get_trap_refill_state sont recompilées depuis leur preuve avec un appel à ext238_traps ; en bataille, la règle du DC reste.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["regle238.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+      "func": "player_refill_traps",
+      "orig": "8C02C820",
+      "label": "ext238_refill_traps",
+      "edits": [
+        {"find": "// @addr 8C02C820 _player_refill_traps\nextern \"C\" void player_refill_traps(TObjPlayer *p) {\n    if (can_refill_traps(p))\n",
+         "replace": "extern \"C\" long ext238_traps(TObjPlayer *p, unsigned char *t, long level, long check);   // phase 238\n// @addr 8C02C820 _player_refill_traps\nextern \"C\" void player_refill_traps(TObjPlayer *p) {\n    if (ext238_traps(p, p->traps, p->get_level(), 0) >= 0)\n        return;\n    if (can_refill_traps(p))\n"}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+      "func": "player_get_trap_refill_state",
+      "orig": "8C02C8A0",
+      "label": "ext238_trap_refill_state",
+      "edits": [
+        {"find": "// @addr 8C02C820 _player_refill_traps\n",
+         "replace": "extern \"C\" long ext238_traps(TObjPlayer *p, unsigned char *t, long level, long check);   // phase 238\n// @addr 8C02C820 _player_refill_traps\n"},
+        {"find": "extern \"C\" long player_get_trap_refill_state(TObjPlayer *p) {\n    if (can_refill_traps(p)) {\n",
+         "replace": "extern \"C\" long player_get_trap_refill_state(TObjPlayer *p) {\n    long r = ext238_traps(p, p->traps, p->get_level(), 1);\n    if (r >= 0)\n        return r;\n    if (can_refill_traps(p)) {\n"}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C02C820", "target": "ext238_refill_traps"},
+    {"kind": "detour", "at": "8C02C8A0", "target": "ext238_trap_refill_state"}
+  ]
+}

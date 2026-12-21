@@ -1,0 +1,38 @@
+{
+  "name": "regle236",
+  "comment": "Phase 236 (docs/dc/356-regles-lieux.md) : Shifta/Deband (et Jellen/Zalure) plus faible n'écrase pas un effet plus fort, comme sur GC (80014EEC, 80014CF0). Les deux fonctions du DC sont recompilées depuis leur preuve avec un appel à ext236_garde en tête.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["regle236.cpp"],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+      "func": "apply_attack_status",
+      "orig": "8C047288",
+      "label": "ext236_apply_attack_status",
+      "edits": [
+        {"find": "// multiplicateur calcule en deux instructions (P8.2168)\n// @addr 8C047288",
+         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\n// multiplicateur calcule en deux instructions (P8.2168)\n// @addr 8C047288"},
+        {"find": "    float p = a.power;\n    cur_atp += ",
+         "replace": "    float p = a.power;\n    if (ext236_garde(&status[2].mult, &a, 11))      // phase 236 : plus faible, l'effet en cours reste\n        return;\n    cur_atp += "}
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+      "func": "apply_defense_status",
+      "orig": "8C0473EC",
+      "label": "ext236_apply_defense_status",
+      "edits": [
+        {"find": "// multiplicateur calcule en deux instructions (m = ... ; m *= k) : fr2/fr3 comme l'image (P8.2168)\n// @addr 8C0473EC",
+         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\n// multiplicateur calcule en deux instructions (m = ... ; m *= k) : fr2/fr3 comme l'image (P8.2168)\n// @addr 8C0473EC"},
+        {"find": "    float p = a.power;\n    cur_dfp += ",
+         "replace": "    float p = a.power;\n    if (ext236_garde(&status[3].mult, &a, 12))      // phase 236\n        return;\n    cur_dfp += "}
+      ]
+    }
+  ],
+  "hooks": [
+    {"kind": "detour", "at": "8C047288", "target": "ext236_apply_attack_status"},
+    {"kind": "detour", "at": "8C0473EC", "target": "ext236_apply_defense_status"}
+  ]
+}

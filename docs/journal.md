@@ -967,3 +967,9 @@ Doc : `docs/dc/360-curseur-carte-etude.md`. Rien n'est programmé.
 Doc : `docs/dc/361-curseur-carte-photos.md`. Aucun code.
 - Marque d'action : même forme, couleur selon la palette. Verrouillage GC pas encore vu (personnage GC sans arme).
 - Carte en grand : flèches identiques (correction du doc 360) ; diffèrent le cadre, l'aide du zoom et la boussole.
+
+## Phase 247 — Étude : opcodes des quêtes de la Côte de nuit (2026-12-21)
+
+Doc : `docs/dc/362-cote-de-nuit-opcodes-etude.md`. Rien n'est programmé.
+- Table GC des opcodes : 804C6E78 (768 paires). 115 opcodes neufs pour les 7 quêtes, dont 59 sans équivalent DC.
+- Proposition : q229 seule d'abord (27 neufs, 19 sans équivalent), puis la carte (variante 27).

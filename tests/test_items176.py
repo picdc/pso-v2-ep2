@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x318
+FIRST, LAST = 0x254, 0x31E
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -43,6 +43,8 @@ NEUFS += ANNEAUX
 ARMES_205 = [(0, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]        # BURNING VISIT … POWER MASER (205)
 NEUFS += ARMES_205 + [(3, 14, 0x3E + k) for k in range(4)]            # Photon Booster, Blue-black stone, Magic Water, Parasitic cell (205)
 NEUFS += [(3, 14, 0x42 + k) for k in range(26)]                       # Photon Drop … Hunters Report (206)
+MODELES_207 = [(1, 2, 0x7F + k) for k in range(6)]                    # boucliers à modèle GC (207)
+NEUFS += MODELES_207
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -90,7 +92,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 53, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 59, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -99,8 +101,9 @@ class Donnees(unittest.TestCase):
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         # les anneaux (203) prennent le modèle de l'anneau DC de même couleur : ring203.cpp, contrôlé par l'outil
-        self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX)],
-                         [f"archives : {objets.MODELES + 53} et {objets.TEXTURES + 53} fichiers"])
+        # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
+        autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207)]
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 59} et {objets.TEXTURES + 59} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -139,7 +142,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 67)
+        self.assertEqual(len(g), 76)
 
 
 @functools.lru_cache(None)
@@ -496,6 +499,16 @@ class Extension(unittest.TestCase):
             for c in (0x1A, 0x19, 0x1B, 0):
                 s.call(sym["ext206_tool_class"], c)
             self.assertEqual(m.run(s), [voulu, 0x19, 0x1B, 0], charge)
+
+    def test_boucliers_a_modele(self):
+        """Variantes DC 0x7F à 0x84 : boucliers à modèle de la phase 207 ; ni les anneaux ni la suite."""
+        img, seg, sym = built()
+        voulu = {t: int(0x7F <= t <= 0x84) for t in (0x27, 0x3F, 0x4F, 0x7E, 0x7F, 0x82, 0x84, 0x85, 0x17F)}
+        voulu[0x17F] = 1                                                     # l'octet de variante seul compte
+        s = Script()
+        for t in voulu:
+            s.call(sym["ext207_is_modeled"], t)
+        self.assertEqual(dict(zip(voulu, Machine(img, {}, seg).run(s))), voulu)
 
     def test_tables_de_sauts(self):
         """Une fonction recompilée ne doit pas ressauter dans le code qu'elle remplace (table d'un « switch »)."""

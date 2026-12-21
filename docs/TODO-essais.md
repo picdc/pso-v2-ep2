@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p206/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p207/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -238,3 +238,6 @@ Image : `../scratch/p206/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Objets de collection (phase 206, doc 324) : Photon Drop/Sphere/Crystal, badges, DISK, Hunters Report (030E42 à 030E5B) ;
       Photon Drop lâché en épisode 2.
       _Agent, Flycast, 2026-12-21 : noms et menus vus ; un Photon Drop lâché avec une table d'outils forcée. Piles non vues._
+- [ ] Boucliers à modèle GC (phase 207, doc 325) : WEAPONS GOLD/SILVER/COPPER SHIELD, BLACK GEAR, WORKS GUARD, RAGOL RING
+      (01027F à 010284) ; modèle au bras.
+      _Agent, Flycast, 2026-12-21 : les six équipés, modèles vus, pose du GC ; gardés après redémarrage._

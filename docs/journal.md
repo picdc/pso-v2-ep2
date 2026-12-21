@@ -679,3 +679,10 @@ Photon Drop, comme sur GC (avant : Cell of MAG 502). Doc 320 §5 corrigée : Olg
 sans effet, comme sur GC.
 - Flycast : un Photon Drop lâché en Ep2 ; noms et menus vus.
 - Suite : 615 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 207 : boucliers hors zone à modèle GC
+
+Doc : `docs/dc/325-boucliers-modeles.md`. Six boucliers (01027F à 010284), modèles et textures du GC en fin d'archives,
+pose du GC (801181C4 : RAGOL RING comme les anneaux). `shield207.cpp`, branchée dans TItemProShield_create.
+- Flycast : les six équipés et vus ; gardés après redémarrage.
+- Suite : 618 tests, 0 échec, 17 sautés (sur master 753f955) ; image `zone193.py` contrôlée, marge 209 920.

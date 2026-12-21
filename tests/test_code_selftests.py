@@ -101,6 +101,22 @@ class Essais(unittest.TestCase):
             man = json.loads((REPO / "ext" / name / "ext.json").read_text())
             self.assertEqual(hooks, sum(3 if h["kind"] == "detour" else 1 for h in man["hooks"]))
 
+    def test_talon_beaucoup_de_mots(self):
+        """Phase 234 : plus de 256 mots posés (257, 300, 600) ; les branchements et le reste de la charge restent justes."""
+        e = extension("demo142")
+        pk = e["package"]
+        _m, _v, _l, size, _b, _c, n, _z = struct.unpack_from("<8I", pk, 0)
+        body = pk[32 + 8 * n:32 + 8 * n + size]
+        for many in (257, 300, 600):
+            with self.subTest(mots=many):
+                hdr = bytearray(pk[:32])
+                struct.pack_into("<I", hdr, 24, many)
+                hooks = b"".join(struct.pack("<II", 0x8C010000 + 4 * i, 0xA5000000 + i) for i in range(many))
+                big = bytes(hdr) + hooks + body + pk[32 + 8 * n + size:]
+                res = mod("extension").stub_selftest(WORK_B / f"talon-{many}", big, len(e["payload"]))
+                self.assertEqual([(c, ok) for c, ok, _d in res],
+                                 [("valide", True), ("somme fausse", True), ("magie fausse", True)])
+
 
 if __name__ == "__main__":
     unittest.main()

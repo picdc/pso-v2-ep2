@@ -499,6 +499,7 @@ def stub_selftest(work, package, payload_len):
     d.mkdir(parents=True, exist_ok=True)
     _m, _v, _l, size, bss, _c, n, _z = struct.unpack_from("<8I", package, 0)
     dst_n = size + bss + 0x100
+    hk_n = (n + 0x100) & ~0xFF                           # mots de branchement, plus au moins un témoin (phase 234 : plus de 256)
     dst_dump = max(0x800, (dst_n + 0x7FF) & ~0x7FF)     # phase 143 : charges de plus de 0x700 octets
     (d / "h.s").write_text(HARNESS.replace("@DUMP@", f"{0x200000 + dst_dump:#x}"))
     run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(d / "h.o"), str(d / "h.s")])
@@ -522,7 +523,7 @@ def stub_selftest(work, package, payload_len):
         (d / "pk.s").write_text(
             f'\t.section .pk,"aw"\n\t.incbin "{d / "pk.bin"}"\n'
             '\t.section .ew,"aw"\n\t.long 0xdeadbeef\n\t.zero 12\n\t.long 0x12340000\n\t.zero 12\n'
-            f'\t.section .hk,"aw"\n\t.fill 0x100,4,0x11111111\n\t.section .dst,"aw"\n\t.fill {dst_dump // 4},4,0x22222222\n')
+            f'\t.section .hk,"aw"\n\t.fill {hk_n},4,0x11111111\n\t.section .dst,"aw"\n\t.fill {dst_dump // 4},4,0x22222222\n')
         run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(d / "pk.o"), str(d / "pk.s")])
         (d / "t.ld").write_text("ENTRY(_start)\nSECTIONS {\n .text 0x10000000 : { *h.o(.text) }\n"
                                 " .stub 0x10001000 : { *stub.o(.text) }\n .pk 0x10100000 : { *(.pk) }\n"
@@ -540,17 +541,17 @@ def stub_selftest(work, package, payload_len):
         if r.returncode or len(o) != 0x200000 + dst_dump:
             results.append((case, False, f"qemu : code {r.returncode}, {len(o)} octets"))
             continue
-        ew, hk, dst = o[:32], o[0x100000:0x100400], o[0x200000:0x200000 + dst_n]
+        ew, hk, dst = o[:32], o[0x100000:0x100000 + 4 * hk_n], o[0x200000:0x200000 + dst_n]
         entry, ccr = struct.unpack_from("<I", ew, 0)[0], struct.unpack_from("<I", ew, 16)[0]
         if case == "valide":
             ok = (entry == defs["INIT"] and ccr == 0x12340800
                   and [struct.unpack_from("<I", hk, 4 * i)[0] for i in range(n)] == [v for _a, v in hooks]
-                  and hk[4 * n:] == b"\x11" * (0x400 - 4 * n)
+                  and hk[4 * n:] == b"\x11" * (4 * (hk_n - n))
                   and dst[:size] == bytes(pk[32 + 8 * n:32 + 8 * n + size])
                   and dst[size:size + bss] == bytes(bss) and dst[size + bss:] == b"\x22" * 0x100)
             detail = "copie, bss à zéro, branchements, mot d'entrée rendu, CCR.ICI posé"
         else:
-            ok = entry == 0xDEADBEEF and ccr == 0x12340000 and hk == b"\x11" * 0x400 and dst == b"\x22" * dst_n
+            ok = entry == 0xDEADBEEF and ccr == 0x12340000 and hk == b"\x11" * (4 * hk_n) and dst == b"\x22" * dst_n
             detail = "rien d'écrit, saut à _INIT"
         results.append((case, ok, detail))
     return results

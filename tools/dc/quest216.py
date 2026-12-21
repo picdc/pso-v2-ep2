@@ -744,7 +744,7 @@ def translate(q, dc_formats, end_flag=None):
         elif op < SAME_LIMIT and d["pushed"] is not None:  # même opcode, arguments en ligne
             f = t.dc_format(op)
             vals = push_values(op, pend, f, block, glob, t)
-            t.emit(op, *vals)
+            t.emit(0xD9 if op == 0xEF and pend[1][0] != "R" else op, *vals)  # 285 : EF du GC = D9 (valeur immédiate)
             t.note("traduits", name)
         elif op < SAME_LIMIT and d["pushed"] is None:
             f = t.dc_format(op)

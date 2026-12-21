@@ -988,3 +988,8 @@ Doc : `docs/dc/363-quete-q201-traduction.md`. Code : `tools/dc/quest216.py`, `ex
 - Décodage par étiquettes : 6 blocs de données recopiés. Labo inchangé à l'octet près.
 - 36 opcodes GC : traduits, ou opcodes neufs F8BD..F8C4 (pile, flottants, joueurs, p_dead par registre), ou sans effet (visuels).
 - q201 : 34 000 octets DC, 5 761 instructions. Branchement dans l'image : phase 249.
+## Phase 285 — `sync_register2` (EF) des quêtes du Labo (2026-12-22)
+
+Doc : `docs/dc/396-sync-register2.md`. Au GC, D9 et EF ont le même gestionnaire (valeur immédiate) ; au DC, EF lit un
+registre. Une ligne dans `quest216.py` : EF → D9 si la valeur est immédiate. 64 instructions dans 424, 427 et 429 ; les
+registres posés à 1 valaient 0 avant. Test : `tests/test_quest285.py`.

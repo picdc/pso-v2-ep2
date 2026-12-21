@@ -11,12 +11,13 @@ from test_zone216 import FMTS, GC, L, REGSP, REGS, W, build
 QUESTS = DECOMP / "tools" / "external" / "pso-solo-enhancement" / "newserv" / "system" / "quests"
 ROM = DECOMP / "build" / "baserom.bin"
 # Traduction des 18 quêtes du Labo avant la phase 248 (sha1 du code et des étiquettes, mots LE) : inchangée à l'octet près.
+# Phase 285 : q424, q427 et q429 changent (EF du GC traduit en D9, tests/test_quest285.py) ; les 15 autres restent celles d'avant 248.
 LABO = {
     421: "7968aebb9d54e9c2a8708af0c8d0ba419ff60c5c", 422: "de2f51bdae3877b89122866ce4ef6ccae8e97f47",
-    423: "cdc5729edd5378550a2ad318d330ad4718ea1da6", 424: "b80d7267a18885d735846f1aecffa641ca8cc7a9",
+    423: "cdc5729edd5378550a2ad318d330ad4718ea1da6", 424: "cdbc00380014fd38b56c354008c912b33ef83533",
     425: "bd8c35af079da040381d96dbc7b4e3fe8a2f341c", 426: "bec106755da7b33a93bd89744977874b414a170e",
-    427: "eb027a24852346ceb46e55083c1c8e9bc97ea28d", 428: "13ef03748eb553e2f8a5d4dd875d5825699a6f64",
-    429: "f3ffcd3748e57b3f6e81317d192f9e2f0272889b", 430: "6891b52b357505323358ea3d24d54a9b3abb1431",
+    427: "4f1e2cbbb62bedbe27793d18c060c5ca58db1f51", 428: "13ef03748eb553e2f8a5d4dd875d5825699a6f64",
+    429: "1dd528ee11a917f7862a5b2e8fce3465997a9c1a", 430: "6891b52b357505323358ea3d24d54a9b3abb1431",
     431: "9429770ed79bff6ea38a5cdee9d62543e2700f5e", 432: "460a3418adb654497f93ef853d0a52a0280be36c",
     433: "a316ec3fb988503237d0f4f6ae9070c0f239c114", 434: "a616a4046b76c935a12195c62cc0a70512a5692f",
     435: "607effe32240067aa327a0900a7aa302ae398fe4", 436: "c0424fefccc2baf3f97f3e4a438f8999f26fc171",

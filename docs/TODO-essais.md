@@ -384,3 +384,9 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
 - [ ] Flottants (F8BF à F8C2) : le compteur par pas de 0,1 et 0,2 (étiquettes vers 0x6C9E du GC) mène aux bonnes branches.
 - [ ] `sync_register2` du Labo : le GC empile une valeur (0 ou 1), le DC lit son 2e argument comme un numéro de registre.
       Hors ligne, voir si l'envoi revient en local ; sinon, effet nul des deux côtés (relevé en phase 248, non changé).
+## `sync_register2` (phase 285, doc 396)
+
+Image `ep` : `../scratch/p285/ep/gdi/disc.gdi`.
+- [ ] 5-4, 6-2 et 6-4 jusqu'au bout. Les étapes gardées par les registres posés à 1 (portes, salles) se font ; avant, elles
+      restaient fermées ou se répétaient.
+

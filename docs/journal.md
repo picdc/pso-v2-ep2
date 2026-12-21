@@ -892,3 +892,10 @@ construisait sa propre chaîne. Conflit trouvé : la 254 ajoute `include` (ext/r
 la copie de travail du Rabarta (240) refusait cette clé. `regles236.py` l'accepte et la garde en chemins absolus.
 Image : contrôle OK, piste 3 sha1 d19a9e4dbdd2… ; extension 305 184 + bss 28 608, marge 189 472 ; 300 mots posés.
 Test : `tests/test_image260.py` (2). Suite sur 1dc7189 : 754 tests, 0 échec, 17 sautés. Pas encore vu en jeu.
+
+## Phase 256 — Équilibrage de l'Ultimate, tables d'objets : étude (2026-12-21)
+
+Doc : `docs/dc/376-equilibrage-objets-etude.md`. Sans code. ItemRT Ep1 : médianes du doc 20 vérifiées (2,15 / 14,2 / 9,1 /
+0,36), mais chance moyenne × 3,4 / 1,3 / 1,45 / 0,55. ItemPT et ItemRT se transposent tels quels (outils de la 202). ItemPMT :
+218 armes sur 233 changées par le GC, 112 aussi par l'EP. Hors V2 : MST d'arme, tech_boost, niveaux max par classe,
+réindexation des bonus de stats. Option proposée : `--equilibrage ep|gc`.

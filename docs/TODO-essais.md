@@ -238,3 +238,12 @@ Image : `../scratch/p206/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Objets de collection (phase 206, doc 324) : Photon Drop/Sphere/Crystal, badges, DISK, Hunters Report (030E42 à 030E5B) ;
       Photon Drop lâché en épisode 2.
       _Agent, Flycast, 2026-12-21 : noms et menus vus ; un Photon Drop lâché avec une table d'outils forcée. Piles non vues._
+
+## Épisode 2 en ligne, seul avec des PNJ (phase 196)
+
+Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
+
+- [ ] Comptoir, « Create a TEAM », ligne « Ver.2 Episode 2 » : la partie s'ouvre au Labo ; `$npc` ; Temple Alpha.
+- [ ] Combat avec les PNJ, un boss, mort et retour ; butin ramassé.
+- [ ] Retour au salon, puis partie Ver.2 normale : épisode 1.
+

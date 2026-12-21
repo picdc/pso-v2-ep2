@@ -119,3 +119,10 @@ Possible, mais après le lot butin de la session Objets. Il faut trois choses da
 3. **Les objets** : notre ItemPMT, celle de l'image, comme table « V2.5 ». Sans elle, newserv ne connaît pas les objets portés.
 
 Le mode serveur ne servirait qu'à jouer à plusieurs (butin séparé). Seul avec des PNJ, le butin du jeu suffit.
+
+## 9. Lots 1 et 2 faits (phase 196)
+
+_2026-12-21._ Ligne « Ver.2 Episode 2 » au comptoir, octet `episode` = 2 dans C1, étages Ep2 en ligne. Vu dans Flycast avec le
+newserv du lot 3 : partie marquée, PNJ, Temple Alpha. Doc [dc/316-ep2-en-ligne.md](dc/316-ep2-en-ligne.md). Correction du §3 :
+8C019B14 traite la commande 67 (salon) ; la commande 64 passe par 8C02E098 puis 8C019888.
+

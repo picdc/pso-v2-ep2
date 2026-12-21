@@ -679,3 +679,9 @@ Photon Drop, comme sur GC (avant : Cell of MAG 502). Doc 320 §5 corrigée : Olg
 sans effet, comme sur GC.
 - Flycast : un Photon Drop lâché en Ep2 ; noms et menus vus.
 - Suite : 615 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 196 : épisode 2 en ligne, seul avec des PNJ
+
+Lots 1 et 2 de la doc 22. Troisième ligne au menu de version du comptoir ; C1 porte 2 ; nos étages passent après les variantes du
+serveur (rang 0 de online_floor_change_init_table). Vu dans Flycast avec newserv local : partie marquée, PNJ au Temple Alpha ;
+témoin Ver.2 en épisode 1. Doc `docs/dc/316-ep2-en-ligne.md`. Aussi : doublon de test_zone164 retiré de test_zone167 et 168.

@@ -154,6 +154,34 @@
       "expect": "8C1870A8",
       "target": "ext190_events",
       "comment": "set_events_init : événements des étages 16 et 17"
+    },
+    {
+      "kind": "word",
+      "at": "8C31BD50",
+      "expect": "8C242D34",
+      "target": "ext190_game_begin",
+      "comment": "online_floor_change_init_table[0] : table des étages (phase 196)"
+    },
+    {
+      "kind": "word",
+      "at": "8C31BD58",
+      "expect": "8C09F3C4",
+      "target": "ext190_set_table_reload",
+      "comment": "online_floor_change_init_table[2] : table de placements (phase 196)"
+    },
+    {
+      "kind": "word",
+      "at": "8C115A1C",
+      "expect": "8C1738E4",
+      "target": "ext190_quest_begin",
+      "comment": "game_mode_online_start_quest (phase 196)"
+    },
+    {
+      "kind": "word",
+      "at": "8C115F28",
+      "expect": "8C1A9EF0",
+      "target": "ext190_lobby_return",
+      "comment": "lobby_enter_from_game : retour au salon (phase 196)"
     }
   ]
 }

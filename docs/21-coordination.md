@@ -11,7 +11,7 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, puis 230 à 249 | 186 à 189, 200 à 219, 250 à 259, puis 270 à 279 | 220 à 229, 260 à 269, puis 280 et suivantes |
+| Phases | 190 à 199, 230 à 249, puis 280 à 284 | 186 à 189, 200 à 219, 250 à 259, puis 270 à 279 | 220 à 229, 260 à 269, puis 285 et suivantes |
 | Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, 370 à 379, puis 390 à 399 | 340 à 349, 380 à 389, puis 400 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
@@ -106,7 +106,7 @@ Demande de l'utilisateur (2026-12-21) : une fois l'équilibrage GC fini, reprend
 | Sujet | Session | Phases | Avant de coder |
 |---|---|---|---|
 | Armes de rang S (SWORDS, LAUNCHER, CARDS, KNUCKLE, AXE ; O4) | Objets | 274 à 279 | étude : groupes au-delà de 138, plage de rang S, spéciaux, modèles, place |
-| Côte de nuit (étage 0x10 pris par le Gol Dragon) et Montagne `_02` | Lieux | 245 à 249 | numéro d'étage, mémoire, placements |
+| Côte de nuit : étude 359 faite ; source = 7 quêtes d'événement et de VR de newserv (accord de l'utilisateur, 2026-12-21 ; local, jamais commitées) ; Montagne `_02` : attend le mode défi | Lieux | 247 à 249, puis 280 à 284 | traducteur quest216 (Objets) à étendre |
 | Carte en grand et curseur de visée au style GC (reste de Z7, mini-carte) | Lieux, après la Côte de nuit | dans 245 à 249 | ce que fait le GC, coût de rendu |
 | Butin tiré par le serveur (newserv, branche locale `feature/dc-v25`) : tables Ep2 au format V2, rares en quête en ligne | Coordination | 261 à 269 | étude des modes de butin de newserv ; rien n'est poussé |
 

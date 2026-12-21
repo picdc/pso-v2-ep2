@@ -906,3 +906,11 @@ Doc : `docs/dc/355-verification-fonds-marins.md`. Aucun vrai écart, rien de cha
 - Banc GC/DC, 4 essais par côté (3 retenus pour le Morfos GC) : fiches identiques, mêmes dégâts (42, 75 ; 69, 73), même cadence.
 - Gestes du Morfos vus dans Flycast : bras, tir, toupie, mur, recul.
 - Ul Gibbon : 0x80000 GC = 0x100000 DC (décalage d'un rang des bits de sphère) ; le filtre GC 800195E8 n'a pas d'équivalent DC.
+
+## Phase 241 — Étude : équilibrage de l'Ultimate, monstres et joueurs (2026-12-21)
+
+Doc : `docs/dc/357-equilibrage-monstres-joueurs-etude.md`. Rien n'est programmé.
+- L'EP ne change que l'Ultimate des monstres de l'Ep1 (PV × 1,85, DFP × 1,68). L'Ultimate GC : PV × 0,54, DFP × 0,22 de l'EP.
+- L'Ep2 porté prend déjà les fiches GC hors ligne : en Ultimate, il est plus facile que l'Ep1 de l'EP.
+- Joueurs : gains GC différents pour les 9 classes, courbe d'EXP plus basse après 110 (effet sur les sauvegardes, à décider),
+  table d'attaque : 6 classes sur 9 changent.

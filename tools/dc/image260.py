@@ -4,7 +4,8 @@
   python3 -I tools/dc/image260.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR] [--regle-off N]
 
 Reprend tools/dc/zone219.py (Objets : 219 -> 218 -> 217 -> 234 -> 216, donc le bloc de la 250 et les règles 16 à 21),
-puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176).
+puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176),
+puis, selon --equilibrage, les fiches des monstres et les tables des joueurs du GC (tools/dc/equi242.py, phases 242 à 244).
 """
 import importlib.util
 import pathlib
@@ -24,6 +25,7 @@ def _load(name):
 
 zone219 = _load("zone219")
 regles236 = _load("regles236")
+equi242 = _load("equi242")                       # phases 242 à 244 : équilibrage GC des monstres et des joueurs
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
 
@@ -33,6 +35,8 @@ def configure(work, gc=None):
     lone = regles236.merge_rabarta(work)
     for _, d in regles236.RULES.values():
         zone154.INCLUDES.append(lone if (d == "regle240" and lone) else EP2 / "ext" / d / "ext.json")
+    if gc:
+        equi242.configure(work, gc, zone154)        # après zone216 : --equilibrage déjà lu
 
 
 if __name__ == "__main__":

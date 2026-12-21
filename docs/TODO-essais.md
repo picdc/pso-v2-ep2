@@ -352,3 +352,6 @@ Image `--equilibrage gc` : `../scratch/p257/gc/gdi/disc.gdi`.
 - [ ] Ultimate, Forêt 1 : mesetas des caisses plus faibles (60 à 150) ; rares moins fréquents qu'avec l'image `ep`.
 - [ ] Inventaire, une arme commune (ex. DRAGON SLAYER) : ATP 345–352, grind max 34 (disque : 270–300, 9).
 - [ ] Une boutique : prix des disques de technique ×5 (1000 → 5000).
+- [ ] Équilibrage GC, monstres et joueurs (phases 242 à 244, doc 358) : en Ultimate, un combat contre les monstres GC avec
+      des armes GC ; un personnage existant de niveau 110 à 199 gagne une fois des niveaux (vu dans Flycast : 150 → 161).
+      _Agent, Flycast, 2026-12-21 : fiches chargées et montée de niveau relevées en mémoire ; pas de combat._

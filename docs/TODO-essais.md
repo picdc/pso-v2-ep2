@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p207/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p208/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -241,3 +241,5 @@ Image : `../scratch/p207/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Boucliers à modèle GC (phase 207, doc 325) : WEAPONS GOLD/SILVER/COPPER SHIELD, BLACK GEAR, WORKS GUARD, RAGOL RING
       (01027F à 010284) ; modèle au bras.
       _Agent, Flycast, 2026-12-21 : les six équipés, modèles vus, pose du GC ; gardés après redémarrage._
+- [ ] Cellules de mag et Christmas Present (phase 208, doc 326) : « Use » avec un mag équipé ; ouvrir un Christmas Present.
+      _Agent, Flycast, 2026-12-21 : ANGEL'S WING et MARK3 obtenus, stats gardées ; deux cadeaux ouverts. Autres consoles non vues._

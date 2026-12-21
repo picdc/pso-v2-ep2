@@ -729,3 +729,11 @@ Mesure des Fonds marins d'abord : la carte haute ne tient pas (retour au titre ;
 l'épisode 2, les sept classes de l'épisode 1 de la zone 0x12 ne sont chargées que si un placement de l'étage les emploie.
 Levier D : hors ligne, plus de tampon de démo (128 Ko ; aucun fichier PSO_DEMO sur le disque). Jungle Est : 51 Ko → 402 Ko
 libres ; +0,29 à +0,41 Mo par étage de la jungle. Doc `docs/dc/317-ressources-par-etage.md`.
+
+
+## 2026-12-21 — Phase 211 : Parasitic gene "Flow"
+
+Doc : `docs/dc/329-flow.md`. Outil 030E68 ; combinaisons vers DARK BRIDGE (Rod à Striker) ; celles vers DARK FLOW et
+DARK METEOR attendent ces armes. Retour au butin : plus aucun rare retiré.
+- Flycast : Rod +75 → DARK BRIDGE (MST 900) ; grisé à MST 650.
+- Suite : 609 tests, 0 échec, 17 sautés ; image contrôlée, marge 206 272.

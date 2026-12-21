@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x334
+FIRST, LAST = 0x254, 0x335
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -49,6 +49,7 @@ NEUFS += [(3, 14, 0x5C + k) for k in range(12)]                       # cellules
 MAGS_209 = [(2, 0x39 + k, 0) for k in range(9)]                       # mags du niveau 100 (209)
 NEUFS += MAGS_209
 NEUFS += [(0, 0x56, 1)]                                               # FATSIA (210)
+NEUFS += [(3, 14, 0x68)]                                              # Parasitic gene "Flow" (211)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -138,8 +139,8 @@ class Donnees(unittest.TestCase):
                     gm = struct.unpack_from(">I", e, q)[0]
                     self.assertEqual(sum(1 for x in rares[:0x65] if x[0]),
                                      sum(1 for i in range(0x65) if e[gm + 4 * i] and e[gm + 4 * i + 1:gm + 4 * i + 4].hex()
-                                         not in ("030e01",)), k)
-        self.assertIn("rares absents de la Ver.2, retirés : ['030e01']", "\n".join(notes))
+                                         not in ()), k)
+        self.assertIn("rares absents de la Ver.2, retirés : []", "\n".join(notes))
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -293,7 +294,9 @@ class Extension(unittest.TestCase):
                (0x5D, [(1, (2, 0x01, 100, 0, 0))], 200, 1, 0), (0x5C, [(1, (2, 0x23, 50, 0, 0))], 1, 1, 1),   # mauvais mag ; Chu Chu
                (0x61, [(1, (2, 0x00, 5, 0, 0))], 60, 1, 1), (0x61, [(1, (2, 0x00, 5, 0, 0))], 59, 1, 0),      # Kit of MARK3 : niveau 60
                (0x62, [(1, (2, 0x31, 60, 0, 0))], 70, 1, 1), (0x62, [(1, (2, 0x31, 59, 0, 0))], 70, 1, 0),   # MASTER SYSTEM
-               (0x5E, [(1, (2, 0x2F, 100, 0, 0))], 1, 1, 1)]                                                 # Devil : DEVIL'S WING -> TAIL
+               (0x5E, [(1, (2, 0x2F, 100, 0, 0))], 1, 1, 1),
+               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 100, 1, 1), (0x68, [(6, (0, 0x0B, 0, 74, 0))], 100, 1, 0),   # Flow : Rod +75 (211)
+               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 99, 1, 0), (0x68, [(6, (0, 0x02, 0, 50, 0))], 200, 1, 0)]   # niveau 100 ; Sword : plus tard                                                 # Devil : DEVIL'S WING -> TAIL
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)

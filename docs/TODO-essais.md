@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p210/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p211/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -265,3 +265,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Jeu libre de l'épisode 2 : Jungle Est, Centre de contrôle, Montagne ; combattre un Sinow Berill.
 
+
+- [ ] Parasitic gene "Flow" (phase 211, doc 329) : sur Rod +75 et plus, niveau 100, MST 900 → DARK BRIDGE.
+      _Agent, Flycast, 2026-12-21 : grisé à MST 650, DARK BRIDGE à MST 900. Butin non vu._

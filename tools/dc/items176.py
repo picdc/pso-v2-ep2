@@ -58,6 +58,8 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
 OLD_WEAPONS_200 = 36                                                         # armes d'avant la phase 201
 OLD_WEAPONS = (9, 13, 17, 22, 31)                                           # armes d'avant les phases 178, 186, 187, 188 et 189 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
+RINGS = [(0x53 + k, 0x4F + k) for k in range(48)]                          # anneaux de couleur du GC, 6 × 8 (phase 203)
+RING_LOOK = 39                                                               # modèle de bouclier n : celui du bouclier DC 39 + n
 MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41),                          # RESTA, BARTA, ZONDE MERGE (phase 183)
           (0x3B, 0x42), (0x3C, 0x43), (0x3E, 0x44), (0x43, 0x45),           # ANTI, SHIFTA, FOIE, GIBARTA MERGE (phase 186)
           (0x3D, 0x46), (0x3F, 0x47), (0x40, 0x48), (0x41, 0x49),           # DEBAND, GIFOIE, RAFOIE, RED MERGE (phase 187)
@@ -84,7 +86,7 @@ PMT_SIZE, PMT_AT = 0x7800, "8C15840C"                                       # ta
 GIFTS_ABSENT = {"AMORE ROSE", "Heart of Chu Chu", "Heart of KAPU KAPU"}     # donnés sur GC, inconnus du DC : retirés du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -145,7 +147,8 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v, g)) for g, v, k in GIFTS]
             + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:i] + amps[h:] + w[i:OLD_WEAPONS_200]
             + [((3, PARTS_GROUP, k), gc_tool, (v, PARTS_GROUP, False)) for v, k in PARTS]
-            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200] + w[OLD_WEAPONS_200:])
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200] + w[OLD_WEAPONS_200:]
+            + [((1, 2, k), gc_shield, (v,)) for v, k in RINGS])
 
 
 def ids():
@@ -210,7 +213,7 @@ def gc_combis(C, gc_raw):
     """Combinaisons du GC pour TOOLS et AMPS, sous la forme de combi179.cpp. Aucune n'a de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    dc, out, var = dict(TOOLS + AMPS + TOOLS200), [], dict(SHIELDS + MERGES)
+    dc, out, var = dict(TOOLS + AMPS + TOOLS200), [], dict(SHIELDS + MERGES + RINGS)
     arms = {(c, v): (g, k) for c, v, g, k in WEAPONS}
 
     def code(c):
@@ -248,7 +251,7 @@ def check_combi_names(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    ported = {(0, c, v) for c, v, _g, _k in WEAPONS} | {(1, 2, v) for v, _k in SHIELDS + MERGES}
+    ported = {(0, c, v) for c, v, _g, _k in WEAPONS} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS}
     dc = dict(TOOLS + AMPS + TOOLS200)
     for k in range(n):
         b = gc_raw[at + 16 * k:at + 16 * k + 16]
@@ -332,6 +335,12 @@ def check_source(gc):
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
         fail(f"{EXT} : unités inattendues")
+    ring = (EXT / "ring203.cpp").read_text(encoding="utf-8")
+    looks = [RING_LOOK + gc_shield(gc, v)["model"] for v, _k in RINGS]
+    want = looks[::8]
+    if looks != [x for x in want for _ in range(8)] or f"RING_FIRST = 0x{RINGS[0][1]:X}, RINGS = {len(RINGS)}," not in ring or \
+            "ring_look[RING_COLOURS] = { " + ", ".join(map(str, want)) + " };" not in ring:
+        fail(f"{EXT}/ring203.cpp : modèles des anneaux, attendus {want}")
     n, man = len(archive_list(gc)), (EXT / "core.json").read_text(encoding="utf-8")
     for at, v in (("8C15894C", LAST_ID), ("8C1941F8", w146.DC_TEXTURES + n), ("8C194214", w146.DC_MODELS + n),
                   (PMT_AT, PMT_SIZE), ("8C194224", 12 * w146.SLOT_NEW), ("8C194548", w146.SLOT_NEW)):
@@ -394,7 +403,7 @@ def build_pmt(C, dc_raw, gc):
         fail(f"ItemPMT : boucliers {n} au rang {s}, armures au rang {fs}")
     effects = {r["block_effect"] for r in dc.pools["armor"][s:s + n]}
     new = []
-    for v, k in SHIELDS + MERGES:
+    for v, k in SHIELDS + MERGES + RINGS:
         r = gc_shield(gc, v)
         if r["stat_boost"] or bool(r["tech_boost"]) != ((v, k) in MERGES) or r["block_effect"] not in effects:
             fail(f"bouclier GC {v:#x} : champ inconnu du DC {r}")
@@ -634,7 +643,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     for c, r in mine.items():
         by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
     ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS}
-    ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES})
+    ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200})
     ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS})

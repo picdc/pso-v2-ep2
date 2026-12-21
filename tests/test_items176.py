@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x2C5
+FIRST, LAST = 0x254, 0x2F5
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -38,6 +38,8 @@ NEUFS += ARMES_200 + MORCEAUX + [(3, 14, 0x3B + k) for k in range(3)]       # Ir
 ARMES_201 = [(0, 2, 17)] + [(0, 1, 12 + k) for k in range(5)] + [(0, 5, 17 + k) for k in range(7)] + [(0, 7, 11), (0, 7, 12),
                                                                                   (0, 0x0D, 5), (0, 0x0E, 4), (0, 6, 8)]
 NEUFS += ARMES_201
+ANNEAUX = [(1, 2, 0x4F + k) for k in range(48)]                               # anneaux de couleur (203)
+NEUFS += ANNEAUX
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -93,7 +95,8 @@ class Donnees(unittest.TestCase):
         finally:
             objets.PLACE = place
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
-        self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS)],
+        # les anneaux (203) prennent le modèle de l'anneau DC de même couleur : ring203.cpp, contrôlé par l'outil
+        self.assertEqual([x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX)],
                          [f"archives : {objets.MODELES + 53} et {objets.TEXTURES + 53} fichiers"])
 
     def test_butin_ep2(self):
@@ -462,6 +465,17 @@ class Extension(unittest.TestCase):
             s.w32(PT, pt).w32(RT, 0).fill(objet, 0, 0x14)
             r, = m.run(s.call(0x8C219B04, USER + 0x1C00, rt, 1, objet, keep=False).dump(objet, 4))
             self.assertEqual(r & 0xFF, voulu, (hex(rt), taux))
+
+    def test_anneaux(self):
+        """Anneau de couleur (variante DC 0x4F + 8 × couleur + k) : le modèle de l'anneau DC de même couleur ; le reste inchangé."""
+        img, seg, sym = built()
+        m = Machine(img, {}, seg)
+        voulu = {0x4F: 51, 0x56: 51, 0x57: 55, 0x5F: 52, 0x67: 54, 0x6F: 57, 0x77: 56, 0x7E: 56}
+        voulu.update({t: t for t in (0x27, 0x33, 0x39, 0x3A, 0x4E, 0x7F, 0x80)})
+        s = Script()
+        for t in voulu:
+            s.call(sym["ext203_shield_look"], t)
+        self.assertEqual(dict(zip(voulu, m.run(s))), voulu)
 
     def test_tables_de_sauts(self):
         """Une fonction recompilée ne doit pas ressauter dans le code qu'elle remplace (table d'un « switch »)."""

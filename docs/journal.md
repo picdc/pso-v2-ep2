@@ -633,3 +633,13 @@ Doc : `docs/dc/320-butin-ep2.md`. Tables GC ItemPTl/ItemRTl au format V2, entré
   attendu). Épisode 2, Montagne : tables + 40, taux identiques à ItemPTln4 du GC ; Ul/Zol Gibbon et Gibbles lâchent
   (5 objets sur 30).
 - Rebasée sur la phase 193 : Olga Flow passe à 0x4E. Suite : 609 tests, 1 échec (essai qemu d'Olga, qui attendait 44 : corrigé, relancé, OK) ; image `zone193.py` contrôlée, marge 212 128.
+
+## 2026-12-21 — Phase 203 : anneaux de couleur
+
+Doc : `docs/dc/321-anneaux.md`. 48 boucliers (010253 à 010282 du GC ; DC 01024F à 01027E), 8 par couleur, fiche du GC.
+Chacun montre le modèle de l'anneau DC de même couleur (`ring203.cpp`, retouches de TItemProShield_create et de
+TItemProShieldModel).
+- Flycast : sept anneaux neufs et le BLUE RING du DC équipés, modèle au bras ; gardés après redémarrage.
+- Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+- ItemPMT : 29 248 octets sur 30 720. Extension : marge 211 776.
+- Les armes de rang S passent en dernier, en étude seulement (accord de la coordination).

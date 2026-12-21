@@ -11,7 +11,8 @@
     "merge183.cpp",
     "gift185.cpp",
     "combi189.cpp",
-    "loot202.cpp"
+    "loot202.cpp",
+    "ring203.cpp"
   ],
   "proof_functions": [
     {
@@ -282,11 +283,11 @@
       "edits": [
         {
           "find": "// @addr 8C0E85D8 TItemProShield_create\n",
-          "replace": "extern \"C\" void ext183_setup(void *o);\n// @addr 8C0E85D8 TItemProShield_create\n"
+          "replace": "extern \"C\" void ext183_setup(void *o);\nextern \"C\" long ext203_shield_look(long t);\n// @addr 8C0E85D8 TItemProShield_create\n"
         },
         {
           "find": "    unsigned char t = item[2];\n",
-          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x4F) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n"
+          "replace": "    unsigned char t = item[2];\n    if (t >= 0x3F && t < 0x4F) {\n        TItemProShieldModel *o = new TItemProShieldModel(item_object_parent, item);\n        ext183_setup(o);\n        return o;\n    }\n    t = (unsigned char)ext203_shield_look(t);                // anneaux (phase 203)\n"
         }
       ]
     },
@@ -353,6 +354,38 @@
           "replace": "    new TItemLoad(tl_06);\n    ext202_loot_check();\n"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemProShieldModel.cpp",
+      "func": "ct__19TItemProShieldModel",
+      "orig": "8C260724",
+      "label": "ext203_shield_model_ct",
+      "edits": [
+        {
+          "find": "// @addr 8C260724 __ct__19TItemProShieldModel\n",
+          "replace": "extern \"C\" long ext203_shield_look(long t);\n// @addr 8C260724 __ct__19TItemProShieldModel\n"
+        },
+        {
+          "find": "    t = type;\n",
+          "replace": "    t = (unsigned char)ext203_shield_look(type);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemProShieldModel.cpp",
+      "func": "activate__19TItemProShieldModel",
+      "orig": "8C2607E0",
+      "label": "ext203_shield_model_activate",
+      "edits": [
+        {
+          "find": "// @addr 8C2607E0 activate__19TItemProShieldModel\n",
+          "replace": "extern \"C\" long ext203_shield_look(long t);\n// @addr 8C2607E0 activate__19TItemProShieldModel\n"
+        },
+        {
+          "find": "item_texture_request(owner->id, 1, type - 39, -1);",
+          "replace": "item_texture_request(owner->id, 1, ext203_shield_look(type) - 39, -1);"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -380,7 +413,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "000002C5",
+      "value": "000002F5",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
@@ -572,6 +605,16 @@
       "expect": "7F04E728",
       "value": "7F04E750",
       "comment": "TItemDrop : ITEMRT.AFS, 40 -> 80 entrées (mov #80,r7 ; phase 202)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C260724",
+      "target": "ext203_shield_model_ct"
+    },
+    {
+      "kind": "detour",
+      "at": "8C2607E0",
+      "target": "ext203_shield_model_activate"
     }
   ]
 }

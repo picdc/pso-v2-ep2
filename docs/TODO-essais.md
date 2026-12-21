@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p202/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p203/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -213,3 +213,6 @@ Image : `../scratch/p202/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Butin de l'épisode 2 (phase 202, doc 320) : en épisode 2, tuer des ennemis Ep2 (Gibbon, Merillia, Gee…) : ils lâchent.
       En épisode 1, la Forêt lâche comme avant.
       _Agent, Flycast, 2026-12-21 : Ep2 Montagne, 5 objets sur 30 ennemis, tables Ep2 chargées ; Ep1 Forêt, objets lâchés. Rares non vus._
+- [ ] Anneaux de couleur (phase 203, doc 321) : BLUE, GREEN, YELLOW, PURPLE, WHITE, BLACK RING (01024F à 01027E) ; chacun montre
+      au bras le modèle de l'anneau DC de même couleur.
+      _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._

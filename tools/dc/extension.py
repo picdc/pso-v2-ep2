@@ -28,6 +28,10 @@ Pieces (all checked against the image before use):
             functions and hooks are added (paths relative to each manifest; a source is compiled
             once). base, limit and stub_at come from the top manifest. Each included manifest
             stays usable alone.
+  exe_data  (phase 243) data written into the executable on the disc, at build time (no RAM, no hook):
+              {"at": ADDR, "file": BIN, "orig_sha1": SHA1 of the bytes replaced, "what": TEXT}; the file
+              path is relative to its manifest. Refused if the bytes in place differ from orig_sha1 or
+              if a hook word falls inside.
   stub      tools/dc/ext_stub.s, linked in the free zone (8C296D00), entered through the word
             8C01002C (entry of the game read by KATSUO.SEA, 8C34D788 _INIT): checks the package,
             copies it to the base, zeroes the bss, writes the hooks, cleans the caches, jumps
@@ -325,6 +329,7 @@ def load_manifest(path, seen=None):
     out["sources"] = [str((path.parent / s).resolve()) for s in man.get("sources", [])]
     out["proof_functions"] = list(man.get("proof_functions", []))
     out["hooks"] = list(man.get("hooks", []))
+    out["exe_data"] = [dict(x, file=str((path.parent / x["file"]).resolve())) for x in man.get("exe_data", [])]
     out["names"] = [man.get("name", path.parent.name)]
     out["modules"] = {k: [str((path.parent / x).resolve()) for x in v] for k, v in man.get("modules", {}).items()}
     for inc in man.get("include", []):
@@ -334,6 +339,7 @@ def load_manifest(path, seen=None):
                 out["sources"].append(s)
         out["proof_functions"] += [p for p in sub["proof_functions"] if p not in out["proof_functions"]]
         out["hooks"] += [h for h in sub["hooks"] if h not in out["hooks"]]
+        out["exe_data"] += [x for x in sub["exe_data"] if x not in out["exe_data"]]
         out["names"] += sub["names"]
         for k, v in sub["modules"].items():
             out["modules"].setdefault(k, []).extend(x for x in v if x not in out["modules"][k])
@@ -730,6 +736,18 @@ def main():
         fail("branchements qui se chevauchent")
     for d in hook_desc:
         say(f"branchement : {d}")
+    for x in man.get("exe_data", []):                # phase 243 : données écrites dans l'exécutable du disque
+        addr, b = hx(x["at"]), pathlib.Path(x["file"]).read_bytes()
+        if not LOAD <= addr <= addr + len(b) <= LOAD + len(exe):
+            fail(f"données {addr:08X} : hors de l'exécutable")
+        old = exe[addr - LOAD:addr - LOAD + len(b)]
+        if hashlib.sha1(old).hexdigest() != x["orig_sha1"]:
+            fail(f"données {addr:08X} : octets en place inattendus (sha1 {hashlib.sha1(old).hexdigest()})")
+        if any(addr <= h < addr + len(b) for h in hk) or any(addr < a + len(c) and a < addr + len(b) for a, c, _w in patches):
+            fail(f"données {addr:08X}..{addr + len(b):08X} : chevauchent un branchement")
+        patches.append((addr, b, x.get("what", "données")))
+        say(f"données : {addr:08X}..{addr + len(b):08X} ({len(b)} octets, {sum(p != q for p, q in zip(old, b))} changés) "
+            f"{x.get('what', '')}")
 
     # 4. package
     pad = (-len(payload)) % 32

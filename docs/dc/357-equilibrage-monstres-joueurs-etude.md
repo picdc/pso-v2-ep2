@@ -146,3 +146,19 @@ contiennent les gains lus dans Dolphin.
   les armes GC baissent aussi. Les deux ensemble, ou aucun : sinon l'Ultimate devient trop facile (armes EP, monstres GC)
   ou trop dur (armes GC, monstres EP).
 - Banc de la coordination (doc 380) : comparer en Ultimate un même personnage contre une même fiche, avec les deux options.
+
+## 8. Préparation des phases 243 et 244 (mesures)
+
+Outil `tools/dc/ply243.py` (sans option). Il lit `PlyLevelTbl.cpt` et `PsoV3.dol` du GC ; les tables lues sont égales à
+la lecture Dolphin. Elles s'écrivent dans l'exécutable du disque par la clé de manifeste `exe_data` de
+`tools/dc/extension.py` : aucune mémoire, aucun branchement, paquet inchangé.
+
+| Table | Adresse | Octets | Changés |
+|---|---|---|---|
+| Gains et EXP (243 + 244) | 8C32A148..8C32F5A8 | 21 600 | 8 156 |
+| Gains seuls (243) | idem | 21 600 | 3 161 |
+| Table d'attaque (243) | 8C2937F0..8C2939A0 | 432 | 9 |
+
+`exe_data` refuse d'écrire si les octets en place n'ont pas la somme attendue, ou si un mot de branchement tombe dedans.
+Tests : `tests/test_ply243.py` (4).
+

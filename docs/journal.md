@@ -664,3 +664,11 @@ et les cinq armes qu'ils donnent (variante 1 de leur groupe, modèle du DC). 10 
 - Flycast : les dix combinaisons faites, avec quatre classes ; gardées après redémarrage.
 - La ligne FATSIA de Magic Water attend FATSIA.
 - Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 206 : objets de collection, Photon Drop au butin
+
+Doc : `docs/dc/324-objets-collection.md`. 26 outils sans usage (030E42 à 030E5B). Classe d'outil 0x1A des tables Ep2 :
+Photon Drop, comme sur GC (avant : Cell of MAG 502). Doc 320 §5 corrigée : Olga Flow à 0x4F ; classe 255 des boss Ep2
+sans effet, comme sur GC.
+- Flycast : un Photon Drop lâché en Ep2 ; noms et menus vus.
+- Suite : 615 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.

@@ -58,12 +58,16 @@ Indices GC (newserv `EnemyType`), posés dans les ennemis de master (17 fichiers
 | Barba Ray | 45 | 0x49 | enemy173/barba.cpp |
 | Gol Dragon | 44 | 0x4C | enemy174/goldragon.cpp |
 | Gal Gryphon | 44 | 0x4D | enemy168/gryphon.cpp |
-| Olga Flow (contrôleur, type 0xCA) | 44 | 0x4E | enemy193b/olga2.cpp |
+| Olga Flow (contrôleur, type 0xCA) | 44 | 0x4F | enemy193b/olga2.cpp (phase 194 de Lieux) |
 | Ill Gill | 30 | 0x52 | enemy184d/illgill.cpp |
 | Del Lily | 13 | 0x53 | enemy184d/lily.cpp |
 | Epsilon | 0x1C | 0x54 | enemy184c/epsilon.cpp |
 
-- Olga Flow (phase 193 de Lieux, fusionnée avant) : posé ici. Ses formes 1 et 2 n'ont pas de ligne propre.
+- Olga Flow : la phase 202 avait posé 0x4E, à tort. Dans l'ItemPTl du GC, 0x4E a un taux de 0 ; 0x4F a un taux de 100 et
+  porte le seul rare de l'ItemRT. Lieux a mis 0x4F (phase 194). Ses formes 1 et 2 n'ont pas de ligne propre.
+- Boss de l'épisode 2 : leur classe d'objet (`enemy_item_kind`) vaut 255 sur GC. Hors rare, le tirage choisit entre Meseta,
+  outil et cette classe ; avec 255, rien ne tombe. Le GC fait pareil (newserv, `on_monster_item_drop` : classe hors 0 à 5,
+  résultat vide). Un boss Ep2 ne lâche donc rien une fois sur trois hors rare, comme sur GC. Pas de correction.
 - Les ennemis de l'épisode 1 réutilisés en zone Ep2 gardent leur indice, comme sur GC.
 - Pig Ray, Ul Ray (écrevisses de Barba Ray) n'ont pas de butin aujourd'hui : non touchés.
 - **Pas d'ennemi Ep2 en partie Ep1.** Les tables DC Ep1 ont un taux nul après 0x32 : un ennemi Ep2 n'y lâcherait

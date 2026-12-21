@@ -84,13 +84,17 @@ TOOLS200 = [(0x02, 0x3B), (0x04, 0x3C), (0x09, 0x3D)]                     # Irit
 TOOLS205 = [(0x27, 0x3E), (0x03, 0x3F), (0x05, 0x40), (0x06, 0x41)]       # Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D (205)
 # armes données par ces outils (phase 205) : variante 1 d'un groupe du DC, même genre ; le jeu prend le modèle du groupe
 SAME_LOOK = [(g, 1, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]           # BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER
+# objets de collection du GC, sans usage (phase 206) : (groupe GC, variante GC, variante DC) ; Cake (031402) existe déjà en Ver.2
+KEEPSAKES = [(g, v, 0x42 + k) for k, (g, v) in enumerate(
+    [(0x10, v) for v in range(3)] + [(0x14, v) for v in (0, 1, *range(3, 12))] + [(0x16, v) for v in range(7)] + [(0x17, v) for v in range(5)])]
+PHOTON_DROP_CLASS = 0x1A                                                    # classe d'outil du butin GC remplacée par Photon Drop
 COMBI_LATER = {(0, 0x56, 1)}                                                 # FATSIA (Magic Water) : pas encore portée, ligne écartée
 PARTS, PARTS_GROUP = [(0x0C + k, 0x09 + k) for k in range(8)], 0x0D        # Gi Gue's body … Rappy's Wing (phase 200), sans usage
 PMT_SIZE, PMT_AT = 0x9800, "8C15840C"                                       # tampon de l'ItemPMT : 0x6800 à l'origine, 0x7800 (187), 0x9800 (204)
 GIFTS_ABSENT = {"AMORE ROSE", "Heart of Chu Chu", "Heart of KAPU KAPU"}     # donnés sur GC, inconnus du DC : retirés du tirage
 TOOL_GROUP, TOOL_USE = 0x0E, 1                                              # bit « Use » : sur GC, l'essai de combinaison le remplace
 SHIELD_SE_LIKE = 1                                                          # sons d'un bouclier ordinaire du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) - 1
+LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -128,13 +132,15 @@ def gc_unit(gc, var):
 
 
 def gc_tool(gc, var, group=TOOL_GROUP, use=True):
-    """Fiche GC, avec le bit « Use » que la Ver.2 demande pour proposer l'usage (sauf use faux)."""
+    """Fiche GC, avec le bit « Use » que la Ver.2 demande pour proposer l'usage. use faux : bit du GC gardé ; None : bit ôté."""
     n, s = gc.refs["tool"][group]
     if var >= n:
         fail(f"GC : outil {var:#x} absent")
     r = dict(gc.pools["tool"][s + var])
     if use:
         r["flags"] |= TOOL_USE
+    elif use is None:
+        r["flags"] &= ~TOOL_USE
     return r
 
 
@@ -154,7 +160,8 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200] + w[OLD_WEAPONS_200:]
             + [((1, 2, k), gc_shield, (v,)) for v, k in RINGS]
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SAME_LOOK]
-            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS205])
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS205]
+            + [((3, TOOL_GROUP, k), gc_tool, (v, g, None)) for g, v, k in KEEPSAKES])
 
 
 def ids():
@@ -343,6 +350,10 @@ def check_source(gc):
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
         fail(f"{EXT} : unités inattendues")
+    keep = (EXT / "keep206.cpp").read_text(encoding="utf-8")
+    pd = ids()[(3, TOOL_GROUP, KEEPSAKES[0][2])]
+    if KEEPSAKES[0][:2] != (0x10, 0) or f"GC_PHOTON_DROP_CLASS = 0x{PHOTON_DROP_CLASS:X}, PHOTON_DROP_ID = 0x{pd:X}," not in keep:
+        fail(f"{EXT}/keep206.cpp : Photon Drop, id 0x{pd:X} attendu")
     ring = (EXT / "ring203.cpp").read_text(encoding="utf-8")
     looks = [RING_LOOK + gc_shield(gc, v)["model"] for v, _k in RINGS]
     want = looks[::8]
@@ -439,10 +450,10 @@ def build_pmt(C, dc_raw, gc):
     n, s = dc.refs["tool"][TOOL_GROUP]
     if n != TOOLS[0][1]:
         fail(f"ItemPMT : {n} outils dans le groupe {TOOL_GROUP:#x}")
-    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200 + TOOLS205]
+    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200 + TOOLS205] + KEEPSAKES
     if [k for _g, _v, k in tools] != list(range(n, n + len(tools))):
         fail("outils : variantes DC non contiguës")
-    new = [{f: gc_tool(gc, v, g).get(f, 0) for f, _ in P.KINDS["tool"][0]} for g, v, _k in tools]
+    new = [{f: gc_tool(gc, v, g, True if (g, v, k) not in KEEPSAKES else None).get(f, 0) for f, _ in P.KINDS["tool"][0]} for g, v, k in tools]
     for rec, (_g, _v, k) in zip(new, tools):
         rec["id"] = num[(3, TOOL_GROUP, k)]
     dc.pools["tool"][s + n:s + n] = new
@@ -654,7 +665,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})
-    ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS})
+    ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS + KEEPSAKES})
     ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})
 
     def code(c):

@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x2FE
+FIRST, LAST = 0x254, 0x318
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -42,6 +42,7 @@ ANNEAUX = [(1, 2, 0x4F + k) for k in range(48)]                               # 
 NEUFS += ANNEAUX
 ARMES_205 = [(0, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]        # BURNING VISIT … POWER MASER (205)
 NEUFS += ARMES_205 + [(3, 14, 0x3E + k) for k in range(4)]            # Photon Booster, Blue-black stone, Magic Water, Parasitic cell (205)
+NEUFS += [(3, 14, 0x42 + k) for k in range(26)]                       # Photon Drop … Hunters Report (206)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -485,6 +486,16 @@ class Extension(unittest.TestCase):
         for t in voulu:
             s.call(sym["ext203_shield_look"], t)
         self.assertEqual(dict(zip(voulu, m.run(s))), voulu)
+
+    def test_photon_drop(self):
+        """Classe d'outil 0x1A : Photon Drop (id 0x2FF) avec les tables de l'épisode 2, Cell of MAG 502 (id 26) sinon."""
+        img, seg, sym = built()
+        for charge, voulu in ((40, 0x2FF), (0, 0x1A), (-1, 0x1A)):
+            m = Machine(img, {}, seg)
+            s = Script().w32(sym["ext202_loot_loaded"], charge & 0xFFFFFFFF)
+            for c in (0x1A, 0x19, 0x1B, 0):
+                s.call(sym["ext206_tool_class"], c)
+            self.assertEqual(m.run(s), [voulu, 0x19, 0x1B, 0], charge)
 
     def test_tables_de_sauts(self):
         """Une fonction recompilée ne doit pas ressauter dans le code qu'elle remplace (table d'un « switch »)."""

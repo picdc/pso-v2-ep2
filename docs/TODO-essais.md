@@ -175,7 +175,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p206/gdi193/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -227,3 +227,6 @@ Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Outils de combinaison (phase 205, doc 323) : Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D ;
       BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER.
       _Agent, Flycast, 2026-12-21 : les dix combinaisons faites (HUmar, RAmar, RAcast, FOnewearl) ; gardées après redémarrage._
+- [ ] Objets de collection (phase 206, doc 324) : Photon Drop/Sphere/Crystal, badges, DISK, Hunters Report (030E42 à 030E5B) ;
+      Photon Drop lâché en épisode 2.
+      _Agent, Flycast, 2026-12-21 : noms et menus vus ; un Photon Drop lâché avec une table d'outils forcée. Piles non vues._

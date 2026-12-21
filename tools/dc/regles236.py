@@ -46,9 +46,11 @@ def merge_rabarta(work):
     if src not in zone154.INCLUDES:
         return None                                      # pas de phase 187 : le manifeste de la 240 garde son détour
     man = json.loads(src.read_text(encoding="utf-8"))
-    if set(man) - {"name", "comment", "base", "limit", "stub_at", "sources", "proof_functions", "hooks"}:
+    if set(man) - {"name", "comment", "base", "limit", "stub_at", "sources", "include", "proof_functions", "hooks"}:
         raise SystemExit(f"{src} : clés inattendues, copie de travail à revoir")
     man["sources"] = [str((src.parent / x).resolve()) for x in man["sources"]]
+    if "include" in man:                                 # phase 254 (Objets) : ext/regles254 inclus par items176
+        man["include"] = [str((src.parent / x).resolve()) for x in man["include"]]
     spec = [f for f in man["proof_functions"] if f["orig"] == RABARTA]
     if len(spec) != 1:
         raise SystemExit(f"{src} : {len(spec)} fonctions de preuve en {RABARTA}")

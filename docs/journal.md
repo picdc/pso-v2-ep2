@@ -883,3 +883,12 @@ Docs : `docs/dc/372` (mesetas à la mort, 8C023950), `373` (tekker : plafond 100
 8C19D198), `374` (antidote : cas 6 dans la copie de 8C1C93B8 de la phase 179), `375` (Scape Doll, 8C02AD64). Chaque
 fonction recompilée de sa preuve ; modules `ext/regles252` à `255`, liés par `tools/dc/regles250.py`. Test :
 `tests/test_regles25x.py` (8).
+
+## Phase 260 — Image commune : tout le portage et les dix règles GC (2026-12-21)
+
+`tools/dc/image260.py` reprend `zone219.py` (219 -> 218 -> 217 -> 234 -> 216 : quêtes du Labo, Fonds marins, bloc de la
+250, règles 16 à 21 d'Objets) et ajoute les règles 0 à 4 de Lieux comme `regles236.py`. Jusqu'ici chaque session
+construisait sa propre chaîne. Conflit trouvé : la 254 ajoute `include` (ext/regles254) à `ext/items176/core.json` ;
+la copie de travail du Rabarta (240) refusait cette clé. `regles236.py` l'accepte et la garde en chemins absolus.
+Image : contrôle OK, piste 3 sha1 d19a9e4dbdd2… ; extension 305 184 + bss 28 608, marge 189 472 ; 300 mots posés.
+Test : `tests/test_image260.py` (2). Suite sur 1dc7189 : 754 tests, 0 échec, 17 sautés. Pas encore vu en jeu.

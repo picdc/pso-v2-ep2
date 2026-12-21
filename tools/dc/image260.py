@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Phase 260 (coordination) : image commune. Tout le portage et toutes les petites règles GC dans une seule image.
+
+  python3 -I tools/dc/image260.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR] [--regle-off N]
+
+Reprend tools/dc/zone219.py (Objets : 219 -> 218 -> 217 -> 234 -> 216, donc le bloc de la 250 et les règles 16 à 21),
+puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176).
+"""
+import importlib.util
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+EP2 = HERE.parents[1]
+
+
+def _load(name):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+zone219 = _load("zone219")
+regles236 = _load("regles236")
+zone154, zone161 = zone219.zone154, zone219.zone161
+assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
+
+
+def configure(work, gc=None):
+    zone219.configure(work, gc)
+    lone = regles236.merge_rabarta(work)
+    for _, d in regles236.RULES.values():
+        zone154.INCLUDES.append(lone if (d == "regle240" and lone) else EP2 / "ext" / d / "ext.json")
+
+
+if __name__ == "__main__":
+    work = zone161.arg("--work") or (zone161.arg("--gdi") and zone161.arg("--gdi").parent / "image260-work")
+    if work and len(sys.argv) > 1 and sys.argv[1] in ("build", "selftest"):
+        if "--work" not in sys.argv:
+            sys.argv += ["--work", str(work)]
+        if EP2 in work.parents or zone154.ROOT in work.parents:
+            raise SystemExit(f"{work} : les sorties contiennent le jeu, les garder hors du dépôt")
+        work.mkdir(parents=True, exist_ok=True)
+        sys.path.insert(0, str(EP2 / "tools"))
+        configure(work, zone161.arg("--gc-files"))
+    sys.exit(zone154.main())

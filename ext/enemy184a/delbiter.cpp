@@ -515,7 +515,7 @@ static long biter_splash(Biter *e, Vec3f *at) {           // 1 si l'ennemi march
     Vec3f p = *at;
     p.y += 15.0f;
     BiterFloor *f = csnVectorUnder(&p, e->floor_cells, 0x15);
-    if (f == 0 || !(f->attr & 4))
+    if (f == 0 || !(f->poly->mask & 4))                   // attribut du sol touché (phase 230 : lisait le mot 0)
         return 0;
     p.y = f->poly->point.y;
     for (long i = 0; i < 2; i++) {

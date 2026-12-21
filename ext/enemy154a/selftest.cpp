@@ -391,7 +391,18 @@ long vec_cross_y_is_negative(Vec3f *a, Vec3f *b) { return 0; }
 static CsnHit csn_hit;
 static Vec3f csn_pt;
 CsnHit *csnVector(Vec3f *a, Vec3f *b, long m) { return 0; }
-CsnHit *csnVectorUnder(Vec3f *p, Vec3f *out, long m) { csn_hit.point = &csn_pt; return g_floor ? &csn_hit : 0; }
+static long csn_bad;                              // tampon de cellules ni vide ni rempli par le jeu (phase 230)
+#define CSN_MARK 0x8CC5C500L
+CsnHit *csnVectorUnder(Vec3f *p, void *cells, long m) {
+    long *b = (long *)cells;
+    if (b[0] != 0 && b[0] != CSN_MARK)
+        csn_bad++;
+    for (long i = 0; i < 15; i++)                     // le jeu écrit jusqu'à 15 cellules puis 0
+        b[i] = CSN_MARK;
+    b[15] = 0;
+    csn_hit.point = &csn_pt;
+    return g_floor ? &csn_hit : 0;
+}
 float chord_to_radius(long a, float l) { return 10.0f; }
 long angle_diff_s16(long a, long b) { return (short)(b - a); }
 long angle_diff_abs(long a, long b) { long d = (short)(b - a); return d < 0 ? -d : d; }
@@ -765,7 +776,7 @@ long selftest_main(unsigned long *out) {
     long st = g->phase_step;
     run_n(g, 8);
     check(28, st == 7 && snd[8] == s8 + 3 && hit_n == hn2 + 3 && hit_amount == 201.0f && hitk_n > hk2 && part_f3 >= 3
-             && g->phase_step == 0 && !(g->gflags & 0x100));
+             && g->phase_step == 0 && !(g->gflags & 0x100) && csn_bad == 0);
 
     // 15. garde : joueur de face qui attaque -> jauge 150 - 0.2 * (300 + 400) = 10, puis vide
     pl[0].action_flags = 0xE0;

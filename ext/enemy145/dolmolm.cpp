@@ -187,11 +187,12 @@ static PackParams dolm_params[2] = {
     { 225.0f, 0.75f, 0x400, 0, 0x1E, 0x10000, 0 },
     { 300.0f, 1.0f, 0x400, 0, 0x1E, 0x10000, 0 },
 };
-// BattleParam DC : famille du Booma (TObjEneBeast 8C0E58E8) ; Dolmolm = Gobooma, Dolmdarl = Gigobooma
-static const long dolm_bp_stats[2] = { 76, 77 };
-static const long dolm_bp_attack[2] = { 79, 80 };
-static const long dolm_bp_resist[2] = { 75, 76 };
-static const long dolm_bp_move[2] = { 75, 76 };
+// BattleParam DC : famille du Booma (TObjEneBeast 8C0E58E8) ; Dolmolm = Gobooma, Dolmdarl = Gigobooma.
+// Modifiables avant le chargement : la phase 230 (ext/zone230) y met les entrées GC de l'épisode II.
+long ext145_bp_stats[2] = { 76, 77 };
+long ext145_bp_attack[2] = { 79, 80 };
+long ext145_bp_resist[2] = { 75, 76 };
+long ext145_bp_move[2] = { 75, 76 };
 static const long dolm_drop_rt[2] = { 0x40, 0x41 };                     // GC (phase 202 : tables Ep2)
 static const unsigned long dolm_trace_color[2] = { 0xFFDE20BD, 0xFFCDDE62 };
 
@@ -230,16 +231,16 @@ void ext145_dolm_load_assets(void) {
     if (dolm_points_r)
         mpt_init(dolm_points_r, 0.0f, 20.0f, 0.8f, 2);
     for (long k = 0; k < 2; k++) {
-        dolm_stats[k] = battle_param_get_stats(dolm_bp_stats[k]);
-        dolm_attack[k] = battle_param_get_attack_data(dolm_bp_attack[k]);
-        dolm_resist[k] = battle_param_get_resist_data(dolm_bp_resist[k]);
+        dolm_stats[k] = battle_param_get_stats(ext145_bp_stats[k]);
+        dolm_attack[k] = battle_param_get_attack_data(ext145_bp_attack[k]);
+        dolm_resist[k] = battle_param_get_resist_data(ext145_bp_resist[k]);
         if (ext145_move_table) {
             unsigned long d = difficulty;
             if (d > 3)
                 d = 0;
             dolm_move[k] = (Move *)(ext145_move_table + (d * 2 + k) * 12);
         } else
-            dolm_move[k] = battle_param_get_movement_data(dolm_bp_move[k]);
+            dolm_move[k] = battle_param_get_movement_data(ext145_bp_move[k]);
     }
     for (long i = 0; i < 2 + 99; i++)
         dolm_vt[i] = TObjEneBeast_vtable[i];

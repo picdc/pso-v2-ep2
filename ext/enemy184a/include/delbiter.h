@@ -22,8 +22,8 @@ struct BiterSphere {                // sphère de collision DC (0x2C)
 struct BiterMotionDef { unsigned long kind; long bml; float speed; unsigned long flags; };
 struct BiterHit { long kind; float power; };            // attaque du slot 25, par valeur
 struct BiterPush { float push; unsigned long flags; };  // bit 0 : joueurs, bit 1 : ennemis
-struct BiterPoly { Vec3f point; Vec3f normal; };
-struct BiterFloor { unsigned long attr; BiterPoly *poly; };            // résultat de csnVectorUnder
+struct BiterPoly { Vec3f point; Vec3f normal; unsigned long mask; void *poly; };   // CsnHitOut (str_csnVector)
+struct BiterFloor { long hit; BiterPoly *poly; };   // résultat de csnVectorUnder (CsnQuery) ; attribut : poly->mask (+0x18)
 struct BiterFade { char _pad_0000[0x14]; void **vt; float level; };    // TMaterialFade (0x1C, vptr +0x14)
 struct BiterList { long *data; long fill, count, capacity; };          // liste d'entiers (0x10)
 struct BiterUv { long nstrips, nverts; void *pairs; short *uv; long f_10; };   // StripUvTable (0x14)

@@ -91,7 +91,7 @@ long angle_midpoint(long a, long b);                      // 8C0C532C
 float vec3_dist_sq_xz(Vec3f *a, Vec3f *b);                // 8C0C57C4
 float entity_rand_float(void *e);                         // 8C04ADF8
 void rotate_point_2d(float *x, float *z, long angle);     // 8C042340
-CsnHit *csnVectorUnder(Vec3f *p, Vec3f *out, long mask);  // 8C011308
+CsnHit *csnVectorUnder(Vec3f *p, void *cells, long mask); // 8C011308 : cells, tampon de 15 cellules + 0, réutilisé si non vide
 Ent *get_player_by_id(unsigned long id);                  // 8C021EF8
 Ent *get_enemy_by_id(unsigned short id);                  // 8C012A14
 long entity_is_view_blocked(void *e, Vec3f *p);           // 8C044438
@@ -483,8 +483,9 @@ static void gbl_ground_wave(Gbl *e, void *t, long ch) {
     Vec3f p;
     gbl_hand_point(e, t, ch, &p);
     p.y += 20.0f;
-    Vec3f under;
-    if (!csnVectorUnder(&p, &under, 21))
+    void *cells[16];                                      // phase 230 : un Vec3f de 12 octets, non initialisé, avant
+    cells[0] = 0;
+    if (!csnVectorUnder(&p, cells, 21))
         return;
     Vec3f q = p;
     q.y += 5.0f;

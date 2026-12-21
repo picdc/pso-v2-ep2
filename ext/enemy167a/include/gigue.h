@@ -18,7 +18,8 @@ struct GigueSphere {                // sphère de collision DC (0x2C)
 struct GigueMotionDef { short mode, next; long bml; float speed; unsigned long flags; };   // 0x10
 struct GigueFade { char _pad_0000[0x14]; void **vt; char _pad_0018[4]; };   // 0x1C, vptr en +0x14
 struct GigueHit { long kind; float power; };      // Attack de receive_attack (slot 25), par valeur
-struct GigueCsnHit { unsigned long flags; Vec3f *point; };
+struct GigueCsnOut { Vec3f point; Vec3f normal; unsigned long mask; void *poly; };   // CsnHitOut (str_csnVector) ; mask : attribut
+struct GigueCsnHit { long hit; GigueCsnOut *out; };  // CsnQuery : rendu par csnVector et csnVectorUnder (phase 230 : mask lu ici)
 struct GigueParams { float view_range; float walk_speed; long turn; };
 struct GigueAttack { char _pad_0000[8]; float range; long angle; char _pad_0010[0x20]; };   // 0x30
 struct GigueMove { float f[6]; long i[6]; };      // 0x30

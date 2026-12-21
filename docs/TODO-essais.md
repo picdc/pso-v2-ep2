@@ -280,3 +280,8 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] Jeu libre de l'épisode 2 après Gal Gryphon : téléporteur principal → Seabed Upper → Lower → Olga Flow ; combats contre
       Delbiter et Recobox ; portes à quatre lampes ouvertes par leurs interrupteurs.
 
+## Dolmolm dans les Fonds marins (phase 230)
+
+- [ ] Danse du Dolmolm (le joueur retenu sur place), recul, sons ; Dolmdarl plus fort.
+- [ ] Delbiter dans l'eau : éclaboussures au lieu du galop. Gibbles : onde au sol sans plantage.
+

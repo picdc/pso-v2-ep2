@@ -766,3 +766,10 @@ Doc : `docs/dc/341-dolphin-cote-a-cote.md` (coordination, demande de l'utilisate
 vide, dossier utilisateur à part), manette par tube nommé, mémoire GC lue et écrite par le GDB stub (relais). Sauvegardes de
 test de newserv (GPOJ) réencodées pour GPOP : personnage en ville. Même personnage des deux côtés : `$savechar`/`$loadchar`
 bloqué côté GC (DHCP de l'adaptateur réseau) ; recopie des champs de la fiche faisable. Monstre non relevé.
+
+## 2026-12-21 — Phase 230 : Dolmolm et Dolmdarl dans les Fonds marins
+
+Classe de la phase 145 avec les fiches GC de l'épisode II, son nom et six sons dans `SE_TOWER.MLT` ; chargée après l'init des
+Fonds marins (`ext/zone230`). Coût : 231 Ko de tas par étage (libre : 596 832 en haut, 447 808 en bas). Attribut de sol de
+`csnVectorUnder` (out->mask, +0x18) corrigé chez le Delbiter, le Gi Gue et le Gibbles (tampon de cellules trop petit).
+Doc `docs/dc/350-dolmolm-fonds-marins.md`.

@@ -16,8 +16,8 @@ extern "C" {
 long ext166_variant(void);
 long ext192_load(const char *name);
 void ext192_unload(void);
-void ext199_area_init(void);
-void ext199_area_release(void);
+void ext230_area_init(void);
+void ext230_area_release(void);
 void *ext184c_epsilon_create(void *rec);
 
 // module ZONE215_CODE (relais de tools/dc/extension.py : rendent 0 sans le module)
@@ -49,7 +49,7 @@ void ext215_area_init(void) {
     ext215_deld = ext215_on && ext166_variant() < VAR_LOWER;
     if (ext215_on)
         ext192_load("ZONE215_CODE.BIN");
-    ext199_area_init();                                  // son, GSL, objets, fiches de combat, Delbiter, Recobox, lumière
+    ext230_area_init();                                  // phase 230 (Dolmolm), qui appelle la 199 (son, GSL, objets, Delbiter, Recobox)
     if (ext215_on) {
         ext213_zoa_load_assets();
         if (ext215_deld)
@@ -62,7 +62,7 @@ void ext215_area_release(void) {
         ext214_deldepth_release_assets();
     if (ext215_on)
         ext213_zoa_release_assets();
-    ext199_area_release();
+    ext230_area_release();
     if (ext215_on)
         ext192_unload();
     ext215_on = ext215_deld = 0;

@@ -52,22 +52,24 @@ class Outil(unittest.TestCase):
         self.assertEqual([(r[0], r[1], r[4]) for r in d[0xE0]], [(3, 1, 0), (4, 2, 1)])
 
     def test_sons(self):
-        """Zoa 0x30044..0x3004A (SE_BASE de zoa.h), Deldepth 0x3004B..0x3004E : entrées muettes de la Tour, sans chevauchement."""
+        """Partage de SE_TOWER.MLT : Zoa 0x30050..0x30056 (muettes laissées aux Fonds marins), Deldepth en banque 4,
+        0x40024..0x40027 (à la suite, sous 0x7F) ; ni la Tour, ni Dolmolm (0x60..0x65), ni Morfos (0x66..0x6F)."""
         lots = z().se_lots()
-        self.assertEqual([(n, b, len(ids)) for n, b, ids in lots], [("Sinow Zoa", 0x30044, 7), ("Deldepth", 0x3004B, 4)])
-        tower = z().zone184
-        used = {b + i for _n, b, ids in lots for i in range(len(ids))}
-        self.assertFalse({u & 0xFFFF for u in used} & set(range(tower.LOT_END + 1)))      # monstres de la Tour, effet commun
-        self.assertFalse({u & 0xFFFF for u in used} & set(range(0x58, 0x80)))             # Gibbles, objets, Gi Gue
+        self.assertEqual([(n, b, len(ids)) for n, b, ids in lots], [("Sinow Zoa", 0x30050, 7), ("Deldepth", 0x40024, 4)])
+        zoa = {(0x30050 & 0xFFFF) + i for i in range(7)}
+        self.assertLessEqual(zoa, set(z().zone184.SE_MUTE))
+        self.assertFalse(zoa & set(range(0x60, 0x70)))
+        self.assertEqual(z().zone230.SE_FIRST, 0x60)
 
-    def test_deldepth_source(self):
-        """Copie de deldepth.cpp : SE_BASE défini avant les en-têtes ; en-têtes par lien vers ext/enemy214/include."""
+    def test_sources_copiees(self):
+        """Copies de zoa.cpp et deldepth.cpp : SE_BASE défini avant les en-têtes ; en-têtes par lien vers ext/enemy21x/include."""
         with tempfile.TemporaryDirectory() as d:
-            p = z().deldepth_source(pathlib.Path(d))
-            text = p.read_text(encoding="utf-8")
-            self.assertTrue(text.startswith("#define SE_BASE 0x3004b"))
-            self.assertLess(text.index("#define SE_BASE"), text.index('#include "include/deldepth.h"'))
-            self.assertTrue((p.parent / "include" / "deldepth.h").exists())
+            for p, se, h in ((z().deldepth_source(pathlib.Path(d)), "0x40024", "deldepth.h"),
+                             (z().zoa_source(pathlib.Path(d)), "0x30050", "zoa.h")):
+                text = p.read_text(encoding="utf-8")
+                self.assertTrue(text.startswith(f"#define SE_BASE {se}"), p)
+                self.assertLess(text.index("#define SE_BASE"), text.index(f'#include "include/{h}"'))
+                self.assertTrue((p.parent / "include" / h).exists())
 
     def test_module(self):
         """Le module porte les deux classes et leurs fiches ; rien d'autre."""
@@ -102,7 +104,7 @@ class Outil(unittest.TestCase):
 
     def test_extension(self):
         s = (REPO / "ext" / "zone215" / "zone215.cpp").read_text(encoding="utf-8")
-        for k in ('"ZONE215_CODE.BIN"', "#define VAR_UPPER 19", "#define VAR_LAST 22", "ext199_area_init();", "ext192_unload();"):
+        for k in ('"ZONE215_CODE.BIN"', "#define VAR_UPPER 19", "#define VAR_LAST 22", "ext230_area_init();", "ext192_unload();"):
             self.assertIn(k, s)
         self.assertEqual(z().MODULE + ".BIN", "ZONE215_CODE.BIN")
 
@@ -136,7 +138,7 @@ class Aiguillage(unittest.TestCase):
             self.assertEqual((r[0] - rec, log), (want, [want]), v)
 
     def test_fonds_marins(self):
-        """Fonds marins : module chargé, init de la 199, modèles ; à la sortie : modèles, libération de la 199, module.
+        """Fonds marins : module chargé, init de la 230 (puis 199), modèles ; à la sortie : modèles, libération de la 230, module.
         Deldepth seulement en haut (19, 20)."""
         for v, want in ((19, [1, 3, 5, 7, 8, 6, 4, 2]), (20, [1, 3, 5, 7, 8, 6, 4, 2]), (21, [1, 3, 5, 6, 4, 2]),
                         (22, [1, 3, 5, 6, 4, 2])):
@@ -144,7 +146,7 @@ class Aiguillage(unittest.TestCase):
             self.assertEqual((log, on), (want, 0), v)
 
     def test_ailleurs(self):
-        """Ailleurs (Tour, jungle) : seulement la 199 (qui passe à la 193) ; ni module, ni modèles."""
+        """Ailleurs (Tour, jungle) : seulement la 230 (qui passe à la 199, puis à la 193) ; ni module, ni modèles."""
         for v in (17, 8, 0):
             _r, log, on = self.run_at(v, [("ext215_area_init", 0), ("ext215_area_release", 0)])
             self.assertEqual((log, on), ([3, 4], 0), v)

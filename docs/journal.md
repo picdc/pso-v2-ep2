@@ -776,9 +776,11 @@ Doc `docs/dc/350-dolmolm-fonds-marins.md`.
 
 ## 2026-12-21 — Phase 215 : Sinow Zoa / Zele et Deldepth dans les Fonds marins
 
-Doc : `docs/dc/333-fonds-marins-ennemis.md`. `tools/dc/zone215.py` reprend `zone199.py` : 0xDB et 0xE0 passent dans `LIVE`.
-Code des deux familles en module (`ZONE215_CODE.BIN`, 35 680 + bss 1 344), chargé aux Fonds marins seulement. 0xE0 :
-aiguillage `ext215_e0_create` (Zoa aux variantes 19 à 22, Epsilon ailleurs) ; fiches des Fonds marins à 0 enfant. Modèle de
-Deldepth chargé en haut seulement. Sons dans `SE_TOWER.MLT`, entrées 0x44..0x4E (marge AICA 99 776).
-- Image complète : contrôle OK ; extension marge 196 096 ; `/PSO/EP2` 263/384 ; tas pire cas 228 824 (haut), 142 812 (bas).
-- Suite : 645 tests, 0 échec, 17 sautés. Pas encore vu dans Flycast.
+Doc : `docs/dc/333-fonds-marins-ennemis.md`. `tools/dc/zone215.py` reprend `zone230.py` (Dolmolm) : 0xDB et 0xE0 passent
+dans `LIVE` ; `ext215_area_init` / `_release` enrobent celles de la 230 (une seule chaîne). Code des deux familles en module
+(`ZONE215_CODE.BIN`, 35 424 + bss 1 344), chargé aux Fonds marins seulement. 0xE0 : aiguillage `ext215_e0_create` (Zoa aux
+variantes 19 à 22, Epsilon ailleurs) ; fiches des Fonds marins à 0 enfant. Modèle de Deldepth chargé en haut seulement.
+Sons dans `SE_TOWER.MLT` : Zoa banque 3, 0x50..0x56 ; Deldepth banque 4, 0x24..0x27 ; Tour et Dolmolm relus identiques.
+- Image complète : contrôle OK ; extension marge 187 616 ; `/PSO/EP2` 264/384 ; tas pire cas 228 568 (haut), 142 556 (bas),
+  soit environ 368 Ko et 305 Ko libres.
+- Suite : 649 tests, 0 échec, 17 sautés. Pas encore vu dans Flycast.

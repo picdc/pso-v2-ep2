@@ -3,7 +3,7 @@
 
   python3 -I tools/dc/zone215.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR]
 
-Reprend tools/dc/zone199.py. Les deux familles réécrites aux phases 213 (ext/enemy213) et 214 (ext/enemy214) passent de LATER
+Reprend tools/dc/zone230.py (Dolmolm, qui reprend zone199.py) ; ext215_area_init / _release enrobent celles de la 230. Les deux familles réécrites aux phases 213 (ext/enemy213) et 214 (ext/enemy214) passent de LATER
 à LIVE : leurs placements GC restent aux étages 10 et 11.
 
 - Code : un module, ZONE215_CODE.BIN (mécanisme de la phase 192, docs/dc/312-modules.md), chargé par ext/zone215 à l'entrée
@@ -12,8 +12,8 @@ Reprend tools/dc/zone199.py. Les deux familles réécrites aux phases 213 (ext/e
   variante). Les fiches des Fonds marins portent 0 enfant (la table dit 4, pour l'Epsilon des quêtes).
 - Modèles : /PSO/ZONE213_ZOA.BML et /PSO/ZONE214_DELD.BML (complets, clés de motion réduites 0x80 ; 0,05). Celui de
   Deldepth n'est chargé qu'en haut (étage 10) : le bas n'en a pas au GC.
-- Sons : dans SE_TOWER.MLT (la banque des Fonds marins, ext/zone199), entrées de banque 3 muettes dans la Tour :
-  Zoa 0x44..0x4A (SE_BASE de zoa.h), Deldepth 0x4B..0x4E (SE_BASE défini à la compilation du module).
+- Sons : dans SE_TOWER.MLT (la banque des Fonds marins, ext/zone199). Zoa : banque 3, 0x50..0x56 (muettes) ; Deldepth :
+  banque 4, 0x24..0x27 (à la suite). SE_BASE défini en tête d'une copie de zoa.cpp et de deldepth.cpp (dossier de travail).
 """
 import importlib.util
 import json
@@ -33,7 +33,8 @@ def _load(name):
     return sys.modules[name]
 
 
-zone199 = _load("zone199")
+zone230 = _load("zone230")
+zone199 = zone230.zone199
 zone154, zone161, zone167, zone184, zone190 = zone199.zone154, zone199.zone161, zone199.zone167, zone199.zone184, zone199.zone190
 zone175 = zone199.zone175
 enemy213, enemy214 = _load("enemy213"), _load("enemy214")
@@ -49,41 +50,54 @@ VARIANTS = {(ZOA, 0): "Epsilon / Sinow Zoa", (ZOA, 1): "Sinow Zele", (DELD, 0): 
 # clés de motion réduites pour les deux (0x80 ; 0,05, comme la phase 213) : le code du module passe au tas (doc 333)
 ZOA_KEYS, DELD_MODEL, DELD_KEYS = enemy213.KEYS, "full", enemy213.KEYS
 
-# ---- sons : banque 3 de SE_TOWER.MLT. Tour : 0x00..0x42 monstres, 0x43 effet commun, 0x44..0x57 muettes, Gibbles 0x58..0x5F,
-# 0x60..0x6F muettes, objets 0x70..0x74, 0x75 muette, Gi Gue 0x76..0x7F (zone184.py). Les deux familles prennent 0x44..0x4E.
+# ---- sons : SE_TOWER.MLT, partage validé par la coordination. Banque 3 : 0x00..0x43 Tour, 0x58..0x5F Gibbles, 0x60..0x65
+# Dolmolm (phase 230), 0x66..0x6F Morfos (Lieux, à venir), 0x70..0x74 objets, 0x76..0x7F Gi Gue ; muettes pour nous :
+# 0x50..0x57 et 0x75. Sinow Zoa / Zele : 0x50..0x56 (entrées muettes remplacées, méthode de zone230.sounds).
+# Deldepth : banque 4, à la suite (comme le Mericarol de la phase 167) : 0x40024..0x40027.
 SE_AREA = enemy213.SE_AREA                               # jeu GC des Fonds marins (zones 28 et 29)
-ZOA_SE, DELD_SE = 0x30044, 0x3004B
-SE_FREE = range(0x44, 0x58)
+ZOA_SE, DELD_SE = 0x30050, 0x40024
+SE_MUTED = [*range(0x50, 0x58), 0x75]                    # banque 3 : muettes laissées aux Fonds marins
 
 
 def se_lots():
-    """[(nom, premier numéro, ids GC)] ; place vérifiée : dans les muettes de la Tour, sans chevauchement."""
+    """[(nom, premier numéro, ids GC)] ; places vérifiées : muettes de la banque 3, ou à la suite en banque 4."""
     lots = [("Sinow Zoa", ZOA_SE, enemy213.se_ids()), ("Deldepth", DELD_SE, [int(x, 0) for x in enemy214.tag("se214")])]
-    used = [b + i for _n, b, ids in lots for i in range(len(ids))]
-    if (enemy213.se_base() != ZOA_SE or len(set(used)) != len(used)
-            or any(u >> 16 != 3 or (u & 0xFFFF) not in SE_FREE for u in used)):
+    zoa = [(ZOA_SE & 0xFFFF) + i for i in range(len(lots[0][2]))]
+    deld = (DELD_SE & 0xFFFF) + len(lots[1][2]) - 1
+    if ZOA_SE >> 16 != 3 or not set(zoa) <= set(SE_MUTED) or DELD_SE >> 16 != 4 or deld > 0x7F:
         raise SystemExit(f"sons des Fonds marins : {[(n, hex(b), len(ids)) for n, b, ids in lots]}")
     return lots
 
 
+def bank_view(t, b):
+    """[(réglages, octets de l'échantillon)] de la banque b, sans l'adresse AICA de l'échantillon (+4 bits 0..6, +6) : la banque 4
+    se déplace quand la banque 3 grandit. Comparaison indépendante de la numérotation des échantillons."""
+    S = t.bank(b).sosb
+    return [(bytes(e.raw[:4]) + struct.pack("<H", e.reg0 & ~0x7F) + bytes(e.raw[8:]),
+             None if e.chunk is None else bytes(S.chunks[e.chunk])) for e in S.entries]
+
+
 def sounds(base):
-    """Ajoute les sons des deux familles à SE_TOWER.MLT (faite par zone184.sounds), sans changer ceux de la Tour."""
+    """Ajoute les sons des deux familles à SE_TOWER.MLT (faite par zone184.sounds, complétée par zone230.sounds) : la banque 3
+    seulement à la place d'entrées muettes, la banque 4 à la suite ; tout le reste relu identique (Tour, Dolmolm)."""
     def run(mlt, m, gt, groups, tpl, say):
         done = base(mlt, m, gt, groups, tpl, say)
         from convert import aica, sebank                 # noqa: E402
         old = zone167.EXTRA_FILES[zone184.SE_OUT]
-        t = mlt.parse(old)
-        S = t.bank(3).sosb
-        before = [(e.raw, e.chunk) for e in S.entries]
-        mute = S.entries[SE_FREE[0]].chunk
-        if any(S.entries[k].chunk != mute for k in SE_FREE):
-            raise SystemExit("SE_TOWER.MLT : entrées 0x44..0x57 non muettes")
+        t, t0 = mlt.parse(old), mlt.parse(old)
+        before = {b: bank_view(t0, b) for b in (3, 4)}
+        S3 = t.bank(3).sosb
+        mute = S3.entries[SE_MUTED[-1]].chunk
+        if any(S3.entries[k].chunk != mute for k in SE_MUTED):
+            raise SystemExit("SE_TOWER.MLT : entrées 0x50..0x57, 0x75 non muettes")
+        if len(t.bank(4).sosb.entries) != DELD_SE & 0xFFFF:
+            raise SystemExit(f"SE_TOWER.MLT : banque 4 à {len(t.bank(4).sosb.entries):#x} entrées, Deldepth attendu à {DELD_SE:#x}")
         sset = gt.area_set[SE_AREA]
         if gt.area_set[SE_AREA + 1] != sset:
             raise SystemExit("PsoV3.dol : Fonds marins haut et bas de jeux de sons différents")
-        n = len(S.entries)
-        total = 0
+        total, touched = 0, {3: set(), 4: set()}
         for name, first, ids in se_lots():
+            bank, S = first >> 16, t.bank(first >> 16).sosb
             for i, g in enumerate(ids):
                 sfx = gt.sfx_id(g, sset)
                 if sfx is None:
@@ -92,21 +106,29 @@ def sounds(base):
                 pcm = aica.resample(pcm, rate, tpl.rate)
                 pcm = pcm[:min(max(aica.active_length(pcm, 256), 1), 0xFFFF)]
                 k = mlt.add_sample(S, tpl, pcm)
-                S.entries[(first & 0xFFFF) + i] = S.entries.pop(k)
+                at = (first & 0xFFFF) + i
+                if bank == 3:
+                    S.entries[at] = S.entries.pop(k)
+                elif k != at:
+                    raise SystemExit(f"banque 4 : entrée {k:#x}, attendue {at:#x}")
+                touched[bank].add(at)
                 total += len(S.chunks[-1])
-            say(f"  sons {name} : {len(ids)} entrées de banque 3 à partir de {first:#x} (jeu GC {sset})")
+            say(f"  sons {name} : {len(ids)} entrées de banque {bank}, {first:#x}..{first + len(ids) - 1:#x} (jeu GC {sset})")
         out = mlt.build(t)
         back = mlt.parse(out)
-        end, old_end = mlt.aica_end(back), mlt.aica_end(mlt.parse(old))
-        kept = all(back.bank(3).sosb.entries[k].raw == before[k][0] for k in range(n) if k not in SE_FREE)
+        end, old_end = mlt.aica_end(back), mlt.aica_end(t0)
+        after = {b: bank_view(back, b) for b in (3, 4)}
+        kept = all(after[b][k] == before[b][k] for b in (3, 4) for k in range(len(before[b])) if k not in touched[b])
+        dolm = all(after[3][k] == before[3][k] for k in range(0x60, 0x66))
         say(f"sons : {zone184.SE_OUT} + Sinow Zoa / Zele et Deldepth ({total} octets d'échantillons) ; fin AICA {old_end:#x} -> "
-            f"{end:#x} (limite {zone154.AICA_LIMIT:#x}, marge {zone154.AICA_LIMIT - end}) ; autres entrées gardées : "
-            f"{'oui' if kept else 'NON'}")
-        if (end > zone154.AICA_LIMIT or mlt.build(back) != out or len(back.bank(3).sosb.entries) != n or not kept
-                or [u.bank for u in back.units] != [u.bank for u in mlt.parse(old).units]):
+            f"{end:#x} (limite {zone154.AICA_LIMIT:#x}, marge {zone154.AICA_LIMIT - end}) ; Tour et Dolmolm relus identiques : "
+            f"{'oui' if kept and dolm else 'NON'}")
+        if (end > zone154.AICA_LIMIT or mlt.build(back) != out or not kept or not dolm
+                or len(after[3]) != len(before[3]) or len(after[4]) != len(before[4]) + len(touched[4])
+                or [u.bank for u in back.units] != [u.bank for u in t0.units]):
             raise SystemExit("sons des Fonds marins : trop de RAM son, ou relecture différente")
         zone167.EXTRA_FILES[zone184.SE_OUT] = out
-        return done
+        return done                                      # banques de SE_JUNGLE changées : aucune ici
     return run
 
 
@@ -188,24 +210,32 @@ def enemy_table(work):
     zone154.CREATE = [(t, E0_CREATE if t == ZOA else f, k) for t, f, k in old] + CREATE
 
 
-def deldepth_source(work):
-    """deldepth.cpp avec SE_BASE défini en tête (sons GC de @se214) ; ses en-têtes par un lien vers ext/enemy214/include."""
-    d = pathlib.Path(work) / "src215" / "deldepth"
+def se_source(work, ext, name, se):
+    """Copie de ext/NAME avec SE_BASE défini en tête (places de la phase 215) ; ses en-têtes par un lien vers ext/include."""
+    d = pathlib.Path(work) / "src215" / name.split(".")[0]
     d.mkdir(parents=True, exist_ok=True)
     inc = d / "include"
     if inc.is_symlink() or inc.exists():
         inc.unlink()
-    inc.symlink_to(enemy214.EXT / "include")
-    p = d / "deldepth.cpp"
-    p.write_text(f"#define SE_BASE {DELD_SE:#x}                           // phase 215 : banque 3 de SE_TOWER.MLT\n"
-                 + (enemy214.EXT / "deldepth.cpp").read_text(encoding="utf-8"), encoding="utf-8")
+    inc.symlink_to(ext / "include")
+    p = d / name
+    p.write_text(f"#define SE_BASE {se:#x}                           // phase 215 : SE_TOWER.MLT (docs/dc/333)\n"
+                 + (ext / name).read_text(encoding="utf-8"), encoding="utf-8")
     return p
+
+
+def deldepth_source(work):
+    return se_source(work, enemy214.EXT, "deldepth.cpp", DELD_SE)
+
+
+def zoa_source(work):
+    return se_source(work, enemy213.EXT, "zoa.cpp", ZOA_SE)
 
 
 def module_sources(work, gc):
     """Sources du module : classes, fiches de combat (GC, ou repli sans disque)."""
     w = pathlib.Path(work)
-    return [str(enemy213.EXT / "zoa.cpp"), str(enemy213.EXT / "bp213.cpp"),
+    return [str(zoa_source(work)), str(enemy213.EXT / "bp213.cpp"),
             str(w / "gc_data213.cpp") if gc else str(enemy213.EXT / "gc_none.cpp"),
             str(deldepth_source(work)), str(enemy214.EXT / "bp214.cpp"),
             str(w / "gc_data214.cpp") if gc else str(enemy214.EXT / "gc_none.cpp")]
@@ -263,7 +293,7 @@ def models(base):
 
 
 def configure(work, gc=None):
-    zone199.configure(work, gc)
+    zone230.configure(work, gc)
     live()
     zone154.TYPES.update({DELD: NEW[DELD]})
     zone154.INSTANCE.update(INSTANCE)

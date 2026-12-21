@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199 | 186 à 189, puis 200 à 219 | 220 et suivantes |
-| Docs `docs/dc/` | 310 à 319 | 304 à 309, puis 320 à 339 | 340 et suivantes |
+| Phases | 190 à 199, puis 230 à 249 | 186 à 189, puis 200 à 219 | 220 à 229, puis 250 et suivantes |
+| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, puis 320 à 339 | 340 à 349, puis 370 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.
@@ -26,6 +26,10 @@ Les docs 300 à 303 sont prises.
 3. Olga Flow, puis les Fonds marins haut et bas. Ces derniers dépassent la mémoire : mesurer d'abord (doc 11).
 4. Labo à l'étage 0, quêtes du Labo (doc 15), progression de l'épisode 2 (doc 18, étape 2).
 5. Côte de nuit (étage 0x10 pris par le Gol Dragon : il lui faut un autre numéro), variante `_02` de la Montagne.
+6. Fonds marins (2026-12-21) : mémoire libérée par les phases 197 (classes Ep1 à la demande, tampon de démo) et 198 (modèles
+   partagés, étude 340) ; carte dans le jeu en 199. Familles d'ennemis : Lieux porte Dolmolm/Dolmdarl, Morfos, Recon ;
+   Objets porte Sinow Zoa/Zele et Deldepth (phases 212 à 219). Tas commun (~0,52 Mo) partagé par la coordination.
+   Si la place manque : retirer des sections hors du chemin principal (choix de l'utilisateur), pas de coupe en deux étages.
 
 **Objets**
 

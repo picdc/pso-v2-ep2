@@ -241,3 +241,12 @@ Image : `../scratch/p207/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Boucliers à modèle GC (phase 207, doc 325) : WEAPONS GOLD/SILVER/COPPER SHIELD, BLACK GEAR, WORKS GUARD, RAGOL RING
       (01027F à 010284) ; modèle au bras.
       _Agent, Flycast, 2026-12-21 : les six équipés, modèles vus, pose du GC ; gardés après redémarrage._
+
+## Épisode 2 en ligne, seul avec des PNJ (phase 196)
+
+Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
+
+- [ ] Comptoir, « Create a TEAM », ligne « Ver.2 Episode 2 » : la partie s'ouvre au Labo ; `$npc` ; Temple Alpha.
+- [ ] Combat avec les PNJ, un boss, mort et retour ; butin ramassé.
+- [ ] Retour au salon, puis partie Ver.2 normale : épisode 1.
+

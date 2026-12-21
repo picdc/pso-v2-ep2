@@ -21,10 +21,11 @@ MENU, ITEM, FIT, LAY = 0x8C157008, 0x8C157114, 0x8C157360, 0x8C15751C
 NET, DIFF, KIND = 0x8C1CCA60, 0x8C1CCA78, 0x8C0E7A38
 OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT = 0x8C186614, 0x8C1866A4, 0x8C1870A8, 0x8C186734, 0x8C1868E8, 0x8C1870E0
 OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR = 0x8C186A9C, 0x8C186B5C, 0x8C1868C4, 0x8C186A78
+MAPS_RESET, CHALLENGE_MODE, BATTLE_MODE = 0x8C1A9EF0, 0x8C527F48, 0x8C42D820    # phase 196 : en ligne
 P = USER + 0x1000
 ORDER = [SEQ, RAND, REL, CHALLENGE, LOAD, RELOAD, RANDOMIZE, HANDLERS, STORY, RESOLVE, TITLE, CREATE, PLAY, STOP, ALLOC, CTOR,
          INPUT, CAMERA, SE_AT, CLOSE, LAYOUT, NET, DIFF, KIND,
-         OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT, OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR]
+         OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT, OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR, MAPS_RESET]
 
 
 @functools.lru_cache(None)
@@ -84,11 +85,23 @@ class Partie(unittest.TestCase):
                 self.assertEqual((m[f], v[f]), ((0x12, want[0], 0), want), f)
 
     def test_episode_1_et_en_ligne(self):
-        """Épisode 1, ou en ligne avec un choix resté à 2 : rien n'est écrit."""
-        for n, seq in ((0, 15), (1, 16)):
+        """Épisode 1, en ligne en défi ou en bataille, ou une autre séquence : rien n'est écrit (phase 196 : en ligne sinon, oui)."""
+        for n, seq, challenge, battle in ((0, 15, 0, 0), (0, 16, 0, 0), (1, 16, 1, 0), (1, 16, 0, 1), (1, 2, 0, 0)):
             s = ep(n).fill(MAPS, 0x5A, 18 * 12).fill(VARS, 0x5A, 18 * 8).w32(ACTIVE, 0)
-            a, m, v = self.begin(s, seq=seq)
-            self.assertEqual((a, {x for t in m + v for x in t}), (0, {0x5A5A5A5A}))
+            a, m, v = self.begin(s.w32(CHALLENGE_MODE, challenge).w32(BATTLE_MODE, battle), seq=seq)
+            self.assertEqual((a, {x for t in m + v for x in t}), (0, {0x5A5A5A5A}), (n, seq, challenge, battle))
+        a, m, v = self.begin(ep(1).w32(ACTIVE, 0).w32(CHALLENGE_MODE, 0).w32(BATTLE_MODE, 0), seq=16)
+        self.assertEqual((a, m[1][0], m[16][0]), (3, 0x12, 0x12))
+
+    def test_en_ligne(self):
+        """Phase 196 : table de placements rechargée (rang 2 en ligne), puis la nôtre ; retour au salon : épisode 1."""
+        sym = built()[2]
+        for active, n in ((3, 1), (0, 0)):
+            s = ep().w32(ACTIVE, active).call(sym["ext190_set_table_reload"], keep=False)
+            t, log = machine(16).run(s.dump(TABLE, 4).dump(LOG, 0x400))
+            self.assertEqual([x[0] for x in calls(log)], [RELOAD] + [REL] * n)
+        e, log = machine(16).run(ep(1).call(sym["ext190_lobby_return"], keep=False).dump(sym["ext190_episode"], 4).dump(LOG, 0x100))
+        self.assertEqual((e, [x[0] for x in calls(log)]), (0, [MAPS_RESET]))
 
     def test_table_de_placements(self):
         for active, n in ((3, 1), (0, 0), (2, 0)):

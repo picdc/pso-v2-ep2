@@ -1,0 +1,18 @@
+{
+  "name": "zone196-core",
+  "comment": "Phase 196 (docs/dc/316-ep2-en-ligne.md) : ligne « Ver.2 Episode 2 » au comptoir, octet episode de C1. Le reste est dans ext/zone190.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone196.cpp"
+  ],
+  "hooks": [
+    {"kind": "word", "at": "8C0171DC", "expect": "8C157008", "target": "ext196_version_menu_create", "comment": "lobby_open_version_menu : TWindowMenu_create, une ligne de plus"},
+    {"kind": "word", "at": "8C0171F0", "expect": "8C157334", "target": "ext196_version_menu_fit", "comment": "lobby_open_version_menu : ligne 3, puis fit_size"},
+    {"kind": "word", "at": "8C01657C", "expect": "8C1575D8", "target": "ext196_version_selected", "comment": "TLobby_version_menu_handle_input : valeur 2 -> 1, choix noté"},
+    {"kind": "word", "at": "8C0163EC", "expect": "8C02F374", "target": "ext196_send_create_game", "comment": "TWindowMakeTeam : envoi de C1, octet episode"},
+    {"kind": "word", "at": "8C016044", "expect": "8C016A60", "target": "ext196_join_wait", "comment": "rejoindre par la liste"},
+    {"kind": "word", "at": "8C016684", "expect": "8C016A60", "target": "ext196_join_wait", "comment": "rejoindre avec mot de passe"}
+  ]
+}

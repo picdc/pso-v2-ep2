@@ -5,7 +5,8 @@
 //   - placements : table setdatae2.rel, à la place de SetDataTableOff.rel ;
 //   - téléporteur principal : zones prêtes, sous leur nom ; musique et zone de butin par étage ;
 //   - écran d'épisode : classe DC TAdNetModeSelect (cadre, fond, curseur), avec d'autres textes.
-// En ligne, en défi et en épisode 1, les fonctions du jeu sont appelées telles quelles.
+// En défi, en bataille et en épisode 1, les fonctions du jeu sont appelées telles quelles. En ligne (phase 196, doc 316) : partie
+// créée par la ligne « Ver.2 Episode 2 » du comptoir (ext/zone196), mêmes fonctions par les mots de online_floor_change_init_table.
 // @flags -O4
 
 extern "C" {
@@ -36,6 +37,8 @@ extern DropContext *item_drop_ctx;                       // 8C4EBD5C
 extern long is_in_quest;
 extern long set_data_count_8C47F860;                     // 8C47F860
 extern long set_data_count;                              // 8C47F864
+extern long challenge_mode;                              // 8C527F48 : commande 64
+extern long battle_mode;                                 // 8C42D820 : commande 64
 extern long *set_data_table;                             // 8C47F868
 extern void *set_data_table_buffer;                      // 8C47F86C
 extern long frontend_next_screen;                        // 8C334B78
@@ -69,6 +72,8 @@ extern void *net_mode_texlist_current;                   // 8C480EA0
 // @sym 8C4F3944 frontend_screen
 // @sym 8C4F3920 title_choice_flag
 // @sym 8C480EA0 net_mode_texlist_current
+// @sym 8C527F48 challenge_mode
+// @sym 8C42D820 battle_mode
 
 long get_current_sequence(void);                         // 8C01C25C
 long rand(void);                                         // 8C12BD28
@@ -77,6 +82,7 @@ void challenge_mode_area_init(void);                     // 8C242D34
 void set_data_table_load(void);                          // 8C09F2B8
 void set_data_table_reload(void);                        // 8C09F3C4
 void map_variations_randomize(void);                     // 8C1A9FC0
+void quest_floor_maps_reset(void);                       // 8C1A9EF0
 void quest_floor_handlers_reset(void);                   // 8C1738E4
 void main_warp_unlock_from_story_flags(void);            // 8C1BE398
 long quest_flag_get(long flag);                          // 8C177D48 : difficulté courante, -1 hors bornes
@@ -118,6 +124,7 @@ void map_enemy_sets_clear_flags(void);                       // 8C186A78
 // @sym 8C09F2B8 set_data_table_load
 // @sym 8C09F3C4 set_data_table_reload
 // @sym 8C1A9FC0 map_variations_randomize
+// @sym 8C1A9EF0 quest_floor_maps_reset
 // @sym 8C1738E4 quest_floor_handlers_reset
 // @sym 8C1BE398 main_warp_unlock_from_story_flags
 // @sym 8C177D48 quest_flag_get
@@ -140,6 +147,7 @@ const char *ext175_area_name(long area);
 #define ZONE_EP2 0x12
 #define FREE_EP2 3
 #define OFFLINE 15                                       // séquence du jeu hors ligne
+#define ONLINE 16                                        // séquence du jeu en ligne (phase 196)
 #define READY 0x1FF                                      // lignes du téléporteur : étages 1 à 9
 #define SCREEN_EPISODE 24
 
@@ -185,9 +193,12 @@ static void sets_load(void) {
 static long free_ep2(void) { return quest_floor_maps_active == FREE_EP2; }
 
 // ---- débuts et fins de partie ---------------------------------------------------------------------------------
-void ext190_game_begin(void) {                           // premier mot de la table d'initialisation hors ligne
+// Premier mot de la table d'initialisation hors ligne ; en ligne, rang 0 de online_floor_change_init_table, joué à l'entrée depuis
+// le salon, après la copie des variantes du serveur : nos étages les remplacent (phase 196)
+void ext190_game_begin(void) {
+    long seq = get_current_sequence();
     challenge_mode_area_init();
-    if (ext190_episode && get_current_sequence() == OFFLINE)
+    if (ext190_episode && (seq == OFFLINE || (seq == ONLINE && !challenge_mode && !battle_mode)))
         floors_apply();
 }
 
@@ -195,6 +206,17 @@ void ext190_set_table_load(void) {
     set_data_table_load();
     if (free_ep2())
         sets_load();
+}
+
+void ext190_set_table_reload(void) {                     // en ligne : rang 2 de online_floor_change_init_table
+    set_data_table_reload();
+    if (free_ep2())
+        sets_load();
+}
+
+void ext190_lobby_return(void) {                         // en ligne : retour au salon (8C115DB8)
+    ext190_episode = 0;
+    quest_floor_maps_reset();
 }
 
 // Le jeu ne charge d'avance que les placements des étages 0 à 15 ; en jeu libre d'épisode 2, les 18. Ils sont rangés dans l'ordre des

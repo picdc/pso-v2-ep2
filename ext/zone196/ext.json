@@ -1,0 +1,13 @@
+{
+  "name": "zone196",
+  "comment": "Phase 196 : zone196.cpp avec une doublure ; sert aux tests (tests/test_zone196.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "selftest196.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

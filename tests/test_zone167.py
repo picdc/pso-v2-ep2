@@ -6,13 +6,13 @@ from unittest import mock
 
 from common import BASE, exe, tool
 from test_code_machine import USER, Machine, Script, extension, needs_build, needs_qemu
-from test_zone164 import Parcours as P164
+import test_zone164
 
 MALLOC, LOAD, FREE = 0x8C011ECC, 0x8C03D954, 0x8C03DF84        # syMalloc, TBinModel_load_bml, TBinModel_release
 
 
 class Zones(unittest.TestCase):
-    run_label = P164.run_label
+    run_label = test_zone164.Parcours.run_label
 
     @classmethod
     def setUpClass(cls):

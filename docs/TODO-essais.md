@@ -273,3 +273,8 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 
 - [ ] Centre de contrôle, arènes de Gal Gryphon et Gol Dragon : décor identique, combat normal.
 
+## Fonds marins (phase 199)
+
+- [ ] Jeu libre de l'épisode 2 après Gal Gryphon : téléporteur principal → Seabed Upper → Lower → Olga Flow ; combats contre
+      Delbiter et Recobox ; portes à quatre lampes ouvertes par leurs interrupteurs.
+

@@ -489,6 +489,8 @@ static void tank_release(void) {
         TBinModel_release(tank_model, 1);
     tank_model = 0;
 }
+void ext184_tank_load_assets(void) { tank_load(); }         // phase 199 : aussi dans les Fonds marins
+void ext184_tank_release_assets(void) { tank_release(); }
 
 // ---- ressources ---------------------------------------------------------------------------------------------------
 #define PAIR184(n) void n##_load184(void); void n##_release184(void);

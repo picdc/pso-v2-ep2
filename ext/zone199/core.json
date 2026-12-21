@@ -1,0 +1,10 @@
+{
+  "name": "zone199-core",
+  "comment": "Phase 199 (docs/dc/319-fonds-marins.md) : les Fonds marins. ext199_area_init et ext199_area_release remplacent celles de la phase 193 dans area_table ; la zone est construite par tools/dc/zone199.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone199.cpp"
+  ]
+}

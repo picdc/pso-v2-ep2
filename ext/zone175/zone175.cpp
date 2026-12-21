@@ -125,7 +125,7 @@ extern const SeWord175 ext175_se_words[];        // généré par tools/dc/zone1
 
 #define VAR_ALPHA 9              // 9, 10 : Temple Alpha ; 11, 12 : Temple Beta
 #define VAR_LAST 12
-#define VAR_NAMES 18             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184)
+#define VAR_NAMES 23             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184) ; 18 : Olga ; 19 à 22 : Fonds marins (199)
 #define SE_DOOR 0x4001B          // GC 0x4BF0B, banque 4 de se_temple.mlt
 #define SE_SPACE_DOOR 0x4001D    // GC 0x4004AA0B, banque 4 de se_space.mlt
 
@@ -328,6 +328,7 @@ static void door_load(long space) {
 
 static void door_load_assets(void) { door_load(0); }
 void ext175_space_door_load_assets(void) { door_load(1); }
+void ext175_temple_door_load_assets(void) { door_load(0); }   // phase 199 : aussi dans les Fonds marins
 
 void ext175_door_release_assets(void) {
     if (door_texture) {
@@ -444,7 +445,8 @@ void ext175_battle_params(void) {
 static const char *const area_names[VAR_NAMES] = {
     "Mountain", "Mountain", "Jungle North", "Control Center", "Jungle East", "Seaside", "Gal Gryphon", "Barba Ray", "Gol Dragon",
     "Temple Alpha", "Temple Alpha", "Temple Beta", "Temple Beta", "Spaceship Alpha", "Spaceship Alpha",
-    "Spaceship Beta", "Spaceship Beta", "Tower",
+    "Spaceship Beta", "Spaceship Beta", "Tower", "Olga Flow",
+    "Seabed Upper", "Seabed Upper", "Seabed Lower", "Seabed Lower",          // phase 199
 };
 
 const char *ext175_area_name(long area) {

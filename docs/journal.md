@@ -744,3 +744,10 @@ Leviers G1 et G2 de l'étude 340. `tools/convert/share.py` : un modèle que le G
 défilement UV et animation de texture) ; le tampon de compilation va aux objets à modèles propres. Fonds marins haut :
 `N.REL` 1 254 848 → 571 072 ; la carte tient (518 880 octets libres sans ennemis, au lieu du retour au titre). Gol Dragon
 +109 Ko. Images inchangées. Suite : 619 tests, 0 échec, 17 sautés. Doc `docs/dc/318-modeles-partages.md`.
+
+## 2026-12-21 — Phase 199 : les Fonds marins
+
+Étages 10 et 11 du jeu libre de l'épisode 2 : variantes 19 à 22 (`map_seabed01/02_00/_01`), init de zone propre
+(`ext/zone199`, `GSL_SEABED.GSL`), Delbiter et Recobox ; les autres familles sont retirées des placements en attendant leurs
+phases. Téléporteur principal : ligne 10 après 0x52 ou 0x53 ; bas → Olga Flow ; Côte → Centre, comme sur GC. Tas libre :
+827 424 (haut), 679 008 (bas). `/PSO/EP2` : 384 places. Suite : 624 tests, 0 échec, 17 sautés. Doc `docs/dc/319-fonds-marins.md`.

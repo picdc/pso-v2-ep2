@@ -49,7 +49,7 @@ class Pmt259(unittest.TestCase):
         self.assertTrue(any("fiches DC partagées gardées : ['001000']" in n for n in notes), notes)
 
     def test_bonus_et_mst(self):
-        """Bonus de stats réindexés par contenu ; MST d'arme en bonus 5 si l'arme n'a pas d'autre bonus."""
+        """Bonus de stats réindexés par contenu ; MST d'arme en bonus 5, en seconde case si l'arme a un autre bonus (271)."""
         it, C, gc, _o, common, _e, body, _n = data()
         P = C["itempmt"]
         m = P.parse(body, False)
@@ -59,7 +59,7 @@ class Pmt259(unittest.TestCase):
         for c in common:
             if c[0] != 0:
                 continue
-            want = (it.MST_BOOST, 0, g[c]["mst"], 0) if g[c]["mst"] and not g[c]["stat_boost"] else sg[g[c]["stat_boost"]]
+            want = it.boost_with_mst(sg[g[c]["stat_boost"]], g[c]["mst"])
             self.assertEqual(sb[b[c]["stat_boost"]], want, c)
             n += bool(g[c]["mst"])
         self.assertGreater(n, 0)

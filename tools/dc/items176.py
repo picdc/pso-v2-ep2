@@ -535,14 +535,30 @@ def common_codes(C, gc, dc_raw, pr, gc_pr2):
     return out
 
 
+def boost_with_mst(gb, mst):
+    """Entrée de bonus DC d'une arme GC : son bonus gb (stat_a, stat_b, a, b) et sa MST. Sans autre bonus, la MST est le
+    bonus (MST_BOOST, 0, mst, 0) ; avec un autre bonus (phase 271), elle va dans la seconde case, lue par
+    ext271_mst (ext/equilibrage271) : le jeu ne lit que la première."""
+    gb = tuple(gb)
+    if not mst:
+        return gb
+    if not gb[0]:
+        return (MST_BOOST, 0, mst, 0)
+    if gb[1] or gb[3]:
+        fail(f"arme GC : bonus {gb} à deux cases et MST {mst}")
+    return (gb[0], MST_BOOST, gb[2], mst)
+
+
 def gc_common_lines(P, dc, gc, common, boost, boosts):
     """Recopie les champs d'équilibrage du GC dans les fiches DC des codes communs (en place, avant les ajouts).
-    MST d'une arme GC : un bonus de stat (MST_BOOST), comme pour les armes ajoutées, si l'arme n'a pas d'autre bonus."""
+    MST d'une arme GC : un bonus de stat (MST_BOOST), comme pour les armes ajoutées ; si l'arme a déjà un bonus, dans la
+    seconde case de son entrée (phase 271, boost_with_mst)."""
     mine, theirs = P._code_index(dc), P._code_index(gc)
+    gboosts = P.blob_elements(gc, "stat_boost")
     owners = {}
     for c, r in mine.items():
         owners.setdefault(id(r), []).append(c)
-    changed, shared, mst_lost, plan = 0, [], [], {}
+    changed, shared, mst_both, plan = 0, [], [], {}
     for c in sorted(common):
         d, g = mine[c], theirs[c]
         new = {f: g[f] for f in common_fields(c)}
@@ -550,12 +566,11 @@ def gc_common_lines(P, dc, gc, common, boost, boosts):
             new["stat_boost"] = boost(g["stat_boost"])
             if g.get("mst"):
                 if g["stat_boost"]:
-                    mst_lost.append(c)
-                else:
-                    b = struct.pack("<BBHH", MST_BOOST, 0, g["mst"], 0)
-                    if b not in boosts:
-                        boosts.append(b)
-                    new["stat_boost"] = boosts.index(b)
+                    mst_both.append(c)
+                b = struct.pack("<BBHH", *boost_with_mst(gboosts[g["stat_boost"]], g["mst"]))
+                if b not in boosts:
+                    boosts.append(b)
+                new["stat_boost"] = boosts.index(b)
         plan.setdefault(id(d), (d, []))[1].append((c, new))
     for d, todo in plan.values():
         own = owners[id(d)]
@@ -569,7 +584,7 @@ def gc_common_lines(P, dc, gc, common, boost, boosts):
         common.pop(c)
     return (f"ItemPMT, équilibrage GC (phase 259) : {len(common)} codes communs repris, {changed} fiches changées ; "
             f"fiches DC partagées gardées : {[bytes(c).hex() for c in sorted(shared)]} ; "
-            f"MST perdue (arme à deux bonus, phase 271) : {[bytes(c).hex() for c in mst_lost]}")
+            f"MST en seconde case (arme à deux bonus, phase 271) : {[bytes(c).hex() for c in mst_both]}")
 
 
 def build_pmt(C, dc_raw, gc, common=None, say=print):
@@ -717,7 +732,7 @@ def check_pmt(C, dc_raw, body, gc, common=None):
         got = dict(cb.get(k, {}))
         if "stat_boost" in common_fields(k):
             g = gci[k]
-            exp = (MST_BOOST, 0, g["mst"], 0) if g.get("mst") and not g["stat_boost"] else sb_g[g["stat_boost"]]
+            exp = boost_with_mst(sb_g[g["stat_boost"]], g.get("mst"))
             if sb_b[got.pop("stat_boost")] != exp:
                 return False
             want.pop("stat_boost")
@@ -863,6 +878,8 @@ def generate(read, gc_dir, say):
     check_weapon_combis(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
     check_combi_names(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
     common = common_codes(C, gc, old, pr, gcd.read("TextEnglish.pr2")) if _load("equilibrage").gc_any() else None
+    if common is not None:                                                     # phases 272 et 273 : tables de l'extension
+        say(_load("equilibrage271").check(C, gc_raw, gc, loot_code_map(C, gc, old, pr, gcd.read("TextEnglish.pr2"))))
     body = build_pmt(C, old, gc, common, say)
     say(check_pmt(C, old, body, gc, common))
     out[FILES[0]] = prs.compress(body)

@@ -773,3 +773,14 @@ Classe de la phase 145 avec les fiches GC de l'épisode II, son nom et six sons 
 Fonds marins (`ext/zone230`). Coût : 231 Ko de tas par étage (libre : 596 832 en haut, 447 808 en bas). Attribut de sol de
 `csnVectorUnder` (out->mask, +0x18) corrigé chez le Delbiter, le Gi Gue et le Gibbles (tampon de cellules trop petit).
 Doc `docs/dc/350-dolmolm-fonds-marins.md`.
+
+
+## 2026-12-21 — Phase 220 : banc d'essai GC (Dolphin) ↔ DC (Flycast)
+
+Doc : `docs/dc/342-banc-gc-dc.md` (coordination, demande de l'utilisateur). Scripts de l'étude 341 repris dans le dépôt
+(`tests/jeu/dolphin.py`, `tests/jeu/carte_gc.py`). `tools/fiche_gc_dc.py` : la fiche de personnage a la même disposition
+sur GC et DC ; Tali (RAcaseal) recopiée de la mémoire GC à celle du DC, jouée sur DC. Dolphin va à la Montagne (étage 8)
+par AreaDispatch et la demande de changement d'étage. `tests/jeu/banc_gc_dc.py` : même étage, même variante, mêmes
+monstres aux mêmes positions. Ul Gibbon et Merillia : PV, ATP, EVP, DFP, ATA identiques ; mêmes dégâts (31 et 26).
+Écarts signalés : ATP et ATA du joueur (20/41, 103/98) ; Ul Gibbon plus agressif sur DC (23 coups contre 13 en 5 400 trames).
+- Suite : 633 tests, 0 échec, 17 sautés.

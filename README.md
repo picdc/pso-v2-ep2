@@ -183,5 +183,9 @@ python3 tests/run.py --image MON_EXE.bin --changements MES_CHANGEMENTS.json -j 1
 
 Voir [docs/dc/262](docs/dc/262-invariants-1.md).
 
+Banc GC ↔ DC (phase 220, docs/dc/342) : `python3 tests/jeu/banc_gc_dc.py NOM` (Dolphin puis Flycast, même personnage,
+même étage, relevés et écarts) ; `tests/jeu/dolphin.py` (Dolphin sans fenêtre, mémoire par GDB, manette par tube),
+`tools/fiche_gc_dc.py` (fiche de personnage GC → DC), `tests/jeu/carte_gc.py` (carte GPOP).
+
 Essais à faire à la main : [docs/TODO-essais.md](docs/TODO-essais.md). Plan des tests de non-régression :
 [specs/160-invariants/plan.md](specs/160-invariants/plan.md).

@@ -1,0 +1,10 @@
+{
+  "name": "enemy193c-core",
+  "comment": "Phase 193, lot 193c (docs/dc/313c-olga-demos.md) : les cinq démos du combat d'Olga Flow (ext193c_demo10, 11, 15, 20, 21). Aucun branchement : le contrôleur (ext/enemy193) les crée. Il faut aussi une table de particules (ptcl_dc.cpp, ou gc_data193c.cpp généré par tools/dc/enemy193c.py) et les aides ext193_* (ext/enemy193/olga_common.cpp ; doublure : common_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "demos193c.cpp"
+  ]
+}

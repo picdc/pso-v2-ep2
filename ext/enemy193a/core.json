@@ -1,0 +1,13 @@
+{
+  "name": "enemy193a-core",
+  "comment": "Phase 193, lot 193a (docs/dc/313a-olga-forme1.md) : première forme d'Olga Flow (TBoss6Type1), ses objets, ses paramètres de combat et la traîne TBoss6Zanzo commune (zanzo193.cpp, à la place de ext/enemy193/zanzo_stub.cpp). Aucun branchement : le contrôleur (ext/enemy193) la crée. Il faut aussi une source de données (bp_dc.cpp, ou gc_data193a.cpp généré par tools/dc/enemy193a.py) et les aides ext193_* (ext/enemy193/olga_common.cpp ; doublure : common_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "olga1.cpp",
+    "olga1_fx.cpp",
+    "bp193a.cpp",
+    "zanzo193.cpp"
+  ]
+}

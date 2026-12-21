@@ -1,0 +1,8 @@
+{
+  "name": "arena193-core",
+  "comment": "Phase 193 (docs/dc/313-olga-flow.md) : arène d'Olga Flow. ext193_area_init et ext193_area_release remplacent celles de la phase 192 dans area_table, ext193_demo_entries celles de la phase 174 ; branchement par tools/dc/zone193.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["arena193.cpp"]
+}

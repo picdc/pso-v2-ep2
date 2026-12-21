@@ -1,0 +1,12 @@
+{
+  "name": "enemy193b-core",
+  "comment": "Phase 193, lot 193b (docs/dc/313b-olga-forme2.md) : seconde forme d'Olga Flow (TBoss6Type2), ses objets (rochers, vague, double coup, mags, mines) et ses paramètres de combat. Aucun branchement : le contrôleur (ext/enemy193) la crée. Il faut aussi une source de données (bp_dc.cpp, ou gc_data193b.cpp généré par tools/dc/enemy193b.py) et les aides ext193_* (ext/enemy193/olga_common.cpp ; doublure : common_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "olga2.cpp",
+    "olga2_fx.cpp",
+    "bp193b.cpp"
+  ]
+}

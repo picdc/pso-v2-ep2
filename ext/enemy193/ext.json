@@ -1,0 +1,13 @@
+{
+  "name": "enemy193",
+  "comment": "Phase 193 (docs/dc/313-olga-flow.md) : le contrôleur seul, avec les doublures des formes et des démos, sans branchement : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "lots_stub_a.cpp", "lots_stub_b.cpp", "lots_stub_c.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

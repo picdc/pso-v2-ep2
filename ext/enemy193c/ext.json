@@ -1,0 +1,14 @@
+{
+  "name": "enemy193c",
+  "comment": "Phase 193, lot 193c (docs/dc/313c-olga-demos.md) : les démos seules, avec le repli des particules et la doublure des aides communes, sans branchement : sert à vérifier la liaison et la taille.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "ptcl_dc.cpp",
+    "common_stub.cpp"
+  ],
+  "include": [
+    "core.json"
+  ]
+}

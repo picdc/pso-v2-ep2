@@ -1,0 +1,8 @@
+{
+  "name": "enemy193-stub",
+  "comment": "Phase 193 : doublures des lots 193a, 193b et 193c (lots_stub.cpp), tant qu'ils manquent.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["lots_stub_a.cpp", "lots_stub_b.cpp", "lots_stub_c.cpp"]
+}

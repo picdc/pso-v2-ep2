@@ -1,0 +1,11 @@
+{
+  "name": "enemy193-core",
+  "comment": "Phase 193 (docs/dc/313-olga-flow.md) : contrôleur d'Olga Flow (0xCA), tube, aides communes. Aucun branchement : ajouter { 0xCA, ext193_plot_create, ..., 512 } et la paire ext193_load_assets / release_assets aux tables de la zone. Il faut aussi les lots 193a, 193b et 193c (doublures : lots_stub.cpp).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "olga_common.cpp",
+    "plot193.cpp"
+  ]
+}

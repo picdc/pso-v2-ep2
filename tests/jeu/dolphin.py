@@ -328,12 +328,14 @@ def arreter(pid, delai=3.0):
 class Console:
     """Dolphin dans son espace réseau vide, sur un écran :141-:149. carte : dossier de fichiers .gci (copiés)."""
 
-    def __init__(self, nom, carte, iso=ISO, ecran=None, coeurs="0-2"):
-        DOSSIER.mkdir(parents=True, exist_ok=True)
-        self.verrou = DOSSIER / "verrou.pid"
+    def __init__(self, nom, carte, iso=ISO, ecran=None, coeurs="0-2", dossier=None):
+        """dossier : où ranger le dossier -u et le verrou (défaut scratch/p220/dolphin)."""
+        dossier = pathlib.Path(dossier or DOSSIER)
+        dossier.mkdir(parents=True, exist_ok=True)
+        self.verrou = dossier / "verrou.pid"
         if self.verrou.exists() and vivant(int(self.verrou.read_text() or 0)):
             raise Panne(f"un Dolphin tourne déjà (PID {self.verrou.read_text()})")
-        self.d = DOSSIER / nom
+        self.d = dossier / nom
         self.u = self.d / "utilisateur"
         self.etat = self.d / "etat"
         if self.u.exists():

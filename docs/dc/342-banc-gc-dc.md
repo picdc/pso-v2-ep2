@@ -20,6 +20,9 @@ Un seul Dolphin et un seul Flycast à la fois. Le banc les lance l'un après l'a
 # tout le banc : GC, puis DC, puis les écarts (environ 15 min)
 python3 tests/jeu/banc_gc_dc.py NOM [--etage 8] [--variante 1,1] [--trames 3600] [--ecart 25]
 python3 tests/jeu/banc_gc_dc.py NOM --gc-seul      # GC seul ; --dc-seul reprend la fiche GC déjà relevée
+# phase 261 (doc 380) : épisode, difficulté, essais, coups donnés, deux images DC
+python3 tests/jeu/banc_gc_dc.py NOM --episode 1 --etage 1 --difficulte 3 --essais 4 --position X,Y,Z \
+        --frappe 1800 --joueur 1500,2000 --pv 9999 --gdi IMAGE.gdi --etiquette ep --sortie DOSSIER --dolphin DOSSIER
 ```
 
 - Sorties : `../scratch/p220/banc/NOM/` : `resultats.json` (relevés des deux côtés, écarts), `fiche-gc.bin`,
@@ -136,6 +139,8 @@ Photos (hors dépôt) : `banc/essai1/gc-depart.png` et `dc-depart.png` montrent 
 
 ### 4.1 Coups
 
+_Note corrigée en phase 261 (doc 343 §4, point 4)._
+
 Joueur posé à 25 unités du premier Ul Gibbon, PV max et PV mis à 999, rendus après chaque coup ; 5 400 trames de jeu
 (compteurs 805D15E4 et 8C428D44, incrémentés à chaque tour de la boucle du mode des deux côtés).
 
@@ -146,11 +151,12 @@ Joueur posé à 25 unités du premier Ul Gibbon, PV max et PV mis à 999, rendus
 
 - **Mêmes dégâts** : 31 et 26 des deux côtés. 31 = (ATP 192 − DFP 33) / 5, arrondi ; 26 vient d'une autre attaque.
   `essai1` (PV non relevés, 31 PV au départ) : coups de 31 (mort) des deux côtés ; un premier essai à la main : 26 des deux côtés.
-- **Écart signalé** : sur DC, les Ul Gibbon frappent presque deux fois plus souvent (23 contre 13) et choisissent plus
-  souvent l'attaque à 26 (14 sur 23 contre 1 sur 13). Un seul essai de chaque côté ; à refaire avant de conclure. Pistes :
-  l'IA portée en phase 154 (`ext/enemy154a/gibbon.cpp` : délais d'attente, tirage de l'attaque), ou des trames GC plus
-  longues que celles du DC (à vérifier : trames par seconde de jeu des deux côtés). `essai2` côté DC, compté en images
-  Flycast (vblank) : 10 coups en 5 400 images ; même rythme qu'`essai3` si une trame du jeu dure deux images (non mesuré).
+- **Écart non confirmé** (corrigé en phase 221, doc 343 ; note reprise en phase 261) : le 13 contre 23 venait d'un seul
+  essai de chaque côté. Refait avec 3 et 4 essais : GC 19,0 coups, DC 18,2 ; 13 à 25 coups d'un essai à l'autre du même côté.
+- **Unité vérifiée** : 2 retraces VI (GC) ou 2 vblanks (DC) par trame de jeu, des deux côtés. Compter en trames de jeu
+  suffit. `essai2` côté DC comptait en vblanks (5 400 images = 2 700 trames) : ses 10 coups ne sont pas comparables.
+- **31 = saut d'attaque (phase 12), 26 = Foie (phase 20)** : (0,85 × 192 − 33) / 5. La phase de l'attaquant est
+  maintenant notée à chaque coup par le banc (phase 261).
 
 ## 5. Limites
 

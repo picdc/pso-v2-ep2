@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, puis 230 à 249 | 186 à 189, puis 200 à 219 | 220 à 229, puis 250 et suivantes |
-| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, puis 320 à 339 | 340 à 349, puis 370 et suivantes |
+| Phases | 190 à 199, puis 230 à 249 | 186 à 189, 200 à 219, puis 250 à 259 | 220 à 229, puis 260 et suivantes |
+| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, puis 370 à 379 | 340 à 349, puis 380 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.
@@ -39,6 +39,17 @@ Les docs 300 à 303 sont prises.
 4. En dernier : armes de rang S, anneaux de couleur.
 
 **Règles**, quand les deux listes ci-dessus sont finies ou que l'utilisateur le demande : doc 20 §2, puis l'Ultimate d'Ep1&2.
+
+**Petites règles (doc 20 §2), lancées le 2026-12-21 avec l'accord de l'utilisateur.** Import fini : Labo et ses 18 quêtes
+(phases 216 à 219). Chaque règle a une option (activée par défaut, désactivable), un test, et une ligne dans
+`docs/TODO-essais.md`. Une seule série de patchs pour les deux sessions : l'extension, en mode « règles GC ».
+
+| Session | Règles | Phases |
+|---|---|---|
+| Objets | rares en quête (hors ligne seulement) ; mesetas à la mort ; tekker : plafond 100 % et grind des rares ; antidote et antiparalysie refusés hors maladie ; Scape Doll | 250 à 259 |
+| Lieux, après la 235 | Shifta/Deband plus faible n'écrase pas ; repos Newman et androïde ; pièges d'androïde ; anti de groupe dès le niveau 2 ; bogue de Rabarta | 236 à 249 |
+
+Les rares en quête **en ligne** restent interdits : le butin du serveur est un autre chantier.
 
 **Hors de cette liste** : synchroniser en ligne les monstres et boss de l'épisode 2 (doc 18, étape 4). À décider avec l'utilisateur.
 

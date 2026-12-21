@@ -375,3 +375,4 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
       Écrire le mot W + 0x130 = 0x008900 XOR (W + 0x130) (code de contrôle ; variante W + 0x138 = 0). Sauver
       (menu, quitter), recharger le personnage. Attendu : l'arme est là, nom « PSOGC » en rouge (rang S), fiche « ???? »
       (ATP 0, 276 la remplira), pas de plantage. Même essai avec 8D (AXE) : idem. Avec 8E : « ???? » sans nom rouge.
+      _Agent, Flycast, 2026-12-22 : 0x89 écrit, sauvé, rechargé ; « PSOGC ???? » en liste d'équipement, « Cannot Equip », pas de plantage. 8D et 8E non vus._

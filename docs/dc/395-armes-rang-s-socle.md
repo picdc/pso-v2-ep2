@@ -83,3 +83,13 @@ objets V3 vers un DC v2 (ItemData.cc, encode/decode_for_version : mêmes règles
 ## Essai Flycast
 
 Voir `docs/TODO-essais.md`, « Armes de rang S ».
+
+## Essai dans Flycast (2026-12-22)
+
+Image `ep` rebasée sur 7ea0828 (piste 3 `5c140b7f…`), hors ligne, Labo. Sur le Saber équipé (W = 8CF24590) : octet W+0x136 = 0x89,
+nom W+0x1E8 = « PSOGC », mot de contrôle W+0x130 = 0x008900 XOR adresse. Puis « Quit Game », oui, et rechargement du personnage.
+
+- Après rechargement, l'arme garde 0x89 en W+0x136 et le nom : la sauvegarde fait bien l'aller-retour.
+- Liste d'équipement : « PSOGC ???? », en couleur de rang S ; fiche vide, « Cannot Equip » (la 276 la remplira). Pas de plantage.
+
+Pas vus : 0x8D (AXE), 0x8E, l'envoi en ligne.

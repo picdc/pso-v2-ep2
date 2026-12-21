@@ -104,3 +104,16 @@ Drapeaux, difficulté Normale, `quest_flags` 8C4EC1E0 (+ 0x80 par difficulté). 
 
 Séries 7 et 8. Modèle de la capsule du Labo. Texte défilant des épreuves chronométrées. Activation des capsules par
 interrupteur. Récompenses (`item_create2`) non relues contre l'ItemPMT du DC.
+
+## Essais dans Flycast (2026-12-21)
+
+Image `zone217.py` sur master 687daf6 (chaîne 216 → 234 → 217 ; module ZONE215_CODE de 61 344 octets avec le code de Lieux),
+« contrôle : OK », marge d'extension 193 856, piste 3 sha1 `92d4d5bc0b7461dcd7cec63fba235f8f6c12d877`.
+
+| Geste | Vu |
+|---|---|
+| Labo, guilde, drapeau de 5-3 posé en RAM | lignes « 5-1:Test/VR Temple 1 » et « 5-3:Test/VR Temple 3 » ; 5-2 absente (sa condition manque) : menu en chaîne |
+| 5-1 acceptée | « Skip conversation? » en bulle ; après A, menu **Yes / No** ; BAS passe à No |
+
+Pas vu : les quêtes 5-2 à 6-5 jouées (cartes _02, Barba Ray, Gol Dragon) : il faut marcher du Labo aux téléporteurs, ce que
+le banc ne sait pas faire.

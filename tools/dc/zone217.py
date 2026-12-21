@@ -3,7 +3,7 @@
 
   python3 -I tools/dc/zone217.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR]
 
-Reprend tools/dc/zone216.py (garde des drapeaux, opcode F8BC, crochets de la 232, 0x15 dans la table d'objets) et remplace
+Reprend tools/dc/zone234.py (qui reprend zone216.py) (garde des drapeaux, opcode F8BC, crochets de la 232, 0x15 dans la table d'objets) et remplace
 sa seule quête par les dix des séries 5 et 6, construites par une même chaîne (5-1 comprise). Le traducteur reste
 tools/dc/quest216.py, étendu (un seul traducteur pour toutes les phases des quêtes du Labo).
 
@@ -33,7 +33,8 @@ def _load(name):
     return sys.modules[name]
 
 
-zone216 = _load("zone216")
+zone234 = _load("zone234")                 # chaîne : 216 -> 234 (Lieux, module ZONE215_CODE) -> 217
+zone216 = zone234.zone216
 quest216, zone194, zone233 = zone216.quest216, zone216.zone194, zone216.zone233
 zone154, zone161, zone184, zone190 = zone216.zone154, zone216.zone161, zone216.zone184, zone216.zone190
 zone175, zone152, zone144 = zone216.zone175, zone216.zone152, zone216.zone144
@@ -354,7 +355,7 @@ def configure(work, gc=None):
     keep = zone216.quest_files, zone216.check_quest
     zone216.quest_files = zone216.check_quest = lambda base: base       # la 5-1 seule de la 216 : remplacée par les dix
     try:
-        zone216.configure(work, gc)
+        zone234.configure(work, gc)
     finally:
         zone216.quest_files, zone216.check_quest = keep
     if gc:

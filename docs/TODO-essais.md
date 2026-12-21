@@ -312,3 +312,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
       rechargement vus. Fin non jouée : il faut marcher du Labo au Temple (le banc ne sait pas). « Skip conversation? » sans choix visibles._
 - [ ] Quêtes 5-2 à 6-5 (phase 217, doc 335) : cartes _02 du Temple et du Vaisseau (5-3, 6-3), Barba Ray (5-5 ?), Gol Dragon (6-5).
       _Agent, Flycast, 2026-12-21 : menu en chaîne et question Yes / No de la 5-1 vus. Quêtes non jouées._
+- [ ] Quêtes 7-1 à 8-3 (phases 218 et 219, docs 336 et 337) : clés de la jungle (7-x), Gal Gryphon (7-5), récompenses converties
+      (MUSASHI, YAMATO, PHOTON LAUNCHER, GUILTY LIGHT, MAHU), fin de la 8-3 (elle reste ouverte au Labo après `p_return_guild`).
+      _Agent, Flycast, 2026-12-21 : 8-2 prise ; tas des étages 11 et 12 relevé (185 et 273 Ko au plus bas), vagues en partie._

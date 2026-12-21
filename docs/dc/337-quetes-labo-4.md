@@ -96,3 +96,22 @@ Normal, octets à partir de 8C4EC1E0. Ouvrir 8-2 : poser 0x231 (fin de 8-1) : 8C
 2. Tas libre à l'arrivée de chaque étage (même mesure que doc 354) : au moins 150 Ko attendus (estimés 176 et 197 Ko).
 3. Les salles à Dolmolm et Morfos : vagues, combats ; pas de Deldepth à l'étage 12.
 4. Fin au Labo : 0x233 posé (8C4EC226 |= 0x10).
+
+## Essai dans Flycast : tas de la 8-2 (2026-12-21)
+
+Image `zone219.py` (piste 3 sha1 `61590505c6ccd778d793f25dc607195e0b2a4c8f`), difficulté Normale, drapeau 0x231 posé en RAM.
+
+- La 8-2 « Desire's End » est dans le menu après la 5-1 ; elle est prise et démarre au Labo (`is_in_quest` = 1).
+- Le banc ne marche pas du Labo au téléporteur. Il change d'étage comme un téléporteur : il écrit l'étage et la carte dans
+  `area_dispatch` (8C4809C0 + 0xC et + 0x18), puis pose la demande 8C42D640 (`request_floor_change`). La quête reste en cours.
+- Puis le banc passe par les déclencheurs d'ennemis (objets 0x08 du `.dat` de la quête, en coordonnées du monde) et tue les vagues.
+
+| Étage | Tas libre à l'arrivée | Plus bas vu | Ennemis vus en même temps |
+|---|---|---|---|
+| 11 (Fonds marins haut, carte 21) | 190 976 | 185 984 | 11 (Dolmolm, Morfos, Sinow Zoa, Recobox) |
+| 12 (Fonds marins bas, carte 22) | 275 936 | 273 504 | 4 (Dolmolm, Morfos, Sinow Zoa) |
+
+Tout reste au-dessus du seuil de 150 Ko. Un ennemi vivant coûte peu à ce tas (environ 300 octets chacun).
+L'estimation de la phase 219 (176 et 197 Ko) était prudente.
+
+Pas vu : toutes les vagues. Au 11, le banc est allé jusqu'au déclencheur 13 sur 58 ; au 12, jusqu'au 2 sur 18.

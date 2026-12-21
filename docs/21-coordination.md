@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, puis 230 à 249 | 186 à 189, 200 à 219, puis 250 à 259 | 220 à 229, puis 260 et suivantes |
-| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, puis 370 à 379 | 340 à 349, puis 380 et suivantes |
+| Phases | 190 à 199, puis 230 à 249 | 186 à 189, 200 à 219, 250 à 259, puis 270 à 279 | 220 à 229, 260 à 269, puis 280 et suivantes |
+| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, 370 à 379, puis 390 à 399 | 340 à 349, 380 à 389, puis 400 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.
@@ -86,3 +86,15 @@ Des PNJ équipiers suivent : leur équipement et leurs dégâts sont à mesurer 
 Tables des joueurs aussi : la table d'attaque par classe diffère (RAcaseal : GC 1/5/730, DC 1/3/680 ; doc 343).
 Décider s'il faut porter la table du GC, voire toute PlyLevelTbl, avec le reste. Armes de rang S reportées ici
 (décision de l'utilisateur, 2026-12-21).
+
+**Lancé le 2026-12-21 (accord de l'utilisateur).** Petites règles finies (phases 236 à 240, 250 à 255 ; image commune 260).
+Étude d'abord, chacun dans son domaine, sans code ; la coordination vérifie que les études se tiennent avant tout patch.
+
+| Session | Domaine | Phases, docs |
+|---|---|---|
+| Lieux | monstres Ep1 et Ep2 (BattleParamEntry : PV, ATP, DFP, EVP, ATA, LCK, EXP, résistances ; 4 difficultés, en ligne et hors ligne) ; tables des joueurs (PlyLevelTbl : gains par niveau, table d'attaque par classe, EXP par niveau) | 241 à 249, docs 357 à 369 |
+| Objets | ItemPMT (armes, armures, boucliers, unités, mags, techniques : stats et bornes), ItemPT et ItemRT de l'épisode 1 (butin GC), taux des rares | 256 à 259, puis 270 à 279 ; docs 376 à 379, puis 390 à 399 |
+| Coordination | doc 380 : relevé commun ; banc GC/DC (corrections du doc 343) pour vérifier l'équilibre ; PNJ équipiers dans cet équilibre | 261 à 269 |
+
+Chaque table GC passe par une seule option de construction (« équilibrage GC »), pour garder l'Enhancement Pack
+possible. Armes de rang S : toujours reportées.

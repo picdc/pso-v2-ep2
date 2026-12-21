@@ -892,3 +892,10 @@ construisait sa propre chaîne. Conflit trouvé : la 254 ajoute `include` (ext/r
 la copie de travail du Rabarta (240) refusait cette clé. `regles236.py` l'accepte et la garde en chemins absolus.
 Image : contrôle OK, piste 3 sha1 d19a9e4dbdd2… ; extension 305 184 + bss 28 608, marge 189 472 ; 300 mots posés.
 Test : `tests/test_image260.py` (2). Suite sur 1dc7189 : 754 tests, 0 échec, 17 sautés. Pas encore vu en jeu.
+
+## Phase 235 — Vérification du Dolmolm et du Morfos (2026-12-21)
+
+Doc : `docs/dc/355-verification-fonds-marins.md`. Aucun vrai écart, rien de changé.
+- Banc GC/DC, 4 essais par côté (3 retenus pour le Morfos GC) : fiches identiques, mêmes dégâts (42, 75 ; 69, 73), même cadence.
+- Gestes du Morfos vus dans Flycast : bras, tir, toupie, mur, recul.
+- Ul Gibbon : 0x80000 GC = 0x100000 DC (décalage d'un rang des bits de sphère) ; le filtre GC 800195E8 n'a pas d'équivalent DC.

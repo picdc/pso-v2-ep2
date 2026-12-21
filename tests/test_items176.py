@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x31E
+FIRST, LAST = 0x254, 0x32A
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -45,6 +45,7 @@ NEUFS += ARMES_205 + [(3, 14, 0x3E + k) for k in range(4)]            # Photon B
 NEUFS += [(3, 14, 0x42 + k) for k in range(26)]                       # Photon Drop … Hunters Report (206)
 MODELES_207 = [(1, 2, 0x7F + k) for k in range(6)]                    # boucliers à modèle GC (207)
 NEUFS += MODELES_207
+NEUFS += [(3, 14, 0x5C + k) for k in range(12)]                       # cellules de mag, Christmas Present (208)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -133,8 +134,8 @@ class Donnees(unittest.TestCase):
                     gm = struct.unpack_from(">I", e, q)[0]
                     self.assertEqual(sum(1 for x in rares[:0x65] if x[0]),
                                      sum(1 for i in range(0x65) if e[gm + 4 * i] and e[gm + 4 * i + 1:gm + 4 * i + 4].hex()
-                                         not in ("005601", "030e01", "031500")), k)
-        self.assertIn("rares absents de la Ver.2, retirés : ['005601', '030e01', '031500']", "\n".join(notes))
+                                         not in ("005601", "030e01")), k)
+        self.assertIn("rares absents de la Ver.2, retirés : ['005601', '030e01']", "\n".join(notes))
 
     def test_index_de_texture_uniques(self):
         """Deux textures de même index global seraient partagées par le jeu."""
@@ -283,7 +284,12 @@ class Extension(unittest.TestCase):
                (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 100, 1, 1), (0x3F, [(6, (0, 0x2F, 0, 25, 0))], 99, 1, 0),   # Blue-black stone
                (0x40, [(6, (0, 0x56, 0, 0, 0))], 100, 1, 1), (0x40, [(6, (0, 0x56, 1, 0, 0))], 200, 1, 0),    # Magic Water, pas FATSIA
                (0x41, [(2, (1, 1, 0x1D, 0, 0))], 1, 1, 1), (0x41, [(2, (1, 1, 0x22, 0, 0))], 1, 1, 1),        # Parasitic cell Type D
-               (0x41, [(2, (1, 1, 0x2F, 0, 0))], 1, 1, 0)]
+               (0x41, [(2, (1, 1, 0x2F, 0, 0))], 1, 1, 0),
+               (0x5D, [(1, (2, 0x05, 100, 0, 0))], 1, 1, 1), (0x5D, [(1, (2, 0x05, 99, 0, 0))], 200, 1, 0),      # Heart of Angel (208)
+               (0x5D, [(1, (2, 0x01, 100, 0, 0))], 200, 1, 0), (0x5C, [(1, (2, 0x23, 50, 0, 0))], 1, 1, 1),   # mauvais mag ; Chu Chu
+               (0x61, [(1, (2, 0x00, 5, 0, 0))], 60, 1, 1), (0x61, [(1, (2, 0x00, 5, 0, 0))], 59, 1, 0),      # Kit of MARK3 : niveau 60
+               (0x62, [(1, (2, 0x31, 60, 0, 0))], 70, 1, 1), (0x62, [(1, (2, 0x31, 59, 0, 0))], 70, 1, 0),   # MASTER SYSTEM
+               (0x5E, [(1, (2, 0x2F, 100, 0, 0))], 1, 1, 1)]                                                 # Devil : DEVIL'S WING -> TAIL
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)
@@ -359,14 +365,18 @@ class Extension(unittest.TestCase):
         img, seg, sym = built()
         joueur, outil, donnees, sac = USER, USER + 0x1400, USER + 0x1C00, USER + 0x1D00
         src = (REPO / "ext/items176/gift185.cpp").read_text()
-        table = [tuple(int(x, 0) for x in l.strip(" {},").split(",")) for l in src.splitlines() if l.startswith("    { 0x2")]
-        self.assertEqual([sum(t[4] for t in table if t[0] == g) for g in (0x2B, 0x2C)], [93, 74])
+        table = [tuple(int(x, 0) for x in l.strip(" {},").split(",")) for l in src.splitlines() if l.startswith("    { 0x")]
+        self.assertEqual([sum(t[4] for t in table if t[0] == g) for g in (0x2B, 0x2C, 0x67)], [93, 100, 100])
+        neufs = [t for t in table if t[1:3] == (3, 14) and t[3] >= 0x5C]           # cellules de la phase 208
+        self.assertEqual([(t[0], t[3], t[4]) for t in neufs], [(0x2C, 0x5C, 13), (0x2C, 0x66, 13)] + [
+            (0x67, v, w) for v, w in ((0x5D, 15), (0x5E, 15), (0x60, 15), (0x61, 15), (0x62, 10), (0x63, 7), (0x64, 5), (0x65, 3), (0x5F, 15))])
+        table = [t for t in table if t not in neufs] + neufs
         noms, fiches = objets.Textes(*(disque().lire(f"TEXTENGLISH.PR{k}") for k in (2, 3))), objets.pmt().fiches
-        self.assertEqual([noms.lire(objets.NOMS, fiches[x[1:4]][0]).decode() for x in table], [
+        self.assertEqual([noms.lire(objets.NOMS, fiches[x[1:4]][0]).decode() for x in table if x not in neufs], [
             "SONIC KNUCKLE", "WOK OF AKIKO'S SHOP", "ROCKET PUNCH", "HUGE BATTLE FAN", "RABBIT WAND", "DRILL LAUNCHER", "MARINA'S BAG",
             "PANTHER'S CLAW", "Cell of MAG 502", "Cell of MAG 213", "Parts of RoboChao", "Heart of Opa Opa", "Heart of Pian",
             "Heart of Chao"])
-        for g in (0x2B, 0x2C):
+        for g in (0x2B, 0x2C, 0x67):
             poids = {t[1] | t[2] << 8 | t[3] << 16: t[4] for t in table if t[0] == g}
             vus = collections.Counter()
             for tirage in range(sum(poids.values())):

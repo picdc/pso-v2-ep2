@@ -692,3 +692,12 @@ pose du GC (801181C4 : RAGOL RING comme les anneaux). `shield207.cpp`, branchée
 Lots 1 et 2 de la doc 22. Troisième ligne au menu de version du comptoir ; C1 porte 2 ; nos étages passent après les variantes du
 serveur (rang 0 de online_floor_change_init_table). Vu dans Flycast avec newserv local : partie marquée, PNJ au Temple Alpha ;
 témoin Ver.2 en épisode 1. Doc `docs/dc/316-ep2-en-ligne.md`. Aussi : doublon de test_zone164 retiré de test_zone167 et 168.
+
+
+## 2026-12-21 — Phase 208 : cellules de mag et Christmas Present
+
+Doc : `docs/dc/326-cellules-noel.md`. 11 cellules de mag et le Christmas Present (030E5C à 030E67). 100 combinaisons de plus
+(mag équipé, niveau du mag) ; le mag garde ses stats. Christmas Present : table du GC, et retour dans les rares Ep2.
+Armes de rang S : reportées (décision de l'utilisateur, plan O4).
+- Flycast : ANGEL'S WING et MARK3 obtenus, données relues dans la sauvegarde ; deux cadeaux ouverts.
+- Suite : 618 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.

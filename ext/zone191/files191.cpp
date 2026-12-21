@@ -4,7 +4,7 @@
 // aucun ne doit donc porter le nom d'un fichier du jeu (contrôlé par zone154.py).
 struct DirEnt { long fad, size; unsigned char flag, sid; char name[34]; };         // GDFS_DIRREC_ENT, 44 octets
 struct DirInfo { long fad, size; unsigned char flag, pad[3]; };                    // GDFS_DIRINFO
-#define MAX 256                                          // « . » et « .. » compris ; DIR_OURS dans zone154.py
+#define MAX 384                                          // « . » et « .. » compris ; DIR_OURS dans zone154.py (256 avant la phase 199)
 struct Dir { long num, max, fad, pad; DirEnt ent[MAX]; };
 
 extern "C" {

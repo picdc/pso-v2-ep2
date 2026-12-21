@@ -751,3 +751,10 @@ Doc : `docs/dc/330-dark-flow-meteor.md`. Variantes 000212 et 000908 ; lignes Flo
 complète (`zone197.py`) : les phases 208 à 211 avaient été construites par `zone193.py`, sans 194 à 197 (marges corrigées).
 - Flycast : DARK FLOW et DARK METEOR obtenues par la Flow, modèles vus.
 - Suite : 615 tests, 0 échec, 17 sautés ; image zone197.py contrôlée, marge 203 744.
+
+## 2026-12-21 — Phase 199 : les Fonds marins
+
+Étages 10 et 11 du jeu libre de l'épisode 2 : variantes 19 à 22 (`map_seabed01/02_00/_01`), init de zone propre
+(`ext/zone199`, `GSL_SEABED.GSL`), Delbiter et Recobox ; les autres familles sont retirées des placements en attendant leurs
+phases. Téléporteur principal : ligne 10 après 0x52 ou 0x53 ; bas → Olga Flow ; Côte → Centre, comme sur GC. Tas libre :
+827 424 (haut), 679 008 (bas). `/PSO/EP2` : 384 places. Suite : 624 tests, 0 échec, 17 sautés. Doc `docs/dc/319-fonds-marins.md`.

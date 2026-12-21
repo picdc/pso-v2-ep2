@@ -143,6 +143,7 @@ python3 -I tools/dc/zone194.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone195.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la progression de l'épisode 2 (195)
 python3 -I tools/dc/zone196.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus l'épisode 2 en ligne (196)
 python3 -I tools/dc/zone197.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les ressources par étage (197)
+python3 -I tools/dc/zone199.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les Fonds marins (199)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

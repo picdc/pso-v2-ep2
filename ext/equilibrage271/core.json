@@ -1,0 +1,79 @@
+{
+ "name": "equilibrage271",
+ "comment": "Phases 271 à 273 (docs/dc/391 à 393) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes. Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "eq271.cpp",
+  "eq272.cpp",
+  "eq273.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/unit_8C1C85FC.cpp",
+   "func": "item_compute_stat_bonuses",
+   "orig": "8C1C85FC",
+   "label": "ext271_item_compute_stat_bonuses",
+   "edits": [
+    {
+     "find": "// @addr 8C1C85FC item_compute_stat_bonuses\n",
+     "replace": "extern \"C\" short ext271_mst(const void *boost);   // phase 271\n// @addr 8C1C85FC item_compute_stat_bonuses\n"
+    },
+    {
+     "find": "                if (i->attr[k].kind == 5) a->ata += i->attr[k].val * 10;\n            }\n",
+     "replace": "                if (i->attr[k].kind == 5) a->ata += i->attr[k].val * 10;\n            }\n            if (x)\n                x->s2 += ext271_mst(item_pmt_get_stat_boost(0, i->sub, i->_x));\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/areas_8C1630BC.cpp",
+   "func": "player_check_item_requirements",
+   "orig": "8C16380C",
+   "label": "ext272_check_item_requirements",
+   "edits": [
+    {
+     "find": "// @addr 8C16380C player_check_item_requirements\n",
+     "replace": "extern \"C\" long ext272_refused(void *p, long tech, long level);   // phase 272\n// @addr 8C16380C player_check_item_requirements\n"
+    },
+    {
+     "find": "            if (!b && d->data1[2] > 14)\n",
+     "replace": "            if (ext272_refused(p, d->data1[4], d->data1[2]))\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TTecGrants.cpp",
+   "func": "init_params",
+   "orig": "8C0B3C58",
+   "label": "ext273_grants_init_params",
+   "edits": [
+    {
+     "find": "// @addr 8C0B3C58 init_params__10TTecGrants\n",
+     "replace": "extern \"C\" float ext273_power(void *p, long tech, float power);   // phase 273\n// @addr 8C0B3C58 init_params__10TTecGrants\n"
+    },
+    {
+     "find": "    params.power = technique_add_mode_modifier(9, params.power);\n",
+     "replace": "    params.power = technique_add_mode_modifier(9, params.power);\n    params.power = ext273_power(owner, 9, params.power);\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C1C85FC",
+   "target": "ext271_item_compute_stat_bonuses"
+  },
+  {
+   "kind": "detour",
+   "at": "8C16380C",
+   "target": "ext272_check_item_requirements"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0B3C58",
+   "target": "ext273_grants_init_params"
+  }
+ ]
+}

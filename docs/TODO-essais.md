@@ -357,3 +357,11 @@ Image `--equilibrage gc` : `../scratch/p257/gc/gdi/disc.gdi`.
 - [ ] Équilibrage GC, monstres et joueurs (phases 242 à 244, doc 358) : en Ultimate, un combat contre les monstres GC avec
       des armes GC ; un personnage existant de niveau 110 à 199 gagne une fois des niveaux (vu dans Flycast : 150 → 161).
       _Agent, Flycast, 2026-12-21 : fiches chargées et montée de niveau relevées en mémoire ; pas de combat._
+
+Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271/gc/gdi/disc.gdi`.
+- [ ] 271 : FOmar, équiper SUMMIT MOON (code 004F00, via la Lieux de test ou un drop) : MST +55 et EVP +45 à l'écran
+      d'état. Image `ep` : MST +55 seulement (EVP absent).
+- [ ] 272 : HUmar, disque Anti niveau 6 : grisé, refusé (GC : max 5). HUnewearl, disque Foie niveau 16 : accepté
+      (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
+- [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
+      sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.

@@ -931,3 +931,11 @@ Doc : `docs/dc/358-equilibrage-monstres-joueurs.md`. Sur `--equilibrage gc` (pha
 gains, table d'attaque et courbe d'EXP du GC. Tables des joueurs écrites dans l'exécutable du disque (clé `exe_data`).
 - Image ep identique à l'octet près (piste 3 d19a9e4d…). Image gc : contrôle OK.
 - Flycast : Ultimate, fiche 0x49 4550 → 1900 PV ; un niveau 150 du DC passe au niveau 161 (gains GC exacts).
+
+## Phases 271 à 273 — MST, niveaux max et bonus de technique du GC (2026-12-21)
+
+Docs : `docs/dc/391` à `393`. `ext/equilibrage271`, `tools/dc/equilibrage271.py`, liés seulement en `--equilibrage gc`
+(appel dans `zone216.configure`). 271 : MST des 7 armes à deux bonus en seconde case, copie de 8C1C85FC. 272 : table GC
+19 x 12 dans 8C16380C et dans la copie ext179 de 8C1C93B8 (un motif de plus, copie de travail d'items176 faite en liant,
+`zone154.MANIFEST_EDITS`). 273 : 24 armes, gain ajouté à celui des MERGE (`ext273_power`), Grants. Test :
+`tests/test_equilibrage271.py`.

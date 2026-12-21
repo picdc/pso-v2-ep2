@@ -41,7 +41,7 @@ quatre fonctions recompilées (`ext/items176/core.json`). Tests : `tests/test_it
 - Zone de butin par étage : celle de la phase 190 (`item_drop_resolve_area`), inchangée.
 
 ## 5. rt_index des ennemis
-Indices GC (newserv `EnemyType`), posés dans les ennemis de master (16 fichiers, essais qemu mis à jour) :
+Indices GC (newserv `EnemyType`), posés dans les ennemis de master (17 fichiers, essais qemu mis à jour) :
 
 | Ennemi | Avant | GC | Fichier |
 |---|---|---|---|
@@ -58,11 +58,12 @@ Indices GC (newserv `EnemyType`), posés dans les ennemis de master (16 fichiers
 | Barba Ray | 45 | 0x49 | enemy173/barba.cpp |
 | Gol Dragon | 44 | 0x4C | enemy174/goldragon.cpp |
 | Gal Gryphon | 44 | 0x4D | enemy168/gryphon.cpp |
+| Olga Flow (contrôleur, type 0xCA) | 44 | 0x4E | enemy193b/olga2.cpp |
 | Ill Gill | 30 | 0x52 | enemy184d/illgill.cpp |
 | Del Lily | 13 | 0x53 | enemy184d/lily.cpp |
 | Epsilon | 0x1C | 0x54 | enemy184c/epsilon.cpp |
 
-- Olga Flow (0x4E) : phase 193 de Lieux. Celle des deux phases qui fusionne en second le pose.
+- Olga Flow (phase 193 de Lieux, fusionnée avant) : posé ici. Ses formes 1 et 2 n'ont pas de ligne propre.
 - Les ennemis de l'épisode 1 réutilisés en zone Ep2 gardent leur indice, comme sur GC.
 - Pig Ray, Ul Ray (écrevisses de Barba Ray) n'ont pas de butin aujourd'hui : non touchés.
 - **Pas d'ennemi Ep2 en partie Ep1.** Les tables DC Ep1 ont un taux nul après 0x32 : un ennemi Ep2 n'y lâcherait

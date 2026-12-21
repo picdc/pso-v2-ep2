@@ -622,3 +622,14 @@ map_boss06 (variante 18), par le téléporteur de fin de la Côte. Contrôleur d
   autour du joueur pendant la forme 2.
 - Écarts : pas de fin d'épisode (état 8) ni de TBoss6Thanks ; objets au sol non déplacés vers la salle 2.
 - Suite : 593 tests, 0 échec, 17 sautés ; image complète (`zone193.py`) contrôlée.
+
+## 2026-12-21 — Phase 202 : butin de l'épisode 2
+
+Doc : `docs/dc/320-butin-ep2.md`. Tables GC ItemPTl/ItemRTl au format V2, entrées 40 à 79 de ITEMPT.AFS et ITEMRT.AFS
+(même taille de fichier). Chargées en partie d'épisode 2 (quest_floor_maps_active 2 ou 3), relues à l'entrée d'une zone.
+- rt_index GC posés dans 17 ennemis (154 à 193, Olga Flow compris) ; rt admis jusqu'à 0x63.
+- Trois rares GC retirés, absents de la Ver.2 : FATSIA, Parasitic gene "Flow", Christmas Present.
+- Flycast : épisode 1, Forêt : tables d'origine, Booma et loups lâchent (taux forcé à 100 % : 8 objets sur 15, comme
+  attendu). Épisode 2, Montagne : tables + 40, taux identiques à ItemPTln4 du GC ; Ul/Zol Gibbon et Gibbles lâchent
+  (5 objets sur 30).
+- Rebasée sur la phase 193 : Olga Flow passe à 0x4E. Suite : 609 tests, 1 échec (essai qemu d'Olga, qui attendait 44 : corrigé, relancé, OK) ; image `zone193.py` contrôlée, marge 212 128.

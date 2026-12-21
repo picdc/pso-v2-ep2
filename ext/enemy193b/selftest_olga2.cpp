@@ -872,7 +872,7 @@ long selftest_main(unsigned long *buf) {
     ok = b && b->phase == 0 && b->e.phase == 0 && near_eq(b->e.pos.x, OLGA193_ROOM2_X) && near_eq(b->e.pos.z, 0.0f)
          && b->e.angle_y == 0x8000 && b->e.sphere_count == 3 && b->e.current_hp == max_hp0 && b->plot == plot0
          && b->weak == 2 && b->resist_kind == 3 && attr[2] >= 1 && reloads >= 1 && b->possessed == 0xFFFF
-         && ext193b_create((OlgaSpawn193 *)0) == 0 && drop_index == 44 && map_resets == 3;
+         && ext193b_create((OlgaSpawn193 *)0) == 0 && drop_index == 0x4E && map_resets == 3;
     check(3, ok && sph_live == 3 && ents == 3 && find_mags(mg) == 2 && b->mag[0] && b->mag[1]
              && b->mag[0]->e.entity_id == 0x11FE && b->mag[1]->e.entity_id == 0x11FD && b->mag[1]->e.set_index == 0x23D && b->mag[0]->e.current_hp == mag_hp0);
 #if defined SELFTEST_REAL

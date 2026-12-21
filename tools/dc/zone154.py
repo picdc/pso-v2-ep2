@@ -101,6 +101,7 @@ CORE = EXT / "core.json"             # manifeste des tables et des lots
 INCLUDES = []                        # autres manifestes à lier
 MANIFEST_EDITS = []                  # fonctions(work, manifestes) -> manifestes, appliquées en liant (phase 271)
 EDITS = []                           # autres mots à changer (format de ext/zone152/zones.json)
+TABLES = []                          # autres tables déplacées (même format ; phase 275)
 DROP = set()                         # ennemis du Temple retirés : types de création et chargeurs de ressources
 PATCH_FILES = None                   # fonction(iso, say) -> {fichier du disque : octets}
 OBJ_CREATE = []                      # objets ajoutés à la table de création : (type, fonction de l'extension ou adresse)
@@ -256,6 +257,7 @@ def work_manifest(work, sources):
     (work / "gen154.json").write_text(json.dumps(g, indent=1, ensure_ascii=False) + "\n")
     man["include"] = [str((zone152.MANIFEST.parent / "../zones148/ext.json").resolve()), str(work / "gen154.json")]
     man["edits"] = man["edits"] + EDITS
+    man["tables"] = man["tables"] + TABLES
     p = work / "zones.json"
     p.write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n")
     return relocate.load_manifest(p)

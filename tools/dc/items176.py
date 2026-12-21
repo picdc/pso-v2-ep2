@@ -708,6 +708,7 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
         stars[FIRST_ID + i - w146.STAR_FIRST] = gc_stars(gc, r)
     for name, b in (("star_value", bytes(stars)), ("stat_boost", b"".join(boosts))):
         dc.blobs[name] = b + bytes(-len(b) % 4)
+    say(_load("srank275").add_groups(P, dc))                                  # phase 275 : groupes 0x89..0x8D
     body = P.build_v2(dc)
     if len(body) > PMT_SIZE:
         fail(f"ItemPMT : {len(body)} octets, tampon {PMT_SIZE}")
@@ -719,6 +720,7 @@ def check_pmt(C, dc_raw, body, gc, common=None):
     conformes au GC, tables d'origine gardées."""
     P = C["itempmt"]
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
+    b = _load("srank275").strip_groups(P, a, b)                                # phase 275 : contrôlés puis retirés
     ca, cb = P._code_index(a), P._code_index(b)
     codes = list(ids())
     gci = P._code_index(gc)

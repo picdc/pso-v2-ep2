@@ -365,3 +365,14 @@ Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271
       (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
 - [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
       sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
+
+## Armes de rang S (phase 275, doc 395)
+
+Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche « ???? ».
+- [ ] Arme 0x89 (SWORDS) écrite en RAM, sauvée, rechargée. Hors ligne, en ville, une arme commune équipée (SABER : 00 01 00).
+      Visionneuse mémoire de Flycast : P = mot 32 bits en 8C42D92C (joueur 0) ; W = mot en P + 0xBE4 (arme équipée,
+      place 6). Écrire l'octet W + 0x136 = 89. Écrire les 6 octets en W + 0x1E8 = 86 13 BC E3 80 00 (nom « PSOGC »).
+      Écrire le mot W + 0x130 = 0x008900 XOR (W + 0x130) (code de contrôle ; variante W + 0x138 = 0). Sauver
+      (menu, quitter), recharger le personnage. Attendu : l'arme est là, nom « PSOGC » en rouge (rang S), fiche « ???? »
+      (ATP 0, 276 la remplira), pas de plantage. Même essai avec 8D (AXE) : idem. Avec 8E : « ???? » sans nom rouge.
+      _Agent, Flycast, 2026-12-22 : 0x89 écrit, sauvé, rechargé ; « PSOGC ???? » en liste d'équipement, « Cannot Equip », pas de plantage. 8D et 8E non vus._

@@ -931,3 +931,11 @@ Doc : `docs/dc/358-equilibrage-monstres-joueurs.md`. Sur `--equilibrage gc` (pha
 gains, table d'attaque et courbe d'EXP du GC. Tables des joueurs écrites dans l'exécutable du disque (clé `exe_data`).
 - Image ep identique à l'octet près (piste 3 d19a9e4d…). Image gc : contrôle OK.
 - Flycast : Ultimate, fiche 0x49 4550 → 1900 PV ; un niveau 150 du DC passe au niveau 161 (gains GC exacts).
+
+## Phase 245 — Étude : Côte de nuit et Montagne _02 (2026-12-21)
+
+Doc : `docs/dc/359-cote-de-nuit-montagne-02-etude.md`. Rien n'est programmé.
+- Ni le jeu libre GC ni les quêtes du Labo ne les utilisent. Côte de nuit : 7 quêtes en ligne (événements, VR). Montagne _02 :
+  mode défi Ep2, stage 3.
+- La Côte de nuit est la Côte (mêmes rendu, collisions, textures) avec un autre ciel ; en quête, pas d'étage à trouver.
+- Proposition : attendre une quête ; nouvelle source de quêtes à demander à l'utilisateur.

@@ -352,3 +352,5 @@ Image `--equilibrage gc` : `../scratch/p257/gc/gdi/disc.gdi`.
 - [ ] Ultimate, Forêt 1 : mesetas des caisses plus faibles (60 à 150) ; rares moins fréquents qu'avec l'image `ep`.
 - [ ] Inventaire, une arme commune (ex. DRAGON SLAYER) : ATP 345–352, grind max 34 (disque : 270–300, 9).
 - [ ] Une boutique : prix des disques de technique ×5 (1000 → 5000).
+      _Agent, Flycast, 2026-12-21 (image gc) : caisses de la Forêt 1 en Ultimate, mesetas 71 à 134 (plage GC) ; ATP de
+      SILENCE CLAW 335–345 et ATA 50 dans l'ItemPMT en RAM. Pas vus : drop de monstre, rare, fiche d'arme à l'écran._

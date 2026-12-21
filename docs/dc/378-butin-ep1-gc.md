@@ -34,3 +34,12 @@ caisses changent toutes ; les taux par ennemi baissent sur 180 cases sur 1000 ; 
 - en `gc:HU`, N et V viennent du disque ; pour H et U, chaque table de l'ItemPT et chaque case de l'ItemRT (monstres,
   zones et rares des caisses) suit le GC, ou est vide pour un rare sans équivalent ;
 - en `gc`, les trois rares sont listés.
+
+## Essai dans Flycast (2026-12-21)
+
+Image image260 en `--equilibrage gc` (piste 3 `4b1d47f6…`). Épisode 1, Ultimate, Forêt 1. Le banc frappe 34 caisses.
+Tombés : 5 tas de mesetas, une arme (`TItemWpnBlade`), un bouclier, un disque, une unité.
+Montant des tas (mot +0x140 de `TItemMoney`) : 132, 134, 79, 71 et 73. Tous dans la plage GC des caisses en Ultimate (60–150),
+aucun dans celle du disque (280–320).
+
+Pas vu : un drop de monstre en Ultimate (pas de vague déclenchée), un rare.

@@ -43,3 +43,11 @@ plus qu'en `ep`. Pas trop juste.
 - bonus de stats et MST conformes ;
 - tampon ;
 - branchement sur `gc_any()`.
+
+## Essai dans Flycast (2026-12-21)
+
+Même image en `gc`. Dans l'ItemPMT chargée en RAM (autour de `item_pmt_root` 8C4EB5A4), l'ATP de SILENCE CLAW se lit
+`4F 01 59 01` (335–345), suivie d'une ATA de 0x32 (50) : les valeurs du GC. Les valeurs de l'EP (565–585) et du v2 (265–285)
+n'y sont plus.
+
+Pas vu : la fiche de l'arme dans l'inventaire ou au magasin.

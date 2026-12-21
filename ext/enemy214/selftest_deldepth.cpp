@@ -219,7 +219,7 @@ DdHit *csnVectorUnder(Vec3f *p, void *cells, unsigned long mask) {
     under_out.normal.y = mask == 0x4000 ? 0.5f : 1.0f;
     return &under_hit;
 }
-void *csnLookAt(Vec3f *a, Vec3f *b) { return 0; }
+void *csnLookAt(Vec3f *a, Vec3f *b) { return g_wall == 2 ? (void *)&wall_hit : 0; }      // mur partout
 float vec3_normalize_xz(Vec3f *v) {
     float d = sq(v->x * v->x + v->z * v->z);
     if (d > 0.0f) {
@@ -507,7 +507,7 @@ long selftest_main(unsigned long *out) {
     g_touch = 0;
     check(9, c1 && c2 && hit22 == 2);
 
-    // 10-12. mur : glissement accepté ; mur partout : 14 refus ; sol interdit (0xE0) : refus
+    // 10-12. règle du Slime DC (phase 215) : voie libre acceptée ; mur partout : 14 refus ; pas de sol : refus
     home(e, 7);
     go(e, 3);
     e->swim_speed = 2.0f;
@@ -526,10 +526,10 @@ long selftest_main(unsigned long *out) {
     home(e, 7);
     go(e, 3);
     e->swim_speed = 2.0f;
-    g_bad_floor = 1;
+    g_no_floor = 1;
     before = e->pos;
     frame(e);
-    g_bad_floor = 0;
+    g_no_floor = 0;
     check(12, e->pos.z == before.z && e->angle_y != 0);
 
     // 13. fin de nage : joueur entre 15 et 50 -> corps ; collé -> nouvelle nage

@@ -1,0 +1,8 @@
+{
+  "name": "zone215",
+  "comment": "Phase 215 : aiguillage et init des Fonds marins avec des doublures (selftest215.cpp) ; sert aux tests (tests/test_zone215.py), jamais dans une image.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone215.cpp", "selftest215.cpp"]
+}

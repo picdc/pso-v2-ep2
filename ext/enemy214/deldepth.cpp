@@ -223,9 +223,6 @@ static DdSphere dd_sphere = { { 0.0f, 15.0f, 0.0f }, 10.0f, 0.0f, 0, 0x10003, { 
 #define SPHERE_HIDDEN 0x14000A50                    // GC 0x0A000528
 #define SPHERE_SHAPE 0x14000050                     // GC 0x0A000028
 #define SPHERE_SWIM 0xA00                           // GC 0x500
-#define WALL_MASK 0x400008E0                        // GC 0x88E0 (0x8000 -> 0x40000000, tools/convert/maps.py)
-#define FLOOR_MASK 0x16EF
-#define FLOOR_BAD 0xE0
 #define FLOOR_PROBE 0x4000
 #define TO_BAMS(r) ((long)((r) * 65536.0f / 6.283184f))
 
@@ -626,39 +623,11 @@ static void dd_swim_step(Dd *e) {
         njUnitVector(&u);
         probe.x += 13.0f * u.x;                     // 1,3 x rayon de la sphère
         probe.z += 13.0f * u.z;
-        if (dd_glue(e)) {
-            long free = 0;
-            DdHit *w = csnVector(&e->prev_pos, &probe, WALL_MASK);
-            if (w == 0)
-                free = 1;
-            else {                                  // glissement le long du mur
-                Vec3f n;
-                probe = e->pos;
-                n.x = w->out->normal.z;
-                n.y = 0.0f;
-                n.z = -w->out->normal.x;
-                vec3_normalize_xz(&n);
-                if (u.x * n.x + u.z * n.z < 0.0f) {
-                    u.x = -n.x;
-                    u.z = -n.z;
-                } else {
-                    u.x = n.x;
-                    u.z = n.z;
-                }
-                probe.x += 12.0f * u.x;
-                probe.z += 12.0f * u.z;
-                // le GC écrit ici l'angle de la tangente dans la phase de l'onde (+0x394), défaut d'origine
-                // absent du DC (le Slime DC n'a pas de glissement) : non repris
-                if (csnVector(&e->prev_pos, &probe, WALL_MASK) == 0)
-                    free = 1;
-            }
-            if (free) {
-                probe.y += 10.0f;
-                DdHit *f = csnVectorUnder(&probe, e->floor_cells, FLOOR_MASK);
-                if (f && !(f->out->mask & FLOOR_BAD))
-                    return;
-            }
-        }
+        // essai Flycast (phase 215) : les masques GC convertis (0x88E0 -> 0x400008E0, 0x16EF, 0xE0) refusaient chaque pas dans les
+        // Fonds marins ; on teste comme le Slime DC (8C100470) : sol trouvé et rien entre l'ancienne place et la sonde.
+        // Le glissement le long des murs du GC n'est donc pas repris (le Slime DC n'en a pas).
+        if (dd_glue(e) && !csnLookAt(&e->prev_pos, &probe))
+            return;
         long a = k * 0x1000;
         if (k & 1)
             a = -a;

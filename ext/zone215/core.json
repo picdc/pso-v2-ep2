@@ -1,0 +1,10 @@
+{
+  "name": "zone215-core",
+  "comment": "Phase 215 (docs/dc/333-fonds-marins-ennemis.md) : Sinow Zoa / Zele et Deldepth dans les Fonds marins. ext215_area_init et ext215_area_release remplacent celles de la phase 199 dans area_table ; ext215_e0_create remplace ext184c_epsilon_create pour le type 0xE0. Le code des deux familles est un module (ZONE215_CODE.BIN), déclaré par tools/dc/zone215.py.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone215.cpp"
+  ]
+}

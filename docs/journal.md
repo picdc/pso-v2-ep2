@@ -773,3 +773,12 @@ Classe de la phase 145 avec les fiches GC de l'épisode II, son nom et six sons 
 Fonds marins (`ext/zone230`). Coût : 231 Ko de tas par étage (libre : 596 832 en haut, 447 808 en bas). Attribut de sol de
 `csnVectorUnder` (out->mask, +0x18) corrigé chez le Delbiter, le Gi Gue et le Gibbles (tampon de cellules trop petit).
 Doc `docs/dc/350-dolmolm-fonds-marins.md`.
+
+## 2026-12-21 — Phase 215 : Sinow Zoa / Zele et Deldepth dans les Fonds marins
+
+Doc : `docs/dc/333-fonds-marins-ennemis.md`. `tools/dc/zone215.py` reprend `zone199.py` : 0xDB et 0xE0 passent dans `LIVE`.
+Code des deux familles en module (`ZONE215_CODE.BIN`, 35 680 + bss 1 344), chargé aux Fonds marins seulement. 0xE0 :
+aiguillage `ext215_e0_create` (Zoa aux variantes 19 à 22, Epsilon ailleurs) ; fiches des Fonds marins à 0 enfant. Modèle de
+Deldepth chargé en haut seulement. Sons dans `SE_TOWER.MLT`, entrées 0x44..0x4E (marge AICA 99 776).
+- Image complète : contrôle OK ; extension marge 196 096 ; `/PSO/EP2` 263/384 ; tas pire cas 228 824 (haut), 142 812 (bas).
+- Suite : 645 tests, 0 échec, 17 sautés. Pas encore vu dans Flycast.

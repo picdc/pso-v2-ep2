@@ -149,3 +149,10 @@ Particules : aucune au GC (le Slime DC en lance à presque chaque état) ; aucun
 - `--data DIR --gc-files disc/extract/files` : BML DC 91 008 octets, `gc_data214.cpp` (164 mots).
 - `--link DIR` : 12 544 octets sans tables, 13 184 avec, plus 768 de bss.
 - `python3 tests/run.py test_enemy214` : 4 tests.
+
+## Correction après l'essai Flycast (phase 215)
+
+Dans les Fonds marins, Deldepth restait sur place en nage : les masques de collision GC convertis (murs 0x88E0 → 0x400008E0,
+sol 0x16EF, sol interdit 0xE0) refusaient chaque pas. Le pas de nage suit maintenant la règle du Slime DC (8C100470) :
+sol trouvé par `entity_find_floor`, et `csnLookAt` libre entre l'ancienne place et la sonde. Le glissement le long des murs
+du GC n'est plus repris. Selftest : 40/40 (cas 10 à 12 adaptés).

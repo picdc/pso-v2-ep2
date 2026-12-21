@@ -1,0 +1,26 @@
+{
+  "name": "zone195-core",
+  "comment": "Phase 195 (docs/dc/315-progression.md) : garde de l'arène d'Olga Flow (drapeau 0x52). Le masque des zones est dans ext/zone190.",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "zone195.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C270634",
+      "expect": "8C0895A4",
+      "target": "ext195_do_warp",
+      "comment": "vtable de TObjAreaWarp (8C2705E0), slot do_warp +0x54"
+    },
+    {
+      "kind": "word",
+      "at": "8C2705DC",
+      "expect": "8C089904",
+      "target": "ext195_do_warp_forest",
+      "comment": "vtable de TObjAreaWarpForest (8C270588), slot do_warp +0x54"
+    }
+  ]
+}

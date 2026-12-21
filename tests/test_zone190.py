@@ -10,6 +10,7 @@ from test_code_machine import LOG, USER, Machine, Script, extension, log_entries
 GC = REPO / "disc" / "extract" / "files"
 ACTIVE, MAPS, VARS, FLOOR, UNLOCKED = 0x8C527F44, 0x8C4F2450, 0x8C4F23C0, 0x8C45C904, 0x8C4F3660
 TEXT, TABLE, COUNT, BUFFER, DROP = 0x8C477C80, 0x8C47F868, 0x8C47F864, 0x8C47F86C, 0x8C4EBD5C
+DIFFICULTY, QUEST_FLAGS = 0x8C480EC0, 0x8C4EC1E0                  # phase 195 : drapeaux de quête, difficulté courante
 NEXT, REQUEST, SCREEN, FLAG, HEAP_DONE = 0x8C334B78, 0x8C4F3940, 0x8C4F3944, 0x8C4F3920, 0x8C4EA2E0
 SEQ, RAND, REL, CHALLENGE, LOAD, RELOAD, RANDOMIZE = (
     0x8C01C25C, 0x8C12BD28, 0x8C105748, 0x8C242D34, 0x8C09F2B8, 0x8C09F3C4, 0x8C1A9FC0)
@@ -182,8 +183,10 @@ class Ecrans(unittest.TestCase):
         stubs = [MENU, ITEM, FIT, LAY, STORY]
         m = Machine(img, {a: (0, False) for a in stubs} | {MENU: (P + 0x400, False)}, seg)
         code, base = next((b, a) for a, b in seg.items())
-        for active in (3, 0):
+        # phase 195 : en Ep2, lignes selon les drapeaux (difficulté 0) ; octet 9 = 0x4B, 0x4C, 0x4E, 0x4F -> neuf zones
+        for active, flags in ((3, 0x1B00), (3, 0), (0, 0)):
             s = ep().w32(ACTIVE, active).w32(UNLOCKED, 0 if active else 1).w32(TEXT, P + 0x600)
+            s.w32(DIFFICULTY, 0).w32(QUEST_FLAGS + 8, flags)
             for k in range(16):
                 s.w32(P + 0x600 + 4 * k, P + 0x700)
             for k in range(64):
@@ -193,8 +196,9 @@ class Ecrans(unittest.TestCase):
             self.assertEqual(t, P + 0x600)
             items = [x for x in log_entries(log) if stubs[x[0]] == ITEM]
             if active:
-                self.assertEqual([code[x[2] - base:].split(b"\0")[0] for x in items], [b"A%d" % k for k in range(1, 10)])
-                self.assertEqual([x[4] for x in items], list(range(9)))
+                n = 9 if flags else 1
+                self.assertEqual([code[x[2] - base:].split(b"\0")[0] for x in items], [b"A%d" % k for k in range(1, n + 1)])
+                self.assertEqual([x[4] for x in items], list(range(n)))
             else:
                 self.assertEqual([x[2] for x in items], [0x1006])
 

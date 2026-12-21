@@ -79,6 +79,8 @@ void set_data_table_reload(void);                        // 8C09F3C4
 void map_variations_randomize(void);                     // 8C1A9FC0
 void quest_floor_handlers_reset(void);                   // 8C1738E4
 void main_warp_unlock_from_story_flags(void);            // 8C1BE398
+long quest_flag_get(long flag);                          // 8C177D48 : difficulté courante, -1 hors bornes
+void quest_flag_set_or_send(long flag);                  // 8C177B24
 void TObjCityMainWarp_open_prompt(void *w);              // 8C1BE564
 long area_transition_get_kind(long *t);                  // 8C0E7A38
 void item_drop_resolve_area(long *area);                 // 8C1642C4
@@ -118,6 +120,8 @@ void map_enemy_sets_clear_flags(void);                       // 8C186A78
 // @sym 8C1A9FC0 map_variations_randomize
 // @sym 8C1738E4 quest_floor_handlers_reset
 // @sym 8C1BE398 main_warp_unlock_from_story_flags
+// @sym 8C177D48 quest_flag_get
+// @sym 8C177B24 quest_flag_set_or_send
 // @sym 8C1BE564 TObjCityMainWarp_open_prompt
 // @sym 8C0E7A38 area_transition_get_kind
 // @sym 8C1642C4 item_drop_resolve_area
@@ -266,6 +270,8 @@ void ext190_area_init(void) {
     music_on = 0;
     if (!free_ep2())                                     // dans une quête, son script choisit la musique
         return;
+    if (current_floor == 2 || current_floor == 4 || current_floor == 5)  // « atteint », comme les init de zone du GC
+        quest_flag_set_or_send(current_floor == 2 ? 0x4B : current_floor == 4 ? 0x4E : 0x51);
     long v = ext166_variant();
     if (v >= 6 && v <= 8)                                // arènes : la leur
         return;
@@ -290,9 +296,28 @@ void ext190_drop_area(long *area) {
 }
 
 // ---- téléporteur principal ------------------------------------------------------------------------------------
+// Phase 195 (docs/dc/315-progression.md) : zones ouvertes selon les drapeaux du GC, lus pour la difficulté courante
+// (docs/dc/315a-progression-etude.md). Bit = étage - 1. Temple Alpha toujours ; Temple Beta une fois atteint (0x4B) ; Vaisseau
+// après Barba Ray (0x4C) ou son compte rendu (0x4D) ; Vaisseau Beta atteint (0x4E) ; Centre de contrôle et zones à pied (étages 5
+// à 9) après Gol Dragon (0x4F) ou son compte rendu (0x50). Les comptes rendus (PNJ du Labo) ne sont pas encore portés.
+static long flag(long n) { return quest_flag_get(n) > 0; }
+
+unsigned long ext190_ep2_mask(void) {
+    unsigned long m = 1;
+    if (flag(0x4B))
+        m |= 1 << 1;
+    if (flag(0x4C) || flag(0x4D))
+        m |= 1 << 2;
+    if (flag(0x4E))
+        m |= 1 << 3;
+    if (flag(0x4F) || flag(0x50))
+        m |= 0x1F << 4;
+    return m & READY;
+}
+
 void ext190_warps_unlock(void) {
     if (free_ep2())
-        main_warp_unlocked = READY;
+        main_warp_unlocked = ext190_ep2_mask();
     else
         main_warp_unlock_from_story_flags();
 }
@@ -311,6 +336,7 @@ void ext190_open_prompt(void *w) {
             warp_names[city_main_warp_text_ids[i] & 63] = (char *)ext175_area_name(i + 1);
         text_tables[11] = warp_names;
         language_text = text_tables;
+        main_warp_unlocked = ext190_ep2_mask();          // phase 195 : les drapeaux ont pu changer depuis l'arrivée en ville
     }
     TObjCityMainWarp_open_prompt(w);
     language_text = real;

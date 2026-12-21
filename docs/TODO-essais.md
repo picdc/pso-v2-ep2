@@ -227,3 +227,10 @@ Image : `../scratch/p204/gdi193/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Outils de combinaison (phase 205, doc 323) : Photon Booster, Blue-black stone, Magic Water, Parasitic cell Type D ;
       BURNING VISIT, BLACK KING BAR, SNOW QUEEN, IRON FAUST, POWER MASER.
       _Agent, Flycast, 2026-12-21 : les dix combinaisons faites (HUmar, RAmar, RAcast, FOnewearl) ; gardées après redémarrage._
+
+## Progression de l'épisode 2 (phase 195)
+
+- [ ] Nouveau personnage, Episode 2 : seul Temple Alpha ; après Barba Ray, Vaisseau Alpha ; après Gol Dragon, Centre et zones à pied.
+- [ ] Drapeaux conservés après sauvegarde et nouvelle partie.
+- [ ] Fin de la Côte : Centre de contrôle avant Gal Gryphon, arène d'Olga après.
+

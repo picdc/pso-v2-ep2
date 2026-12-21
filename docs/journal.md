@@ -664,3 +664,9 @@ et les cinq armes qu'ils donnent (variante 1 de leur groupe, modèle du DC). 10 
 - Flycast : les dix combinaisons faites, avec quatre classes ; gardées après redémarrage.
 - La ligne FATSIA de Magic Water attend FATSIA.
 - Suite : 610 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 195 : progression de l'épisode 2
+
+Le téléporteur principal du Labo suit les drapeaux du GC (0x4B à 0x50), lus pour la difficulté courante ; ils sont libres sur la
+Ver.2. Drapeaux « atteint » posés à l'arrivée. Garde de l'arène d'Olga (0x52) sur les deux classes de téléporteur de zone. Vu dans
+Flycast. Doc `docs/dc/315-progression.md`.

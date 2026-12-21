@@ -1324,7 +1324,7 @@ void *ext193b_create(const OlgaSpawn193 *s) {       // GC 802BDC98
     e->motion_index = 0;
     TObjMotion_set_motion(o, 0);
     TObjEnemy_init_battle_params(o, ext193b_bp.stats[BP_OLGA], ext193b_bp.attack[BP_OLGA], ext193b_bp.resist[BP_OLGA]);
-    TObjEnemy_set_drop_rt_index(o, 0x4E);           // le contrôleur donne l'expérience ; indice GC (phase 202 ; avant : 44, Dragon)
+    TObjEnemy_set_drop_rt_index(o, 0x4F);           // comme le contrôleur, qui demande le butin (ItemPTl : 0x4F taux 100, 0x4E : 0)
     e->wall_margin = 20.0f;
     o->possessed = o->candidate = o->target = 0xFFFF;
     for (i = 0; i < 4; i++)

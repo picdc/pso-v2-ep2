@@ -633,3 +633,10 @@ Doc : `docs/dc/320-butin-ep2.md`. Tables GC ItemPTl/ItemRTl au format V2, entré
   attendu). Épisode 2, Montagne : tables + 40, taux identiques à ItemPTln4 du GC ; Ul/Zol Gibbon et Gibbles lâchent
   (5 objets sur 30).
 - Rebasée sur la phase 193 : Olga Flow passe à 0x4E. Suite : 609 tests, 1 échec (essai qemu d'Olga, qui attendait 44 : corrigé, relancé, OK) ; image `zone193.py` contrôlée, marge 212 128.
+
+## 2026-12-21 — Phase 194 : le Labo
+
+Le Labo du GC est la variante 1 de la ville : l'étage 0 du jeu libre de l'épisode 2 le choisit. 24 objets et 19 PNJ repris, retypés
+en PNJ du DC. Six mots de réserve détournés : entretien du Principal, voitures volantes, zones de musique, points de retour (mort,
+télépipe). Vu dans Flycast. Interruption par un redémarrage, reprise le même jour. Correction d'Olga Flow : demande de butin, indice
+0x4F (0x4E a un taux de 0 dans l'ItemPTl). Doc `docs/dc/314-labo.md`.

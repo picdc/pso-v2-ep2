@@ -139,6 +139,7 @@ python3 -I tools/dc/items176.py build --cdi $CDI --gc-files disc/extract/files -
 python3 -I tools/dc/zone190.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # tout ce qui précède, plus le choix de l'épisode hors ligne (190)
 python3 -I tools/dc/zone192.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, code des trois boss chargé à la demande (192)
 python3 -I tools/dc/zone193.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Olga Flow à l'étage 0xD (193)
+python3 -I tools/dc/zone194.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Labo à l'étage 0 de l'épisode 2 (194)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
 python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
 python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)

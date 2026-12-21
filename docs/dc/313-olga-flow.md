@@ -33,6 +33,14 @@ Le contrôleur (type 0xCA, `TBoss6PlotFalz` sur GC, 512 rangs d'ennemis réserv�
 
 Fin : expérience au joueur local, état de l'ennemi envoyé, salle marquée vidée, comme `TBoss4DarkFalz::award_defeat` du DC.
 
+**Butin** (correction de la phase 194) : la fin appelle `enemy_award_exp_and_request_drop` (8C0129F4), donc aussi la demande 6x60
+(`enemy_request_item_drop`, 8C1633A0). Celle-ci lit la position +0x3C et la salle +0x2C : on y met le joueur le temps de l'appel,
+le butin tombe à ses pieds (comme le GC, 802AAC24). Indice de butin du contrôleur : **0x4F**. Dans l'ItemPTl du GC, 0x4E a un taux
+de 0 (forme 1) et 0x4F un taux de 100, type 255 (boss). La forme 2 a le même indice. Vu dans Flycast : 672 Meseta aux pieds du joueur (fin forcée en état 7). Après un combat
+complet, rien : le tirage hors ligne de `item_drop_generate_enemy_item` (8C219B04) choisit entre Meseta, outil et
+`enemy_item_kind[0x4F]` ; ce dernier vaut 255 dans l'ItemPTl, qui ne donne rien. Hors rare, un boss ne lâche donc rien une fois sur
+trois. C'est la règle du DC sur la table du GC (session Objets).
+
 **Tube** (`TBoss6Tube`) : trois modèles répétés tous les 800 le long de y, bornes selon l'état et l'altitude de la forme 1. Modes :
 attente (0x10D images), accélération (jusqu'à 0x3333, jeu de ±7,5 %), freinage puis arrêt.
 

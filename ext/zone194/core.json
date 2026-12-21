@@ -42,6 +42,13 @@
       "expect": "8C290AD8",
       "target": "ext194_pipe_points",
       "comment": "player_take_telepipe_spawn_point : points d'arrivée en ville"
+    },
+    {
+      "kind": "word",
+      "at": "8C122E4C",
+      "expect": "8C1AA55C",
+      "target": "ext194_bgm_cols",
+      "comment": "area_city_init : zones de musique de la ville"
     }
   ]
 }

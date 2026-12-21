@@ -69,4 +69,25 @@ void *ext194_air_cars(void *self, void *parent) {
     }
     return labo ? TObject_ctor(self, parent) : TObjCityAirCar_Ctrl_ctor(self, parent);
 }
+
+// area_city_init appelle bgm_col_ctrl_create (8C1AA55C) par un mot de sa réserve (8C122E4C) : 12 zones de musique posées aux
+// places de la ville (bgm_col_places 8C294358). Au Labo, on les crée de rayon nul : aucune ne se déclenche, et le contrôleur
+// joue la musique de la ville quand rien ne joue.
+struct Bgm194 { float x, y, z, range; long bgm; };
+extern Bgm194 bgm_col_places[12];                        // 8C294358
+void bgm_col_ctrl_create(void);                          // 8C1AA55C
+// @sym 8C294358 bgm_col_places
+// @sym 8C1AA55C bgm_col_ctrl_create
+
+void ext194_bgm_cols(void) {
+    float r[12];
+    int labo = current_map_variation == 1;
+    for (int i = 0; labo && i < 12; i++) {
+        r[i] = bgm_col_places[i].range;
+        bgm_col_places[i].range = 0.0f;
+    }
+    bgm_col_ctrl_create();
+    for (int i = 0; labo && i < 12; i++)
+        bgm_col_places[i].range = r[i];
+}
 }

@@ -19,7 +19,7 @@ EVP, DFP, ATA, fiche BattleParam), une seule fois chacun. Puis, à chaque essai 
 - coups reçus : joueur posé à --ecart unités du monstre choisi (le premier Gibbles / Ul Gibbon, sinon le premier) ;
   pendant --trames trames, chaque coup est noté (trame, dégâts, attaquant, phase de l'attaquant et phase d'avant) ;
   PV max et PV du joueur mis à --pv et rendus après chaque coup ;
-- coups donnés (--frappe TRAMES) : joueur posé à --ecart de la cible, tourné vers elle, A pressé en boucle ; chaque perte
+- coups donnés (--frappe TRAMES) : joueur posé à --ecart de la cible, tourné vers elle, X (attaque) pressé en boucle ; chaque perte
   de PV d'un monstre est notée (trame, dégâts, identifiant, classe), PV rendus. --joueur ATP,ATA : stats du joueur forcées
   des deux côtés (mêmes stats ; champs de combat recalculés par la règle de chaque côté), pour toucher en Ultimate.
 Une photo de chaque côté. Sorties : SORTIE/NOM/resultats.json (clés gc, ETIQUETTE, ecarts) et photos ; un écart est
@@ -51,16 +51,20 @@ GC_AIGUILLAGE, GC_DEMANDE = 0x80516BC0, 0x805D0BF8        # AreaDispatch (+4 ét
 GC_ETAGES = 0x80514940                                    # 18 × (zone, variante de carte, variante de placements)
 GC_OBJETS, GC_JOUEURS = 0x8050E480, 0x8050FA30           # liste d'objets ; 4 joueurs
 GC_DIFFICULTE = 0x805D1790                                # TLobby_on_recv_start_game ; doc 332 (Megid si 3)
-GC = dict(vt=0x18, id=0x1C, pos=0x38, angle=0x60, pv=0x32C, pvmax=0x2B8, stats=0x2B0, atp=0x2C8, ecart_atp=0x2CA,
+GC = dict(vt=0x18, id=0x1C, salle=0x28, salle_joueur=0x2E, pos=0x38, angle=0x60, pv=0x32C, pvmax=0x2B8, stats=0x2B0, atp=0x2C8, ecart_atp=0x2CA,
           evp=0x2CC, dfp=0x2CE, ata=0x2D0, attaquant=0x2D4, table=0x318, phase=0x326)
 # --- DC (tests/jeu/visite.py, enligne.py ; arch/32-ennemis.md §5.1 ; arch/31 : angle_y +0x64) ---
-DC = dict(vt=0x18, id=0x20, pos=0x3C, angle=0x64, pv=0x330, pvmax=0x198, stats=0x184, atp=0x1AA, ecart_atp=0x1AC,
+DC = dict(vt=0x18, id=0x20, salle=0x2C, salle_joueur=0x32, pos=0x3C, angle=0x64, pv=0x330, pvmax=0x198, stats=0x184, atp=0x1AA, ecart_atp=0x1AC,
           evp=0x1AE, dfp=0x1B0, ata=0x1B2, attaquant=0x1B6, table=0x33C, phase=0x30A)
 DC_ENTITES, DC_NB = 0x8C477D40, 0x8C478370
 DC_ETAGES, DC_VARIANTES, DC_ACTIF = 0x8C4F2450, 0x8C4F23C0, 0x8C527F44
 # angle_y (BAMS, 0x10000 = un tour) : avant = (sin a, 0, cos a) (TObjPlayer_update_facing_and_palette 8C026E7C).
-# Le joueur est posé en (x + ecart, y, z) de la cible : il regarde vers -x, soit a = 0xC000.
+# Le joueur est posé en (x + ecart, y + 1, z) de la cible : il regarde vers -x, soit a = 0xC000. Sa salle (DC +0x32,
+# GC +0x2E : demi-mot bas de +0x30 DC, de +0x2C GC) prend celle de la cible (DC +0x2C, GC +0x28) : sans elle, ses coups ne
+# touchent rien après une téléportation (vu en phase 261 ; même geste que les essais de la phase 200).
 ANGLE_VERS_CIBLE = 0xC000
+# Premier bouton de la palette d'actions (attaque normale de l'arme) : X des deux côtés (vu en jeu, phase 261 ; A ne tire pas).
+BOUTON_ATTAQUE = "X"
 
 
 def vtables_gc():
@@ -171,12 +175,9 @@ def gc_aller(c, etage, variante=None):
 
 
 def gc_objets(c, vt):
-    l = struct.unpack(">600I", c.mem.lire(GC_OBJETS, 4 * 600))
-    r = []
-    for o in l:
-        if 0x80000000 <= o < 0x81800000:
-            r.append((o, vt.get(c.mem.u32(o + GC["vt"]), "?")))
-    return sans_doublons(r)
+    l = sans_doublons([(o, None) for o in struct.unpack(">600I", c.mem.lire(GC_OBJETS, 4 * 600)) if 0x80000000 <= o < 0x81800000])
+    v = c.mem.lirev([(o + GC["vt"], 4) for o, _n in l]) if l else []      # une seule requête
+    return [(o, vt.get(struct.unpack(">I", x)[0], "?")) for (o, _n), x in zip(l, v)]
 
 
 def gc_monstres(c, vt):
@@ -213,13 +214,17 @@ def gc_forcer(c, j, atp, ata):
                (j + GC["ata"], struct.pack(">H", f["ata"]))])
 
 
-def gc_attendre_monstres(c, vt, delai=60):
+def gc_attendre_monstres(c, vt, delai=60, joueur=None, position=None):
+    """Monstres présents ; avec position, le joueur y est reposé à chaque tour (juste après l'arrivée, le jeu le
+    replace au point d'arrivée). Une vague naît en plusieurs trames : relu 6 s après le premier monstre."""
     fin = time.time() + delai
     while time.time() < fin:
-        mons = gc_monstres(c, vt)
-        if mons:
-            return mons
+        if position:
+            c.mem.ecrire(joueur + GC["pos"], struct.pack(">3f", *position))
         time.sleep(3)
+        if gc_monstres(c, vt):
+            time.sleep(6)
+            return gc_monstres(c, vt)
     return []
 
 
@@ -227,7 +232,8 @@ def gc_coups(c, joueur, cible, mons, ecart, trames, pv=PV_ESSAI, pas=0.25, limit
     """Coups reçus : [trame, dégâts, attaquant, phase de l'attaquant, phase d'avant]."""
     m = c.mem
     x, y, z = struct.unpack(">3f", m.lire(cible + GC["pos"], 12))
-    m.ecrirev([(joueur + GC["pos"], struct.pack(">3f", x + ecart, y, z)), (joueur + GC["pvmax"], struct.pack(">H", pv)),
+    m.ecrirev([(joueur + GC["pos"], struct.pack(">3f", x + ecart, y + 1, z)), (joueur + GC["pvmax"], struct.pack(">H", pv)),
+               (joueur + GC["salle_joueur"], m.lire(cible + GC["salle"], 2)),
                (joueur + GC["pv"], struct.pack(">H", pv))])
     t0 = m.u32(GC_TRAMES)
     av, coups, t, k, ratees = pv, [], time.time(), 0, 0
@@ -265,7 +271,7 @@ def gc_frappe(c, joueur, cible, mons, ecart, trames, pv=PV_ESSAI, limite=1500):
     out, t, k = [], time.time(), 0
     while time.time() - t < limite and k < trames:
         v = m.lirev([(GC_TRAMES, 4), (cible + GC["pos"], 12)] + [(o + GC["pv"], 2) for o in noms] +
-                    [(o + GC["id"], 2) for o in noms])
+                    [(o + GC["id"], 2) for o in noms] + [(cible + GC["salle"], 2)])
         k = struct.unpack(">I", v[0])[0] - t0
         rendre = []
         for i, o in enumerate(noms):
@@ -274,10 +280,10 @@ def gc_frappe(c, joueur, cible, mons, ecart, trames, pv=PV_ESSAI, limite=1500):
                 out.append([k, pvs[o] - p, f"{struct.unpack('>H', v[2 + len(noms) + i])[0]:04x}", noms[o]])
                 rendre.append((o + GC["pv"], struct.pack(">H", pvs[o])))
         x, y, z = struct.unpack(">3f", v[1])
-        m.ecrirev(rendre + [(joueur + GC["pos"], struct.pack(">3f", x + ecart, y, z)),
+        m.ecrirev(rendre + [(joueur + GC["pos"], struct.pack(">3f", x + ecart, y + 1, z)), (joueur + GC["salle_joueur"], v[-1]),
                             (joueur + GC["angle"], struct.pack(">I", ANGLE_VERS_CIBLE)),
                             (joueur + GC["pvmax"], struct.pack(">H", pv)), (joueur + GC["pv"], struct.pack(">H", pv))])
-        c.bouton("A", tenu=0.1, apres=0.1)
+        c.bouton(BOUTON_ATTAQUE, tenu=0.1, apres=0.1)
     return out, k
 
 
@@ -301,9 +307,7 @@ def cote_gc(a, d):
             v = gc_aller(c, a.etage, variante)
             variante = variante or v
             j = c.mem.u32(GC_JOUEURS)
-            if a.position:
-                c.mem.ecrire(j + GC["pos"], struct.pack(">3f", *a.position))
-            mons = gc_attendre_monstres(c, vt, 60 if a.position else 10)
+            mons = gc_attendre_monstres(c, vt, 90 if a.position else 10, j, a.position)
             e = dict(difficulte=c.mem.u32(GC_DIFFICULTE), monstres=len(mons))
             if i == 0:
                 r["variante"] = list(v)
@@ -318,11 +322,12 @@ def cote_gc(a, d):
             if cible:
                 e["cible"] = gc_fiche_objet(c, cible, dict(mons)[cible])
                 if a.trames:
-                    e["coups"], e["trames"] = gc_coups(c, j, cible, mons, a.ecart, a.trames, a.pv)
+                    e["coups"], e["trames"] = gc_coups(c, j, cible, [o for o, _n in mons], a.ecart, a.trames, a.pv)
                 if a.frappe:
                     e["frappe"], e["frappe_trames"] = gc_frappe(c, j, cible, mons, a.ecart, a.frappe, a.pv)
                 c.photo(d / f"gc-combat-{i}.png")
             r["essais"].append(e)
+            (d / "gc-partiel.json").write_text(json.dumps(r, indent=1))
             print(f"GC essai {i} : {len(mons)} monstres, {len(e.get('coups', []))} coups reçus, "
                   f"{len(e.get('frappe', []))} donnés", flush=True)
         return r
@@ -424,10 +429,11 @@ LUA_FLOTTANT = """local function f32(a) return string.unpack('<f', string.pack('
 def dc_coups(p, joueur, cible, mons, ecart, trames, compteur, pv=PV_ESSAI):
     """Comme gc_coups ; trames du jeu (frame_counter), pas les images de Flycast (deux par trame)."""
     x, y, z = struct.unpack("<3f", p.lire(cible + DC["pos"], 12))
-    dc_ecrire(p, joueur + DC["pos"], struct.pack("<3f", x + ecart, y, z))
+    dc_ecrire(p, joueur + DC["pos"], struct.pack("<3f", x + ecart, y + 1, z))
     g = "{" + ",".join(str(o) for o in mons) + "}"
     r = p.lua(f"""local m=flycast.memory; local t={{}}; local av={pv}; local G={g}; local ph={{}}; local avant={{}}
       m.write16({joueur + DC['pvmax']},av); m.write16({joueur + DC['pv']},av)
+      m.write16({joueur + DC['salle_joueur']}, m.read16({cible + DC['salle']}))
       local t0=m.read32({compteur})
       return function(_)
         local hp, k = m.read16({joueur + DC['pv']}), m.read32({compteur}) - t0
@@ -449,9 +455,10 @@ def dc_coups(p, joueur, cible, mons, ecart, trames, compteur, pv=PV_ESSAI):
 
 
 def dc_frappe(p, joueur, cible, mons, ecart, trames, compteur, pv=PV_ESSAI, pas=12):
-    """Comme gc_frappe : toutes les `pas` trames, joueur reposé et tourné vers la cible, A pressé."""
+    """Comme gc_frappe : toutes les `pas` trames, joueur reposé et tourné vers la cible, X pressé."""
     g = "{" + ",".join(str(o) for o, _n in mons) + "}"
     noms = {f"{p.r32(o + DC['id']) & 0xFFFF:04x}": n for o, n in mons}
+    masque = 1 << 10                                      # X (pilote.BOUTONS)
     r = p.lua(f"""local m=flycast.memory; local t={{}}; local G={g}; local pv={{}}; local der=-100
       {LUA_FLOTTANT}
       for i,o in ipairs(G) do pv[i]=m.read16(o + {DC['pv']}) end
@@ -466,12 +473,13 @@ def dc_frappe(p, joueur, cible, mons, ecart, trames, compteur, pv=PV_ESSAI, pas=
         end
         if k - der >= {pas} then
           der = k
-          w32f({joueur + DC['pos']}, f32({cible + DC['pos']}) + {ecart}); m.write32({joueur + DC['pos'] + 4}, m.read32({cible + DC['pos'] + 4}))
+          w32f({joueur + DC['pos']}, f32({cible + DC['pos']}) + {ecart}); w32f({joueur + DC['pos'] + 4}, f32({cible + DC['pos'] + 4}) + 1)
+          m.write16({joueur + DC['salle_joueur']}, m.read16({cible + DC['salle']}))
           m.write32({joueur + DC['pos'] + 8}, m.read32({cible + DC['pos'] + 8})); m.write32({joueur + DC['angle']}, {ANGLE_VERS_CIBLE})
           m.write16({joueur + DC['pvmax']},{pv}); m.write16({joueur + DC['pv']},{pv})
-          flycast.input.pressButtons(1, 4)
-        elseif k - der == 3 then flycast.input.releaseButtons(1, 4) end
-        if k>={trames} then flycast.input.releaseButtons(1, 4); return true, table.concat(t,' ') end
+          flycast.input.pressButtons(1, {masque})
+        elseif k - der == 3 then flycast.input.releaseButtons(1, {masque}) end
+        if k>={trames} then flycast.input.releaseButtons(1, {masque}); return true, table.concat(t,' ') end
         return false
       end""", 30 + trames // 5)
     return [[int(k), int(v), i, noms.get(i, "?")] for k, v, i in (x.split(":") for x in r.split())]

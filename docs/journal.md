@@ -914,3 +914,7 @@ Doc : `docs/dc/357-equilibrage-monstres-joueurs-etude.md`. Rien n'est programmé
 - L'Ep2 porté prend déjà les fiches GC hors ligne : en Ultimate, il est plus facile que l'Ep1 de l'EP.
 - Joueurs : gains GC différents pour les 9 classes, courbe d'EXP plus basse après 110 (effet sur les sauvegardes, à décider),
   table d'attaque : 6 classes sur 9 changent.
+## Phase 257 — Option « équilibrage GC » (2026-12-21)
+
+Doc : `docs/dc/377-option-equilibrage.md`. `tools/dc/equilibrage.py` : `--equilibrage ep|gc|gc:LISTE`, `gc(difficulte)`,
+`gc_any()`, appelé par `zone216.configure` (donc `image260`). Journal et `equilibrage.json`. Test : `tests/test_equilibrage.py` (5).

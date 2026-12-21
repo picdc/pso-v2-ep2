@@ -20,7 +20,7 @@ struct Dolm {                     // champs lus ici (ext/enemy145/include/enemy1
     long variant;                 // +0x350 : 0 Dolmolm, 2 Dolmdarl
 };
 
-extern long ext145_bp_stats[2], ext145_bp_attack[2], ext145_bp_resist[2], ext145_bp_move[2];
+void ext230_dolm_bp(void);                              // bp230.cpp, avec la classe
 void *ext145_dolm_create(void *rec);
 void ext145_dolm_load_assets(void);
 void ext145_dolm_release_assets(void);
@@ -31,9 +31,6 @@ void snd_play_se_at_pos(long se, Vec3f *pos, long a, long b);   // 8C05FF54
 
 #define VAR_FIRST 19                                     // Fonds marins : variantes 19 à 22 (phase 199)
 #define VAR_LAST 22
-
-// BattleParamEntry_lab.dat (GC) : Dolmolm, Dolmdarl
-static const long gc_stats[2] = { 0x4F, 0x50 }, gc_attack[2] = { 0x54, 0x55 }, gc_resist[2] = { 0x4E, 0x4F };
 
 // ---- sons : GC (TObjEneDolmOlm) vt93 0x4003AD00, vt96 0x4003A801, vt95 0x4003A802, vt94 0x4003B203, danse 0x4003A804,
 // recul 0x4003B205 ; ids DC dans l'ordre de tools/dc/zone230.py
@@ -67,11 +64,7 @@ void ext230_area_init(void) {
     dolm_on = v >= VAR_FIRST && v <= VAR_LAST;
     if (!dolm_on)
         return;
-    for (long k = 0; k < 2; k++) {
-        ext145_bp_stats[k] = gc_stats[k];
-        ext145_bp_attack[k] = gc_attack[k];
-        ext145_bp_resist[k] = ext145_bp_move[k] = gc_resist[k];
-    }
+    ext230_dolm_bp();
     ext145_dolm_load_assets();
 }
 

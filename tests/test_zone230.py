@@ -22,7 +22,7 @@ class Outil(unittest.TestCase):
 
     def test_fiches(self):
         """Fiches GC de l'épisode II : Dolmolm 0x4F / 0x54 / 0x4E, Dolmdarl 0x50 / 0x55 / 0x4F."""
-        src = (REPO / "ext" / "zone230" / "zone230.cpp").read_text(encoding="utf-8")
+        src = (REPO / "ext" / "zone230" / "bp230.cpp").read_text(encoding="utf-8")
         self.assertIn("gc_stats[2] = { 0x4F, 0x50 }, gc_attack[2] = { 0x54, 0x55 }, gc_resist[2] = { 0x4E, 0x4F };", src)
         dolm = (REPO / "ext" / "enemy145" / "dolmolm.cpp").read_text(encoding="utf-8")
         for k in ("stats", "attack", "resist", "move"):

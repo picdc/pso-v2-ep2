@@ -821,3 +821,8 @@ ajouté à la réussite. `ext/zone216` : opcode F8BC, garde des drapeaux 0x42..0
 8C177EBC) ; début et fin par relais (sans la 232) ou par les crochets de la 232, choisi d'après la copie de zone190.cpp.
 - Image complète : contrôle OK ; extension marge 186 912 ; **256 mots posés, limite du selftest atteinte** ; `/PSO/EP2` 265/384.
 - Pas encore vu dans Flycast.
+
+## 2026-12-21 — Phase 234 : Dolmolm et Morfos dans le module des Fonds marins
+
+Selftest du talon au-delà de 256 mots (31e615e). Code des phases 230 et 231 dans `ZONE215_CODE` : −23 Ko au résident,
+−24 Ko de tas aux Fonds marins (216 Ko libres en bas). Doc `docs/dc/354-module-fonds-marins.md`.

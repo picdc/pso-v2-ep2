@@ -918,3 +918,9 @@ Doc : `docs/dc/357-equilibrage-monstres-joueurs-etude.md`. Rien n'est programmé
 
 Doc : `docs/dc/377-option-equilibrage.md`. `tools/dc/equilibrage.py` : `--equilibrage ep|gc|gc:LISTE`, `gc(difficulte)`,
 `gc_any()`, appelé par `zone216.configure` (donc `image260`). Journal et `equilibrage.json`. Test : `tests/test_equilibrage.py` (5).
+
+## Phases 258 et 259 — Butin Ep1 et ItemPMT du GC (2026-12-21)
+
+Docs : `docs/dc/378` (ItemPT et ItemRT Ep1 selon `gc(difficulte)`, 3 rares sans équivalent vidés et listés) et `379`
+(ItemPMT : 500 lignes communes reprises selon `gc_any()`, bonus de stats réindexés, 30 656 octets sur 38 912). Tests :
+`tests/test_butin258.py` (3), `tests/test_pmt259.py` (5).

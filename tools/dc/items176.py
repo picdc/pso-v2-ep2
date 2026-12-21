@@ -500,7 +500,79 @@ def gc_stars(gc, r):
 
 
 # ---- ItemPMT ---------------------------------------------------------------------------------
-def build_pmt(C, dc_raw, gc):
+# ---- phase 259 : lignes communes de l'ItemPMT (équilibrage GC, docs/dc/379) ---------------------------------------
+COMMON_FIELDS = {                                                      # champs d'équilibrage repris du GC, par famille
+    "weapon": ["usability", "atp_min", "atp_max", "atp_req", "mst_req", "ata_req", "max_grind", "special", "ata",
+               "stat_boost"],
+    "armor": ["dfp", "evp", "usability", "level", "efr", "eth", "eic", "edk", "elt", "dfp_range", "evp_range",
+              "stat_boost"],
+    "unit": ["amount", "modifier"],
+    "mag": ["feed_table", "photon_blast", "activation", "on_pb_full", "on_low_hp", "on_death", "on_boss", "f_pb_full",
+            "f_low_hp", "f_death", "f_boss", "usability"],
+    "tool": ["amount", "cost"],
+}
+
+
+def common_kind(code):
+    return {0: "weapon", 2: "mag", 3: "tool"}.get(code[0]) or ("unit" if code[1] == 3 else "armor")
+
+
+def common_fields(code):
+    return COMMON_FIELDS[common_kind(code)]
+
+
+def common_codes(C, gc, dc_raw, pr, gc_pr2):
+    """Codes présents des deux côtés pour le même objet (même nom anglais ; « - » et « ° » confondus) : {code: nom}."""
+    P, text = C["itempmt"], C["text"]
+    dc = P.parse(C["prs"].decompress(dc_raw), False)
+    theirs, mine = P._code_index(gc), P._code_index(dc)
+    gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
+    norm = lambda b: b.replace(b"\xb0", b"-")
+    out = {}
+    for c, r in mine.items():
+        if c in theirs and (norm(ts.get_bytes(3, r["id"])) == norm(gnames[theirs[c]["id"]]) or c in LOOT_RENAMED):
+            out[c] = ts.get_bytes(3, r["id"]).decode("latin-1")
+    return out
+
+
+def gc_common_lines(P, dc, gc, common, boost, boosts):
+    """Recopie les champs d'équilibrage du GC dans les fiches DC des codes communs (en place, avant les ajouts).
+    MST d'une arme GC : un bonus de stat (MST_BOOST), comme pour les armes ajoutées, si l'arme n'a pas d'autre bonus."""
+    mine, theirs = P._code_index(dc), P._code_index(gc)
+    owners = {}
+    for c, r in mine.items():
+        owners.setdefault(id(r), []).append(c)
+    changed, shared, mst_lost, plan = 0, [], [], {}
+    for c in sorted(common):
+        d, g = mine[c], theirs[c]
+        new = {f: g[f] for f in common_fields(c)}
+        if "stat_boost" in new:
+            new["stat_boost"] = boost(g["stat_boost"])
+            if g.get("mst"):
+                if g["stat_boost"]:
+                    mst_lost.append(c)
+                else:
+                    b = struct.pack("<BBHH", MST_BOOST, 0, g["mst"], 0)
+                    if b not in boosts:
+                        boosts.append(b)
+                    new["stat_boost"] = boosts.index(b)
+        plan.setdefault(id(d), (d, []))[1].append((c, new))
+    for d, todo in plan.values():
+        own = owners[id(d)]
+        if len(own) > 1 and (len(todo) != len(own) or any(n != todo[0][1] for _c, n in todo)):
+            shared += [c for c, _n in todo]                  # fiche DC partagée, valeurs GC différentes : gardée
+            continue
+        if any(d[f] != v for f, v in todo[0][1].items()):
+            changed += 1
+        d.update(todo[0][1])
+    for c in shared:
+        common.pop(c)
+    return (f"ItemPMT, équilibrage GC (phase 259) : {len(common)} codes communs repris, {changed} fiches changées ; "
+            f"fiches DC partagées gardées : {[bytes(c).hex() for c in sorted(shared)]} ; "
+            f"MST perdue (arme à deux bonus, phase 271) : {[bytes(c).hex() for c in mst_lost]}")
+
+
+def build_pmt(C, dc_raw, gc, common=None, say=print):
     P = C["itempmt"]
     dc = P.parse(C["prs"].decompress(dc_raw), False)
     used = {r["id"] for t in P.ITEM_TABLES for r in dc.pools[t]}
@@ -522,6 +594,9 @@ def build_pmt(C, dc_raw, gc):
         if b not in boosts:
             boosts.append(b)
         return boosts.index(b)
+
+    if common is not None:                                                     # phase 259 : lignes communes du GC
+        say(gc_common_lines(P, dc, gc, common, boost, boosts))
 
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
@@ -624,13 +699,30 @@ def build_pmt(C, dc_raw, gc):
     return body
 
 
-def check_pmt(C, dc_raw, body, gc):
-    """Objets du DC identiques par code, les nouveaux conformes au GC, tables d'origine gardées."""
+def check_pmt(C, dc_raw, body, gc, common=None):
+    """Objets du DC identiques par code (en équilibrage GC : lignes communes conformes au GC, phase 259), les nouveaux
+    conformes au GC, tables d'origine gardées."""
     P = C["itempmt"]
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
     ca, cb = P._code_index(a), P._code_index(b)
     codes = list(ids())
-    bad = [k for k in ca if cb.get(k) != ca[k]]
+    gci = P._code_index(gc)
+    sb_b, sb_g = P.blob_elements(b, "stat_boost"), P.blob_elements(gc, "stat_boost")
+
+    def same(k):
+        if k not in (common or {}):
+            return cb.get(k) == ca[k]
+        want = dict(ca[k])
+        want.update({f: gci[k][f] for f in common_fields(k) if f != "stat_boost"})
+        got = dict(cb.get(k, {}))
+        if "stat_boost" in common_fields(k):
+            g = gci[k]
+            exp = (MST_BOOST, 0, g["mst"], 0) if g.get("mst") and not g["stat_boost"] else sb_g[g["stat_boost"]]
+            if sb_b[got.pop("stat_boost")] != exp:
+                return False
+            want.pop("stat_boost")
+        return got == want
+    bad = [k for k in ca if not same(k)]
     extra = sorted(set(cb) - set(ca))
     if bad or extra != sorted(codes):
         fail(f"ItemPMT relu : objets changés {bad[:5]}, nouveaux {extra}")
@@ -653,7 +745,10 @@ def check_pmt(C, dc_raw, body, gc):
         keep = x[:-8] if name == "shield_effect" else x
         if y[:len(keep)] != keep or (name not in ("star_value", "stat_boost", "shield_effect") and x != y):
             fail(f"ItemPMT relu : table {name} changée")
-    return f"ItemPMT : {len(body)} octets sur {PMT_SIZE}, {len(ca)} objets du DC identiques, {len(codes)} nouveaux conformes au GC"
+    n = len(common or ())
+    return (f"ItemPMT : {len(body)} octets sur {PMT_SIZE}, {len(ca) - n} objets du DC identiques, "
+            + (f"{n} lignes communes conformes au GC, " if common is not None else "")
+            + f"{len(codes)} nouveaux conformes au GC")
 
 
 # ---- modèles et textures -----------------------------------------------------------------------
@@ -767,8 +862,9 @@ def generate(read, gc_dir, say):
     check_gifts(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
     check_weapon_combis(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
     check_combi_names(C, gc_raw, gc, old, pr, gcd.read("TextEnglish.pr2"))
-    body = build_pmt(C, old, gc)
-    say(check_pmt(C, old, body, gc))
+    common = common_codes(C, gc, old, pr, gcd.read("TextEnglish.pr2")) if _load("equilibrage").gc_any() else None
+    body = build_pmt(C, old, gc, common, say)
+    say(check_pmt(C, old, body, gc, common))
     out[FILES[0]] = prs.compress(body)
     gm, gt = afs.read(gcd.read("ItemModel.afs")), afs.read(gcd.read("ItemTexture.afs"))
     dm, dt = read(FILES[1]), read(FILES[2])
@@ -895,9 +991,13 @@ def build_loot(C, read, gcd, gc, dc_pmt, pr, say):
     """ITEMPT.AFS et ITEMRT.AFS : les 40 entrées du DC, puis 40 de l'épisode 2 ; même taille de fichier."""
     from convert import gsl
     code = loot_code_map(C, gc, dc_pmt, pr, gcd.read("TextEnglish.pr2"))
-    out, lost = {}, set()
-    for name, gname, build in (("PSO/ITEMPT.AFS", "itempt.gsl", lambda d, g: build_item_pt(d, g)),
-                               ("PSO/ITEMRT.AFS", "itemrt.gsl", lambda d, g: build_item_rt(d, g, code, lost))):
+    out, lost, lost1 = {}, set(), set()
+    eq = _load("equilibrage")
+    ep1 = [k for k in range(LOOT_EP2) if eq.gc(k // 10)]                   # phase 258 : entrées Ep1 prises du GC
+    for name, gname, build, build1 in (
+            ("PSO/ITEMPT.AFS", "itempt.gsl", lambda d, g: build_item_pt(d, g), lambda d, g: build_item_pt(d, g)),
+            ("PSO/ITEMRT.AFS", "itemrt.gsl", lambda d, g: build_item_rt(d, g, code, lost),
+             lambda d, g: build_item_rt(d, g, code, lost1))):
         raw = read(name)
         arc = C["afs"].read(raw)
         if len(arc.files) != LOOT_EP2:
@@ -905,12 +1005,15 @@ def build_loot(C, read, gcd, gc, dc_pmt, pr, say):
         g = {e.name: e.data for e in gsl.read(gcd.read(gname))}
         kind = gname[4:6].upper()
         new = [build(arc.files[k], g[f"Item{kind}l{'nhvu'[k // 10]}{k % 10}.rel"]) for k in range(LOOT_EP2)]
-        arc = C["afs"].AfsArchive(arc.files + new, "auto")
+        old = [build1(f, g[f"Item{kind}{'nhvu'[k // 10]}{k % 10}.rel"]) if k in ep1 else f for k, f in enumerate(arc.files)]
+        arc = C["afs"].AfsArchive(old + new, "auto")
         data = C["afs"].write(arc)
         if len(data) > len(raw):
             fail(f"{name} : {len(data)} octets, {len(raw)} sur le disque")
         out[name] = data + bytes(len(raw) - len(data))
     say(f"butin Ep2 : 40 ItemPT et 40 ItemRT ; rares absents de la Ver.2, retirés : {sorted(lost)}")
+    say(f"butin Ep1 (phase 258, équilibrage {eq.RAW}) : {len(ep1)} ItemPT et {len(ep1)} ItemRT du GC"
+        + (f" ; rares GC sans équivalent DC, cases vidées : {sorted(lost1)}" if ep1 else " ; tables du disque"))
     return out
 
 

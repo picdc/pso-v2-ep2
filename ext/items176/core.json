@@ -12,7 +12,8 @@
     "gift185.cpp",
     "combi189.cpp",
     "loot202.cpp",
-    "ring203.cpp"
+    "ring203.cpp",
+    "keep206.cpp"
   ],
   "proof_functions": [
     {
@@ -356,6 +357,22 @@
       ]
     },
     {
+      "proof": "tests/mwshc/units/TItemDrop.cpp",
+      "func": "item_drop_generate_common_variances",
+      "orig": "8C21979C",
+      "label": "ext206_generate_common_variances",
+      "edits": [
+        {
+          "find": "// @addr 8C21979C _item_drop_generate_common_variances\n",
+          "replace": "extern \"C\" long ext206_tool_class(long c);\n// @addr 8C21979C _item_drop_generate_common_variances\n"
+        },
+        {
+          "find": "        item_pmt_find_tool_by_id(item_drop_pick_weighted_u16(d, item_drop_pt_data->tool_weights, area, 28, 10), item);\n",
+          "replace": "        item_pmt_find_tool_by_id(ext206_tool_class(item_drop_pick_weighted_u16(d, item_drop_pt_data->tool_weights, area, 28, 10)), item);\n"
+        }
+      ]
+    },
+    {
       "proof": "tests/mwshc/units/TItemProShieldModel.cpp",
       "func": "ct__19TItemProShieldModel",
       "orig": "8C260724",
@@ -413,7 +430,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "000002FE",
+      "value": "00000318",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
@@ -586,6 +603,11 @@
       "kind": "detour",
       "at": "8C219B04",
       "target": "ext202_generate_enemy_item"
+    },
+    {
+      "kind": "detour",
+      "at": "8C21979C",
+      "target": "ext206_generate_common_variances"
     },
     {
       "kind": "detour",

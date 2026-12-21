@@ -826,3 +826,12 @@ ajouté à la réussite. `ext/zone216` : opcode F8BC, garde des drapeaux 0x42..0
 
 Selftest du talon au-delà de 256 mots (31e615e). Code des phases 230 et 231 dans `ZONE215_CODE` : −23 Ko au résident,
 −24 Ko de tas aux Fonds marins (216 Ko libres en bas). Doc `docs/dc/354-module-fonds-marins.md`.
+
+## 2026-12-21 — Phase 217 : quêtes du Labo, séries 5 et 6
+
+Doc : `docs/dc/335-quetes-labo-2.md`. `tools/dc/zone217.py` reprend `zone216.py` : les dix quêtes 5-1 à 6-5 par une même
+chaîne, menu en chaîne (0x213 + 2k). Traducteur `quest216.py` étendu : question en bulle avant un choix (défaut vu dans Flycast
+sur la 5-1), cartes _02 (23 à 26), étage 15 -> 0x10 (Gol Dragon), `scroll_text`, gel retiré, `particle`, deux défauts
+d'origine (5-3, 6-4). Capsules -> `TObjComputer`. Arènes de Barba Ray et du Gol Dragon avec les placements de la quête.
+- Image complète : contrôle OK, dix quêtes relues conformes ; marge 169 792 ; 256 mots ; `/PSO/EP2` 301/384.
+- Pas encore vu dans Flycast.

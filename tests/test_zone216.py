@@ -92,7 +92,7 @@ class Traducteur(unittest.TestCase):
         g = GC().label(0).raw(0xF9, 0xFF, 0x01)
         with self.assertRaisesRegex(SystemExit, "inconnu"):
             translate(g)
-        g = GC().label(0).raw(0xF8, 0xE0, 0x01)           # connu du GC, sans traduction (unfreeze_enemies)
+        g = GC().label(0).raw(0xF8, 0xC6, 0x01)           # connu du GC, sans traduction (qexit, série 8)
         with self.assertRaisesRegex(SystemExit, "pas de traduction"):
             translate(g)
 
@@ -133,7 +133,7 @@ class Traducteur(unittest.TestCase):
         self.assertEqual(got, [(0xC4, (0, 0, 1, 0)), (0xF80D, (0, 0, 0, 1, 0)), (0xC4, (1, 0, 9, 0)),
                                (0xF80D, (1, 0x12, 0, 9, 0))])
         g = GC().label(0)
-        for k, v in enumerate((1, 0x13, 0, 2, 0)):        # variante _02 du Temple : absente du DC
+        for k, v in enumerate((1, 0x13, 0, 3, 0)):        # variante 3 du Temple : n'existe pas
             g.raw(0x09, 0x3C + k, L(v))
         with self.assertRaisesRegex(SystemExit, "sans équivalent"):
             translate(g.raw(0xF8, 0x0D, 0x3C, 0x01))

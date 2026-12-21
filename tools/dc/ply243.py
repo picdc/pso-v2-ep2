@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phases 243 et 244 (docs/dc/359-equilibrage-joueurs.md) : tables des joueurs du GC, écrites dans l'exécutable du DC.
+"""Phases 243 et 244 (docs/dc/358-equilibrage-monstres-joueurs.md) : tables des joueurs du GC, écrites dans l'exécutable du DC.
 
 Trois tables, 9 classes (le GC en a 12 ; les classes 9 à 11 n'existent pas sur DC) :
 - gains par niveau (243) et courbe d'EXP (244) : `player_level_deltas` 8C32A148, 9 × 200 × 12 octets (`<8B I` : sept

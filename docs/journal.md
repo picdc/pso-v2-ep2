@@ -924,3 +924,10 @@ Doc : `docs/dc/377-option-equilibrage.md`. `tools/dc/equilibrage.py` : `--equili
 Docs : `docs/dc/378` (ItemPT et ItemRT Ep1 selon `gc(difficulte)`, 3 rares sans équivalent vidés et listés) et `379`
 (ItemPMT : 500 lignes communes reprises selon `gc_any()`, bonus de stats réindexés, 30 656 octets sur 38 912). Tests :
 `tests/test_butin258.py` (3), `tests/test_pmt259.py` (5).
+
+## Phases 242 à 244 — Équilibrage GC des monstres et des joueurs (2026-12-21)
+
+Doc : `docs/dc/358-equilibrage-monstres-joueurs.md`. Sur `--equilibrage gc` (phase 257) : fiches des monstres de l'Ep1,
+gains, table d'attaque et courbe d'EXP du GC. Tables des joueurs écrites dans l'exécutable du disque (clé `exe_data`).
+- Image ep identique à l'octet près (piste 3 d19a9e4d…). Image gc : contrôle OK.
+- Flycast : Ultimate, fiche 0x49 4550 → 1900 PV ; un niveau 150 du DC passe au niveau 161 (gains GC exacts).

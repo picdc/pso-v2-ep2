@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 242 (docs/dc/358-equilibrage-monstres.md) : fiches des monstres de l'épisode 1 du GC, par difficulté.
+"""Phase 242 (docs/dc/358-equilibrage-monstres-joueurs.md) : fiches des monstres de l'épisode 1 du GC, par difficulté.
 
 BattleParamEntry.dat et BattleParamEntry_on.dat ont la même disposition sur GC et sur DC (petit-boutiste, 0xF600 octets) :
 quatre tables (stats 0x24, attaque 0x30, résistances 0x20, mouvement 0x30) × quatre difficultés × 0x60 lignes. Une

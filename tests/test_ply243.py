@@ -1,5 +1,5 @@
 """Phases 243 et 244 : tables des joueurs du GC (tools/dc/ply243.py) et données écrites dans l'exécutable (exe_data de
-tools/dc/extension.py, docs/dc/359)."""
+tools/dc/extension.py, docs/dc/358)."""
 import hashlib
 import json
 import random

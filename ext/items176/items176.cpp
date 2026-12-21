@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 36, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -71,6 +71,24 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x02, 15, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
     { 0x02, 16, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
     { 0x05, 16, 0x10C, 0x113, 3, -1, 2, 1, -1, -1, 0 },   // RAINBOW BATON
+    { 0x02, 17, 0xF5, 0xFC, 1, -1, 4, 3, -1, -1, 0 },   // FLOWEN'S SWORD
+    { 0x01, 12, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x01, 13, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x01, 14, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x01, 15, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x01, 16, 0xF6, 0xFD, 1, -1, 4, 3, -1, -1, 0 },   // DB's SWORD
+    { 0x05, 17, 0x10D, 0x114, -1, 1, -1, -1, -1, -1, 0 },   // TALIS
+    { 0x05, 18, 0x10E, 0x115, 0, 1, -1, -1, -1, -1, 0 },   // GUARDIANNA
+    { 0x05, 19, 0x10F, 0x116, 0, -1, -1, -1, -1, -1, 0 },   // VIRIDIA CARD
+    { 0x05, 20, 0x110, 0x117, 0, -1, -1, -1, -1, -1, 0 },   // SKYLY CARD
+    { 0x05, 21, 0x111, 0x118, 0, -1, -1, -1, -1, -1, 0 },   // PURPLENUM CARD
+    { 0x05, 22, 0x112, 0x119, 0, -1, -1, -1, -1, -1, 0 },   // ORAN CARD
+    { 0x05, 23, 0x113, 0x11A, 0, -1, -1, -1, -1, -1, 0 },   // WHITILL CARD
+    { 0x07, 11, 0x114, 0x11B, -1, -1, -1, -1, -1, -1, 3 },   // PHOTON LAUNCHER
+    { 0x07, 12, 0x115, 0x11C, -1, -1, -1, -1, -1, -1, 1 },   // NUG2000-BAZOOKA
+    { 0x0D, 5, 0x116, 0x11D, -1, -1, 2, 1, 4, 3, 0 },   // MORNING GLORY
+    { 0x0E, 4, 0x117, 0x11E, 1, 2, 6, 5, 7, 8, 0 },   // DEMOLITION COMET
+    { 0x06, 8, 0x118, 0x11F, 1, -1, -1, -1, -1, -1, 2 },   // RUBY BULLET
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {
@@ -98,7 +116,7 @@ extern "C" void ext176_sell_weapons(void) {
     if (shop_equipment_count > WEAPON_LIST - WEAPON_SALE)
         shop_equipment_count = WEAPON_LIST - WEAPON_SALE;
     for (i = 0; i < WEAPON_SALE; i++) {
-        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 36 sont premiers entre eux
+        const Weapon176 *w = &weapons[(n + i) * 5 % WEAPONS];        // familles mélangées : 5 et 54 sont premiers entre eux
         put(&shop_equipment_list[shop_equipment_count++], 0, w->group, w->variant);
     }
 }

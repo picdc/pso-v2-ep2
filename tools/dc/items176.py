@@ -48,7 +48,14 @@ WEAPONS = [(0x9F, 0, 0x0B, 7),                                              # DA
            (0x99, 0, 0x07, 10),                                             # ANGEL HARP
            (0x89, 3, 0x03, 11),                                             # SANGE & YASHA (phase 189)
            (0x8F, 1, 0x02, 14), (0x8F, 6, 0x02, 15), (0x8F, 8, 0x02, 16),   # FLOWEN'S SWORD (phase 200)
-           (0x9C, 0, 0x05, 16)]                                             # RAINBOW BATON
+           (0x9C, 0, 0x05, 16),                                             # RAINBOW BATON
+           (0x8F, 3, 0x02, 17),                                             # FLOWEN'S SWORD (phase 201)
+           (0x90, 0, 0x01, 12), (0x90, 2, 0x01, 13), (0x90, 4, 0x01, 14), (0x90, 5, 0x01, 15), (0x90, 7, 0x01, 16),   # DB's SWORD
+           (0x8C, 0, 0x05, 17), (0x92, 0, 0x05, 18),                        # TALIS, GUARDIANNA
+           (0x93, 0, 0x05, 19), (0x93, 2, 0x05, 20), (0x93, 4, 0x05, 21), (0x93, 7, 0x05, 22), (0x93, 9, 0x05, 23),   # VIRIDIA, SKYLY, PURPLENUM, ORAN, WHITILL CARD
+           (0x8B, 0, 0x07, 11), (0x8D, 0, 0x07, 12),                        # PHOTON LAUNCHER, NUG2000-BAZOOKA
+           (0x94, 0, 0x0D, 5), (0x9A, 0, 0x0E, 4), (0xA3, 0, 0x06, 8)]     # MORNING GLORY, DEMOLITION COMET, RUBY BULLET
+OLD_WEAPONS_200 = 36                                                         # armes d'avant la phase 201
 OLD_WEAPONS = (9, 13, 17, 22, 31)                                           # armes d'avant les phases 178, 186, 187, 188 et 189 : ids gardés
 SHIELDS = [(v, 0x3A + k) for k, v in enumerate(range(0x4A, 0x4F))]          # les cinq BARRIER : (variante GC, variante DC)
 MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41),                          # RESTA, BARTA, ZONDE MERGE (phase 183)
@@ -58,7 +65,7 @@ MERGES = [(0x3A, 0x3F), (0x42, 0x40), (0x46, 0x41),                          # R
 OLD_MERGES = (3, 7)
 GC_SHIELD_MODELS, GC_SHIELD_TEXTURES = 0x10A, 0x11F                         # premières entrées des boucliers dans les archives du GC
 # genres GC absents de la Ver.2 -> genre du groupe choisi : sabre (comme AGITO), dague, fusil, slicer
-KINDS = {0x8A: (16, 1), 0x89: (15, 3), 0x8B: (17, 7), 0x8C: (18, 5), 0x93: (18, 5)}
+KINDS = {0x8A: (16, 1), 0x89: (15, 3), 0x8B: (17, 7), 0x8C: (18, 5), 0x93: (18, 5), 0x8D: (17, 7), 0x92: (18, 5)}
 THROWN = {175, 177, 178}                                                              # modèles GC repris comme objet lancé (second NJCM)
 UNITS = [(0x42 + k, 0x44 + k) for k in range(6)]                             # Cure/… (phase 177) : (variante GC, variante DC)
 CURES = [22, 23, 25, 26, 27, 24]                                            # poison, paralysie, lenteur, confusion, gel, choc
@@ -129,9 +136,9 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS]
             + merges[:d]
             + [((3, TOOL_GROUP, k), gc_tool, (v, g)) for g, v, k in GIFTS]
-            + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:i] + amps[h:] + w[i:]
+            + w[b:c] + amps[:g] + merges[d:e] + w[c:f] + amps[g:h] + merges[e:] + w[f:i] + amps[h:] + w[i:OLD_WEAPONS_200]
             + [((3, PARTS_GROUP, k), gc_tool, (v, PARTS_GROUP, False)) for v, k in PARTS]
-            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200])
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS200] + w[OLD_WEAPONS_200:])
 
 
 def ids():

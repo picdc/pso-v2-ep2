@@ -171,7 +171,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p200/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p201/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -203,3 +203,6 @@ Image : `../scratch/p200/gdi192/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] Forêt de l'épisode 1 (phase 200, doc 308) : trois FLOWEN'S SWORD, Iritista sur Slicer +20 (RAINBOW BATON), Syncesta sur
       LAVIS BLADE, Star Amplifier sur Wand +15 ; les huit morceaux de monstres dans l'inventaire.
       _Agent, Flycast, 2026-12-21 : tout obtenu, frappe, gardé après redémarrage ; vente à la boutique non vue._
+- [ ] Armes de l'épisode 1 (phase 201, doc 309) : FLOWEN'S SWORD, cinq DB's SWORD, TALIS, GUARDIANNA, cinq CARD, PHOTON LAUNCHER,
+      NUG2000-BAZOOKA, MORNING GLORY, DEMOLITION COMET, RUBY BULLET.
+      _Agent, Flycast, 2026-12-21 : toutes en main et frappent ; gardées après redémarrage._

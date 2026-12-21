@@ -603,3 +603,10 @@ Syncesta, Star Amplifier, et leurs 13 combinaisons du GC.
 - Flycast : chaque outil donne son arme, les armes frappent, les morceaux portent leur nom ; gardés après redémarrage.
 - L'outil contrôle maintenant le nom Ver.2 des pièces et résultats des combinaisons.
 - Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.
+
+## 2026-12-21 — Phase 201 : armes des autres zones de l'épisode 1
+
+Doc : `docs/dc/309-armes-ep1.md`. 18 armes des Grottes, Mines, Ruines et de Vol Opt.
+- Flycast : toutes en main et frappent (HUmar, FOnewearl, RAmar) ; gardées après redémarrage.
+- Hors lot : FATSIA, à cause de son bonus de MST.
+- Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.

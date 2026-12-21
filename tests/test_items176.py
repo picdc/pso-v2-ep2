@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x32A
+FIRST, LAST = 0x254, 0x333
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -46,6 +46,8 @@ NEUFS += [(3, 14, 0x42 + k) for k in range(26)]                       # Photon D
 MODELES_207 = [(1, 2, 0x7F + k) for k in range(6)]                    # boucliers à modèle GC (207)
 NEUFS += MODELES_207
 NEUFS += [(3, 14, 0x5C + k) for k in range(12)]                       # cellules de mag, Christmas Present (208)
+MAGS_209 = [(2, 0x39 + k, 0) for k in range(9)]                       # mags du niveau 100 (209)
+NEUFS += MAGS_209
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -84,7 +86,7 @@ class Donnees(unittest.TestCase):
             noms = [f"TEXT{lang}.PR{k}" for k in (2, 3)]
             t, o = objets.Textes(*(f[n] for n in noms)), objets.Textes(*(disque().lire(n) for n in noms))
             for i in range(FIRST, LAST + 1):
-                self.assertTrue(t.lire(objets.NOMS, i) and t.lire(objets.DESCRIPTIONS, i), (lang, hex(i)))
+                self.assertTrue(t.lire(objets.NOMS, i) and (t.lire(objets.DESCRIPTIONS, i) or i > LAST - 9), (lang, hex(i)))  # mags 209 : sans description, comme sur GC
             for i, _ in objets.pmt().fiches.values():
                 self.assertEqual(t.lire(objets.NOMS, i), o.lire(objets.NOMS, i))
 
@@ -93,7 +95,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 59, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 68, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -103,8 +105,9 @@ class Donnees(unittest.TestCase):
         # le contrôle suppose que tout bouclier après 0x27 a un modèle ; les BARRIER n'en ont pas (8C0E85D8 : 39 à 57)
         # les anneaux (203) prennent le modèle de l'anneau DC de même couleur : ring203.cpp, contrôlé par l'outil
         # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
-        autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207)]
-        self.assertEqual(autres, [f"archives : {objets.MODELES + 59} et {objets.TEXTURES + 59} fichiers"])
+        # les mags de la phase 209 prennent leurs entrées dans mag209.cpp, contrôlé par l'outil
+        autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207 + MAGS_209)]
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 68} et {objets.TEXTURES + 68} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -143,7 +146,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 76)
+        self.assertEqual(len(g), 87)
 
 
 @functools.lru_cache(None)
@@ -359,6 +362,27 @@ class Extension(unittest.TestCase):
                 usable, _, d = m.run(s.call(sym["ext185_usable"], joueur, donnees).call(sym["ext185_use"], outil, donnees)
                                      .dump(armure + 0x1D8, 4))
                 self.assertEqual((usable, d), (int(apres > depart), apres | 0x55667700))
+
+    def test_mags_niveau_100(self):
+        """Évolution du niveau 100 (GC FUN_80111b5c) : type de la table selon section % 3, sexe et classe ; égalité de stats exigée."""
+        img, seg, sym = built()
+        mag, joueur, EVOLVE = USER, USER + 0x1000, 0x8C080074
+        table = [0x39, 0x3B, 0x3A, 0x3B, 0x3A, 0x3B, 0x3D, 0x3C, 0x3D, 0x3C, 0x3D, 0x3E, 0x41, 0x3F, 0x41, 0x40, 0x41, 0x40]
+        stats = [(30, 40, 20, 10), (20, 40, 10, 30), (10, 40, 20, 30), (20, 40, 20, 15)]   # def, pow, dex, mind : s = 0, 1, 2 ; niveau 95
+        for classe in (0x25, 0x2A, 0x45, 0x52, 0x89, 0x8A):                 # hunter, ranger, force ; homme, femme
+            m = Machine(img, {EVOLVE: (0, False)}, seg)
+            sc, voulu = Script().fill(mag, 0, 0x200).fill(joueur, 0, 0x820).w32(mag + 0x13C, joueur).w32(joueur + 0x818, classe), []
+            for section in range(10):
+                for k, (d, pw, dx, mi) in enumerate(stats):
+                    sc.w8(joueur + 0x814, section).w32(mag + 0x1E8, d * 100 | pw * 100 << 16).w32(mag + 0x1EC, dx * 100 | mi * 100 << 16)
+                    sc.call(sym["ext209_level100"], mag)
+                    if k == section % 3:
+                        rang = 0 if classe & 0x20 else 6 if classe & 0x40 else 12
+                        voulu.append(table[section % 3 * 2 + bool(classe & 2) + rang])
+            *rendus, raw = m.run(sc.dump(LOG, 0x800))
+            self.assertEqual(rendus, [0] * 40)                                  # le talon ne change pas le type
+            vus = [e[2] for e in log_entries(raw) if m.stubs[e[0]][0] == EVOLVE and e[1] == mag]
+            self.assertEqual(vus, voulu, hex(classe))
 
     def test_cadeaux(self):
         """Chaque tirage possible donne un objet de la table, avec les poids du GC ; un autre joueur ne crée rien."""

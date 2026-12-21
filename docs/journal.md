@@ -701,3 +701,10 @@ Doc : `docs/dc/326-cellules-noel.md`. 11 cellules de mag et le Christmas Present
 Armes de rang S : reportées (décision de l'utilisateur, plan O4).
 - Flycast : ANGEL'S WING et MARK3 obtenus, données relues dans la sauvegarde ; deux cadeaux ouverts.
 - Suite : 618 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée.
+
+## 2026-12-21 — Phase 209 : mags du niveau 100
+
+Doc : `docs/dc/327-mags-niveau-100.md`. Neuf mags du GC (types 0x39 à 0x41) : fiches, modèles, lignes d'ItemMagEdit.
+Bornes 57 → 66 dans TItemMag. Évolution du niveau 100 du GC avant celle du niveau 50.
+- Flycast : les neuf portés ; Varaha → Rati au niveau 100, gardé dans la sauvegarde.
+- Suite : 609 tests, 0 échec, 17 sautés ; image `zone193.py` contrôlée, marge 206 336.

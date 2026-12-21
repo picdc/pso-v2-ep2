@@ -14,7 +14,8 @@
     "loot202.cpp",
     "ring203.cpp",
     "keep206.cpp",
-    "shield207.cpp"
+    "shield207.cpp",
+    "mag209.cpp"
   ],
   "proof_functions": [
     {
@@ -404,6 +405,74 @@
           "replace": "item_texture_request(owner->id, 1, ext203_shield_look(type) - 39, -1);"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemMag.cpp",
+      "func": "activate__8TItemMag",
+      "orig": "8C07D508",
+      "label": "ext209_mag_activate",
+      "edits": [
+        {
+          "find": "// @addr 8C07D508 _activate__8TItemMagFv\n",
+          "replace": "extern \"C\" long ext209_mag_texture(short id, unsigned char n);\n// @addr 8C07D508 _activate__8TItemMagFv\n"
+        },
+        {
+          "find": "    unsigned char n = item_data1_1;\n    if (n >= 57)\n        n = 57;\n    texture_request = item_texture_request(owner->entity_id, 2, n, -1);",
+          "replace": "    texture_request = ext209_mag_texture(owner->entity_id, item_data1_1);"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemMag.cpp",
+      "func": "mag_get_evolution_stage",
+      "orig": "8C07F390",
+      "label": "ext209_mag_get_evolution_stage",
+      "edits": [
+        {
+          "find": "    unsigned char n = m->item_data1_1;\n    if (n >= 57)\n        n = 57;\n    if (n <= 57)\n        return item_mag_edit->root->stages[n];\n    else",
+          "replace": "    unsigned char n = m->item_data1_1;\n    if (n >= 66)\n        n = 66;\n    if (n <= 66)\n        return item_mag_edit->root->stages[n];\n    else"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemMag.cpp",
+      "func": "mag_load_model_data",
+      "orig": "8C07F400",
+      "label": "ext209_mag_load_model_data",
+      "edits": [
+        {
+          "find": "    unsigned char n = m->item_data1_1;\n    if (n >= 57)\n        n = 57;\n    if (m->mag_color > 9) {",
+          "replace": "    unsigned char n = m->item_data1_1;\n    if (n >= 66)\n        n = 66;\n    if (m->mag_color > 9) {"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemMag.cpp",
+      "func": "mag_evolve_to",
+      "orig": "8C080074",
+      "label": "ext209_mag_evolve_to",
+      "edits": [
+        {
+          "find": "static inline long mag_stage(TItemMag *m) {\n    unsigned char n = m->item_data1_1;\n    if (n >= 57)\n        n = 57;\n    if (n <= 57)",
+          "replace": "static inline long mag_stage(TItemMag *m) {\n    unsigned char n = m->item_data1_1;\n    if (n >= 66)\n        n = 66;\n    if (n <= 66)"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemMag.cpp",
+      "func": "mag_check_evolution",
+      "orig": "8C07EAF8",
+      "label": "ext209_mag_check_evolution",
+      "edits": [
+        {
+          "find": "// @addr 8C07EAF8 _mag_check_evolution\n",
+          "replace": "extern \"C\" long ext209_level100(TItemMag *m);\n// @addr 8C07EAF8 _mag_check_evolution\n"
+        },
+        {
+          "find": "        if (lvl % 5 == 0 && stage <= 3)\n            mag_evolve_level50_by_stats(m);",
+          "replace": "        if (lvl % 5 == 0 && stage <= 3 && !ext209_level100(m))\n            mag_evolve_level50_by_stats(m);"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -431,22 +500,22 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "0000032A",
+      "value": "00000333",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "00000126",
-      "comment": "ItemTexture.afs : 235 -> 294 fichiers"
+      "value": "0000012F",
+      "comment": "ItemTexture.afs : 235 -> 303 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "0000011F",
-      "comment": "ItemModel.afs : 228 -> 287 fichiers"
+      "value": "00000128",
+      "comment": "ItemModel.afs : 228 -> 296 fichiers"
     },
     {
       "kind": "word",
@@ -638,6 +707,31 @@
       "kind": "detour",
       "at": "8C2607E0",
       "target": "ext203_shield_model_activate"
+    },
+    {
+      "kind": "detour",
+      "at": "8C07D508",
+      "target": "ext209_mag_activate"
+    },
+    {
+      "kind": "detour",
+      "at": "8C07F390",
+      "target": "ext209_mag_get_evolution_stage"
+    },
+    {
+      "kind": "detour",
+      "at": "8C07F400",
+      "target": "ext209_mag_load_model_data"
+    },
+    {
+      "kind": "detour",
+      "at": "8C080074",
+      "target": "ext209_mag_evolve_to"
+    },
+    {
+      "kind": "detour",
+      "at": "8C07EAF8",
+      "target": "ext209_mag_check_evolution"
     }
   ]
 }

@@ -758,3 +758,11 @@ complète (`zone197.py`) : les phases 208 à 211 avaient été construites par `
 (`ext/zone199`, `GSL_SEABED.GSL`), Delbiter et Recobox ; les autres familles sont retirées des placements en attendant leurs
 phases. Téléporteur principal : ligne 10 après 0x52 ou 0x53 ; bas → Olga Flow ; Côte → Centre, comme sur GC. Tas libre :
 827 424 (haut), 679 008 (bas). `/PSO/EP2` : 384 places. Suite : 624 tests, 0 échec, 17 sautés. Doc `docs/dc/319-fonds-marins.md`.
+
+
+## 2026-12-21 — Étude 341 : Dolphin à côté de Flycast
+
+Doc : `docs/dc/341-dolphin-cote-a-cote.md` (coordination, demande de l'utilisateur). Dolphin tourne sans fenêtre (Xvfb, réseau
+vide, dossier utilisateur à part), manette par tube nommé, mémoire GC lue et écrite par le GDB stub (relais). Sauvegardes de
+test de newserv (GPOJ) réencodées pour GPOP : personnage en ville. Même personnage des deux côtés : `$savechar`/`$loadchar`
+bloqué côté GC (DHCP de l'adaptateur réseau) ; recopie des champs de la fiche faisable. Monstre non relevé.

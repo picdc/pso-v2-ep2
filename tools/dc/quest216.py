@@ -102,8 +102,23 @@ NEW_OPS = {0xF8BC: ("get_player_room", "LB", "ext216_op_get_player_room", 0x8C16
 # Opcodes du GC sans équivalent : traduction (rapport « remplacés » ou « retirés »)
 REPLACED = {0xF904: "leti (valeur arrondie)", 0xF8D6: "F1 leti_fixed_camera", 0xF8D8: "F2 default_camera_pos1",
             0xF930: "5A window_msg (texte seul)", 0xF923: "F8BC get_player_room (ext/zone216)",
-            0xF80D: "C4 map_designate + F80D (zones du DC)", 0xA8: "A8 pl_walk (L L : registre, 0)"}
-DROPPED = {0xF8BC: "set_episode (F80D vers 0x12 met le mode 2)", 0xF945: "initial_floor (toujours 0)"}
+            0xF80D: "C4 map_designate + F80D (zones du DC)", 0xA8: "A8 pl_walk (L L : registre, 0)",
+            0xC0: "C0 particle (L L : registre, 0)", 0xCD: "CD particle_id (L L : registre, 0)",
+            0xF934: "leti r, 1 (fin du défilement ; texte non montré : les fenêtres du DC attendent un bouton)"}
+DROPPED = {0xF8BC: "set_episode (F80D vers 0x12 met le mode 2)", 0xF945: "initial_floor (toujours 0)",
+           0xF8DF: "toggle_freeze_enemies (fin du temps : le joueur part aussitôt)", 0xF8E0: "unfreeze_enemies"}
+# Opcodes à registre de base : B au GC, « L L » au DC dont le gestionnaire ne lit que le premier (qop_A8_pl_walk, qop_C0_particle,
+# qop_CD_particle_id, qop_87_pos_pipe : un seul paramètre, l'indice du registre ; quest_opcodes.cpp de decomp).
+REG_LL = {0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe"}
+# Défauts d'origine relevés à la main (phase 217), par numéro de quête :
+# - REG_HINTS : registre empilé sans leti dans son bloc, posé plusieurs fois ailleurs. 6-4 (429), 0x2641 : r115 est
+#   l'interrupteur 0x73 posé au début (la 5-4, même passage, l'écrit juste avant) ;
+# - LABEL_FIXES : étiquette absente visée par un saut. 5-3 (423), menu des fiches d'ennemis : la 8e ligne « Indi Belra »
+#   vise 0x8A9 (hors table) ; son texte est à l'étiquette 0x84F, qui suit 0x849..0x84E.
+REG_HINTS = {429: {115: 0x73}}
+LABEL_FIXES = {423: {0x8A9: 0x84F}}
+FLOOR_PUSHED = {0x95: 0, 0xF82B: 0}                        # opcode -> rang de l'argument empilé qui est un étage
+FLOOR_REG = {0x88: 1, 0xF828: 1}                           # opcode -> rang de l'argument registre qui pointe l'étage
 # Arguments dont la largeur change (GC -> DC) sans changer de sens : opcodes gardés tels quels
 SAME_LIMIT = 0xF8BC
 
@@ -113,7 +128,13 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
             (0x15, 0): (0x12, 13), (0x15, 1): (0x12, 14), (0x16, 0): (0x12, 15), (0x16, 1): (0x12, 16),
             (0x17, 0): (0x12, 3), (0x18, 0): (0x12, 2), (0x19, 0): (0x12, 4), (0x1A, 0): (0x12, 0), (0x1A, 1): (0x12, 1),
             (0x1B, 0): (0x12, 5), (0x1C, 0): (0x12, 19), (0x1C, 1): (0x12, 20), (0x1D, 0): (0x12, 21), (0x1D, 1): (0x12, 22),
-            (0x1E, 0): (0x12, 6), (0x1F, 0): (0x12, 18), (0x20, 0): (0x12, 7), (0x21, 0): (0x12, 8)}
+            (0x1E, 0): (0x12, 6), (0x1F, 0): (0x12, 18), (0x20, 0): (0x12, 7), (0x21, 0): (0x12, 8),
+            # phase 233 (Lieux) : cartes _02 du Temple et du Vaisseau, pour 5-3 et 6-3 seulement (phase 217)
+            (0x13, 2): (0x12, 23), (0x14, 2): (0x12, 24), (0x15, 2): (0x12, 25), (0x16, 2): (0x12, 26)}
+# Étages du GC renumérotés au DC (phase 217) : l'étage 15 du DC est le salon (on n'y attaque pas) ; le Gol Dragon y est à 0x10
+# en jeu libre (zone190.GOL). Appliqué partout où le script nomme un étage : map_designate_ex, set_floor_handler,
+# set_switch_flag_sync, et le registre d'étage de if_zone_clear et de go_floor (leti du même bloc).
+FLOOR_MAP = {0xF: 0x10}
 
 
 class Refus(SystemExit):
@@ -303,17 +324,21 @@ class Translation:
         return f[0]
 
 
-def resolve(reg, block, glob, where):
+def resolve(reg, block, glob, where, hints=None):
     if reg in block:
         return block[reg], "bloc"
     if reg in glob:
         return glob[reg], "script"
+    if hints and reg in hints:
+        return hints[reg], "relevé"
     raise Refus(f"{where} : registre r{reg} empilé, valeur inconnue")
 
 
 def designate(t, base, block, glob):
     vals = [resolve((base + k) & 0xFF, block, glob, "map_designate_ex")[0] for k in range(5)]
     floor, zone, kind, var, _v2 = vals
+    floor = FLOOR_MAP.get(floor, floor)
+    vals[0] = floor
     if kind != 0 or (zone, var) not in GC_AREAS:
         raise Refus(f"map_designate_ex : étage {floor}, zone GC {zone:#x}, type {kind}, variante {var} sans équivalent DC")
     dz, dv = GC_AREAS[(zone, var)]
@@ -338,11 +363,46 @@ def push_values(op, pend, want, block, glob, t):
         if kind == "R":
             if f == "S":
                 raise Refus(f"{name} : registre empilé pour une chaîne")
-            v, how = resolve(v, block, glob, name)
+            v, how = resolve(v, block, glob, name, REG_HINTS.get(t.q.number))
             t.report["registres résolus"][how] = t.report["registres résolus"].get(how, 0) + 1
         elif (kind == "S") != (f == "S"):
             raise Refus(f"{name} : {kind} empilé pour {f}")
         out.append(v)
+    return out
+
+
+def asked(ins):
+    """Offsets GC des fenêtres (window_msg 5A, chat_box F930) dont la fermeture (window_msg_end 5E) est suivie d'un choix
+    (list 0x51), et de ces fermetures. Phase 217 : au DC, après une fenêtre 5A, le menu du choix ne s'est pas vu (essai Flycast
+    de la 5-1) ; les quêtes du disque posent leurs questions par une bulle : message (50), message_end (5C), list (51)."""
+    out, opened = set(), None
+    for i, (at, op, _a) in enumerate(ins):
+        if op in (0x5A, 0xF930):
+            opened = at
+        elif op == 0x5E:
+            j = i + 1
+            while j < len(ins) and ins[j][1] in PUSH:
+                j += 1
+            if opened is not None and j < len(ins) and ins[j][1] == 0x51:
+                out |= {opened, at}
+            opened = None
+    return out
+
+
+def floor_letis(ins, starts):
+    """Offsets GC des leti qui posent un registre d'étage (if_zone_clear, go_floor), dans le même bloc."""
+    out, last = set(), {}
+    for at, op, args in ins:
+        if at in starts:
+            last = {}
+        if op == 0x09:
+            last[args[0]] = at
+        elif op in FLOOR_REG:
+            r = args[FLOOR_REG[op]]
+            if r in last:
+                out.add(last[r])
+        elif op in (0x29, 0x41):
+            last = {}
     return out
 
 
@@ -355,6 +415,8 @@ def translate(q, dc_formats, end_flag=None):
     where = {}                       # offset GC -> offset DC
     pend, block = [], {}
     success = None
+    bubble = asked(ins)
+    floors = floor_letis(ins, starts)
     for at, op, args in ins:
         if at in starts:
             if pend:
@@ -369,7 +431,22 @@ def translate(q, dc_formats, end_flag=None):
             continue
         if pend and d["pushed"] is None:
             raise Refus(f"{name} à {at:#06x} : arguments empilés laissés")
+        fix = LABEL_FIXES.get(q.number, {})
+        if fix and op in (0x40, 0x41) and any(x in fix for x in args[1]):
+            args = [args[0], [fix.get(x, x) for x in args[1]]]
+            t.note("remplacés", "étiquette absente réparée")
+        elif fix and op in (0x28, 0x29) and args[0] in fix:
+            args = [fix[args[0]]]
+            t.note("remplacés", "étiquette absente réparée")
         w = written(op, args, pend)
+        if op == 0x09 and at in floors and args[1] in FLOOR_MAP:
+            args = [args[0], FLOOR_MAP[args[1]]]
+            t.note("remplacés", "étage 15 -> 0x10")
+        if op in FLOOR_PUSHED:
+            k = FLOOR_PUSHED[op]
+            if k < len(pend) and pend[k][0] != "R" and pend[k][1] in FLOOR_MAP:
+                pend[k] = (pend[k][0], FLOOR_MAP[pend[k][1]])
+                t.note("remplacés", "étage 15 -> 0x10")
         if op == 0xF8BC:                                    # set_episode
             t.note("retirés", name)
         elif op == 0xF945:                                  # initial_floor
@@ -389,10 +466,24 @@ def translate(q, dc_formats, end_flag=None):
         elif op == 0xF8D8:
             t.emit(0xF2)
             t.note("remplacés", name)
-        elif op == 0xF930:                                  # chat_box -> window_msg (texte seul)
-            vals = push_values(op, pend, "LLLLLS", block, glob, t)
-            t.emit(0x5A, vals[-1])
+        elif op in (0xF8DF, 0xF8E0):                        # gel des ennemis : rien
+            t.note("retirés", name)
+        elif op == 0xF934:                                  # scroll_text -> le registre de fin vaut 1
+            vals = push_values(op, pend, "LLLLLLBS", block, glob, t)
+            t.emit(0x09, vals[6], 1)
             t.note("remplacés", name)
+        elif op == 0xF930 or (op == 0x5A and at in bubble):
+            # chat_box -> window_msg (texte seul) ; avant un choix : message de la bulle du joueur local (50)
+            vals = push_values(op, pend, "LLLLLS" if op == 0xF930 else "S", block, glob, t)
+            if at in bubble:
+                t.emit(0x50, CLIENT_ID, vals[-1])
+                t.note("remplacés", f"{name} avant un choix")
+            else:
+                t.emit(0x5A, vals[-1])
+                t.note("remplacés", name)
+        elif op == 0x5E and at in bubble:                   # sa fermeture : message_end (5C)
+            t.emit(0x5C)
+            t.note("remplacés", "window_msg_end avant un choix")
         elif op == 0xF923:                                  # get_player_room -> opcode neuf
             cid, reg = push_values(op, pend, "LB", block, glob, t)
             t.emit(0xF8BC, cid, reg)
@@ -400,9 +491,9 @@ def translate(q, dc_formats, end_flag=None):
         elif op == 0xF80D:
             designate(t, args[0], block, glob)
             t.note("remplacés", name)
-        elif op == 0xA8:                                    # pl_walk : B (GC) -> L L (DC : registre, 0)
+        elif op in REG_LL:                                  # pl_walk, particle… : B (GC) -> L L (DC : registre, 0)
             if t.dc_format(op) != "LL":
-                raise Refus("pl_walk : format DC inattendu")
+                raise Refus(f"{name} : format DC inattendu")
             t.emit(op, args[0], 0)
             t.note("remplacés", name)
         elif op < SAME_LIMIT and d["pushed"] is not None:  # même opcode, arguments en ligne

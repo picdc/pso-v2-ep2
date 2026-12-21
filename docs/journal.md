@@ -834,3 +834,12 @@ Doc : `docs/dc/343-ecarts-banc.md` (coordination). Même unité de temps des deu
 19,0 ± 3,0 coups (GC) contre 18,2 ± 5,1 (DC) sur 5 400 trames : l'écart de la phase 220 était du bruit ; code comparé identique
 sauf la touche à la réception du saut arrière. ATP du joueur : champs différents (GC sans le min de la table) ; vrai petit écart
 de la table d'attaque de classe (RAcaseal GC 1/5/730, DC 1/3/680), noté pour les stats Ultimate (doc 21 §5).
+
+## 2026-12-21 — Phase 217 : quêtes du Labo, séries 5 et 6
+
+Doc : `docs/dc/335-quetes-labo-2.md`. `tools/dc/zone217.py` reprend `zone216.py` : les dix quêtes 5-1 à 6-5 par une même
+chaîne, menu en chaîne (0x213 + 2k). Traducteur `quest216.py` étendu : question en bulle avant un choix (défaut vu dans Flycast
+sur la 5-1), cartes _02 (23 à 26), étage 15 -> 0x10 (Gol Dragon), `scroll_text`, gel retiré, `particle`, deux défauts
+d'origine (5-3, 6-4). Capsules -> `TObjComputer`. Arènes de Barba Ray et du Gol Dragon avec les placements de la quête.
+- Image complète : contrôle OK, dix quêtes relues conformes ; marge 169 792 ; 256 mots ; `/PSO/EP2` 301/384.
+- Pas encore vu dans Flycast.

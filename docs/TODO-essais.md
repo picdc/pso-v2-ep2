@@ -310,3 +310,5 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] 5-1 jouée jusqu'au bout : Temple Alpha, salle 0x29, terminal, « Test 1 Cleared! », drapeau 0x213 posé, progression revenue.
       _Agent, Flycast, 2026-12-21 : menu, départ, présentation du chef (0x4A), aide, garde des drapeaux au « quitter » et au
       rechargement vus. Fin non jouée : il faut marcher du Labo au Temple (le banc ne sait pas). « Skip conversation? » sans choix visibles._
+- [ ] Quêtes 5-2 à 6-5 (phase 217, doc 335) : cartes _02 du Temple et du Vaisseau (5-3, 6-3), Barba Ray (5-5 ?), Gol Dragon (6-5).
+      _Agent, Flycast, 2026-12-21 : menu en chaîne et question Yes / No de la 5-1 vus. Quêtes non jouées._

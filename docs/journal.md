@@ -961,3 +961,10 @@ Doc : `docs/dc/360-curseur-carte-etude.md`. Rien n'est programmé.
   de la palette, donc restent celles du DC (doc 284 §3).
 - Carte en grand : même fenêtre ; quatre icônes GC (L, R, flèches) et le cadre diffèrent.
 - Proposition : photos côte à côte d'abord, puis modèles du curseur, puis icônes.
+## Phase 275 — Armes de rang S : socle (2026-12-21)
+
+Doc : `docs/dc/395-armes-rang-s-socle.md`. `tools/dc/srank275.py`, lié toujours (ep et gc ; appel dans
+`zone216.configure`, crochet `zone154.TABLES`). Groupes 0x89 à 0x8D vides, « ???? » en 0x8E (ItemPMT). 13 demi-mots de
+borne, `weapon_create_funcs` copiée ; aucun détour. Encodage v2 inchangé : aller-retour exact sous qemu. Un Ver.2 non
+patché voit une arme « ???? » du genre. L'image `ep` n'est plus celle de la 260 : contrôle « ep = 260 + rang S ». Test :
+`tests/test_srank275.py`.

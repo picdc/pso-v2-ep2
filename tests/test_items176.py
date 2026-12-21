@@ -65,20 +65,23 @@ def fichiers():
 
 @functools.lru_cache(None)
 def pmt():
-    return objets.Pmt(objets.prs(fichiers()[0]["ITEMPMT.PRS"]))
+    with unittest.mock.patch.object(objets, "GROUPES", 0x8E):                 # phase 275 : « ???? » en 0x8E
+        return objets.Pmt(objets.prs(fichiers()[0]["ITEMPMT.PRS"]))
 
 
 @needs(SOURCE, GC)
 class Donnees(unittest.TestCase):
     def test_fiches(self):
         """Lecteur indépendant de l'outil : mêmes défauts que le disque d'origine, objets d'origine gardés à l'octet."""
-        with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x9800):           # agrandi en phases 187 et 204, voir test_tampon_de_la_table
+        with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x9800), unittest.mock.patch.object(objets, "GROUPES", 0x8E):
             self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
         a, b = objets.pmt(), pmt()
-        self.assertEqual(sorted(set(b.fiches) - set(a.fiches)), sorted(NEUFS))
+        fb = dict(b.fiches)
+        fb[(0, 0x89, 0)] = fb.pop((0, 0x8E, 0))                               # phase 275 : « ???? » de 0x89 à 0x8E
+        self.assertEqual(sorted(set(fb) - set(a.fiches)), sorted(NEUFS))
         for code, (i, x) in a.fiches.items():
             n = {0: 0x18, 1: 0x0C if code[1] == 3 else 0x18, 2: 0x14, 3: 0x10}[code[0]]
-            j, y = b.fiches[code]
+            j, y = fb[code]
             self.assertEqual((i, a.d[x:x + n]), (j, b.d[y:y + n]), code)
         self.assertEqual([b.fiches[c][0] for c in NEUFS], list(range(FIRST, LAST + 1)))
 

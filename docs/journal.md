@@ -595,3 +595,11 @@ Doc : `docs/dc/307-use-armes.md`. SANGE & YASHA (neuve, 00030B) et GULD MILLA (d
 - Corrigé en cours d'essai : le jeu grisait « Use » si l'arme utilisée n'était pas équipable (MILLA pour un homme).
 - Flycast : les deux combinaisons, dans les deux sens ; attribut de l'arme équipée gardé ; gardées après redémarrage.
 - Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.
+
+## 2026-12-21 — Phase 200 : objets de la Forêt (épisode 1) et morceaux de monstres
+
+Doc : `docs/dc/308-objets-foret.md`. 15 objets : trois FLOWEN'S SWORD, RAINBOW BATON, huit morceaux (030D), Iritista,
+Syncesta, Star Amplifier, et leurs 13 combinaisons du GC.
+- Flycast : chaque outil donne son arme, les armes frappent, les morceaux portent leur nom ; gardés après redémarrage.
+- L'outil contrôle maintenant le nom Ver.2 des pièces et résultats des combinaisons.
+- Suite : 569 tests, 0 échec, 17 sautés ; image complète (`zone192.py`) contrôlée.

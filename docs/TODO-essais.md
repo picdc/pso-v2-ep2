@@ -171,7 +171,7 @@ Image : une image avec les zones Ep2 (phase 166 ou plus récente). Détail : `do
 
 ## Objets du Temple sur console (phase 176)
 
-Image : `../scratch/p189/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
+Image : `../scratch/p200/gdi192/disc.gdi` (choix de l'épisode compris, plus les objets). Garder une copie de la VMU.
 
 - [ ] Acheter et équiper une FLOWEN'S SWORD, une DB's SWORD, YASHA ou KAMUI ; frapper en Forêt 1. Trois armes neuves par arrivage.
 - [ ] Acheter un BARRIER à la boutique d'armures ; bloquer un coup : son et étincelle.
@@ -200,3 +200,6 @@ Image : `../scratch/p189/gdi192/disc.gdi` (choix de l'épisode compris, plus les
 - [ ] « Use » sur une arme (phase 189, doc 307) : SANGE sur YASHA équipée, niveau 100 ; HANDGUN:MILLA sur GULD +9 équipée.
       Aussi par la « Short list ».
       _Agent, Flycast, 2026-12-21 : SANGE & YASHA et GULD MILLA obtenues dans les deux sens, frappent, gardées après redémarrage._
+- [ ] Forêt de l'épisode 1 (phase 200, doc 308) : trois FLOWEN'S SWORD, Iritista sur Slicer +20 (RAINBOW BATON), Syncesta sur
+      LAVIS BLADE, Star Amplifier sur Wand +15 ; les huit morceaux de monstres dans l'inventaire.
+      _Agent, Flycast, 2026-12-21 : tout obtenu, frappe, gardé après redémarrage ; vente à la boutique non vue._

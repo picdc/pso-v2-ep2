@@ -135,7 +135,7 @@ python3 -I tools/dc/zone174.py build --cdi $CDI --gc-files disc/extract/files --
 python3 -I tools/dc/zone175.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Temple Alpha et Beta (175)
 python3 -I tools/dc/zone182.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Vaisseau Alpha et Beta (182)
 python3 -I tools/dc/zone184.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la Tour (184), placements lus dans newserv
-python3 -I tools/dc/items176.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus 76 objets de l'épisode 2 (176, 178, 179, 183, 185 à 189) et les 6 unités Cure/… (177)
+python3 -I tools/dc/items176.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus 91 objets des épisodes 1 et 2 (176, 178, 179, 183, 185 à 189, 200) et les 6 unités Cure/… (177)
 python3 -I tools/dc/zone190.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # tout ce qui précède, plus le choix de l'épisode hors ligne (190)
 python3 -I tools/dc/zone192.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, code des trois boss chargé à la demande (192)
 python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)

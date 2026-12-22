@@ -1096,3 +1096,16 @@ Décision de l'utilisateur : sans option, toute chaîne prend les tables du GC ;
 explicite) et `test_items176` (`fichiers()` construit en ep). Aucun test de Lieux à toucher : les siens posent déjà le
 choix. Sur 5a62922, zone249 sans option = ancienne gc (58796721…), avec `--equilibrage ep` = ancienne ep (25d0d4ae…).
 Docs 377 et 21.
+
+## Phase 295 — Une sauvegarde propre à notre version (2026-12-22, étude)
+
+Doc : `docs/dc/410-sauvegarde-etude.md`. Spec : `specs/295-sauvegarde-etude/`. Décision de l'utilisateur : fichier à part,
+ancien intact, conversion à sens unique.
+- Aujourd'hui : `PSO______SYS` (image 0x16FC, CRC-32, chiffrée avec une clé de la flash ; 15 blocs) et `PSO______2GC`
+  (30 blocs). Nom = une chaîne (32 mots) ; tailles posées dans 8C17C53C. Banque : partie 2 +0x244, 60 × 0x18.
+- Proposition : `PSO_V25__SYS`, image inchangée + bloc d'extension (banque 61 à 200, compteurs de matériaux, réserve),
+  20 blocs. Lecture seule de l'ancien fichier au premier lancement.
+- En ligne : la banque DC v2 ne part jamais (61/98 sans banque ; 6xBB/6xBD réservées à BB dans newserv). 200 places :
+  aucun effet sur newserv.
+- Coûts : socle M, banque M, matériaux M, matériau n° 6 M à G (déconseillé), classes G, armes à desceller G (format
+  d'objet, pas la sauvegarde). Phases proposées 296 (socle, coordination), 297 et 298 (Objets). Six décisions (§6).

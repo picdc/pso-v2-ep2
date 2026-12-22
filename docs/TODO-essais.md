@@ -365,3 +365,11 @@ Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271
       (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
 - [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
       sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
+
+## q201 « Dream Messenger » (phase 248, doc 363)
+
+- [ ] Opcodes GC laissés sans effet au DC : F8DB (trajet de caméra, 2), F8C7, F8C8, F8DA, F8DD, F8F1 (1 chacun), F91B et F91C
+      (6 et 5, autour des scènes), F94C (particule sur une entité). Vérifier en jeu qu'aucun ne bloque la quête.
+- [ ] Flottants (F8BF à F8C2) : le compteur par pas de 0,1 et 0,2 (étiquettes vers 0x6C9E du GC) mène aux bonnes branches.
+- [ ] `sync_register2` du Labo : le GC empile une valeur (0 ou 1), le DC lit son 2e argument comme un numéro de registre.
+      Hors ligne, voir si l'envoi revient en local ; sinon, effet nul des deux côtés (relevé en phase 248, non changé).

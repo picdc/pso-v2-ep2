@@ -973,3 +973,10 @@ Doc : `docs/dc/361-curseur-carte-photos.md`. Aucun code.
 Doc : `docs/dc/362-cote-de-nuit-opcodes-etude.md`. Rien n'est programmé.
 - Table GC des opcodes : 804C6E78 (768 paires). 115 opcodes neufs pour les 7 quêtes, dont 59 sans équivalent DC.
 - Proposition : q229 seule d'abord (27 neufs, 19 sans équivalent), puis la carte (variante 27).
+
+## Phase 248 — q201 « Dream Messenger » : traduction (2026-12-22)
+
+Doc : `docs/dc/363-quete-q201-traduction.md`. Code : `tools/dc/quest216.py`, `ext/quest248/`. Tests : `tests/test_quest248.py`.
+- Décodage par étiquettes : 6 blocs de données recopiés. Labo inchangé à l'octet près.
+- 36 opcodes GC : traduits, ou opcodes neufs F8BD..F8C4 (pile, flottants, joueurs, p_dead par registre), ou sans effet (visuels).
+- q201 : 34 000 octets DC, 5 761 instructions. Branchement dans l'image : phase 249.

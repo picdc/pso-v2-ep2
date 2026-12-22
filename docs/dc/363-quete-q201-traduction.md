@@ -38,7 +38,7 @@ aussi F940 (le chat), une fois.
 | GC | Fois | Effet (gestionnaire GC) | Au DC |
 |---|---|---|---|
 | 0x42, 0x43 | 5, 5 | empile, dépile un registre (801F2290, 801F2258) | petite pile de l'extension ; le 0x42 du DC ne fait rien |
-| F902 | 39 | registre entier ← flottant (801E8EF8) | gestionnaire |
+| F902 | 39 | registre entier ← flottant (801E8EF8) | gestionnaire F8BF |
 | F908 | 2 | fadd registres (801E8EC4) | gestionnaire |
 | F909, F90B | 18, 22 | fadd, fsub immédiat (801E8E90, 801E8E28) | gestionnaires |
 | F928 | 3 | quatre registres = présence des joueurs 0 à 3 (801E7DDC) | gestionnaire |
@@ -57,7 +57,30 @@ convertit en entier pour un test. Le Labo arrondissait F904 (fleti) en entier : 
 Règle : F904 écrit les **bits du flottant** quand son registre est lu par un opcode flottant (F902, F908, F909, F90B) ; sinon il
 reste arrondi, comme au Labo. Les 18 quêtes du Labo n'ont aucun opcode flottant : rien ne change pour elles.
 
-## 4. Où va le code
+## 4. Registres lus à l'exécution
 
-Les gestionnaires vont dans un module `QUEST201` (mécanisme de la phase 192), chargé au début de q201 et libéré à sa fin.
-Sans module, un relais rend 0 : un opcode neuf ne fait alors rien.
+Au GC, un argument empilé peut être la valeur d'un registre (`arg_pushr`). Au DC, ces arguments sont en ligne. Le Labo les
+résolvait tous à la traduction. q201 en a trois sortes que la traduction ne peut pas résoudre :
+
+| Cas | Fois | Traduction |
+|---|---|---|
+| `va_call` avec registres empilés | 52 | `let r_k, r` au lieu de `leti r_k, v` (r1..rn sauvés d'abord, comme au Labo) |
+| `sync_register2 n, registre` | 9 | `EF n, r` : le DC lit justement un numéro de registre |
+| `p_dead r, joueur dans un registre` | 1 | opcode neuf F8C4 (`qop_6A_p_dead(r, R[q])`) |
+
+Le repli n'agit que si la résolution échoue : le Labo n'est pas touché.
+
+## 5. Où va le code
+
+`ext/quest248` : huit gestionnaires (F8BD à F8C4), **résidents**. Ils sont petits (quelques centaines d'octets) : un module
+(phase 192) coûterait plus en chargeur et en relais. Un module ne se charge aujourd'hui qu'à l'init d'une variante de zone,
+alors que q201 emploie ces opcodes dès le Labo.
+
+Mots du jeu : 16 mots de la table des opcodes 8C3235C8 (entrées F8BD à F8C4, décodeur puis gestionnaire), tous à zéro avant.
+Décodeurs du jeu : `B` 8C16C704, `B B` 8C16C730, `B L` 8C16C770.
+
+## 6. Résultat
+
+- q201 : 32 832 octets GC → 34 000 octets DC, 5 761 instructions, 912 étiquettes ; relue sans opcode inconnu.
+- Les 18 quêtes du Labo : traduction identique à l'octet près (sommes dans `tests/test_quest248.py`).
+- Branchement dans l'image et essai : phase 249, avec la carte (variante 27).

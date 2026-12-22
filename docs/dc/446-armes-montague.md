@@ -80,9 +80,9 @@ Mesures de l'étude, convertisseur d'avant la phase. Emplacement réservé par l
 
 - Dix scripts : quêtes 20 et 21, en cinq langues (E, F, G, J, S).
 - Dans les dix, l'étiquette 426 est la fin de la chaîne de tests : un simple saut vers « apportez-moi des matériaux » (414).
-- Proposé : code ajouté en fin de script, étiquette 426 dirigée vers lui, puis retour à 414. Aucune instruction d'origine ne bouge.
+- Fait en phase 328, doc [447](447-recettes-montague.md) : code ajouté en fin de script, étiquette 426 dirigée vers lui, puis retour à 414. Aucune instruction d'origine ne bouge.
 - Ordre des tests : ceux du Ver.2 (12 en anglais, 6 ailleurs), puis les nouveaux.
-- Textes : ceux des recettes du Ver.2 dans chaque langue ; seul le nom de l'arme change.
+- Textes : dialogues du Ver.2 dans chaque langue ; la fenêtre « arme reçue » vient du GC, même langue.
 
 ## 6. Ce qui a été fait
 
@@ -94,7 +94,8 @@ Mesures de l'étude, convertisseur d'avant la phase. Emplacement réservé par l
   - classe Blade (8C26E798) : S-BERILL'S HANDS prend son second objet pour la main gauche ; les autres dagues, comme avant ;
   - classe Claw (8C27BA9C) : griffes de Booma au nœud 48, relevé dans Dolphin ; les autres griffes restent au nœud 49.
 - **Traînées** : une arme sans traînée au GC n'en a plus à la main gauche. Avant, la classe Blade ou Claw y gardait la sienne.
-  Cela touche aussi RIKA'S CLAW (000D03), portée en phase 188.
+  Cela touche aussi RIKA'S CLAW (000D03), portée en phase 188. Vérifié dans Dolphin (2026-12-22) : aucun objet de traînée,
+  ni à droite ni à gauche (+18C et +190 à 0).
 - GI GUE BAZOOKA : le second objet du modèle (projectile du GC) n'est pas repris, comme pour RED SCORPIO.
 
 ## 7. Dolphin contre Flycast

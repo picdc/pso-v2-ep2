@@ -824,3 +824,9 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Jouer chaque arme : nom et description au menu, coups, objet lancé de RAPPY'S FAN et de GAL WIND.
 - [ ] Portées différentes du GC : GI GUE BAZOOKA 210 (170), SABERS 14 (18), GAL WIND 95 (170), RAPPY'S FAN 95 (105). Dire si l'une gêne.
 - [ ] RIKA'S CLAW : pas de traînée à la main gauche (corrigé dans cette phase).
+
+## Recettes de Montague, quêtes 20 et 21 (phase 328, doc 447)
+
+Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arme par partie de quête, comme à l'origine.
+- [ ] Parler à Montague avec un des matériaux 030D09 à 030D10 (Gi Gue's body … Rappy's Wing) : il donne l'arme de la phase 327 (console ; quête 21).
+- [ ] En français, allemand, japonais ou espagnol : un matériau 030E00 à 030E05 aussi.

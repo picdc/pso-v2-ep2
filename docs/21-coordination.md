@@ -137,3 +137,8 @@ avec un test et une ligne dans TODO-essais. Les règles « petites » du §6 :
 
 Hors de ce lot : banque à 200 places, limites de matériaux et matériau n° 6, armes à desceller (sauvegarde touchée),
 boutiques. Déjà faits : tables d'objets (259), combinaisons (179), AddSlot et cadeaux (185), mags du niveau 100 (209).
+
+**Fait (2026-12-22)** : phases 288 à 291, règles 22 à 27 (docs 400 à 403) : soins (22), arme rare sans grind (23) et
+non identifiée (24), rares vendus 10 (25, vente seule : nos boutiques vendent des rares), invincibilité du mag (26),
+« PV bas » du mag (27). Photons en pile de 99 : étudiés, non faits (phase 292, doc 404 : code des photons portés,
+pile de 10 en dur, désaccord en ligne). Octets 28 à 31 encore libres.

@@ -1,0 +1,36 @@
+{
+ "name": "regles290",
+ "comment": "Phase 290 (docs/dc/402-prix-rares.md) : règle GC 25, rares vendus 10 mésètes (prix 80, vente au huitième). 8C164128 recompilée de sa preuve (prix de vente seul).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles290.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/gap_8C164128.cpp",
+   "func": "entity_item_get_price",
+   "orig": "8C164128",
+   "label": "ext290_entity_item_get_price",
+   "edits": [
+    {
+     "find": "// @addr 8C164128 _entity_item_get_price\n",
+     "replace": "extern \"C\" long ext290_sale_price(ItemData *d);\n// @addr 8C164128 _entity_item_get_price\n"
+    },
+    {
+     "find": "        return item_compute_price(&item);\n",
+     "replace": "        return ext290_sale_price(&item);\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C164128",
+   "target": "ext290_entity_item_get_price",
+   "comment": "entity_item_get_price, liste de vente de la boutique (règle 25)"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "name": "regles288",
+ "comment": "Phase 288 (docs/dc/400-soins-difficulte.md) : règle GC 22, soins des Monomate à Difluid selon la difficulté. 8C2584D8 et 8C258958 recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles288.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemObjHpRecover.cpp",
+   "func": "v42__17TItemObjHpRecover",
+   "orig": "8C2584D8",
+   "label": "ext288_hp_use",
+   "edits": [
+    {
+     "find": "// @addr 8C2584D8 v42__17TItemObjHpRecover\n",
+     "replace": "extern \"C\" long ext288_hp(long k, long a);\n// @addr 8C2584D8 v42__17TItemObjHpRecover\n"
+    },
+    {
+     "find": "    unsigned char k = f_0138;\n    if (k != 2) {\n",
+     "replace": "    unsigned char k = f_0138;\n    long n = ext288_hp(k, f_0140);\n    if (k != 2 && n >= 0) {\n        FUN_8c04aafc(owner, n);\n        return;\n    }\n    if (k != 2) {\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemObjTpRecover.cpp",
+   "func": "v42__17TItemObjTpRecover",
+   "orig": "8C258958",
+   "label": "ext288_tp_use",
+   "edits": [
+    {
+     "find": "// @addr 8C258958 v42__17TItemObjTpRecover\n",
+     "replace": "extern \"C\" long ext288_tp(long k, long a);\n// @addr 8C258958 v42__17TItemObjTpRecover\n"
+    },
+    {
+     "find": "    unsigned char k = f_0138;\n    if (k != 2) {\n",
+     "replace": "    unsigned char k = f_0138;\n    long n = ext288_tp(k, f_0140);\n    if (k != 2 && n >= 0) {\n        FUN_8c04ac08(owner, n);\n        return;\n    }\n    if (k != 2) {\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C2584D8",
+   "target": "ext288_hp_use",
+   "comment": "TItemObjHpRecover::v42, Monomate à Trimate (règle 22)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C258958",
+   "target": "ext288_tp_use",
+   "comment": "TItemObjTpRecover::v42, Monofluid à Trifluid (règle 22)"
+  }
+ ]
+}

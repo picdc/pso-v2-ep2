@@ -28,7 +28,7 @@ change pas : le talon écrit les mots comme les autres branchements, et seulemen
 - `tools/dc/zone216.py` : appelle `regles250.configure`. Toute chaîne de construction qui reprend la 216 a donc le bloc
   (Objets 217 à 219, Lieux 234 et suite).
 - `tests/test_regles250.py` : 7 tests.
-- Modules des règles : `MODULES` de `tools/dc/regles250.py` (251, 252, 253, 255) ; 254 est inclus par `ext/items176`.
+- Modules des règles : `MODULES` de `tools/dc/regles250.py` (251, 252, 253, 255, 288 à 291) ; 254 est inclus par `ext/items176`.
 
 ## Usage dans un module
 
@@ -82,12 +82,12 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 19 | Tekker : grind d'une arme rare gardé | Objets | 253 | 8C19D198 tekker_adjust_grind | faite (doc 373) |
 | 20 | Antidote et antiparalysie refusés hors maladie | Objets | 254 | 8C1C93B8 item_test_usage_flags (copie ext179) | faite (doc 374) |
 | 21 | Scape Doll : PV et PT pleins | Objets | 255 | 8C02AD64 player_use_scape_doll | faite (doc 375) |
-| 22 | (libre) | Objets | | | |
-| 23 | (libre) | Objets | | | |
-| 24 | (libre) | Objets | | | |
-| 25 | (libre) | Objets | | | |
-| 26 | (libre) | Objets | | | |
-| 27 | (libre) | Objets | | | |
+| 22 | Soins des Monomate à Difluid selon la difficulté | Objets | 288 | 8C2584D8 TItemObjHpRecover::v42, 8C258958 TItemObjTpRecover::v42 | faite (doc 400) |
+| 23 | Arme rare trouvée : pas de grind | Objets | 289 | 8C219200 item_drop_create_rare_item | faite (doc 401) |
+| 24 | Arme rare trouvée toujours non identifiée | Objets | 289 | 8C219594 item_drop_set_unidentified_flag | faite (doc 401) |
+| 25 | Rares vendus 10 mésètes (non identifiée : 1) | Objets | 290 | 8C164128 entity_item_get_price (vente seule) | faite (doc 402) |
+| 26 | Invincibilité du mag : 900 images au plus | Objets | 291 | 8C07DD04 mag_invincibility_start | faite (doc 403) |
+| 27 | Mag, « PV bas » : PV < 10 % et coup ≥ 20 % des PV max | Objets | 291 | 8C07E398 mag_check_activation_triggers | faite (doc 403) |
 | 28 | (libre) | Objets | | | |
 | 29 | (libre) | Objets | | | |
 | 30 | (libre) | Objets | | | |

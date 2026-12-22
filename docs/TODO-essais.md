@@ -358,6 +358,26 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
       Octet 8C2B7D54 à 0 → ils s'emploient toujours (gaspillés).
 - [ ] Règle 21 (phase 255, doc 375) : Scape Doll. En Ultimate hors quête, avec une Scape Doll, mourir sur le terrain :
       retour avec PV et PT pleins (au lieu de 1 PV). Octet 8C2B7D55 à 0 → 1 PV.
+Phases 288 à 291 : images `../scratch/p288/defaut/gdi/disc.gdi` (gc) et
+`../scratch/p288/ep/gdi/disc.gdi`.
+- [ ] Règle 22 (phase 288, doc 400) : soins selon la difficulté. Difficulté en 8C480EC0 (mot, 0 à 3). En Ultimate, un
+      Monomate rend 200 PV, un Dimate 500 (Ver.2 : 400), un Monofluid 150 PT, un Difluid 350. En Hard : 120, 300, 100,
+      250 (Ver.2 : 80, 200, 75, 200 avec les fiches GC). Lire les PV avant et après l'usage. Octet 8C2B7D56 à 0 → Ver.2.
+- [ ] Règles 23 et 24 (phase 289, doc 401) : arme rare trouvée. Faire tomber une arme rare d'un groupe de 1 à 12 (DB's
+      SWORD 01xx, FLOWEN'S SWORD 02xx, DARK BRIDGE 0B07…) : nom « ???? » (non identifiée) ; chez le tekker, grind +0
+      (règle 19). En RAM, l'objet tombé : data1[3] (grind) = 0, bit 0x80 de data1[4] mis. Octet 8C2B7D58 à 0 → une rare de groupe 1 à 12 tombe identifiée ; 8C2B7D57 à 0 → grind
+      tiré au sort (+1 à +3 possibles), à voir après identification.
+- [ ] Règle 25 (phase 290, doc 402) : vente des rares. Boutique d'armes, « vendre » : une arme ou un bouclier rare
+      (étoiles >= 9) affiché à 10 mésètes, une arme non identifiée à 1. Les prix d'achat des armes rares de la boutique
+      (DARK BRIDGE…, phase 176) inchangés. Octet 8C2B7D59 à 0 → formule complète (et 0 pour une non identifiée).
+- [ ] Règle 26 (phase 291, doc 403) : invincibilité du mag. Mag dont un déclencheur donne l'invincibilité (voir sa
+      fiche) : elle dure toujours 900 images (30 s : la formule compte 30 images par seconde). Au déclenchement, lire
+      le mot +0x21C du mag et le minuteur du joueur (+0x5C8) : 900. Octet 8C2B7D5A à 0 → 1 200 à 4 380.
+- [ ] Règle 27 (phase 291, doc 403) : « PV bas » du mag. Un mag à effet sur PV bas : il ne part que sur un coup qui
+      fait perdre au moins 20 % des PV max et laisse moins de 10 % ; descendre lentement sous 9 % ne le déclenche plus.
+      Table des PV suivis : 8 × (mag, PV), mots, en 8CFD43AC (image defaut ; ep : 8CFD338C), compteur juste après.
+      Octet 8C2B7D5B à 0 → Ver.2 (PV max / PV > 10).
+- Photons en pile de 99 (phase 292, doc 404) : non faits, rien à essayer.
 
 ## Équilibrage GC (phases 257 à 259, docs 377 à 379)
 

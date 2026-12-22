@@ -1,11 +1,13 @@
 // Phase 197 (docs/dc/317-ressources-par-etage.md) : en jeu libre de l'épisode 2, ne charger que les ennemis de l'épisode 1
-// dont l'étage a besoin.
+// dont l'étage a besoin. Phase 315 (docs/dc/435-tas-quetes-jungle.md) : aussi dans les quêtes de l'épisode 2.
 //
 // La zone 0x12 charge sept classes d'ennemis de l'épisode 1 (recopiées de la zone 0x11 du DC : Hildebear, Grass Assassin et
 // son ombre, Evil Shark, Sinow Beat, Delsaber, Chaos Bringer), puis les nôtres (liste ext154_enemy_assets). Hors Temple et
 // Vaisseau, aucun étage ne s'en sert : leurs modèles prennent ~0,9 Mo de tas (doc 317a). Les placements de l'étage, déjà en
 // mémoire (map_enemy_sets, rangés par étage), disent lesquelles garder ; les autres paires sont sautées.
-// Ailleurs (épisode 1, quêtes, bataille, défi, autres zones) : la fonction du jeu, telle quelle.
+// En quête, quest_dat_load a recopié les placements du .dat avant le premier étage ; tout ennemi de la zone (vagues .evt,
+// opcode 8B) naît d'un placement de l'étage courant (doc 435 §2).
+// Ailleurs (épisode 1, bataille, défi, autres zones) : la fonction du jeu, telle quelle.
 // Levier D (fin du fichier) : hors ligne, plus de tampon d'enregistrement des démos (128 Ko).
 // @flags -O4
 
@@ -31,6 +33,7 @@ void area_release_enemy_assets(long area);               // 8C03C758
 
 #define ZONE_EP2 0x12
 #define FREE_EP2 3
+#define QUEST_EP2 2                                      // quête à zones >= 0x12 (phase 148)
 #define MAX 48
 
 // chargement des classes de l'épisode 1 -> bit de ext197_keep
@@ -80,7 +83,8 @@ long ext197_bit(unsigned long load) {                    // bit de la classe, -1
 }
 
 void ext197_load(long area) {
-    if (area != ZONE_EP2 || quest_floor_maps_active != FREE_EP2 || current_floor >= 18) {
+    if (area != ZONE_EP2 || (quest_floor_maps_active != FREE_EP2 && quest_floor_maps_active != QUEST_EP2)
+        || current_floor >= 18) {
         area_load_enemy_assets(area);
         return;
     }

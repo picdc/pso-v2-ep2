@@ -1373,3 +1373,16 @@ Doc : `docs/dc/425-cameras-q201.md`.
 - Flycast, par l'entrée du comptoir (drapeau 0x225 posé en mémoire) : avant, arrêt sur une exception SH4 ; après, Labo,
   étages 5, 6 et 7 chargés (placés par écriture mémoire, pas à pied).
 - Seul `LABO431_J.DAT` change (32 828 -> 32 812 octets) parmi les fichiers de quêtes de l'image.
+
+## Phase 315 — Classes Ep1 selon les placements aussi en quête ; q494 dans l'image (2026-12-22)
+
+Doc : `docs/dc/435-tas-quetes-jungle.md`. Spec : `specs/315-tas-quetes-jungle/spec.md`.
+- Vérifié : en quête, `quest_dat_load` a recopié les placements avant le premier étage (code ; Flycast, Labo 434 : 125
+  placements à l'étage 5, dont 17 Sinow Berill, Sinow Beat gardé, 7 Sinow Berill créés et vivants).
+- Vérifié : au DC, tout ennemi naît d'un placement de l'étage courant (4 appelants de `enemy_create_table_find`, opcode 8B
+  compris). Aucun 8B dans les scripts de l'image ; q222 (hors image) : deux, sans effet hors placements.
+- `ext197_load` vaut aussi pour `quest_floor_maps_active` 2 (deux lignes, code de Lieux). Gain en quête : 282 Ko par étage de
+  jungle sans classe Ep1, 158 Ko avec Sinow Beat.
+- q494 : Jungle Est 15 040 -> 297 344 octets libres ; neuf étages chargés, une vague de l'étage 7 vue. q494 dans `ORDER`.
+- Labo, q201, q216, q239 identiques à l'octet (135 fichiers).
+- Rebase sur master b937796 ; image reconstruite, contrôle OK. Suite : 1003 tests, 0 échec, 17 sautés.

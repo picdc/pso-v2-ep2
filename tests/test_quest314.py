@@ -22,8 +22,8 @@ class Q494(unittest.TestCase):
 
     def test_listes(self):
         q = self.q
-        self.assertEqual(q.ORDER, [216, 239])
-        self.assertEqual(q.PENDING, [494])                                  # tas de la Jungle Est (doc 434)
+        self.assertEqual(q.ORDER, [216, 239, 494])                          # phase 315 : ext197 en quête (doc 435)
+        self.assertEqual(q.PENDING, [])
         self.assertEqual(q.KEEP_314, [0x00DE, 0x020F])
         self.assertEqual(set(q.SKIP_314), {0x0225, 0x0226})
         self.assertEqual(q.KEEP, q.KEEP_313 + q.KEEP_314)

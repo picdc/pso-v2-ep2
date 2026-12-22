@@ -42,7 +42,7 @@ aussi F940 (le chat), une fois.
 | F908 | 2 | fadd registres (801E8EC4) | gestionnaire |
 | F909, F90B | 18, 22 | fadd, fsub immédiat (801E8E90, 801E8E28) | gestionnaires |
 | F928 | 3 | quatre registres = présence des joueurs 0 à 3 (801E7DDC) | gestionnaire |
-| F8DB | 2 | point d'un trajet (table de données, temps) vers 4 registres (801E98B0) | **sans effet** (caméra) |
+| F8DB | 2 | point d'un trajet (table de données, temps) vers 4 registres (801E98B0) | **F8E8** (phase 305, doc 425) ; retiré avant, ce qui bloquait la scène |
 | F8C7, F8C8, F8DA, F8DD, F8F1 | 1 chacun | effets ponctuels (801E9FDC, 801E9FAC, 801E9BEC, 801E99F0, 801EBBA4) | **sans effet** si visuels ; vérifiés en phase |
 | F91B, F91C | 6, 5 | autour des scènes : sous-système du joueur +0x550 (801AF4B8, 801AF468) | **sans effet** à vérifier |
 | F94C | 1 | particule sur une entité, avec hauteur (801F0BB0) | **sans effet** (visuel) |

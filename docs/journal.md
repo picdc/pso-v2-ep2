@@ -1355,3 +1355,10 @@ Doc : `docs/dc/434-q494-image.md`. Spec : `specs/314-q494-image/spec.md`.
   236 Ko à 1,1 Mo ailleurs. Seuil 150 Ko : q494 hors de l'image (`quest320.PENDING`).
 - Proposé : étendre la phase 197 (classes Ep1 selon les placements) aux quêtes de la zone 0x12. Décision attendue.
 - Image : Labo, q201, q216, q239 et menus identiques à la 313 ; seule l'extension change (marge 138 944, inchangée).
+
+## Phase 305 — Les quatre caméras de q201 (2026-12-22)
+
+Doc : `docs/dc/425-cameras-q201.md`.
+- Caméras fixes sur des registres flottants : F8D4 pour toutes les quêtes, plus seulement celles de la phase 320.
+- Trajet de caméra F8DB porté (opcode DC F8E8) : la scène qui l'emploie ne finissait jamais.
+- Somme de q201 changée, le Labo inchangé. Vu dans Flycast.

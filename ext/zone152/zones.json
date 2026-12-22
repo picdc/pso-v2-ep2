@@ -254,6 +254,18 @@
  ],
  "edits": [
   {
+   "at": "8C09F49A",
+   "expect": "4108 D022 4100 0E1E",
+   "value": "0009 D022 0009 6E02",
+   "comment": "TSceneSora_load_assets : map_variations[zone] (hors du tableau pour la zone 0x12, toujours 0) -> variante courante (phase 306)"
+  },
+  {
+   "at": "8C09F528",
+   "expect": "23C0 8C4F",
+   "value": "C908 8C45",
+   "comment": "TSceneSora_load_assets : constante map_variations -> current_map_variation (8C45C908, posée juste avant par scene_load_area_files)"
+  },
+  {
    "at": "8C1A9F28",
    "expect": "E011",
    "value": "E012",

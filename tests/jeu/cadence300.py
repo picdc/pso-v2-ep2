@@ -11,6 +11,7 @@ Sortie : DIR/NOM-COTE.json = {monstres: [...], releves: [[trame, pv, x, y, z, at
 """
 import argparse
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -28,7 +29,8 @@ def gc(a):
     def releve(c, j, cible, mons, ecart, trames, pv=B.PV_ESSAI, **_k):
         m, G = c.mem, B.GC
         x, y, z = struct.unpack(">3f", m.lire(cible + G["pos"], 12))
-        m.ecrirev([(j + G["pos"], struct.pack(">3f", *(a.pose or (x + ecart, y + 1, z)))), (j + G["pvmax"], struct.pack(">H", pv)),
+        depart = a.pose or (x + ecart, y + 1, z)
+        m.ecrirev([(j + G["pos"], struct.pack(">3f", *depart)), (j + G["pvmax"], struct.pack(">H", pv)),
                    (j + G["salle_joueur"], m.lire(cible + G["salle"], 2)), (j + G["pv"], struct.pack(">H", pv))])
         zones = [(B.GC_TRAMES, 4), (j + G["pv"], 2), (j + G["pos"], 12), (j + G["attaquant"], 2)]
         zones += [(j + G["phase"], 2)]
@@ -50,11 +52,17 @@ def gc(a):
                         struct.unpack(">H", r[4])[0], struct.unpack(">i", r[fin_z])[0]])
             if hp < pv:
                 m.ecrire(j + G["pv"], struct.pack(">H", pv))
+            if a.recaler and rel[-1][9] not in (13, 14) and math.dist(depart[::2], rel[-1][2:5:2]) > a.recaler:
+                m.ecrire(j + G["pos"], struct.pack(">3f", *depart))
             time.sleep(0.1)                  # le relais arrête Dolphin pendant une lecture : sans pause, le jeu n'avance plus
         sortie["releves"] = rel
         return [[x[0], pv - x[1], f"{x[5]:04x}", None, None] for x in rel if x[1] < pv], k
 
     B.gc_coups = releve
+    if a.hz60:                               # phase 306 : 60 images par seconde, comme le DC
+        import pas301
+        ville = B.gc_ville
+        B.gc_ville = lambda c, e: (pas301.gc_60hz(c), ville(c, e))
     ns = argparse.Namespace(nom=f"cadence-{a.nom}", carte=a.carte, iso=a.iso, coeurs=a.coeurs, dolphin=a.dolphin,
                             ecran_gc=a.ecran, episode=a.episode, etage=a.etage, difficulte=a.difficulte, essais=1, variante=a.variante,
                             position=a.position, joueur=a.joueur, trames=a.trames, frappe=0, ecart=a.ecart, pv=a.pv)
@@ -87,7 +95,9 @@ def dc(a):
             return dict(charge=charge, monstres=[], releves=[])
         cible = mons[0][0]
         x, y, z = struct.unpack("<3f", p.lire(cible + D["pos"], 12))
-        B.dc_ecrire(p, j + D["pos"], struct.pack("<3f", *(a.pose or (x + a.ecart, y + 1, z))))
+        depart = a.pose or (x + a.ecart, y + 1, z)
+        B.dc_ecrire(p, j + D["pos"], struct.pack("<3f", *depart))
+        dep = ",".join(str(v) for v in struct.unpack("<3I", struct.pack("<3f", *depart)))
         for w in a.essai_mot or []:          # essai seulement : mot de 16 bits du code écrit en mémoire (ADR=VAL)
             adr, val = (int(x, 16) for x in w.split("="))
             p.lua(f"flycast.memory.write16({adr},{val})")
@@ -109,6 +119,10 @@ def dc(a):
                 s = s..';'..m.read16(o + {D['id']})..','..f..','..f32(o + {D['pos']})..','..f32(o + {D['pos']} + 4)..','..f32(o + {D['pos']} + 8)
               end
               t[#t+1] = s
+              local ph, dx, dz = m.read16({j + D['phase']}), f32({j + D['pos']}) - ({depart[0]}), f32({j + D['pos'] + 8}) - ({depart[2]})
+              if {a.recaler} > 0 and ph ~= 13 and ph ~= 14 and dx * dx + dz * dz > {a.recaler} ^ 2 then
+                for i, v in ipairs({{{dep}}}) do m.write32({j + D['pos']} + 4 * (i - 1), v) end
+              end
               if av > 0 and hp < {a.soin} then m.write16({j + D['pv']}, av) end
             end
             if k >= {a.trames} then return true, table.concat(t, ' ') end
@@ -144,6 +158,8 @@ def main():
     ap.add_argument("--gdi")
     ap.add_argument("--essai-mot", action="append", help="DC, essai : ADR=VAL (hex), mot de 16 bits écrit en RAM avant le relevé")
     ap.add_argument("--pose", type=liste(float), help="position du joueur face aux monstres (défaut : cible + ecart)")
+    ap.add_argument("--recaler", type=float, default=0, help="remet le joueur au départ quand il s'en éloigne de plus (0 : jamais)")
+    ap.add_argument("--hz60", action="store_true", help="GC : mode 60 Hz, choisi au démarrage")
     ap.add_argument("--fiche", help="DC : fiche-gc.bin du banc, recopiée sur le personnage")
     ap.add_argument("--iso", default=str(B.dolphin.ISO))
     ap.add_argument("--carte", default=str(B.P220 / "carte-gc"))

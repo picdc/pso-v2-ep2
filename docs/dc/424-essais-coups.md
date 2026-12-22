@@ -23,7 +23,7 @@ C'est une correction, pas un arrêt : un `case` ajouté marche. Le test échoue 
 - DC : `tech_get_level_params` (8C0ADF80, cas 16) donne une portée et un nombre de cibles nuls jusqu'au niveau 2. Le verrouillage
   (`LockOn_configure_entry_for_action`, 8C0D98CC) les recopie : la liste de cibles du lancer est vide.
 - GC : même fonction (8022D45C, cas 0x10). Cibles nulles au **niveau 1 seulement** ; portée 60 à tous les niveaux (table 804CC5BC). Lu dans
-  le code et dans `PsoV3.dol`, pas joué dans Dolphin.
+  le code et dans `PsoV3.dol` ; vu dans Dolphin en phase 306 (doc 426 §3).
 - Correction : 8C0D98CC est recompilée de sa preuve ; `ext239_params` ajuste portée et cibles d'Anti si la règle 3 est active.
 - **Choix à connaître** : la portée est d'au moins 60 dès le niveau 2. Les niveaux 3 et 4 du DC (15 et 30) et le niveau 5 (45) montent donc aussi à
   60, la valeur du GC ; sinon Anti 2 porterait plus loin qu'Anti 3. Au-delà, la portée du DC, plus grande (jusqu'à 420), est gardée.

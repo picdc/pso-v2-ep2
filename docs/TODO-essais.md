@@ -473,7 +473,7 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
 
 ## q201 « Dream Messenger » (phase 248, doc 363)
 
-- [ ] Opcodes GC laissés sans effet au DC : F8DB (trajet de caméra, 2), F8C7, F8C8, F8DA, F8DD, F8F1 (1 chacun), F91B et F91C
+- [ ] Opcodes GC laissés sans effet au DC : F8C7, F8C8, F8DA, F8DD, F8F1 (1 chacun), F91B et F91C
       (6 et 5, autour des scènes), F94C (particule sur une entité). Vérifier en jeu qu'aucun ne bloque la quête.
 - [ ] Flottants (F8BF à F8C2) : le compteur par pas de 0,1 et 0,2 (étiquettes vers 0x6C9E du GC) mène aux bonnes branches.
 - [ ] `sync_register2` du Labo : le GC empile une valeur (0 ou 1), le DC lit son 2e argument comme un numéro de registre.
@@ -687,3 +687,8 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
       used here. » (à vérifier au GC). Côte de nuit : pas vu._
 - [x] Zoom L / R dans la carte : aide et boussole restent en place.
       _Vu dans Flycast, phase 312 (doc 432), Forêt 1 : L agrandit, R réduit ; titre, aide et boussole en place._
+
+## Caméras de q201 (phase 305, doc 425)
+
+- [x] Agent, Flycast : les quatre caméras aux bonnes coordonnées ; la scène du trajet finit et rend la caméra.
+- [ ] q201 jouée en entier : scènes à leur moment, comparées au GC.

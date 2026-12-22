@@ -119,6 +119,20 @@
    "expect": "00000000",
    "target": "ext248_op_p_dead_reg",
    "comment": "opcode F8C4 : p_dead, joueur dans un registre"
+  },
+  {
+   "kind": "word",
+   "at": "8C324508",
+   "expect": "00000000",
+   "value": "8C16CA24",
+   "comment": "opcode F8E8 : décodeur B B W"
+  },
+  {
+   "kind": "word",
+   "at": "8C32450C",
+   "expect": "00000000",
+   "target": "ext248_op_path",
+   "comment": "opcode F8E8 : path (phase 305)"
   }
  ]
 }

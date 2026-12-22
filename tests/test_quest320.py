@@ -10,7 +10,6 @@ from test_zone216 import FMTS, GC, L, REGSP, REGS, W, build
 
 QUESTS = DECOMP / "tools" / "external" / "pso-solo-enhancement" / "newserv" / "system" / "quests"
 ROM = DECOMP / "build" / "baserom.bin"
-Q201 = "fab7f696467cd58aa9f8335aada34aa67604508a"           # traduction de q201 avant la phase 320 (inchangée)
 FMTS320 = {**FMTS, 0x08: ("BB", 0), 0xF1: ("L", 0), 0xB0: ("LL", 0), 0x5A: ("S", 0)}
 F = lambda v: struct.pack("<f", v)                       # noqa: E731
 FB = lambda v: struct.unpack("<I", F(v))[0]              # noqa: E731
@@ -59,7 +58,7 @@ class Traducteur(unittest.TestCase):
         self.assertEqual(t.report["retirés"], {"particle2": 1, "enable_keyword_detect": 1})
 
     def test_camera_flottante(self):
-        """fleti_fixed_camera sur des registres flottants (phase 320 seulement) -> F8D4 base, masque ; fleti -> bits."""
+        """fleti_fixed_camera sur des registres flottants -> F8D4 base, masque ; fleti -> bits."""
         g = GC().label(0).raw(0xF9, 0x04, 61, F(-1975.0), 0xF9, 0x0A, 61, 62, 0x4A, 61, 0xF8, 0xD6, 0x01)
         c = bytes(translate(g).code)
         self.assertEqual(c, bytes([0x09, 61]) + L(FB(-1975.0)) + bytes([0xF8, 0xC9, 61, 62, 0xF8, 0xD4, 61, 0b11, 0x01]))
@@ -76,7 +75,7 @@ class Traducteur(unittest.TestCase):
     def test_manifeste(self):
         man = json.loads((REPO / "ext" / "quest320" / "ext.json").read_text())
         hooks = {h["at"]: h.get("value", h.get("target")) for h in man["hooks"]}
-        ops = [op for op in q().NEW_OPS if op >= 0xF8C5]
+        ops = [op for op in q().NEW_OPS if 0xF8C5 <= op < 0xF8D7]   # F8D7.. : ext/quest323 (tests/test_quest323.py)
         self.assertEqual(ops, list(range(0xF8C5, 0xF8D7)))
         for op in ops:
             _n, _f, han, dec = q().NEW_OPS[op]
@@ -89,10 +88,6 @@ class Traducteur(unittest.TestCase):
 class Quetes(unittest.TestCase):
     def setUp(self):
         self.f = tool("zone144").op_formats(ROM.read_bytes())
-
-    def test_q201_inchangee(self):
-        t = q().translate(q().gc_quest((QUESTS / "events" / "q201-gc-e.bin").read_bytes()), self.f)
-        self.assertEqual(digest(t), Q201)
 
     def test_trois_quetes(self):
         """Relues sans opcode inconnu ; blocs de données ; opcodes du GC seul tous traduits."""

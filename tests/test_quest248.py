@@ -22,6 +22,8 @@ LABO = {
     433: "a316ec3fb988503237d0f4f6ae9070c0f239c114", 434: "a616a4046b76c935a12195c62cc0a70512a5692f",
     435: "607effe32240067aa327a0900a7aa302ae398fe4", 436: "c0424fefccc2baf3f97f3e4a438f8999f26fc171",
     437: "55c560ca344301b9b3ce77f0798017884c0b4cd5", 438: "fa89e2aa30437e83da9c91368d7079aa100c9211"}
+# q201 : somme changée par la phase 305 (doc 425 : quatre caméras en flottants, trajet F8E8) ; avant : fab7f696467cd58aa9f8335aada34aa67604508a.
+Q201 = "7219d6fcbf488651b0b1d3f16dfe6fba39ed0ee1"
 FMTS248 = {**FMTS, 0x08: ("BB", 0), 0xEF: ("LL", 0), 0x6A: ("LL", 0)}
 F = lambda v: struct.pack("<f", v)                       # noqa: E731
 
@@ -63,12 +65,13 @@ class Traducteur(unittest.TestCase):
                          + bytes([0xF8, 0xBF, 6, 5, 0x09, 7]) + L(3) + bytes([0x01]))
 
     def test_pile_let_presence(self):
-        """0x42, 0x43 -> F8BD, F8BE ; F903 -> let ; F928 -> F8C3 ; F8DB (trajet de caméra) retiré avec ses empilements."""
+        """0x42, 0x43 -> F8BD, F8BE ; F903 -> let ; F928 -> F8C3 ; F8DB (trajet) -> F8E8 a, o, étiquette."""
         g = GC().label(0).raw(0x42, 9, 0x43, 10, 0xF9, 0x03, 11, 12, 0xF9, 0x28, 20, 0x48, 1, 0x48, 2, 0x48, 3, 0x48, 4,
                               0x4A, 95, 0x4B, W(0), 0xF8, 0xDB, 0x01)
         t = translate(g)
-        self.assertEqual(bytes(t.code), bytes([0xF8, 0xBD, 9, 0xF8, 0xBE, 10, 0x08, 11, 12, 0xF8, 0xC3, 20, 0x01]))
-        self.assertEqual(t.report["retirés"], {"camera_path_point": 1})
+        self.assertEqual(bytes(t.code), bytes([0xF8, 0xBD, 9, 0xF8, 0xBE, 10, 0x08, 11, 12, 0xF8, 0xC3, 20,
+                                                 0xF8, 0xE8, 1, 95, 0, 0, 0x01]))
+        self.assertEqual(t.report["neufs"]["camera_path_point"], 1)
 
     def test_registres_a_l_execution(self):
         """sync_register2 n, registre -> EF n, r ; p_dead r, registre -> F8C4 r, q."""
@@ -83,11 +86,11 @@ class Traducteur(unittest.TestCase):
         man = json.loads((REPO / "ext" / "quest248" / "ext.json").read_text())
         hooks = {h["at"]: h.get("value", h.get("target")) for h in man["hooks"]}
         for op, (_n, f, han, dec) in q().NEW_OPS.items():
-            if op == 0xF8BC or op > 0xF8C4:                    # F8C5.. : ext/quest320 (tests/test_quest320.py)
+            if op == 0xF8BC or 0xF8C4 < op != 0xF8E8:          # F8C5.. : ext/quest320 (tests/test_quest320.py) ; F8E8 : phase 305
                 continue
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))
-        self.assertEqual(len(hooks), 16)
+        self.assertEqual(len(hooks), 18)
 
 
 @unittest.skipUnless((QUESTS / "events" / "q201-gc-e.bin").exists() and ROM.exists(), "quêtes newserv ou image absentes")
@@ -105,8 +108,11 @@ class Quetes(unittest.TestCase):
         self.assertGreater(q().check(bytes(t.code), t.labels, f, t.data), 5000)
         self.assertEqual(len(t.data), 6)
         self.assertEqual(set(t.report["neufs"]), {"fadd", "faddi", "fsubi", "ftoi", "get_players_present", "stack_pop",
-                                                  "stack_push", "p_dead (joueur dans un registre)"})
-        self.assertEqual(t.report["retirés"]["camera_path_point"], 2)
+                                                  "stack_push", "p_dead (joueur dans un registre)", "fixed_camera_f",
+                                                  "camera_path_point"})
+        self.assertEqual((t.report["neufs"]["fixed_camera_f"], t.report["neufs"]["camera_path_point"]), (4, 2))
+        self.assertNotIn("fleti_fixed_camera", t.report["remplacés"])
+        self.assertEqual(digest(t), Q201)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -142,6 +148,46 @@ class Gestionnaires(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<4i", r, 4 * 20), (0, 0, 0, 0))
         s2 = Script().w32(REGSP, REGS).fill(REGS, 0, 0x400).call(f("players"), 20, keep=False).dump(REGS, 0x400)
         self.assertEqual(struct.unpack_from("<4i", self.run_(s2, 0x8C400000)[0], 4 * 20), (1, 1, 1, 1))
+
+    def path(self, pts, speed, time, loop, off=1):
+        """F8E8 sur la table pts, posée à une adresse non alignée : (point, fin)."""
+        code, labels = 0x8C500000, 0x8C510000
+        s = Script().w32(REGSP, REGS).fill(REGS, 0, 0x400).w32(0x8C4EBF00, code).w32(0x8C4EBF04, labels).w32(labels + 4 * 7, off)
+        s.data(code + off, b"".join(struct.pack("<4f", *p) for p in pts))
+        s.data(REGS + 4 * 91, struct.pack("<iffi", len(pts), speed, time, loop)).w32(REGS + 4 * 98, 9)
+        s.call(self.sym["ext248_op_path"], 91, 95, 7, keep=False).dump(REGS + 4 * 95, 16)
+        r = struct.unpack("<3fi", self.run_(s)[0])
+        return r[:3], r[3]
+
+    def near(self, a, b):
+        for x, y in zip(a, b):
+            self.assertAlmostEqual(x, y, delta=0.02)
+
+    def test_305_trajet(self):
+        """Point à la distance vitesse x temps ; au bout : dernier point et 1 ; en boucle : retour au premier point."""
+        pts = [(0, 0, 0, 10), (10, 0, 0, 20), (10, 20, 0, 22.3607)]
+        for t, want, end in ((0, (0, 0, 0), 0), (16, (8, 0, 0), 0), (40, (10, 10, 0), 0), (59, (10, 19.5, 0), 0), (60, (10, 20, 0), 1),
+                             (500, (10, 20, 0), 1)):
+            p, e = self.path(pts, 0.5, t, 0)
+            self.near(p, want)
+            self.assertEqual(e, end, t)
+        p, e = self.path(pts, 1.0, 30 + 11.18035, 1)             # temps tronqué à 41 : 11 sur le segment de retour
+        self.near(p, (10 - 10 * 11 / 22.3607, 20 - 20 * 11 / 22.3607, 0))
+        self.assertEqual(e, 0)
+        self.assertEqual(self.path(pts[:1], 1.0, 1, 0), ((0, 0, 0), 0))
+
+    @unittest.skipUnless((QUESTS / "events" / "q201-gc-e.bin").exists(), "quêtes newserv absentes")
+    def test_305_tables_q201(self):
+        """Les deux trajets de q201 : le 4e mot est bien la longueur du segment suivant ; parcours jusqu'au bout."""
+        g = q().gc_quest((QUESTS / "events" / "q201-gc-e.bin").read_bytes())
+        for label in (756, 773):
+            pts = list(struct.iter_unpack("<4f", bytes(g.code[g.labels[label]:g.labels[label] + 24 * 16])))
+            for a, b in zip(pts, pts[1:]):
+                self.assertAlmostEqual(a[3], sum((x - y) ** 2 for x, y in zip(a[:3], b)) ** 0.5, delta=0.05)
+            self.near(self.path(pts, 0.25, 0, 0)[0], pts[0][:3])
+            p, e = self.path(pts, 0.25, 1e5, 0)
+            self.near(p, pts[-1][:3])
+            self.assertEqual(e, 1)
 
 
 if __name__ == "__main__":

@@ -8,13 +8,20 @@
 //   F8C2 fsubi a v  (GC F90B, 801E8E28) : flottant R[a] -= v.
 //   F8C3 players r  (GC F928, 801E7DDC) : R[r..r+3] = 1 si le joueur 0..3 existe, sinon 0.
 //   F8C4 p_dead r q (GC 0x6A, joueur empilé depuis un registre) : qop_6A_p_dead(r, R[q]) ; au DC l'identifiant est en ligne.
+//   F8E8 path a o l (GC F8DB, 801E98B0 -> 8034CB84, phase 305, doc 425) : point d'un trajet. Table à l'étiquette l : points {x, y, z,
+//                     longueur du segment suivant}. R[a] = nombre de points, flottants R[a+1] = vitesse, R[a+2] = temps, R[a+3] =
+//                     boucle. Flottants R[o..o+2] = point ; R[o+3] = 1 une fois au bout (sans boucle), sinon 0.
 // La pile : 16 mots ; au-delà, l'empilement est ignoré et le dépilement rend 0 (le GC n'a pas de garde non plus).
 extern "C" {
 
 extern long *quest_registers;                            // 8C4EBF08
+extern unsigned char *quest_bytecode;                    // 8C4EBF00
+extern unsigned long *quest_label_offsets;               // 8C4EBF04
 void *get_player_by_id(unsigned long id);                // 8C021EF8
 void qop_6A_p_dead(unsigned long r, unsigned long id);
 // @sym 8C4EBF08 quest_registers
+// @sym 8C4EBF00 quest_bytecode
+// @sym 8C4EBF04 quest_label_offsets
 
 static long stack248[16];
 static long depth248;
@@ -53,6 +60,49 @@ void ext248_op_p_dead_reg(unsigned char r, unsigned char q) {
 void ext248_op_players(unsigned char r) {
     for (long k = 0; k < 4; k++)
         quest_registers[(unsigned char)(r + k)] = get_player_by_id(k) != 0;
+}
+
+// Mot d'une table du script : le bloc de données n'est pas aligné au DC (lecture par octets).
+static float path_word(unsigned char *table, long i) {
+    unsigned char *p = table + 4 * i;
+    unsigned long v = p[0] | p[1] << 8 | (unsigned long)p[2] << 16 | (unsigned long)p[3] << 24;
+    return *(float *)&v;
+}
+
+void ext248_op_path(unsigned char a, unsigned char o, unsigned long label) {
+    unsigned char *t = quest_bytecode + quest_label_offsets[(unsigned short)label];
+    long n = quest_registers[a], loop = quest_registers[(unsigned char)(a + 3)], k, i, j, laps, whole;
+    float total = 0.0f, dist, len;
+    long *end = &quest_registers[(unsigned char)(o + 3)];
+    *end = 0;
+    if (n < 2)
+        return;
+    for (k = 0; k < n; k++)
+        total += path_word(t, 4 * k + 3);
+    whole = (long)(loop ? total : total - path_word(t, 4 * n - 1));
+    if (whole <= 0)
+        return;
+    dist = *freg((unsigned char)(a + 1)) * (float)(long)*freg((unsigned char)(a + 2));
+    laps = (long)dist / whole;
+    if (!loop && laps) {
+        for (k = 0; k < 3; k++)
+            *freg((unsigned char)(o + k)) = path_word(t, 4 * (n - 1) + k);
+        *end = 1;
+        return;
+    }
+    dist -= (float)laps * total;
+    for (i = 0; i < n - 1; i++) {
+        len = path_word(t, 4 * i + 3);
+        if (dist <= len)
+            break;
+        dist -= len;
+    }
+    j = i == n - 1 ? 0 : i + 1;
+    len = path_word(t, 4 * i + 3);
+    for (k = 0; k < 3; k++) {
+        float from = path_word(t, 4 * i + k);
+        *freg((unsigned char)(o + k)) = len > 0.0f ? from + (path_word(t, 4 * j + k) - from) * dist / len : from;
+    }
 }
 
 }

@@ -123,11 +123,13 @@ NEW_OPS = {0xF8BC: ("get_player_room", "LB", "ext216_op_get_player_room", 0x8C16
            0xF8BF: ("ftoi", "BB", "ext248_op_ftoi", 0x8C16C730), 0xF8C0: ("fadd", "BB", "ext248_op_fadd", 0x8C16C730),
            0xF8C1: ("faddi", "BL", "ext248_op_faddi", 0x8C16C770), 0xF8C2: ("fsubi", "BL", "ext248_op_fsubi", 0x8C16C770),
            0xF8C3: ("players", "B", "ext248_op_players", 0x8C16C704),
-           0xF8C4: ("p_dead_reg", "BB", "ext248_op_p_dead_reg", 0x8C16C730)}
+           0xF8C4: ("p_dead_reg", "BB", "ext248_op_p_dead_reg", 0x8C16C730),
+           # phase 305 : point d'un trajet de caméra (F8D7..F8E0 : phase 323)
+           0xF8E8: ("camera_path", "BBW", "ext248_op_path", 0x8C16CA24)}
 # GC -> opcode neuf du DC (phase 248)
 GC_TO_NEW = {0x42: 0xF8BD, 0x43: 0xF8BE, 0xF902: 0xF8BF, 0xF908: 0xF8C0, 0xF909: 0xF8C1, 0xF90B: 0xF8C2, 0xF928: 0xF8C3}
 FLOAT_OPS = {0xF902: 1, 0xF908: None, 0xF909: 0, 0xF90B: 0}   # opcode -> rang du registre flottant lu (None : les deux)
-NO_EFFECT = {0xF8C7, 0xF8C8, 0xF8DA, 0xF8DB, 0xF8DD, 0xF8F1, 0xF91B, 0xF91C, 0xF94C}
+NO_EFFECT = {0xF8C7, 0xF8C8, 0xF8DA, 0xF8DD, 0xF8F1, 0xF91B, 0xF91C, 0xF94C}
 # Phases 320 à 322 (docs 440 à 442) : q216, q239, q494 (Côte de nuit, sans le chat). Formats en ligne : décodeurs de la table
 # GC 804C6E78 (801F2EEC = B W, les autres comme ci-dessus) ; arguments empilés : ceux de l'opcode DC de même numéro.
 # « an » dans writes : nombre de registres = argument n (stack_popm).
@@ -182,9 +184,9 @@ TWO_REGS = {0xF938, 0xB0}                                # deux registres lus ; 
 # Sans effet au DC (doc 440 §3) : registre écrit -> 0 (opcode -> rang de ce registre : entier en ligne, « pN » empilé)
 ZERO_OPS = {0xF8DE: 1, 0xF8ED: 1, 0xF940: "p0", 0xF941: "p1"}
 DROP_320 = {0xF8F3, 0xF92E, 0xF93E, 0xF93F}             # particule, statistiques du serveur, détecteur de mots
-# Caméra fixe (F8D6) des quêtes de la phase 320 : registres flottants (closure par let et F903) -> F8D4 base, masque des
-# registres qui tiennent les bits d'un flottant (les autres : entiers arrondis, comme au Labo). Le Labo et q201 n'ont aucun
-# opcode de la phase 320 : leur traduction ne change pas.
+# Caméra fixe (F8D6) : registres flottants (closure par let et F903) -> F8D4 base, masque des registres qui tiennent les bits
+# d'un flottant (les autres : entiers arrondis, comme au Labo). Le Labo n'a aucun opcode flottant : sa traduction ne change pas.
+# Phase 305 (doc 425) : q201 aussi (quatre caméras lisaient des bits de flottant comme des entiers).
 
 
 def float_closure(ins, regs):
@@ -599,8 +601,14 @@ def free_regs(ins, n):
 
 def float_registers(ins):
     """Registres lus ou écrits par un opcode flottant (F902, F908, F909, F90B) : un fleti y garde les bits du flottant."""
-    out = set()
+    out, pend = set(), []
     for _at, op, args in ins:
+        if op in PUSH:
+            pend.append(args[0])
+            continue
+        if op == 0xF8DB and len(pend) == 6:                 # phase 305 : trajet ; vitesse, temps, point écrit
+            out |= {pend[1], pend[2]} | {(pend[4] + k) & 0xFF for k in range(3)}
+        pend = []
         if op == 0xF902:
             out.add(args[1])
         elif op == 0xF908:
@@ -647,9 +655,7 @@ def translate(q, dc_formats, end_flag=None):
     success = None
     bubble = asked(ins)
     floors = floor_letis(ins, starts)
-    fregs = float_registers(ins)
-    if p320:
-        fregs = float_closure(ins, fregs)
+    fregs = float_closure(ins, float_registers(ins))
     dblocks = sorted(getattr(q, "data", {}).items())
     t.data = []                      # (offset DC, longueur) des blocs de données recopiés
     for at, op, args in ins:
@@ -749,13 +755,19 @@ def translate(q, dc_formats, end_flag=None):
             t.note("retirés", name)
         elif op == 0xF8D6:                                  # fleti_fixed_camera -> F1 leti_fixed_camera L
             (base,) = push_values(op, pend, "B", block, glob, t)
-            mask = sum(1 << k for k in range(6) if (base + k) & 0xFF in fregs) if p320 else 0
-            if mask:                                        # phase 320 : flottants -> F8D4 (ext/quest320)
+            mask = sum(1 << k for k in range(6) if (base + k) & 0xFF in fregs)
+            if mask:                                        # flottants -> F8D4 (ext/quest320)
                 t.emit(0xF8D4, base, mask)
                 t.note("neufs", "fixed_camera_f")
             else:
                 t.emit(0xF1, base)
                 t.note("remplacés", name)
+        elif op == 0xF8DB:                                  # phase 305 : point d'un trajet -> F8E8 (ext/quest248)
+            regs = [v for _k, v in pend]
+            if [k for k, _v in pend] != ["R"] * 4 + ["B", "W"] or regs[1:4] != [regs[0] + k for k in (1, 2, 3)]:
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            t.emit(0xF8E8, regs[0], regs[4], regs[5])
+            t.note("neufs", name)
         elif op == 0xF8D8:
             t.emit(0xF2)
             t.note("remplacés", name)

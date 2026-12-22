@@ -1344,3 +1344,10 @@ Doc : `docs/dc/424-essais-coups.md`.
 - Règles 5 et 6 sans défaut : coup fort égal au GC, PNJ allié, deux clients en ligne, règles de bataille.
 - `extension.py` : une table de sauts ajoutée par une modification vise la copie.
 - Carte au Labo : interdite aussi sur GC.
+
+## Phase 305 — Les quatre caméras de q201 (2026-12-22)
+
+Doc : `docs/dc/425-cameras-q201.md`.
+- Caméras fixes sur des registres flottants : F8D4 pour toutes les quêtes, plus seulement celles de la phase 320.
+- Trajet de caméra F8DB porté (opcode DC F8E8) : la scène qui l'emploie ne finissait jamais.
+- Somme de q201 changée, le Labo inchangé. Vu dans Flycast.

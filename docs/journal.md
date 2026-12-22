@@ -1413,6 +1413,6 @@ Doc : `docs/dc/443-quete-q222.md`. Code : `ext/quest323/`, `tools/dc/quest323.py
 - Répliques par PNJ : le DC n'a qu'une table commune ; une table de plus et le mot 8C10DA00.
 - Étage 15 du GC à 0xE : 0x10 est déjà la Côte de nuit. Progression par drapeaux 270 à 275, la branche d'origine de la quête.
 - La quête demande le drapeau 0x52 (Gal Gryphon vaincu).
-- Rebasée sur la 315 : image gc 36f0fa81… (marge 116 128), « contrôle : OK ». Traduction des autres quêtes inchangée.
+- Rebasée sur la 308 (fe20130) : image gc d44bb9f6… (marge 115 104), « contrôle : OK ». Traduction des autres quêtes inchangée.
 - Flycast : menu, scène du Labo, les six autres étages chargés ; au moins 392 Ko de tas libre (un compagnon au Vaisseau).
-- Défaut ouvert de la Côte de nuit, aussi avec q216 : le tampon de sommets déborde sur le tas (doc 443 §9).
+- Côte de nuit : le débordement du tampon de sommets, trouvé ici, est corrigé par la 308. Arrivée refaite : tas sain, interface visible.

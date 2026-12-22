@@ -123,6 +123,7 @@ void ext297_vider(void) {
     struct Ext296 *e = ext296_ext();
     memset(e->banque, 0, sizeof(e->banque));
     e->banque_n = 0;
+    memset(e->materiaux, 0, sizeof(e->materiaux));       // phase 298 : 8C17F34C refait les stats sans matériaux
     ext297_charger();
 }
 

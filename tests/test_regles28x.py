@@ -112,7 +112,7 @@ class Mags(Base):
 class Table(unittest.TestCase):
     def test_regles_22_a_27(self):
         used, _b = R.usages()
-        self.assertEqual(sorted(k for k in used if 22 <= k < 32), [22, 23, 24, 25, 26, 27])
+        self.assertEqual(sorted(k for k in used if 22 <= k < 28), [22, 23, 24, 25, 26, 27])
         for k in range(22, 28):
             self.assertTrue(R.table()[k]["etat"].startswith("faite"), k)
         self.assertEqual(R.problems(), [])

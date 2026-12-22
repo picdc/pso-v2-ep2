@@ -614,3 +614,28 @@ Une place : data1 (12 octets), identifiant (mot), data2 (mot), quantité (u16), 
 - [ ] Ancien `PSO______SYS` avec des objets en banque, « CONTINUE » : mêmes objets, bloc +0x10 et +0x14 à zéro avant le
       premier passage au comptoir. À la fermeture, +0x10 = le nombre.
 - [ ] En ligne (newserv) : déposer, retirer, sauver, se reconnecter : même banque.
+
+## Limite des matériaux, règle 28 (phase 298, doc 413)
+
+Images `../scratch/p297/298-defaut/gdi/disc.gdi` (gc) et
+`../scratch/p297/298-ep/gdi/disc.gdi`. Elles ont aussi la banque : un seul lancement suffit.
+
+| Adresse | gc | ep |
+|---|---|---|
+| compteurs, 6 octets (`_ext296_vif` + 0xD34) | 8CFDFB38 | 8CFDC7F8 |
+| bloc vivant (`_ext296_vif`) | 8CFDEE04 | 8CFDBAC4 |
+| tableau de banque (`_ext297_banque`) | 8CFDFC94 | 8CFDC958 |
+| `ext298_plein`, valeur attendue du mot 8C2B7D60 | 8CFBCCF4 | 8CFBCA54 |
+| règle 28 (octet, 1 par défaut) | 8C2B7D5C | idem |
+
+Ordre des compteurs : puissance, esprit, esquive, défense, chance, précision. Classe : [8C4EC4E0] +0x3A1 (0, 3, 6 : 250).
+Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est déjà grisé) et un sac avec des matériaux.
+
+- [ ] Prendre un matériau de puissance (030B00) : 1er octet + 1, ATP + 2, un objet de moins. Précision (030B06) : 6e
+      octet + 1. Chance (030B07) : 5e. PV et PT (030B03, 04) : rien ne bouge dans les six octets.
+- [ ] Humain, écrire `F9 00 00 00 00 00` (249) : le matériau s'emploie, le compteur passe à FA. Le suivant est grisé dans
+      le menu, « utiliser » est refusé, et le nombre dans le sac ne baisse pas. PV et PT : toujours permis.
+- [ ] Autre classe : même essai avec `95` (149), refus à 96.
+- [ ] À la limite, écrire 0 en 8C2B7D5C : le matériau s'emploie, le compteur ne monte plus. Remettre 1 : grisé.
+- [ ] Sauver, relancer, « CONTINUE » : mêmes compteurs.
+- [ ] En ligne à deux : l'autre joueur prend un matériau ; nos six octets ne bougent pas.

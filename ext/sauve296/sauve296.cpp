@@ -132,7 +132,7 @@ static void neuve(struct Ext296 *e, unsigned long drapeaux) {
     e->drapeaux = drapeaux;
 }
 
-// Limite GC de la somme des cinq compteurs (803368C4) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
+// Limite GC de la somme des compteurs, six ici (803368C4, doc 413) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
 long ext296_limite(long classe) {
     return (classe == 0 || classe == 3 || classe == 6) ? 250 : 150;
 }
@@ -144,7 +144,7 @@ static long part(long cur, long base, long pas) {
 
 // Compteurs d'un personnage qui n'en a pas : stats de la fiche moins celles de sa classe à son niveau (stats de base
 // et gains de la Ver.2 d'origine, comme char_file_set_level 8C027B60 : voir ext296_gains), divisées par le gain d'un matériau (2 ; 20 en
-// précision, ATA en dixièmes : TItemObjStatusUp 8C258C80). Somme des cinq premiers ramenée à la limite de la classe.
+// précision, ATA en dixièmes : TItemObjStatusUp 8C258C80). Somme des six ramenée à la limite de la classe (phase 298).
 void ext296_estimer(const unsigned char *d, unsigned char *m) {
     struct Stats7 s;
     const short *st = (const short *)(d + 0x34C);        // atp mst evp hp dfp ata lck
@@ -179,13 +179,11 @@ void ext296_estimer(const unsigned char *d, unsigned char *m) {
     n[MAT_DEFENSE] = part(st[4], s.dfp, 2);
     n[MAT_CHANCE] = part(st[6], s.lck, 2);
     n[MAT_PRECISION] = part(st[5], s.ata, 20);
-    somme = n[0] + n[1] + n[2] + n[3] + n[4];
+    somme = n[0] + n[1] + n[2] + n[3] + n[4] + n[5];
     lim = ext296_limite(cls);
     if (somme > lim)
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < 6; i++)
             n[i] = n[i] * lim / somme;
-    if (n[MAT_PRECISION] > 255)
-        n[MAT_PRECISION] = 255;
     for (i = 0; i < 6; i++)
         m[i] = (unsigned char)n[i];
     m[6] = m[7] = 0;

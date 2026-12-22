@@ -199,8 +199,8 @@ class Fonctions(unittest.TestCase):
             self.assertEqual(est(cls, lvl, st, bytes(plus))[0], est(cls, lvl, st, None)[0] - 5)
 
     def test_estimation(self):
-        """Compteurs estimés : (stat - base de la classe à son niveau) / 2 (/ 20 en ATA), au moins 0 ; somme des cinq
-        ramenée à la limite ; précision à part ; deux octets réservés à 0."""
+        """Compteurs estimés : (stat - base de la classe à son niveau) / 2 (/ 20 en ATA), au moins 0 ; somme des six
+        ramenée à la limite (phase 298, doc 413) ; deux octets réservés à 0."""
         for cls, lvl in ((0, 0), (3, 50), (4, 99), (8, 150), (5, 199)):
             b = self.base(cls, lvl)
             atp, mst, evp, hp, dfp, ata, lck = b
@@ -213,7 +213,7 @@ class Fonctions(unittest.TestCase):
         self.assertLessEqual(sum(got[:5]), 150)
         b = self.base(0, 80)                                                                 # HUmar : 250
         got = self.estimer(0, 80, (b[0] + 200, b[1], b[2] + 100, b[3], b[4] + 100, b[5] + 20 * 300, b[6] + 100))
-        self.assertEqual(got, bytes([100, 0, 50, 50, 50, 255, 0, 0]))                        # 250 tout juste ; précision bornée
+        self.assertEqual(got, bytes([45, 0, 22, 22, 22, 136, 0, 0]))                         # 250 et 300 de précision : 550
         self.assertEqual(self.estimer(12, 5, self.base(0, 5)), bytes(8))                    # classe hors table : 0
         self.assertEqual(self.estimer(0, 500, self.base(0, 199)), bytes(8))                 # niveau borné à 199
 

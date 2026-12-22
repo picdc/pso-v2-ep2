@@ -95,7 +95,7 @@ Décision de l'utilisateur : d'après les stats. Pour un personnage converti (ou
   `char_file_set_level` (8C027B60).
 - Compteur = (stat − base) / 2 pour ATP, MST, EVP, DFP, LCK ; (ATA − base) / 20 pour la précision (ATA en dixièmes ;
   +2 par matériau, `TItemObjStatusUp` 8C258C80). Négatif : 0.
-- Somme des cinq (sans la précision) bornée à la limite GC : 250 pour les humains (classes 0, 3, 6), 150 sinon.
+- Somme des six bornée à la limite GC (cinq, sans la précision, avant la phase 298 ; doc 413) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
   Au-delà, chaque compteur est réduit en proportion. Précision bornée à 255.
 - HP et TP ne sont pas comptés (ils ont leurs propres matériaux ; la limite GC ne les compte pas).
 

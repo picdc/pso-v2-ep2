@@ -1286,3 +1286,13 @@ Doc : `docs/dc/412-banque-200.md`. Code : `ext/banque297/` (19 détours), ajouts
 - Quête (8C15BAA0) : le compte faux du doc 271 est corrigé, et l'objet pris ne revient plus au comptoir suivant.
 - Liste de retrait de 200 lignes, mesurée : 34 688 octets de tas (11 744 avant). Elle tient.
 - Images : gc 3c73d548… (marge 126 976), ep 59216633… (marge 140 096), « contrôle : OK ». Pas vu en jeu.
+
+## Phase 298 — Règle 28 : limite des matériaux (2026-12-22)
+
+Doc : `docs/dc/413-limite-materiaux.md`. Code : `ext/regles298/`, un test de plus dans la copie de 8C1C93B8 (`ext/items176`). Test : `tests/test_regles298.py`.
+- 250 matériaux pour les humains, 150 pour les autres. À la limite : objet grisé, sans message, comme au GC ; jamais consommé.
+- Écart au GC : la précision compte dans la somme (six compteurs). L'estimation des personnages convertis suit.
+- Compteurs du joueur local seulement, hors bataille et défi. Ils suivent même avec la règle à 0.
+- Piège trouvé : un `case` ajouté à une preuve sans table de saut en crée une, que `extension.py` fait viser l'original.
+  Contourné par un `if` ; les images n'ont aucun autre cas.
+- Images : gc dc36dcc5… (marge 125 632), ep ae63bbc2… (marge 138 752), « contrôle : OK ». Pas vu en jeu.

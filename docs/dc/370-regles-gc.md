@@ -88,7 +88,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 25 | Rares vendus 10 mésètes (non identifiée : 1) | Objets | 290 | 8C164128 entity_item_get_price (vente seule) | faite (doc 402) |
 | 26 | Invincibilité du mag : 900 images au plus | Objets | 291 | 8C07DD04 mag_invincibility_start | faite (doc 403) |
 | 27 | Mag, « PV bas » : PV < 10 % et coup ≥ 20 % des PV max | Objets | 291 | 8C07E398 mag_check_activation_triggers | faite (doc 403) |
-| 28 | (libre) | Objets | | | |
+| 28 | Limite des matériaux : 250 humains, 150 autres | Objets | 298 | 8C1C93B8 item_test_usage_flags (copie ext179), 8C258C80 TItemObjStatusUp::v42, 8C028EF8 player_can_use_tool | faite (doc 413) |
 | 29 | (libre) | Objets | | | |
 | 30 | (libre) | Objets | | | |
 | 31 | (libre) | Objets | | | |
@@ -97,6 +97,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 
 - La zone 8C2B7D34 est classée « hypothèse » au doc 40 de decomp. Les vidages la montrent nulle en jeu ; aucun mot n'y
   pointe. Si un jour une règle se comporte mal sans raison, regarder d'abord si le jeu y écrit.
+- Le mot 8C2B7D60, juste après le bloc, est pris par la règle 28 (doc 413).
 - Le bloc n'existe que si l'extension est chargée. Sans elle, aucun code ne le lit.
 
 ## Essai dans Flycast (2026-12-21)

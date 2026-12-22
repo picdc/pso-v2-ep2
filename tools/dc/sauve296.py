@@ -24,7 +24,8 @@ OPTION = "--sauvegarde"
 CHOIX = ("v25", "v2")
 DEFAUT = "v25"
 EXT = EP2 / "ext" / "sauve296" / "ext.json"
-SUITE = [EP2 / "ext" / "banque297" / "core.json"]   # modules qui écrivent dans le bloc d'extension : phase 297, banque
+# Modules qui écrivent dans le bloc d'extension : phase 297, banque ; phase 298, compteurs et limite des matériaux.
+SUITE = [EP2 / "ext" / "banque297" / "core.json", EP2 / "ext" / "regles298" / "compte.json"]
 RELINK = EP2 / "decomp" / "build" / "relink" / "dp_address.relink.bin"
 LOAD, DELTAS, CLASSES, LEVELS, ENTRY = 0x8C010000, 0x8C32A148, 9, 200, 12
 CHAMPS = (0, 1, 2, 4, 5)                         # LevelDelta : atp mst evp (hp) dfp ata
@@ -89,7 +90,7 @@ def configure(work, zone154, argv=None, gains_gc=False):
     if work:
         (pathlib.Path(work) / "sauvegarde.json").write_text(json.dumps({"option": v}) + "\n", encoding="utf-8")
     print(f"phase 296 : sauvegarde {v} ; "
-          + ("PSO_V25__SYS, 20 blocs, conversion depuis PSO______SYS ; banque à 200 places ; estimation contre les gains du disque"
+          + ("PSO_V25__SYS, 20 blocs, conversion depuis PSO______SYS ; banque à 200 places ; matériaux comptés ; estimation contre les gains du disque"
              + (" (copie, tables GC dans l'image)" if gains_gc else " (table chargée)")
              if v == "v25" else "PSO______SYS, 15 blocs (d'origine)"))
     return v

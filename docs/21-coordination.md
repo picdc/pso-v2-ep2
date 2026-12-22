@@ -179,3 +179,4 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Zone du TA (doc 436) : remède complet. Distance d'affichage 800 dans les zones Ep2, brouillard court, sommets UV16,
   bandes plus longues. Chaque étage Ep2 reste sous 0x10F700 en volume rangé estimé. Lieux, phase 354, doc 464, puis 307.
 - Quêtes 20 et 21 (R6) : porter les 8 armes de Montague, puis les 8 recettes. Objets, phase 327 et suivantes, étude d'abord.
+- Plages nouvelles : Objets, phases 370 à 379, docs 470 à 479 (après 329). Montague : 327 (armes, doc 446), 328 (recettes, doc 447).

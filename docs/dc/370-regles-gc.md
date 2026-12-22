@@ -67,9 +67,9 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 4 | Rabarta au niveau 16 et plus : formule haute (bogue du DC) | Lieux | 240 | 8C0B7AF0 | faite |
 | 5 | Recul du joueur touché (coups léger et fort) : vitesse appliquée, contact seulement vers l'objet | Lieux | 301 | 8C1EEB58, 8C1EF000, 8C0259F8, 8C025C50, 8C052F94 | faite (doc 421) |
 | 6 | Invincibilité après un coup léger : 60 pas hors ligne, même en Ultimate ; PNJ alliés 120 à 210 | Lieux | 303 | 8C1EEA7C | faite (doc 423) |
-| 7 | (réservé) | Lieux | 236–249 | | |
-| 8 | (réservé) | Lieux | 236–249 | | |
-| 9 | (réservé) | Lieux | 236–249 | | |
+| 7 | Megid de Falz (3e forme) lancé à distance dans toutes les difficultés, hors ligne | Lieux | 350 | 8C1BA834 | faite (doc 460) |
+| 8 | Monstres rares à 1 sur 500 (Rag Rappy, Hildebear, Poison Lily, Pofuilly Slime), hors ligne | Lieux | 350 | 8C04FE4C, 8C03B250, 8C05CD44, 8C0F88D0 | faite (doc 460) |
+| 9 | Pièges de carte et plafonds des Cavernes × 1, 2, 3, 6, hors ligne | Lieux | 350 | 8C1415F0, 8C12A318 | faite (doc 460) |
 | 10 | (réservé) | Lieux | 236–249 | | |
 | 11 | (réservé) | Lieux | 236–249 | | |
 | 12 | (réservé) | Lieux | 236–249 | | |

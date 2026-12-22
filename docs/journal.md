@@ -1121,3 +1121,10 @@ Doc : `docs/dc/385-newserv-butin-ep2.md`. newserv local `645f6510` (non poussé)
 Doc : `docs/dc/386-rares-quete-serveur.md`. Décision : suivre le GC. Pas de code.
 - newserv n'interdit un rare qu'en défi : en mode serveur, rares permis en quête en ligne, comme le GC.
 - Mode CLIENT : règle 16 inchangée (hors ligne seulement).
+
+## Phase 268 — Essais : objets portés et butin serveur en ligne (2026-12-22)
+
+Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py` (Flycast isolé, newserv local).
+- Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
+- Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
+- Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.

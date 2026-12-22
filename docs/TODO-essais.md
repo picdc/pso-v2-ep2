@@ -467,3 +467,14 @@ recharger).
   Écart du banc GC, pas du jeu DC (doc 367). Comparer DC et GC en variante 0,x.
 - [x] 283, banc DC, Forêt 1 en Ultimate, image gc : 2 Booma dans la vague, comme sur GC (doc 368).
 - [ ] 283 : Forêt 2 et Grottes 1 et 2 hors ligne, image gc : vagues complètes, aucune porte bloquée.
+
+## Butin tiré par le serveur et objets portés en ligne (phases 263 à 268, docs 382 à 387)
+
+newserv local `../scratch/p181/newserv`, branche `feature/dc-v25` (non poussée), tables de l'image copiées par
+`tools/dc/newserv_export.py` (doc 383 §2). Image gc.
+- [x] Agent, Flycast : Grinder, Easter Egg, mag porté, disque 20, achat d'arme ajoutée : pas de déconnexion (doc 387 §2).
+- [x] Agent, Flycast : Ep2 en ligne, `$dropmode shared` : demandes fabriquées pour un ennemi, une caisse, Barba Ray (doc 387 §3).
+- [ ] Ep2 en ligne, `$dropmode shared` : tuer de vrais monstres du Temple Alpha et un boss ; les objets apparaissent-ils ?
+- [ ] Une caisse à contenu fixe de l'Ep2 en mode serveur : objet au hasard (attendu).
+- [ ] Partie V2.5 Ep1 en mode serveur : un rare en quête (permis, comme le GC, doc 386).
+- [ ] Mag porté nourri en ligne : le mag évolue chez le client (le serveur ne suit pas, sans effet).

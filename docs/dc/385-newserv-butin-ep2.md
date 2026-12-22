@@ -24,7 +24,8 @@ Dans une quête, la partie garde le chemin d'origine (carte de la quête), avec 
 - Caisses à contenu fixe de l'Ep2 : objet au hasard en mode serveur (décision 6 du doc 381, non tranchée : rester en
   CLIENT pour elles est possible plus tard).
 - Seul : `V25_EP2_SOLO` est fermé aux autres joueurs. Le mode serveur y sert peu (doc 22 §8).
-- Le jeu de l'hôte : en mode serveur, tire-t-il aussi son propre objet ? Voir l'essai (doc 387).
+- Le jeu de l'hôte ne tire pas en mode serveur : ses demandes partent au chef par le serveur (0x62), qui ne les relaie
+  pas (essai, doc 387 §3).
 
 ## 3. Tests
 

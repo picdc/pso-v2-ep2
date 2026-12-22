@@ -215,3 +215,8 @@ le butin du jeu.
 - Les boss Ep2 : aucun ne pose 0x35, 0x37 ni 0x57 à notre connaissance (Olga Flow pose 0x56, doc 313) ; sinon le
   §1.2 « Boss de fin » fabriquerait une demande à tort.
 - Les quêtes Ep2 du disque jouées en ligne : zone de butin par quête (newserv `floor_assignments`) non étudiée.
+
+## 7. Suite (phases 263 à 268)
+
+Docs 382 à 387. Le §2.2, gravités 1 et 2, est confirmé par un témoin (newserv d'avant 263 : cinq déconnexions) et
+corrigé (aucune déconnexion après 263). Butin Ep2 tiré par newserv vu dans Flycast (doc 387).

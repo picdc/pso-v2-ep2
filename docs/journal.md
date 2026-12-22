@@ -1035,3 +1035,10 @@ du Labo ne s'en sert ; rien à traduire. Stats : en ep, nos cinq types prennent 
 ## Phase 286 — Essais Flycast du rang S et du butin gc sur l'image commune (2026-12-22)
 
 Image `tools/dc/zone249.py`, en ep et en gc. Docs 378, 398 et 399 complétés ; TODO-essais. Pas de code.
+
+## Phase 281 — Puissance des techniques du GC (2026-12-22)
+
+Doc : `docs/dc/366-puissance-techniques.md`. Outil : `tools/dc/tec281.py`, branché dans `tools/dc/zone249.py` en gc.
+- Écart 104 / 96 de l'Ul Gibbon : Gi Zonde, base 240 sur DC, 200 sur GC ; même formule, même résistance.
+- En gc : bases, pas et formes du GC écrits dans l'exécutable (17 plages). En ep, rien.
+- Banc DC (image gc) : Gi Zonde à 96, comme le GC. Test : `tests/test_tec281.py`.

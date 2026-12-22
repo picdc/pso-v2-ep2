@@ -414,12 +414,21 @@ def dc_aller(p, visite, etage, variante, diff=0):
     """Relance la partie hors ligne à l'étage, variante de carte et de placements imposées."""
     M, N = DC_ETAGES + 12 * etage, DC_VARIANTES + 8 * etage
     a, b = variante
-    p.lua(f"""local fm=flycast.memory
+    r = p.lua(f"""local fm=flycast.memory
       fm.write32({visite.DIFF},{diff}); fm.write32({visite.DIFF2},{diff}); fm.write32({visite.DEPART},{etage})
       fm.write32({visite.TRAMES},0); fm.write32({visite.MODE + 4},{visite.HORS_LIGNE}); fm.write32({visite.MODE + 16},1)
-      return function(k) if fm.read32({DC_ACTIF})==3 then fm.write32({M + 4},{a}); fm.write32({N},{a}); fm.write32({N + 4},{b}) end
-        return k>5 and fm.read32({visite.DEPART})==0xFFFFFFFF or k>1200 end""", 60)
+      local vus = {{}}
+      return function(k) local v = fm.read32({DC_ACTIF}); vus[v] = true
+        if v==3 then fm.write32({M + 4},{a}) end      -- 3 : jeu libre de l'épisode 2 (table des étages remplie, doc 310)
+        if v==3 or v==0 then fm.write32({N},{a}); fm.write32({N + 4},{b}) end   -- 0 : épisode 1 (phase 284)
+        if k>5 and fm.read32({visite.DEPART})==0xFFFFFFFF or k>1200 then
+          local t = {{}}; for x in pairs(vus) do t[#t+1] = x end; return true, table.concat(t, ' ') end
+        return false end""", 60)
     visite.avance(p, etage)
+    lue = [p.r32(N), p.r32(N + 4)]
+    if lue != [a, b]:
+        raise dolphin.Panne(f"DC : variante {lue} chargée, {[a, b]} demandée (quest_floor_maps_active vus : {r})")
+    return dict(actif=r, variante_lue=lue)
 
 
 def dc_monstres(p, j):
@@ -522,12 +531,13 @@ def cote_dc(a, d, gc):
         dc_ecrire(p, f, fiche)
         r |= dict(recopie=rapport, variante=list(gc["variante"]) if gc else a.variante or [0, 0])
         for i in range(a.essais):
-            dc_aller(p, visite, a.etage, r["variante"], a.difficulte)
+            charge = dc_aller(p, visite, a.etage, r["variante"], a.difficulte)
             j = p.r32(visite.JOUEUR)
             if a.position:
                 dc_ecrire(p, j + DC["pos"], struct.pack("<3f", *a.position))
             monstres = dc_attendre_monstres(p, j, 1800 if a.position else 120)
-            e = dict(difficulte=p.r32(visite.DIFF), monstres=len(monstres))
+            e = dict(difficulte=p.r32(visite.DIFF), monstres=len(monstres), **charge,
+                     pos_fin=list(struct.unpack("<3f", p.lire(j + DC["pos"], 12))))
             if i == 0:
                 r["joueur"] = dc_joueur(p, j)
                 r["monstres"] = [x for _o, x in monstres]
@@ -556,7 +566,7 @@ def cote_dc(a, d, gc):
                 p.photo(f"{a.etiquette}-combat-{i}").replace(d / f"{a.etiquette}-combat-{i}.png")
             r["essais"].append(e)
             print(f"{a.etiquette} essai {i} : {len(monstres)} monstres, {len(e.get('coups', []))} coups reçus, "
-                  f"{len(e.get('frappe', []))} donnés", flush=True)
+                  f"{len(e.get('frappe', []))} donnés ; actif {e['actif']}, variante {e['variante_lue']}", flush=True)
         return r
 
 
@@ -636,8 +646,8 @@ def main():
     ap.add_argument("--dc-seul", action="store_true")
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))     # arrêt propre : les consoles ferment leurs processus
-    if not 151 <= a.ecran_dc <= 159:
-        ap.error("écran Flycast : :151 à :159")
+    if not (151 <= a.ecran_dc <= 159 or 93 <= a.ecran_dc <= 99):       # :151 à :159 coordination, :93 à :99 Lieux
+        ap.error("écran Flycast : :151 à :159 ou :93 à :99")
     if pathlib.Path(a.console).resolve() == (P220.parent / "p160/flycast/base").resolve():
         ap.error("console personnelle refusée")
     if a.etiquette in ("gc", "ecarts", "resume"):

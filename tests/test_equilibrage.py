@@ -45,10 +45,13 @@ class Option(unittest.TestCase):
             self.assertEqual([self.e.gc(k) for k in range(4)], [False, False, True, True])
             self.assertTrue(self.e.gc("U") and not self.e.gc("N"))
             self.assertTrue(self.e.gc_any())
-            self.e.configure(t, ["x"])                                       # absente : ep
+            self.e.configure(t, ["x", "--equilibrage", "ep"])
             self.assertEqual([self.e.gc(k) for k in range(4)], [False] * 4)
             self.assertFalse(self.e.gc_any())
             self.assertEqual(json.loads((pathlib.Path(t) / "equilibrage.json").read_text())["option"], "ep")
+            self.e.configure(t, ["x"])                                       # absente : gc (phase 287)
+            self.assertEqual([self.e.gc(k) for k in range(4)], [True] * 4)
+            self.assertEqual(json.loads((pathlib.Path(t) / "equilibrage.json").read_text())["option"], "gc")
         with self.assertRaises(ValueError):
             self.e.gc(4)
 

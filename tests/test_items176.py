@@ -60,7 +60,14 @@ ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4EC
 def fichiers():
     sys.path.insert(0, str(REPO / "tools"))
     notes = []
-    d = tool("items176").generate(lambda n: disque().lire(n.rsplit("/", 1)[1]), GC, notes.append)
+    it = tool("items176")
+    eq = it._load("equilibrage")
+    keep = eq.RAW
+    eq.set_choice("ep")                                                       # phase 287 : le défaut est gc, ces tests lisent ep
+    try:
+        d = it.generate(lambda n: disque().lire(n.rsplit("/", 1)[1]), GC, notes.append)
+    finally:
+        eq.set_choice(keep)
     return {k.rsplit("/", 1)[1]: v for k, v in d.items()}, notes
 
 

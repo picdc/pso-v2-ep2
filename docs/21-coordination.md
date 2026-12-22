@@ -117,4 +117,7 @@ Chaque sujet : étude d'abord, envoyée à la coordination, puis phases.
 
 **Image commune (2026-12-22)** : `tools/dc/zone249.py` (Lieux) reprend `image260.py` et ajoute la Côte de nuit (q201).
 C'est désormais la chaîne la plus complète : tout essai en jeu part d'elle, avec ou sans `--equilibrage gc`.
+
+**Équilibrage GC par défaut (phase 287, 2026-12-22)** : décision de l'utilisateur. Sans option, toute chaîne prend les
+tables du GC ; `--equilibrage ep` garde l'Enhancement Pack. Doc 377.
 Rang S (O4) fini : phases 275 à 279 (Objets), docs 395 à 399.

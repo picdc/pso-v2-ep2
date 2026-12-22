@@ -1077,3 +1077,10 @@ Doc : `docs/dc/368-placements-hors-ligne.md`. Outil : `tools/dc/set283.py` (appe
   ceux de la Ver.2 d'origine, octet pour octet. Les 13 fichiers sont repris du GC dès qu'une difficulté est en gc.
 - Ennemis : Forêt 1 192 → 101, Forêt 2 274 → 170, Grottes 1 479 → 227, Grottes 2 338 → 177 (total 1 524 → 916).
 - Banc DC, Forêt 1 en Ultimate : 2 Booma dans la vague, comme sur GC. Extension et code du jeu : inchangés.
+## Phase 287 — `--equilibrage gc` par défaut (2026-12-22)
+
+Décision de l'utilisateur : sans option, toute chaîne prend les tables du GC ; `--equilibrage ep` garde l'Enhancement Pack.
+`tools/dc/equilibrage.py` (DEFAUT = "gc", aussi pour un outil lancé seul). Tests : `test_equilibrage` (défaut gc, ep
+explicite) et `test_items176` (`fichiers()` construit en ep). Aucun test de Lieux à toucher : les siens posent déjà le
+choix. Sur 5a62922, zone249 sans option = ancienne gc (58796721…), avec `--equilibrage ep` = ancienne ep (25d0d4ae…).
+Docs 377 et 21.

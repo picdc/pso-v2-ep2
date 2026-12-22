@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Phase 257 (docs/dc/377-option-equilibrage.md) : option de construction « équilibrage GC », commune à toutes les tables.
 
-  --equilibrage ep        défaut : les tables du disque (Enhancement Pack), rien ne change
-  --equilibrage gc        tables du GC pour les 4 difficultés
+  --equilibrage gc        défaut (phase 287) : tables du GC pour les 4 difficultés
+  --equilibrage ep        les tables du disque (Enhancement Pack), comme avant la phase 257
   --equilibrage gc:LISTE  tables du GC pour les difficultés de LISTE, lettres parmi N H V U (gc:U, gc:VU)
 
 tools/dc/zone216.py (donc toute chaîne qui la reprend, dont tools/dc/image260.py) appelle configure() : l'option est retirée
@@ -11,7 +11,7 @@ de la ligne de commande avant les argparse, le choix est écrit dans le journal 
 Tables :
   gc(difficulte)  difficulte 0..3 (ou N H V U) : tables par difficulté (ItemPT, ItemRT, BattleParam), ligne par ligne
   gc_any()        tables sans difficulté (ItemPMT, PlyLevelTbl) : GC dès qu'une difficulté est en gc
-Sans configure() (outil lancé seul), tout vaut ep.
+Sans configure() (outil lancé seul), tout vaut gc, comme le défaut (phase 287).
 """
 import json
 import pathlib
@@ -19,8 +19,9 @@ import sys
 
 LETTERS = "NHVU"
 OPTION = "--equilibrage"
-CHOICE = frozenset()          # difficultés en gc (0 Normal, 1 Hard, 2 Very Hard, 3 Ultimate)
-RAW = "ep"
+DEFAUT = "gc"                 # phase 287 : décision de l'utilisateur du 2026-12-22
+CHOICE = frozenset(range(4))  # difficultés en gc (0 Normal, 1 Hard, 2 Very Hard, 3 Ultimate)
+RAW = DEFAUT
 
 
 def parse(value):
@@ -82,7 +83,7 @@ def describe():
 def configure(work, argv=None):
     """Lit l'option (une fois par construction), l'écrit dans le journal et dans WORK/equilibrage.json."""
     v = take(sys.argv if argv is None else argv)
-    set_choice("ep" if v is None else v)
+    set_choice(DEFAUT if v is None else v)
     p = pathlib.Path(work) / "equilibrage.json"
     p.write_text(json.dumps(describe(), ensure_ascii=False) + "\n", encoding="utf-8")
     d = describe()

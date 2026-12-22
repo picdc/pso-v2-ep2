@@ -8,12 +8,17 @@ _2026-12-21. Étude : doc 376 §7. Décision de la coordination : option accept�
 
 | Valeur | Effet |
 |---|---|
-| `ep` (défaut, ou option absente) | tables du disque (Enhancement Pack) : rien ne change |
-| `gc` | tables du GC pour les 4 difficultés |
+| `gc` (défaut depuis la phase 287, ou option absente) | tables du GC pour les 4 difficultés |
+| `ep` | tables du disque (Enhancement Pack) : rien ne change |
 | `gc:LISTE` | tables du GC pour les difficultés de LISTE, lettres parmi N, H, V, U (`gc:U`, `gc:VU`) |
 
 **Cible : `--equilibrage gc`** (décision de l'utilisateur, 2026-12-21 : les quatre difficultés). `gc:LISTE` reste
 admis pour les essais, mais ce n'est pas la cible.
+
+**Phase 287 (2026-12-22)** : `gc` devient le défaut, sur décision de l'utilisateur. Le banc du doc 380 montre qu'en
+Forêt 1 Ultimate, l'image gc se comporte comme le GC. Sans option, une chaîne construit donc l'ancienne image gc ;
+`--equilibrage ep` construit l'ancienne image ep. Un outil lancé seul, sans `configure()`, vaut aussi gc.
+Les tests qui supposaient « sans option = ep » passent `--equilibrage ep` (ou `set_choice("ep")`) explicitement.
 
 Refusées : lettre inconnue ou minuscule, liste vide (`gc:`), séparateurs, option donnée deux fois, valeur manquante.
 

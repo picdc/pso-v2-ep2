@@ -1042,3 +1042,9 @@ Doc : `docs/dc/366-puissance-techniques.md`. Outil : `tools/dc/tec281.py`, branc
 - Écart 104 / 96 de l'Ul Gibbon : Gi Zonde, base 240 sur DC, 200 sur GC ; même formule, même résistance.
 - En gc : bases, pas et formes du GC écrits dans l'exécutable (17 plages). En ep, rien.
 - Banc DC (image gc) : Gi Zonde à 96, comme le GC. Test : `tests/test_tec281.py`.
+
+## Phase 282 — Arrivée de la Montagne en Ultimate sur GC (2026-12-22, étude)
+
+Doc : `docs/dc/367-montagne-ultimate.md`. Pas de point d'arrivée propre à l'Ultimate : le GC en Ultimate arrive au
+joueur 0 de `map_jungle04_00` (1180, 44, 1505), donc il charge la carte `_00` malgré la variante 1 écrite. Tables de
+cartes et de placements (`SetDataTableOffUlti.rel`) identiques pour la zone 0x1A. Reste : contrôle au banc GC.

@@ -390,3 +390,11 @@ Image `ep` : `../scratch/p285/ep/gdi/disc.gdi`.
 - [ ] 5-4, 6-2 et 6-4 jusqu'au bout. Les étapes gardées par les registres posés à 1 (portes, salles) se font ; avant, elles
       restaient fermées ou se répétaient.
 
+
+## Armes de rang S : fiches (phase 276, doc 397)
+
+Image `ep` : `../scratch/p276/ep/gdi/disc.gdi` (`gc` : `…/p276/gc/…`).
+- [ ] Même écriture que l'essai 275 (octet W + 0x136 = 89, nom, code de contrôle). Attendu : nom « SWORDS » (rouge),
+      fiche du GC (ATP 180, ATA 45, ATP requis 800), 12 étoiles. Avec 8D : « AXE ». Modèle : celui du genre (le vrai : 277).
+- [ ] Même essai avec une variante W + 0x138 = 5 (spécial du GC) : même fiche, pas « ???? ».
+- [ ] Équiper (HUmar ATP 800+) et frapper : portée du GC, pas de plantage.

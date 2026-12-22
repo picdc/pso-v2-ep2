@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x337
+FIRST, LAST = 0x254, 0x33C
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -51,6 +51,7 @@ NEUFS += MAGS_209
 NEUFS += [(0, 0x56, 1)]                                               # FATSIA (210)
 NEUFS += [(3, 14, 0x68)]                                              # Parasitic gene "Flow" (211)
 NEUFS += [(0, 0x02, 18), (0, 0x09, 8)]                                # DARK FLOW, DARK METEOR (212)
+NEUFS += [(0, 0x89 + k, 0) for k in range(5)]                         # SWORDS … AXE, rang S du GC (276)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -76,10 +77,10 @@ class Donnees(unittest.TestCase):
         with unittest.mock.patch.object(objets, "PMT_TAMPON", 0x9800), unittest.mock.patch.object(objets, "GROUPES", 0x8E):
             self.assertEqual(objets.fautes_pmt(pmt()), objets.PMT_CONNU)
         a, b = objets.pmt(), pmt()
-        fb = dict(b.fiches)
-        fb[(0, 0x89, 0)] = fb.pop((0, 0x8E, 0))                               # phase 275 : « ???? » de 0x89 à 0x8E
-        self.assertEqual(sorted(set(fb) - set(a.fiches)), sorted(NEUFS))
-        for code, (i, x) in a.fiches.items():
+        fb, old = dict(b.fiches), dict(a.fiches)
+        old[(0, 0x8E, 0)] = old.pop((0, 0x89, 0))                             # phase 275 : « ???? » de 0x89 à 0x8E
+        self.assertEqual(sorted(set(fb) - set(old)), sorted(NEUFS))
+        for code, (i, x) in old.items():
             n = {0: 0x18, 1: 0x0C if code[1] == 3 else 0x18, 2: 0x14, 3: 0x10}[code[0]]
             j, y = fb[code]
             self.assertEqual((i, a.d[x:x + n]), (j, b.d[y:y + n]), code)

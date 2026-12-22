@@ -21,6 +21,11 @@ Inchangés exprès :
     arme connue de ext176_find (phase 277). weapon_photon_nodes (8C290300) n'est donc pas déplacée ;
   - portée (8C1585BC), classe de version (8C1CA500, couleur d'icône ; le rang S passe avant).
 """
+import importlib.util
+import pathlib
+import sys
+
+LATER = ["srank276"]                            # modules des phases 276 à 279, configurés par configure()
 FIRST, FALLBACK = 0x89, 0x8E                    # premier groupe nouveau ; « ???? » après la phase
 # groupe DC, nom, groupe GC, groupe DC de rang S copié (genre, diviseur, sons, fabrique) en attendant 276 et 277
 NEW = [(0x89, "SWORDS", 0xA5, 0x72),            # genre GC 15 -> DC 3 (comme items176.KINDS) : ON-BLADE
@@ -103,6 +108,12 @@ def configure(work, zone154):
     zone154.EDITS = list(zone154.EDITS) + EDITS
     zone154.TABLES = list(zone154.TABLES) + [TABLE]
     print(f"phase 275 : {len(EDITS)} mots de borne, weapon_create_funcs -> {FALLBACK:#x} entrées")
+    for name in LATER:                                    # phases suivantes du rang S : même appel (zone216.configure)
+        spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).with_name(f"{name}.py"))
+        mod = sys.modules.setdefault(name, importlib.util.module_from_spec(spec))
+        if not hasattr(mod, "configure"):
+            spec.loader.exec_module(mod)
+        mod.configure(work, zone154)
     return True
 
 

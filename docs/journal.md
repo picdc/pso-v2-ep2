@@ -993,3 +993,12 @@ Doc : `docs/dc/363-quete-q201-traduction.md`. Code : `tools/dc/quest216.py`, `ex
 Doc : `docs/dc/396-sync-register2.md`. Au GC, D9 et EF ont le même gestionnaire (valeur immédiate) ; au DC, EF lit un
 registre. Une ligne dans `quest216.py` : EF → D9 si la valeur est immédiate. 64 instructions dans 424, 427 et 429 ; les
 registres posés à 1 valaient 0 avant. Test : `tests/test_quest285.py`.
+
+
+## Phase 276 — Armes de rang S : fiches, portées, variante 0 (2026-12-22)
+
+Doc : `docs/dc/397-armes-rang-s-fiches.md`. `tools/dc/srank276.py`, `ext/srank276/core.json`, lié toujours (appel par
+`srank275.configure`). Cinq fiches du GC (ids 0x338 à 0x33C, 12 étoiles, textes du GC), portées GC en 143 à 147. Trois
+copies (8C158550, 8C158BC8, 8C1585BC) : variante 0 pour 0x70 à 0x8D, portées des groupes neufs. Test :
+`tests/test_srank276.py`. Images ep et gc : contrôle OK ; ep diffère de la 285 par l'exécutable, ZONE168_CODE, ITEMPMT et
+les dix textes.

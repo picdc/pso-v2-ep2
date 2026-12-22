@@ -114,7 +114,9 @@ LATE_WEAPONS = [(0x56, 1, 0x56, 1),
 LATE_BEFORE_FLOW = 1                                                        # ids : FATSIA, puis la Flow (211), puis les autres
 SHOP_WEAPONS = 54                                                           # armes de la table vendues en boutique (avant LATE_WEAPONS)
 MST_BOOST = 5                                                               # bonus de MST : champ « mst » du GC, entrée stat_boost (5, 0, n, 0) du DC
-LAST_ID = FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
+SRANK = _load("srank276").WEAPONS                                           # armes de rang S du GC (phase 276), ids à la fin
+KINDS.update(_load("srank276").KINDS)
+LAST_ID = len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -195,7 +197,8 @@ def items():
             + [((2, t, 0), gc_mag, (t,)) for t in MAGS]
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[:LATE_BEFORE_FLOW]]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS211]
-            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[LATE_BEFORE_FLOW:]])
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[LATE_BEFORE_FLOW:]]
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SRANK])
 
 
 def ids():
@@ -590,6 +593,8 @@ def gc_common_lines(P, dc, gc, common, boost, boosts):
 def build_pmt(C, dc_raw, gc, common=None, say=print):
     P = C["itempmt"]
     dc = P.parse(C["prs"].decompress(dc_raw), False)
+    say(_load("srank275").add_groups(P, dc))                                  # phase 275 : groupes 0x89..0x8D
+    say(_load("srank276").add_ranges(P, dc, gc))                              # phase 276 : leurs portées
     used = {r["id"] for t in P.ITEM_TABLES for r in dc.pools[t]}
     if max(used) != FIRST_ID - 1:
         fail(f"ItemPMT : dernier id {max(used):#x}")
@@ -616,7 +621,7 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
     refs = dc.refs["weapon"]
-    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS:
+    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + SRANK:
         n, s = refs[g]
         if k != n:
             fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
@@ -708,7 +713,6 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
         stars[FIRST_ID + i - w146.STAR_FIRST] = gc_stars(gc, r)
     for name, b in (("star_value", bytes(stars)), ("stat_boost", b"".join(boosts))):
         dc.blobs[name] = b + bytes(-len(b) % 4)
-    say(_load("srank275").add_groups(P, dc))                                  # phase 275 : groupes 0x89..0x8D
     body = P.build_v2(dc)
     if len(body) > PMT_SIZE:
         fail(f"ItemPMT : {len(body)} octets, tampon {PMT_SIZE}")
@@ -720,7 +724,8 @@ def check_pmt(C, dc_raw, body, gc, common=None):
     conformes au GC, tables d'origine gardées."""
     P = C["itempmt"]
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
-    b = _load("srank275").strip_groups(P, a, b)                                # phase 275 : contrôlés puis retirés
+    _load("srank275").add_groups(P, a)                                         # phases 275 et 276 : même forme que b
+    _load("srank276").add_ranges(P, a, gc)
     ca, cb = P._code_index(a), P._code_index(b)
     codes = list(ids())
     gci = P._code_index(gc)

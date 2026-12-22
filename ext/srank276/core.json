@@ -1,0 +1,87 @@
+{
+ "name": "srank276",
+ "comment": "Phase 276 (docs/dc/397) : armes de rang S du GC. Variante ramenée à 0 pour les groupes 0x70 à 0x8D (8C158550 et sa copie en ligne de 8C158BC8), portées des groupes 0x89 à 0x8D en 143 à 147 (8C1585BC). Données : tools/dc/srank276.py, items176.py.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/unit_8C15838C.cpp",
+   "func": "item_pmt_get_weapon",
+   "orig": "8C158550",
+   "label": "ext276_item_pmt_get_weapon",
+   "edits": [
+    {
+     "find": "        if (kind < 0x89) {\n            WeaponTable *t = tables;",
+     "replace": "        if (kind >= 0x70 && kind < 0x8E)\n            i = 0;                   // phase 276 : rang S, data1[2] = spécial au GC\n        if (kind < 0x8E) {\n            WeaponTable *t = tables;"
+    },
+    {
+     "find": "return tables[0x89].entries;",
+     "replace": "return tables[0x8E].entries;"
+    },
+    {
+     "find": "        unsigned char kind = item->weapon_kind;\n        if (kind < 0x89) {",
+     "replace": "        unsigned char kind = item->weapon_kind;\n        if (kind >= 0x89 && kind < 0x8E)\n            return &item_pmt_root->ranges[143 + kind - 0x89];   // phase 276 : portées GC\n        if (kind < 0x89) {"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/unit_8C15838C.cpp",
+   "func": "item_pmt_get_stat_boost",
+   "orig": "8C158BC8",
+   "label": "ext276_item_pmt_get_stat_boost",
+   "edits": [
+    {
+     "find": "        if (kind < 0x89) {\n            WeaponTable *t = tables;",
+     "replace": "        if (kind >= 0x70 && kind < 0x8E)\n            i = 0;                   // phase 276 : rang S, data1[2] = spécial au GC\n        if (kind < 0x8E) {\n            WeaponTable *t = tables;"
+    },
+    {
+     "find": "return tables[0x89].entries;",
+     "replace": "return tables[0x8E].entries;"
+    },
+    {
+     "find": "        unsigned char kind = item->weapon_kind;\n        if (kind < 0x89) {",
+     "replace": "        unsigned char kind = item->weapon_kind;\n        if (kind >= 0x89 && kind < 0x8E)\n            return &item_pmt_root->ranges[143 + kind - 0x89];   // phase 276 : portées GC\n        if (kind < 0x89) {"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/unit_8C15838C.cpp",
+   "func": "item_pmt_get_weapon_range",
+   "orig": "8C1585BC",
+   "label": "ext276_item_pmt_get_weapon_range",
+   "edits": [
+    {
+     "find": "        if (kind < 0x89) {\n            WeaponTable *t = tables;",
+     "replace": "        if (kind >= 0x70 && kind < 0x8E)\n            i = 0;                   // phase 276 : rang S, data1[2] = spécial au GC\n        if (kind < 0x8E) {\n            WeaponTable *t = tables;"
+    },
+    {
+     "find": "return tables[0x89].entries;",
+     "replace": "return tables[0x8E].entries;"
+    },
+    {
+     "find": "        unsigned char kind = item->weapon_kind;\n        if (kind < 0x89) {",
+     "replace": "        unsigned char kind = item->weapon_kind;\n        if (kind >= 0x89 && kind < 0x8E)\n            return &item_pmt_root->ranges[143 + kind - 0x89];   // phase 276 : portées GC\n        if (kind < 0x89) {"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C158550",
+   "target": "ext276_item_pmt_get_weapon"
+  },
+  {
+   "kind": "detour",
+   "at": "8C158BC8",
+   "target": "ext276_item_pmt_get_stat_boost"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1585BC",
+   "target": "ext276_item_pmt_get_weapon_range"
+  }
+ ]
+}

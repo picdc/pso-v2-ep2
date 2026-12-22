@@ -503,7 +503,7 @@
       "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000337",
+      "value": "0000033C",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {

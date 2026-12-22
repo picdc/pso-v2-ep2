@@ -1524,3 +1524,13 @@ Doc : `docs/dc/464-budget-ta.md`. Spec : `specs/354-budget-ta/spec.md`. Remède 
 - Arène du Gol Dragon : 1,14 à 0,85, en recoupant moins son sol (phase 174).
 - Défaut corrigé : la zone 0x12 lisait un pointeur comme numéro de brouillard ; l'arène devenait noire après une jungle.
 - La construction refuse une carte qui voit plus loin que 800 (exception écrite : Vaisseau, 1500 d'origine).
+
+## Phase 317 — PNJ équipiers dans l'image commune (2026-12-22)
+
+Doc : `docs/dc/437-pnj-image-commune.md`. Spec : `specs/317-pnj-image/spec.md`. Demande de la coordination.
+- Les patchs de la phase 170 (equipiers, experience, armes, ranimer) sont dans l'image de `zone249.py`, par défaut.
+  `--pnj off` les retire : la piste 3 est alors celle d'avant, à l'octet. `--pnj LISTE`, `--pnj-atomiseurs N`.
+- Une unité de l'extension (`tools/dc/pnj317.py`), et non plus le dictionnaire japonais. 11 mots, 1 760 octets ; marge 96 832.
+- Atomiseur du PNJ hors quête : la règle 29 donne la moitié des PV, Ultimate compris. Doc 290 corrigé.
+- Flycast : Reverser et Moon Atomizer relèvent un PNJ mort ; le PNJ relève le joueur ; réserve refaite en ville ; arme gardée.
+- Pas vu en jeu : ExpShare ; un PNJ qui court de loin.

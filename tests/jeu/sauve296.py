@@ -1,13 +1,14 @@
 """Phase 296 : conversion de PSO______SYS en PSO_V25__SYS, dans Flycast (docs/dc/411-sauvegarde-socle.md).
 
-  python3 -I tests/jeu/sauve296.py GDI VMU NOM [--ecran 151] [--carte ext.map] [--pleine]
+  python3 -I tests/jeu/sauve296.py GDI VMU NOM [--ecran 151] [--carte ext.map] [--pleine --vmu2 A2.bin]
 
 VMU : carte de test (jamais celle de l'utilisateur) avec un ancien PSO______SYS écrit sur la console d'essai.
-1. CONTINUE, jusqu'en ville hors ligne : la conversion a lieu à l'écran frontal ; puis une sauvegarde (tâche de fond,
+1. CONTINUE, jusqu'en ville hors ligne : la conversion a lieu après l'écran d'enregistrement (mot 8C03FA30) ; puis une sauvegarde (tâche de fond,
    état 3, celui de la sauvegarde du jeu). Fin : PSO______SYS identique à l'octet, PSO_V25__SYS de 20 blocs, bloc
    d'extension scellé et marqué « converti ».
 2. Nouvelle partie sur la carte obtenue : même personnage en ville, bloc relu tel quel.
---pleine : la carte n'a que 19 blocs libres ; rien ne doit être écrit (écran TAdVmuSpace).
+--pleine : A1 et A2 n'ont que 19 blocs libres ; rien ne doit être écrit ; photos e0 à e3 (attendu : écran de place,
+TAdVmuSpace). Si A2 a la place, le jeu passe de lui-même au choix de carte (TAdVmuSpace ne s'arrête pas).
 Les cartes produites restent dans le dossier des parties (hors dépôt)."""
 import argparse
 import hashlib
@@ -54,9 +55,9 @@ def vivant(p, carte):
     return p.lire(a + IMAGE, EXT_T)
 
 
-def partie(gdi, vmu, nom, ecran, carte, sauver=True):
+def partie(gdi, vmu, nom, ecran, carte, sauver=True, vmu2=None):
     r = {}
-    with Partie(gdi, nom, ecran, "4-7", vmu=vmu) as p:
+    with Partie(gdi, nom, ecran, "0-3", vmu=vmu, vmu2=vmu2) as p:
         try:
             visite.demarrer(p, delai=150)
             r["fiche"] = fiche(p)
@@ -73,6 +74,23 @@ def partie(gdi, vmu, nom, ecran, carte, sauver=True):
         except Panne as e:
             r["panne"] = str(e)
             p.photo("panne")
+        sortie = p.d / "data/flycast/MK-51193_vmu_save_A1.bin"
+    return r, sortie
+
+
+def ecrans(gdi, vmu, vmu2, nom, ecran):
+    """VMU pleine : titre, « CONTINUE », puis A trois fois ; une photo par écran (attendu : écran de place)."""
+    r = {}
+    with Partie(gdi, nom, ecran, "0-3", vmu=vmu, vmu2=vmu2) as p:
+        try:
+            visite.titre(p)
+            for i in range(4):
+                p.images(90)
+                r[f"e{i}"] = p.r32(visite.ECRAN_MENU)
+                p.photo(f"e{i}")
+                p.bouton("A")
+        except Panne as e:
+            r["panne"] = str(e)
         sortie = p.d / "data/flycast/MK-51193_vmu_save_A1.bin"
     return r, sortie
 
@@ -100,6 +118,7 @@ def main():
     ap.add_argument("--ecran", type=int, default=151)
     ap.add_argument("--carte", help="ext.map de la construction (bloc vivant)")
     ap.add_argument("--pleine", action="store_true")
+    ap.add_argument("--vmu2", help="--pleine : carte A2 de départ (sans fichier PSO), remplie à 19 blocs libres")
     a = ap.parse_args()
     if not 151 <= a.ecran <= 159:
         raise SystemExit("écrans :151 à :159 seulement")
@@ -109,10 +128,13 @@ def main():
     ancien = avant.lire(ANCIEN)
     out = dict(ancien_sha1=hashlib.sha1(ancien).hexdigest(), libres_avant=avant.libres())
     vmu = a.vmu
-    if a.pleine:
+    if a.pleine:                                         # A1 : ancien fichier, 19 blocs libres ; A2 : 19 blocs libres
         vmu = pleine(a.vmu, pathlib.Path(a.vmu).with_name(pathlib.Path(a.vmu).stem + "-19.bin"))
+        vmu2 = pleine(a.vmu2, pathlib.Path(a.vmu2).with_name(pathlib.Path(a.vmu2).stem + "-19.bin"))
         out["libres_avant"] = 19
-    r1, s1 = partie(a.gdi, vmu, a.nom + "-1", a.ecran, a.carte, sauver=not a.pleine)
+        r1, s1 = ecrans(a.gdi, vmu, vmu2, a.nom + "-1", a.ecran)
+    else:
+        r1, s1 = partie(a.gdi, vmu, a.nom + "-1", a.ecran, a.carte)
     apres = Carte(s1.read_bytes())
     out["essai1"] = r1
     out["fichiers"] = {n: v[1] for n, v in apres.fichiers().items()}

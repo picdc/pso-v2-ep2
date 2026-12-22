@@ -1,6 +1,6 @@
 {
  "name": "sauve296",
- "comment": "Phase 296 (docs/dc/411-sauvegarde-socle.md) : socle du fichier PSO_V25__SYS (20 blocs : image d'origine + bloc d'extension 0xE84, marque P25S, CRC seul) ; conversion à sens unique depuis PSO______SYS, jamais réécrit. Onze fonctions recompilées de leurs preuves, deux mots posés.",
+ "comment": "Phase 296 (docs/dc/411-sauvegarde-socle.md) : socle du fichier PSO_V25__SYS (20 blocs : image d'origine + bloc d'extension 0xE84, marque P25S, CRC seul) ; conversion à sens unique depuis PSO______SYS, jamais réécrit. Dix fonctions recompilées de leurs preuves, trois mots posés (le troisième : « CONTINUE » passe par la conversion).",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -169,7 +169,7 @@
    "edits": [
     {
      "find": "// @addr 8C03F818 frontend_check_vmu_space\n",
-     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\nextern \"C\" long ext296_convert(void);\n// @addr 8C03F818 frontend_check_vmu_space\n"
+     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\n// @addr 8C03F818 frontend_check_vmu_space\n"
     },
     {
      "find": "    if (vmu_find_drive_with_file(str_PSO_SYS_8C325298) != -1) {\n        title_menu_cursor = 1;\n",
@@ -185,27 +185,11 @@
    "edits": [
     {
      "find": "// @addr 8C03F818 frontend_check_vmu_space\n",
-     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\nextern \"C\" long ext296_convert(void);\n// @addr 8C03F818 frontend_check_vmu_space\n"
+     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\n// @addr 8C03F818 frontend_check_vmu_space\n"
     },
     {
      "find": "    switch (vmu_find_drive_with_file(str_PSO_SYS_8C325298)) {\n    case -1:\n        m->system_file_found = 0;\n",
      "replace": "    switch (ext296_find_sys()) {\n    case -1:\n        m->system_file_found = 0;\n"
-    }
-   ]
-  },
-  {
-   "proof": "tests/mwshc/units/TAdTitleMenu.cpp",
-   "func": "frontend_check_vmu_space",
-   "orig": "8C03F818",
-   "label": "ext296_frontend_check_vmu_space",
-   "edits": [
-    {
-     "find": "// @addr 8C03F818 frontend_check_vmu_space\n",
-     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\nextern \"C\" long ext296_convert(void);\n// @addr 8C03F818 frontend_check_vmu_space\n"
-    },
-    {
-     "find": "extern \"C\" void frontend_check_vmu_space() {\n    long blocks = char_file_vmu_blocks + guild_card_vmu_blocks;\n",
-     "replace": "extern \"C\" void frontend_check_vmu_space() {\n    ext296_convert();\n    long blocks = char_file_vmu_blocks + guild_card_vmu_blocks;\n"
     }
    ]
   }
@@ -224,6 +208,13 @@
    "expect": "E40FD530",
    "value": "E414D530",
    "comment": "char_files_init : mov #15,r4 -> mov #20,r4 (char_file_vmu_blocks)"
+  },
+  {
+   "kind": "word",
+   "at": "8C03FA30",
+   "expect": "8C1CCA48",
+   "target": "ext296_continuer",
+   "comment": "frontend_goto_start_menu_wrap (« CONTINUE ») : mot littéral de son saut, écran de choix de carte -> conversion puis cet écran"
   },
   {
    "kind": "detour",
@@ -254,11 +245,6 @@
    "kind": "detour",
    "at": "8C03FC64",
    "target": "ext296_title_poll_system_file"
-  },
-  {
-   "kind": "detour",
-   "at": "8C03F818",
-   "target": "ext296_frontend_check_vmu_space"
   },
   {
    "kind": "detour",

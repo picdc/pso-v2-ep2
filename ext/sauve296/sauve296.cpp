@@ -2,17 +2,17 @@
 //
 // Fichier à part, 20 blocs : en-tête VMU 0x280, image d'origine 0x16FC (chiffrée comme avant), bloc d'extension 0xE84
 // (marque 'P25S', version 1, taille, CRC-32 seul). Le jeu d'origine ne cherche que PSO______SYS : il ne voit pas ce fichier.
-// Branchements (ext.json) : nom 8C325298 (un mot), 15 -> 20 blocs dans char_files_init (un mot), et six fonctions
-// recompilées de leur preuve :
-//   main_data_build_vmu_image 8C17F434, vmu_build_main_data_file 8C17FAA0 : save_data = ext296_image(), 0x16FC + 0xE84 ;
+// Branchements (ext.json) : nom 8C325298 (un mot), 15 -> 20 blocs dans char_files_init (un mot), saut de « CONTINUE »
+// (mot littéral 8C03FA30 de frontend_goto_start_menu_wrap -> ext296_continuer), et dix fonctions recompilées de leur preuve :
+//   main_data_build_vmu_image 8C17F434, vmu_build_main_data_file 8C17FAA0 et les quatre copies en ligne de leur corps
+//   (8C18055C, 8C181708, 8C182354, 8C182D74) : save_data = ext296_image(), 0x16FC + 0xE84 ;
 //   char_file_decode_loaded_image 8C17FBB0 : ext296_load() après une lecture réussie ;
 //   char_file_init_new 8C17E9C0 : ext296_new() ;
-//   title_check_system_file 8C03FA5C, title_poll_system_file 8C03FC64 : ext296_find_sys() (nouveau fichier, sinon l'ancien) ;
-//   frontend_check_vmu_space 8C03F818 : ext296_convert() d'abord.
+//   title_check_system_file 8C03FA5C, title_poll_system_file 8C03FC64 : ext296_find_sys() (nouveau fichier, sinon l'ancien).
 // Conversion à sens unique : « CONTINUE », PSO_V25__SYS absent et PSO______SYS présent sur une carte qui a la place : lecture
 // de l'ancien fichier (seule opération sur lui), décodage normal, bloc neuf (compteurs estimés), écriture du nouveau.
-// L'ancien n'est jamais ouvert en écriture ni effacé. Sans la place : rien n'est écrit, frontend_check_vmu_space montre
-// l'écran TAdVmuSpace comme pour un personnage neuf.
+// L'ancien n'est jamais ouvert en écriture ni effacé. Sans la place : rien n'est écrit, écran TAdVmuSpace comme pour un
+// personnage neuf.
 // @flags -O4
 #include "include/sauve296.h"
 
@@ -46,6 +46,12 @@ void vmu_build_main_data_file(void);                     // 8C17FAA0 (détourné
 // @sym 8C17FAA0 vmu_build_main_data_file
 long title_choice_flag_get(void);                        // 8C1CAD44 : 0 NEW GAME, 1 CONTINUE
 // @sym 8C1CAD44 title_choice_flag_get
+void vmu_space_screen_set_reason(long r);                // 8C0E9638
+// @sym 8C0E9638 vmu_space_screen_set_reason
+void frontend_screen_goto_vt8C273464(void);              // 8C1CCA1C : écran TAdVmuSpace
+// @sym 8C1CCA1C frontend_screen_goto_vt8C273464
+void frontend_screen_goto_vt8C281D5C(void);              // 8C1CCA48 : choix de la carte
+// @sym 8C1CCA48 frontend_screen_goto_vt8C281D5C
 struct Stats7 *player_get_base_stats(long cls);          // 8C1A76FC
 // @sym 8C1A76FC player_get_base_stats
 void class_stats_add_level_gains(long cls, long lvl, struct Stats7 *out);   // 8C025178
@@ -233,6 +239,28 @@ static long attendre(long d) {                           // 1 : carte au repos ;
     return 0;
 }
 
+// buIsExistFile et buGetDiskFree rendent -1 tant que la carte est occupée (montage, autre lecteur) : on attend.
+static long existe(long d, const char *nom) {
+    long k, r = -1;
+    for (k = 0; k < PATIENCE && (r = buIsExistFile(d, nom)) == -1; k++)
+        njWaitVSync();
+    return r;
+}
+
+static long libre(long d) {
+    long k, r = -1;
+    for (k = 0; k < PATIENCE && (r = buGetDiskFree(d, 0)) == -1; k++)
+        njWaitVSync();
+    return r;
+}
+
+static long trouver(const char *nom) {                  // vmu_find_drive_with_file, sans le -2 d'une carte occupée
+    long k, r = -2;
+    for (k = 0; k < PATIENCE && (r = vmu_find_drive_with_file(nom)) == -2; k++)
+        njWaitVSync();
+    return r;
+}
+
 // Une carte : lit PSO______SYS, le décode, écrit PSO_V25__SYS. Rend 1 si le nouveau fichier est écrit.
 long ext296_convertir(long d) {
     long k, r = 0, blocs = char_file_vmu_blocks;
@@ -263,24 +291,41 @@ long ext296_convertir(long d) {
     return r;
 }
 
-// Avant le contrôle de place de l'écran frontal : chaque carte qui n'a que l'ancien fichier, et la place, est convertie.
-// Rend le nombre de cartes converties.
+// « CONTINUE » : chaque carte qui n'a que l'ancien fichier, et la place, est convertie. Rend le nombre de cartes
+// converties ; ext296_manque : cartes à l'ancien fichier seul, sans la place.
+long ext296_manque;
+
 long ext296_convert(void) {
     long i, d, need, n = 0;
+    ext296_manque = 0;
     if (title_choice_flag_get() != 1)
         return 0;
     for (i = 0; i < 8; i++) {
         d = vmu_drives[i];
-        if (buIsExistFile(d, vmu_name_sys) != ABSENT || buIsExistFile(d, ext296_ancien) != 0)
+        if (existe(d, vmu_name_sys) != ABSENT || existe(d, ext296_ancien) != 0)
             continue;
         need = char_file_vmu_blocks;
-        if (buIsExistFile(d, vmu_name_gcd) != 0 && buIsExistFile(d, vmu_name_2gc) != 0)
+        if (existe(d, vmu_name_gcd) != 0 && existe(d, vmu_name_2gc) != 0)
             need += guild_card_vmu_blocks;
-        if (buGetDiskFree(d, 0) < need)
-            continue;                                    // VMU pleine : TAdVmuSpace, rien n'est écrit
+        if (libre(d) < need) {
+            ext296_manque++;                             // VMU pleine : rien n'est écrit
+            continue;
+        }
         n += ext296_convertir(d);
     }
     return n;
 }
 
+// frontend_goto_start_menu_wrap (8C03FA28 : « CONTINUE » après l'écran d'enregistrement) saute ici par son mot
+// littéral 8C03FA30, au lieu de l'écran de choix de carte. Conversion d'abord ; si aucune carte n'a le nouveau fichier
+// et qu'une carte à l'ancien fichier manque de place : écran TAdVmuSpace (raison 0, comme une nouvelle partie).
+void ext296_continuer(void) {
+    ext296_convert();
+    if (ext296_manque && trouver(vmu_name_sys) == -1) {
+        vmu_space_screen_set_reason(0);
+        frontend_screen_goto_vt8C273464();
+    } else {
+        frontend_screen_goto_vt8C281D5C();
+    }
+}
 }

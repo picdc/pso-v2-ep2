@@ -47,7 +47,7 @@ class Manifeste(unittest.TestCase):
         pf = {p["orig"]: p for p in m["proof_functions"]}
         self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {a: p["label"] for a, p in pf.items()})
         self.assertEqual(sorted(pf), sorted(["8C17F434", "8C17FAA0", "8C18055C", "8C181708", "8C182354", "8C182D74", "8C17FBB0",
-                                             "8C17E9C0", "8C03FA5C", "8C03FC64", "8C03F818"]))
+                                             "8C17E9C0", "8C03FA5C", "8C03FC64"]))
         for p in pf.values():
             text = (REPO / "decomp" / p["proof"]).read_text()
             for e in p["edits"]:
@@ -68,8 +68,15 @@ class Manifeste(unittest.TestCase):
             self.assertIn("h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;", rep)
 
     def test_mots(self):
-        """Deux mots posés : le nom (une chaîne, tous ses lecteurs) et le nombre de blocs (mov #15 -> #20)."""
-        w = {h["at"]: (h["expect"], h["value"]) for h in man()["hooks"] if h["kind"] == "word"}
+        """Trois mots posés : le nom (une chaîne, tous ses lecteurs), le nombre de blocs (mov #15 -> #20) et le saut de
+        « CONTINUE » (mot littéral de frontend_goto_start_menu_wrap : mov.l, jmp @r0, nop, puis ce mot)."""
+        hooks = [h for h in man()["hooks"] if h["kind"] == "word"]
+        self.assertEqual([h["target"] for h in hooks if "target" in h], ["ext296_continuer"])
+        self.assertEqual([(h["at"], h["expect"]) for h in hooks if "target" in h], [("8C03FA30", "8C1CCA48")])
+        from common import exe
+        o = 0x8C03FA28 - 0x8C010000
+        self.assertEqual(exe()[o:o + 12], bytes.fromhex("01d02b400900000048ca1c8c"))
+        w = {h["at"]: (h["expect"], h["value"]) for h in hooks if "value" in h}
         self.assertEqual(set(w), {"8C32529C", "8C17E568"})
         old, new = (struct.pack("<I", int(x, 16)) for x in w["8C32529C"])
         self.assertEqual((b"PSO_" + old + b"_SYS", b"PSO_" + new + b"_SYS"), (b"PSO______SYS", b"PSO_V25__SYS"))
@@ -412,6 +419,31 @@ class Banc296(unittest.TestCase):
         n.b.poke(self.vivant, e)
         self.assertEqual(n.tache(2), [4, 5, 6, 0])
         self.assertEqual(n.carte()[1][LU + IMAGE:LU + IMAGE + EXT_T], bloc())
+
+    def test_conv4_continuer(self):
+        """CONV-4 : « CONTINUE » (frontend_goto_start_menu_wrap, 8C03FA28) passe par la conversion, puis l'écran de choix
+        de carte ; carte à l'ancien fichier seul et sans place : écran TAdVmuSpace (raison 0), rien d'écrit ; nouveau
+        fichier ailleurs : choix de carte."""
+        S = self.S
+        n = S.noms()
+        ecrans = {n[k]: k for k in ("frontend_screen_goto_vt8C281D5C", "frontend_screen_goto_vt8C273464",
+                                    "vmu_space_screen_set_reason")}
+        ok = {"nouveau": ABSENT, "ancien": 0, "2gc": 0}
+        for nom, existe, libre, ecrits, vus in (
+                ("conversion", ok, 200, 1, [(n["frontend_screen_goto_vt8C281D5C"],)]),
+                ("pleine", ok, 19, 0, [(n["vmu_space_screen_set_reason"], 0), (n["frontend_screen_goto_vt8C273464"],)]),
+                ("nouveau présent", {**ok, "nouveau": 0}, 19, 0, [(n["frontend_screen_goto_vt8C281D5C"],)])):
+            c = self.console(existe, libre)
+            t = dict(c.b._stubs)
+            t.update(dict.fromkeys(ecrans, 0))
+            c.b.stubs(t)
+            c.poser(b"\xEE" * S.P1, b"\xEE" * S.P2)
+            x = c.b.run(0x8C03FA28, (), pas=10**8, r15=self.E.SP, suite=True)
+            self.assertEqual(x.issue, "retour", nom)
+            self.assertEqual(c.carte()[0][3], ecrits, nom)
+            got = [y for y in x.journal if y[0] in ecrans]
+            self.assertEqual([y[:len(v)] for y, v in zip(got, vus)], vus, nom)
+            self.assertEqual(len(got), len(vus), nom)
 
     def test_titre(self):
         """Titre : le nouveau fichier, sinon l'ancien (« CONTINUE » possible avant la conversion) ; aucun : -1."""

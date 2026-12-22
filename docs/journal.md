@@ -1117,7 +1117,7 @@ Doc : `docs/dc/411-sauvegarde-socle.md`. Spec : `specs/296-sauvegarde-socle/`. M
 - Flycast (image gc) : conversion au « CONTINUE », ancien fichier identique à l'octet, nouveau de 20 blocs, rechargé ;
   VMU pleine : écran de place, rien d'écrit. Premier essai : la conversion était dans `frontend_check_vmu_space`,
   appelée seulement par « NEW GAME » ; corrigé par le mot 8C03FA30.
-- Reste : banque (297) et limite des matériaux (298), session Objets.
+- Reste : banque (297, doc 412) et limite des matériaux (298, doc 413), session Objets. Suite : 881 tests, 0 échec.
 
 ## Phase 295 — Une sauvegarde propre à notre version (2026-12-22, étude)
 

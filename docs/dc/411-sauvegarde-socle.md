@@ -53,7 +53,8 @@ Dix fonctions recompilées de leurs preuves (`TAdVmuSaveCheck.cpp`, `TAdTitleMen
 
 Mesures (module seul, ep) : 13 888 octets chargés, bss 9 632, paquet 14 184 octets, 33 mots de branchement. En gc,
 plus 9 004 octets de données (copie des gains, §5). Tailles recompilées : celles de l'original à 16 octets près.
-Image commune gc : extension 374 688 octets sur 523 264 (marge 148 576), 396 mots posés.
+Image commune : gc, extension 374 688 octets sur 523 264 (marge 148 576), 396 mots posés ; ep, 361 568 (marge
+161 696), 387 mots.
 
 ## 4. Conversion à sens unique
 
@@ -143,6 +144,8 @@ Image commune gc (zone249, `track03` 10f87c44…), console d'essai (identité in
 - VMU pleine (`--pleine` : A1 avec l'ancien fichier et A2, 19 blocs libres chacune) : écran « There are not enough
   memory blocks… », puis retour au titre. Rien d'écrit.
 
+Image ep (`track03` 637ebcaf…, écran :155) : même essai de conversion et de rechargement, mêmes résultats.
+
 Si une autre carte a la place, `TAdVmuSpace` passe de lui-même au choix de carte (code d'origine) ; la carte à l'ancien
 fichier y apparaît sans fichier. Revenir au titre après avoir libéré de la place.
 
@@ -154,7 +157,7 @@ fichier y apparaît sans fichier. Revenir au titre après avoir libéré de la p
 - VMU pleine, l'utilisateur libère de la place depuis `TAdVmuSpace` : l'écran suivant ne convertit pas. Retour au
   titre et « CONTINUE » : la conversion a lieu.
 
-## 10. Reste pour les phases 297 et 298 (Objets)
+## 10. Reste pour les phases 297 et 298 (Objets, docs 412 et 413)
 
 - 297, banque : tableau de banque en mémoire de 200 places (aujourd'hui partie 2 +0x24C, 60 × 0x18) ; les bornes 60 ;
   les copies de 0x5A0 ; remplir `banque_n` et `banque[]` du bloc. Effacer aussi le bloc dans les chemins qui vident la

@@ -1459,3 +1459,10 @@ Doc : `docs/dc/443-quete-q222.md` §10 et §11. Code : `tools/dc/quest216.py`. T
 Doc : `docs/dc/444-reanimation.md`. Spec : `specs/325-reanimation/spec.md`. Lot R1 du doc 450, règle 29.
 - 8C02C998 et 8C029A04 recompilées. Moitié des PV, PT inchangés, 4 difficultés ; la poupée rend toujours tout.
 - Flycast : vraie mort, 4 difficultés, règle active et coupée. Reste : l'essai à deux.
+
+## Phase 352 — Combat : règles 10 à 14 (2026-12-22)
+
+Doc : `docs/dc/462-regles-combat.md`. Spec : `specs/352-combat/spec.md`. Lot R5 du doc 450, première partie.
+- Bonus % et Shifta, Jellen/Zalure, poison, précision à distance, piège d'androïde. Hors ligne seulement.
+- Défaut trouvé : le piège d'androïde faisait 0 dégât dans les zones de l'épisode 2. Corrigé par la règle 14.
+- Reste : gel et choc (15 et 30).

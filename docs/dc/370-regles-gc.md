@@ -70,11 +70,11 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 7 | Megid de Falz (3e forme) lancé à distance dans toutes les difficultés, hors ligne | Lieux | 350 | 8C1BA834 | faite (doc 460) |
 | 8 | Monstres rares à 1 sur 500 (Rag Rappy, Hildebear, Poison Lily, Pofuilly Slime), hors ligne | Lieux | 350 | 8C04FE4C, 8C03B250, 8C05CD44, 8C0F88D0 | faite (doc 460) |
 | 9 | Pièges de carte et plafonds des Cavernes × 1, 2, 3, 6, hors ligne | Lieux | 350 | 8C1415F0, 8C12A318 | faite (doc 460) |
-| 10 | (réservé) | Lieux | 236–249 | | |
-| 11 | (réservé) | Lieux | 236–249 | | |
-| 12 | (réservé) | Lieux | 236–249 | | |
-| 13 | (réservé) | Lieux | 236–249 | | |
-| 14 | (réservé) | Lieux | 236–249 | | |
+| 10 | Bonus % natif/bête/machine/sombre et Shifta/Jellen : l'ATP minimale de l'arme est à part, hors ligne | Lieux | 352 | 8C043D18, 8C0477B8 | faite (doc 462) |
+| 11 | Jellen et Zalure : 1,3 × niveau + 10 %, hors ligne | Lieux | 352 | 8C047288, 8C0473EC | faite (doc 462) |
+| 12 | Poison : PV / 150 + 0, 2, 5, 10 selon la difficulté, hors ligne | Lieux | 352 | 8C045908 | faite (doc 462) |
+| 13 | Précision à distance : −distance / 300, Rangers exemptés, hors ligne | Lieux | 352 | 8C04686C | faite (doc 462) |
+| 14 | Piège d'androïde : dégâts selon le niveau et la zone (épisode 2 compris), hors ligne | Lieux | 352 | 8C0FE010 | faite (doc 462) |
 | 15 | (réservé) | Lieux | 236–249 | | |
 | 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 item_drop_rare_allowed, 8C21A2E8 item_drop_apply_mode_restrictions | faite (doc 371) |
 | 17 | Mesetas perdus à la mort en bataille seulement | Objets | 252, 293 | 8C023950 player_drop_items_on_death, 8C1EF6B8 player_mark_dead | faite (doc 372) |

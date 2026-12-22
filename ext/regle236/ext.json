@@ -13,9 +13,11 @@
       "label": "ext236_apply_attack_status",
       "edits": [
         {"find": "// multiplicateur calcule en deux instructions (P8.2168)\n// @addr 8C047288",
-         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\n// multiplicateur calcule en deux instructions (P8.2168)\n// @addr 8C047288"},
+         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\nextern \"C\" float ext236_down_factor(void);\n// multiplicateur calcule en deux instructions (P8.2168)\n// @addr 8C047288"},
         {"find": "    float p = a.power;\n    cur_atp += ",
-         "replace": "    float p = a.power;\n    if (ext236_garde(&status[2].mult, &a, 11))      // phase 236 : plus faible, l'effet en cours reste\n        return;\n    cur_atp += "}
+         "replace": "    float p = a.power;\n    if (ext236_garde(&status[2].mult, &a, 11))      // phase 236 : plus faible, l'effet en cours reste\n        return;\n    cur_atp += "},
+        {"find": "    if (a.type != 11) {\n        m = p * 1.3f + 10.0f;\n        m *= 0.01f;\n    } else {\n        m = p + 10.0f;",
+         "replace": "    if (a.type != 11) {\n        m = p * 1.3f + 10.0f;\n        m *= 0.01f;\n    } else {\n        m = p * ext236_down_factor() + 10.0f;      // règle 11"}
       ]
     },
     {
@@ -25,9 +27,11 @@
       "label": "ext236_apply_defense_status",
       "edits": [
         {"find": "// multiplicateur calcule en deux instructions (m = ... ; m *= k) : fr2/fr3 comme l'image (P8.2168)\n// @addr 8C0473EC",
-         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\n// multiplicateur calcule en deux instructions (m = ... ; m *= k) : fr2/fr3 comme l'image (P8.2168)\n// @addr 8C0473EC"},
+         "replace": "extern \"C\" long ext236_garde(const float *cur, const Attack *a, long down);   // phase 236\nextern \"C\" float ext236_down_factor(void);\n// multiplicateur calcule en deux instructions (m = ... ; m *= k) : fr2/fr3 comme l'image (P8.2168)\n// @addr 8C0473EC"},
         {"find": "    float p = a.power;\n    cur_dfp += ",
-         "replace": "    float p = a.power;\n    if (ext236_garde(&status[3].mult, &a, 12))      // phase 236\n        return;\n    cur_dfp += "}
+         "replace": "    float p = a.power;\n    if (ext236_garde(&status[3].mult, &a, 12))      // phase 236\n        return;\n    cur_dfp += "},
+        {"find": "    if (a.type != 12) {\n        m = p * 1.3f + 10.0f;\n        m *= 0.01f;\n    } else {\n        m = p + 10.0f;",
+         "replace": "    if (a.type != 12) {\n        m = p * 1.3f + 10.0f;\n        m *= 0.01f;\n    } else {\n        m = p * ext236_down_factor() + 10.0f;      // règle 11"}
       ]
     }
   ],

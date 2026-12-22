@@ -760,3 +760,4 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
 - [ ] Balayage de q239 et des quêtes du Labo (session Objets).
 - [ ] Côte, entrée (-2040, 0, -100) : salles lointaines sautées caméra posée ; juger à l'œil (phase 309).
+- [ ] q239, étage 10 (variante 20) : 115 648 octets libres, sous le seuil de 150 Ko (phase 309). À reprendre après la phase 316.

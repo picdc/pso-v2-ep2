@@ -57,8 +57,8 @@ DMA). C'est le flux d'entrée du TA : 32 octets par point, avant élimination et
 réelle de la VRAM. Lu au vblank, 20 lectures par vue, 4 angles, 8 sections au plus : **c'est un minimum**, un pic peut être manqué.
 La liste percée (environ 2,5 Ko) n'est pas comptée.
 
-La zone fait 0x10F700 octets dans nos images (`TA_ISP_LIMIT` moins `TA_ISP_BASE`, lus en jeu). Pour le jeu d'origine : 0xCF700, **calculé**
-d'après la taille des listes, pas lu.
+La zone fait 0x10F700 octets dans nos images (`TA_ISP_LIMIT` moins `TA_ISP_BASE`, lus en jeu). Même valeur dans le jeu
+d'origine, lue dans `pso-ram.bin` par la phase 316 (doc 436). _Corrigé le 2026-12-22 : ce doc donnait 0xCF700, un chiffre sans source._
 
 | Parcours | Étage | Variante | Vues au-dessus de la zone | Pire total | Opaque max | Translucide max | Médiane |
 |---|---|---|---|---|---|---|---|

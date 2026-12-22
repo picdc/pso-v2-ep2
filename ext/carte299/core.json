@@ -1,0 +1,86 @@
+{
+  "name": "carte299-core",
+  "comment": "Phase 299 (docs/dc/414-carte-curseur-gc.md) : carte en grand au style GC (titre, aide sur quatre lignes, boussole) et liseré noir du curseur de verrouillage GC (obj_f_blackcarsol), couleurs DC gardées. Textes et modèle GC : carte299_gc.cpp, écrit par tools/dc/carte299.py dans le dossier de travail. Demande ext/ui171 (ext171_compass_anim).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": [
+    "carte299.cpp"
+  ],
+  "hooks": [
+    {
+      "kind": "word",
+      "at": "8C1D5D4C",
+      "expect": "8C1D7EC0",
+      "target": "ext299_map_disp_ctor",
+      "comment": "TWindowSubAreaMap_ctor : constructeur de TWindowSubAreaMapDisp (titre GC)"
+    },
+    {
+      "kind": "word",
+      "at": "8C282408",
+      "expect": "8C1D80D4",
+      "target": "ext299_map_render",
+      "comment": "TWindowSubAreaMapDisp, vtable : render (aide GC)"
+    },
+    {
+      "kind": "detour",
+      "at": "8C102810",
+      "target": "ext299_full_frame",
+      "comment": "rader_map_draw_full_frame : boussole GC au lieu de l'hexagone"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0D9608",
+      "target": "ext299_action_marker",
+      "comment": "LockOn_draw_action_marker : liseré noir puis marque"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0DAE20",
+      "target": "ext299_main_cursor",
+      "comment": "TMainCursor_draw_target_marker : liseré noir puis curseur"
+    }
+  ],
+  "proof_functions": [
+    {
+      "proof": "tests/mwshc/units/TLockOnCursor.cpp",
+      "func": "LockOn_draw_action_marker",
+      "orig": "8C0D9608",
+      "label": "ext299_action_marker",
+      "edits": [
+        {
+          "find": "// @addr 8C0D9608 _LockOn_draw_action_marker\n",
+          "replace": "extern \"C\" const char ext299_black_object[];      // phase 299 : liseré noir du GC (obj_f_blackcarsol)\nextern \"C\" const float ext299_black[4];           // ARGB (1, 0, 0, 0), entrée 5 de la palette GC\n#define BLACK299() (njSetConstantMaterial((NjsArgb *)ext299_black), njCnkSimpleDrawObject((void *)ext299_black_object))\n// @addr 8C0D9608 _LockOn_draw_action_marker\n"
+        },
+        {
+          "find": "                njSetConstantMaterial(&action_marker_colors[k]);\n                njPushMatrixEx();\n                njTranslate(0, 0.0f, h, 0.0f);\n                njCnkSimpleDrawObject(target_marker_model);\n",
+          "replace": "                njPushMatrixEx();\n                njTranslate(0, 0.0f, h, 0.0f);\n                BLACK299();                  // GC 8013DA5C : noir d'abord, puis la couleur de l'entrée\n                njSetConstantMaterial(&action_marker_colors[k]);\n                njCnkSimpleDrawObject(target_marker_model);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TLockOnCursor.cpp",
+      "func": "TMainCursor_draw_target_marker",
+      "orig": "8C0DAE20",
+      "label": "ext299_main_cursor",
+      "edits": [
+        {
+          "find": "// @addr 8C0D9608 _LockOn_draw_action_marker\n",
+          "replace": "extern \"C\" const char ext299_black_object[];      // phase 299 : liseré noir du GC (obj_f_blackcarsol)\nextern \"C\" const float ext299_black[4];           // ARGB (1, 0, 0, 0), entrée 5 de la palette GC\n#define BLACK299() (njSetConstantMaterial((NjsArgb *)ext299_black), njCnkSimpleDrawObject((void *)ext299_black_object))\n// @addr 8C0D9608 _LockOn_draw_action_marker\n"
+        },
+        {
+          "find": "        njRotateZ(0, 0x2AAA);\n        njTranslate(0, 0.0f, y, 0.0f);\n",
+          "replace": "        njRotateZ(0, 0x2AAA);\n        njTranslate(0, 0.0f, y, 0.0f);\n        if (m->alpha > 0.99999f) {       // GC 8013B734 : noir seulement à pleine opacité\n            BLACK299();\n            njSetConstantMaterial((NjsArgb *)&m->alpha);\n        }\n"
+        },
+        {
+          "find": "        njRotateZ(0, 0x7FFF);\n        njTranslate(0, 0.0f, y, 0.0f);\n",
+          "replace": "        njRotateZ(0, 0x7FFF);\n        njTranslate(0, 0.0f, y, 0.0f);\n        if (m->alpha > 0.99999f) {       // GC 8013B734 : noir seulement à pleine opacité\n            BLACK299();\n            njSetConstantMaterial((NjsArgb *)&m->alpha);\n        }\n"
+        },
+        {
+          "find": "        njRotateZ(0, 0xD554);\n        njTranslate(0, 0.0f, y, 0.0f);\n",
+          "replace": "        njRotateZ(0, 0xD554);\n        njTranslate(0, 0.0f, y, 0.0f);\n        if (m->alpha > 0.99999f) {       // GC 8013B734 : noir seulement à pleine opacité\n            BLACK299();\n            njSetConstantMaterial((NjsArgb *)&m->alpha);\n        }\n"
+        }
+      ]
+    }
+  ]
+}

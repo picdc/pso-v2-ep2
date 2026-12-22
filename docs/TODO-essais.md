@@ -498,3 +498,12 @@ newserv local `../scratch/p181/newserv`, branche `feature/dc-v25` (non poussée)
 - [ ] Une caisse à contenu fixe de l'Ep2 en mode serveur : objet au hasard (attendu).
 - [ ] Partie V2.5 Ep1 en mode serveur : un rare en quête (permis, comme le GC, doc 386).
 - [ ] Mag porté nourri en ligne : le mag évolue chez le client (le serveur ne suit pas, sans effet).
+
+## Carte en grand et curseur au style GC (phase 299, doc 414)
+
+- [x] Agent, Flycast : carte en grand en jungle Ep2 : « Mountain Area », aide sur quatre lignes, boussole GC (doc 414 §6).
+- [x] Agent, Flycast : triangles du verrou bordés de noir.
+- [ ] Marque des cibles secondaires (plusieurs cibles ou cible d'action) : liseré noir aussi.
+- [ ] Console en français, allemand, espagnol, japonais : titre et aide de la carte dans la langue, accents lisibles.
+- [ ] Carte en grand au Labo (« Lab »), en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
+- [ ] Zoom L / R dans la carte : aide et boussole restent en place.

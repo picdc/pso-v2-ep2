@@ -1195,3 +1195,11 @@ Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py
 - Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
 - Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
 - Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.
+
+## Phase 299 — Carte en grand et curseur de verrouillage au style GC (2026-12-22)
+
+Doc : `docs/dc/414-carte-curseur-gc.md`. Code : `ext/carte299/`, `tools/dc/carte299.py` (branché dans `zone249.configure`).
+- Carte en grand : titre GC (« Mountain Area », cinq langues), aide sur quatre lignes, boussole GC à la place de l'hexagone.
+- Verrou : liseré noir du GC (`obj_f_blackcarsol`) derrière le modèle DC, identique au principal du GC. « zako » jamais
+  dessiné sur GC : pas porté. Couleurs DC gardées.
+- Coût : 4 336 octets d'extension, 11 mots. Vu dans Flycast (jungle Ep2). Pas vu : marque secondaire, autres langues.

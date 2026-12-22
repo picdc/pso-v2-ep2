@@ -1077,3 +1077,14 @@ Doc : `docs/dc/368-placements-hors-ligne.md`. Outil : `tools/dc/set283.py` (appe
   ceux de la Ver.2 d'origine, octet pour octet. Les 13 fichiers sont repris du GC dès qu'une difficulté est en gc.
 - Ennemis : Forêt 1 192 → 101, Forêt 2 274 → 170, Grottes 1 479 → 227, Grottes 2 338 → 177 (total 1 524 → 916).
 - Banc DC, Forêt 1 en Ultimate : 2 Booma dans la vague, comme sur GC. Extension et code du jeu : inchangés.
+
+## Phase 262 — Butin tiré par le serveur et objets portés en ligne (2026-12-22, étude)
+
+Doc : `docs/dc/381-butin-serveur-etude.md`. Spec : `specs/262-butin-serveur/`. Mesures hors dépôt : `../scratch/p262s/`.
+- newserv lit les AFS V2 et l'ItemPMT V2 de l'image tels quels, mais seulement 40 entrées (Ep1) de nos 80. Il tire le
+  butin d'après sa carte : rien pour l'Ep2 sans un chemin à part (rt_index et étage de la 6x60). Export proposé : copie des
+  quatre fichiers de l'image, hors dépôt. Un serveur = un équilibrage (gc).
+- Risque d'aujourd'hui, partie V2.5 même en Ep1 : Grinder sur une arme ajoutée, outil « Use » porté, mag porté, achat
+  d'un objet porté, disque 16+ (HUnewearl, RAmarl en gc) : exception de newserv, donc déconnexion. Lu, non essayé.
+- Mode serveur : newserv permet les rares en quête (défi seul interdit). La règle 16 en ligne serait levée.
+- Découpage 263 à 269 proposé ; six décisions pour l'utilisateur (doc 381 §5). Rien poussé, rien commité dans newserv.

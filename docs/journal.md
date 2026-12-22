@@ -1115,3 +1115,9 @@ Doc : `docs/dc/384-newserv-tables-v25.md`. newserv local `b623fd8d` (non poussé
 Doc : `docs/dc/385-newserv-butin-ep2.md`. newserv local `645f6510` (non poussé).
 - `V25_EP2_SOLO` hors quête : type par `rt_index`, zone par l'étage (doc 310), une fois par entité ; carte Ep1 non lue.
 - Modes serveur permis si les tables de l'image sont chargées ; défaut CLIENT. Pas de boss de fin fabriqué.
+
+## Phase 267 — Rares en quête en mode serveur (2026-12-22)
+
+Doc : `docs/dc/386-rares-quete-serveur.md`. Décision : suivre le GC. Pas de code.
+- newserv n'interdit un rare qu'en défi : en mode serveur, rares permis en quête en ligne, comme le GC.
+- Mode CLIENT : règle 16 inchangée (hors ligne seulement).

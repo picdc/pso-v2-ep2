@@ -8,7 +8,7 @@ _2026-12-22. Suite des docs 421 à 425. Code : `ext/zone152/zones.json`. Test : 
 - **Ciel de l'épisode 2 : défaut corrigé.** Toutes les cartes de la zone 0x12 montraient le ciel de `map_jungle04_00`.
 - Caméras de q201 : mêmes valeurs dans Dolphin et dans Flycast, pour les quatre.
 - Anti dans Dolphin : le lanceur seul au niveau 1, le groupe dès le niveau 2, portée 60 du niveau 2 au niveau 5. La règle 3 est juste.
-- **Écart trouvé, pas corrigé** : les décors `map_*d.dat` du GC ne sont pas portés (§5). Phase 307.
+- **Écart trouvé, pas corrigé** : les décors `map_*d.dat` du GC n'étaient pas portés (§5). Fait en phase 307 (doc 427).
 - **Pas fait** : la cadence d'un second monstre sur GC (§4), le coup fort en 60 Hz, q201 jouée en entier.
 
 ## 1. Le ciel

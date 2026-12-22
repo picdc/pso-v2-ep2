@@ -852,5 +852,13 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, image avec `--temoin-ta`** : Jungle Nord, Jungle Est, Côte, Côte de nuit et Gol Dragon. La ligne `TA` reste verte ; dire si des
       polygones manquent.
 - [ ] Le brouillard des jungles, de la Côte et de la Montagne : dire si l'on voit assez loin, et si des salles apparaissent d'un coup.
-- [ ] Gol Dragon : le sol reste entier sous le joueur et près de la caméra (il est recoupé moins fin qu'avant).
+- [ ] **Console**, arène du Gol Dragon : le sol reste entier sous le joueur et près de la caméra (il est recoupé moins fin qu'avant).
       Dans Flycast, régler le tri des transparences sur « Per Pixel » ; sinon des plaques noires apparaissent, sans rapport avec la console.
+
+## Décors des cartes de l'épisode 2 (phase 307, doc 427)
+
+- [ ] Radar : vide à l'arrivée au centre de contrôle, puis chaque salle apparaît quand on y entre. Aucune salle ne reste cachée.
+- [ ] Temple et Vaisseau : sons d'ambiance entendus, sans coupure ni son étranger.
+- [ ] Une quête du Labo jouée en entier (q201 ou q216) : portes et vagues de monstres normales.
+- [ ] Forêt et Cavernes de l'épisode 1 : décors comme avant.
+- [ ] Console : cadence aux Fonds marins et au Temple.

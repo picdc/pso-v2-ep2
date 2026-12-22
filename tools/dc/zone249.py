@@ -140,6 +140,7 @@ def configure(work, gc=None):
     _load("quest323").configure(work, gc)                 # phase 323 : q222 après celles de quest320 (doc 443)
     if gc:
         _load("quest328").configure(gc)                       # phase 328 : recettes de Montague, quêtes 20 et 21 (doc 447)
+        _load("zone307").configure(work, gc, zone154)     # phase 307 : décors d.dat des cartes de l'épisode 2 (doc 427)
 
 
 if __name__ == "__main__":

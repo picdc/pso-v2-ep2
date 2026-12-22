@@ -1,0 +1,9 @@
+{
+ "name": "zone307",
+ "comment": "Phase 307 : decor307.cpp avec trois noms d'essai (selftest307.cpp) ; sert aux tests (tests/test_decors307.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": ["selftest307.cpp"],
+ "include": ["core.json"]
+}

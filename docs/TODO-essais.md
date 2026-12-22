@@ -304,6 +304,19 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] Écran d'état de Tali (RAcaseal niv. 1, Handgun) sur GC et sur DC : ATP et ATA affichés (le banc lit ATP 20 / 41,
       ATA 103 / 98 dans les champs de combat ; doc 342 §4).
 - [ ] Un combat contre un Ul Gibbon en Montagne des deux côtés : mêmes dégâts reçus à peu près.
+      _Agent, banc, 2026-12-22 (phase 261, doc 380) : en Ultimate, mêmes dégâts reçus et donnés des deux côtés._
+
+## Banc d'équilibrage (phase 261, doc 380)
+
+Image `--equilibrage gc` : `../scratch/p261/gdi-gc/disc.gdi/disc.gdi` ;
+image `ep` : `../scratch/p261/gdi-ep/disc.gdi/disc.gdi`.
+- [ ] Ultimate, Forêt 1, image gc, avec un personnage à toi : un Booma frappe à environ (1050 − DFP) / 5 ; image ep :
+      (2750 − DFP) / 5. Le Booma tombe en bien moins de coups en gc.
+- [ ] Ultimate, Forêt 1, hors ligne : compter les Booma de la première vague. Image actuelle (placements de l'Enhancement
+      Pack) : deux fois plus de monstres que sur GC ou sur la Ver.2 d'origine. Dis si tu préfères les placements d'origine
+      avec l'équilibrage GC (doc 380 §5).
+- [ ] Ultimate, Montagne : un Ul Gibbon te lance Foie. Sur DC le banc lit 104 avec Tali (RAcaseal, Frame), sur GC 96.
+      Si tu as les deux consoles, compare le chiffre affiché avec le même personnage (doc 380 §5).
 
 ## Quêtes du Labo (phase 216)
 

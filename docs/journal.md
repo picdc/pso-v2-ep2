@@ -1451,5 +1451,11 @@ Doc : `docs/dc/443-quete-q222.md` §10 et §11. Code : `tools/dc/quest216.py`. T
 - Défaut : caméra NaN après la scène d'arrivée au Temple. Un registre passé par `va_call` gardait des bits d'entier. Corrigé ;
   seule q222 change.
 - q222 menée du Labo au guichet dans Flycast, avec des raccourcis : 5 000 mésètes annoncés, drapeau 0x111.
-- Balayage : 54 étages de q239 et q421 à q438, tas sain. q239, étage 11 : 29 984 octets libres seulement.
+- Balayage : 54 étages de q239 et q421 à q438, tas sain. q239, étage 11 : 29 984 octets libres, mais la quête n'y va pas (phase 325).
 - Reste : la quête à pied, la Tour, la branche Kireek.
+
+## Phase 325 — Réanimation hors quête à la moitié des PV (2026-12-22)
+
+Doc : `docs/dc/444-reanimation.md`. Spec : `specs/325-reanimation/spec.md`. Lot R1 du doc 450, règle 29.
+- 8C02C998 et 8C029A04 recompilées. Moitié des PV, PT inchangés, 4 difficultés ; la poupée rend toujours tout.
+- Flycast : vraie mort, 4 difficultés, règle active et coupée. Reste : l'essai à deux.

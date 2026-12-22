@@ -115,9 +115,9 @@ class ScapeDoll(Base):
         self.assertIn("return regle(21);", src("regles255"))
 
     def test_seule_la_poupee(self):
-        """8C02AD64 n'a qu'un appelant ; 8C02C998 (les autres réanimations) n'est pas détournée."""
+        """8C02AD64 n'a qu'un appelant ; 8C02C998 (les autres réanimations) n'est détournée que par la règle 29 (doc 444)."""
         self.callers(0x8C02AD64, ["LocalPlayer_death_update"])
-        self.assertNotIn("8C02C998", [h["at"] for n in R.MODULES for h in man(n)["hooks"]])
+        self.assertEqual([n for n in R.MODULES for h in man(n)["hooks"] if h["at"] == "8C02C998"], ["regles325"])
 
 
 class Table(unittest.TestCase):

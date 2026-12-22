@@ -763,10 +763,9 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [x] Agent, Flycast (phase 309, doc 429) : nappe de reflets de la Jungle Est visible, salles proches dessinées d'abord.
 - [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
 - [x] Agent, Flycast : balayage de q239 et de q421 à q438, 54 étages, 4 328 vues : tas sain partout (doc 443 §11).
-- [ ] q239, étage 11 (carte 22) : 29 984 octets libres sans ennemi. Mesurer avec les vagues.
 - [ ] q239 et q433, q435 : bandes translucides sautées à la CCA et à la Côte de nuit, pire en (-2040, 0, -100). Voir ce qui manque.
 - [ ] Côte, entrée (-2040, 0, -100) : salles lointaines sautées caméra posée ; juger à l'œil (phase 309).
-- [ ] q239, étage 10 (variante 20) : 115 648 octets libres, sous le seuil de 150 Ko (phase 309). À reprendre après la phase 316.
+- [x] q239, étages 10 (115 648 octets libres) et 11 (29 984) : la quête n'y va pas (étages 0, 5 à 8, 16 ; doc 443 §11).
 
 ## Règles 7 à 9 (phase 350, doc 460)
 
@@ -779,3 +778,9 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 
 - [ ] Sauvegarder une RAcaseal ou un RAmar au-dessus d'un plafond du GC : stat gardée, fiche non marquée.
 - [ ] Matériau et passage de niveau au plafond du GC.
+
+## Réanimation hors quête (phase 325, règle 29, doc 444)
+
+- [x] Agent, Flycast : vraie mort en Forêt 1, 4 difficultés : 710 PV sur 1 420, PT gardés. Poupée (règle 21) : PV et PT pleins.
+- [ ] À deux, hors quête : Reverser, puis Moon Atomizer. Le joueur relevé a la moitié de ses PV, sur les deux écrans.
+- [ ] Avec un Ver.2 d'origine : les PV vus diffèrent (doc 444 §3). Dire si c'est gênant.

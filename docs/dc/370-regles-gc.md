@@ -75,7 +75,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 12 | Poison : PV / 150 + 0, 2, 5, 10 selon la difficulté, hors ligne | Lieux | 352 | 8C045908 | faite (doc 462) |
 | 13 | Précision à distance : −distance / 300, Rangers exemptés, hors ligne | Lieux | 352 | 8C04686C | faite (doc 462) |
 | 14 | Piège d'androïde : dégâts selon le niveau et la zone (épisode 2 compris), hors ligne | Lieux | 352 | 8C0FE010 | faite (doc 462) |
-| 15 | (réservé) | Lieux | 236–249 | | |
+| 15 | Gel reçu d'un ennemi : 75 % − EIC, hors ligne | Lieux | 353 | 8C047E80 (mot 8C048540) | faite (doc 463) |
 | 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 item_drop_rare_allowed, 8C21A2E8 item_drop_apply_mode_restrictions | faite (doc 371) |
 | 17 | Mesetas perdus à la mort en bataille seulement | Objets | 252, 293 | 8C023950 player_drop_items_on_death, 8C1EF6B8 player_mark_dead | faite (doc 372) |
 | 18 | Tekker : plafond des % à 100 | Objets | 253 | 8C19D2DC tekker_adjust_bonuses | faite (doc 373) |
@@ -90,7 +90,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 27 | Mag, « PV bas » : PV < 10 % et coup ≥ 20 % des PV max | Objets | 291 | 8C07E398 mag_check_activation_triggers | faite (doc 403) |
 | 28 | Limite des matériaux : 250 humains, 150 autres | Objets | 298 | 8C1C93B8 item_test_usage_flags (copie ext179), 8C258C80 TItemObjStatusUp::v42, 8C028EF8 player_can_use_tool | faite (doc 413) |
 | 29 | Réanimation hors quête, sur le terrain : moitié des PV, PT inchangés, 4 difficultés | Objets | 325 | 8C02C998 player_revive_restore_hp, 8C029A04 player_reset_after_reload | faite (doc 444) |
-| 30 | (libre) | Objets | | | |
+| 30 | Choc reçu d'un ennemi : 75 % − ETH, tous les joueurs, 300 images, hors ligne | Lieux (prêtée par Objets) | 353 | 8C047E80 (mot 8C048728), 8C046F74 | faite (doc 463) |
 | 31 | (libre) | Objets | | | |
 
 ## Limites

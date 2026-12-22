@@ -63,7 +63,7 @@ class Forme(unittest.TestCase):
 
     def test_doc_370(self):
         used, _b = R.usages()
-        self.assertEqual(sorted(k for k in used if k >= 28), [28, 29])                     # 29 : phase 325
+        self.assertEqual(sorted(k for k in used if k >= 28), [28, 29, 30])                 # 29 : phase 325 ; 30 : phase 353
         self.assertTrue(R.table()[28]["etat"].startswith("faite"))
         self.assertEqual(R.problems(), [])
 

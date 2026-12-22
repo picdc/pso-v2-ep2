@@ -8,7 +8,7 @@ piste 3 `9d5ceb70…`. Outil : `tools/dc/zone161.py`. Code : `ext/zone161/`. Ess
 | Défaut (phase 154) | Cause | Correction |
 |---|---|---|
 | redémarrage devant les caisses | `TOContainerAncient_load_assets` (8C1E42A0) ne connaît que les zones 0x10 et 0x11 | son pointeur vers `get_current_map_area` (8C1E43F8) rend 0x11 pour une zone nouvelle ; 0x11 garde son modèle |
-| tas écrasé | liste translucide de 0xB0000 octets, trop petite pour le feuillage | 0xF0000 octets (mot 8C01BF68), et garde-fou (§2) |
+| tas écrasé | liste translucide de 0xB0000 octets, trop petite pour le feuillage | 0xF0000 octets (mot 8C01BF68), et garde-fou (§2) ; revu en phase 308 (doc 428) |
 | ennemis endormis | trois fonctions rendent la zone (0x12), le jeu compare à l'étage (0x11) | 8C02C0C4, 8C02C100, 8C02C148 et 8C1696F4 rendent `current_floor` si la zone dépasse 0x11 ; règle d'origine sinon |
 | mauvais nom sous le viseur | `TWindowLockOn::build_enemy` (8C0FCBC0) lit l'indice de butin | appelle `get_name` (slot 13) |
 | « Mounta/in » coupé | ligne trop longue | texte raccourci |

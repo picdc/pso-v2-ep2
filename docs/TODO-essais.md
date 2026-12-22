@@ -709,3 +709,11 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Cadence du Savage Wolf ou du Rag Rappy sur GC (aucun coup obtenu).
 - [ ] Coup fort sur GC en 60 Hz.
 - [ ] Ciel d'une quête de l'épisode 1 qui désigne ses étages.
+
+## Tampon de sommets (phase 308, doc 428)
+
+- [x] Agent, Flycast : point exact de la Côte de nuit, tas sain et interface visible ; balayage du jeu libre, q216, q201 et q494.
+- [ ] **Console** : Jungle Est, Côte et Côte de nuit. Le total envoyé dépasse la zone de VRAM de la puce ; Flycast l'accepte.
+- [ ] Jungle Est : la nappe de reflets sur l'eau manque à certains angles. Découper cette bande à la conversion.
+- [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
+- [ ] Balayage de q239 et des quêtes du Labo.

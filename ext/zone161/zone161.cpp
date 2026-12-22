@@ -26,7 +26,7 @@ extern unsigned long *_nj_vertex_buffer_;                               // 8C58C
 // @sym 8C58CFFC _nj_vertex_buffer_
 
 #define LAST_AREA 0x11                  // dernière zone du jeu d'origine
-#define TRANS_LIMIT 0xD0000             // 128 Kio sous la fin de la liste translucide (0xF0000)
+#define TRANS_LIMIT 0xD0000             // 208 Kio sous la fin de la liste translucide (0x104000, phase 308)
 
 long ext161_asset_area(void) {
     long a = get_current_map_area();

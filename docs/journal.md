@@ -1031,3 +1031,7 @@ Doc : `docs/dc/364-cote-de-nuit.md`. Outil : `tools/dc/zone249.py` (reprend `ima
 Doc : `docs/dc/399-armes-rang-s-speciaux.md` (§2, §3). Sources : F862 et F867 du GC posent data1[2] = 0 ; aucune quête
 du Labo ne s'en sert ; rien à traduire. Stats : en ep, nos cinq types prennent les stats du groupe du Ver.2 de même genre
 (`tools/dc/srank279.py`) ; en gc, celles du GC. Test : `tests/test_srank279.py`.
+
+## Phase 286 — Essais Flycast du rang S et du butin gc sur l'image commune (2026-12-22)
+
+Image `tools/dc/zone249.py`, en ep et en gc. Docs 378, 398 et 399 complétés ; TODO-essais. Pas de code.

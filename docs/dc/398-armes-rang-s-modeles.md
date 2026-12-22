@@ -57,3 +57,16 @@ avec le nom « PSOGC », puis rééquipé par le menu.
   À l'œil, je ne peux pas dire si c'est bien le modèle d'AXE du GC : à confirmer avec une image de référence.
 
 Pas vus : LAUNCHER et CARDS en main, KNUCKLE.
+
+## Essai dans Flycast, image commune zone249 (phase 286, 2026-12-22)
+
+Image `tools/dc/zone249.py` en ep (master fb0dfdc, piste 3 `81c40f94…`). Pour chaque type : groupe et mot de contrôle écrits
+en RAM, sauvegarde, rechargement, puis Forêt 1. Les trois armes restent après le rechargement (mot 0x8A00, 0x8B00, 0x8C00).
+
+| Groupe | En main | Attaque |
+|---|---|---|
+| 0x8A LAUNCHER | grand lanceur noir et bleu | tir d'une sphère bleue |
+| 0x8B CARDS | petit objet tenu dans la main | geste de lancer |
+| 0x8C KNUCKLE | modèle cyan sur la main (modèle du genre) | geste de frappe |
+
+Pas de plantage. Les cinq types de rang S ont maintenant été vus en main (SWORDS et AXE : essai précédent).

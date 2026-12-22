@@ -1195,3 +1195,18 @@ Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py
 - Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
 - Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
 - Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.
+
+## Phase 320 — q216 « Singing by the beach » : traduction (2026-12-22)
+
+Doc : `docs/dc/440-quete-q216.md` (partie commune aux phases 320 à 322). Code : `tools/dc/quest216.py` (ajouts),
+`ext/quest320` (F8C5..F8D6), `tools/dc/quest320.py` (non branché). Test : `tests/test_quest320.py`.
+- Script traduit, relu ; Labo et q201 identiques à l'octet. Pas dans l'image : PNJ Rappy 0x45, objets 0x24, 0x85, 0x220.
+
+## Phase 321 — q239 « Beach Laughter » : traduction (2026-12-22)
+
+Doc : `docs/dc/441-quete-q239.md`. Script traduit, relu. Pas dans l'image : PNJ 0x33 en Montagne, 0x45.
+
+## Phase 322 — q494 « MAXIMUM ATTACK 2 Ver2 » : traduction (2026-12-22)
+
+Doc : `docs/dc/442-quete-q494.md`. Script traduit, relu (va_call sur la pile, joueur dans un registre). Pas dans l'image :
+objets de dix étages hors des règles.

@@ -1,0 +1,264 @@
+{
+ "name": "quest320",
+ "comment": "Phases 320 à 322 (docs/dc/440 à 442) : opcodes neufs F8C5..F8D6 pour q216, q239, q494 (calcul, pile, joueur, caméra fixe en flottants).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest320.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C3243F0",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8C5 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243F4",
+   "expect": "00000000",
+   "target": "ext320_op_modi",
+   "comment": "opcode F8C5 : modi"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243F8",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8C6 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243FC",
+   "expect": "00000000",
+   "target": "ext320_op_pushm",
+   "comment": "opcode F8C6 : stack_pushm"
+  },
+  {
+   "kind": "word",
+   "at": "8C324400",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8C7 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C324404",
+   "expect": "00000000",
+   "target": "ext320_op_popm",
+   "comment": "opcode F8C7 : stack_popm"
+  },
+  {
+   "kind": "word",
+   "at": "8C324408",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8C8 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32440C",
+   "expect": "00000000",
+   "target": "ext320_op_itof",
+   "comment": "opcode F8C8 : itof"
+  },
+  {
+   "kind": "word",
+   "at": "8C324410",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8C9 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324414",
+   "expect": "00000000",
+   "target": "ext320_op_fsub",
+   "comment": "opcode F8C9 : fsub"
+  },
+  {
+   "kind": "word",
+   "at": "8C324418",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CA : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32441C",
+   "expect": "00000000",
+   "target": "ext320_op_fmul",
+   "comment": "opcode F8CA : fmul"
+  },
+  {
+   "kind": "word",
+   "at": "8C324420",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CB : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324424",
+   "expect": "00000000",
+   "target": "ext320_op_fdiv",
+   "comment": "opcode F8CB : fdiv"
+  },
+  {
+   "kind": "word",
+   "at": "8C324428",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CC : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32442C",
+   "expect": "00000000",
+   "target": "ext320_op_item_count",
+   "comment": "opcode F8CC : get_item_count"
+  },
+  {
+   "kind": "word",
+   "at": "8C324430",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CD : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324434",
+   "expect": "00000000",
+   "target": "ext320_op_level",
+   "comment": "opcode F8CD : get_player_level"
+  },
+  {
+   "kind": "word",
+   "at": "8C324438",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CE : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32443C",
+   "expect": "00000000",
+   "target": "ext320_op_section",
+   "comment": "opcode F8CE : get_section_id"
+  },
+  {
+   "kind": "word",
+   "at": "8C324440",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8CF : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324444",
+   "expect": "00000000",
+   "target": "ext320_op_hp_tp",
+   "comment": "opcode F8CF : get_player_hp_tp"
+  },
+  {
+   "kind": "word",
+   "at": "8C324448",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D0 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32444C",
+   "expect": "00000000",
+   "target": "ext320_op_detect",
+   "comment": "opcode F8D0 : get_coord_player_detect"
+  },
+  {
+   "kind": "word",
+   "at": "8C324450",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D1 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324454",
+   "expect": "00000000",
+   "target": "ext320_op_invincible",
+   "comment": "opcode F8D1 : set_slot_invincible"
+  },
+  {
+   "kind": "word",
+   "at": "8C324458",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D2 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32445C",
+   "expect": "00000000",
+   "target": "ext320_op_damage",
+   "comment": "opcode F8D2 : add_damage_to"
+  },
+  {
+   "kind": "word",
+   "at": "8C324460",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8D3 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324464",
+   "expect": "00000000",
+   "target": "ext320_op_restore_hp",
+   "comment": "opcode F8D3 : restore_hp"
+  },
+  {
+   "kind": "word",
+   "at": "8C324468",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D4 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32446C",
+   "expect": "00000000",
+   "target": "ext320_op_fixed_camera",
+   "comment": "opcode F8D4 : fixed_camera_f"
+  },
+  {
+   "kind": "word",
+   "at": "8C324470",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D5 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324474",
+   "expect": "00000000",
+   "target": "ext320_op_add_meseta",
+   "comment": "opcode F8D5 : pl_add_meseta_r"
+  },
+  {
+   "kind": "word",
+   "at": "8C324478",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D6 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32447C",
+   "expect": "00000000",
+   "target": "ext320_op_player_room",
+   "comment": "opcode F8D6 : get_player_room_r"
+  }
+ ]
+}

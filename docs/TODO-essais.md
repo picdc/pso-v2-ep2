@@ -498,3 +498,11 @@ newserv local `../scratch/p181/newserv`, branche `feature/dc-v25` (non poussée)
 - [ ] Une caisse à contenu fixe de l'Ep2 en mode serveur : objet au hasard (attendu).
 - [ ] Partie V2.5 Ep1 en mode serveur : un rare en quête (permis, comme le GC, doc 386).
 - [ ] Mag porté nourri en ligne : le mag évolue chez le client (le serveur ne suit pas, sans effet).
+
+## Côte de nuit : q216, q239, q494 (phases 320 à 322, docs 440 à 442)
+
+Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/quest320.py`. Restera à voir :
+- [ ] q216, q239, q494 au menu du comptoir, étage chargé, première scène.
+- [ ] Offsets supposés : section ID (+0x814), niveau (+0xC18) ; invincibilité de F8D1 (minuteur +0x5C8).
+- [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
+- [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.

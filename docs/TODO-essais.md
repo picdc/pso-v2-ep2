@@ -438,3 +438,10 @@ recharger).
 - [ ] Les cinq types : nom, modèle (KNUCKLE : celui du genre), photon, équipement selon la classe du GC.
 - [ ] Spéciaux : Tempest (6), Jellen (1), HP-Revival (3), et 0 (Ver.2), comme au guide de la 278.
 - [ ] Sauver, quitter, recharger ; passer de salle en salle avec l'arme équipée. Pas de plantage.
+
+### Essais de la phase 286 (image commune zone249, 2026-12-22)
+
+- [x] LAUNCHER, CARDS et KNUCKLE en main, après sauvegarde et rechargement (doc 398).
+- [ ] Tempest sur un ennemi : l'attaque spéciale (X) montre l'effet de foudre, mais le dégât n'est pas relevé (doc 399).
+- [x] Drop de monstre en Ultimate, image gc : mesetas et arme (doc 378).
+- [ ] Un rare en Ultimate, image gc : pas observable en un essai court.

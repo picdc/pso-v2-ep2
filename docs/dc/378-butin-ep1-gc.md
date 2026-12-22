@@ -43,3 +43,9 @@ Montant des tas (mot +0x140 de `TItemMoney`) : 132, 134, 79, 71 et 73. Tous dans
 aucun dans celle du disque (280–320).
 
 Pas vu : un drop de monstre en Ultimate (pas de vague déclenchée), un rare.
+
+## Essai dans Flycast, image commune zone249 (phase 286, 2026-12-22)
+
+Image zone249 en `--equilibrage gc` (piste 3 `af78bcd8…`). Épisode 1, Ultimate (difficulté 3), Forêt 1 : 6 monstres tués.
+Tombés : 2 tas de mesetas (132 et 107) et une arme (`TItemWpnSaber`). Les drops de monstre marchent en gc. Pas de rare en
+6 morts, ce qui est attendu à ces taux : un rare n'est pas observable en un essai court.

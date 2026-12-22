@@ -111,3 +111,10 @@ Par la coordination, image `../scratch/p278/ep`. Objet de l'arme équipée : W =
 ## 5. Essais
 
 Voir `docs/TODO-essais.md`.
+
+## Essai dans Flycast, image commune zone249 (phase 286, 2026-12-22)
+
+Image zone249 en ep. Arme 0x89 avec k = 6 écrite par le mot de contrôle, sauvée, rechargée : mot 0x8906, +0x138 = 6,
++0x1E6 = 0x1E. Au Temple (épisode 2), l'attaque spéciale (bouton X de la palette ; Y ouvre le chat de symboles) part avec une
+aura d'éclairs bleus autour du joueur : l'effet de foudre de Tempest. Les cibles proches (Bm3Fly) ne perdent pas de PV : elles
+volent hors d'atteinte ; le FlyNest ne prend aucun dégât, même avec A. Le dégât de l'effet sur un ennemi reste donc à relever.

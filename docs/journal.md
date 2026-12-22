@@ -1362,3 +1362,14 @@ Doc : `docs/dc/425-cameras-q201.md`.
 - Caméras fixes sur des registres flottants : F8D4 pour toutes les quêtes, plus seulement celles de la phase 320.
 - Trajet de caméra F8DB porté (opcode DC F8E8) : la scène qui l'emploie ne finissait jamais.
 - Somme de q201 changée, le Labo inchangé. Vu dans Flycast.
+
+## Phase 323, correctif — q431 « 7-1:From the Past » redémarrait la console (2026-12-22)
+
+- Plantage livré depuis la phase 218, trouvé en portant q222. L'étage 5 de q431 n'a aucun ennemi : `zone217.quest_dat`
+  écrivait une section 2 de 0 octet. Au départ de la quête, le jeu plante en chargeant les placements (`8C1501D4`). La copie
+  de longueur nulle par `njMemCopy` est l'explication probable, lue dans le code, pas tracée.
+- Corrigé : une section vide n'est plus écrite. Le contrôle de l'image refuse désormais une section vide, et n'admet
+  l'absence des ennemis que si le GC n'en place aucun à cet étage.
+- Flycast, par l'entrée du comptoir (drapeau 0x225 posé en mémoire) : avant, arrêt sur une exception SH4 ; après, Labo,
+  étages 5, 6 et 7 chargés (placés par écriture mémoire, pas à pied).
+- Seul `LABO431_J.DAT` change (32 828 -> 32 812 octets) parmi les fichiers de quêtes de l'image.

@@ -2,6 +2,7 @@
 import functools
 import struct
 import unittest
+from unittest import mock
 
 from common import tool
 from test_zone216 import FMTS as FMTS216, GC, L, ROM, SETS, W
@@ -179,6 +180,22 @@ class Series56(unittest.TestCase):
             got = [(f, v) for f, _z, v in z216.designated(t, fmts)]
             self.assertEqual(got, [(0, 1)] + want, n)
             self.assertGreaterEqual(t.report["remplacés"].get("window_msg_end avant un choix", 0), 1, n)
+
+
+class SectionsVides(unittest.TestCase):
+    def test_aucune_section_vide(self):
+        """Une section de 0 octet fait redémarrer la console au chargement (8C1501D4) : elle n'est pas écrite."""
+        z = tool("zone217")
+        blocks = {(1, 0): b"", (2, 0): b"", (1, z.gc_floor(2)): b"", (1, z.gc_floor(4)): b""}
+        sets = {2: ([b"o" * 0x44], [], b"e" * 16), 4: ([b"o" * 0x44], [b"m" * 0x48], b"e" * 16)}
+        with mock.patch.object(z.zone194, "labo_objects", lambda b: ([b"o" * 0x44], {})), \
+                mock.patch.object(z.zone216, "labo_npcs", lambda b: ([b"m" * 0x48], [])), \
+                mock.patch.object(z, "is_boss", lambda *a: False), \
+                mock.patch.object(z, "field", lambda n, b, floor, *a: sets[floor]):
+            dat = z.quest_dat(0, blocks, {0: 1, 2: 0, 4: 0}, None, [], lambda *a: None)
+        self.assertEqual([(k, f, len(d)) for k, f, d in tool("zone144").parse_dat(dat)],
+                         [(1, 0, 0x44), (2, 0, 0x48), (1, 2, 0x44), (3, 2, 16), (1, 4, 0x44), (2, 4, 0x48), (3, 4, 16)])
+        self.assertEqual(dat[-16:], bytes(16))
 
 
 if __name__ == "__main__":

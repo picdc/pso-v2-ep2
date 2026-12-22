@@ -17,8 +17,9 @@ ASSETS = "ext280_npc_enemy"
 INSTANCE = 0x3D4 + 0x24 + 0x24                            # TObjNpcMale (0x3D4) + TObjControl (0x24) + en-têtes de bloc
 
 
-def tables(work):
-    """zone154_tables.cpp du dossier de travail : une entrée de création et une paire de ressources de plus."""
+def tables(work, create=CREATE, assets=ASSETS, note="TObjNpcEnemy (phase 280)"):
+    """zone154_tables.cpp du dossier de travail : une entrée de création et une paire de ressources de plus (phase 313 : aussi
+    pour TObjNpcLappy, tools/dc/npc313.py)."""
     p = pathlib.Path(work) / "zone154_tables.cpp"
     s = p.read_text(encoding="utf-8")
     end_c, end_a = "    { 0xFFFF, 0, 250000.0f, 0 },\n", "    { 0, 0 },\n};"
@@ -28,11 +29,11 @@ def tables(work):
                    lambda m: f"ext154_enemy_assets[ASSET_TEMPLE + {int(m[1]) + 1}]", s)
     if n != 1 or k != 1 or s.count(end_c) != 1 or s.count(end_a) != 1 or s.count("struct CE154 {") != 1:
         raise SystemExit("zone154_tables.cpp : tables des ennemis inattendues")
-    t, f, kids = CREATE
-    s = s.replace(end_c, f"    {{ {t:#x}, (unsigned long){f}, 250000.0f, {kids} }},          // TObjNpcEnemy (phase 280)\n" + end_c)
-    s = s.replace(end_a, f"    {{ (unsigned long){ASSETS}_load_assets, (unsigned long){ASSETS}_release_assets }},\n" + end_a)
-    s = s.replace("struct CE154 {", f"void *{f}(void *rec);\nvoid {ASSETS}_load_assets(void);\n"
-                  f"void {ASSETS}_release_assets(void);\nstruct CE154 {{")
+    t, f, kids = create
+    s = s.replace(end_c, f"    {{ {t:#x}, (unsigned long){f}, 250000.0f, {kids} }},          // {note}\n" + end_c)
+    s = s.replace(end_a, f"    {{ (unsigned long){assets}_load_assets, (unsigned long){assets}_release_assets }},\n" + end_a)
+    s = s.replace("struct CE154 {", f"void *{f}(void *rec);\nvoid {assets}_load_assets(void);\n"
+                  f"void {assets}_release_assets(void);\nstruct CE154 {{")
     p.write_text(s, encoding="utf-8")
 
 

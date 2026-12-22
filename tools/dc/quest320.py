@@ -27,7 +27,8 @@ def _load(name):
 zone249 = _load("zone249")
 zone217, zone216, zone154, zone144 = zone249.zone217, zone249.zone216, zone249.zone154, zone249.zone144
 quest216, zone167, zone190 = zone249.quest216, zone249.zone167, zone249.zone190
-zone184 = zone217.zone184
+npc313 = _load("npc313")
+zone184, zone152, zone175, zone182 = zone217.zone184, zone217.zone152, zone217.zone175, zone217.zone182
 
 QUESTS = zone216.SETS.parent
 EXT = EP2 / "ext" / "quest320" / "ext.json"
@@ -36,12 +37,19 @@ TOWER = (17, zone184.MAP)                                 # variante de la Tour 
 LIST = {216: ("events", "event216", {0: 1, 9: 5, 16: 27}),
         239: ("events", "event239", {0: 1, 5: 0, 6: 0, 7: 0, 8: 0, 16: 27}),
         494: ("vr", "vr494", {0: 1, 2: 11, 3: 14, 5: 3, 6: 2, 7: 4, 8: 0, 9: 5, 10: 19, 16: 27, 17: 17})}
-ORDER = [216, 239, 494]
+ORDER = [216, 239]                                        # phase 313 : q494 hors de l'image (doc 433 §4 : départs, objets, Tour)
 # PNJ du Labo de ces quêtes absents des tables des phases 194, 216, 249 : types de l'épisode 1, mêmes codes au DC (MaleOld 0x0D,
 # MaleTall 0x0E, Governor 0x1B, CloakRoom 0x1D, Expert 0x1E, Secretary 0x20) ; 0xFE comme dans les autres salles (0x1D).
 NPCS = {(0x0D, 30): 0x0D, (0x0D, 40): 0x0D, (0x0E, 30): 0x0E, (0x0E, 40): 0x0E, (0x0E, 10): 0x0E, (0xFE, 50): 0x1D,
         (0x1D, 20): 0x1D, (0x1D, 50): 0x1D, (0x1E, 20): 0x1E, (0x1B, 70): 0x1B, (0x20, 70): 0x20}
 LAST = zone249.name()                                     # event201 : les trois entrées suivent q201
+# Phase 313 (doc 433) : objets des trois quêtes absents des règles du jeu libre.
+# Gardés : classes de la table d'objets de la zone 0x12 (copie de la table du Temple de duel 2, 8C2F7630), même code au GC
+# et au DC : 0x24 TOSwitchAttack (8C263DD8, sans ressource), 0x0C TOMineIcon03 (8C13E760, modèle des mines, comme 0x0A et
+# 0x0D), 0x8B TObjComputer au Temple (8C086224, déjà gardé en jungle ; étiquette selon zone217.computer_rule).
+KEEP_313 = [0x0024, 0x000C]
+# Retirés avant les règles : décor sans effet sur le script.
+SKIP_313 = {0x0001: "TObjParticle (effet ; numéros de particule du GC, non vérifiés au DC)", 0x0085: "TKomorebi, rayons de soleil (décor de la Forêt)", 0x0220: "TObjFish (décor, classe du GC seulement)"}
 
 
 @contextlib.contextmanager
@@ -49,6 +57,31 @@ def patched():
     """Le temps d'une quête : cartes 27 (Côte de nuit) et 17 (Tour), étages du GC tels quels (pas de renvoi 0x10 -> 15),
     clés TOKeyCave01 gardées à l'étage de règles 9 (comme q201)."""
     old_maps, old_floor, old_rules = dict(zone217.MAPS), zone217.gc_floor, zone190.rules
+    old_cls, old_skip = zone217.Rules, dict(zone217.SKIPPED)
+
+    class Rules313(old_cls):
+        """Règles de zone217.Rules, plus KEEP_313 (Temple, Vaisseau, jungle) et le terminal au Temple et au Vaisseau."""
+        def __enter__(self):
+            super().__enter__()
+            self.r313 = [(m, m.RULES) for m in (zone175, zone182)]
+            for m in (zone175, zone182):
+                m.RULES = {**m.RULES, **{t: (t, "keep") for t in KEEP_313},
+                           zone217.COMPUTER: (zone217.COMPUTER, zone217.computer_rule(self.labels))}
+            self.o313 = {t: zone152.OBJECTS.get(t) for t in KEEP_313}
+            zone152.OBJECTS.update({t: (t, "keep") for t in KEEP_313})
+            return self
+
+        def __exit__(self, *a):
+            for m, r in self.r313:
+                m.RULES = r
+            for t, v in self.o313.items():
+                if v is None:
+                    zone152.OBJECTS.pop(t, None)
+                else:
+                    zone152.OBJECTS[t] = v
+            return super().__exit__(*a)
+    zone217.Rules = Rules313
+    zone217.SKIPPED.update(SKIP_313)
     zone217.MAPS[zone249.VARIANT] = zone249.MAP[1]
     zone217.MAPS[TOWER[0]] = TOWER[1]
     zone217.gc_floor = lambda floor: floor
@@ -57,6 +90,9 @@ def patched():
     try:
         yield
     finally:
+        zone217.Rules = old_cls
+        zone217.SKIPPED.clear()
+        zone217.SKIPPED.update(old_skip)
         zone217.gc_floor = old_floor
         zone190.rules = old_rules
         zone217.MAPS.clear()
@@ -125,6 +161,10 @@ def quest_files(base):
                 raise SystemExit(f"q{n} : fichier déjà présent")
             add.update(more)
             done.append((n, q))
+        more = npc313.files(iso, say)
+        if set(more) & set(add):
+            raise SystemExit("modèle du Rappy : fichier déjà présent")
+        add.update(more)
         rep.update(menu({p: rep[p] for p in rep if "QTOFFTITLELIST" in p}, done, say))
         return add, rep
     return run
@@ -164,8 +204,9 @@ def check_quest(base):
     return run
 
 
-def configure(gc=None):
+def configure(work, gc=None):
     zone154.INCLUDES.append(EXT)
+    npc313.configure(zone154, work)                       # phase 313 : Rappy PNJ (0x45)
     for k, v in NPCS.items():
         zone216.NPC_TYPES.setdefault(k, v)
     if gc:

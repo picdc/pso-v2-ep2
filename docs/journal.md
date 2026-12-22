@@ -1069,3 +1069,11 @@ Doc : `docs/dc/366-puissance-techniques.md`. Outil : `tools/dc/tec281.py`, branc
 Doc : `docs/dc/367-montagne-ultimate.md`. Pas de point d'arrivée propre à l'Ultimate : le GC en Ultimate arrive au
 joueur 0 de `map_jungle04_00` (1180, 44, 1505), donc il charge la carte `_00` malgré la variante 1 écrite. Tables de
 cartes et de placements (`SetDataTableOffUlti.rel`) identiques pour la zone 0x1A. Reste : contrôle au banc GC.
+
+## Phase 283 — Placements hors ligne de l'épisode 1 du GC (2026-12-22)
+
+Doc : `docs/dc/368-placements-hors-ligne.md`. Outil : `tools/dc/set283.py` (appelé par `zone249.py`, `--equilibrage gc`).
+- L'Enhancement Pack a refait 12 fichiers d'ennemis hors ligne (Forêt 1 et 2, Grottes 1 et 2) et un `.EVT`. Le GC a
+  ceux de la Ver.2 d'origine, octet pour octet. Les 13 fichiers sont repris du GC dès qu'une difficulté est en gc.
+- Ennemis : Forêt 1 192 → 101, Forêt 2 274 → 170, Grottes 1 479 → 227, Grottes 2 338 → 177 (total 1 524 → 916).
+- Banc DC, Forêt 1 en Ultimate : 2 Booma dans la vague, comme sur GC. Extension et code du jeu : inchangés.

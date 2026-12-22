@@ -1,0 +1,16 @@
+{
+ "name": "regles298-seule",
+ "comment": "Phase 298 seule (essais, tests/test_regles298.py) : règle 28, ext/items176, ext/sauve296, ext/banque297 et le bloc des règles.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "hooks": [],
+ "include": [
+  "../regles250/core.json",
+  "../items176/core.json",
+  "../sauve296/ext.json",
+  "../banque297/core.json",
+  "compte.json"
+ ]
+}

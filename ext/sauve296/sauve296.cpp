@@ -95,12 +95,16 @@ extern long vmu_drives[8];                               // 8C2EDB10
 char ext296_ancien[16] = "PSO______SYS";                 // l'ancien nom : lu, jamais écrit
 char ext296_commentaire[16] = "PSOV2.5/MAIN";            // commentaires VMU du nouveau fichier (d'origine PSOV2/MAIN_DATA)
 
-// Image d'origine puis bloc vivant, d'un seul tenant : c'est la zone que reçoit buMakeBackupFileImage.
+// Image d'origine puis copie scellée du bloc, d'un seul tenant : c'est la zone que reçoit buMakeBackupFileImage.
 unsigned long ext296_tampon[(EXT296_IMAGE + EXT296_TAILLE) / 4];
+struct Ext296 ext296_vif;                                // bloc vivant, à part depuis la phase 297
+// Phase 297 : posé par les trois chemins qui vident la banque de l'image écrite (save_enabled == 0). Le bloc écrit part
+// alors sans banque, comme l'image ; le bloc vivant garde la sienne, comme la partie 2.
+long ext296_sans_banque;
 long ext296_conv;                                        // 0 ; 1 lecture de l'ancien fichier ; 2 lu et décodé
 
 struct Ext296 *ext296_ext(void) {
-    return (struct Ext296 *)((unsigned char *)ext296_tampon + EXT296_IMAGE);
+    return &ext296_vif;
 }
 
 unsigned long ext296_crc(const unsigned char *p) {
@@ -128,7 +132,7 @@ static void neuve(struct Ext296 *e, unsigned long drapeaux) {
     e->drapeaux = drapeaux;
 }
 
-// Limite GC de la somme des cinq compteurs (803368C4) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
+// Limite GC de la somme des compteurs, six ici (803368C4, doc 413) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
 long ext296_limite(long classe) {
     return (classe == 0 || classe == 3 || classe == 6) ? 250 : 150;
 }
@@ -140,7 +144,7 @@ static long part(long cur, long base, long pas) {
 
 // Compteurs d'un personnage qui n'en a pas : stats de la fiche moins celles de sa classe à son niveau (stats de base
 // et gains de la Ver.2 d'origine, comme char_file_set_level 8C027B60 : voir ext296_gains), divisées par le gain d'un matériau (2 ; 20 en
-// précision, ATA en dixièmes : TItemObjStatusUp 8C258C80). Somme des cinq premiers ramenée à la limite de la classe.
+// précision, ATA en dixièmes : TItemObjStatusUp 8C258C80). Somme des six ramenée à la limite de la classe (phase 298).
 void ext296_estimer(const unsigned char *d, unsigned char *m) {
     struct Stats7 s;
     const short *st = (const short *)(d + 0x34C);        // atp mst evp hp dfp ata lck
@@ -175,13 +179,11 @@ void ext296_estimer(const unsigned char *d, unsigned char *m) {
     n[MAT_DEFENSE] = part(st[4], s.dfp, 2);
     n[MAT_CHANCE] = part(st[6], s.lck, 2);
     n[MAT_PRECISION] = part(st[5], s.ata, 20);
-    somme = n[0] + n[1] + n[2] + n[3] + n[4];
+    somme = n[0] + n[1] + n[2] + n[3] + n[4] + n[5];
     lim = ext296_limite(cls);
     if (somme > lim)
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < 6; i++)
             n[i] = n[i] * lim / somme;
-    if (n[MAT_PRECISION] > 255)
-        n[MAT_PRECISION] = 255;
     for (i = 0; i < 6; i++)
         m[i] = (unsigned char)n[i];
     m[6] = m[7] = 0;
@@ -207,10 +209,17 @@ void ext296_load(const unsigned char *src) {
 
 // Construction du fichier : image chiffrée puis bloc scellé, d'un seul tenant. Sans image : 0, comme l'original.
 void *ext296_image(void) {
-    struct Ext296 *e = ext296_ext();
+    struct Ext296 *e = (struct Ext296 *)((unsigned char *)ext296_tampon + EXT296_IMAGE);
+    long vide = ext296_sans_banque;
+    ext296_sans_banque = 0;
     if (!char_file_image)
         return 0;
     memcpy(ext296_tampon, char_file_image, EXT296_IMAGE);
+    memcpy(e, &ext296_vif, EXT296_TAILLE);
+    if (vide) {
+        memset(e->banque, 0, sizeof(e->banque));
+        e->banque_n = 0;
+    }
     e->marque = EXT296_MARQUE;
     e->version = EXT296_VERSION;
     e->taille = EXT296_TAILLE;

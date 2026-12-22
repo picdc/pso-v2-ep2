@@ -118,3 +118,23 @@ Image zone249 en ep. Arme 0x89 avec k = 6 écrite par le mot de contrôle, sauv�
 +0x1E6 = 0x1E. Au Temple (épisode 2), l'attaque spéciale (bouton X de la palette ; Y ouvre le chat de symboles) part avec une
 aura d'éclairs bleus autour du joueur : l'effet de foudre de Tempest. Les cibles proches (Bm3Fly) ne perdent pas de PV : elles
 volent hors d'atteinte ; le FlyNest ne prend aucun dégât, même avec A. Le dégât de l'effet sur un ennemi reste donc à relever.
+
+## Tempest sur un ennemi (phase 294, 2026-12-22)
+
+**La palette par défaut n'a pas l'attaque spéciale** : joueur +0x4C4 = `01 00`, `02 00` (normale), `02 01` (forte). Les essais
+des phases 286 et 310 (doc 430, défaut 4) n'ont donc pas lancé le spécial avec A. Pour l'essayer : écrire type 2, id 2
+en +0x4C8 et +0x4CC.
+
+Image `../scratch/p293/defaut` (gc), Forêt 1, Ultimate, même cible (id 0x1044, 1309 PV), HUmar niveau 200. Dégât par coup :
+
+| Arme | Spécial (+0x1E6) | Normale | Forte | Spéciale |
+|---|---|---|---|---|
+| Sabre commun | 0x1B | — | — | **13** |
+| Sabre commun | 0x1E (Tempest) | 166 | 313 | **44** |
+| Rang S 0x70, k = 6 | 0x1E | 184 | 348 | **44** |
+| SWORDS 0x89, k = 6 | 0x1E | — | — | **44** |
+| Rang S 0x70, k = 0 | 0 | — | — | aucun coup |
+
+Le dégât est fixe, dépend du spécial et pas de l'arme : Tempest part, et le rang S k = 6 agit comme le spécial commun.
+Non expliqué : un sabre commun 0x1D n'a donné aucun coup en 700 trames (un seul essai, pas refait).
+Le « aucun effet » du doc 430 vient donc de l'essai, pas du jeu.

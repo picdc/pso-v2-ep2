@@ -18,7 +18,8 @@
     "mag209.cpp"
   ],
   "include": [
-    "../regles254/core.json"
+    "../regles254/core.json",
+    "../regles298/core.json"
   ],
   "proof_functions": [
     {
@@ -93,11 +94,15 @@
       "edits": [
         {
           "find": "// @addr 8C1C93B8 _item_test_usage_flags\n",
-          "replace": "extern \"C\" long ext179_usable(Player *p, ItemData *d);\nextern \"C\" long ext254_cure_refused(const char *player, long kind);\nextern \"C\" long ext189_has_use(ItemData *d);\nextern \"C\" long ext189_usable(Player *p, ItemData *d);\n// @addr 8C1C93B8 _item_test_usage_flags\n"
+          "replace": "extern \"C\" long ext179_usable(Player *p, ItemData *d);\nextern \"C\" long ext254_cure_refused(const char *player, long kind);\nextern \"C\" long ext298_refus(const void *player, long kind);\nextern \"C\" long ext189_has_use(ItemData *d);\nextern \"C\" long ext189_usable(Player *p, ItemData *d);\n// @addr 8C1C93B8 _item_test_usage_flags\n"
         },
         {
           "find": "            f |= 0x10001;\n        break;\n",
           "replace": "            f |= 0x10001;\n        if (ext189_has_use(d)) {\n            f = (f & ~1) | 2;\n            if (!ext189_usable(p, d))\n                f |= 1;\n        }\n        break;\n"
+        },
+        {
+          "find": "                if (full)\n                    f |= 0x10001;\n",
+          "replace": "                if (full || ext298_refus(p, d->data1[2]))\n                    f |= 0x10001;\n"
         },
         {
           "find": "        case 12:\n            if (!mag_meets_item_requirement(p, d->data1[2]))\n                f |= 1;\n            break;\n",

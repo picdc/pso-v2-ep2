@@ -1,0 +1,11 @@
+{
+ "name": "regles298",
+ "comment": "Phase 298 (docs/dc/413-limite-materiaux.md) : règle GC 28, entrée ext298_refus lue par ext179_item_test_usage_flags (ext/items176/core.json). Sans compte.json (--sauvegarde v2) : ne refuse rien.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles298.cpp"
+ ],
+ "hooks": []
+}

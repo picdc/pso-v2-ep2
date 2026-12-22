@@ -1,0 +1,66 @@
+{
+ "name": "compte298",
+ "comment": "Phase 298 : compteurs de matériaux du bloc d'extension et limite. À lier avec ext/sauve296 (tools/dc/sauve296.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "compte298.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemObjStatusUp.cpp",
+   "func": "v42__16TItemObjStatusUp",
+   "orig": "8C258C80",
+   "label": "ext298_status_up_use",
+   "edits": [
+    {
+     "find": "// @addr 8C258C80 v42__16TItemObjStatusUp\n",
+     "replace": "extern \"C\" void ext298_compter(const void *player, long kind);\n// @addr 8C258C80 v42__16TItemObjStatusUp\n"
+    },
+    {
+     "find": "    owner->v80();\n",
+     "replace": "    ext298_compter(owner, f_0138);\n    owner->v80();\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_can_use_tool",
+   "orig": "8C028EF8",
+   "label": "ext298_player_can_use_tool",
+   "edits": [
+    {
+     "find": "// @addr 8C028EF8 _player_can_use_tool\n",
+     "replace": "extern \"C\" long ext298_plein(const void *player, long kind);\n// @addr 8C028EF8 _player_can_use_tool\n"
+    },
+    {
+     "find": "        return 0;\n    switch (it->data1_0) {\n    case 3:\n        switch (it->data1_1) {\n        case 0:\n",
+     "replace": "        return 0;\n    if (it->data1_0 == 3 && it->data1_1 == 11 && ext298_plein(p, ((unsigned char *)it)[0x138]))\n        return 0;\n    switch (it->data1_0) {\n    case 3:\n        switch (it->data1_1) {\n        case 0:\n"
+    }
+   ],
+   "comment": "Un « if », pas un « case » de plus : mwshc ferait alors une table de saut, que tools/dc/extension.py ne reloge pas quand la fonction d'origine n'en a pas."
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C2B7D60",
+   "expect": "00000000",
+   "target": "ext298_plein",
+   "comment": "EXT298_PORTE (regles298.cpp)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C258C80",
+   "target": "ext298_status_up_use",
+   "comment": "TItemObjStatusUp::v42 : effet d'un matériau"
+  },
+  {
+   "kind": "detour",
+   "at": "8C028EF8",
+   "target": "ext298_player_can_use_tool",
+   "comment": "refus avant l'envoi de 6x27 : objet jamais consommé"
+  }
+ ]
+}

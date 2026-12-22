@@ -1,0 +1,13 @@
+{
+ "name": "banque297-seule",
+ "comment": "Phase 297 seule (essais, tests/test_banque297.py) : ext/banque297/core.json et ext/sauve296.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "hooks": [],
+ "include": [
+  "core.json",
+  "../sauve296/ext.json"
+ ]
+}

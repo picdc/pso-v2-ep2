@@ -1304,3 +1304,24 @@ Doc : `docs/dc/433-quetes-cote-de-nuit-image.md`. Spec : `specs/313-quetes-cote-
 Doc : `docs/dc/423-invincibilite-coup.md`. Code : `ext/regles303`.
 - Hors ligne : 60 pas même en Ultimate (30 sur DC) ; PNJ alliés 120 à 210. En ligne et en bataille : durée du DC gardée.
 - Banc Forêt 1 Ultimate : 98 pas en moyenne entre deux coups ; GC 104 ; règle coupée 59.
+
+## Phase 297 — Banque à 200 places (2026-12-22)
+
+Doc : `docs/dc/412-banque-200.md`. Code : `ext/banque297/` (19 détours), ajouts à `ext/sauve296`. Test : `tests/test_banque297.py`.
+- Tableau de 200 places dans l'extension. Places 1 à 60 dans l'image d'origine, 61 à 200 dans le bloc de la phase 296.
+- Sauvegarde coupée, fiche vidée, fichier converti, bloc refait : les deux moitiés restent d'accord. Nombre recompté à la lecture.
+- Quête (8C15BAA0) : le compte faux du doc 271 est corrigé, et l'objet pris ne revient plus au comptoir suivant.
+- Liste de retrait de 200 lignes, mesurée : 34 688 octets de tas (11 744 avant). Elle tient.
+- Images : gc 3c73d548… (marge 126 976), ep 59216633… (marge 140 096), « contrôle : OK ».
+- Vu dans Flycast : liste de 200 lignes, retraits, dépôts, refus du 201e, sauvegarde et rechargement sans perte ni double (doc 412 §8).
+
+## Phase 298 — Règle 28 : limite des matériaux (2026-12-22)
+
+Doc : `docs/dc/413-limite-materiaux.md`. Code : `ext/regles298/`, un test de plus dans la copie de 8C1C93B8 (`ext/items176`). Test : `tests/test_regles298.py`.
+- 250 matériaux pour les humains, 150 pour les autres. À la limite : objet grisé, sans message, comme au GC ; jamais consommé.
+- Écart au GC : la précision compte dans la somme (six compteurs). L'estimation des personnages convertis suit.
+- Compteurs du joueur local seulement, hors bataille et défi. Ils suivent même avec la règle à 0.
+- Piège trouvé : un `case` ajouté à une preuve sans table de saut en crée une, que `extension.py` fait viser l'original.
+  Contourné par un `if` ; les images n'ont aucun autre cas.
+- Images : gc dc36dcc5… (marge 125 632), ep ae63bbc2… (marge 138 752), « contrôle : OK ».
+- Vu dans Flycast : limites 250 et 150, objets grisés, PV permis, règle à 0, rechargement (doc 413).

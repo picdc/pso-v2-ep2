@@ -1416,3 +1416,12 @@ Doc : `docs/dc/443-quete-q222.md`. Code : `ext/quest323/`, `tools/dc/quest323.py
 - Rebasée sur la 308 (fe20130) : image gc d44bb9f6… (marge 115 104), « contrôle : OK ». Traduction des autres quêtes inchangée.
 - Flycast : menu, scène du Labo, les six autres étages chargés ; au moins 392 Ko de tas libre (un compagnon au Vaisseau).
 - Côte de nuit : le débordement du tampon de sommets, trouvé ici, est corrigé par la 308. Arrivée refaite : tas sain, interface visible.
+
+## Coordination — Règles restantes du doc 20 (2026-12-22)
+
+Doc : `docs/dc/450-regles-restantes.md`. Accord de l'utilisateur (« Oui ») pour les §3, §4, §5, §7 et la réanimation à mi-PV.
+- Relevé sur e8943ac : déjà portés en gc, monstres, placements hors ligne, butin, puissances et bonus d'arme, EXP et gains.
+- Restent six lots : R1 réanimation (Objets, règle 29), R2 fin du bloc techniques (Objets, gc), R3 à R5 (Lieux, règles 7
+  à 15, plus 30 et 31 prêtés), R6 échanges des quêtes 20 et 21 (Objets).
+- Non portés sans nouvel accord : critique, monument, invincibilité en ligne, angle de vue, classes 9 à 11, 4 quêtes Ep1.
+- 307 (décors) suspendue : question de l'utilisateur sur le volume envoyé à la puce à la Jungle Est (0x20DA20 pour 0x10F700).

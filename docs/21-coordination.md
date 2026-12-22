@@ -165,3 +165,9 @@ pile de 10 en dur, désaccord en ligne). Octets 28 à 31 encore libres.
 | Coordination, agent | correction des règles 17 (mésètes) et 21 (Scape Doll) | 311, doc 431 | :151 à :153 |
 | Coordination, agent | suite de la campagne d'essais, avec Tempest | 312, doc 432 | :141 à :149 |
 | Coordination, agent | entrée de q216, q239 et q494 dans l'image | 313, doc 433 | :154 à :156 |
+
+## 9. Règles restantes du doc 20 (2026-12-22, accord de l'utilisateur)
+
+Doc 450. Objets : R1 (réanimation, règle 29), R2 (coût en PT, MST entière, bonus de classe, sous gc), R6.
+Lieux : R3 (Megid de Falz, rares 1/500, pièges et plafonds), R4 (plafonds de stats), R5 (combat), règles 7 à 15, 30, 31.
+Ordre de Lieux : découpe de la nappe de la Jungle Est, puis R3 à R5 ; la 307 attend l'étude du volume envoyé à la puce.

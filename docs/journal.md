@@ -1096,3 +1096,10 @@ Décision de l'utilisateur : sans option, toute chaîne prend les tables du GC ;
 explicite) et `test_items176` (`fichiers()` construit en ep). Aucun test de Lieux à toucher : les siens posent déjà le
 choix. Sur 5a62922, zone249 sans option = ancienne gc (58796721…), avec `--equilibrage ep` = ancienne ep (25d0d4ae…).
 Docs 377 et 21.
+
+## Phase 284 — Banc : variante imposée en épisode 1 côté DC (2026-12-22)
+
+Doc : `docs/dc/369-banc-variante-ep1.md`. Défaut du banc, pas du jeu : en épisode 1, `quest_floor_maps_active` vaut 0 et
+le banc n'imposait la variante qu'à 3. Les essais vides étaient en variante [0,1]. Corrigé (variante écrite à 0 aussi,
+relue après chargement). Forêt 1 Ultimate : ep 4 Booma, gc 2 Booma, à chaque essai. Écart ouvert : le Booma frappe
+toutes les 45 trames sur DC, 97 sur GC.

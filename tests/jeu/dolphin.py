@@ -30,6 +30,7 @@ DOSSIER = P220 / "dolphin"
 ISO = REPO.parent / "pso-v2-ep2" / "disc" / "GPOP8P.iso"
 PORT = 2345
 ECRANS = range(141, 150)
+ECRANS_LIEUX = range(94, 100)                # session Lieux (phase 300) : écran donné explicitement
 BOUTONS = ("A", "B", "X", "Y", "Z", "START", "L", "R", "D_UP", "D_DOWN", "D_LEFT", "D_RIGHT")
 
 DOLPHIN_INI = f"""[General]
@@ -353,8 +354,8 @@ class Console:
         self.tube = None
         self.mem = None
         n = ecran or ecran_libre()
-        if n not in ECRANS:
-            raise Panne(f"écran :{n} hors de :141-:149")
+        if n not in ECRANS and n not in ECRANS_LIEUX:
+            raise Panne(f"écran :{n} hors de :141-:149 et de :94-:99")
         self.ecran = f":{n}"
         # espace utilisateur + réseau vide, tenu par un sleep ; tout y entre par nsenter
         self._lancer("ns", ["unshare", "-rn", "sleep", "infinity"])

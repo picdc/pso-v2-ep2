@@ -308,7 +308,7 @@ def choisir_cible(objs):
 def cote_gc(a, d):
     vt = vtables_gc()
     r = dict(essais=[])
-    with dolphin.Console(a.nom, a.carte, a.iso, coeurs=a.coeurs, dossier=a.dolphin) as c:
+    with dolphin.Console(a.nom, a.carte, a.iso, ecran=a.ecran_gc, coeurs=a.coeurs, dossier=a.dolphin) as c:
         gc_ville(c, a.episode)
         f = c.mem.u32(fiche_gc_dc.PTR_GC)
         (d / "fiche-gc.bin").write_bytes(c.mem.lire(f, fiche_gc_dc.TAILLE))
@@ -642,6 +642,7 @@ def main():
     ap.add_argument("--dolphin", default=str(dolphin.DOSSIER), help="dossier des réglages Dolphin (-u) et du verrou")
     ap.add_argument("--coeurs", default="0-2")
     ap.add_argument("--ecran-dc", type=int, default=151)
+    ap.add_argument("--ecran-gc", type=int, help="écran Dolphin (défaut : premier libre de :141 à :149 ; Lieux : :94 à :99)")
     ap.add_argument("--gc-seul", action="store_true")
     ap.add_argument("--dc-seul", action="store_true")
     a = ap.parse_args()

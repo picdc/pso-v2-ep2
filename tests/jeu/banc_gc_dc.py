@@ -268,10 +268,17 @@ def gc_frappe(c, joueur, cible, mons, ecart, trames, pv=PV_ESSAI, limite=1500):
     noms = dict(mons)
     t0 = m.u32(GC_TRAMES)
     pvs = {o: struct.unpack(">H", m.lire(o + GC["pv"], 2))[0] for o in noms}
-    out, t, k = [], time.time(), 0
+    out, t, k, ratees = [], time.time(), 0, 0
     while time.time() - t < limite and k < trames:
-        v = m.lirev([(GC_TRAMES, 4), (cible + GC["pos"], 12)] + [(o + GC["pv"], 2) for o in noms] +
-                    [(o + GC["id"], 2) for o in noms] + [(cible + GC["salle"], 2)])
+        try:
+            v = m.lirev([(GC_TRAMES, 4), (cible + GC["pos"], 12)] + [(o + GC["pv"], 2) for o in noms] +
+                        [(o + GC["id"], 2) for o in noms] + [(cible + GC["salle"], 2)])
+        except dolphin.Panne:                       # relais : requête refusée de temps en temps (E00)
+            ratees += 1
+            if ratees > 20:
+                raise
+            time.sleep(1)
+            continue
         k = struct.unpack(">I", v[0])[0] - t0
         rendre = []
         for i, o in enumerate(noms):
@@ -280,9 +287,16 @@ def gc_frappe(c, joueur, cible, mons, ecart, trames, pv=PV_ESSAI, limite=1500):
                 out.append([k, pvs[o] - p, f"{struct.unpack('>H', v[2 + len(noms) + i])[0]:04x}", noms[o]])
                 rendre.append((o + GC["pv"], struct.pack(">H", pvs[o])))
         x, y, z = struct.unpack(">3f", v[1])
-        m.ecrirev(rendre + [(joueur + GC["pos"], struct.pack(">3f", x + ecart, y + 1, z)), (joueur + GC["salle_joueur"], v[-1]),
-                            (joueur + GC["angle"], struct.pack(">I", ANGLE_VERS_CIBLE)),
-                            (joueur + GC["pvmax"], struct.pack(">H", pv)), (joueur + GC["pv"], struct.pack(">H", pv))])
+        try:
+            m.ecrirev(rendre + [(joueur + GC["pos"], struct.pack(">3f", x + ecart, y + 1, z)),
+                                (joueur + GC["salle_joueur"], v[-1]), (joueur + GC["angle"], struct.pack(">I", ANGLE_VERS_CIBLE)),
+                                (joueur + GC["pvmax"], struct.pack(">H", pv)), (joueur + GC["pv"], struct.pack(">H", pv))])
+        except dolphin.Panne:
+            ratees += 1
+            if ratees > 20:
+                raise
+            time.sleep(1)
+            continue
         c.bouton(BOUTON_ATTAQUE, tenu=0.1, apres=0.1)
     return out, k
 
@@ -526,8 +540,8 @@ def cote_dc(a, d, gc):
             ref = cible_gc(gc, i)
             if ref and monstres:          # même monstre : même position de départ
                 dist, cible = min((sum((u - v) ** 2 for u, v in zip(ref["pos"], x["pos"])), o) for o, x in monstres)
-                if dist > 150 ** 2:
-                    cible = None
+                if dist > 150 ** 2:              # pas au même endroit : même fiche (PV max), sinon le premier
+                    cible = next((o for o, x in monstres if x["pvmax"] == ref["pvmax"]), None)
             if cible is None and monstres:
                 cible = monstres[0][0]
             if cible:

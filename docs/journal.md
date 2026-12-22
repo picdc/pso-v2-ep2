@@ -961,3 +961,17 @@ Doc : `docs/dc/360-curseur-carte-etude.md`. Rien n'est programmé.
   de la palette, donc restent celles du DC (doc 284 §3).
 - Carte en grand : même fenêtre ; quatre icônes GC (L, R, flèches) et le cadre diffèrent.
 - Proposition : photos côte à côte d'abord, puis modèles du curseur, puis icônes.
+
+## Phase 261 — Banc GC/DC corrigé ; l'image `--equilibrage gc` en combat (2026-12-22)
+
+Doc : `docs/dc/380-banc-equilibrage.md`. Spec : `specs/261-banc-equilibrage/`. Relevés hors dépôt : `../scratch/p261/banc/`.
+- Banc (`tests/jeu/banc_gc_dc.py`) : corrections du doc 343 §4 (ATP à périmètre égal, liste GC sans doublons, phase de
+  l'attaquant, essais) ; épisode, difficulté (GC 805D1790), vague par position, coups donnés (bouton X, salle du joueur
+  recopiée de la cible), stats forcées, plusieurs images DC par relevé. `dolphin.Console(dossier=)`. Doc 342 §4.1 corrigé.
+  Tests : `tests/test_banc261.py` (6).
+- Ultimate, Tali aux stats forcées (ATP 1500, ATA 2000), 4 essais par côté. Forêt 1 : l'image gc a les fiches, la table
+  du joueur et les dégâts du GC (Booma 203 reçus, 364 à 368 donnés, 5 coups pour tuer) ; l'image ep : Booma 543 reçus,
+  0 donné. Montagne : fiches et coups du joueur égaux (ep = gc = GC) ; Foie de l'Ul Gibbon 96 sur GC, 104 sur DC.
+- Suite : 797 tests, 0 échec ; une erreur (test_enemy174, qemu au-delà de 120 s, machine chargée par Dolphin), relancé seul : OK.
+- Écart restant : placements hors ligne de l'épisode 1, doublés par l'Enhancement Pack (Ver.2 et GC : moitié). Décision
+  à prendre (doc 380 §5).

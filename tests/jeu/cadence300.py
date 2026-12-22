@@ -28,7 +28,7 @@ def gc(a):
     def releve(c, j, cible, mons, ecart, trames, pv=B.PV_ESSAI, **_k):
         m, G = c.mem, B.GC
         x, y, z = struct.unpack(">3f", m.lire(cible + G["pos"], 12))
-        m.ecrirev([(j + G["pos"], struct.pack(">3f", x + ecart, y + 1, z)), (j + G["pvmax"], struct.pack(">H", pv)),
+        m.ecrirev([(j + G["pos"], struct.pack(">3f", *(a.pose or (x + ecart, y + 1, z)))), (j + G["pvmax"], struct.pack(">H", pv)),
                    (j + G["salle_joueur"], m.lire(cible + G["salle"], 2)), (j + G["pv"], struct.pack(">H", pv))])
         zones = [(B.GC_TRAMES, 4), (j + G["pv"], 2), (j + G["pos"], 12), (j + G["attaquant"], 2)]
         zones += [(j + G["phase"], 2)]
@@ -141,7 +141,7 @@ def main():
     ap.add_argument("--joueur", type=liste(int))
     ap.add_argument("--gdi")
     ap.add_argument("--essai-mot", action="append", help="DC, essai : ADR=VAL (hex), mot de 16 bits écrit en RAM avant le relevé")
-    ap.add_argument("--pose", type=liste(float), help="DC : position du joueur face aux monstres (défaut : cible + ecart)")
+    ap.add_argument("--pose", type=liste(float), help="position du joueur face aux monstres (défaut : cible + ecart)")
     ap.add_argument("--fiche", help="DC : fiche-gc.bin du banc, recopiée sur le personnage")
     ap.add_argument("--iso", default=str(B.dolphin.ISO))
     ap.add_argument("--carte", default=str(B.P220 / "carte-gc"))

@@ -579,3 +579,10 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 - [ ] Console en français, allemand, espagnol, japonais : titre et aide de la carte dans la langue, accents lisibles.
 - [ ] Carte en grand au Labo (« Lab »), en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
 - [ ] Zoom L / R dans la carte : aide et boussole restent en place.
+
+## Recul du joueur touché (phase 301, doc 421)
+
+- [x] Agent, Flycast, Forêt 1 Ultimate : recul de 9,9 par coup (Booma, Savage Wolf) ; obstacle non traversé ; règle coupée : 0.
+- [ ] En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
+- [ ] Coup fort (chute) : recul et relevé, dos à un mur.
+- [ ] Ressenti en jeu : recul dans les couloirs (Grottes, Mines) et contre les boss.

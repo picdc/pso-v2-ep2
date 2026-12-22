@@ -1269,3 +1269,12 @@ hors dépôt (`../scratch/p310/`).
 Deux défauts trouvés par la campagne 310. Règle 17 : 8C1EF6B8 mettait les mésètes à 0 sans condition ; le compte est gardé
 quand le tas ne tombe pas (GC 801CA8A0). Règle 21 : le 6x31 qui suit la poupée remettait 1 PV ; 8C027910 rend maintenant
 PV et PT pleins après la poupée (GC : drapeau 4, 801CA1F8). `tests/test_regles293.py`. Vu dans Flycast. Docs 372 et 375.
+
+## Phase 301 — Règle 5 : recul du joueur touché (2026-12-22)
+
+Doc : `docs/dc/421-recul-joueur.md`. Module `ext/regles301` : quatre mots des mises à jour des coups léger et fort.
+- Écarts DC corrigés : vitesse jamais appliquée ; composantes négatives mises à 0 (8C0259F8) ; tout contact bloquait.
+  Le test du GC est repris avec la sphère touchée, que 8C052AAC rend et que 8C052F94 jetait.
+- Banc : 9,9 unités par coup, comme le GC (Booma, Savage Wolf). Obstacle non traversé.
+- Cadence du Booma en Ultimate : 42 → 53 trames ; GC 102, même départ. Seconde cause trouvée : invincibilité après un coup, 30 trames
+  sur DC en Ultimate, 60 sur GC hors ligne. Essai en mémoire à 60 : 103. Règle à proposer, pas codée.

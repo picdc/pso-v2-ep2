@@ -621,7 +621,11 @@ Phase 313 (doc 433) : q216 et q239 dans l'image ; q494 pas encore.
 
 ## q222 « Seat of the Heart » (phase 323, doc 443)
 
-_Agent, Flycast, 2026-12-22 : points 2 et 3 vus ; étages du point 4 chargés, pas joués ; tas mesuré (doc 443 §7 et §9)._
+_Agent, Flycast, 2026-12-22 : points 2 et 3 vus ; étages du point 4 chargés ; tas mesuré (doc 443 §7 et §9)._
+_Agent, Flycast, 2026-12-22 (phase 324) : menée à sa récompense avec des raccourcis (téléportations, vagues tuées par l'outil, Tour
+sautée) : 5 000 mésètes annoncés, drapeau 0x111. Caméra NaN après le Temple : corrigée. Détail : doc 443 §10._
+- [ ] q222 **à pied**, combats compris, surtout les cinq étages de terminaux de la Tour ; branche Kireek (r102 = 1).
+- [ ] q222 en Hard, Very Hard et Ultimate : récompense, décharges du Vaisseau.
 Guide, hors ligne, difficulté Normale, épisode 2 :
 
 **Mots utiles.** `quest_registers` = mot en 8C4EBF08 ; registre r = `[8C4EBF08] + 4*r`. Étage = 8C45C904. En quête = 8C4ED300.
@@ -758,7 +762,9 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] **Console** : Jungle Est, Côte et Côte de nuit. Le total envoyé (0x20DA20 à la Jungle Est) dépasse la zone de VRAM de la puce (0x10F700) ; Flycast l'accepte.
 - [x] Agent, Flycast (phase 309, doc 429) : nappe de reflets de la Jungle Est visible, salles proches dessinées d'abord.
 - [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
-- [ ] Balayage de q239 et des quêtes du Labo (session Objets).
+- [x] Agent, Flycast : balayage de q239 et de q421 à q438, 54 étages, 4 328 vues : tas sain partout (doc 443 §11).
+- [ ] q239, étage 11 (carte 22) : 29 984 octets libres sans ennemi. Mesurer avec les vagues.
+- [ ] q239 et q433, q435 : bandes translucides sautées à la CCA et à la Côte de nuit, pire en (-2040, 0, -100). Voir ce qui manque.
 - [ ] Côte, entrée (-2040, 0, -100) : salles lointaines sautées caméra posée ; juger à l'œil (phase 309).
 - [ ] q239, étage 10 (variante 20) : 115 648 octets libres, sous le seuil de 150 Ko (phase 309). À reprendre après la phase 316.
 

@@ -1444,3 +1444,12 @@ Doc : `docs/dc/460-regles-monstres-pieges.md`. Spec : `specs/350-regles-monstres
 Doc : `docs/dc/461-plafonds-stats.md`. Spec : `specs/351-plafonds-stats/spec.md`. Lot R4 du doc 450.
 - Table 8C2933C8 du GC en équilibrage gc. Plafond de fiche : le plus haut des deux jeux, dans les octets libres de la table.
 - Une fiche existante n'est ni marquée ni réduite (qemu). Sauvegarde en jeu : à essayer.
+
+## Phase 324 — q222 jusqu'à sa récompense, balayage de q239 et du Labo (2026-12-22)
+
+Doc : `docs/dc/443-quete-q222.md` §10 et §11. Code : `tools/dc/quest216.py`. Test : `tests/test_quest323.py`.
+- Défaut : caméra NaN après la scène d'arrivée au Temple. Un registre passé par `va_call` gardait des bits d'entier. Corrigé ;
+  seule q222 change.
+- q222 menée du Labo au guichet dans Flycast, avec des raccourcis : 5 000 mésètes annoncés, drapeau 0x111.
+- Balayage : 54 étages de q239 et q421 à q438, tas sain. q239, étage 11 : 29 984 octets libres seulement.
+- Reste : la quête à pied, la Tour, la branche Kireek.

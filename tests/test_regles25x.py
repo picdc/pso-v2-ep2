@@ -123,7 +123,7 @@ class ScapeDoll(Base):
 class Table(unittest.TestCase):
     def test_regles_16_a_21(self):
         used, _b = R.usages()
-        self.assertEqual(sorted(k for k in used if k >= 16), [16, 17, 18, 19, 20, 21])
+        self.assertEqual(sorted(k for k in used if 16 <= k < 22), [16, 17, 18, 19, 20, 21])   # 22 et suite : test_regles28x
         self.assertEqual(R.problems(), [])
 
 

@@ -1,0 +1,58 @@
+{
+ "name": "regles289",
+ "comment": "Phase 289 (docs/dc/401-armes-rares-trouvees.md) : règles GC 23 (arme rare trouvée sans grind) et 24 (toujours non identifiée). 8C219200 et 8C219594 recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles289.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemDrop.cpp",
+   "func": "item_drop_create_rare_item",
+   "orig": "8C219200",
+   "label": "ext289_create_rare_item",
+   "edits": [
+    {
+     "find": "// @addr 8C219200 _item_drop_create_rare_item\n",
+     "replace": "extern \"C\" long ext289_rare_grind(void);\n// @addr 8C219200 _item_drop_create_rare_item\n"
+    },
+    {
+     "find": "            case 0:\n                item_drop_generate_weapon_grind(d, item, item_drop_rand_int(d, 5, 7));\n",
+     "replace": "            case 0:\n                if (ext289_rare_grind())\n                    item_drop_generate_weapon_grind(d, item, item_drop_rand_int(d, 5, 7));\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemDrop.cpp",
+   "func": "item_drop_set_unidentified_flag",
+   "orig": "8C219594",
+   "label": "ext289_set_unidentified_flag",
+   "edits": [
+    {
+     "find": "// @addr 8C219594 item_drop_set_unidentified_flag\n",
+     "replace": "extern \"C\" long ext289_rare_unidentified(void);\n// @addr 8C219594 item_drop_set_unidentified_flag\n"
+    },
+    {
+     "find": "            if (item[1] > 12)\n                item[4] |= 0x80;\n",
+     "replace": "            if (item[1] > 12 || ext289_rare_unidentified())\n                item[4] |= 0x80;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C219200",
+   "target": "ext289_create_rare_item",
+   "comment": "item_drop_create_rare_item (règle 23)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C219594",
+   "target": "ext289_set_unidentified_flag",
+   "comment": "item_drop_set_unidentified_flag (règle 24)"
+  }
+ ]
+}

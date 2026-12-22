@@ -1116,3 +1116,42 @@ ancien intact, conversion à sens unique.
   aucun effet sur newserv.
 - Coûts : socle M, banque M, matériaux M, matériau n° 6 M à G (déconseillé), classes G, armes à desceller G (format
   d'objet, pas la sauvegarde). Phases proposées 296 (socle, coordination), 297 et 298 (Objets). Six décisions (§6).
+
+## Phase 288 — Règle 22 : soins des Monomate à Difluid selon la difficulté (2026-12-22)
+
+Doc : `docs/dc/400-soins-difficulte.md`. Code : `ext/regles288/`. Spec : `specs/288-soins-difficulte/`.
+- GC relu (8011680C, 801174B0, 8011747C, 80117448) : mates `a + d * (a >> 1)`, Monofluid `a + 25 d`, Difluid `a + 50 d`,
+  Tri : plein. Ver.2 : fixes, sauf Ultimate (200/400, 150/350). Écart : Dimate en Ultimate, 500 au GC.
+- 8C2584D8 et 8C258958 (v42 de TItemObjHpRecover / TpRecover) recompilées de leur preuve, détournées. Octet 22.
+
+## Phase 289 — Règles 23 et 24 : arme rare trouvée (2026-12-22)
+
+Doc : `docs/dc/401-armes-rares-trouvees.md`. Code : `ext/regles289/`.
+- GC 80107650 : pas de grind ni de tirage pour lui ; 801070C0 : toute arme rare non identifiée.
+- 8C219200 (grind et son tirage seulement sans la règle 23) et 8C219594 (`groupe > 12 || règle 24`) recompilées.
+
+## Phase 290 — Règle 25 : rares vendus 10 mésètes (2026-12-22)
+
+Doc : `docs/dc/402-prix-rares.md`. Code : `ext/regles290/`.
+- GC 8010E180 : rare 80, non identifiée 8 ; la vente paie le huitième.
+- 8C1C8370 sert aussi à l'achat, et nos boutiques vendent des rares (phase 176) : seule 8C164128 (liste de vente) est
+  recompilée. Achat inchangé.
+
+## Phase 291 — Règles 26 et 27 : mags (2026-12-22)
+
+Doc : `docs/dc/403-mags.md`. Code : `ext/regles291/`.
+- GC 8011318C : invincibilité bornée à 900 images (toujours 900, la formule part de 1 200). GC 80112904 : PV bas si
+  PV < 10 % et baisse des PV depuis l'image précédente >= 20 % des PV max.
+- 8C07DD04 et 8C07E398 recompilées ; PV précédents dans une table de 8 cases de l'extension (pas de champ libre dans le
+  mag du Ver.2). Le test à 0 PV du GC n'est pas repris (la mort garde son effet).
+
+## Phase 292 — Photons en pile de 99 (2026-12-22, étude, non fait)
+
+Doc : `docs/dc/404-photons-pile.md`. Pile du Ver.2 par groupe seulement (8C074894), pile de 10 en dur à chaque site,
+photons portés dans le groupe 0x0E (105 outils) ; en ligne, newserv et un Ver.2 sans extension bornent ce groupe à 1.
+Le faire changerait le code des photons des sauvegardes et désaccorderait l'inventaire en ligne : on passe.
+
+Tests des phases 288 à 291 : `tests/test_regles28x.py` (15 : forme, appelants, et les fonctions sous qemu-sh4, règle à
+1 et à 0). `test_regles250` (exemple de numéro libre : 31) et `test_regles25x` (règles 16 à 21) ajustés.
+Images (`../scratch/p288/`) : `defaut` (gc) track03 `ecabdff8e1ad5415307961daa231cd4a3f855fd9`, `ep` track03
+`c70d48d05ab250d0b3ea7653ec0ff9b0b47f4988`, « contrôle : OK » toutes deux. Suite : 877 tests, 0 échec, 17 sautés.

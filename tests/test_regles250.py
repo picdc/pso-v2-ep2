@@ -81,10 +81,10 @@ class Bloc(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             p = pathlib.Path(t) / "m" / "a.cpp"
             os.makedirs(p.parent)
-            p.write_text("if (regle(22)) x(); if (regle(40)) y(); if (regle(k)) z();\n")
+            p.write_text("if (regle(31)) x(); if (regle(40)) y(); if (regle(k)) z();\n")
             err = r().problems(root=pathlib.Path(t))
         self.assertEqual(len(err), 3, err)
-        self.assertTrue(any("regle(22)" in e and "pas de ligne" in e for e in err))
+        self.assertTrue(any("regle(31)" in e and "pas de ligne" in e for e in err))   # 31 : encore libre
         self.assertTrue(any("regle(40)" in e and "hors du bloc" in e for e in err))
         self.assertTrue(any("regle(k)" in e for e in err))
 

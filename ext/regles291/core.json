@@ -1,0 +1,58 @@
+{
+ "name": "regles291",
+ "comment": "Phase 291 (docs/dc/403-mags.md) : règles GC 26 (invincibilité du mag, 900 images au plus) et 27 (PV bas : PV < 10 % et coup >= 20 % des PV max). 8C07DD04 et 8C07E398 recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles291.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemMag.cpp",
+   "func": "mag_invincibility_start",
+   "orig": "8C07DD04",
+   "label": "ext291_invincibility_start",
+   "edits": [
+    {
+     "find": "// @addr 8C07DD04 _mag_invincibility_start\n",
+     "replace": "extern \"C\" long ext291_frames_cap(void);\n// @addr 8C07DD04 _mag_invincibility_start\n"
+    },
+    {
+     "find": "    m->invincibility_frames = (long)((float)((m->mag_synchro + m->mag_iq) / 3 + 40) * 30.0f);\n",
+     "replace": "    m->invincibility_frames = (long)((float)((m->mag_synchro + m->mag_iq) / 3 + 40) * 30.0f);\n    long cap = ext291_frames_cap();\n    if (m->invincibility_frames > cap)\n        m->invincibility_frames = cap;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemMag.cpp",
+   "func": "mag_check_activation_triggers",
+   "orig": "8C07E398",
+   "label": "ext291_check_activation_triggers",
+   "edits": [
+    {
+     "find": "// @addr 8C07E398 _mag_check_activation_triggers\n",
+     "replace": "extern \"C\" long ext291_low_hp(const void *mag, long hp, long max_hp);\n// @addr 8C07E398 _mag_check_activation_triggers\n"
+    },
+    {
+     "find": "        if (hp > 0) {\n            if (max_hp / hp > 10) {\n",
+     "replace": "        long low = ext291_low_hp(m, hp, max_hp);\n        if (hp > 0) {\n            if (low) {\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C07DD04",
+   "target": "ext291_invincibility_start",
+   "comment": "mag_invincibility_start (règle 26)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C07E398",
+   "target": "ext291_check_activation_triggers",
+   "comment": "mag_check_activation_triggers (règle 27)"
+  }
+ ]
+}

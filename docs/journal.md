@@ -1109,3 +1109,9 @@ Doc : `docs/dc/383-newserv-export.md`. Outil : `tools/dc/newserv_export.py`. Tes
 Doc : `docs/dc/384-newserv-tables-v25.md`. newserv local `b623fd8d` (non poussé).
 - AFS de 80 entrées : 40 à 79 lues en épisode 2 (ItemPT et ItemRT). Mesuré : 40 tables Ep2 par mode.
 - Partie V2.5 : tables de l'image et ItemPMT V2.5 si elles sont chargées. Tests newserv : 17 sur 19, comme avant.
+
+## Phase 266 — Butin Ep2 tiré par newserv, sans carte (2026-12-22)
+
+Doc : `docs/dc/385-newserv-butin-ep2.md`. newserv local `645f6510` (non poussé).
+- `V25_EP2_SOLO` hors quête : type par `rt_index`, zone par l'étage (doc 310), une fois par entité ; carte Ep1 non lue.
+- Modes serveur permis si les tables de l'image sont chargées ; défaut CLIENT. Pas de boss de fin fabriqué.

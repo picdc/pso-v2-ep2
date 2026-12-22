@@ -4,7 +4,8 @@
 Branché dans la chaîne de tools/dc/image260.py, après zone216 (donc après equilibrage.configure) :
 - 242 : BattleParamEntry.dat et _on.dat, tranches des difficultés en gc (`equilibrage.gc(d)`, tools/dc/bp242.py) ;
 - 243 et 244 : gains, table d'attaque et courbe d'EXP du GC (`equilibrage.gc_any()`, tools/dc/ply243.py), écrits dans
-  l'exécutable du disque par la clé « exe_data » d'un manifeste de travail.
+  l'exécutable du disque par la clé « exe_data » d'un manifeste de travail ;
+- 351 : plafonds de stats du GC, même voie, et ext/plafonds351 (fiches existantes ni marquées ni réduites).
 En ep (défaut, ou outil lancé seul) : rien n'est ajouté, l'image est celle d'avant.
 """
 import importlib.util
@@ -64,7 +65,7 @@ def configure(work, gc_dir, zone154):
                "exe_data": ply243.manifest_entries(work, items)}
         p = pathlib.Path(work) / "ply243.json"
         p.write_text(json.dumps(man, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        zone154.INCLUDES.append(p)
-        done += ["243", "244"]
+        zone154.INCLUDES += [p, EP2 / "ext" / "plafonds351" / "core.json"]
+        done += ["243", "244", "351"]
     print(f"phases 242 à 244 : équilibrage {eq.RAW} ; ajouté : {', '.join(done) or 'rien'}")
     return done

@@ -1,0 +1,36 @@
+{
+ "name": "regles303",
+ "comment": "Phase 303 (docs/dc/423-invincibilite-coup.md) : règle GC 6, invincibilité après un coup léger. 8C1EEA7C recompilée de sa preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles303.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjWarpBoss_8C1E7C88.cpp",
+   "func": "player_phase_minor_hit_enter",
+   "orig": "8C1EEA7C",
+   "label": "ext303_minor_hit_enter",
+   "edits": [
+    {
+     "find": "// @addr 8C1EEA7C player_phase_minor_hit_enter\n",
+     "replace": "extern \"C\" long ext303_invincible(void *p, long dc);   // phase 303\n// @addr 8C1EEA7C player_phase_minor_hit_enter\n"
+    },
+    {
+     "find": "    if (is_battle_mode() || difficulty == 3) p->f_5C8 = 30;\n    else p->f_5C8 = 60;\n",
+     "replace": "    p->f_5C8 = ext303_invincible(p, (is_battle_mode() || difficulty == 3) ? 30 : 60);\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C1EEA7C",
+   "target": "ext303_minor_hit_enter",
+   "comment": "player_phase_minor_hit_enter (règle 6)"
+  }
+ ]
+}

@@ -1287,3 +1287,9 @@ Doc : `docs/dc/422-pas-des-techniques.md`. Corrige la phase 281, en équilibrage
 - Règle 4 : juste. 470 et 15 sont les valeurs du GC (`PsoV3.dol`).
 - `extension.py` refuse une écriture dans une fonction détournée. Audit : aucune autre phase concernée.
 - Pas du jeu (`tests/jeu/pas301.py`, doc 421 §3) : un pas toutes les deux images ; 30 par seconde sur DC, 25 sur notre GC (PAL).
+
+## Phase 303 — Règle 6, invincibilité après un coup léger (2026-12-22)
+
+Doc : `docs/dc/423-invincibilite-coup.md`. Code : `ext/regles303`.
+- Hors ligne : 60 pas même en Ultimate (30 sur DC) ; PNJ alliés 120 à 210. En ligne et en bataille : durée du DC gardée.
+- Banc Forêt 1 Ultimate : 98 pas en moyenne entre deux coups ; GC 104 ; règle coupée 59.

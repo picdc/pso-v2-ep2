@@ -586,3 +586,9 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 - [ ] En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
 - [ ] Coup fort (chute) : recul et relevé, dos à un mur.
 - [ ] Ressenti en jeu : recul dans les couloirs (Grottes, Mines) et contre les boss.
+
+## Invincibilité après un coup léger (phase 303, doc 423)
+
+- [x] Agent, Flycast, Forêt 1 Ultimate : 98 pas en moyenne entre deux coups (GC 104, règle coupée 59).
+- [ ] PNJ allié (quête avec compagnon) : touché moins souvent qu'avant.
+- [ ] En ligne et en bataille : durée du DC inchangée.

@@ -783,6 +783,8 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 
 - [x] Agent, Flycast : vraie mort en Forêt 1, 4 difficultés : 710 PV sur 1 420, PT gardés. Poupée (règle 21) : PV et PT pleins.
 - [ ] À deux, hors quête : Reverser, puis Moon Atomizer. Le joueur relevé a la moitié de ses PV, sur les deux écrans.
+- [x] Agent, Flycast (phase 370, doc 470) : un PNJ relevé retrouve tout. Mais Reverser ne le vise pas sans `NpcRevive` (phase 170,
+      absent de l'image). Dire s'il faut l'y mettre.
 - [ ] Avec un Ver.2 d'origine : les PV vus diffèrent (doc 444 §3). Dire si c'est gênant.
 
 ## Combat, règles 10 à 14 (phase 352, doc 462)
@@ -808,7 +810,7 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 ## Fin du bloc techniques (phase 326, doc 445, image `gc`)
 
 - [x] Agent, Flycast contre Dolphin : Foie et Grants, niveaux 1 et 30, mêmes dégâts et mêmes PT (classe et MST écrites en mémoire).
-- [ ] Vraie FOnewearl et vraie FOmarl : le menu des techniques affiche les coûts du GC (Foie 30 : 42, Grants 30 : 76).
+- [x] Agent, Flycast (phase 370, doc 470), FOnewearl, FOmarl et HUmar : le menu des techniques affiche les coûts du GC (Foie 30 : 42, Grants 30 : 76).
 - [ ] Un monstre qui lance une technique fait les mêmes dégâts qu'avant.
 - [ ] Jouer une force au niveau 30 : dire si les PT manquent.
 
@@ -821,12 +823,14 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 ## Les huit armes de Montague (phase 327, doc 446)
 
 - [x] Agent, Flycast : les huit en main ; six frappent un Booma ; tables d'ATP comparées à Dolphin.
-- [ ] Jouer chaque arme : nom et description au menu, coups, objet lancé de RAPPY'S FAN et de GAL WIND.
+- [x] Agent, Flycast (phase 370, doc 470) : noms, descriptions, étoiles, vente ; plume lancée par RAPPY'S FAN.
+- [ ] Console : jouer chaque arme ; objet lancé de RAPPY'S FAN et de GAL WIND.
 - [ ] Portées différentes du GC : GI GUE BAZOOKA 210 (170), SABERS 14 (18), GAL WIND 95 (170), RAPPY'S FAN 95 (105). Dire si l'une gêne.
 - [ ] RIKA'S CLAW : pas de traînée à la main gauche (corrigé dans cette phase).
 
 ## Recettes de Montague, quêtes 20 et 21 (phase 328, doc 447)
 
 Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arme par partie de quête, comme à l'origine.
-- [ ] Parler à Montague avec un des matériaux 030D09 à 030D10 (Gi Gue's body … Rappy's Wing) : il donne l'arme de la phase 327 (console ; quête 21).
+- [ ] Parler à Montague avec un des matériaux 030D09 à 030D10 (Gi Gue's body … Rappy's Wing) : il donne l'arme de la phase 327 (console).
+      _Phase 370 (doc 470), Flycast : quête 21 vue en anglais et en allemand._
 - [ ] En français, allemand, japonais ou espagnol : un matériau 030E00 à 030E05 aussi.

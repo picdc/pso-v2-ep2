@@ -1509,3 +1509,9 @@ Doc : `docs/dc/447-recettes-montague.md`. Spec : `specs/328-recettes-montague/sp
 - Quêtes 20 et 21, cinq langues : 8 recettes ajoutées en anglais, 14 ailleurs (le Ver.2 n'y en a que 6), 15 pour la 21 allemande.
 - La 21 allemande a un défaut d'origine : le SHIELD OF DELSABER ne s'obtient jamais. Recette refaite à côté.
 - Code d'origine gardé à l'octet ; une étiquette déplacée (426).
+
+## Phase 370 — Essais des points « pas vus » (2026-12-22)
+
+Doc : `docs/dc/470-essais-pas-vus.md`. Spec : `specs/370-essais-pas-vus/spec.md`. Aucun code.
+- Quête 21 en anglais et en allemand, menus des huit armes, vente, coûts en PT, plume de RAPPY'S FAN : bons.
+- Reverser ne vise pas un PNJ mort : c'est le Ver.2 d'origine. `NpcRevive` (phase 170) le permet, mais n'est pas dans l'image.

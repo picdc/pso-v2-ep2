@@ -1088,3 +1088,11 @@ Doc : `docs/dc/381-butin-serveur-etude.md`. Spec : `specs/262-butin-serveur/`. M
   d'un objet porté, disque 16+ (HUnewearl, RAmarl en gc) : exception de newserv, donc déconnexion. Lu, non essayé.
 - Mode serveur : newserv permet les rares en quête (défi seul interdit). La règle 16 en ligne serait levée.
 - Découpage 263 à 269 proposé ; six décisions pour l'utilisateur (doc 381 §5). Rien poussé, rien commité dans newserv.
+
+## Phase 263 — newserv tolérant aux objets portés (2026-12-22)
+
+Doc : `docs/dc/382-newserv-tolerance.md`. Spec : `specs/263-newserv-tolerance/`. newserv local `d4703b64` (non poussé).
+- Marque `V25` sur toute partie d'un client 0x2A. ItemPMT de l'image lue à part (`ItemPMT-dc-v25.prs`, facultative).
+- Grinder, mag, prix, notifications : table V2.5. Disques : borne laissée au jeu. Outil inconnu : laissé au jeu.
+- 6x27, 6x28, 6x5E d'un V2.5 : erreur notée, sous-commande relayée, pas de déconnexion.
+- Tests newserv : 17 sur 19, comme avant.

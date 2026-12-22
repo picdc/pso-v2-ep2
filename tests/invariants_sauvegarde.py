@@ -3,6 +3,7 @@
 Les vraies fonctions du jeu tournent ; seule la carte mémoire est fausse. Les pilotes buLoadFile et buSaveFile sont
 remplacés par deux petites routines SH-4 qui copient un fichier en mémoire (CARTE) : le jeu enchaîne donc lui-même
 lecture, contrôle, chiffrement et écriture. buIsReady, buStat et buIsExistFile rendent une valeur choisie."""
+import collections
 import functools
 import random
 import struct
@@ -27,6 +28,44 @@ MAGIE = 0xA205B064                                   # char_file_init_new, part2
 CARTE = ARENA + 0x10000                              # +0 disque, +4 nom, +8 blocs, +C écritures ; fichier en +0x10
 FICHIER, MAXI = CARTE + 0x10, 0x8000
 LU = 0x280                                           # en-tête VMS : les données suivent
+
+# ---- format du fichier (phase 296) : lu dans l'image testée ----------------------------------------------------
+NOM_SYS, BLOCS, BLOCS_MOT = 0x8C325298, 0x8C4EC608, 0x8C17E568    # vmu_name_sys ; char_file_vmu_blocks ; mov #n,r4 de char_files_init
+EXT_T, EXT_MARQUE = 0xE84, b"P25S"                   # bloc d'extension de PSO_V25__SYS, après l'image
+
+
+class Format(collections.namedtuple("Format", "nom blocs ext")):
+    """nom du fichier, blocs réservés, bloc d'extension après l'image (PSO_V25__SYS, phase 296)."""
+
+
+ANCIEN = Format("PSO______SYS", 15, False)
+
+
+def format_de(j):
+    """Format écrit par l'image de j (Appel ou Banc) : nom de la chaîne 8C325298, blocs posés par char_files_init."""
+    b = getattr(j, "b", j)
+    nom = b.peek(NOM_SYS, 12).decode("latin-1")
+    blocs = b.r32(BLOCS_MOT) >> 16 & 0xFF if b.r32(BLOCS_MOT) >> 24 == 0xE4 else ANCIEN.blocs
+    return Format(nom, blocs, nom == "PSO_V25__SYS")
+
+
+def vu(f, octets):
+    """Ce qui doit être égal à l'original : tout le fichier ; pour PSO_V25__SYS, l'image chiffrée seule (l'en-tête VMU
+    porte d'autres commentaires et une autre taille, le bloc d'extension suit l'image : voir ext_faute)."""
+    return octets[LU:LU + T] if f.ext and isinstance(octets, (bytes, bytearray)) else octets
+
+
+def ext_faute(f, octets):
+    """PSO_V25__SYS : marque, version, taille et CRC du bloc d'extension écrit ; None s'il est bon (ou pas de bloc)."""
+    import zlib
+    if not f.ext:
+        return None
+    e = bytearray(octets[LU + T:LU + T + EXT_T])
+    if len(e) != EXT_T or e[:4] != EXT_MARQUE or struct.unpack_from("<HH", e, 4) != (1, EXT_T):
+        return f"bloc d'extension absent ou faux : {bytes(e[:8]).hex()}"
+    crc, = struct.unpack_from("<I", e, 8)
+    e[8:12] = bytes(4)
+    return None if zlib.crc32(e) == crc else f"CRC du bloc d'extension faux ({crc:08X})"
 
 
 def _hw(*a):
@@ -53,12 +92,20 @@ def sdk(nom):
 class Console:
     """Une console avec sa carte : branche les faux pilotes sur j."""
 
-    def __init__(self, j, prete=1, existe=0, occupee=0):
+    def __init__(self, j, prete=1, existe=0, occupee=0, blocs=None):
         self.j, self.b = j, j.b
         self.b.poke(sdk("buLoadFile"), LIRE)
         self.b.poke(sdk("buSaveFile"), ECRIRE)
         self.regler(prete, existe, occupee)
         self.b.w32(CARTE, 0, 0, 0, 0)
+        self.format = format_de(j)
+        blocs = blocs or self.format.blocs
+        if self.b.r32(BLOCS) != blocs:               # le vidage a le tampon de 15 blocs : celui de char_files_init
+            avant = self.b.peek(self.p(VMUP), self.b.r32(BLOCS) * 512)
+            self.b.w32(BLOCS, blocs)
+            self.j("char_file_vmu_buffer_free", suite=True)
+            self.j("char_file_vmu_buffer_alloc", suite=True)
+            self.b.poke(self.p(VMUP), avant[:blocs * 512])          # même contenu de départ que l'original
 
     def regler(self, prete=1, existe=0, occupee=0, faux=None):
         self.b.stubs(dict.fromkeys(E.BIOS, 0) | {sdk("buIsReady"): prete, sdk("buStat"): occupee,
@@ -155,10 +202,12 @@ def fiche_aller_retour(j):
             f = fiche_hasard(g) if isinstance(g, int) else vraie_fiche()
             c = ecrire(j, f, cles)
             qui, octets = c.carte()
-            if c.suite != [5, 6, 0] or qui != (0, "PSO______SYS", 15, 1):
+            if c.suite != [5, 6, 0] or qui != (0, c.format.nom, c.format.blocs, 1):
                 yield f"fiche {g} : états {c.suite}, écriture {qui}"
-            if octets != fichier_origine(g, cles)[1]:
+            if vu(c.format, octets) != vu(c.format, fichier_origine(g, cles)[1]):
                 yield f"fiche {g}, clés {cles} : fichier différent de celui de l'original"
+            if faute := ext_faute(c.format, octets):
+                yield f"fiche {g}, clés {cles} : {faute}"
             k = Console(j.neuve())
             k.cles(*cles)
             k.poser(b"\xEE" * P1, b"\xEE" * P2)
@@ -371,7 +420,7 @@ def relire(j, fichier):
     c = Console(j.neuve())
     c.cles(0x1234567, 0x89ABCDE)
     c.poser(b"\xEE" * P1, b"\xEE" * P2)
-    c.inserer(fichier)
+    c.inserer(fichier[:c.format.blocs * 512])          # un fichier PSO_V25__SYS : l'original n'en lit que l'image
     c.tache(7)
     return c.fiche()
 
@@ -385,9 +434,11 @@ def sauve_en_jeu(j):
         c = en_jeu(j)
         x = c.j("char_file_save_to_vmu", mode, suite=True, pas=3 * 10**7)
         qui, f = c.carte()
-        if x.r[0] != 6 or qui != (0, "PSO______SYS", 15, 1):
+        if x.r[0] != 6 or qui != (0, c.format.nom, c.format.blocs, 1):
             yield f"mode {mode} : rend {x.r[0]:X}, écriture {qui}"
             continue
+        if faute := ext_faute(c.format, f):
+            yield f"mode {mode} : {faute}"
         p1, p2 = relire(o, f)
         q1, q2 = c.fiche()
         if p1[:3] + p1[4:] != q1[:3] + q1[4:0x36C] + bytes(4) + q1[0x370:] or p2[0x10:] != q2[0x10:] or not p2[0] & 1:
@@ -475,9 +526,11 @@ def chemins(j):
                     yield f"{f}, {nom} : le fichier a été écrit"
                 continue
             attendu = n + 1 if f == "char_file_save_reload_check" else n
-            if qui != (0, "PSO______SYS", 15, 1) or x.r[0] != (attendu if bon is None else bon):
+            if qui != (0, c.format.nom, c.format.blocs, 1) or x.r[0] != (attendu if bon is None else bon):
                 yield f"{f}, {nom} : rend {x.r[0]:X}, écriture {qui}"
                 continue
+            if faute := ext_faute(c.format, apres):
+                yield f"{f}, {nom} : {faute}"
             p2, q2 = relire(o, apres)[1], c.fiche()[1]
             if p2 != q2 or not p2[0] & 1 or struct.unpack_from("<I", p2, 0x14)[0] != attendu:
                 yield f"{f}, {nom} : fiche écrite, marque ou compteur faux"
@@ -500,7 +553,7 @@ def sauve_hors_ligne(j):
         c.b.w32(SUITE, HORS_LIGNE)
         c.j("char_file_update_vmu_image", suite=True, pas=10**7)
         c.b.poke(OBJ, bytes(0x40))
-        c.b.w32(OBJ + 0x20, CARTE + 0x9000, TAMPON, TAMPON + 0x100, 0, 15, 0)
+        c.b.w32(OBJ + 0x20, CARTE + 0x9000, TAMPON, TAMPON + 0x100, 0, c.format.blocs, 0)
         c.b.w32(ESSAIS_REFUSES, refus)
         pas = []
         for _ in range(14):
@@ -514,9 +567,11 @@ def sauve_hors_ligne(j):
             if pas[-1] != 0x17 or qui[3] or f != fichier:
                 yield f"{nom} : pas de demande de confirmation, ou fichier écrit (étapes {pas})"
             continue
-        if pas[-1] != 9 or qui != (0, "PSO______SYS", 15, 1):
+        if pas[-1] != 9 or qui != (0, c.format.nom, c.format.blocs, 1):
             yield f"{nom} : étapes {pas}, écriture {qui}"
             continue
+        if faute := ext_faute(c.format, f):
+            yield f"{nom} : {faute}"
         p1, p2 = relire(o, f)
         q1, q2 = c.fiche()
         if p1[:3] + p1[4:] != q1[:3] + q1[4:] or p2 != q2 or p2[0] & 3 or p2[0x44:0x244] != c.b.peek(DRAPEAUX, 0x200):
@@ -637,7 +692,10 @@ def comme_origine(j, quoi, *cas):
     """Même résultat que l'original, et toute la mémoire rendue."""
     ref, _n = sauver_origine(*[tuple(sorted(x.items())) if isinstance(x, dict) else x for x in cas])
     r, _n = sauver(j, *cas)
-    faux = [k for k in ref if r.get(k) != ref[k]]
+    f = format_de(j)
+    faux = [k for k in ref if vu(f, r.get(k)) != vu(f, ref[k])]
+    if isinstance(r.get("fichier"), bytes) and (faute := ext_faute(f, r["fichier"])):
+        yield f"{quoi} : {faute}"
     if faux:
         yield f"{quoi} : différent de l'original ({', '.join(faux)})"
     if not r.get("memoire"):
@@ -686,13 +744,20 @@ INFO, FICH, VIDE, EFFACE, ERR = ("r11.libshinobi.a._" + n for n in (
 CHERCHE, CHOIX, ECRIT = "vmu_find_drive_with_file", "TWindowMenu_get_selected_value", "vmu_save_file_8C01024C"
 ETAPES = [(1, {INFO: BON}, 2), (1, {INFO: ATTEND}, 1), (1, {INFO: 0xFFFFFF01}, 20), (1, {INFO: 0xFFFFFF03}, 20),
           (2, {FICH: BON}, 4), (2, {FICH: ATTEND}, 2), (2, {FICH: 0xFFFFFF05}, 22), (2, {FICH: PANNE}, 0),
-          (3, {VIDE: 14}, 21), (3, {VIDE: 15}, 6), (9, {FICH: BON}, 17), (9, {FICH: ATTEND}, 9), (9, {FICH: PANNE}, 10),
+          (3, {VIDE: "n-1"}, 21), (3, {VIDE: "n"}, 6), (9, {FICH: BON}, 17), (9, {FICH: ATTEND}, 9), (9, {FICH: PANNE}, 10),
           (10, {FICH: BON}, 15), (10, {FICH: ATTEND}, 10), (10, {FICH: PANNE}, 11),
           *((11, {CHERCHE: n}, 9) for n in range(8)), (11, {CHERCHE: 0xFFFFFFFE}, 11), (11, {CHERCHE: 8}, 12), (11, {CHERCHE: ATTEND}, 12),
           *((12, {CHERCHE: n}, 10) for n in range(8)), (12, {CHERCHE: 0xFFFFFFFE}, 12), (12, {CHERCHE: 8}, 14), (12, {CHERCHE: ATTEND}, 14),
-          (14, {VIDE: 14}, 21), (14, {VIDE: 15}, 17), (15, {EFFACE: BON}, 16), (15, {EFFACE: ATTEND}, 15),
+          (14, {VIDE: "n-1"}, 21), (14, {VIDE: "n"}, 17), (15, {EFFACE: BON}, 16), (15, {EFFACE: ATTEND}, 15),
           (17, {ECRIT: BON}, 18), (17, {ECRIT: ATTEND}, 17), (8, {ERR: PANNE}, 24), (8, {ERR: BON}, 9), (19, {ERR: PANNE}, 24),
           (19, {ERR: BON}, 25), *((e, {CHOIX: 0}, 0) for e in range(20, 25)), *((e, {CHOIX: 1}, 25) for e in range(20, 25)), (25, {}, 25)]
+
+
+def etapes_pour(n):
+    """ETAPES pour un fichier de n blocs : place libre n - 1 (manque) ou n (assez)."""
+    return [(e, {k: n - 1 if v == "n-1" else n if v == "n" else v for k, v in f.items()}, s) for e, f, s in ETAPES]
+
+
 # étape -> étape suivante quand la carte répond 0, 1 (occupée), -1
 CARTE_DIT = {0: (1, 0, 0), 4: (5, 4, 4), 8: (9, 8, 8), 13: (17, 13, 13), 16: (17, 20, 16), 19: (25, 19, 19)}
 MUETTES = ("TWindowMessage_set_text", "save_prompt_open_menu", "save_prompt_close_menu", "save_prompt_window_close", "TWindowBase_set_priority",
@@ -704,15 +769,17 @@ ARITES = {noms()[n]: k for n, k in ((MUETTES[0], 3), ("save_prompt_open_menu", 0
                                     ("vmu_lcd_set_busy_drive", 1), ("TWindowBase_set_priority", 1), (INFO, 1), (VIDE, 1), (ERR, 1), (CHERCHE, 1))}
 
 
-def une_etape(j, etape, faux, occupee=0, tache=0, menu=2, lecture=0, cles=None, fichier=None):
-    """Une image de TAdVmuSaveCheck à une étape donnée : tout ce qu'elle laisse derrière elle."""
-    c = Console(j.neuve())
+def une_etape(j, etape, faux, occupee=0, tache=0, menu=2, lecture=0, cles=None, fichier=None, blocs=None):
+    """Une image de TAdVmuSaveCheck à une étape donnée : tout ce qu'elle laisse derrière elle. blocs : ceux de l'image
+    testée, posés aussi pour l'original (son code lit le nombre de blocs dans l'objet et dans char_file_vmu_blocks)."""
+    c = Console(j.neuve(), blocs=blocs)
     c.cles(**(cles or dict(n1=0x1234567, n2=0x89ABCDE)))
     c.poser(*vraie_fiche())
     c.inserer(fichier or fichier_origine("vraie")[1])
     c.b.poke(OBJ, bytes(0x40))
-    c.b.w32(OBJ + 0x20, c.p(VMUP), TAMPON, TAMPON + 0x100, 3, 15, etape)
-    c.b.poke(c.p(VMUP), c.b.peek(FICHIER, 15 * 512))
+    n = c.b.r32(BLOCS)
+    c.b.w32(OBJ + 0x20, c.p(VMUP), TAMPON, TAMPON + 0x100, 3, n, etape)
+    c.b.poke(c.p(VMUP), c.b.peek(FICHIER, n * 512))
     c.b.poke(TAMPON + 0x200, struct.pack("<H", menu) * 0x41)
     c.b.w32(MENU, TAMPON + 0x200), c.b.w32(INVITE, 0xFF), c.b.w32(ETAT, tache), c.b.w32(ESSAIS_REFUSES, 0)
     c.regler(1, 0, occupee, dict.fromkeys(MUETTES, 0) | {"r11.libshinobi.a._buGetFileInfo": 0} | faux)
@@ -731,14 +798,15 @@ def une_etape(j, etape, faux, occupee=0, tache=0, menu=2, lecture=0, cles=None, 
 def etapes(j):
     """Sauvegarde hors ligne, étape par étape : à chaque réponse de la carte, la bonne étape suivante, et le même message,
     le même disque et la même image des Guild Cards que l'original."""
-    cas = [(e, f, {}, s) for e, f, s in ETAPES]
+    n = format_de(j).blocs
+    cas = [(e, f, {}, s) for e, f, s in etapes_pour(n)]
     cas += [(e, {ERR: BON}, dict(occupee=o), s) for e, l in CARTE_DIT.items() for o, s in zip((0, 1, ATTEND), l)]
     cas += [(7, {}, dict(tache=0), 8), (7, {}, dict(tache=6), 7), (18, {}, dict(tache=0), 19), (18, {}, dict(tache=12), 18),
             (2, {FICH: BON}, dict(lecture=1), 0), *((e, {CHOIX: 0}, dict(menu=1), e) for e in range(20, 25))]
     cas += [(5, {}, dict(cles=k, fichier=f), 23 if "autre" in n else 6) for n, (k, f) in cartes_anciennes().items()
             if "compteur" not in n]
     for e, faux, plus, suite in cas:
-        r, ref = une_etape(j, e, faux, **plus), une_etape(origine(), e, faux, **plus)
+        r, ref = une_etape(j, e, faux, **plus), une_etape(origine(), e, faux, blocs=n, **plus)
         if r["etape"] != suite:
             yield f"étape {e}, {faux or plus.keys()} : va à {r['etape']} au lieu de {suite}"
         if d := [k for k in r if r[k] != ref[k]]:
@@ -802,12 +870,13 @@ def tache_de_fond(j):
                 c.poser(*vraie_fiche())
                 c.inserer(fichier_origine(3)[1])
                 c.b.poke(c.p(VMUP), c.b.peek(FICHIER, 15 * 512))
+                f = format_de(j)
                 c.jouer_avec = Lente.jouer_avec.__get__(c)
                 c.jouer_avec(**{n: (occupee,) for n in ("buStat", "buLoadFile", "buSaveFile")})
                 c.b.w32(ETAT, etat), c.b.w32(OCCUPE, 5)
                 x = c.j("vmu_file_task_update", suite=True, pas=10**7)
                 res.append((c.b.r32(ETAT), c.b.r32(OCCUPE), [y[:2] for y in x.journal if y[0] == noms()["vibration_play_pattern"]], c.fiche(),
-                            c.b.peek(c.p(GCP), GC_T), c.b.peek(c.p(VMUP), 15 * 512)))
+                            c.b.peek(c.p(GCP), GC_T), vu(f, c.b.peek(c.p(VMUP), 15 * 512))))
             if res[0][0] != suite:
                 yield f"état {etat}, carte {'occupée' if occupee else 'prête'} : va à {res[0][0]} au lieu de {suite}"
             if d := [n for n, a, b in zip(("état", "disque occupé", "manette", "fiche", "Guild Cards", "image"), *res) if a != b]:
@@ -830,7 +899,7 @@ def image_hors_ligne(j):
             for a, v in mots.items():
                 c.b.w32(a, v)
             x = c.j("char_file_update_vmu_image", suite=True, pas=10**7)
-            res.append((x.r[0], *(c.b.peek(a, n) for a, n in zip(adr, (P1, P2, T))), c.b.peek(c.p(VMUP), 15 * 512),
+            res.append((x.r[0], *(c.b.peek(a, n) for a, n in zip(adr, (P1, P2, T))), vu(format_de(j), c.b.peek(c.p(VMUP), 15 * 512)),
                         [y[:2] for y in x.journal if y[0] == noms()["vibration_play_pattern"]]))
         if d := [n for n, a, b in zip(("retour", "partie 1", "partie 2", "fiche codée", "image", "manette"), *res) if a != b]:
             yield f"{nom} : différent de l'original ({', '.join(d)})"

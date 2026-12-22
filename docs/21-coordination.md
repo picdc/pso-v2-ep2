@@ -171,3 +171,5 @@ pile de 10 en dur, désaccord en ligne). Octets 28 à 31 encore libres.
 Doc 450. Objets : R1 (réanimation, règle 29), R2 (coût en PT, MST entière, bonus de classe, sous gc), R6.
 Lieux : R3 (Megid de Falz, rares 1/500, pièges et plafonds), R4 (plafonds de stats), R5 (combat), règles 7 à 15, 30, 31.
 Ordre de Lieux : découpe de la nappe de la Jungle Est, puis R3 à R5 ; la 307 attend l'étude du volume envoyé à la puce.
+Plages nouvelles : Lieux, phases 350 à 359, docs 460 à 469 (300 à 309 pleines). Phase 316 (coordination, doc 436) :
+budget de la zone du TA par étage, témoin pour console, remèdes (distance d'affichage, brouillard GC, sections).

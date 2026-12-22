@@ -89,7 +89,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 26 | Invincibilité du mag : 900 images au plus | Objets | 291 | 8C07DD04 mag_invincibility_start | faite (doc 403) |
 | 27 | Mag, « PV bas » : PV < 10 % et coup ≥ 20 % des PV max | Objets | 291 | 8C07E398 mag_check_activation_triggers | faite (doc 403) |
 | 28 | Limite des matériaux : 250 humains, 150 autres | Objets | 298 | 8C1C93B8 item_test_usage_flags (copie ext179), 8C258C80 TItemObjStatusUp::v42, 8C028EF8 player_can_use_tool | faite (doc 413) |
-| 29 | (libre) | Objets | | | |
+| 29 | Réanimation hors quête, sur le terrain : moitié des PV, PT inchangés, 4 difficultés | Objets | 325 | 8C02C998 player_revive_restore_hp, 8C029A04 player_reset_after_reload | faite (doc 444) |
 | 30 | (libre) | Objets | | | |
 | 31 | (libre) | Objets | | | |
 

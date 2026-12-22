@@ -1,0 +1,58 @@
+{
+ "name": "regles325",
+ "comment": "Phase 325 (docs/dc/444-reanimation.md) : règle GC 29, réanimation hors quête à la moitié des PV. 8C02C998 et 8C029A04 recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles325.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_revive_restore_hp",
+   "orig": "8C02C998",
+   "label": "ext325_restore_hp",
+   "edits": [
+    {
+     "find": "// @addr 8C02C998 _player_revive_restore_hp\n",
+     "replace": "extern \"C\" long ext325_half(void);\n// @addr 8C02C998 _player_revive_restore_hp\n"
+    },
+    {
+     "find": "    if (!quest_active() && difficulty == 3 && in_field(p)) {\n        if (!battle_mode_on() && !is_player_type(p, 3)) {\n            entity_set_hp_clamped(p, 1);\n",
+     "replace": "    long half = ext325_half();\n    if (!quest_active() && (half || difficulty == 3) && in_field(p)) {\n        if (!battle_mode_on() && !is_player_type(p, 3)) {\n            entity_set_hp_clamped(p, half ? p->max_hp / 2 : 1);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_reset_after_reload",
+   "orig": "8C029A04",
+   "label": "ext325_after_reload",
+   "edits": [
+    {
+     "find": "// @addr 8C029A04 _player_reset_after_reload\n",
+     "replace": "extern \"C\" long ext325_half(void);\n// @addr 8C029A04 _player_reset_after_reload\n"
+    },
+    {
+     "find": "extern \"C\" void player_reset_after_reload(TObjPlayer *p) {\n    player_revive_restore_hp(p);\n",
+     "replace": "extern \"C\" void player_reset_after_reload(TObjPlayer *p) {\n    if (ext325_half()) {\n        entity_set_hp_clamped(p, p->max_hp);\n        p->current_tp = p->max_tp;\n    } else {\n        player_revive_restore_hp(p);\n    }\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C02C998",
+   "target": "ext325_restore_hp",
+   "comment": "player_revive_restore_hp (règle 29)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C029A04",
+   "target": "ext325_after_reload",
+   "comment": "player_reset_after_reload : PV et PT pleins (GC 801B3558)"
+  }
+ ]
+}

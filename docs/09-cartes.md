@@ -272,5 +272,6 @@ bornés sont des liens vers `maps/` (la conversion bornée se fait sans textures
 Le DC jette tout triangle dont un sommet passe derrière la caméra (dessins Simple et Easy). Le GC le découpe. Le sol de
 `map_boss08` a des triangles de 401 unités : vu dans Flycast, des pans entiers du sol disparaissaient sous le joueur.
 `cli.py map --split-floor ARÊTE,YBAS,YHAUT` recoupe les triangles du sol trop longs (`gj.split_triangles`), arête par arête,
-donc sans fente. Pour cette carte : 60 unités, y de −20 à 20, 8 162 triangles de plus. À essayer sur toute carte dont le sol
+donc sans fente. Pour cette carte : 120 unités, y de −20 à 20 (60 unités et 8 162 triangles de plus avant la phase 354,
+trop lourd pour le TA : `docs/dc/464-budget-ta.md`). À essayer sur toute carte dont le sol
 clignote par morceaux.

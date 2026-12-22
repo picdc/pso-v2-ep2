@@ -31,7 +31,8 @@ STRIP_ENV = 0x40
 
 class Opts:
     def __init__(self, uv='uvn', ambient=None, mip_adjust=4, double_side=False, flip=True,
-                 stitch=True, max_strip_words=0x7FF0, mat_first=False, max_vertices=0):
+                 stitch=True, max_strip_words=0x7FF0, mat_first=False, max_vertices=0, restitch=False):
+        self.restitch = restitch        # recoud aussi les bandes GX, si cela fait moins de sommets (cartes)
         self.uv = uv                    # 'uvn' (1.0 = 255) ou 'uvh' (1.0 = 1023)
         self.ambient = ambient          # couleur ARGB ambiante (None : chunk 17, diffuse seule)
         self.mip_adjust = mip_adjust    # ajustement D des mipmaps du chunk 8 (le DC met 4)
@@ -218,6 +219,23 @@ def _gx_strips(prims, flip, key):
     return strips, loose
 
 
+def _restitch(strips, loose, value):
+    """Recoud tout un maillage : bandes GX défaites, triangles nuls retirés, sommets de même valeur réunis. value(sommet) :
+    ce qui sera écrit. Le TA range chaque bande : moins de sommets, moins de place (docs/dc/464-budget-ta.md)."""
+    canon = {}
+
+    def one(v):
+        return canon.setdefault(value(v), v)
+
+    tris = list(loose)
+    for s, neg in strips:
+        for k in range(len(s) - 2):
+            a, b, c = s[k:k + 3] if (k % 2 == 0) != bool(neg) else (s[k + 1], s[k], s[k + 2])
+            tris.append((a, b, c))
+    tris = [tuple(map(one, t)) for t in tris]
+    return _stitch_best([t for t in tris if len(set(t)) == 3])
+
+
 class _Part:
     """Une partie de modèle : ses sommets et sa liste de polygones (mots de 16 bits)."""
 
@@ -277,6 +295,13 @@ class _ModelBuilder:
             U, V = max(-32768, min(32767, U)), max(-32768, min(32767, V))
         return U & 0xFFFF, V & 0xFFFF
 
+    def written(self, v, has_uv):
+        """Valeurs écrites pour un sommet : position, normale, couleur, uv."""
+        return (tuple(self.value(gj.ATTR_POS, v[0], (0.0, 0.0, 0.0))),
+                tuple(self.value(gj.ATTR_NRM, v[1], (0.0, 1.0, 0.0))) if self.has_nrm else None,
+                tuple(self.value(gj.ATTR_CLR0, v[2], (255, 255, 255, 255))) if self.has_clr else None,
+                self.uv(v) if has_uv else None)
+
     def mesh_chunks(self, me, transparent):
         """Ajoute à la partie courante (ou aux suivantes) les chunks d'un maillage."""
         st = me.state
@@ -325,6 +350,11 @@ class _ModelBuilder:
                                             else _stitch(loose))]
         else:
             strips += [(list(t), False) for t in loose]
+        if self.o.restitch:
+            new = _restitch(strips, [], lambda v: self.written(v, has_uv))
+            cost = lambda q: sum(map(len, q)) + len(q)                                          # noqa: E731
+            if cost(new) < cost([x for x, _ in strips]):
+                strips = [(x, False) for x in new]
         self.rep['strips'] = self.rep.get('strips', 0) + len(strips)
         self.rep['triangles'] = self.rep.get('triangles', 0) + sum(len(x) - 2 for x, _ in strips)
         # découpe en chunks de taille bornée, et en parties si le nombre de sommets est borné

@@ -1,0 +1,81 @@
+{
+ "name": "zone354",
+ "comment": "Phase 354 (docs/dc/464-budget-ta.md) : zone 0x12, décor coupé à 800 de profondeur et brouillard plein à cette distance.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "coupe354.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/vt8C26C9D0.cpp",
+   "func": "TScene_update_section_visibility",
+   "orig": "8C031C98",
+   "label": "ext354_section_visibility",
+   "edits": [
+    {
+     "find": "// @addr 8C031C98 _TScene_update_section_visibility\n",
+     "replace": "extern \"C\" void ext354_begin(float view); extern \"C\" long ext354_section_far(float dist, float lim, float radius);   // phase 354\n// @addr 8C031C98 _TScene_update_section_visibility\n"
+    },
+    {
+     "find": "    float lim = scene_area_n_rel->f_0004 * scene_area_n_rel->f_0004;\n",
+     "replace": "    float lim = scene_area_n_rel->f_0004 * scene_area_n_rel->f_0004;\n    ext354_begin(scene_area_n_rel->f_0004);\n"
+    },
+    {
+     "find": "        if (dist > lim) {\n",
+     "replace": "        if (ext354_section_far(dist, lim, sec->radius)) {\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/vt8C26C9D0.cpp",
+   "func": "scene_draw_direct_objects",
+   "orig": "8C0319FC",
+   "label": "ext354_draw_direct_objects",
+   "edits": [
+    {
+     "find": "// @addr 8C0319FC _scene_draw_direct_objects\n",
+     "replace": "extern \"C\" long ext354_direct_visible(float *obj, float radius);   // phase 354\n// @addr 8C0319FC _scene_draw_direct_objects\n"
+    },
+    {
+     "find": "            if ((d->flags & 0x1000) && d->obj)\n                njDirectDrawObject(d->obj);\n        } else {\n            if (d->obj)\n                njDirectDrawObject(d->obj);\n",
+     "replace": "            if ((d->flags & 0x1000) && d->obj && ext354_direct_visible((float *)d->obj, *(float *)&d->f_0004))\n                njDirectDrawObject(d->obj);\n        } else {\n            if (d->obj && ext354_direct_visible((float *)d->obj, *(float *)&d->f_0004))\n                njDirectDrawObject(d->obj);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TFogCtrl.cpp",
+   "func": "fog_area_load",
+   "orig": "8C1219E4",
+   "label": "ext354_fog_area_load",
+   "edits": [
+    {
+     "find": "// @addr 8C1219E4 _fog_area_load\n",
+     "replace": "extern \"C\" long ext354_fog_area(long entry);   // phase 354\n// @addr 8C1219E4 _fog_area_load\n"
+    },
+    {
+     "find": "    fog_switch_entry(fog_area_switch_table[get_current_map_area()], 1);\n",
+     "replace": "    fog_switch_entry(ext354_fog_area(fog_area_switch_table[get_current_map_area()]), 1);\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C031C98",
+   "target": "ext354_section_visibility"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0319FC",
+   "target": "ext354_draw_direct_objects"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1219E4",
+   "target": "ext354_fog_area_load"
+  }
+ ]
+}

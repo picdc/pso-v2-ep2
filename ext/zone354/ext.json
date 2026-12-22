@@ -1,0 +1,13 @@
+{
+ "name": "zone354",
+ "comment": "Phase 354 : coupe354.cpp avec une doublure de cull169.cpp (selftest354.cpp) ; sert aux tests (tests/test_budget354.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "selftest354.cpp"
+ ],
+ "include": [
+  "core.json"
+ ]
+}

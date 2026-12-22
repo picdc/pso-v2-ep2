@@ -363,7 +363,8 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True, split_big=None):
+                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True, split_big=None, view_max=None):
+        self.view_max = view_max          # distance de vue maximale (docs/dc/464-budget-ta.md) ; None : celle du GC
         self.direct = direct
         # share_models : un modèle GJ réutilisé par plusieurs objets n'est écrit qu'une fois (share.py) ;
         # ces objets restent alors dans n.rel, le tampon de compilation va aux modèles propres (phase 198)
@@ -384,7 +385,7 @@ class Opts:
 
     def gj(self, split):
         return gj2nj.Opts(mat_first=True, max_vertices=self.max_vertices if split else 0, stitch=self.stitch,
-                          double_side=self.double_side, ambient=self.ambient)
+                          double_side=self.double_side, ambient=self.ambient, restitch=True)
 
 
 def entry_flags(e, uv_ids, anim_ids):
@@ -605,7 +606,8 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
         n.ptr(so + 0x24, dp)
         n.ptr(so + 0x28, mp)
         n.put('I', _sec_flags(s.flags))
-    root = n.put('hhf', len(m.sections), 0, m.view)
+    rep['view'] = m.view, min(m.view, opts.view_max or m.view)
+    root = n.put('hhf', len(m.sections), 0, rep['view'][1])
     n.put('4I', 0, 0, 0, 0)
     n.ptr(root + 8, secs)
     n.ptr(root + 0xC, tl)

@@ -41,7 +41,7 @@ SE_BASE, SE_OUT, ADX = "PSO/SE_BOSS01.MLT", "/PSO/SE_BOSS08.MLT", ("DRAGON2.adx"
 MODELS = [("bm_obj_boss8_monitor.bml", ["fe_obj_monitor_sho.gj", "fe_obj_monitor_dai.gj"]),
           ("bm_obj_boss8_piller.bml", ["fe_obj_gol_hasira5m.nj"]), ("bm_obj_boss8_demoroom.bml", ["fe_obj_cyl_soto.nj"]),
           ("bm_obj_boss8_piller.bml", ["fe_obj_gol_hasira5m.njm"])]
-SPLIT = "60,-20,20"                      # sol : triangles de 401 unités sur GC, jetés par le DC près de la caméra
+SPLIT = "120,-20,20"                     # sol : triangles de 401 unités sur GC, jetés par le DC près de la caméra (60 avant la 354)
 OUT_BML = "/PSO/ZONE174_ARENA.BML"
 R_CLEAR, WAIT = 54, 102
 

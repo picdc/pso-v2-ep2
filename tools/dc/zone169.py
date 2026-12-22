@@ -66,6 +66,11 @@ def cull(mapdir, say):
     from convert import cull as tool                     # noqa: E402
     for f in sorted(mapdir.glob("*N.REL")):
         data, n = tool.add_radii(f.read_bytes())
+        direct = f.with_name(f.name[:-5] + "D.REL")
+        if direct.exists():
+            data, k = tool.add_direct_radii(data, direct.read_bytes())
+            n += k
+        tool.check_view(f.name, data)
         f.write_bytes(data)
         band = tool.biggest_band(data)
         if band > tool.BAND_MAX:
@@ -92,6 +97,7 @@ def configure(work, gc=None):
     zone167.ASSETS = zone167.ASSETS + ASSETS            # avant zone167.configure, qui écrit la table des ressources
     zone168.configure(work, gc)
     zone154.INCLUDES.append(EXT / "core.json")
+    zone154.INCLUDES.append(EP2 / "ext" / "zone354" / "core.json")     # phase 354 : décor coupé à 800, brouillard
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + CREATE
     zone152.OBJECTS.update({FOG: (FOG, fog_rule), ICON: (ICON, "keep"), DOOR: (DOOR, "keep")})
     zone154.EDIT_MAP = cull

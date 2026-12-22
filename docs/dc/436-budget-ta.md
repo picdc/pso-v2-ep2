@@ -3,6 +3,8 @@
 _2026-12-22. Suite des docs 428 (phase 308) et 429 (phase 309). Code : `ext/temoin316/`, `tools/dc/temoin316.py`. Test :
 `tests/test_temoin316.py`. Sonde et scripts de mesure (hors dépôt) : `../scratch/p316/`._
 
+**Remède fait en phase 354 : `464-budget-ta.md`.**
+
 ## En bref
 
 - **Non, pas en l'état.** À la Jungle Est, le volume rangé estimé atteint **0x17F3B0** octets : 1,41 fois la zone de la

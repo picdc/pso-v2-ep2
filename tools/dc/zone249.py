@@ -137,6 +137,7 @@ def configure(work, gc=None):
         carte299.configure(work, gc, zone154)       # en dernier : toutes les variantes de la zone 0x12 sont connues
     sys.modules.setdefault("zone249", sys.modules[__name__])
     _load("quest320").configure(work, gc)                 # phase 313 : q216, q239, q494 après q201 (doc 433)
+    _load("quest323").configure(work, gc)                 # phase 323 : q222 après celles de quest320 (doc 443)
 
 
 if __name__ == "__main__":

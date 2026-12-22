@@ -613,6 +613,42 @@ Phase 313 (doc 433) : q216 et q239 dans l'image ; q494 pas encore.
 - [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
 - [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.
 
+## q222 « Seat of the Heart » (phase 323, doc 443)
+
+_Agent, Flycast, 2026-12-22 : points 2 et 3 vus ; étages du point 4 chargés, pas joués ; tas mesuré (doc 443 §7 et §9)._
+Guide, hors ligne, difficulté Normale, épisode 2 :
+
+**Mots utiles.** `quest_registers` = mot en 8C4EBF08 ; registre r = `[8C4EBF08] + 4*r`. Étage = 8C45C904. En quête = 8C4ED300.
+Drapeaux de quête : 8C4EC1E0 + 0x80 × difficulté (Normal 0, Ultimate 3).
+
+1. [ ] **Condition.** La quête veut le drapeau 0x52 (Gal Gryphon vaincu dans cette difficulté). Écrire : octet **8C4EC1EA**,
+   OU 0x20, avant de parler au guichet. Sans lui, attendu : « But you are not permitted to play this quest », puis retour.
+2. [x] **Menu.** Guichet de la guilde du Labo : « Seat of the Heart », après q494.
+3. [x] **Labo (étage 0).** Attendu : fondu, scène avec Elly à côté du joueur, 26 PNJ. Lire r99 = 0, r104 à r107 = 1, 1, 2, 3 ;
+   r91 = 1 ; r97 = 0 (progression par drapeaux ; 1 = erreur de `get_game_version`).
+4. [ ] **Étages forcés**, comme `go_floor` :
+
+   | Étage | Lieu | Attendu |
+   |---|---|---|
+   | 2 | Temple bêta | débris dans les salles 10, 11, 61, 93 ; téléporteurs vers 0 et 4 |
+   | 4 | Vaisseau bêta | téléporteur de boss vers **0xE** ; relever le tas libre avec les PNJ |
+   | 5 | CCA | scies 0x210 et 0x20F ; téléporteur vers 0x11 |
+   | 0xE | arène | Gol Dragon ; à sa mort, r254 = 1 et la suite de la quête |
+   | 0x10 | Côte de nuit | aucun ennemi ; scène ; radar et palette toujours là (tampon de sommets, doc 443 §9) |
+   | 0x11 | Tour | 39 ennemis ; répliques d'Elly et du second PNJ |
+
+5. [ ] **Tas** : au moins 150 Ko libres, trois PNJ présents, au Vaisseau (392 Ko avec un) et à la Côte de nuit (427 Ko avec un).
+6. [ ] **Répliques** (étage 0x11) : lire `npc_texts` 8C318298 (25 × 64 octets), non vide. Elly et l'autre PNJ disent chacun
+   leur texte. Revenir à un autre étage : la table est vidée.
+7. [ ] **Bulles** : les PNJ parlent sans que le jeu attende un bouton ; la fenêtre se ferme seule.
+8. [ ] **Gel** : pendant une scène gelée, drapeau 0x08 à +4 des couches pointées par 8C45C990 à 8C45C9A4 ; 0 après. La caméra et
+   les fenêtres continuent.
+9. [ ] **PNJ** : Elly et Karen ont leur modèle ; MARVEL est une RAcaseal, CALUS un FOnewm. Équipement en main.
+10. [ ] **Scènes** : le joueur peut marcher pendant une scène (écart connu) ; voir si une scène s'en trouve bloquée.
+11. [ ] **Progression** : après la première partie, lire 8C4EC201 (0x02 = drapeau 270, 0x01 = 271) et 8C4EC202 (0x80 = 272,
+    0x10 = 275). Sauver, relancer la quête : elle reprend à la partie suivante.
+12. [ ] **Fin** : récompense de 5 000 à 40 000 mésètes selon la difficulté, retour au Labo, drapeaux 0x42 à 0x63 gardés.
+
 ## Carte en grand et curseur au style GC (phase 299, doc 414)
 
 - [x] Agent, Flycast : carte en grand en jungle Ep2 : « Mountain Area », aide sur quatre lignes, boussole GC (doc 414 §6).

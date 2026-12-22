@@ -1,0 +1,159 @@
+{
+ "name": "quest323",
+ "comment": "Phase 323 (docs/dc/443) : opcodes neufs F8D7..F8E0 pour q222 (registres connus à l'exécution, bulles, course, états, caméra, gel, répliques des PNJ).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest323.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C324480",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8D7 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C324484",
+   "expect": "00000000",
+   "target": "ext323_op_fmuli",
+   "comment": "opcode F8D7 : fmuli"
+  },
+  {
+   "kind": "word",
+   "at": "8C324488",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8D8 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32448C",
+   "expect": "00000000",
+   "target": "ext323_op_call1",
+   "comment": "opcode F8D8 : call1"
+  },
+  {
+   "kind": "word",
+   "at": "8C324490",
+   "expect": "00000000",
+   "value": "8C16CA24",
+   "comment": "opcode F8D9 : décodeur B B W"
+  },
+  {
+   "kind": "word",
+   "at": "8C324494",
+   "expect": "00000000",
+   "target": "ext323_op_call2",
+   "comment": "opcode F8D9 : call2"
+  },
+  {
+   "kind": "word",
+   "at": "8C324498",
+   "expect": "00000000",
+   "value": "8C16CD18",
+   "comment": "opcode F8DA : décodeur B S"
+  },
+  {
+   "kind": "word",
+   "at": "8C32449C",
+   "expect": "00000000",
+   "target": "ext323_op_message",
+   "comment": "opcode F8DA : message_r"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244A0",
+   "expect": "00000000",
+   "value": "8C16CD18",
+   "comment": "opcode F8DB : décodeur B S"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244A4",
+   "expect": "00000000",
+   "target": "ext323_op_bubble",
+   "comment": "opcode F8DB : chat_bubble"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244A8",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8DC : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244AC",
+   "expect": "00000000",
+   "target": "ext323_op_run",
+   "comment": "opcode F8DC : run_to_coord"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244B0",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8DD : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244B4",
+   "expect": "00000000",
+   "target": "ext323_op_status",
+   "comment": "opcode F8DD : slot_status"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244B8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8DE : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244BC",
+   "expect": "00000000",
+   "target": "ext323_op_lockcam",
+   "comment": "opcode F8DE : locked_camera"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244C0",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8DF : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244C4",
+   "expect": "00000000",
+   "target": "ext323_op_freeze",
+   "comment": "opcode F8DF : freeze_layers"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244C8",
+   "expect": "00000000",
+   "value": "8C16CA24",
+   "comment": "opcode F8E0 : décodeur B B W"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244CC",
+   "expect": "00000000",
+   "target": "ext323_op_npc_line",
+   "comment": "opcode F8E0 : npc_line"
+  },
+  {
+   "kind": "word",
+   "at": "8C10DA00",
+   "expect": "8C110680",
+   "target": "ext323_say_ai_line",
+   "comment": "TNpcPlayer_execute_mode (pool) : réplique du bon PNJ (F8E0)"
+  }
+ ]
+}

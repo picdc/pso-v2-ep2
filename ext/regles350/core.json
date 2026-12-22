@@ -1,0 +1,168 @@
+{
+ "name": "regles350",
+ "comment": "Phase 350 (docs/dc/460-regles-monstres-pieges.md) : règles GC 7 à 9. Sept fonctions recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles350.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TBoss4Type3.cpp",
+   "func": "update_megid_attack__11TBoss4Type3Fv",
+   "orig": "8C1BA834",
+   "label": "ext350_megid",
+   "edits": [
+    {
+     "find": "// @addr 8C1BA834 update_megid_attack__11TBoss4Type3Fv\n",
+     "replace": "extern \"C\" long ext350_megid_far(void);   // phase 350\n// @addr 8C1BA834 update_megid_attack__11TBoss4Type3Fv\n"
+    },
+    {
+     "find": "                if (difficulty == 3) {\n                    Vec3f v = pos;",
+     "replace": "                if (ext350_megid_far()) {\n                    Vec3f v = pos;"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjEneLappy.cpp",
+   "func": "ct__12TObjEneLappy",
+   "orig": "8C04FE4C",
+   "label": "ext350_lappy",
+   "edits": [
+    {
+     "find": "// @addr 8C04FE4C __ct__12TObjEneLappyFP7TObjectP11LappyRecord\n",
+     "replace": "extern \"C\" float ext350_rare(void);   // phase 350\n// @addr 8C04FE4C __ct__12TObjEneLappyFP7TObjectP11LappyRecord\n"
+    },
+    {
+     "find": "    if (entity_rand_float(this) < 0.001f)\n        entry_param6 = 1;",
+     "replace": "    if (entity_rand_float(this) < ext350_rare())\n        entry_param6 = 1;"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjEneMoja.cpp",
+   "func": "init_rare_variant__11TObjEneMoja",
+   "orig": "8C03B250",
+   "label": "ext350_moja",
+   "edits": [
+    {
+     "find": "// @addr 8C03B250 init_rare_variant__11TObjEneMoja\n",
+     "replace": "extern \"C\" float ext350_rare(void);   // phase 350\n// @addr 8C03B250 init_rare_variant__11TObjEneMoja\n"
+    },
+    {
+     "find": "        if (entity_rand_float(this) < 0.001f)",
+     "replace": "        if (entity_rand_float(this) < ext350_rare())"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjEneRe2Flower.cpp",
+   "func": "ct__16TObjEneRe2Flower",
+   "orig": "8C05CD44",
+   "label": "ext350_flower",
+   "edits": [
+    {
+     "find": "// @addr 8C05CD44 __ct__16TObjEneRe2Flower\n",
+     "replace": "extern \"C\" float ext350_rare(void);   // phase 350\n// @addr 8C05CD44 __ct__16TObjEneRe2Flower\n"
+    },
+    {
+     "find": "    if (!(entity_rand_float(this) > 0.001f))",
+     "replace": "    if (!(entity_rand_float(this) > ext350_rare()))"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjEneSlimeOne.cpp",
+   "func": "init_enemy_params__15TObjEneSlimeOne",
+   "orig": "8C0F88D0",
+   "label": "ext350_slime",
+   "edits": [
+    {
+     "find": "// @addr 8C0F88D0 init_enemy_params__15TObjEneSlimeOne\n",
+     "replace": "extern \"C\" float ext350_rare(void);   // phase 350\n// @addr 8C0F88D0 init_enemy_params__15TObjEneSlimeOne\n"
+    },
+    {
+     "find": "entity_rand_float(this) < 0.001f ||",
+     "replace": "entity_rand_float(this) < ext350_rare() ||"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TOTrapAncient01.cpp",
+   "func": "ct__15TOTrapAncient01",
+   "orig": "8C1415F0",
+   "label": "ext350_trap",
+   "edits": [
+    {
+     "find": "// @addr 8C1415F0 __ct__15TOTrapAncient01FP7TObjectPv\n",
+     "replace": "extern \"C\" float ext350_damage(float base, float dc);   // phase 350\n// @addr 8C1415F0 __ct__15TOTrapAncient01FP7TObjectPv\n"
+    },
+    {
+     "find": "        hit.damage = (float)(event_id * (difficulty + 1));\n",
+     "replace": "        hit.damage = (float)(event_id * (difficulty + 1));\n    hit.damage = ext350_damage((float)event_id, hit.damage);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TOHangceilingCave01Base.cpp",
+   "func": "hit_players__23TOHangceilingCave01Base",
+   "orig": "8C12A318",
+   "label": "ext350_ceiling",
+   "edits": [
+    {
+     "find": "// @addr 8C12A318 hit_players__23TOHangceilingCave01Base\n",
+     "replace": "extern \"C\" float ext350_damage(float base, float dc);   // phase 350\n// @addr 8C12A318 hit_players__23TOHangceilingCave01Base\n"
+    },
+    {
+     "find": "            HitInfo h(0, hit_damage);",
+     "replace": "            HitInfo h(0, ext350_damage(scale.z + 100.0f, hit_damage));"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C1BA834",
+   "target": "ext350_megid",
+   "comment": "TBoss4Type3::update_megid_attack (règle 7)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C04FE4C",
+   "target": "ext350_lappy",
+   "comment": "TObjEneLappy (règle 8)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C03B250",
+   "target": "ext350_moja",
+   "comment": "TObjEneMoja::init_rare_variant (règle 8)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C05CD44",
+   "target": "ext350_flower",
+   "comment": "TObjEneRe2Flower (règle 8)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0F88D0",
+   "target": "ext350_slime",
+   "comment": "TObjEneSlimeOne::init_enemy_params (règle 8)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1415F0",
+   "target": "ext350_trap",
+   "comment": "TOTrapAncient01 (règle 9)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C12A318",
+   "target": "ext350_ceiling",
+   "comment": "TOHangceilingCave01Base::hit_players (règle 9)"
+  }
+ ]
+}

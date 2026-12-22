@@ -1432,3 +1432,9 @@ Doc : `docs/dc/429-nappe-jungle-est.md`. Spec : `specs/309-nappe-jungle-est/spec
 - La découpe seule ne suffisait pas. Zones nouvelles : salles dessinées de la plus proche à la plus lointaine. Reflets revenus.
 - Bande qui sortirait de la liste : objet refusé avant l'écriture ; carte refusée à la construction au-dessus de 0x24000.
 - Total envoyé à la puce relevé par étage : au-dessus de sa zone de VRAM sur les vues chargées ; jamais dans l'épisode 1 d'origine.
+
+## Phase 350 — Règles 7 à 9 : Megid de Falz, monstres rares, pièges et plafonds (2026-12-22)
+
+Doc : `docs/dc/460-regles-monstres-pieges.md`. Spec : `specs/350-regles-monstres-pieges/spec.md`. Lot R3 du doc 450.
+- Sept fonctions recompilées, trois octets (8C2B7D47 à 8C2B7D49). Hors ligne seulement.
+- Vu en jeu : pièges × 1, 2, 3, 6 et plafond. Falz et rares : qemu seulement.

@@ -2,6 +2,7 @@
 """Phase 260 (coordination) : image commune. Tout le portage et toutes les petites règles GC dans une seule image.
 
   python3 -I tools/dc/image260.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR] [--regle-off N]
+      [--pnj off|LISTE] [--pnj-atomiseurs N]
 
 Reprend tools/dc/zone219.py (Objets : 219 -> 218 -> 217 -> 234 -> 216, donc le bloc de la 250 et les règles 16 à 21),
 puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176),
@@ -28,6 +29,7 @@ regles236 = _load("regles236")
 equi242 = _load("equi242")                       # phases 242 à 244 : équilibrage GC des monstres et des joueurs
 sauve296 = _load("sauve296")                     # phase 296 : fichier PSO_V25__SYS (option --sauvegarde)
 temoin316 = _load("temoin316")                   # phase 316 : témoin du TA (option --temoin-ta, absent par défaut)
+pnj317 = _load("pnj317")                         # phase 317 : PNJ équipiers de la phase 170 (option --pnj, présents par défaut)
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
 
@@ -41,6 +43,7 @@ def configure(work, gc=None):
         equi242.configure(work, gc, zone154)        # après zone216 : --equilibrage déjà lu
     sauve296.configure(work, zone154, gains_gc=bool(gc) and equi242.eq.gc_any())   # phase 296 : --sauvegarde v25 | v2
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
+    pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
 
 
 if __name__ == "__main__":

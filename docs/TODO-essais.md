@@ -70,6 +70,18 @@ Partie seul, puis `$npc 10`. Pour un disque sans patch : `patches/newserv/NpcCom
 - [ ] Laisser un PNJ tuer seul un ennemi : tu reçois l'expérience.
 - [ ] Ranimer un PNJ avec un atomiseur ou Reverser : le curseur le vise, la lueur est là.
 - [ ] Dans une quête hors ligne avec PNJ : mourir. Le PNJ a-t-il le temps ? _Sans doute non._
+      _Agent, Flycast, phase 317 : non, retour en ville après 160 images._
+
+### Dans l'image commune (phase 317, doc 437)
+
+Image : celle de `zone249.py`, par défaut. Les patchs y sont ; `--pnj off` les retire.
+- [x] Agent, Flycast : Reverser et Moon Atomizer relèvent un PNJ mort (lueur, curseur, PV pleins).
+- [x] Agent, Flycast : le PNJ relève le joueur, moitié des PV (règle 29), en Normal et en Ultimate.
+- [x] Agent, Flycast : réserve refaite au retour à Pioneer 2 ; arme gardée à la mort.
+- [ ] Laisser un PNJ achever seul un ennemi : tu reçois l'expérience.
+- [ ] Mourir loin d'un PNJ qui te suit : il court jusqu'à toi.
+- [ ] Moitié des PV au relevé par le PNJ : dire si c'est trop dur (sinon `--regle-off 29`).
+- [ ] Console : les quatre points ci-dessus.
 
 ## 6. Saisie en japonais (facultatif)
 

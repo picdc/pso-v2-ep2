@@ -760,3 +760,15 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
 - [ ] Balayage de q239 et des quêtes du Labo (session Objets).
 - [ ] Côte, entrée (-2040, 0, -100) : salles lointaines sautées caméra posée ; juger à l'œil (phase 309).
+
+## Zone de paramètres du TA (phase 316, doc 436)
+
+- [x] Agent, Flycast : volume rangé estimé, jeu d'origine et nos cartes. Jungle Est, Jungle Nord, Côte, Côte de nuit et arène v8
+      dépassent 0x10F700 ; Jungle Est et Jungle Nord dépassent même 0x14F700, la taille la plus grande que Kamui accepte.
+- [ ] **Console, avec le témoin** (image construite avec `--temoin-ta` ; ligne `TA n o TAILLE` en haut à droite) :
+      1. en ville, noter la ligne (attendu : `TA 0 0 10F700`, vert) ;
+      2. Jungle Est (jeu libre, étage 7), tourner la caméra dans la salle d'arrivée et vers l'eau ; noter `n`, `TAILLE`, et ce qui
+         manque à l'écran (sol, arbres, eau) ;
+      3. si possible, Jungle Nord (étage 6) et Côte (étage 9) ; puis une carte d'origine (Mines 2) pour comparer.
+      Rouge = débordement. Si `TAILLE` atteint 14F700 et que `n` monte encore, des polygones manquent à chaque image.
+

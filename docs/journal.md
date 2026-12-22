@@ -1432,3 +1432,16 @@ Doc : `docs/dc/429-nappe-jungle-est.md`. Spec : `specs/309-nappe-jungle-est/spec
 - La découpe seule ne suffisait pas. Zones nouvelles : salles dessinées de la plus proche à la plus lointaine. Reflets revenus.
 - Bande qui sortirait de la liste : objet refusé avant l'écriture ; carte refusée à la construction au-dessus de 0x24000.
 - Total envoyé à la puce relevé par étage : au-dessus de sa zone de VRAM sur les vues chargées ; jamais dans l'épisode 1 d'origine.
+
+## Phase 316 — Budget de la zone de paramètres du TA (2026-12-22)
+
+Doc : `docs/dc/436-budget-ta.md`. Spec : `specs/316-budget-ta/spec.md`. Code : `ext/temoin316/`, `tools/dc/temoin316.py`. Test : `tests/test_temoin316.py`.
+- Zone de la puce : 0x10F700 par banc, lue (vidage d'origine et Flycast). Kamui l'agrandit jusqu'à 0x14F700 au plus.
+- Sonde hors image (Flycast 32 Mo) : liste opaque détournée en RAM, décodée, renvoyée à la puce ; volume rangé estimé par le modèle de lxdream.
+- Jeu d'origine, 27 cartes : au pire 0x67984 rangés (Mines 2), 38 % de la zone.
+- Nos cartes : Jungle Est 0x17F3B0 à 0x184900, Jungle Nord jusqu'à 0x19D4C8, Côte de nuit 0x1771A4 : au-dessus de 0x14F700.
+  Côte et arène v8 entre les deux. Les autres tiennent.
+- Remèdes chiffrés : distance 800 (−38 à −57 %, tout sous 0x10F700) ; 1500 sans effet à la Jungle Est ; UV16 −9 % ; bandes idéales −18 à −24 %.
+- Témoin console `--temoin-ta` (absent par défaut) : `TA n o TAILLE` en haut à droite ; vu dans Flycast.
+- Première passe refaite : le garde-fou 308 des modèles compilés sautait l'opaque détourné (sous-comptage).
+- Suite : 1046 tests, 0 échec, 21 sautés.

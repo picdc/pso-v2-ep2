@@ -35,6 +35,7 @@ zone217, zone154, zone161 = zone219.zone217, image260.zone154, image260.zone161
 zone216, quest216, zone144, zone167 = zone217.zone216, zone217.quest216, zone217.zone144, zone217.zone216.zone167
 zone190 = zone216.zone190
 npc280 = _load("npc280")
+tec281 = _load("tec281")                         # phase 281 : puissance des techniques du GC (--equilibrage gc)
 
 NUMBER = 201
 SETS = zone216.SETS.parent / "events"
@@ -129,6 +130,7 @@ def configure(work, gc=None):
     zone216.NPC_TYPES.setdefault(BOY, 0x09)
     if gc:
         zone154.QUEST_FILES = quest_files(zone154.QUEST_FILES)
+        tec281.configure(work, gc, zone154)
 
 
 if __name__ == "__main__":

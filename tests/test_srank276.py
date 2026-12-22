@@ -53,7 +53,7 @@ class Manifeste(unittest.TestCase):
         s = tool("srank276")
         self.assertEqual([(c, g) for c, _v, g, _k in s.WEAPONS], list(zip(range(0xA5, 0xAA), range(0x89, 0x8E))))
         it = tool("items176")
-        self.assertEqual([it.ids()[(0, g, 0)] for g in range(0x89, 0x8E)], list(range(it.LAST_ID - 4, it.LAST_ID + 1)))
+        self.assertEqual([it.ids()[(0, g, 0)] for g in range(0x89, 0x8E)], list(range(0x338, 0x33D)))
 
 
 @needs_qemu

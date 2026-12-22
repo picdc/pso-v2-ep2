@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 61, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 69, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -96,6 +96,14 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x8A, 0, 0x114, 0x11B, 2, -1, -1, -1, -1, -1, 3 },   // LAUNCHER : modèle du PHOTON LAUNCHER
     { 0x8B, 0, 0x10D, 0x114, 1, -1, -1, -1, -1, -1, 0 },   // CARDS : modèle de TALIS
     { 0x8D, 0, 0x12B, 0x132, 1, -1, 2, 3, -1, -1, 0 },   // AXE : modèle GC 31 ; KNUCKLE (0x8C) sans modèle : celui du genre
+    { 0x07, 13, 0x12C, 0x133, -1, -1, -1, -1, -1, -1, 0 },   // GI GUE BAZOOKA (phase 327)
+    { 0x03, 12, 0x12D, 0x134, -1, -1, -1, -1, -1, -1, 0 },   // S-BERILL'S HANDS #0 : objets distincts pour les deux mains (montague327.cpp) (phase 327)
+    { 0x03, 13, 0x12E, 0x135, 3, -1, 5, 4, 5, 4, 0 },   // G-ASSASSIN'S SABERS (phase 327)
+    { 0x0D, 6, 0x12F, 0x136, -1, -1, -1, -1, -1, -1, 0 },   // BOOMA'S CLAW (phase 327)
+    { 0x0D, 7, 0x130, 0x137, -1, -1, -1, -1, -1, -1, 0 },   // GOBOOMA'S CLAW (phase 327)
+    { 0x0D, 8, 0x131, 0x138, -1, -1, -1, -1, -1, -1, 0 },   // GIGOBOOMA'S CLAW (phase 327)
+    { 0x05, 24, 0x132, 0x139, 1, -1, 2, 3, -1, -1, 0 },   // RAPPY'S FAN (phase 327)
+    { 0x05, 25, 0x133, 0x13A, -1, -1, -1, -1, -1, -1, 0 },   // GAL WIND (phase 327)
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {

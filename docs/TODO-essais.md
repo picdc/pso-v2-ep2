@@ -817,3 +817,10 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [x] Agent, Flycast : choc d'un humain par appel direct (éclairs, icône, attaque bloquée, guérison).
 - [ ] Coups de glace et de foudre reçus d'un monstre, sans résistance puis avec 75 ou plus. Dire si c'est trop dur.
 - [ ] Marcher pendant le choc.
+
+## Les huit armes de Montague (phase 327, doc 446)
+
+- [x] Agent, Flycast : les huit en main ; six frappent un Booma ; tables d'ATP comparées à Dolphin.
+- [ ] Jouer chaque arme : nom et description au menu, coups, objet lancé de RAPPY'S FAN et de GAL WIND.
+- [ ] Portées différentes du GC : GI GUE BAZOOKA 210 (170), SABERS 14 (18), GAL WIND 95 (170), RAPPY'S FAN 95 (105). Dire si l'une gêne.
+- [ ] RIKA'S CLAW : pas de traînée à la main gauche (corrigé dans cette phase).

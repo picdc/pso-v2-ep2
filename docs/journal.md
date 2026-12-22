@@ -1069,3 +1069,14 @@ Doc : `docs/dc/366-puissance-techniques.md`. Outil : `tools/dc/tec281.py`, branc
 Doc : `docs/dc/367-montagne-ultimate.md`. Pas de point d'arrivée propre à l'Ultimate : le GC en Ultimate arrive au
 joueur 0 de `map_jungle04_00` (1180, 44, 1505), donc il charge la carte `_00` malgré la variante 1 écrite. Tables de
 cartes et de placements (`SetDataTableOffUlti.rel`) identiques pour la zone 0x1A. Reste : contrôle au banc GC.
+
+## Phase 262 — Butin tiré par le serveur et objets portés en ligne (2026-12-22, étude)
+
+Doc : `docs/dc/381-butin-serveur-etude.md`. Spec : `specs/262-butin-serveur/`. Mesures hors dépôt : `../scratch/p262s/`.
+- newserv lit les AFS V2 et l'ItemPMT V2 de l'image tels quels, mais seulement 40 entrées (Ep1) de nos 80. Il tire le
+  butin d'après sa carte : rien pour l'Ep2 sans un chemin à part (rt_index et étage de la 6x60). Export proposé : copie des
+  quatre fichiers de l'image, hors dépôt. Un serveur = un équilibrage (gc).
+- Risque d'aujourd'hui, partie V2.5 même en Ep1 : Grinder sur une arme ajoutée, outil « Use » porté, mag porté, achat
+  d'un objet porté, disque 16+ (HUnewearl, RAmarl en gc) : exception de newserv, donc déconnexion. Lu, non essayé.
+- Mode serveur : newserv permet les rares en quête (défi seul interdit). La règle 16 en ligne serait levée.
+- Découpage 263 à 269 proposé ; six décisions pour l'utilisateur (doc 381 §5). Rien poussé, rien commité dans newserv.

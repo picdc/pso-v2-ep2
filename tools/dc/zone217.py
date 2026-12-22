@@ -289,8 +289,11 @@ def quest_dat(n, blocks, floors, mapdir, labels, say):
             raise SystemExit(f"q{n} : étage {floor:#x} désigné, aucun placement (bloc GC {g})")
         o, e, evt = (boss(n, blocks, floor, g, mapdir, labels, say) if is_boss(floor, floors[floor])
                      else field(n, blocks, floor, floors[floor], mapdir, labels, say))
-        dat += zone144.dat_block(1, floor, b"".join(o)) + zone144.dat_block(2, floor, b"".join(e))
-        dat += zone144.dat_block(3, floor, evt)
+        # Jamais de section vide : quest_dat_load_floor_sets (8C1501D4) y appelle njMemCopy avec une longueur
+        # nulle et la console redémarre (q431, étage 5 sans ennemi ; q222, étage 0x10). Section absente : rien à copier.
+        for kind, data in ((1, b"".join(o)), (2, b"".join(e)), (3, evt)):
+            if data:
+                dat += zone144.dat_block(kind, floor, data)
     left = sorted({f for _k, f in blocks} - {gc_floor(f) for f in floors})
     if left:
         say(f"q{n} : blocs d'étages GC {left} laissés (aucun map_designate_ex)")
@@ -408,7 +411,9 @@ def check_one(iso, rom, fmts, n, say):
     same = bytes(t.code) + bytes(-len(t.code) % 4) == dq.code and t.labels == dq.labels
     floors = {f: v for f, _z, v in zone216.designated(t, fmts)}
     blk = {(a, f): d for a, f, d in zone144.parse_dat(iso.read_file(f"{zone154.OURS or '/PSO'}/{nm}_J.DAT"))}
-    want_blk = sorted([(1, 0), (2, 0)] + [(a, f) for f in floors if f for a in (1, 2, 3)])
+    # Section d'ennemis absente si le GC n'en place aucun à l'étage ; jamais de section vide (voir quest_dat).
+    want_blk = sorted([(1, 0), (2, 0)] + [(a, f) for f in floors if f for a in (1, 2, 3)
+                                          if a != 2 or blocks.get((2, gc_floor(f)))])
     want = sorted((zone216.NPC_TYPES[(t_, r)], m, lab) for t_, r, m, lab in zone216.npc_talk(blocks[(2, 0)])
                   if int(m) in zone216.TALK and lab > 0)
     got = sorted((t_, m, lab) for t_, _r, m, lab in zone216.npc_talk(blk[(2, 0)]))
@@ -431,8 +436,8 @@ def check_one(iso, rom, fmts, n, say):
             good = False
             say(f"  q{n} étage {f:#x} : ennemis à un autre étage")
     labs = all(c == 0 or (c < len(dq.labels) and dq.labels[c] != 0xFFFFFFFF) for c in dc_caps + dc_cols)
-    dgood = (sorted(blk) == want_blk and got == want and sorted(gc_cols) == sorted(dc_cols) and gc_caps == len(dc_caps)
-             and labs)
+    dgood = (sorted(blk) == want_blk and all(blk.values()) and got == want and sorted(gc_cols) == sorted(dc_cols)
+             and gc_caps == len(dc_caps) and labs)
     say(f"  {name(n)} : 5 langues {'oui' if langs else 'NON'} ; script {k} instructions conforme {'oui' if good else 'NON'}, "
         f"identique à la traduction {'oui' if same else 'NON'} ; étages {[hex(f) for f in sorted(floors)]} ; PNJ parlants "
         f"{len(got)}/{len(want)} ; sphères 0x15 {len(dc_cols)}/{len(gc_cols)} ; terminaux 0x8B {len(dc_caps)}/{gc_caps} "

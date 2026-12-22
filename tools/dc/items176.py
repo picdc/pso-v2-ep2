@@ -664,6 +664,8 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
             fail(f"arme GC {c:#x}/{v} : bonus de MST et autre bonus")
         new = {f: r.get(f, 0) for f, _ in P.KINDS["weapon"][0]}
         new.update(id=num[(0, g, k)], stat_boost=boost(r["stat_boost"]))
+        if common is None and (c, v, g, k) in SRANK:                         # phase 279 : en ep, stats du Ver.2
+            new.update(_load("srank279").ep_stats(P, dc, g))
         if r["mst"]:                                                         # Ver.2 : la MST d'une arme est un bonus de stat
             b = struct.pack("<BBHH", MST_BOOST, 0, r["mst"], 0)
             if b not in boosts:
@@ -781,6 +783,8 @@ def check_pmt(C, dc_raw, body, gc, common=None):
         fail(f"ItemPMT relu : objets changés {bad[:5]}, nouveaux {extra}")
     for code, i, r in zip(codes, range(FIRST_ID, LAST_ID + 1), gc_records(gc)):
         n = cb[code]
+        if common is None and code[0] == 0 and _load("srank279").base_group(code[1]):
+            r = dict(r, **_load("srank279").ep_stats(P, a, code[1]))          # phase 279 : en ep, stats du Ver.2
         diff = [f for f in n if f in r and f not in ("id", "stat_boost") and n[f] != r[f]]
         star = b.blobs["star_value"][i - w146.STAR_FIRST]
         if diff or n["id"] != i or star != gc_stars(gc, r):

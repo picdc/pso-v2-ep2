@@ -372,7 +372,8 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
 - [ ] Arme 0x89 (SWORDS) écrite en RAM, sauvée, rechargée. Hors ligne, en ville, une arme commune équipée (SABER : 00 01 00).
       Visionneuse mémoire de Flycast : P = mot 32 bits en 8C42D92C (joueur 0) ; W = mot en P + 0xBE4 (arme équipée,
       place 6). Écrire l'octet W + 0x136 = 89. Écrire les 6 octets en W + 0x1E8 = 86 13 BC E3 80 00 (nom « PSOGC »).
-      Écrire le mot W + 0x130 = 0x008900 XOR (W + 0x130) (code de contrôle ; variante W + 0x138 = 0). Sauver
+      Écrire le mot W + 0x130 = 0x008900 XOR (W + 0x130) (code de contrôle ; variante W + 0x138 = 0 ; pour un spécial k,
+      le mot est (groupe << 8 | k) XOR (W + 0x130) : data1[2] est sauvé depuis ce mot, docs/dc/399). Sauver
       (menu, quitter), recharger le personnage. Attendu : l'arme est là, nom « PSOGC » en rouge (rang S), fiche « ???? »
       (ATP 0, 276 la remplira), pas de plantage. Même essai avec 8D (AXE) : idem. Avec 8E : « ???? » sans nom rouge.
       _Agent, Flycast, 2026-12-22 : 0x89 écrit, sauvé, rechargé ; « PSOGC ???? » en liste d'équipement, « Cannot Equip », pas de plantage. 8D et 8E non vus._
@@ -410,8 +411,25 @@ Image `ep` : `../scratch/p277/ep/gdi/disc.gdi` (`gc` : `…/p277/gc/…`).
 ## Armes de rang S : spéciaux (phase 278, doc 399)
 
 Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
-- [ ] Écriture de l'essai 275 sur une arme de rang S du Ver.2 (W + 0x136 = 70, SABER), avec W + 0x138 = 6 (Tempest).
+- [ ] **Le spécial k est dans le mot de contrôle**, pas seulement en +0x138 : data1[0..2] sont sauvés depuis
+      W + 0x130 (8C0751FC). Écrire W + 0x136 = groupe, W + 0x138 = k et le mot W + 0x130 = (groupe << 8 | k) XOR
+      (W + 0x130) ; puis sauver et recharger (le constructeur lit k à la création de l'objet).
+- [ ] Ainsi sur une arme de rang S du Ver.2 (groupe 70, SABER), avec k = 6 (Tempest) : après rechargement, W + 0x138 = 6,
+      W + 0x1E6 = 1E, bit 0x20 de W + 0x1FC à 0.
+      _Coordination, Flycast, 2026-12-22 : 0x89, k = 6 : après rechargement, mot 0x8906, +0x138 = 6, +0x1E6 = 0x1E,
+      +0x1FC = 0x20F, vtable 8C34C79C, nom gardé. Effet sur un ennemi pas vu (aucun ennemi)._
       Attaque spéciale : effet de foudre (spécial ordinaire 0x1E), plus de tirage au sort entre 9 effets.
 - [ ] W + 0x138 = 1 (Jellen) : l'attaque spéciale baisse l'ATP de la cible. 2 (Zalure) : sa DFP.
 - [ ] W + 0x138 = 3 (HP-Revival) : regain de HP seul ; 4 : de TP seul. 0 : comme le Ver.2 (HP et TP, effet au hasard).
 - [ ] Même chose sur 89 (SWORDS). Sauver, recharger : le spécial reste. Pas de plantage.
+
+## Armes de rang S : guide complet (phases 275 à 279, docs 395 à 399)
+
+Images : `../scratch/p279/ep/gdi/disc.gdi` et `…/p279/gc/…`. Écriture de l'essai 275
+(groupe en W + 0x136, spécial k en W + 0x138, nom, et mot W + 0x130 = (groupe << 8 | k) XOR (W + 0x130) ; puis sauver et
+recharger).
+- [ ] ep, 89 (SWORDS) : ATP 676 à 838, besoin ATP 520 (niveau du Ver.2). gc : ATP 180, besoin ATP 800 (GC).
+- [ ] ep et gc, 70 (SABER du Ver.2) : ep comme à l'origine ; gc, stats du GC (phase 259).
+- [ ] Les cinq types : nom, modèle (KNUCKLE : celui du genre), photon, équipement selon la classe du GC.
+- [ ] Spéciaux : Tempest (6), Jellen (1), HP-Revival (3), et 0 (Ver.2), comme au guide de la 278.
+- [ ] Sauver, quitter, recharger ; passer de salle en salle avec l'arme équipée. Pas de plantage.

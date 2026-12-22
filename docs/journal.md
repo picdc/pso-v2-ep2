@@ -1018,3 +1018,9 @@ propre Jellen {11, 16} et Zalure {12, 32}, minuterie de regain pour HP- et TP-Re
 cinq copies de `TItemWpnOriginalName` (constructeur, v49, v54, v58, apply_special) ; data1[2] = 0 garde le Ver.2.
 `tools/dc/srank278.py`, `ext/srank278/`. Test : `tests/test_srank278.py`. Images ep et gc : contrôle OK ; ep diffère de la
 277 par l'exécutable et ZONE168_CODE.
+
+## Phase 279 — Armes de rang S : sources, option ep/gc, essais (2026-12-22)
+
+Doc : `docs/dc/399-armes-rang-s-speciaux.md` (§2, §3). Sources : F862 et F867 du GC posent data1[2] = 0 ; aucune quête
+du Labo ne s'en sert ; rien à traduire. Stats : en ep, nos cinq types prennent les stats du groupe du Ver.2 de même genre
+(`tools/dc/srank279.py`) ; en gc, celles du GC. Test : `tests/test_srank279.py`.

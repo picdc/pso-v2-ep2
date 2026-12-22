@@ -1494,3 +1494,11 @@ Doc : `docs/dc/463-gel-choc.md`. Spec : `specs/353-gel-choc/spec.md`. Fin du lot
 - Chance de 75 % moins la résistance, contre un ennemi. Le choc touche aussi les humains, 300 images. Hors ligne seulement.
 - Deux mots changés dans 8C047E80, sans la détourner ; 8C046F74 recompilée.
 - Reste : un vrai coup de monstre, vu en jeu.
+
+## Phase 327 — Les huit armes de Montague (2026-12-22)
+
+Doc : `docs/dc/446-armes-montague.md`. Spec : `specs/327-armes-montague/spec.md`. Lot R6 du doc 450, première moitié.
+- Huit armes ajoutées à Rifle, Dagger, Claw et Slicer, ids 33D à 344. Fiches, noms et modèles du GC.
+- S-BERILL'S HANDS : le second objet du modèle est l'autre main ; dessiné à gauche. RAPPY'S FAN et GAL WIND gardent leur objet lancé.
+- Griffes de Booma au nœud 48, comme sur GC. Traînée de main gauche ôtée aux armes qui n'en ont pas (dont RIKA'S CLAW).
+- Dolphin contre Flycast : mêmes tables d'ATP. Quatre écarts de portée, notés.

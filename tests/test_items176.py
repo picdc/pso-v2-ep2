@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x33C
+FIRST, LAST = 0x254, 0x344
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -52,6 +52,8 @@ NEUFS += [(0, 0x56, 1)]                                               # FATSIA (
 NEUFS += [(3, 14, 0x68)]                                              # Parasitic gene "Flow" (211)
 NEUFS += [(0, 0x02, 18), (0, 0x09, 8)]                                # DARK FLOW, DARK METEOR (212)
 NEUFS += [(0, 0x89 + k, 0) for k in range(5)]                         # SWORDS … AXE, rang S du GC (276)
+ARMES_327 = [(0, 7, 13), (0, 3, 12), (0, 3, 13), (0, 0x0D, 6), (0, 0x0D, 7), (0, 0x0D, 8), (0, 5, 24), (0, 5, 25)]   # Montague (327)
+NEUFS += ARMES_327
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
 
@@ -109,7 +111,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 72, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 80, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -121,7 +123,7 @@ class Donnees(unittest.TestCase):
         # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
         # les mags de la phase 209 prennent leurs entrées dans mag209.cpp, contrôlé par l'outil
         autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207 + MAGS_209)]
-        self.assertEqual(autres, [f"archives : {objets.MODELES + 72} et {objets.TEXTURES + 72} fichiers"])
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 80} et {objets.TEXTURES + 80} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -160,7 +162,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 93)                                      # 277 : AXE, deux textures
+        self.assertEqual(len(g), 105)                                     # 277 : AXE, 2 textures ; 327 : 12
 
 
 @functools.lru_cache(None)
@@ -207,7 +209,8 @@ class Extension(unittest.TestCase):
         img, seg, sym = built()
         s = Script()
         tardives = [(0x56, 1), (2, 18), (9, 8)]                                      # FATSIA (210), DARK FLOW, DARK METEOR (212)
-        codes = [c[1:] for c in ARMES] + tardives + [(1, 7), (2, 7), (2, 19), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 24)]
+        tardives += [c[1:] for c in ARMES_327]
+        codes = [c[1:] for c in ARMES] + tardives + [(1, 7), (2, 7), (2, 19), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 26)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
         r = Machine(img, {}, seg).run(s)

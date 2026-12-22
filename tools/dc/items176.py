@@ -116,7 +116,13 @@ SHOP_WEAPONS = 54                                                           # ar
 MST_BOOST = 5                                                               # bonus de MST : champ « mst » du GC, entrée stat_boost (5, 0, n, 0) du DC
 SRANK = _load("srank276").WEAPONS                                           # armes de rang S du GC (phase 276), ids à la fin
 KINDS.update(_load("srank276").KINDS)
-LAST_ID = len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
+# armes des quêtes de Montague (phase 327), ids et archives à la fin : GI GUE BAZOOKA, S-BERILL'S HANDS #0, G-ASSASSIN'S SABERS,
+# BOOMA'S, GOBOOMA'S, GIGOBOOMA'S CLAW, RAPPY'S FAN, GAL WIND
+MONTAGUE = [(0x91, 0, 0x07, 13), (0x8E, 0, 0x03, 12), (0xA0, 0, 0x03, 13), (0xA2, 0, 0x0D, 6), (0xA2, 1, 0x0D, 7), (0xA2, 2, 0x0D, 8),
+            (0xA1, 0, 0x05, 24), (0x96, 0, 0x05, 25)]
+KINDS.update({0x91: (17, 7), 0xA0: (15, 3), 0x96: (18, 5)})
+SECOND = {173, 194, 196}                                                    # modèles GJ dont le second objet est gardé : autre main, objets lancés
+LAST_ID = len(MONTAGUE) + len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -198,7 +204,8 @@ def items():
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[:LATE_BEFORE_FLOW]]
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS211]
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[LATE_BEFORE_FLOW:]]
-            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SRANK])
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SRANK]
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in MONTAGUE])
 
 
 def ids():
@@ -241,16 +248,17 @@ def srank_models(gc):
 
 def late_at(gc):
     """Première entrée des armes tardives (LATE_WEAPONS) dans la liste des archives ajoutées."""
-    return len(archive_list(gc)) - len(LATE_WEAPONS) - len(srank_models(gc))
+    return len(archive_list(gc)) - len(LATE_WEAPONS) - len(srank_models(gc)) - len(MONTAGUE)
 
 
 def archive_list(gc):
     """(modèle, texture) : entrées des archives du GC à ajouter, les MERGE, les armes, les boucliers de la phase 207, les
-    mags, les armes tardives, puis le rang S (277)."""
+    mags, les armes tardives, le rang S (277), puis les armes de Montague (327)."""
     shield = lambda vs: [(GC_SHIELD_MODELS + x["model"], GC_SHIELD_TEXTURES + x["texture"]) for x in (gc_shield(gc, v) for v in vs)]
     mag = [(GC_MAG_MODELS + gc_mag(gc, t)["model"], GC_MAG_TEXTURES + gc_mag(gc, t)["texture"]) for t in MAGS]
     late = [(gc_weapon(gc, c, v)["model"], gc_weapon(gc, c, v)["texture"]) for c, v, _g, _k in LATE_WEAPONS]
-    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag + late + srank_models(gc)
+    last = [(gc_weapon(gc, c, v)["model"], gc_weapon(gc, c, v)["texture"]) for c, v, _g, _k in MONTAGUE]
+    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag + late + srank_models(gc) + last
 
 
 def mag_table(gc):
@@ -353,10 +361,12 @@ def weapon_table(gc):
     s8 = lambda x: x - 256 if x > 127 else x
     m, out, late, sm = model_list(gc), [], late_at(gc), srank_models(gc)
     n = len(WEAPONS) + len(LATE_WEAPONS)
-    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS + srank_drawn(gc)):
+    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS + srank_drawn(gc) + MONTAGUE):
         r = gc_weapon(gc, c, v)
         p = (r["model"], r["texture"])
-        if j < len(WEAPONS) or (j >= n and p in m):
+        if j >= n + len(srank_drawn(gc)):
+            i = len(archive_list(gc)) - len(MONTAGUE) + j - n - len(srank_drawn(gc))
+        elif j < len(WEAPONS) or (j >= n and p in m):
             i = len(MERGES) + m.index(p)                        # MERGE devant ; rang S à modèle déjà porté (277)
         elif j < n:
             i = late + j - len(WEAPONS)
@@ -501,7 +511,7 @@ def check_source(gc):
     rows = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("};")], re.M)]
     if rows != weapon_table(gc):
         fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
-    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS) + len(srank_drawn(gc))}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
+    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS) + len(srank_drawn(gc)) + len(MONTAGUE)}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
         fail(f"{EXT}/items176.cpp : nombres inattendus")
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
@@ -652,7 +662,7 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
     refs = dc.refs["weapon"]
-    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + SRANK:
+    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + SRANK + MONTAGUE:
         n, s = refs[g]
         if k != n:
             fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
@@ -809,9 +819,10 @@ def check_pmt(C, dc_raw, body, gc, common=None):
 
 
 # ---- modèles et textures -----------------------------------------------------------------------
-def build_model(C, raw, thrown=False, motion=False):
+def build_model(C, raw, thrown=False, motion=False, second=False):
     """NJ ou GJ du GC -> blocs NJTL et NJCM du DC (sans mouvement : aucune de ces classes d'armes n'en lit).
-    motion : un mag garde son NMDM (le DC le joue sur le mag équipé, 8C07F400)."""
+    motion : un mag garde son NMDM (le DC le joue sur le mag équipé, 8C07F400).
+    second : le second NJCM d'un GJ est gardé (phase 327)."""
     from convert import gj2nj, njm                       # noqa: E402
     nj = C["nj"]
     conv = gj2nj.convert(raw, gj2nj.Opts())[0] if raw[:2] == b"GJ" else nj.convert(raw, True)[0]
@@ -820,7 +831,7 @@ def build_model(C, raw, thrown=False, motion=False):
         if tag != "NMDM" and not (tag == "POF0" and k and chunks[k - 1][0] == "NMDM"):
             keep.append(conv[p - 8:p + sz])
     if raw[:2] == b"GJ":                                 # RED SCORPIO : le second NJCM est le projectile du GC, non repris
-        keep = keep[:4]
+        keep = keep[:6 if second else 4]
     if thrown:                                           # comme Slicer : second NJCM = l'objet lancé
         keep += keep[2:4]
     moved = motion and raw[:2] != b"GJ" and any(t == "NMDM" for t, _p, _s in chunks)
@@ -831,7 +842,7 @@ def build_model(C, raw, thrown=False, motion=False):
         keep.append(njm.convert(sub, True)[0])
     out = b"".join(keep)
     tags = [t for t, _p, _s in nj.iff_chunks(out)[0]]
-    if tags != ["NJTL", "POF0", "NJCM", "POF0"] + ["NJCM", "POF0"] * thrown + ["NMDM", "POF0"] * moved:
+    if tags != ["NJTL", "POF0", "NJCM", "POF0"] + ["NJCM", "POF0"] * (thrown or second) + ["NMDM", "POF0"] * moved:
         fail(f"modèle : blocs {tags}")
     return out
 
@@ -932,7 +943,7 @@ def generate(read, gc_dir, say):
     models, textures = [], []
     mag0 = late_at(gc) - len(MAGS)                                            # mouvement : les mags seuls (277, explicite)
     for k, (m, t) in enumerate(archive_list(gc)):
-        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, mag0 <= k < mag0 + len(MAGS))
+        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, mag0 <= k < mag0 + len(MAGS), m in SECOND)
         pvm, n = build_texture(C, prs.decompress(gt.files[t]), used)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:
@@ -970,7 +981,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     norm = lambda b: b.replace(b"\xb0", b"-")                                # VISK-235W (GC), VISK°235W (DC)
     for c, r in mine.items():
         by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
-    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
+    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE}
     ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS + MODELED})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})

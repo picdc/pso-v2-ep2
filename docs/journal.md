@@ -1278,3 +1278,12 @@ Doc : `docs/dc/421-recul-joueur.md`. Module `ext/regles301` : quatre mots des mi
 - Banc : 9,9 unités par coup, comme le GC (Booma, Savage Wolf). Obstacle non traversé.
 - Cadence du Booma en Ultimate : 42 → 53 trames ; GC 102, même départ. Seconde cause trouvée : invincibilité après un coup, 30 trames
   sur DC en Ultimate, 60 sur GC hors ligne. Essai en mémoire à 60 : 103. Règle à proposer, pas codée.
+
+## Phase 302 — Pas de puissance des techniques (2026-12-22)
+
+Doc : `docs/dc/422-pas-des-techniques.md`. Corrige la phase 281, en équilibrage gc.
+- Les huit pas de la 281 étaient écrits dans des fonctions détournées : jamais lus. Ils sont retouchés dans les copies recompilées ;
+  GiFoie et Megid aussi. En jeu : 40 puissances sur 40 égales au GC (10 écarts avant, tous au niveau 15).
+- Règle 4 : juste. 470 et 15 sont les valeurs du GC (`PsoV3.dol`).
+- `extension.py` refuse une écriture dans une fonction détournée. Audit : aucune autre phase concernée.
+- Pas du jeu (`tests/jeu/pas301.py`, doc 421 §3) : un pas toutes les deux images ; 30 par seconde sur DC, 25 sur notre GC (PAL).

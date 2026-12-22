@@ -317,6 +317,17 @@ def own_headers(src):
     return "".join(h.read_text() for h in sorted(inc.glob("*.h")))
 
 
+def dead_writes(starts, detours, writes):
+    """Phase 302 : écritures (adresse, taille) qui tombent dans une fonction détournée, donc jamais lues.
+    starts : {début: taille} (functions.csv). Les 12 octets du détour lui-même ne comptent pas."""
+    out = []
+    for d in detours:
+        for a, n in writes:
+            if a < d + starts.get(d, 0) and d + 12 < a + n:
+                out.append((a, d))
+    return sorted(set(out))
+
+
 def load_manifest(path, seen=None):
     """Manifest with its "include" list merged (phase 143). Sources become absolute paths."""
     path = pathlib.Path(path).resolve()
@@ -748,6 +759,12 @@ def main():
         patches.append((addr, b, x.get("what", "données")))
         say(f"données : {addr:08X}..{addr + len(b):08X} ({len(b)} octets, {sum(p != q for p, q in zip(old, b))} changés) "
             f"{x.get('what', '')}")
+    dead = dead_writes(starts, [hx(h["at"]) for h in man.get("hooks", []) if h["kind"] == "detour"],
+                       [(hx(h["at"]), 4) for h in man.get("hooks", []) if h["kind"] == "word"]
+                       + [(hx(x["at"]), pathlib.Path(x["file"]).stat().st_size) for x in man.get("exe_data", [])])
+    if dead:
+        fail("écriture dans une fonction détournée, jamais lue (retoucher la copie recompilée) : "
+             + ", ".join(f"{a:08X} dans {d:08X}" for a, d in dead))
 
     # 4. package
     pad = (-len(payload)) % 32

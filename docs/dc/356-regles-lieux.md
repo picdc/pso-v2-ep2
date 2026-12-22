@@ -52,6 +52,9 @@ rend le niveau. `init_params` est déjà recompilée par la phase 187 d'Objets (
 détours au même endroit sont refusés. `regles236.py` ajoute donc la retouche de la 240 à celle de la 187, dans une copie
 de travail du manifeste d'Objets (`items176-regle240.json`). Le dépôt d'Objets n'est pas modifié.
 
+Valeurs relues dans `PsoV3.dol` (804CC914) : 470 et 15, comme dans l'image gc. Le creux vu entre les niveaux 15 et 16 (960 puis 695)
+venait du pas de la phase 281 : corrigé, 666 puis 695 (doc 422).
+
 ## Essais
 
 - `tests/test_regles236.py` (7) : numéros et doc 370 ; fusion du Rabarta ; sous qemu, les cinq aides, avec l'octet à 1 et à 0.

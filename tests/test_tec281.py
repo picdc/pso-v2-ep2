@@ -83,7 +83,7 @@ class Branchement(unittest.TestCase):
         self.eq.set_choice("gc:U")
         z = types.SimpleNamespace(INCLUDES=[])
         with tempfile.TemporaryDirectory() as w:
-            self.assertEqual(len(t().configure(w, GC, z)), 17)
+            self.assertEqual(len(t().configure(w, GC, z)), 17)       # aucune copie recompilée : pas écrits dans l'exécutable
             man = json.loads(pathlib.Path(z.INCLUDES[0]).read_text())
             self.assertEqual(man["name"], "tec281")
             self.assertIn("8C310408", [x["at"] for x in man["exe_data"]])
@@ -92,3 +92,49 @@ class Branchement(unittest.TestCase):
         """Branché dans zone249.configure, en gc seulement (après la chaîne : --equilibrage lu)."""
         src = (REPO / "tools/dc/zone249.py").read_text(encoding="utf-8")
         self.assertIn("tec281.configure(work, gc, zone154)", src)
+
+
+@needs(EXE, DOL)
+class Copies(Branchement):
+    """Phase 302 (docs/dc/422-pas-des-techniques.md) : chaque pas du GC arrive dans la fonction réellement appelée."""
+
+    def manifeste(self, w):
+        """Chaîne réelle : items176 (copies des init_params), retouche de la 240, puis tec281."""
+        self.eq.set_choice("gc")
+        z = types.SimpleNamespace(INCLUDES=[REPO / "ext/items176/core.json", REPO / "ext/eq273/core.json"])
+        z.INCLUDES = [p for p in z.INCLUDES if p.exists()]
+        t().configure(w, GC, z)
+        return [json.loads(pathlib.Path(p).read_text(encoding="utf-8")) for p in z.INCLUDES]
+
+    def test_valeurs_dans_les_copies(self):
+        with tempfile.TemporaryDirectory() as w:
+            mans = self.manifeste(w)
+        power, _f = t().gc_table(DOL.read_bytes())
+        for tech, addr in t().INITS.items():
+            specs = [f for m in mans for f in m.get("proof_functions", []) if f["orig"] == addr]
+            det = [h["target"] for m in mans for h in m.get("hooks", []) if h["at"] == addr and h["kind"] == "detour"]
+            if tech == 9 and not specs:                              # Grants : même pas (75) sur les deux jeux
+                self.assertEqual(power[9][1], t().DC_STEPS[9][1])
+                continue
+            self.assertEqual(len(specs), 1, t().NAMES[tech])
+            self.assertEqual(det, [specs[0]["label"]])               # le détour mène à cette copie
+            src = (REPO / "decomp" / specs[0]["proof"]).read_text(encoding="utf-8")
+            for e in specs[0]["edits"]:
+                self.assertEqual(src.count(e["find"]), 1, (t().NAMES[tech], e["find"]))
+                src = src.replace(e["find"], e["replace"])
+            self.assertIn(f"params.power += (float)(level * {power[tech][1]});", src, t().NAMES[tech])
+
+    def test_plus_d_ecriture_morte(self):
+        with tempfile.TemporaryDirectory() as w:
+            mans = self.manifeste(w)
+        at = {int(x["at"], 16) for m in mans for x in m.get("exe_data", [])}
+        self.assertFalse(at & {a & ~3 for a, _s in t().DC_STEPS.values()})
+
+
+class GardeFou(unittest.TestCase):
+    def test_dead_writes(self):
+        d = tool("extension").dead_writes
+        starts = {0x1000: 0x40, 0x1040: 0x20}
+        self.assertEqual(d(starts, [0x1000], [(0x1020, 4), (0x1040, 4), (0x0FFC, 4)]), [(0x1020, 0x1000)])
+        self.assertEqual(d(starts, [0x1000], [(0x1000, 4)]), [])
+        self.assertEqual(d(starts, [], [(0x1020, 4)]), [])

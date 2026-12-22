@@ -1,10 +1,12 @@
 {
   "name": "regle239",
-  "comment": "Phase 239 (docs/dc/356-regles-lieux.md) : Anti de groupe dès le niveau 2 (GC 8022A9E8 ; DC 8C0AC89C, dès le niveau 3). TTecAnti::run_task est recompilée depuis sa preuve, seuil lu par ext239_seuil.",
+  "comment": "Phase 239 (docs/dc/356-regles-lieux.md) : Anti de groupe dès le niveau 2 (GC 8022A9E8 ; DC 8C0AC89C, dès le niveau 3). TTecAnti::run_task est recompilée depuis sa preuve, seuil lu par ext239_seuil. Phase 304 : le verrouillage d'Anti (8C0D98CC) a son propre seuil, dans tech_get_level_params ; corrigé par ext239_params.",
   "base": "8CF80000",
   "limit": "8CFFFC00",
   "stub_at": "8C296D00",
-  "sources": ["regle239.cpp"],
+  "sources": [
+    "regle239.cpp"
+  ],
   "proof_functions": [
     {
       "proof": "tests/mwshc/units/TTecAnti.cpp",
@@ -12,16 +14,47 @@
       "orig": "8C0AC89C",
       "label": "ext239_anti_run_task",
       "edits": [
-        {"find": "// @addr 8C0AC89C run_task__8TTecAnti\n",
-         "replace": "extern \"C\" long ext239_seuil(void);   // phase 239\n// @addr 8C0AC89C run_task__8TTecAnti\n"},
-        {"find": "    if (multi) {\n        if (level_x5 <= 1) {",
-         "replace": "    long seuil = ext239_seuil();\n    if (multi) {\n        if (level_x5 <= seuil) {"},
-        {"find": "    } else {\n        if (level_x5 <= 1)\n            on_hit_target(owner);",
-         "replace": "    } else {\n        if (level_x5 <= seuil)\n            on_hit_target(owner);"}
+        {
+          "find": "// @addr 8C0AC89C run_task__8TTecAnti\n",
+          "replace": "extern \"C\" long ext239_seuil(void);   // phase 239\n// @addr 8C0AC89C run_task__8TTecAnti\n"
+        },
+        {
+          "find": "    if (multi) {\n        if (level_x5 <= 1) {",
+          "replace": "    long seuil = ext239_seuil();\n    if (multi) {\n        if (level_x5 <= seuil) {"
+        },
+        {
+          "find": "    } else {\n        if (level_x5 <= 1)\n            on_hit_target(owner);",
+          "replace": "    } else {\n        if (level_x5 <= seuil)\n            on_hit_target(owner);"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TLockOnCursor.cpp",
+      "func": "LockOn_configure_entry_for_action",
+      "orig": "8C0D98CC",
+      "label": "ext239_lockon_configure",
+      "edits": [
+        {
+          "find": "// @addr 8C0D98CC _LockOn_configure_entry_for_action\n",
+          "replace": "extern \"C\" TechLevelParams *ext239_params(long tech, long level, TechLevelParams *t);   // phase 304\n// @addr 8C0D98CC _LockOn_configure_entry_for_action\n"
+        },
+        {
+          "find": "        t = tech_get_level_params(n, lv);\n",
+          "replace": "        t = ext239_params(n, lv, tech_get_level_params(n, lv));\n"
+        }
       ]
     }
   ],
   "hooks": [
-    {"kind": "detour", "at": "8C0AC89C", "target": "ext239_anti_run_task"}
+    {
+      "kind": "detour",
+      "at": "8C0AC89C",
+      "target": "ext239_anti_run_task"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0D98CC",
+      "target": "ext239_lockon_configure"
+    }
   ]
 }

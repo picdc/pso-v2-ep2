@@ -7,7 +7,7 @@ pour chaque monstre sa phase d'IA et sa position. DC : à chaque trame (Lua). GC
 
   python3 -I tests/jeu/cadence300.py NOM --cote gc|dc --episode 1 --etage 1 --variante 0,2 --position X,Y,Z
           [--difficulte 3] [--trames 1800] [--gdi DISC.gdi] [--ecran N] --sortie DIR
-Sortie : DIR/NOM-COTE.json = {monstres: [...], releves: [[trame, pv, x, y, z, attaquant, [[id, phase, x, y, z], ...]], ...]}
+Sortie : DIR/NOM-COTE.json = {monstres: [...], releves: [[trame, pv, x, y, z, attaquant, [[id, phase, x, y, z], ...], vx, vz, phase, invincibilité], ...]}
 """
 import argparse
 import json
@@ -32,7 +32,9 @@ def gc(a):
                    (j + G["salle_joueur"], m.lire(cible + G["salle"], 2)), (j + G["pv"], struct.pack(">H", pv))])
         zones = [(B.GC_TRAMES, 4), (j + G["pv"], 2), (j + G["pos"], 12), (j + G["attaquant"], 2)]
         zones += [(j + G["phase"], 2)]
+        fin_z = len(zones) + 3 * len(mons)
         zones += [z for o in mons for z in ((o + G["id"], 2), (o + G["phase"], 2), (o + G["pos"], 12))]
+        zones += [(j + 0x644, 4)]             # invincibilité (doc 423)
         t0, k, rel, fin = m.u32(B.GC_TRAMES), 0, [], time.time() + 1500
         while k < trames and time.time() < fin:
             try:
@@ -45,7 +47,7 @@ def gc(a):
             mo = [[struct.unpack(">H", r[5 + 3 * i])[0], struct.unpack(">h", r[6 + 3 * i])[0],
                    *struct.unpack(">3f", r[7 + 3 * i])] for i in range(len(mons))]
             rel.append([k, hp, *struct.unpack(">3f", r[2]), struct.unpack(">H", r[3])[0], mo, 0.0, 0.0,
-                        struct.unpack(">H", r[4])[0]])
+                        struct.unpack(">H", r[4])[0], struct.unpack(">i", r[fin_z])[0]])
             if hp < pv:
                 m.ecrire(j + G["pv"], struct.pack(">H", pv))
             time.sleep(0.1)                  # le relais arrête Dolphin pendant une lecture : sans pause, le jeu n'avance plus
@@ -101,7 +103,7 @@ def dc(a):
               der = k
               local hp = m.read16({j + D['pv']})
               local s = k..';'..hp..';'..f32({j + D['pos']})..';'..f32({j + D['pos'] + 4})..';'..f32({j + D['pos'] + 8})
-              s = s..';'..m.read16({j + D['attaquant']})..'/'..f32({j + 0x318})..'/'..f32({j + 0x320})..'/'..m.read16({j + D['phase']})
+              s = s..';'..m.read16({j + D['attaquant']})..'/'..f32({j + 0x318})..'/'..f32({j + 0x320})..'/'..m.read16({j + D['phase']})..'/'..m.read16({j + 0x5C8})
               for _,o in ipairs(G) do
                 local f = m.read16(o + {D['phase']}); if f >= 0x8000 then f = f - 0x10000 end
                 s = s..';'..m.read16(o + {D['id']})..','..f..','..f32(o + {D['pos']})..','..f32(o + {D['pos']} + 4)..','..f32(o + {D['pos']} + 8)
@@ -117,8 +119,8 @@ def dc(a):
         for ligne in r.split():
             q = ligne.split(";")
             mo = [[int(w[0]), int(w[1]), *map(float, w[2:])] for w in (x.split(",") for x in q[6:])]
-            att, vx, vz, ph = q[5].split('/')
-            rel.append([int(q[0]), int(q[1]), float(q[2]), float(q[3]), float(q[4]), int(att), mo, float(vx), float(vz), int(ph)])
+            att, vx, vz, ph, inv = q[5].split('/')
+            rel.append([int(q[0]), int(q[1]), float(q[2]), float(q[3]), float(q[4]), int(att), mo, float(vx), float(vz), int(ph), int(inv)])
         poids = struct.unpack("<f", p.lire(p.r32(j + D["stats"]) + 0x14, 4))[0]
         return dict(charge=charge, stats_14=poids, monstres=[dict(o=o, pvmax=x["pvmax"], vt=x["vt"]) for o, x in mons], releves=rel)
 

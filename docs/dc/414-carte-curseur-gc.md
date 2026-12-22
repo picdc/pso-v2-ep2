@@ -92,3 +92,8 @@ Marge de l'extension après la phase : 173 376 octets.
 - **Pas vu** : marque des cibles secondaires (cible d'action en plus) ; titre japonais, allemand, français, espagnol ;
   Labo ; zoom L / R ; console réelle. Pas de nouvelle photo GC du verrou (personnage GC sans arme, doc 361).
 - L'écusson près de l'épaule (jaune en 246, violet ici) est là sans cible : ce n'est pas le curseur.
+
+## Note de la phase 304 : la carte au Labo
+
+Vu dans Dolphin : au Labo, le GC grise « Area Map » et répond « Area Map cannot be used here. », comme le DC. Au Temple, la ligne est
+active. Pas d'écart. Le titre « Lab » (§1) ne peut donc pas s'afficher.

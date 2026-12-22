@@ -44,6 +44,9 @@ ou en bataille : règle du DC.
 DC : niveaux internes 0 et 1 (niveaux 1 et 2) sur le lanceur seul. GC : niveau interne 0 seulement. Le seuil vient de
 `ext239_seuil`.
 
+**Corrigé par la phase 304 (doc 424 §2).** Ce seuil ne suffisait pas : au vrai lancer, la liste de cibles restait vide au niveau 2. Un
+second seuil est au verrouillage (8C0D98CC) ; il est maintenant couvert par la même règle.
+
 ## Règle 4 — Rabarta
 
 DC : la formule haute (base + pas × niveau, hors bataille) dépend de `effect_level ≥ 15` ; or `effect_level` est le palier

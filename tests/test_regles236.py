@@ -126,6 +126,29 @@ class Regles(unittest.TestCase):
         self.assertEqual(run("regle239", 3, True, lambda s: None, "ext239_seuil")[0], 0)
         self.assertEqual(run("regle239", 3, False, lambda s: None, "ext239_seuil")[0], 1)
 
+    def test_304_verrouillage_anti(self):
+        """Entrée de verrouillage d'Anti, par la vraie fonction (8C0D98CC recompilée) : portée et nombre de cibles."""
+        img, seg, sym = built("regle239")
+        e = extension("regle239")
+        self.assertIn((0x8C0D98CC + 8, e["sym"]["_ext239_lockon_configure"]), e["hooks"])
+        cur, relais = USER + 0x1C00, USER + 0x1F00
+        ent = cur + 0x40 + 0xFC
+
+        def entree(level, on, tech=16):
+            m = Machine(img, {0x8C252C54: (level, False), 0x8C02B2A4: (0, False),
+                              0x8C399094: (0, False)}, seg)      # niveau appris ; hors bataille ; njCos (fsca, inconnu de qemu)
+            s = Script().w8(REGLES + 3, 1 if on else 0)
+            code = struct.pack("<10HI", 0x4F22, 0xE000 | tech, 0x2F06, 0xD003, 0x400B, 9, 0x7F04, 0x4F26, 0x000B, 9,
+                               sym["_ext239_lockon_configure"])
+            for k, (v,) in enumerate(struct.iter_unpack("<I", code)):
+                s.w32(relais + 4 * k, v)
+            r = m.run(s.call(relais, cur, P, 1, 3, keep=False).dump(ent, 0x30))[0]
+            return struct.unpack_from("<f", r, 0x2C)[0], struct.unpack_from("<h", r, 8)[0]
+        self.assertEqual([entree(n, True) for n in (0, 1, 2, 4, 5, 29)],
+                         [(0.0, 0), (60.0, 10), (60.0, 10), (60.0, 10), (60.0, 10), (420.0, 10)])
+        self.assertEqual([entree(n, False) for n in (0, 1, 2, 5)], [(0.0, 0), (0.0, 0), (15.0, 10), (60.0, 10)])
+        self.assertEqual(entree(1, True, 15), entree(1, False, 15))                          # Resta : inchangé
+
     def test_240_rabarta(self):
         """Champ testé par init_params : le niveau (règle GC), effect_level (Ver.2)."""
         self.assertEqual(run("regle240", 4, True, lambda s: None, "ext240_niveau", 17, 3)[0], 17)

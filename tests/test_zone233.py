@@ -1,5 +1,6 @@
 """Phase 233 : cartes _02 du Temple et du Vaisseau (tools/dc/zone233.py, docs/dc/353-temple-vaisseau-02.md)."""
 import functools
+import re
 import unittest
 
 from common import REPO, tool
@@ -24,7 +25,8 @@ class Outil(unittest.TestCase):
         s = (REPO / "ext" / "zone182" / "zone182.cpp").read_text(encoding="utf-8")
         self.assertIn("#define VAR_02 23 ", t)
         self.assertIn("#define VAR_02 25 ", s)
-        self.assertIn("#define VAR_NAMES 27 ", t)
+        n = int(re.search(r"#define VAR_NAMES (\d+) ", t).group(1))
+        self.assertGreaterEqual(n, 27)                   # 27 : Côte de nuit (phase 249)
         for src, flag in ((t, "temple_on"), (s, "space_on")):
             self.assertIn(f"{flag} = (v >= VAR_ALPHA && v <= VAR_LAST) || v == VAR_02 || v == VAR_02 + 1;", src)
 

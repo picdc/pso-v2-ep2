@@ -1018,3 +1018,10 @@ propre Jellen {11, 16} et Zalure {12, 32}, minuterie de regain pour HP- et TP-Re
 cinq copies de `TItemWpnOriginalName` (constructeur, v49, v54, v58, apply_special) ; data1[2] = 0 garde le Ver.2.
 `tools/dc/srank278.py`, `ext/srank278/`. Test : `tests/test_srank278.py`. Images ep et gc : contrôle OK ; ep diffère de la
 277 par l'exécutable et ZONE168_CODE.
+
+## Phase 249 — Côte de nuit et q201 dans l'image (2026-12-22)
+
+Doc : `docs/dc/364-cote-de-nuit.md`. Outil : `tools/dc/zone249.py` (reprend `image260.py`). Tests : `tests/test_zone249.py`.
+- Variante 27 : `map_jungle06_00`, lumière GC 0x22, init de la Côte, nom « Seaside at Night ». `ext/quest248` lié.
+- q201 : Labo (garçon MaleChild parlant) et Côte de nuit (règles de l'étage 9, clés 0xC0 gardées, PNJ 0x33 retirés).
+- Flycast : quête acceptée à la guilde, scène du garçon, Côte de nuit chargée. Pas finissable sans les PNJ 0x33.

@@ -49,6 +49,7 @@ void njCnkSimpleDrawObject(NjObject *o);                 // 8C3B7656
 long ext166_variant(void);       // copie de zone152.cpp : 0, 1 Montagne, 2 Jungle Nord, 3 Centre de contrôle, puis :
 #define VAR_EAST 4
 #define VAR_COAST 5
+#define VAR_NIGHT_COAST 27       // Côte de nuit (phase 249) : mêmes ressources que la Côte
 
 // ---- bois flotté ------------------------------------------------------------------------------------------
 struct Wood167 {                 // TObject + TObjBase, comme Obj165
@@ -169,7 +170,7 @@ void ext167_mericarol_release_assets(void) {
     mericarol_on = 0;
 }
 void ext167_coast_load_assets(void) {
-    coast_on = ext166_variant() == VAR_COAST;
+    coast_on = ext166_variant() == VAR_COAST || ext166_variant() == VAR_NIGHT_COAST;
     if (coast_on) {
         ext167a_gigue_load_assets();
         wood_load();

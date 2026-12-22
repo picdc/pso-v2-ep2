@@ -415,3 +415,8 @@ Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
 - [ ] W + 0x138 = 1 (Jellen) : l'attaque spéciale baisse l'ATP de la cible. 2 (Zalure) : sa DFP.
 - [ ] W + 0x138 = 3 (HP-Revival) : regain de HP seul ; 4 : de TP seul. 0 : comme le Ver.2 (HP et TP, effet au hasard).
 - [ ] Même chose sur 89 (SWORDS). Sauver, recharger : le spécial reste. Pas de plantage.
+
+## Côte de nuit et q201 dans l'image (phase 249, doc 364)
+
+- q201 jouée à pied du Labo à la Côte de nuit (téléporteur de la quête), clés 0xC0, ennemis.
+- Les deux PNJ `TObjNpcEnemy` 0x33 manquent : l'« homme violet » ne parle pas, la quête ne peut pas finir (doc 364 §4).

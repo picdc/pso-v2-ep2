@@ -34,6 +34,7 @@ zone219 = _load("zone219")
 zone217, zone154, zone161 = zone219.zone217, image260.zone154, image260.zone161
 zone216, quest216, zone144, zone167 = zone217.zone216, zone217.quest216, zone217.zone144, zone217.zone216.zone167
 zone190 = zone216.zone190
+npc280 = _load("npc280")
 
 NUMBER = 201
 SETS = zone216.SETS.parent / "events"
@@ -43,7 +44,7 @@ FLOOR, RULE = 0x10, 9                                     # étage de la quête 
 EXT = EP2 / "ext" / "quest248" / "ext.json"
 KEY = 0x00C0                                              # TOKeyCave01 (table GC de la zone 0x22, analysis/gc-tables-creation.tsv) ;
                                                           # classe DC de la zone 0x12, modèle dans GSL_VERSUS02 (base des jungles), comme la 199
-NPC_ENEMY = 0x0033                                        # TObjNpcEnemy (GC seulement) : deux PNJ de la Côte de nuit, parlants
+NPC_ENEMY = 0x0033                                        # TObjNpcEnemy : deux PNJ de la Côte de nuit, parlants (phase 280)
 BOY = (0x09, 30)                                          # PNJ GC 0x09 MaleChild, salle 30 : le garçon de la quête (talk 101) ;
                                                           # type de l'épisode 1, même code au DC (doc 314a)
 
@@ -63,9 +64,7 @@ def quest(rom, mapdir, say):
     old_maps, old_floor = dict(zone217.MAPS), zone217.gc_floor
     zone217.MAPS[VARIANT] = MAP[1]
     zone217.gc_floor = lambda floor: floor              # étage GC 16 = étage DC 0x10 ; le renvoi 0x10 -> 15 est celui du Gol Dragon
-    old_rules, old_skip = zone190.rules, zone217.ENEMY_SKIP
-    zone217.ENEMY_SKIP = lambda var: ({NPC_ENEMY: "TObjNpcEnemy du GC : aucun PNJ dans la table de création de la zone 0x12 du DC"}
-                                      if var == VARIANT else old_skip(var))
+    old_rules = zone190.rules
     zone190.rules = lambda floor: ({**old_rules(floor), KEY: (KEY, "keep")} if floor == RULE else old_rules(floor))
     try:
         t, floors = zone217.script(NUMBER, q, fmts, say)
@@ -75,7 +74,6 @@ def quest(rom, mapdir, say):
     finally:
         zone217.gc_floor = old_floor
         zone190.rules = old_rules
-        zone217.ENEMY_SKIP = old_skip
         zone217.MAPS.clear()
         zone217.MAPS.update(old_maps)
     title, short, long_ = zone216.dc_texts(q)
@@ -126,6 +124,7 @@ def configure(work, gc=None):
     if len(zone154.LIGHT_ZONES) != VARIANT + 1:
         raise SystemExit(f"variante {VARIANT} attendue, {len(zone154.LIGHT_ZONES)} lumières")
     zone154.INCLUDES.append(EXT)
+    npc280.configure(zone154, work)
     zone217.RULE_FLOOR = rule_floor(zone217.RULE_FLOOR)
     zone216.NPC_TYPES.setdefault(BOY, 0x09)
     if gc:

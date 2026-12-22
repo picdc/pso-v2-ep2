@@ -75,7 +75,7 @@ class Quete(unittest.TestCase):
         self.assertEqual(sum(struct.unpack_from("<H", x)[0] == 0x09 for x in out), 2)
 
     def test_cote_de_nuit(self):
-        """Étage GC 16 : 5 clés 0xC0 (gardées) et 2 TObjNpcEnemy 0x33 (retirés : pas de PNJ dans la zone 0x12 du DC)."""
+        """Étage GC 16 : 5 clés 0xC0 (gardées) et 2 TObjNpcEnemy 0x33 (gardés depuis la phase 280)."""
         o, e = self.blocks[(1, 16)], self.blocks[(2, 16)]
         self.assertEqual(sum(struct.unpack_from("<H", o, i)[0] == self.m.KEY for i in range(0, len(o), 0x44)), 5)
         self.assertEqual(sum(struct.unpack_from("<H", e, i)[0] == self.m.NPC_ENEMY for i in range(0, len(e), 0x48)), 2)

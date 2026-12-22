@@ -1049,3 +1049,10 @@ Doc : `docs/dc/380-banc-equilibrage.md`. Spec : `specs/261-banc-equilibrage/`. R
 - Suite : 797 tests, 0 échec ; une erreur (test_enemy174, qemu au-delà de 120 s, machine chargée par Dolphin), relancé seul : OK.
 - Écart restant : placements hors ligne de l'épisode 1, doublés par l'Enhancement Pack (Ver.2 et GC : moitié). Décision
   à prendre (doc 380 §5).
+
+## Phase 280 — PNJ de q201 dans la Côte de nuit (2026-12-22)
+
+Doc : `docs/dc/365-pnj-cote-de-nuit.md`. Code : `ext/npc280/`, `tools/dc/npc280.py` (appelé par `zone249.py`).
+- Au GC, `TObjNpcEnemy` de q201 n'a pas de modèle dans la Côte de nuit : PNJ invisible et parlant.
+- DC : `TObjNpcMaleBase` de la ville, rendu et ombres vides ; entrée 0x33 dans la zone 0x12 ; modèle chargé en variante 27.
+- Flycast : les deux PNJ créés, champs du GC (présence par registre, mode, étiquette). Dialogue pas encore vu.

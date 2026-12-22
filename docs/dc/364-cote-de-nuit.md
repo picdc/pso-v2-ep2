@@ -52,6 +52,8 @@ loin). Les deux PNJ 0x33 manquent : l'« homme violet » ne peut pas parler. **q
 
 ## 4. Reste
 
+_Phase 280 (doc 365) : les deux PNJ 0x33 sont créés. Le texte ci-dessous est l'état de la phase 249._
+
 - **PNJ 0x33 de la Côte de nuit** : il faut une entrée PNJ dans la table de création de la zone 0x12 (`ext154_enemy_create`),
   avec la fabrique d'un PNJ de la ville et ses ressources (modèle chargé par la ville). À étudier : quel PNJ DC, quel
   modèle (le GC donne un param 9 au premier), le chargement hors de la ville. Phase à part.

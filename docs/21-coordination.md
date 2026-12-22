@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, 230 à 249, 280 à 284, puis 300 à 309 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, 285 à 289, puis 290 à 294 | 220 à 229, 260 à 269, 295 à 299, puis 310 et suivantes |
-| Docs `docs/dc/` | 310 à 319, 350 à 369, puis 420 à 429 | 304 à 309, 320 à 339, 370 à 379, 390 à 399, puis 400 à 409 | 340 à 349, 380 à 389, 410 à 419, puis 430 et suivantes |
+| Phases | 190 à 199, 230 à 249, 280 à 284, puis 300 à 309 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, 285 à 294, 297, 298, puis 320 à 329 | 220 à 229, 260 à 269, 295, 296, 299, puis 310 à 319 et 330 et suivantes |
+| Docs `docs/dc/` | 310 à 319, 350 à 369, puis 420 à 429 | 304 à 309, 320 à 339, 370 à 379, 390 à 399, 400 à 409, 412, 413, puis 440 à 449 | 340 à 349, 380 à 389, 410, 411, 414 à 419, 430 à 439, puis 450 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.
@@ -142,3 +142,15 @@ boutiques. Déjà faits : tables d'objets (259), combinaisons (179), AddSlot et 
 non identifiée (24), rares vendus 10 (25, vente seule : nos boutiques vendent des rares), invincibilité du mag (26),
 « PV bas » du mag (27). Photons en pile de 99 : étudiés, non faits (phase 292, doc 404 : code des photons portés,
 pile de 10 en dur, désaccord en ligne). Octets 28 à 31 encore libres.
+
+## 8. Travail en parallèle (2026-12-22, l'utilisateur demande de paralléliser)
+
+| Qui | Travail | Phases, docs | Écrans |
+|---|---|---|---|
+| Lieux | cadence d'attaque du Booma | 300, docs 420+ | :93 à :99 |
+| Objets | quêtes de la Côte de nuit sans détecteur de chat : q216, q239, q494, puis q222 | 320 à 329, docs 440 à 449 | :86 |
+| Objets, après le socle 296 | banque à 200 places, limite des matériaux (règle 28) | 297, 298, docs 412, 413 | :86 |
+| Coordination, agent | socle de la sauvegarde | 296, doc 411 | :154 à :156 |
+| Coordination, agent | caisses fixes de l'Ep2 en mode serveur (cartes au serveur) | 269, doc 388 | :151 à :153 |
+| Coordination, agent | carte en grand et curseur (aide, boussole, titre, modèles du verrou) | 299, doc 414 | :157 à :159 |
+| Coordination, agent | campagne d'essais automatiques de TODO-essais | 310, doc 430 | :141 à :146 |

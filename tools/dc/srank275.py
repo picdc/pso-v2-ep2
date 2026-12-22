@@ -25,7 +25,7 @@ import importlib.util
 import pathlib
 import sys
 
-LATER = ["srank276"]                            # modules des phases 276 à 279, configurés par configure()
+LATER = ["srank276", "srank278"]                          # modules des phases 276 à 279, configurés par configure()
 FIRST, FALLBACK = 0x89, 0x8E                    # premier groupe nouveau ; « ???? » après la phase
 # groupe DC, nom, groupe GC, groupe DC de rang S copié (genre, diviseur, sons, fabrique) en attendant 276 et 277
 NEW = [(0x89, "SWORDS", 0xA5, 0x72),            # genre GC 15 -> DC 3 (comme items176.KINDS) : ON-BLADE

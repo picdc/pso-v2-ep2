@@ -1088,3 +1088,11 @@ Doc : `docs/dc/381-butin-serveur-etude.md`. Spec : `specs/262-butin-serveur/`. M
   d'un objet porté, disque 16+ (HUnewearl, RAmarl en gc) : exception de newserv, donc déconnexion. Lu, non essayé.
 - Mode serveur : newserv permet les rares en quête (défi seul interdit). La règle 16 en ligne serait levée.
 - Découpage 263 à 269 proposé ; six décisions pour l'utilisateur (doc 381 §5). Rien poussé, rien commité dans newserv.
+
+## Phase 287 — `--equilibrage gc` par défaut (2026-12-22)
+
+Décision de l'utilisateur : sans option, toute chaîne prend les tables du GC ; `--equilibrage ep` garde l'Enhancement Pack.
+`tools/dc/equilibrage.py` (DEFAUT = "gc", aussi pour un outil lancé seul). Tests : `test_equilibrage` (défaut gc, ep
+explicite) et `test_items176` (`fichiers()` construit en ep). Aucun test de Lieux à toucher : les siens posent déjà le
+choix. Sur 5a62922, zone249 sans option = ancienne gc (58796721…), avec `--equilibrage ep` = ancienne ep (25d0d4ae…).
+Docs 377 et 21.

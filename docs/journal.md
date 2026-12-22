@@ -1155,3 +1155,43 @@ Tests des phases 288 à 291 : `tests/test_regles28x.py` (15 : forme, appelants, 
 1 et à 0). `test_regles250` (exemple de numéro libre : 31) et `test_regles25x` (règles 16 à 21) ajustés.
 Images (`../scratch/p288/`) : `defaut` (gc) track03 `ecabdff8e1ad5415307961daa231cd4a3f855fd9`, `ep` track03
 `c70d48d05ab250d0b3ea7653ec0ff9b0b47f4988`, « contrôle : OK » toutes deux. Suite : 877 tests, 0 échec, 17 sautés.
+
+## Phase 263 — newserv tolérant aux objets portés (2026-12-22)
+
+Doc : `docs/dc/382-newserv-tolerance.md`. Spec : `specs/263-newserv-tolerance/`. newserv local `d4703b64` (non poussé).
+- Marque `V25` sur toute partie d'un client 0x2A. ItemPMT de l'image lue à part (`ItemPMT-dc-v25.prs`, facultative).
+- Grinder, mag, prix, notifications : table V2.5. Disques : borne laissée au jeu. Outil inconnu : laissé au jeu.
+- 6x27, 6x28, 6x5E d'un V2.5 : erreur notée, sous-commande relayée, pas de déconnexion.
+- Tests newserv : 17 sur 19, comme avant.
+
+## Phase 264 — Tables de l'image pour un newserv local (2026-12-22)
+
+Doc : `docs/dc/383-newserv-export.md`. Outil : `tools/dc/newserv_export.py`. Test : `tests/test_newserv_export.py`.
+- Copie de l'ItemPT, l'ItemCT, l'ItemRT (80, 40, 80 entrées) et l'ItemPMT de la piste 3, sans conversion, avec un manifeste.
+- Refus dans ce dépôt et dans decomp ; dans un newserv local, `--newserv` et noms non suivis.
+- Image gc : newserv les charge sans erreur. Essais : dossier de lancement à part (`../scratch/p263/ns`).
+
+## Phase 265 — Tables V2.5 dans newserv (2026-12-22)
+
+Doc : `docs/dc/384-newserv-tables-v25.md`. newserv local `b623fd8d` (non poussé).
+- AFS de 80 entrées : 40 à 79 lues en épisode 2 (ItemPT et ItemRT). Mesuré : 40 tables Ep2 par mode.
+- Partie V2.5 : tables de l'image et ItemPMT V2.5 si elles sont chargées. Tests newserv : 17 sur 19, comme avant.
+
+## Phase 266 — Butin Ep2 tiré par newserv, sans carte (2026-12-22)
+
+Doc : `docs/dc/385-newserv-butin-ep2.md`. newserv local `645f6510` (non poussé).
+- `V25_EP2_SOLO` hors quête : type par `rt_index`, zone par l'étage (doc 310), une fois par entité ; carte Ep1 non lue.
+- Modes serveur permis si les tables de l'image sont chargées ; défaut CLIENT. Pas de boss de fin fabriqué.
+
+## Phase 267 — Rares en quête en mode serveur (2026-12-22)
+
+Doc : `docs/dc/386-rares-quete-serveur.md`. Décision : suivre le GC. Pas de code.
+- newserv n'interdit un rare qu'en défi : en mode serveur, rares permis en quête en ligne, comme le GC.
+- Mode CLIENT : règle 16 inchangée (hors ligne seulement).
+
+## Phase 268 — Essais : objets portés et butin serveur en ligne (2026-12-22)
+
+Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py` (Flycast isolé, newserv local).
+- Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
+- Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
+- Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.

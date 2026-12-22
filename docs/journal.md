@@ -1096,3 +1096,10 @@ Doc : `docs/dc/382-newserv-tolerance.md`. Spec : `specs/263-newserv-tolerance/`.
 - Grinder, mag, prix, notifications : table V2.5. Disques : borne laissée au jeu. Outil inconnu : laissé au jeu.
 - 6x27, 6x28, 6x5E d'un V2.5 : erreur notée, sous-commande relayée, pas de déconnexion.
 - Tests newserv : 17 sur 19, comme avant.
+
+## Phase 264 — Tables de l'image pour un newserv local (2026-12-22)
+
+Doc : `docs/dc/383-newserv-export.md`. Outil : `tools/dc/newserv_export.py`. Test : `tests/test_newserv_export.py`.
+- Copie de l'ItemPT, l'ItemCT, l'ItemRT (80, 40, 80 entrées) et l'ItemPMT de la piste 3, sans conversion, avec un manifeste.
+- Refus dans ce dépôt et dans decomp ; dans un newserv local, `--newserv` et noms non suivis.
+- Image gc : newserv les charge sans erreur. Essais : dossier de lancement à part (`../scratch/p263/ns`).

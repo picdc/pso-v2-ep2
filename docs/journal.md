@@ -1269,3 +1269,12 @@ hors dépôt (`../scratch/p310/`).
 Deux défauts trouvés par la campagne 310. Règle 17 : 8C1EF6B8 mettait les mésètes à 0 sans condition ; le compte est gardé
 quand le tas ne tombe pas (GC 801CA8A0). Règle 21 : le 6x31 qui suit la poupée remettait 1 PV ; 8C027910 rend maintenant
 PV et PT pleins après la poupée (GC : drapeau 4, 801CA1F8). `tests/test_regles293.py`. Vu dans Flycast. Docs 372 et 375.
+
+## Phase 301 — Règle 5 : recul du joueur touché (2026-12-22, premier jet)
+
+Doc : `docs/dc/421-recul-joueur.md`. Module `ext/regles301` : quatre mots des mises à jour des coups léger et fort.
+- Deux écarts DC : la vitesse de recul n'est jamais appliquée ; la division par deux (8C0259F8) met à 0 toute
+  composante négative. Le GC divise par deux selon |v|, bloque seulement vers l'objet touché, puis déplace.
+- 8C052F94 ne rend que 0 ou 1 : la copie juge le sens avec la position de l'objet, pas la sphère touchée.
+- Banc Forêt 1 : le joueur recule s'il n'est pas coincé ; coincé entre deux Booma, recul bloqué. Cadence GC pas
+  encore atteinte. Restent : cadence, mur, Wolf ou Rappy, en ligne (TODO-essais).

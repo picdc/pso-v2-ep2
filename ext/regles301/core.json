@@ -1,0 +1,78 @@
+{
+ "name": "regles301",
+ "comment": "Phase 301 (docs/dc/421-recul-joueur.md) : règle GC 5, recul du joueur touché. Vitesse / 2 sans perdre les composantes négatives ; copies de 8C025C50 et 8C052F94 recompilées de leur preuve ; les mises à jour des coups léger et fort (8C1EEB58, 8C1EF000) appellent la copie.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles301.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_displace_with_collision",
+   "orig": "8C025C50",
+   "label": "ext301_displace_with_collision",
+   "edits": [
+    {
+     "find": "// @addr 8C025C50 _player_displace_with_collision\n",
+     "replace": "extern \"C\" long ext301_contact(void *p, float *v, float *np);   // phase 301\nextern \"C\" void ext301_move(void *p, float *v);\n// @addr 8C025C50 _player_displace_with_collision\n"
+    },
+    {
+     "find": "        if (entity_spheres_hit_nearby_object_at(p, p, &np)) {\n            p->velocity_x = p->velocity_y = p->velocity_z = 0.0f;\n            return 4;",
+     "replace": "        if (ext301_contact(p, &v->x, &np.x)) {\n            p->velocity_x = p->velocity_y = p->velocity_z = 0.0f;\n            return 4;"
+    },
+    {
+     "find": "            return 2;\n        }\n        return 0;\n    }\n    return 0;\n}",
+     "replace": "            return 2;\n        }\n        ext301_move(p, &v->x);\n        return 0;\n    }\n    return 0;\n}"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/unit_8C0524FC.cpp",
+   "func": "entity_spheres_hit_nearby_object_at",
+   "orig": "8C052F94",
+   "label": "ext301_nearby_object_toward",
+   "edits": [
+    {
+     "find": "// @addr 8C052F94 entity_spheres_hit_nearby_object_at\n",
+     "replace": "extern \"C\" long ext301_toward(void *v, float *np, float *opos);   // phase 301\n// @addr 8C052F94 entity_spheres_hit_nearby_object_at\n"
+    },
+    {
+     "find": "                && vec3_dist_sq_xz(&e->pos, &o->pos) < 10000.0f) {\n                SphereSet sb;\n                sb.s = o->spheres;\n                sb.n = o->sphere_count;\n                sb.pos = o->pos;\n                sb.angle = o->angle_y;\n                if (collision_sphere_list_test(sa, sb)) return 1;",
+     "replace": "                && vec3_dist_sq_xz(&e->pos, &o->pos) < 10000.0f) {\n                SphereSet sb;\n                sb.s = o->spheres;\n                sb.n = o->sphere_count;\n                sb.pos = o->pos;\n                sb.angle = o->angle_y;\n                if (collision_sphere_list_test(sa, sb)) return ext301_toward((void *)unused, (float *)pos, (float *)&o->pos);"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C1EEB80",
+   "target": "ext301_displace_with_collision",
+   "expect": "8C025C50",
+   "comment": "player_phase_minor_hit_update (règle 5)"
+  },
+  {
+   "kind": "word",
+   "at": "8C1EF0C8",
+   "target": "ext301_displace_with_collision",
+   "expect": "8C025C50",
+   "comment": "player_phase_major_hit_update (règle 5)"
+  },
+  {
+   "kind": "word",
+   "at": "8C1EEB78",
+   "target": "ext301_halve",
+   "expect": "8C0259F8",
+   "comment": "player_phase_minor_hit_update : vitesse / 2 (règle 5)"
+  },
+  {
+   "kind": "word",
+   "at": "8C1EF0C0",
+   "target": "ext301_halve",
+   "expect": "8C0259F8",
+   "comment": "player_phase_major_hit_update : vitesse / 2 (règle 5)"
+  }
+ ]
+}

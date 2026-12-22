@@ -579,3 +579,10 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 - [ ] Console en français, allemand, espagnol, japonais : titre et aide de la carte dans la langue, accents lisibles.
 - [ ] Carte en grand au Labo (« Lab »), en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
 - [ ] Zoom L / R dans la carte : aide et boussole restent en place.
+
+## Recul du joueur touché (phase 301, doc 421)
+
+- Banc Forêt 1 Ultimate : relevé où le joueur n'est pas coincé entre deux Booma ; cadence et déplacement comparés à GC.
+- Coup reçu dos à un mur : pas de traversée.
+- Savage Wolf ou Rag Rappy avec la règle.
+- En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.

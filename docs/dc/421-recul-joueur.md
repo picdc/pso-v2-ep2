@@ -70,6 +70,17 @@ Règle coupée (`--regle-off 5` ou octet 8C2B7D45 à 0) : fonctions d'origine ; 
 
 ### Pas par seconde
 
+**Notre disque GC est européen : PAL, 50 Hz, 25 pas par seconde. Le DC fait 30 pas par seconde (60 Hz).** Les comparaisons du banc en
+pas restent justes. Une comparaison en secondes doit en tenir compte.
+
+**Le banc GC tourne aujourd'hui en 50 Hz. Le disque européen a aussi un mode 60 Hz**, qui permet de comparer en secondes.
+- Le choisir : tenir **B** au démarrage, jusqu'à la question « Would you like to display in 60 », puis **A** sur YES. Le mode
+  vidéo courant (pointeur en 805D3964) passe de 804808C0 (PAL) à 804F5ED0 (EURGB60).
+- Le jeu pose aussi la question si l'option 60 Hz de la console est active (lu dans le code, pas essayé).
+- Outil : `tests/jeu/pas301.py --cote gc --hz60` (fonction `gc_60hz`). Les autres scripts du banc ne l'utilisent pas encore.
+- Mesuré au vaisseau dans ce mode : 265 pas / 530 images, 283 / 566. Toujours un pas toutes les deux images, donc 30 pas par
+  seconde à 60 Hz. La fréquence vient du mode vidéo : la machine était trop chargée pour la contrôler à l'horloge murale.
+
 Mesure demandée par l'utilisateur (2026-12-22). Outil : `tests/jeu/pas301.py`. Pas : compteur de la boucle principale (DC 8C428D44, GC
 805D15E4). Horloge : images vidéo de l'émulateur (DC : rappel vblank de Flycast ; GC : compteur du gestionnaire VI, 805D33D0).
 
@@ -89,10 +100,9 @@ Mesure demandée par l'utilisateur (2026-12-22). Outil : `tests/jeu/pas301.py`. 
 - Limite : un émulateur ne reproduit pas forcément les ralentissements d'une console en scène chargée. Pas vu sur console.
 
 Les constantes du GC européen ne compensent pas les 50 Hz : le Booma avance de 1,2 par pas sur les deux jeux, l'attente est de 15
-pas, l'invincibilité de 60. Le jeu européen est donc plus lent de 1/6 en temps réel. Un GC en 60 Hz (NTSC) ferait 30 pas par
-seconde si sa boucle est la même : déduit, pas mesuré (pas de disque NTSC ici).
+pas, l'invincibilité de 60. En 50 Hz, le jeu est donc plus lent de 1/6 en temps réel. En 60 Hz, il va à la vitesse du DC.
 
-| Durée | Pas | DC (30/s) | GC européen (25/s) | GC en 60 Hz (30/s, déduit) |
+| Durée | Pas | DC (30/s) | GC en 50 Hz (25/s) | GC en 60 Hz (30/s) |
 |---|---:|---:|---:|---:|
 | Entre deux coups de Booma, DC d'origine | 42 | 1,4 s | — | — |
 | Règle 5 seule | 53 | 1,8 s | — | — |

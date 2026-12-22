@@ -41,6 +41,9 @@ Ajouts pour cette phase :
 
 ## 2. Protocole
 
+- **Unité de temps** : le banc compte en pas du jeu (« trames »). Notre disque GC est européen (PAL, 50 Hz) : 25 pas par seconde,
+  contre 30 sur DC. Les comparaisons en pas sont justes ; en secondes, il faut convertir.
+  Le disque a un mode 60 Hz (B tenu au démarrage), pas encore utilisé par le banc (doc 421 §3).
 - Images `image260` : **ep** (piste 3 `d19a9e4d…`, master ad80a5a ; 271 à 273 n'agissent pas en ep) et **gc** (piste 3
   `9fea1e79…`, master 7ea0828 avec les phases 271 à 273). Construites sur 4 cœurs.
 - Personnage : Tali (RAcaseal niveau 1, Handgun), fiche GC recopiée. Stats forcées ATP 1500, ATA 2000. PV 9 999.

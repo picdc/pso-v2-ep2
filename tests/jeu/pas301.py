@@ -5,7 +5,7 @@ Pas : compteur de la boucle principale (DC 8C428D44, GC 805D15E4), celui de cade
 DC : rappel de Flycast à chaque vblank. GC : compteur de retours d'image de la bibliothèque VI (805D33D0). L'horloge murale
 est notée pour vérifier que l'émulateur tourne à vitesse normale (ni avance rapide, ni ralenti).
 
-  python3 -I tests/jeu/pas301.py --cote dc|gc --ecran N [--gdi DISC.gdi] [--dolphin DIR] [--duree 20] --sortie F.json
+  python3 -I tests/jeu/pas301.py --cote dc|gc --ecran N [--gdi DISC.gdi] [--dolphin DIR] [--duree 20] [--hz60] [--ville] --sortie F.json
 """
 import argparse
 import json
@@ -20,6 +20,7 @@ import banc_gc_dc as B  # noqa: E402
 
 GC_VI = 0x805D33D0                      # retours d'image (VI)
 GC_TV = 0x800000CC                      # 0 NTSC, 1 PAL, 5 PAL 60
+GC_MODE_VI, GC_EURGB60 = 0x805D3964, 0x804F5ED0      # mode vidéo courant ; mode 60 Hz du disque européen
 FORET = (530.0, 14.0, -336.0)           # déclencheur de la vague de Booma (doc 380)
 
 
@@ -59,12 +60,26 @@ def dc(a, dit):
         mesure(f"foret, {dit.monstres} monstres")
 
 
+def gc_60hz(c):
+    """B tenu au démarrage : le jeu demande « Would you like to display in 60 » ; A sur YES."""
+    c._ecrire("PRESS B")
+    time.sleep(25)
+    c._ecrire("RELEASE B")
+    for _ in range(10):
+        c.bouton("A", apres=3)
+        if c.mem.u32(GC_MODE_VI) == GC_EURGB60:
+            return
+    raise B.dolphin.Panne("GC : mode 60 Hz non choisi")
+
+
 def gc(a, dit):
     D = B.dolphin
     nom = next(n for n in dir(D) if isinstance(getattr(D, n), str) and "EmulationSpeed = 0.0" in getattr(D, n))
     setattr(D, nom, getattr(D, nom).replace("EmulationSpeed = 0.0", "EmulationSpeed = 1.0"))
     vt = B.vtables_gc()
     with D.Console("pas301", str(B.P220 / "carte-gc"), str(D.ISO), ecran=a.ecran, coeurs=a.coeurs, dossier=a.dolphin) as c:
+        if a.hz60:
+            gc_60hz(c)
         B.gc_ville(c, 1)
         m = c.mem
 
@@ -82,6 +97,8 @@ def gc(a, dit):
                 dit(nom, y[0] - x[0], y[1] - x[1], y[2] - x[2], f"tv {m.u32(GC_TV)}")
 
         mesure("vaisseau")
+        if a.ville:
+            return
         m.w32(B.GC_DIFFICULTE, 3)
         B.gc_aller(c, 1, (0, 2))
         mesure("foret")
@@ -100,6 +117,8 @@ def main():
     ap.add_argument("--coeurs", default="4-7")
     ap.add_argument("--duree", type=int, default=20)
     ap.add_argument("--fois", type=int, default=2)
+    ap.add_argument("--hz60", action="store_true", help="GC : mode 60 Hz, choisi au démarrage")
+    ap.add_argument("--ville", action="store_true", help="GC : vaisseau seulement")
     ap.add_argument("--sortie", required=True)
     a = ap.parse_args()
     out = []

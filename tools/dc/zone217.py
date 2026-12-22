@@ -303,7 +303,7 @@ def quest_dat(n, blocks, floors, mapdir, labels, say):
 
 def script(n, q, fmts, say):
     t = quest216.translate(q, fmts, quest216.end_flag(n))
-    k = quest216.check(bytes(t.code), t.labels, fmts)
+    k = quest216.check(bytes(t.code), t.labels, fmts, t.data)
     floors = {f: v for f, _z, v in zone216.designated(t, fmts)}
     for f, v in floors.items():
         if f and not is_boss(f, v) and v not in MAPS:

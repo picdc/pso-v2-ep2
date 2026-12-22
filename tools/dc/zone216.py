@@ -193,9 +193,10 @@ def script(q, rom, say):
 def designated(t, fmts):
     """[(étage, zone, variante)] des map_designate_ex du script DC (registres posés juste avant)."""
     full = dict(fmts)
-    full[quest216.dc_index(0xF8BC)] = ("LB", None)
+    for op, (_n, f, _h, _d) in quest216.NEW_OPS.items():           # F8BC (216), F8BD..F8C4 (248)
+        full.setdefault(quest216.dc_index(op), (f, None))
     regs, out = {}, []
-    for _at, op, args in quest216.disasm(bytes(t.code), t.labels, full):
+    for _at, op, args in quest216.disasm(bytes(t.code), t.labels, full, getattr(t, "data", ())):
         if op == 0x09:
             regs[args[0]] = args[1]
         elif op == 0xF80D:

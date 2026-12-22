@@ -1002,3 +1002,11 @@ Doc : `docs/dc/397-armes-rang-s-fiches.md`. `tools/dc/srank276.py`, `ext/srank27
 copies (8C158550, 8C158BC8, 8C1585BC) : variante 0 pour 0x70 à 0x8D, portées des groupes neufs. Test :
 `tests/test_srank276.py`. Images ep et gc : contrôle OK ; ep diffère de la 285 par l'exécutable, ZONE168_CODE, ITEMPMT et
 les dix textes.
+
+
+## Phase 249 — Côte de nuit et q201 dans l'image (2026-12-22)
+
+Doc : `docs/dc/364-cote-de-nuit.md`. Outil : `tools/dc/zone249.py` (reprend `image260.py`). Tests : `tests/test_zone249.py`.
+- Variante 27 : `map_jungle06_00`, lumière GC 0x22, init de la Côte, nom « Seaside at Night ». `ext/quest248` lié.
+- q201 : Labo (garçon MaleChild parlant) et Côte de nuit (règles de l'étage 9, clés 0xC0 gardées, PNJ 0x33 retirés).
+- Flycast : quête acceptée à la guilde, scène du garçon, Côte de nuit chargée. Pas finissable sans les PNJ 0x33.

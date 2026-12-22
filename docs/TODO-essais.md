@@ -398,3 +398,8 @@ Image `ep` : `../scratch/p276/ep/gdi/disc.gdi` (`gc` : `…/p276/gc/…`).
       fiche du GC (ATP 180, ATA 45, ATP requis 800), 12 étoiles. Avec 8D : « AXE ». Modèle : celui du genre (le vrai : 277).
 - [ ] Même essai avec une variante W + 0x138 = 5 (spécial du GC) : même fiche, pas « ???? ».
 - [ ] Équiper (HUmar ATP 800+) et frapper : portée du GC, pas de plantage.
+
+## Côte de nuit et q201 dans l'image (phase 249, doc 364)
+
+- q201 jouée à pied du Labo à la Côte de nuit (téléporteur de la quête), clés 0xC0, ennemis.
+- Les deux PNJ `TObjNpcEnemy` 0x33 manquent : l'« homme violet » ne parle pas, la quête ne peut pas finir (doc 364 §4).

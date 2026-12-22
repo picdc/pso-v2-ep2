@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, 230 à 249, puis 280 à 284 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, 285 à 289, puis 290 à 294 | 220 à 229, 260 à 269, puis 295 et suivantes |
-| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, 370 à 379, 390 à 399, puis 400 à 409 | 340 à 349, 380 à 389, puis 410 et suivantes |
+| Phases | 190 à 199, 230 à 249, 280 à 284, puis 300 à 309 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, 285 à 289, puis 290 à 294 | 220 à 229, 260 à 269, 295 à 299, puis 310 et suivantes |
+| Docs `docs/dc/` | 310 à 319, 350 à 369, puis 420 à 429 | 304 à 309, 320 à 339, 370 à 379, 390 à 399, puis 400 à 409 | 340 à 349, 380 à 389, 410 à 419, puis 430 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.

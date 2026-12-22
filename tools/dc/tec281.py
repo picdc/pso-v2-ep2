@@ -148,15 +148,17 @@ def configure(work, gc_dir, zone154):
     """En gc (equilibrage.gc_any()), ajoute un manifeste « exe_data ». Rend la liste des écarts écrits."""
     import importlib.util
     import sys
-    if "equilibrage" not in sys.modules:
-        spec = importlib.util.spec_from_file_location("equilibrage", HERE / "equilibrage.py")
-        sys.modules["equilibrage"] = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sys.modules["equilibrage"])
+    for name in ("equilibrage", "equilibrage271"):
+        if name not in sys.modules:
+            spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+            sys.modules[name] = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(sys.modules[name])
     if not sys.modules["equilibrage"].gc_any():
         print("phase 281 : techniques du DC gardées (équilibrage ep)")
         return []
     exe = EXE.read_bytes()
     dol = (pathlib.Path(gc_dir) / "PsoV3.dol").read_bytes()
+    print(sys.modules["equilibrage271"].check_dol(dol))              # phase 326
     its = items(exe, dol)
     work = pathlib.Path(work)
     done, funcs, hooks = recompiled_steps(work, zone154, gc_table(dol)[0])

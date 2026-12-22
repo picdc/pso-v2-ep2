@@ -22,7 +22,8 @@ _2026-12-21. Option : doc 377 (`gc_any()`). Code : `ext/equilibrage271/eq273.cpp
 
 - Table de 24 armes (code DC, trois techniques, trois gains), contrôlée contre l'ItemPMT du GC. Les 16 « armures » du
   doc 376 sont les MERGE : déjà faits.
-- `ext273_power` = `ext183_power` avec gain du bouclier **plus** gain de l'arme tenue (place 6). Dans la copie de travail
+- `ext273_power` = `ext183_power` avec gain du bouclier **plus** gain de l'arme tenue (place 6). Depuis la phase 326 (doc 445) : plus gain de
+  la classe, et le gain porte sur puissance + MST entière, plus sur puissance + MST x 0,5. Dans la copie de travail
   d'ext/items176 : `ext183_power(` → `ext273_power(` (9 fonctions), le mot 8C0DA17C vers `ext273_lockon_configure`.
 - Grants (8C0B3C58, `init_params`) : nouveau détour, `ext273_power(owner, 9, …)`.
 - SORCERER'S CANE (GC) = C-SORCERER'S CANE (Ver.2) : même code 001700.

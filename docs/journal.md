@@ -1479,3 +1479,11 @@ Doc : `docs/dc/436-budget-ta.md`. Spec : `specs/316-budget-ta/spec.md`. Code : `
 - Témoin console `--temoin-ta` (absent par défaut) : `TA n o TAILLE` en haut à droite ; vu dans Flycast.
 - Première passe refaite : le garde-fou 308 des modèles compilés sautait l'opaque détourné (sous-comptage).
 - Suite : 1046 tests, 0 échec, 21 sautés.
+
+## Phase 326 — Fin du bloc techniques : PT, classes, MST (2026-12-22)
+
+Doc : `docs/dc/445-techniques-fin.md`. Spec : `specs/326-techniques-fin/spec.md`. Lot R2 du doc 450, en `gc` seulement, sans octet.
+- Coût en PT du GC (8C0ADF80 recompilée), bonus de classe des techniques d'attaque, MST entière d'un joueur dans les dégâts.
+- 8C047E80 n'est ni recompilée ni détournée : un mot (8C047F98) et une constante (8C0480A0).
+- Dolphin contre Flycast : Foie et Grants, mêmes dégâts et mêmes PT.
+- Vu en passant, pas porté : les soins ajoutent MST/2 sur GC, la MST entière au Ver.2.

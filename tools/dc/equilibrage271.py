@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phases 271 à 273 (docs/dc/391, 392, 393) : MST des armes, niveaux max de technique par classe, bonus de technique des
+"""Phases 271 à 273 et 326 (docs/dc/391, 392, 393, 445) : MST des armes, niveaux max de technique par classe, bonus de technique des
 armes. Code de l'équilibrage GC : seulement avec --equilibrage gc (gc_any(), phase 257). En ep, rien n'est lié.
 
   271  ext271_mst : seconde case du bonus de stats d'une arme (5 = MST), lue dans item_compute_stat_bonuses (8C1C85FC).
@@ -8,6 +8,9 @@ armes. Code de l'équilibrage GC : seulement avec --equilibrage gc (gc_any(), ph
        copie ext179 de item_test_usage_flags (8C1C93B8, ext/items176) la lisent au lieu de « 15 hors force ».
   273  ext273_power, ext273_lockon_configure : gain des MERGE (phase 183) plus gain de l'arme tenue (table GC) ;
        ext/items176 appelle ext273_power au lieu de ext183_power, Grants (8C0B3C58) aussi.
+  326  ext326_cost_base : coût en PT du GC, dans tech_get_level_params (8C0ADF80) ; ext326_class_gain : bonus de classe des
+       techniques d'attaque, ajouté au gain d'ext273_power ; ext326_set_attacker : MST entière d'un joueur dans
+       TObjAction_receive_attack (8C047E80). Tables contrôlées contre PsoV3.dol (check_dol).
 
 Construction : tools/dc/zone216.py appelle configure() après equilibrage.configure(). En gc, ext/equilibrage271/core.json
 est lié, et une retouche de construction (zone154.MANIFEST_EDITS) remplace le manifeste d'ext/items176 par une copie de
@@ -126,6 +129,45 @@ def check(C, gc_raw, gc, code):
             f"technique conformes à l'ItemPMT du GC")
 
 
+# ---- phase 326 : tables de PsoV3.dol ------------------------------------------------------------------------------
+GC_CLASS_BONUS = 0x804C4EA0                            # 12 pointeurs vers 19 flottants (GC 801AF94C)
+GC_COST, GC_COST_PCT = 0x10, 0x23                      # ligne de 804CC5BC : s16 de base, pourcentage du niveau (GC 8022D45C)
+ATTACKS = 10                                           # Foie à Grants
+
+
+def dol_costs(dol):
+    T = _load("tec281")
+    rows = [T.dol_read(dol, T.GC_ROWS + T.GC_ROW * t, T.GC_ROW) for t in range(TECHS)]
+    return [(struct.unpack_from(">h", r, GC_COST)[0], r[GC_COST_PCT]) for r in rows]
+
+
+def dol_class_bonus(dol):
+    """Bonus de technique du GC : [classe][technique], 12 x 19."""
+    rd = _load("tec281").dol_read
+    at = struct.unpack(">12I", rd(dol, GC_CLASS_BONUS, 4 * CLASSES))
+    return [[round(x, 4) for x in struct.unpack(">19f", rd(dol, a, 4 * TECHS))] for a in at]
+
+
+def source_326():
+    """(coûts, bonus de classe en dixièmes) d'eq326.cpp."""
+    src = (EXT / "eq326.cpp").read_text(encoding="utf-8")
+    part = lambda head: src[src.index(head) + len(head):].split("\n};", 1)[0]
+    costs = [(int(a), int(b)) for a, b in re.findall(r"\{ (\d+), (\d+) \}", part("costs[TECHS] = {"))]
+    gains = [[int(x) for x in m.split(",")] for m in re.findall(r"^    \{ ([\d, ]+) \},", part("class_gain[CLASSES][ATTACKS] = {"), re.M)]
+    return costs, gains
+
+
+def check_dol(dol):
+    """Les tables d'eq326.cpp sont celles de PsoV3.dol. Rend une ligne pour le journal."""
+    costs, gains = source_326()
+    if costs != dol_costs(dol):
+        fail(f"{EXT}/eq326.cpp : coûts, attendus {dol_costs(dol)}")
+    want = [[round(x * 10) for x in r[:ATTACKS]] for r in dol_class_bonus(dol)]
+    if gains != want:
+        fail(f"{EXT}/eq326.cpp : bonus de classe, attendus {want}")
+    return f"phase 326 : coûts en PT ({TECHS} techniques) et bonus de classe ({CLASSES} x {ATTACKS}) conformes à PsoV3.dol"
+
+
 # ---- copie de travail du manifeste d'ext/items176 ---------------------------------------------------------------
 def items_copy(work, includes):
     """Remplace dans includes le manifeste d'ext/items176 (ou sa copie de travail) par une copie retouchée (272, 273)."""
@@ -168,7 +210,8 @@ def configure(work, zone154):
         zone154.INCLUDES.append(CORE)
     if items_copy not in zone154.MANIFEST_EDITS:
         zone154.MANIFEST_EDITS.append(items_copy)
-    print("phases 271 à 273 : MST des armes, niveaux max de technique et bonus de technique du GC liés")
+    print("phases 271 à 273 : MST des armes, niveaux max de technique et bonus de technique du GC liés\n"
+          "phase 326 : coût en PT, bonus de technique par classe et part de la MST du GC liés")
     return True
 
 

@@ -1,13 +1,14 @@
 {
  "name": "equilibrage271",
- "comment": "Phases 271 à 273 (docs/dc/391 à 393) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes. Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
+ "comment": "Phases 271 à 273 et 326 (docs/dc/391 à 393, 445) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes, coût en PT, bonus de technique par classe, MST entière d'un joueur dans les dégâts. Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
  "sources": [
   "eq271.cpp",
   "eq272.cpp",
-  "eq273.cpp"
+  "eq273.cpp",
+  "eq326.cpp"
  ],
  "proof_functions": [
   {
@@ -57,6 +58,22 @@
      "replace": "    params.power = technique_add_mode_modifier(9, params.power);\n    params.power = ext273_power(owner, 9, params.power);\n"
     }
    ]
+  },
+  {
+   "proof": "tests/mwshc/units/TTecCtrl.cpp",
+   "func": "tech_get_level_params",
+   "orig": "8C0ADF80",
+   "label": "ext326_tech_get_level_params",
+   "edits": [
+    {
+     "find": "// @addr 8C0ADF80 _tech_get_level_params\n",
+     "replace": "extern \"C\" long ext326_cost_base(long tech, long level);   // phase 326\n// @addr 8C0ADF80 _tech_get_level_params\n"
+    },
+    {
+     "find": "    tech_level_params = tech_param_table[tech];\n    switch (tech) {\n",
+     "replace": "    tech_level_params = tech_param_table[tech];\n    tech_level_params.speed = ext326_cost_base(tech, level);\n    switch (tech) {\n"
+    }
+   ]
   }
  ],
  "hooks": [
@@ -74,6 +91,17 @@
    "kind": "detour",
    "at": "8C0B3C58",
    "target": "ext273_grants_init_params"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0ADF80",
+   "target": "ext326_tech_get_level_params"
+  },
+  {
+   "kind": "word",
+   "at": "8C047F98",
+   "target": "ext326_set_attacker",
+   "expect": "8C04AE60"
   }
  ]
 }

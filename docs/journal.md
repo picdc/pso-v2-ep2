@@ -1386,3 +1386,12 @@ Doc : `docs/dc/435-tas-quetes-jungle.md`. Spec : `specs/315-tas-quetes-jungle/sp
 - q494 : Jungle Est 15 040 -> 297 344 octets libres ; neuf étages chargés, une vague de l'étage 7 vue. q494 dans `ORDER`.
 - Labo, q201, q216, q239 identiques à l'octet (135 fichiers).
 - Rebase sur master b937796 ; image reconstruite, contrôle OK. Suite : 1003 tests, 0 échec, 17 sautés.
+
+## Phase 306 — Les « pas vus » contre le GC ; ciel de l'épisode 2 corrigé (2026-12-22)
+
+Doc : `docs/dc/426-essais-gc.md`.
+- Toutes les cartes de la zone 0x12 avaient le ciel de `map_jungle04_00` (`map_variations[zone]` lu hors du tableau). Corrigé, 4 mots du jeu.
+- Caméras de q201 et Anti (portée 60 dès le niveau 2) : conformes à Dolphin.
+- Pas fait : cadence du loup sur GC (aucun coup obtenu), coup fort en 60 Hz, q201 jouée en entier.
+- Trouvé : décors `map_*d.dat` non portés (phase 307).
+- Suite : 1005 tests, 0 échec, 17 sautés.

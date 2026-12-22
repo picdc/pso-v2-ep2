@@ -699,4 +699,13 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 ## Caméras de q201 (phase 305, doc 425)
 
 - [x] Agent, Flycast : les quatre caméras aux bonnes coordonnées ; la scène du trajet finit et rend la caméra.
+- [x] Agent, Dolphin (phase 306, doc 426) : les quatre caméras ont les mêmes valeurs sur GC.
 - [ ] q201 jouée en entier : scènes à leur moment, comparées au GC.
+
+## Essais contre le GC (phase 306, doc 426)
+
+- [x] Agent, Dolphin : Anti 2 à 5, portée 60, allié guéri ; Anti 1, lanceur seul.
+- [x] Agent, Flycast : ciel propre à chaque carte de l'épisode 2 (16 étages).
+- [ ] Cadence du Savage Wolf ou du Rag Rappy sur GC (aucun coup obtenu).
+- [ ] Coup fort sur GC en 60 Hz.
+- [ ] Ciel d'une quête de l'épisode 1 qui désigne ses étages.

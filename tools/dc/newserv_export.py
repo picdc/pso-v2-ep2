@@ -12,6 +12,15 @@ piste 3 d'un GDI construit, sous les noms que newserv cherche dans `system/table
 et un manifeste `v25-tables.json` : sha1 et taille de chaque fichier, nombre d'entrées des AFS, sha1 de la piste 3,
 équilibrage (lu dans DOSSIER_DE_TRAVAIL/equilibrage.json si --work est donné).
 
+Avec --maps DOSSIER (phase 269, docs/dc/388) : les cartes d'objets du jeu libre de l'épisode 2, telles quelles, pour que
+newserv retrouve une caisse à contenu fixe (system/maps/dc-v25-ep2/ d'un newserv local) :
+
+  PSO/EP2/SETDATAE2.REL        -> setdatae2.rel        (table étage, variante, jeu -> noms)
+  PSO/SET/<objets>O.DAT        -> <objets>o.dat        (objets de chaque jeu de placements, étages 1 à 17)
+  <dossier>/<carte>N.REL       -> <carte>n.rel         (salles de chaque carte : position et angle)
+
+et `v25-ep2-maps.json` : sha1 et taille de chaque fichier, et par jeu : objets, caisses, caisses à contenu fixe.
+
 Ce sont des données du disque : jamais dans un dépôt. Le dossier de sortie est refusé s'il est dans ce dépôt ou dans
 pso-v2-decomp. Dans un autre dépôt git (le `system/tables/` d'un newserv local), il faut --newserv, et aucun des cinq
 noms ne doit y être suivi par git.
@@ -19,6 +28,7 @@ noms ne doit y être suivi par git.
 Usage :
   python3 -I tools/dc/newserv_export.py --gdi ../scratch/p263/gdi/disc.gdi --work ../scratch/p263/work \
       --out ../scratch/p181/newserv/system/tables --newserv
+  … --maps ../scratch/p269/ns/newserv/system/maps/dc-v25-ep2
 """
 import argparse
 import hashlib
@@ -40,6 +50,10 @@ FILES = (  # (nom dans l'ISO, nom pour newserv, entrées AFS attendues ou None)
     ("PSO/ITEMPMT.PRS", "ItemPMT-dc-v25.prs", None),
 )
 MANIFEST = "v25-tables.json"
+MAP_TABLE, MAP_TABLE_NAME, MAP_MANIFEST = "PSO/EP2/SETDATAE2.REL", "setdatae2.rel", "v25-ep2-maps.json"
+MAP_DIRS = ("PSO/SET/", "PSO/EP2/", "PSO/")          # où le jeu range ses placements et ses cartes
+FLOORS = 18
+BOX_TYPES = (0x0092, 0x0161, 0x0203)                # caisses : contenu fixe si param1 <= 0 (TObjContainerBase, 8C084208)
 
 
 def _gdi_build():
@@ -56,6 +70,74 @@ def afs_entries(data):
     return struct.unpack_from("<I", data, 4)[0]
 
 
+def read_set_table(d):
+    """SETDATAE2.REL -> [étage][variante][jeu] = (objets, ennemis, carte). Racine : pied du REL, +0x10."""
+    def u(a):
+        return struct.unpack_from("<I", d, a)[0]
+
+    def s(a):
+        return d[a:d.index(b"\0", a)].decode()
+    root, out = u(u(len(d) - 0x10)), []
+    for i in range(FLOORS):
+        vs = []
+        for v in range(u(root + 8 * i + 4)):
+            p = u(root + 8 * i) + 8 * v
+            vs.append([tuple(s(u(u(p) + 12 * k + 4 * j)) for j in range(3)) for k in range(u(p + 4))])
+        out.append(vs)
+    return out
+
+
+def boxes(o):
+    """(objets, caisses, caisses à contenu fixe) d'un fichier d'objets (entrées de 0x44 octets)."""
+    n, b, f = len(o) // 0x44, 0, 0
+    for i in range(n):
+        t, p1 = struct.unpack_from("<H", o, i * 0x44)[0], struct.unpack_from("<f", o, i * 0x44 + 0x28)[0]
+        if t in BOX_TYPES:
+            b, f = b + 1, f + (p1 <= 0)
+    return n, b, f
+
+
+def _find(iso, name):
+    for d in MAP_DIRS:
+        if "/" + d + name.upper() in iso.files:
+            return d + name.upper()
+    raise SystemExit(f"{name} : absent de l'image")
+
+
+def map_blobs(iso):
+    """{nom pour newserv: (source, octets)} et la liste des jeux (étage, variante, jeu, objets, caisses, fixes)."""
+    table = iso.read_file(MAP_TABLE)
+    blobs, sets = {MAP_TABLE_NAME: (MAP_TABLE, table)}, []
+    for floor, vs in enumerate(read_set_table(table)):
+        if floor == 0:                                  # la ville, le Labo : pas de butin
+            continue
+        for v, ranks in enumerate(vs):
+            for k, (obj, _ene, mp) in enumerate(ranks):
+                src = _find(iso, obj + "o.dat")
+                o = iso.read_file(src)
+                blobs[obj + "o.dat"] = (src, o)
+                n = _find(iso, mp + "n.rel")
+                blobs[mp + "n.rel"] = (n, iso.read_file(n))
+                sets.append(dict(etage=floor, variante=v, jeu=k, objets=obj + "o.dat", carte=mp + "n.rel",
+                                 **dict(zip(("entrees", "caisses", "fixes"), boxes(o)))))
+    return blobs, sets
+
+
+def export_maps(iso, out, newserv=False, say=print):
+    """Cartes d'objets du jeu libre de l'épisode 2 (phase 269), telles quelles, et leur manifeste."""
+    blobs, sets = map_blobs(iso)
+    out = check_out_dir(out, newserv, list(blobs) + [MAP_MANIFEST])
+    man = dict(phase=269, fichiers={k: dict(source=s, taille=len(b), sha1=hashlib.sha1(b).hexdigest())
+                                    for k, (s, b) in sorted(blobs.items())}, jeux=sets,
+               caisses_fixes=sum(x["fixes"] for x in sets))
+    out.mkdir(parents=True, exist_ok=True)
+    for k, (_s, b) in blobs.items():
+        (out / k).write_bytes(b)
+    (out / MAP_MANIFEST).write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    say(f"{MAP_MANIFEST} : {len(blobs)} fichiers, {len(sets)} jeux de placements, {man['caisses_fixes']} caisses à contenu fixe")
+    return man
+
+
 def _git_top(p):
     r = subprocess.run(["git", "-C", str(p), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     return pathlib.Path(r.stdout.strip()).resolve() if r.returncode == 0 else None
@@ -68,7 +150,7 @@ def _existing_parent(p):
     return p
 
 
-def check_out_dir(out, newserv=False):
+def check_out_dir(out, newserv=False, names=None):
     """Refuse un dossier de sortie où les fichiers seraient versionnés. Rend le dossier résolu."""
     out = pathlib.Path(out).expanduser().resolve()
     forbidden = [EP2.resolve()]
@@ -83,7 +165,7 @@ def check_out_dir(out, newserv=False):
             raise SystemExit(f"{out} : dans le dépôt {top}, refusé (données du disque)")
         if not newserv:
             raise SystemExit(f"{out} : dans le dépôt git {top} ; --newserv pour le system/tables d'un newserv local")
-        names = [n for _, n, _ in FILES] + [MANIFEST]
+        names = names or [n for _, n, _ in FILES] + [MANIFEST]
         rel = [str((out / n).relative_to(top)) for n in names]
         r = subprocess.run(["git", "-C", str(top), "ls-files", "--", *rel], capture_output=True, text=True)
         if r.stdout.strip():
@@ -101,7 +183,7 @@ def sha1_file(path, block=1 << 22):
             h.update(b)
 
 
-def export(gdi, out, work=None, newserv=False, say=print):
+def export(gdi, out, work=None, newserv=False, say=print, maps=None):
     out = check_out_dir(out, newserv)
     iso = _gdi_build().GdiIso(str(gdi))
     track = pathlib.Path(iso.path).parent / iso.track["file"]
@@ -125,6 +207,10 @@ def export(gdi, out, work=None, newserv=False, say=print):
         (out / dst).write_bytes(data)
         e = man["fichiers"][dst]
         say(f"{dst} : {e['taille']} octets, sha1 {e['sha1'][:12]}" + (f", {e['entrees']} entrées" if "entrees" in e else ""))
+    if maps is not None:
+        mm = export_maps(iso, maps, newserv, say)
+        man["cartes"] = dict(dossier=str(pathlib.Path(maps).resolve()), fichiers=len(mm["fichiers"]),
+                             caisses_fixes=mm["caisses_fixes"])
     (out / MANIFEST).write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     eq = man["equilibrage"]
     say(f"{MANIFEST} : piste 3 {man['piste3']['sha1'][:12]}, équilibrage {eq['option'] if eq else 'inconnu'}")
@@ -137,8 +223,9 @@ def main():
     ap.add_argument("--out", required=True, help="dossier de sortie, hors dépôt")
     ap.add_argument("--work", help="dossier de travail de la construction (equilibrage.json)")
     ap.add_argument("--newserv", action="store_true", help="sortie dans le system/tables d'un newserv local (non suivi)")
+    ap.add_argument("--maps", help="dossier des cartes d'objets de l'épisode 2 (system/maps/dc-v25-ep2), hors dépôt")
     a = ap.parse_args()
-    export(a.gdi, a.out, a.work, a.newserv)
+    export(a.gdi, a.out, a.work, a.newserv, maps=a.maps)
 
 
 if __name__ == "__main__":

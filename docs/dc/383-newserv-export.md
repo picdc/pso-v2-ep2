@@ -53,3 +53,5 @@ l'ItemRT, sans erreur. `v25-tables.json` est ignoré par newserv (nom hors des p
 `tests/test_newserv_export.py` : un petit GDI fabriqué (piste 3 seule, ISO avec `/PSO/`) ; quatre fichiers identiques
 aux sources, 80 entrées, manifeste ; refus d'une AFS de 40 entrées ; refus dans ce dépôt et dans decomp ; dépôt tiers
 seulement avec `--newserv` et sans nom suivi. L'image réelle, si elle est là : sommes égales à celles de l'ISO.
+
+Phase 269 (doc 388) : `--maps DOSSIER` copie aussi les cartes d'objets de l'épisode 2 (`setdatae2.rel`, objets, `n.rel`).

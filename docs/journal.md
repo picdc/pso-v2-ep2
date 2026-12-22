@@ -1195,3 +1195,14 @@ Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py
 - Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
 - Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
 - Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.
+
+## Phase 269 — Caisses à contenu fixe de l'Ep2, butin tiré par newserv (2026-12-22)
+
+Doc : `docs/dc/388-caisses-ep2-serveur.md`. Décision : donner au serveur nos cartes Ep2. newserv local `7c0524be` (non poussé).
+- Le jeu tire ses variantes Ep2 lui-même : le serveur retrouve la caisse par étage, salle et position monde, parmi toutes
+  les variantes (unique : 7,3 unités au plus près). Par l'index seul : faux dans 7 574 cas sur 10 203.
+- 138 caisses à contenu fixe dans le jeu libre Ep2 (87 d'armes, 51 d'armures) ; 168 dans les quêtes du Labo et q201.
+- `newserv_export.py --maps` : `setdatae2.rel`, 32 fichiers d'objets, 22 `n.rel`, manifeste ; test mis à jour.
+- Flycast : Temple Alpha (variantes 9 et 10), caisses d'armes et d'armures : arme et armure au sol chez le client ;
+  Vaisseau Alpha : six caisses ordinaires au hasard. Témoin sans cartes : mesetas, noté au journal du serveur.
+- ctest newserv 17 sur 19, comme avant.

@@ -1530,7 +1530,7 @@ Doc : `docs/dc/464-budget-ta.md`. Spec : `specs/354-budget-ta/spec.md`. Remède 
 Doc : `docs/dc/437-pnj-image-commune.md`. Spec : `specs/317-pnj-image/spec.md`. Demande de la coordination.
 - Les patchs de la phase 170 (equipiers, experience, armes, ranimer) sont dans l'image de `zone249.py`, par défaut.
   `--pnj off` les retire : la piste 3 est alors celle d'avant, à l'octet. `--pnj LISTE`, `--pnj-atomiseurs N`.
-- Une unité de l'extension (`tools/dc/pnj317.py`), et non plus le dictionnaire japonais. 11 mots, 1 760 octets ; marge 96 832.
+- Une unité de l'extension (`tools/dc/pnj317.py`), et non plus le dictionnaire japonais. 11 mots, 1 760 octets ; marge 95 040 (master 9391d4c).
 - Atomiseur du PNJ hors quête : la règle 29 donne la moitié des PV, Ultimate compris. Doc 290 corrigé.
 - Flycast : Reverser et Moon Atomizer relèvent un PNJ mort ; le PNJ relève le joueur ; réserve refaite en ville ; arme gardée.
 - Pas vu en jeu : ExpShare ; un PNJ qui court de loin.

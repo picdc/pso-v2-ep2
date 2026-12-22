@@ -46,7 +46,7 @@ Image par défaut : **11 mots** de plus (655 au lieu de 644), **1 760 octets** d
 | Où | Résultat |
 |---|---|
 | Dictionnaire (CODE_AT 8C297680, trampolines 8C296BA0..8C296CB0) | plus utilisé. Dans l'image, la zone ne change qu'au talon 8C296D00..8C296DDC, comme avant |
-| Extension 8CF80000 | marge 98 592 → **96 832** octets |
+| Extension 8CF80000 | marge 98 592 → 96 832 octets (sur 61b8cec) ; **95 040** après la 354 (9391d4c) |
 | Mots des autres manifestes de `ext/` | aucun ne prend ces 14 mots (test) |
 | Détours : règle 6 (8C1EEA7C), 17 (8C1EF6B8), 21 et 29 (8C027910, 8C02C998, 8C029A04), demo142 (8C012884) | aucun ne recouvre nos mots ; l'outil d'extension refuse un mot dans une fonction détournée, il n'a rien dit. demo142 n'est pas dans la chaîne |
 | quest323 (pool 8C10DA00 de `TNpcPlayer_execute_mode`) | autre mot ; npc170 appelle la fonction, sans la changer |
@@ -84,8 +84,10 @@ recharge en ville, atomiseurs (le PNJ relève le meneur), ExpShare (80), arme ga
 |---|---|---|
 | défaut | `653230ecedab718c3769ba997922ab1cb3e78387` | 426 432 sur 523 264, marge 96 832 |
 | `--pnj off` | `3bfa8c6de2b932263dd906379dee74e2b97be628` | marge 98 592 |
+| défaut, sur master 9391d4c (après la 354) | `f7808849bcd9544e70fc9c05506e16f8d029a6c9` | 428 224 sur 523 264, **marge 95 040** ; 664 mots |
 
-`--pnj off` donne la même piste 3 que l'image du doc 470 (master 49dad6c).
+Les deux premières lignes : sur master 61b8cec. `--pnj off` y donne la même piste 3 que l'image du doc 470 (master 49dad6c).
+Les essais Flycast ci-dessous sont faits sur l'image par défaut de 61b8cec.
 
 **Flycast**, image par défaut, hors ligne, HUmar 1 624 PV. PNJ créé par la vraie commande 6x69 (modèle 10, « ASH ») en
 Forêt 1, jeu libre. Mort par `player_phase_dispatch`.

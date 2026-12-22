@@ -1395,3 +1395,12 @@ Doc : `docs/dc/426-essais-gc.md`.
 - Pas fait : cadence du loup sur GC (aucun coup obtenu), coup fort en 60 Hz, q201 jouée en entier.
 - Trouvé : décors `map_*d.dat` non portés (phase 307).
 - Suite : 1005 tests, 0 échec, 17 sautés.
+
+## Phase 308 — Le tampon de sommets débordait dans le tas (2026-12-22)
+
+Doc : `docs/dc/428-tampon-sommets.md`. Spec : `specs/308-tampon-sommets/spec.md`.
+- Cause : décor fixe translucide (`ext169_draw_static_objects`), sans garde-fou. 0x108320 octets pour 0xF0000 dans l'image tracée.
+- Corrigé : `njEndVertex` et `njDirectDrawObject` limités, liste translucide agrandie aux dépens de la percée, même bloc.
+- Flycast : point exact sain, interface visible. La Jungle Est (q494) cassait aussi le tas : saine.
+- Reste : nappe de reflets de la Jungle Est absente à certains angles ; tenue sur console inconnue.
+- Suite : 1010 tests, 0 échec, 17 sautés.

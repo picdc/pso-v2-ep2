@@ -71,7 +71,7 @@ class Corrections(unittest.TestCase):
     def test_taille_du_tampon(self):
         img, _ = image(True)
         self.assertEqual(struct.unpack_from("<I", exe(), 0x8C01BF68 - BASE)[0] * 4, 0xB0000)
-        self.assertEqual(struct.unpack_from("<I", img, 0x8C01BF68 - BASE)[0] * 4, 0xF0000)
+        self.assertEqual(struct.unpack_from("<I", img, 0x8C01BF68 - BASE)[0] * 4, 0x104000)      # phase 308
 
 
 class Tables(unittest.TestCase):

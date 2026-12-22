@@ -78,8 +78,19 @@ Contrôle : OK pour les deux.
 joueur, bataille, défi, androïde, règle à 0, porte nulle, objet pas envoyé) ; banc : `item_test_usage_flags` avec un
 vrai joueur. `tests/test_sauve296.py` : estimation bornée sur six compteurs.
 
+## Vu dans Flycast (2026-12-22, image 298 gc)
+
+Hors ligne, vrai menu d'objets ; compteurs de départ écrits en mémoire.
+
+- Puissance : 1er compteur + 1, ATP + 2, un objet de moins. Précision : 6e + 1, ATA + 20 (dixièmes). Chance : 5e + 1, LCK + 2.
+- HUmar à 249 : le matériau s'emploie (250). Puissance, esprit, esquive et défense sont alors grisés, « Use » aussi ; rien n'est
+  consommé. Le matériau de PV reste permis et ne compte pas.
+- RAcast à 149 : 150, puis refus.
+- Règle à 0, à la limite : le matériau s'emploie (ATP + 2), le compteur reste à 150.
+- Sauvegarde, arrêt, « CONTINUE » : compteur 250 retrouvé.
+
 ## Non vérifié
 
-- Rien n'a été vu en jeu (guide : `docs/TODO-essais.md`).
+- En jeu : image ep, compteurs estimés d'un personnage converti qui a pris des matériaux.
 - En ligne à deux consoles : testé seulement par l'exécution de la fonction avec un autre joueur.
 - newserv ne voit pas ces compteurs.

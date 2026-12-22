@@ -601,15 +601,15 @@ Images `../scratch/p297/defaut/gdi/disc.gdi` (gc) et
 Autre construction : relire les deux symboles dans `work/…/ext.map`.
 Une place : data1 (12 octets), identifiant (mot), data2 (mot), quantité (u16), présence (u16 = 1).
 
-- [ ] Remplir. **Comptoir fermé** (son ouverture relit la fiche, sa fermeture l'écrit). Écrire k objets : les 60 premiers en
+- [x] Remplir. **Comptoir fermé** (son ouverture relit la fiche, sa fermeture l'écrit). Écrire k objets : les 60 premiers en
       partie 2 +0x24C, la suite en bloc +0x14. Exemple d'objet : `00 01 00 00`, 8 zéros, identifiant différent pour chacun
       (0x00F00000 + k), data2 0, quantité 1, présence 1. Mettre `[8C4EC4E4]+0x244` = min(k, 60) et bloc +0x10 = k.
       Attendu à l'ouverture du comptoir : 8C4EBC20 = k ; tableau = les k objets dans l'ordre.
 - [ ] k = 61, retirer la **dernière** ligne : l'objet arrive dans le sac, 8C4EBC20 = 60. Fermer : partie 2 +0x244 = 60,
       bloc +0x10 = 60, bloc +0x14 vide (présence 0).
-- [ ] k = 200 : la liste de retrait défile jusqu'à la 200e ligne, sans ralentir. Déposer une arme : refusé (banque pleine).
+- [x] k = 200 : la liste de retrait défile jusqu'à la 200e ligne, sans ralentir. Déposer une arme : refusé (banque pleine).
       Retirer la ligne 100, puis déposer une arme : accepté, 8C4EBC20 = 200.
-- [ ] k = 200, sauver, relancer, « CONTINUE », ouvrir le comptoir : 200, mêmes objets. Fichier : `PSO_V25__SYS`, bloc en
+- [x] k = 200, sauver, relancer, « CONTINUE », ouvrir le comptoir : 200, mêmes objets. Fichier : `PSO_V25__SYS`, bloc en
       0x197C, `banque_n` = 200.
 - [ ] Ancien `PSO______SYS` avec des objets en banque, « CONTINUE » : mêmes objets, bloc +0x10 et +0x14 à zéro avant le
       premier passage au comptoir. À la fermeture, +0x10 = le nombre.
@@ -631,11 +631,11 @@ Images `../scratch/p297/298-defaut/gdi/disc.gdi` (gc) et
 Ordre des compteurs : puissance, esprit, esquive, défense, chance, précision. Classe : [8C4EC4E0] +0x3A1 (0, 3, 6 : 250).
 Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est déjà grisé) et un sac avec des matériaux.
 
-- [ ] Prendre un matériau de puissance (030B00) : 1er octet + 1, ATP + 2, un objet de moins. Précision (030B06) : 6e
+- [x] Prendre un matériau de puissance (030B00) : 1er octet + 1, ATP + 2, un objet de moins. Précision (030B06) : 6e
       octet + 1. Chance (030B07) : 5e. PV et PT (030B03, 04) : rien ne bouge dans les six octets.
-- [ ] Humain, écrire `F9 00 00 00 00 00` (249) : le matériau s'emploie, le compteur passe à FA. Le suivant est grisé dans
+- [x] Humain, écrire `F9 00 00 00 00 00` (249) : le matériau s'emploie, le compteur passe à FA. Le suivant est grisé dans
       le menu, « utiliser » est refusé, et le nombre dans le sac ne baisse pas. PV et PT : toujours permis.
-- [ ] Autre classe : même essai avec `95` (149), refus à 96.
-- [ ] À la limite, écrire 0 en 8C2B7D5C : le matériau s'emploie, le compteur ne monte plus. Remettre 1 : grisé.
-- [ ] Sauver, relancer, « CONTINUE » : mêmes compteurs.
+- [x] Autre classe : même essai avec `95` (149), refus à 96.
+- [x] À la limite, écrire 0 en 8C2B7D5C : le matériau s'emploie, le compteur ne monte plus. Remettre 1 : grisé.
+- [x] Sauver, relancer, « CONTINUE » : mêmes compteurs.
 - [ ] En ligne à deux : l'autre joueur prend un matériau ; nos six octets ne bougent pas.

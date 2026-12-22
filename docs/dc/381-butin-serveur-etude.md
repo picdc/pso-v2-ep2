@@ -220,3 +220,5 @@ le butin du jeu.
 
 Docs 382 à 387. Le §2.2, gravités 1 et 2, est confirmé par un témoin (newserv d'avant 263 : cinq déconnexions) et
 corrigé (aucune déconnexion après 263). Butin Ep2 tiré par newserv vu dans Flycast (doc 387).
+
+Phase 269 (doc 388) : caisses à contenu fixe de l'Ep2 retrouvées par newserv dans nos cartes (décision 6 : contenu fixe).

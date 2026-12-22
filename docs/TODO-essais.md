@@ -495,6 +495,9 @@ newserv local `../scratch/p181/newserv`, branche `feature/dc-v25` (non poussée)
 - [x] Agent, Flycast : Grinder, Easter Egg, mag porté, disque 20, achat d'arme ajoutée : pas de déconnexion (doc 387 §2).
 - [x] Agent, Flycast : Ep2 en ligne, `$dropmode shared` : demandes fabriquées pour un ennemi, une caisse, Barba Ray (doc 387 §3).
 - [ ] Ep2 en ligne, `$dropmode shared` : tuer de vrais monstres du Temple Alpha et un boss ; les objets apparaissent-ils ?
-- [ ] Une caisse à contenu fixe de l'Ep2 en mode serveur : objet au hasard (attendu).
+- [x] Agent, Flycast : caisse à contenu fixe de l'Ep2 en mode serveur (phase 269, doc 388) : arme ou armure, comme le jeu ;
+  demandes reprises de la mémoire du jeu (Temple Alpha, variantes 9 et 10). Caisses ordinaires : au hasard.
+- [ ] Ep2 en ligne, `$dropmode shared`, avec les cartes Ep2 (`newserv_export.py --maps`) : casser à l'arme des caisses
+  de la Jungle et du Temple. Une caisse fixe donne une arme ou une armure ; aucun « is not in the Episode 2 maps ».
 - [ ] Partie V2.5 Ep1 en mode serveur : un rare en quête (permis, comme le GC, doc 386).
 - [ ] Mag porté nourri en ligne : le mag évolue chez le client (le serveur ne suit pas, sans effet).

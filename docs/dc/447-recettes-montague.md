@@ -51,4 +51,13 @@ _2026-12-22. Lot R6 du doc 450, suite du [446](446-armes-montague.md). Outil : `
 - `tests/test_quest328.py` joue la chaîne des dix scripts : chacun des 20 matériaux est pris et donne son arme ; rien dans le sac, le
   dialogue d'origine.
 - Construction de l'image : les dix scripts sont relus, 20 recettes chacun.
-@JEU@
+- Suite complète sur copie propre : 1083 tests, 0 échec, 17 sautés.
+
+## 5. Vu en jeu (Flycast, quête 20 anglaise)
+
+- Les huit matériaux 030D09 à 030D10 sont échangés l'un après l'autre. La fenêtre « Got … ! » donne la bonne arme huit fois.
+- Le matériau est bien retiré : le script passe au suivant à la conversation d'après.
+- **Une seule arme par partie de quête**, comme à l'origine (registre 16). Pour l'essai, ce registre a été remis à 0 entre deux échanges.
+- Trois raccourcis d'essai, en mémoire seulement : la quête lancée depuis une autre ligne du menu, le registre 15 (« déjà rencontré »)
+  mis à 1, le registre 16 remis à 0.
+- Pas vu : la quête 21, les autres langues, l'arme neuve dans le menu du sac, la console, le jeu en ligne.

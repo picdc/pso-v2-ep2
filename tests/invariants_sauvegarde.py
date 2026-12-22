@@ -9,7 +9,7 @@ import random
 import struct
 
 import essais as E
-from banc import ARENA, Banc
+from banc import ARENA, Banc, ecrits
 from invariants import DRAPEAUX, OBJ, TAMPON, Appel, noms, regle
 
 PART1P, PART2P, GCP, IMAGEP, HEAPP = 0x8C4EC4E0, 0x8C4EC4E4, 0x8C4EC4E8, 0x8C4EC4EC, 0x8C4EC4F4
@@ -47,6 +47,34 @@ def format_de(j):
     nom = b.peek(NOM_SYS, 12).decode("latin-1")
     blocs = b.r32(BLOCS_MOT) >> 16 & 0xFF if b.r32(BLOCS_MOT) >> 24 == 0xE4 else ANCIEN.blocs
     return Format(nom, blocs, nom == "PSO_V25__SYS")
+
+
+DETOUR, BANQUE_VIDER = 0x402BD001, 0x8C15B5E4         # premier mot d'un détour ; bank_clear
+Table = collections.namedtuple("Table", "a places")   # table de travail de la banque
+_tables = {}
+
+
+def banque_de(j):
+    """Table de la banque de l'image de j : 60 places en 8C4EB680, ou 200 dans l'extension (phase 297). L'adresse est
+    mesurée : où bank_deposit_item pose un objet dans une banque vide."""
+    b = getattr(j, "b", j)
+    if b.r32(BANQUE_VIDER) != DETOUR:
+        return Table(BANQUE, 60)
+    cle = b.r32(BANQUE_VIDER + 8), b.r32(b.r32(BANQUE_VIDER + 8))
+    if cle not in _tables:
+        k, marque = j.neuve(), 0x1297BEEF
+        k.b.poke(TAMPON, struct.pack("<12sII", b"\0\1", marque, 0))
+        k("bank_clear", suite=True)
+        x = k("bank_deposit_item", TAMPON, 1, suite=True)
+        v = ecrits(x)
+        a = next(a for a in sorted(v) if a < ARENA and k.b.r32(a & ~3) == marque) & ~3
+        _tables[cle] = Table(a - 12, 200)
+    return _tables[cle]
+
+
+def presents(octets):
+    """Places prises d'un morceau de table : u16 de présence en +0x16 non nul."""
+    return sum(octets[k + 0x16:k + 0x18] != b"\0\0" for k in range(0, len(octets), 0x18))
 
 
 def vu(f, octets):
@@ -219,8 +247,11 @@ def fiche_aller_retour(j):
                 yield f"fiche {g}, clés {cles} : relue différente (états {s})"
             if k.b.peek(DRAPEAUX, 0x200) != p2[0x44:0x244]:
                 yield f"fiche {g} : drapeaux de quête non chargés"
-            if (k.b.r32(BANQUE_N), k.b.r32(BANQUE_M)) != struct.unpack("<II", p2[0x244:0x24C]) \
-                    or k.b.peek(BANQUE, 0x5A0) != p2[0x24C:0x7EC]:
+            t, (n, m) = banque_de(k.j), struct.unpack("<II", p2[0x244:0x24C])
+            if t.places > 60:
+                n = presents(p2[0x24C:0x7EC])        # phase 297 : le nombre est recompté à la lecture
+            if (k.b.r32(BANQUE_N), k.b.r32(BANQUE_M)) != (n, m) or k.b.peek(t.a, 0x5A0) != p2[0x24C:0x7EC] \
+                    or t.places > 60 and any(k.b.peek(t.a + 0x5A0, 140 * 0x18)):
                 yield f"fiche {g} : banque non chargée"
 
 
@@ -947,14 +978,15 @@ def banque(j):
     c = Console(j.neuve())
     rng = random.Random(10)
     obj, fiche = rng.randbytes(0x5A0), fiche_hasard(3)
+    t, n = banque_de(c.j), presents(obj)             # phase 297 : nombre recompté à la lecture
     c.poser(*fiche)
-    c.b.poke(BANQUE, obj), c.b.w32(BANQUE_N, 60, 999999)
+    c.b.poke(t.a, obj), c.b.w32(BANQUE_N, n, 999999)
     c.j("bank_save_to_char_file", suite=True)
-    if c.fiche()[1] != fiche[1][:0x244] + struct.pack("<II", 60, 999999) + obj + fiche[1][0x7EC:]:
+    if c.fiche()[1] != fiche[1][:0x244] + struct.pack("<II", n, 999999) + obj + fiche[1][0x7EC:]:
         yield "fiche fausse ou débordement"
-    c.b.poke(BANQUE, bytes(0x5A8))
+    c.b.poke(t.a, bytes(0x5A0)), c.b.w32(BANQUE_N, 0, 0)
     c.j("bank_load_from_char_file", suite=True)
-    if c.b.peek(BANQUE, 0x5A8) != obj + struct.pack("<II", 60, 999999):
+    if c.b.peek(t.a, 0x5A0) + c.b.peek(BANQUE_N, 8) != obj + struct.pack("<II", n, 999999):
         yield "banque relue différente"
     c.b.w32(PART2P, 0)
     c.j("bank_load_from_char_file", suite=True)

@@ -27,8 +27,9 @@ Option : `tools/dc/sauve296.py`. Tests : `tests/test_sauve296.py`, invariants FI
 | +0xD3C | 0x148 | réserve, à zéro |
 
 - CRC seul, pas de chiffrement (décision de l'utilisateur).
-- En mémoire, le bloc vivant est `ext296_ext()` (dans `_ext296_tampon`, juste après une copie de l'image).
-- `ext296_image()` scelle le bloc (marque, version, taille, CRC) à chaque construction du fichier.
+- En mémoire, le bloc vivant est `ext296_ext()` (`_ext296_vif` ; à part du tampon d'écriture depuis la phase 297,
+  doc 412 §4).
+- `ext296_image()` en fait une copie et scelle le bloc (marque, version, taille, CRC) à chaque construction du fichier.
 
 ## 3. Mots et fonctions
 

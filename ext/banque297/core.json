@@ -1,0 +1,201 @@
+{
+ "name": "banque297",
+ "comment": "Phase 297 (docs/dc/412-banque-200.md) : banque à 200 places. Table de travail dans l'extension ; places 1 à 60 dans la partie 2 de la fiche, 61 à 200 dans le bloc d'extension de la phase 296. À lier avec ext/sauve296 (tools/dc/sauve296.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "banque297.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TCheckRoomSequence.cpp",
+   "func": "begin__18TCheckRoomSequence",
+   "orig": "8C15C0E8",
+   "label": "ext297_begin",
+   "edits": [
+    {
+     "find": "// @addr 8C15C0E8 begin__18TCheckRoomSequence\n",
+     "replace": "extern \"C\" void ext297_charger(void);\n// @addr 8C15C0E8 begin__18TCheckRoomSequence\n"
+    },
+    {
+     "find": "    bank_load_from_char_file();\n    state = 1;\n",
+     "replace": "    ext297_charger();\n    state = 1;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TCheckRoomSequence.cpp",
+   "func": "finish__18TCheckRoomSequence",
+   "orig": "8C15C250",
+   "label": "ext297_finish",
+   "edits": [
+    {
+     "find": "// @addr 8C15C250 finish__18TCheckRoomSequence\n",
+     "replace": "extern \"C\" void ext297_sauver(void);\n// @addr 8C15C250 finish__18TCheckRoomSequence\n"
+    },
+    {
+     "find": "            bank_save_to_char_file();\n            save_if_requested();\n",
+     "replace": "            ext297_sauver();\n            save_if_requested();\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TCheckRoomSequence.cpp",
+   "func": "open_deposit_item_window__18TCheckRoomSequence",
+   "orig": "8C15C690",
+   "label": "ext297_open_deposit_item_window",
+   "edits": [
+    {
+     "find": "    if (bank_item_count > 60) {\n",
+     "replace": "    if (bank_item_count > 200) {\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TShopGetItemWindow.cpp",
+   "func": "build_list__18TShopGetItemWindow",
+   "orig": "8C1A7034",
+   "label": "ext297_build_list",
+   "edits": [
+    {
+     "find": "shop_messages_rel[0][47], 60);\n        for (i = 0; i < 60; i++) {\n",
+     "replace": "shop_messages_rel[0][47], 200);\n        for (i = 0; i < 200; i++) {\n"
+    },
+    {
+     "find": "        TWindowMenuIconLine_clear_items(list);\n        for (i = 0; i < 60; i++) {\n",
+     "replace": "        TWindowMenuIconLine_clear_items(list);\n        for (i = 0; i < 200; i++) {\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_wipe_items_and_bank",
+   "orig": "8C17F34C",
+   "label": "ext297_char_file_wipe_items_and_bank",
+   "edits": [
+    {
+     "find": "// @addr 8C17F34C _char_file_wipe_items_and_bank\n",
+     "replace": "extern \"C\" void ext297_vider(void);               // phase 297\n// @addr 8C17F34C _char_file_wipe_items_and_bank\n"
+    },
+    {
+     "find": "        memset(char_file_part2->f_11C4, 0, sizeof(char_file_part2->f_11C4));\n    }\n}\n",
+     "replace": "        memset(char_file_part2->f_11C4, 0, sizeof(char_file_part2->f_11C4));\n    }\n    ext297_vider();\n}\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_save_reload_check",
+   "orig": "8C17EC58",
+   "label": "ext297_char_file_save_reload_check",
+   "edits": [
+    {
+     "find": "// @addr 8C17EC58 _char_file_save_reload_check\n",
+     "replace": "extern \"C\" long ext296_sans_banque;               // phase 297\n// @addr 8C17EC58 _char_file_save_reload_check\n"
+    },
+    {
+     "find": "            char_file_image->bank.f_0248 = 0;\n        }\n        char_file_image->data.f_036C = 0;\n",
+     "replace": "            char_file_image->bank.f_0248 = 0;\n            ext296_sans_banque = 1;\n        }\n        char_file_image->data.f_036C = 0;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C15B5E4",
+   "target": "ext297_bank_clear"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B640",
+   "target": "ext297_charger"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B6C4",
+   "target": "ext297_sauver"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B718",
+   "target": "ext297_bank_deposit_item"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B82C",
+   "target": "ext297_bank_get_item"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B8F4",
+   "target": "ext297_bank_get_item_and_amount"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15B9C8",
+   "target": "ext297_bank_remove_item_amount"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BAA0",
+   "target": "ext297_bank_take_item_by_code"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BB2C",
+   "target": "ext297_bank_stack_tool"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BCB0",
+   "target": "ext297_bank_get_deposit_capacity"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BD88",
+   "target": "ext297_bank_compact_and_sort"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BDB4",
+   "target": "ext297_bank_compact"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15BE38",
+   "target": "ext297_bank_has_free_slot"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15C0E8",
+   "target": "ext297_begin"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15C250",
+   "target": "ext297_finish"
+  },
+  {
+   "kind": "detour",
+   "at": "8C15C690",
+   "target": "ext297_open_deposit_item_window"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1A7034",
+   "target": "ext297_build_list"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17F34C",
+   "target": "ext297_char_file_wipe_items_and_bank"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17EC58",
+   "target": "ext297_char_file_save_reload_check"
+  }
+ ]
+}

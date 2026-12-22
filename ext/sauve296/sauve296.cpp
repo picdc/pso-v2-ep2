@@ -95,12 +95,16 @@ extern long vmu_drives[8];                               // 8C2EDB10
 char ext296_ancien[16] = "PSO______SYS";                 // l'ancien nom : lu, jamais écrit
 char ext296_commentaire[16] = "PSOV2.5/MAIN";            // commentaires VMU du nouveau fichier (d'origine PSOV2/MAIN_DATA)
 
-// Image d'origine puis bloc vivant, d'un seul tenant : c'est la zone que reçoit buMakeBackupFileImage.
+// Image d'origine puis copie scellée du bloc, d'un seul tenant : c'est la zone que reçoit buMakeBackupFileImage.
 unsigned long ext296_tampon[(EXT296_IMAGE + EXT296_TAILLE) / 4];
+struct Ext296 ext296_vif;                                // bloc vivant, à part depuis la phase 297
+// Phase 297 : posé par les trois chemins qui vident la banque de l'image écrite (save_enabled == 0). Le bloc écrit part
+// alors sans banque, comme l'image ; le bloc vivant garde la sienne, comme la partie 2.
+long ext296_sans_banque;
 long ext296_conv;                                        // 0 ; 1 lecture de l'ancien fichier ; 2 lu et décodé
 
 struct Ext296 *ext296_ext(void) {
-    return (struct Ext296 *)((unsigned char *)ext296_tampon + EXT296_IMAGE);
+    return &ext296_vif;
 }
 
 unsigned long ext296_crc(const unsigned char *p) {
@@ -207,10 +211,17 @@ void ext296_load(const unsigned char *src) {
 
 // Construction du fichier : image chiffrée puis bloc scellé, d'un seul tenant. Sans image : 0, comme l'original.
 void *ext296_image(void) {
-    struct Ext296 *e = ext296_ext();
+    struct Ext296 *e = (struct Ext296 *)((unsigned char *)ext296_tampon + EXT296_IMAGE);
+    long vide = ext296_sans_banque;
+    ext296_sans_banque = 0;
     if (!char_file_image)
         return 0;
     memcpy(ext296_tampon, char_file_image, EXT296_IMAGE);
+    memcpy(e, &ext296_vif, EXT296_TAILLE);
+    if (vide) {
+        memset(e->banque, 0, sizeof(e->banque));
+        e->banque_n = 0;
+    }
     e->marque = EXT296_MARQUE;
     e->version = EXT296_VERSION;
     e->taille = EXT296_TAILLE;

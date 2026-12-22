@@ -586,3 +586,31 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 - [ ] En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
 - [ ] Coup fort (chute) : recul et relevé, dos à un mur.
 - [ ] Ressenti en jeu : recul dans les couloirs (Grottes, Mines) et contre les boss.
+## Banque à 200 places (phase 297, doc 412)
+
+Images `../scratch/p297/defaut/gdi/disc.gdi` (gc) et
+`../scratch/p297/ep/gdi/disc.gdi`. VMU de test : copie.
+
+| Adresse | gc | ep |
+|---|---|---|
+| tableau, 200 × 0x18 (`_ext297_banque`) | 8CFDF754 | 8CFDC418 |
+| bloc vivant (`_ext296_vif`) : `banque_n` à +0x10, places 61 à 200 à +0x14 | 8CFDE8C4 | 8CFDB584 |
+| nombre / mésètas | 8C4EBC20 / 8C4EBC24 | idem |
+| partie 2 : [8C4EC4E4] +0x244 nombre, +0x24C places 1 à 60 | | |
+
+Autre construction : relire les deux symboles dans `work/…/ext.map`.
+Une place : data1 (12 octets), identifiant (mot), data2 (mot), quantité (u16), présence (u16 = 1).
+
+- [ ] Remplir. **Comptoir fermé** (son ouverture relit la fiche, sa fermeture l'écrit). Écrire k objets : les 60 premiers en
+      partie 2 +0x24C, la suite en bloc +0x14. Exemple d'objet : `00 01 00 00`, 8 zéros, identifiant différent pour chacun
+      (0x00F00000 + k), data2 0, quantité 1, présence 1. Mettre `[8C4EC4E4]+0x244` = min(k, 60) et bloc +0x10 = k.
+      Attendu à l'ouverture du comptoir : 8C4EBC20 = k ; tableau = les k objets dans l'ordre.
+- [ ] k = 61, retirer la **dernière** ligne : l'objet arrive dans le sac, 8C4EBC20 = 60. Fermer : partie 2 +0x244 = 60,
+      bloc +0x10 = 60, bloc +0x14 vide (présence 0).
+- [ ] k = 200 : la liste de retrait défile jusqu'à la 200e ligne, sans ralentir. Déposer une arme : refusé (banque pleine).
+      Retirer la ligne 100, puis déposer une arme : accepté, 8C4EBC20 = 200.
+- [ ] k = 200, sauver, relancer, « CONTINUE », ouvrir le comptoir : 200, mêmes objets. Fichier : `PSO_V25__SYS`, bloc en
+      0x197C, `banque_n` = 200.
+- [ ] Ancien `PSO______SYS` avec des objets en banque, « CONTINUE » : mêmes objets, bloc +0x10 et +0x14 à zéro avant le
+      premier passage au comptoir. À la fermeture, +0x10 = le nombre.
+- [ ] En ligne (newserv) : déposer, retirer, sauver, se reconnecter : même banque.

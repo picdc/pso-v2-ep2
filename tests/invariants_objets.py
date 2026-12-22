@@ -11,7 +11,7 @@ import struct
 import essais as E
 from banc import ARENA, en_flottant, flottant
 from invariants import TAMPON, noms, regle as regle_brute
-from invariants_sauvegarde import BANQUE, BANQUE_M, BANQUE_N, PART2P, origine
+from invariants_sauvegarde import BANQUE_M, BANQUE_N, PART2P, banque_de, origine
 
 PMT, GENERATEUR, TABLE_OBJETS, TABLE_N = 0x8C4EB5A4, 0x8C4EB5A8, 0x8C4794F8, 0x8C4794EC
 EN_QUETE, DEFI, TRICHEUR, REGLES_COMBAT = 0x8C4ED300, 0x8C527F40, 0x8C4EBD54, 0x8C42D95C
@@ -19,7 +19,7 @@ DELTAS, GROUPES_SECTION = 0x8C292F10, 0x8C3288E8      # tekker_delta_values, sec
 JUGE, JUGE_DELTA = 0x8C4ECFA0, 0x8C4ECFA8
 SECTION, NIVEAU, DIFFICULTE = 0x8C4ED0A0, 0x8C4ED0A4, 0x8C4ED0A8                     # paramètres des boutiques
 FAUX, SORTIE, VIDE = ARENA + 0x8000, ARENA + 0x10000, 0xFFFFFFFF
-SAC_MAX, PILE, MESETA_MAX, BANQUE_MAX = 30, 10, 999999, 60
+SAC_MAX, PILE, MESETA_MAX = 30, 10, 999999
 CLASSES = (0x25, 0x2A, 0x31, 0x45, 0x51, 0x52, 0x86, 0x89, 0x8A)                     # métier, race, sexe des 9 classes
 MAG_STATS = 0x1E4                                    # TItemMag : iq, synchro, def, pow, dex, mind (s16), puis 3 octets
 
@@ -387,10 +387,11 @@ def table_des_objets(j):
 
 # ---- banque ----------------------------------------------------------------------------------------------------
 class Banque:
-    """Modèle : 60 places (ItemData, quantité) ou None."""
+    """Modèle : 60 places, 200 depuis la phase 297 (ItemData, quantité) ou None."""
 
     def __init__(self, g):
-        self.g, self.m = g, [None] * BANQUE_MAX
+        self.g, (self.a, self.places) = g, banque_de(g.j)
+        self.m = [None] * self.places
         g("bank_clear")
 
     def place(self, d):
@@ -414,16 +415,23 @@ class Banque:
         d, q = self.m[k]
         self.m[k] = (d, q - n) if empilable(d) and q > n else None
 
+    def octets(self):
+        """Table, nombre et meseta."""
+        return self.g.b.peek(self.a, 24 * self.places) + self.g.b.peek(BANQUE_N, 8)
+
+    def reposer(self, o):
+        self.g.b.poke(self.a, o[:-8]), self.g.b.poke(BANQUE_N, o[-8:])
+
     def egale(self):
         b = self.g.b
         vide = objet() + bytes(4)
         voulu = b"".join(x[0] + struct.pack("<HH", x[1], 1) if x else vide for x in self.m)
-        return b.peek(BANQUE, len(voulu)) == voulu and b.r32(BANQUE_N) == sum(x is not None for x in self.m)
+        return b.peek(self.a, len(voulu)) == voulu and b.r32(BANQUE_N) == sum(x is not None for x in self.m)
 
 
 @regle("BANQUE-2")
 def banque_objets(j):
-    """Déposer et retirer au hasard : 60 objets au plus, piles de 10, rien de perdu ; un retrait défait un dépôt."""
+    """Déposer et retirer au hasard : 60 objets au plus (200 depuis la phase 297), piles de 10, rien de perdu ; un retrait défait un dépôt."""
     g, rng = Jeu(j), random.Random(24)
     q, codes = Banque(g), sorted(pmt().codes)
     outils = [c for c in codes if empilable(c)]
@@ -440,17 +448,17 @@ def banque_objets(j):
             n = rng.randrange(1, place + 1) if place else 1
             if not place and empilable(d) and None in q.m:
                 continue                             # pile pleine : la fenêtre ne dépose rien
-            avant = g.b.peek(BANQUE, 0x5A8)
+            avant = q.octets()
             if (r := g.r("bank_deposit_item", TAMPON, n)) != q.deposer(d, n) or not q.egale():
                 yield f"dépôt de {n} {d[:6].hex()} : rend {r}, banque fausse"
                 return
             if r and k % 4 == 0:                     # retirer ce qu'on vient de poser
                 i = next(i for i, x in enumerate(q.m) if x and (x[0] == d or empilable(d) and x[0][:3] == d[:3]))
-                sauve = g.b.peek(BANQUE, 0x5A8)
+                sauve = q.octets()
                 g("bank_remove_item_amount", i, n)
-                if g.b.peek(BANQUE, 0x5A8) != avant:
+                if q.octets() != avant:
                     yield f"dépôt puis retrait de {d[:6].hex()} : banque changée"
-                g.b.poke(BANQUE, sauve)
+                q.reposer(sauve)
         else:
             i = rng.choice([i for i, x in enumerate(q.m) if x])
             n = rng.randrange(1, q.m[i][1] + 1)
@@ -467,23 +475,23 @@ def banque_objets(j):
             g("bank_compact_and_sort" if k > 200 else "bank_compact")
             pleins = [x for x in q.m if x]
             if k > 200:                              # l'ordre de deux objets de même code n'est pas fixé
-                lu = [g.b.peek(BANQUE + 24 * i, 24) for i in range(len(pleins))]
+                lu = [g.b.peek(q.a + 24 * i, 24) for i in range(len(pleins))]
                 if sorted(lu) != sorted(x[0] + struct.pack("<HH", x[1], 1) for x in pleins) or \
                         [x[:3] for x in lu] != sorted(x[:3] for x in lu):
                     yield "tri : objets changés ou mal rangés"
                 pleins = [(x[:20], x[20]) for x in lu]
-            q.m = pleins + [None] * (BANQUE_MAX - len(pleins))
+            q.m = pleins + [None] * (q.places - len(pleins))
             if not q.egale():
                 yield "tassement : banque fausse"
                 return
     g("bank_clear")
-    for k in range(BANQUE_MAX + 1):                  # pleine : le 61e est refusé
+    for k in range(q.places + 1):                    # pleine : le suivant est refusé
         g.b.poke(TAMPON, objet(0, 1 + k % 12, k // 12))
         r, n = g.r("bank_deposit_item", TAMPON, 1), g.b.r32(BANQUE_N)
-        if (r, n) != ((1, k + 1) if k < BANQUE_MAX else (0, BANQUE_MAX)) or g.r("bank_has_free_slot") != (n < BANQUE_MAX):
+        if (r, n) != ((1, k + 1) if k < q.places else (0, q.places)) or g.r("bank_has_free_slot") != (n < q.places):
             yield f"dépôt {k + 1} : rend {r}, {n} objets"
-    q.m = [(objet(0, 1 + k % 12, k // 12), 1) for k in range(BANQUE_MAX)]
-    for i in (BANQUE_MAX, 99, 0x7FFFFFFF):
+    q.m = [(objet(0, 1 + k % 12, k // 12), 1) for k in range(q.places)]
+    for i in (q.places, q.places + 39, 0x7FFFFFFF):
         if g.r("bank_get_item", i, SORTIE) or g.r("bank_get_item_and_amount", i, SORTIE, SORTIE + 0x20):
             yield f"place {i} lue"
         g("bank_remove_item_amount", i, 1)
@@ -537,7 +545,7 @@ def banque_par_code(j):
     """Une quête retire de la banque le premier objet du code demandé, sans toucher aux autres."""
     g = Jeu(j)
     for k in range(6):
-        Banque(g)
+        q = Banque(g)
         l = [objet(i // 3, 1 + i % 3, 0, ident=i) for i in range(6)]
         for d in l:
             g.b.poke(TAMPON, d)
@@ -547,15 +555,15 @@ def banque_par_code(j):
         if r != 1:
             yield f"{l[k][:3].hex()} : pas trouvé"
         for i, d in enumerate(l):
-            if g.b.peek(BANQUE + 24 * i, 20) != (objet() if i == k else d):
+            if g.b.peek(q.a + 24 * i, 20) != (objet() if i == k else d):
                 yield f"{l[k][:3].hex()} retiré : place {i} fausse"
-        if g.b.r32(BANQUE_N) not in (5, 6):          # d'origine : 6, le compte n'est pas diminué (doc 271)
+        if g.b.r32(BANQUE_N) not in ((5,) if q.places > 60 else (5, 6)):    # d'origine : 6, le compte n'est pas diminué (doc 271)
             yield f"{g.b.r32(BANQUE_N)} objets comptés"
         g.b.poke(TAMPON, objet(0, 60))
         if g.r("bank_take_item_by_code", TAMPON):
             yield "objet absent rendu"
-    Banque(g)
-    g.b.poke(BANQUE + 24 * (BANQUE_MAX - 1), objet(0, 2) + b"\0\0\1\0")                 # la dernière place compte, pas la suivante
+    q = Banque(g)
+    g.b.poke(q.a + 24 * (q.places - 1), objet(0, 2) + b"\0\0\1\0")                 # la dernière place compte, pas la suivante
     g.b.poke(TAMPON, objet(0, 2))
     if g.r("bank_take_item_by_code", TAMPON) != 1 or g.r("bank_take_item_by_code", TAMPON):
         yield "dernière place : objet pas trouvé, ou trouvé deux fois"

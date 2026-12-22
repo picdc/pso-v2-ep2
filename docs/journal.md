@@ -1278,3 +1278,11 @@ Doc : `docs/dc/421-recul-joueur.md`. Module `ext/regles301` : quatre mots des mi
 - Banc : 9,9 unités par coup, comme le GC (Booma, Savage Wolf). Obstacle non traversé.
 - Cadence du Booma en Ultimate : 42 → 53 trames ; GC 102, même départ. Seconde cause trouvée : invincibilité après un coup, 30 trames
   sur DC en Ultimate, 60 sur GC hors ligne. Essai en mémoire à 60 : 103. Règle à proposer, pas codée.
+## Phase 297 — Banque à 200 places (2026-12-22)
+
+Doc : `docs/dc/412-banque-200.md`. Code : `ext/banque297/` (19 détours), ajouts à `ext/sauve296`. Test : `tests/test_banque297.py`.
+- Tableau de 200 places dans l'extension. Places 1 à 60 dans l'image d'origine, 61 à 200 dans le bloc de la phase 296.
+- Sauvegarde coupée, fiche vidée, fichier converti, bloc refait : les deux moitiés restent d'accord. Nombre recompté à la lecture.
+- Quête (8C15BAA0) : le compte faux du doc 271 est corrigé, et l'objet pris ne revient plus au comptoir suivant.
+- Liste de retrait de 200 lignes, mesurée : 34 688 octets de tas (11 744 avant). Elle tient.
+- Images : gc 3c73d548… (marge 126 976), ep 59216633… (marge 140 096), « contrôle : OK ». Pas vu en jeu.

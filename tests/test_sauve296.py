@@ -96,7 +96,7 @@ class Manifeste(unittest.TestCase):
             a = ["build", *argv, "--work", "x"]
             s.configure(None, Z, a)
             self.assertEqual(a, ["build", "--work", "x"])
-            self.assertEqual(Z.INCLUDES, [s.EXT] if want else [])
+            self.assertEqual(Z.INCLUDES, [s.EXT, *s.SUITE] if want else [])
         with self.assertRaises(SystemExit):
             s.configure(None, Z, ["--sauvegarde", "v3"])
         src = (REPO / "tools" / "dc" / "image260.py").read_text(encoding="utf-8")
@@ -287,7 +287,7 @@ class Banc296(unittest.TestCase):
             E.preparer(b, 0)
             return b
         cls.j = I.Appel(neuve(), (), neuve)
-        cls.vivant = sym["_ext296_tampon"] + IMAGE
+        cls.vivant = sym["_ext296_vif"]
 
     def test_format(self):
         """L'image de la phase écrit PSO_V25__SYS sur 20 blocs, avec bloc d'extension ; l'original, PSO______SYS sur 15."""

@@ -48,11 +48,11 @@ def fiche(p):
 
 
 def vivant(p, carte):
-    """Bloc vivant en mémoire (_ext296_tampon + 0x16FC, adresse lue dans ext.map de la construction)."""
+    """Bloc vivant en mémoire (_ext296_vif depuis la phase 297, adresse lue dans ext.map de la construction)."""
     if not carte:
         return None
-    a = next(int(l.split()[0], 16) for l in pathlib.Path(carte).read_text().splitlines() if l.split()[1:2] == ["_ext296_tampon"])
-    return p.lire(a + IMAGE, EXT_T)
+    a = next(int(l.split()[0], 16) for l in pathlib.Path(carte).read_text().splitlines() if l.split()[1:2] == ["_ext296_vif"])
+    return p.lire(a, EXT_T)
 
 
 def partie(gdi, vmu, nom, ecran, carte, sauver=True, vmu2=None):

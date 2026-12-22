@@ -1,0 +1,35 @@
+{
+ "name": "zone307",
+ "comment": "Phase 307 (docs/dc/427-decors.md) : décors d.dat de la zone 0x12.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "decor307.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TSetManager.cpp",
+   "func": "map_d_dat_sets_load",
+   "orig": "8C09D8D8",
+   "label": "ext307_sets_load",
+   "edits": [
+    {
+     "find": "// @addr 8C09D8D8 _map_d_dat_sets_load\n",
+     "replace": "extern \"C\" long ext307_load(long variant);   // phase 307\n// @addr 8C09D8D8 _map_d_dat_sets_load\n"
+    },
+    {
+     "find": "    char name[32];\n    SetDataVariant *v = set_data_table_entries[a].variants;\n",
+     "replace": "    char name[32];\n    if (a == 0x12)\n        return ext307_load(b);\n    SetDataVariant *v = set_data_table_entries[a].variants;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C09D8D8",
+   "target": "ext307_sets_load"
+  }
+ ]
+}

@@ -1534,3 +1534,11 @@ Doc : `docs/dc/437-pnj-image-commune.md`. Spec : `specs/317-pnj-image/spec.md`. 
 - Atomiseur du PNJ hors quête : la règle 29 donne la moitié des PV, Ultimate compris. Doc 290 corrigé.
 - Flycast : Reverser et Moon Atomizer relèvent un PNJ mort ; le PNJ relève le joueur ; réserve refaite en ville ; arme gardée.
 - Pas vu en jeu : ExpShare ; un PNJ qui court de loin.
+
+## Phase 307 — Décors des cartes de l'épisode 2 (2026-12-23)
+
+Doc : `docs/dc/427-decors.md`. Spec : `specs/307-decors/spec.md`. Demande de la coordination, suite du doc 426.
+- Les `map_*d.dat` du GC sont chargés dans la zone 0x12 : particules, lumières, sons, radar, quelques objets. 24 fichiers.
+- Le radar ne montre une salle qu'une fois visitée, comme sur GC (comparé dans Dolphin).
+- Tas : 197 Ko libres au pire (q201, étage 16). TA et cadence inchangés. Quêtes identiques à l'octet. Extension : 960 octets.
+- Laissés : rais de lumière (0x85, modèle à charger), brouillards (0x07), poissons et autres classes absentes du DC.

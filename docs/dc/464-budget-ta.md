@@ -89,3 +89,4 @@ Pire vue de chaque carte, volume rangé à l'écran divisé par 0x10F700. « Ava
 - Une position choisie au hasard peut tomber hors du chemin : les vues du balayage ne sont pas toutes atteignables en jeu.
 - **Rien n'est mesuré sur console.** Le volume vient du modèle de la phase 316. Le témoin `--temoin-ta` tranchera.
 - Le brouillard court change l'aspect : on voit moins loin que sur GameCube (fin à 700 ou 800, contre 1000 à 3000).
+- La phase 317 (PNJ dans l'image commune) a été faite en parallèle. Elle ne touche que `image260.py` ; aucun conflit au rebase de la 307.

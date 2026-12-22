@@ -1,0 +1,124 @@
+{
+ "name": "quest248",
+ "comment": "Phase 248 (docs/dc/363-quete-q201-traduction.md) : opcodes neufs F8BD..F8C4 pour q201 (pile, flottants, présence des joueurs, p_dead par registre).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest248.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C3243B0",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8BD : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243B4",
+   "expect": "00000000",
+   "target": "ext248_op_push",
+   "comment": "opcode F8BD : push"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243B8",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8BE : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243BC",
+   "expect": "00000000",
+   "target": "ext248_op_pop",
+   "comment": "opcode F8BE : pop"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243C0",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8BF : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243C4",
+   "expect": "00000000",
+   "target": "ext248_op_ftoi",
+   "comment": "opcode F8BF : ftoi"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243C8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8C0 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243CC",
+   "expect": "00000000",
+   "target": "ext248_op_fadd",
+   "comment": "opcode F8C0 : fadd"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243D0",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8C1 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243D4",
+   "expect": "00000000",
+   "target": "ext248_op_faddi",
+   "comment": "opcode F8C1 : faddi"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243D8",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8C2 : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243DC",
+   "expect": "00000000",
+   "target": "ext248_op_fsubi",
+   "comment": "opcode F8C2 : fsubi"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243E0",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8C3 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243E4",
+   "expect": "00000000",
+   "target": "ext248_op_players",
+   "comment": "opcode F8C3 : players"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243E8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8C4 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3243EC",
+   "expect": "00000000",
+   "target": "ext248_op_p_dead_reg",
+   "comment": "opcode F8C4 : p_dead, joueur dans un registre"
+  }
+ ]
+}

@@ -376,3 +376,11 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
       (menu, quitter), recharger le personnage. Attendu : l'arme est là, nom « PSOGC » en rouge (rang S), fiche « ???? »
       (ATP 0, 276 la remplira), pas de plantage. Même essai avec 8D (AXE) : idem. Avec 8E : « ???? » sans nom rouge.
       _Agent, Flycast, 2026-12-22 : 0x89 écrit, sauvé, rechargé ; « PSOGC ???? » en liste d'équipement, « Cannot Equip », pas de plantage. 8D et 8E non vus._
+
+## q201 « Dream Messenger » (phase 248, doc 363)
+
+- [ ] Opcodes GC laissés sans effet au DC : F8DB (trajet de caméra, 2), F8C7, F8C8, F8DA, F8DD, F8F1 (1 chacun), F91B et F91C
+      (6 et 5, autour des scènes), F94C (particule sur une entité). Vérifier en jeu qu'aucun ne bloque la quête.
+- [ ] Flottants (F8BF à F8C2) : le compteur par pas de 0,1 et 0,2 (étiquettes vers 0x6C9E du GC) mène aux bonnes branches.
+- [ ] `sync_register2` du Labo : le GC empile une valeur (0 ou 1), le DC lit son 2e argument comme un numéro de registre.
+      Hors ligne, voir si l'envoi revient en local ; sinon, effet nul des deux côtés (relevé en phase 248, non changé).

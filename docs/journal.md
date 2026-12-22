@@ -981,3 +981,10 @@ Doc : `docs/dc/395-armes-rang-s-socle.md`. `tools/dc/srank275.py`, lié toujours
 borne, `weapon_create_funcs` copiée ; aucun détour. Encodage v2 inchangé : aller-retour exact sous qemu. Un Ver.2 non
 patché voit une arme « ???? » du genre. L'image `ep` n'est plus celle de la 260 : contrôle « ep = 260 + rang S ». Test :
 `tests/test_srank275.py`.
+
+## Phase 248 — q201 « Dream Messenger » : traduction (2026-12-22)
+
+Doc : `docs/dc/363-quete-q201-traduction.md`. Code : `tools/dc/quest216.py`, `ext/quest248/`. Tests : `tests/test_quest248.py`.
+- Décodage par étiquettes : 6 blocs de données recopiés. Labo inchangé à l'octet près.
+- 36 opcodes GC : traduits, ou opcodes neufs F8BD..F8C4 (pile, flottants, joueurs, p_dead par registre), ou sans effet (visuels).
+- q201 : 34 000 octets DC, 5 761 instructions. Branchement dans l'image : phase 249.

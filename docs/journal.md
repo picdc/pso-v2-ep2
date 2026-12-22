@@ -1263,3 +1263,14 @@ hors dépôt (`../scratch/p310/`).
   271 à 273 en gc et en ep ; bloc des règles à 01 après une quête.
 - Défauts notés, non corrigés : règle 17 (mésètes perdus à la mort, `player_mark_dead`), règle 21 (1 PV après la
   poupée sur une vraie mort). À vérifier : Rabarta 16 à 30 plus faible que le 15 (données du GC). Tempest non conclu.
+
+## Phase 312 — Campagne d'essais automatiques, suite (2026-12-22)
+
+Doc : `docs/dc/432-campagne-essais-2.md`. Spec : `specs/312-campagne-essais-2/spec.md`. Images gc et ep de `zone249.py`
+(master 7cea5d0), hors dépôt (`../scratch/p312/`). Aucun changement du jeu ni des outils.
+- Vus par le vrai chemin : règle 1 au salon (newserv local), règle 2 par la réanimation, règle 16 (rare tombée de caisses
+  en quête), écrans du tekker, de « Use » et de la boutique (18, 19, 20, 25), 272 par le menu (gc et ep), portée du
+  PARASOL (273), 6-2 échouée après une mort (r253), spéciaux de rang S k = 0 à 4, stats de rang S gc et ep, carte en grand.
+- Défaut noté, non corrigé : règle 3 (Lieux) sans effet au vrai lancer, la liste de cibles d'Anti 2 est vide
+  (8C0AF604). À vérifier : carte en grand refusée au Labo.
+- Correction du doc 430 : Tempest marche (doc 399, phase 294) ; la 310 n'avait pas d'attaque spéciale dans la palette.

@@ -226,6 +226,44 @@ def float_closure(ins, regs):
                 out |= {a, b}
                 grew = True
     return out
+
+
+def routine(ins, labels, label):
+    """Instructions atteintes depuis une étiquette, sans entrer dans les appels."""
+    rank, todo, seen = {at: k for k, (at, _o, _a) in enumerate(ins)}, [label], set()
+    while todo:
+        n = todo.pop()
+        k = rank.get(labels[n]) if n < len(labels) else None
+        while k is not None and k < len(ins) and k not in seen:
+            seen.add(k)
+            _at, op, a = ins[k]
+            if op in (0x28, 0x2C, 0x2D, 0x2E, 0x2F) or 0x30 <= op <= 0x3F:      # jmp, jmp_*, jmpi_* : étiquette en dernier
+                todo.append(a[-1])
+            elif op == 0x40:                                                   # switch_jmp
+                todo += a[1]
+            if op in (0x01, 0x28, 0x40):
+                break
+            k += 1
+    return [ins[k] for k in sorted(seen)]
+
+
+def float_arguments(ins, labels, regs):
+    """Registres empilés pour va_call dont la fonction appelée fait un flottant (r1..rn) : même représentation que l'argument.
+    Phase 324 (doc 443 §10) : les travellings de q222 passaient l'entier de r219..r224 à fsub, la caméra devenait NaN."""
+    out, args, known = set(), [], {}
+    for _at, op, a in ins:
+        if op in PUSH:
+            args.append((op, a[0]))
+            continue
+        if op == 0x07:
+            if a[0] not in known:
+                body = routine(ins, labels, a[0])
+                known[a[0]] = float_closure(body, float_registers(body))
+            out |= {r for k, (push, r) in enumerate(args) if push == 0x48 and k + 1 in known[a[0]]}
+        args = []
+    return set(regs) | out
+
+
 # Opcodes du GC sans équivalent : traduction (rapport « remplacés » ou « retirés »)
 REPLACED = {0xF904: "leti (valeur arrondie)", 0xF8D6: "F1 leti_fixed_camera", 0xF8D8: "F2 default_camera_pos1",
             0xF930: "5A window_msg (texte seul)", 0xF923: "F8BC get_player_room (ext/zone216)",
@@ -699,7 +737,7 @@ def translate(q, dc_formats, end_flag=None):
     success = None
     bubble = asked(ins)
     floors = floor_letis(ins, starts)
-    fregs = float_closure(ins, float_registers(ins))
+    fregs = float_closure(ins, float_arguments(ins, q.labels, float_registers(ins)))
     dblocks = sorted(getattr(q, "data", {}).items())
     t.data = []                      # (offset DC, longueur) des blocs de données recopiés
     for at, op, args in ins:

@@ -55,6 +55,15 @@ class Traducteur(unittest.TestCase):
         with self.assertRaises(SystemExit):
             translate(GC().label(0).raw(0x48, 99, 0x4A, 60, 0xF8, 0xD7, 0x01))
 
+    def test_argument_flottant(self):
+        """fleti d'un registre passé par va_call à une fonction flottante : bits du flottant ; à une fonction entière : arrondi."""
+        def code(callee):
+            g = GC().label(0).raw(0xF9, 0x04, 219, F(-491.0), 0x05, 0x48, 219, 0x07, W(1), 0x06, 0x01)
+            return bytes(translate(g.label(1).raw(*callee, 0x01)).code)
+        self.assertIn(bytes([0x09, 219]) + L(FB(-491.0)), code([0xF9, 0x0A, 1, 2]))
+        self.assertIn(bytes([0x09, 219]) + L(FB(-491.0)), code([0x08, 3, 1, 0xF9, 0x0A, 3, 4]))
+        self.assertIn(bytes([0x09, 219]) + L(-491 & 0xFFFFFFFF), code([0x08, 3, 1]))
+
     def test_repliques_en_donnees(self):
         """npc_text_id : le texte visé est un bloc de données, même s'il se décode (« ( » : jmp)."""
         g = GC().label(0).raw(0xF8, 0xDC, 105, 60, W(1), 0x01).label(1).raw(0x01, 0x00, 0xFE, 0x00).label(2).raw(0x01)

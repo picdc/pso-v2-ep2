@@ -10,6 +10,7 @@ q201, toujours visibles. Sources : quêtes de newserv (events q216, q239 ; vr q4
 import contextlib
 import importlib.util
 import pathlib
+import struct
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -26,7 +27,7 @@ def _load(name):
 
 zone249 = _load("zone249")
 zone217, zone216, zone154, zone144 = zone249.zone217, zone249.zone216, zone249.zone154, zone249.zone144
-quest216, zone167, zone190 = zone249.quest216, zone249.zone167, zone249.zone190
+quest216, zone167, zone190, zone219 = zone249.quest216, zone249.zone167, zone249.zone190, zone249.zone219
 npc313 = _load("npc313")
 zone184, zone152, zone175, zone182 = zone217.zone184, zone217.zone152, zone217.zone175, zone217.zone182
 
@@ -37,7 +38,10 @@ TOWER = (17, zone184.MAP)                                 # variante de la Tour 
 LIST = {216: ("events", "event216", {0: 1, 9: 5, 16: 27}),
         239: ("events", "event239", {0: 1, 5: 0, 6: 0, 7: 0, 8: 0, 16: 27}),
         494: ("vr", "vr494", {0: 1, 2: 11, 3: 14, 5: 3, 6: 2, 7: 4, 8: 0, 9: 5, 10: 19, 16: 27, 17: 17})}
-ORDER = [216, 239]                                        # phase 313 : q494 hors de l'image (doc 433 §4 : départs, objets, Tour)
+ORDER = [216, 239]                                        # dans l'image
+# Phase 314 (doc 434) : q494 se construit (départs, objets, Tour) et se charge dans Flycast, mais la Jungle Est (étage 7) n'a
+# que 15 Ko de tas libre (seuil 150 Ko) : hors de l'image en attendant la décision (classes Ep1 en quête, doc 434 §5).
+PENDING = [494]
 # PNJ du Labo de ces quêtes absents des tables des phases 194, 216, 249 : types de l'épisode 1, mêmes codes au DC (MaleOld 0x0D,
 # MaleTall 0x0E, Governor 0x1B, CloakRoom 0x1D, Expert 0x1E, Secretary 0x20) ; 0xFE comme dans les autres salles (0x1D).
 NPCS = {(0x0D, 30): 0x0D, (0x0D, 40): 0x0D, (0x0E, 30): 0x0E, (0x0E, 40): 0x0E, (0x0E, 10): 0x0E, (0xFE, 50): 0x1D,
@@ -50,25 +54,42 @@ LAST = zone249.name()                                     # event201 : les trois
 KEEP_313 = [0x0024, 0x000C]
 # Retirés avant les règles : décor sans effet sur le script.
 SKIP_313 = {0x0001: "TObjParticle (effet ; numéros de particule du GC, non vérifiés au DC)", 0x0085: "TKomorebi, rayons de soleil (décor de la Forêt)", 0x0220: "TObjFish (décor, classe du GC seulement)"}
+# Phase 314 (doc 434), q494. Gardés : 0xDE TODummyKeyCave01 (Vaisseau ; témoin d'interrupteur, base de la table de la zone 0x12,
+# 8C263648 ; hors des zones 1 à 10, 16 et 17 il n'a pas de modèle et ne se dessine pas, il garde son son), 0x20F
+# TOTrapChainSawDamage (CCA ; ext184_saw_create, modèle de la scie 0x210 de la CCA, ext163).
+KEEP_314 = [0x00DE, 0x020F]
+SKIP_314 = {0x0225: "TOMekaFish00, poisson mécanique (décor, classe du GC seulement)",
+            0x0226: "TOMekaFish01, poisson mécanique (décor, classe du GC seulement)"}
+KEEP = KEEP_313 + KEEP_314
+GC = None                                                 # dossier des fichiers du GC (configure) : départs du jeu libre
+
+
+def tower_rules():
+    """Tour (étage 0x11, q494) : règles des quêtes de la Tour (zone184.rules) ; téléporteurs selon leur param4, comme au jeu
+    libre (zone190.warp_rule) ; sphères 0x15, capsules et terminaux comme en jungle (règles de zone217.Rules, en cours)."""
+    warp, boss = zone190.warp_rule(TOWER[0])
+    quest = {t: zone152.OBJECTS[t] for t in (zone217.CAPSULE, zone217.COMPUTER) if t in zone152.OBJECTS}
+    return {**zone184.rules(), **quest, zone216.QUEST_COL_A: (zone216.QUEST_COL_A, "keep"), 0x0201: (0x0002, warp),
+            0x0019: (0x0002, boss)}
 
 
 @contextlib.contextmanager
 def patched():
     """Le temps d'une quête : cartes 27 (Côte de nuit) et 17 (Tour), étages du GC tels quels (pas de renvoi 0x10 -> 15),
-    clés TOKeyCave01 gardées à l'étage de règles 9 (comme q201)."""
-    old_maps, old_floor, old_rules = dict(zone217.MAPS), zone217.gc_floor, zone190.rules
+    clés TOKeyCave01 gardées à l'étage de règles 9 (comme q201) ; téléporteurs vers la Tour (étage 0x11) admis."""
+    old_maps, old_floor, old_rules, old_ready = dict(zone217.MAPS), zone217.gc_floor, zone190.rules, zone190.READY
     old_cls, old_skip = zone217.Rules, dict(zone217.SKIPPED)
 
     class Rules313(old_cls):
-        """Règles de zone217.Rules, plus KEEP_313 (Temple, Vaisseau, jungle) et le terminal au Temple et au Vaisseau."""
+        """Règles de zone217.Rules, plus KEEP (Temple, Vaisseau, jungle) et le terminal au Temple et au Vaisseau."""
         def __enter__(self):
             super().__enter__()
             self.r313 = [(m, m.RULES) for m in (zone175, zone182)]
             for m in (zone175, zone182):
-                m.RULES = {**m.RULES, **{t: (t, "keep") for t in KEEP_313},
+                m.RULES = {**m.RULES, **{t: (t, "keep") for t in KEEP},
                            zone217.COMPUTER: (zone217.COMPUTER, zone217.computer_rule(self.labels))}
-            self.o313 = {t: zone152.OBJECTS.get(t) for t in KEEP_313}
-            zone152.OBJECTS.update({t: (t, "keep") for t in KEEP_313})
+            self.o313 = {t: zone152.OBJECTS.get(t) for t in KEEP}
+            zone152.OBJECTS.update({t: (t, "keep") for t in KEEP})
             return self
 
         def __exit__(self, *a):
@@ -81,12 +102,13 @@ def patched():
                     zone152.OBJECTS[t] = v
             return super().__exit__(*a)
     zone217.Rules = Rules313
-    zone217.SKIPPED.update(SKIP_313)
+    zone217.SKIPPED.update({**SKIP_313, **SKIP_314})
+    zone190.READY = old_ready | {TOWER[0]}
     zone217.MAPS[zone249.VARIANT] = zone249.MAP[1]
     zone217.MAPS[TOWER[0]] = TOWER[1]
     zone217.gc_floor = lambda floor: floor
     zone190.rules = lambda floor: ({**old_rules(floor), zone249.KEY: (zone249.KEY, "keep")} if floor == zone249.RULE
-                                   else old_rules(floor))
+                                   else tower_rules() if floor == TOWER[0] else old_rules(floor))
     try:
         yield
     finally:
@@ -95,6 +117,7 @@ def patched():
         zone217.SKIPPED.update(old_skip)
         zone217.gc_floor = old_floor
         zone190.rules = old_rules
+        zone190.READY = old_ready
         zone217.MAPS.clear()
         zone217.MAPS.update(old_maps)
 
@@ -109,13 +132,47 @@ def script(n, fmts, say):
     return q, blocks, t, floors
 
 
-def quest(n, rom, mapdir, say):
+def free_starts(var, S):
+    """Départs (TObjPlayerSet, genre 0) du premier jeu de placements du jeu libre de la variante (même carte)."""
+    where = {v0 + m: f for f, (v0, maps) in {**zone190.MAPS, **zone219.zone199.FLOORS}.items() for m in range(len(maps))}
+    if var not in where:
+        raise SystemExit(f"variante {var} : aucun jeu libre où prendre un départ")
+    f, m = where[var], var - {**zone190.MAPS, **zone219.zone199.FLOORS}[where[var]][0]
+    name = zone190.gc_table((pathlib.Path(GC) / zone190.GC_TABLE).read_bytes())[f][m][0][0]
+    o = S[name + "o.dat"]
+    out = [o[i:i + 0x44] for i in range(0, len(o) - 0x43, 0x44)
+           if struct.unpack_from("<H", o, i)[0] == 0 and struct.unpack_from("<i", o, i + 0x34)[0] == 0]
+    if not out:
+        raise SystemExit(f"{name} : aucun départ")
+    return name, out
+
+
+def with_starts(n, blocks, floors, S, say):
+    """Étages sans départ (q494 : le script place le joueur, set_player_start_position) : départs du jeu libre de la même
+    carte ajoutés, pour la chaîne (zone190.convert) et en secours si le script n'a rien posé."""
+    out = dict(blocks)
+    for f, var in sorted(floors.items()):
+        o = blocks.get((1, f))
+        if not f or o is None:
+            continue
+        if any(struct.unpack_from("<H", o, i)[0] == 0 and struct.unpack_from("<i", o, i + 0x34)[0] == 0
+               for i in range(0, len(o) - 0x43, 0x44)):
+            continue
+        name, recs = free_starts(var, S)
+        out[(1, f)] = o + b"".join(recs)
+        say(f"q{n} étage {f} : aucun départ ; {len(recs)} départs du jeu libre ({name}) ajoutés")
+    return out
+
+
+def quest(n, rom, mapdir, say, S=None):
     """{chemin: octets} d'une quête (.dat, .bin des 5 langues) ; Quest GC."""
     _f, nm, _w = LIST[n]
     q, blocks, t, floors = script(n, zone144.op_formats(rom), say)
     kept = {f: v for f, v in floors.items() if not f or (1, f) in blocks}
     if kept != floors:                                   # q494 désigne l'étage 16 sans y rien placer : sans bloc au .dat
         say(f"q{n} : étages désignés sans placements, laissés hors du .dat : {sorted(set(floors) - set(kept))}")
+    if S is not None:
+        blocks = with_starts(n, blocks, kept, S, say)
     with patched():
         dat = zone217.quest_dat(n, blocks, kept, mapdir, t.labels, say)
     title, short, long_ = zone216.dc_texts(q)
@@ -156,7 +213,7 @@ def quest_files(base):
         add, rep = base(S, iso, rom, mapdir, say)
         done = []
         for n in ORDER:
-            more, q = quest(n, rom, mapdir, say)
+            more, q = quest(n, rom, mapdir, say, S)
             if set(more) & (set(add) | set(iso.files)):
                 raise SystemExit(f"q{n} : fichier déjà présent")
             add.update(more)
@@ -205,6 +262,8 @@ def check_quest(base):
 
 
 def configure(work, gc=None):
+    global GC
+    GC = gc
     zone154.INCLUDES.append(EXT)
     npc313.configure(zone154, work)                       # phase 313 : Rappy PNJ (0x45)
     for k, v in NPCS.items():

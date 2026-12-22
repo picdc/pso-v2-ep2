@@ -1274,3 +1274,14 @@ Doc : `docs/dc/433-quetes-cote-de-nuit-image.md`. Spec : `specs/313-quetes-cote-
 - Labo et q201 identiques à l'octet (123 fichiers comparés à l'image de master). Extension +1 920 octets (marge 138 944).
 - Flycast : menu, scènes du Labo, Rappys créés et visibles (q216), vagues de PNJ en Montagne (q239). Pas de plantage.
 - q494 : pas entrée. Départs absents sur 7 étages, objets de 4 types, étage 17 inconnu de la chaîne ; proposé en phase à part.
+
+## Phase 314 — q494 : construite et chargée, hors de l'image pour le tas (2026-12-22)
+
+Doc : `docs/dc/434-q494-image.md`. Spec : `specs/314-q494-image/spec.md`.
+- Départs pris au jeu libre de la même carte (étages 2, 3, 5 à 9) ; 0xDE (témoin d'interrupteur) et 0x20F (scie) gardés ;
+  0x225, 0x226 (poissons mécaniques, décor) retirés ; étage 0x11 (Tour) admis. Règles le temps de la quête seulement.
+- Scie 0x20F hors de la Tour : table de méthodes vide, la console redémarrait à la CCA. Corrigé (`ext/zone184`).
+- Flycast : menu, Labo, neuf étages chargés sans plantage. Tas libre au chargement : 15 Ko à la Jungle Est (étage 7),
+  236 Ko à 1,1 Mo ailleurs. Seuil 150 Ko : q494 hors de l'image (`quest320.PENDING`).
+- Proposé : étendre la phase 197 (classes Ep1 selon les placements) aux quêtes de la zone 0x12. Décision attendue.
+- Image : Labo, q201, q216, q239 et menus identiques à la 313 ; seule l'extension change (marge 138 944, inchangée).

@@ -51,7 +51,6 @@ Les pièges ont été créés par un appel direct à 8C0FE5BC : le personnage d'
 - Règle 11 : −47,7 % au lieu de −39 % (puissance 29). Règle 13 : perte par unité, Ranger, autre joueur, monstre.
 - Pas de relevé Dolphin : formules et tables lues dans le code du GC.
 
-## 6. Reste du lot
+## 6. Suite du lot
 
-Gel et choc reçus d'un ennemi (règles 15 et 30), dans 8C047E80. Le lot R2 y retouche deux mots (8C047F98, 8C0480A0) : cette fonction ne
-sera pas recompilée, seulement retouchée sur place.
+Gel et choc reçus d'un ennemi (règles 15 et 30) : phase 353, doc 463.

@@ -1,0 +1,54 @@
+{
+ "name": "regles353",
+ "comment": "Phase 353 (docs/dc/463-gel-choc.md) : règles GC 15 (gel) et 30 (choc). receive_attack (8C047E80) n'est pas détournée : deux mots seulement.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles353.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+   "func": "inflict_shock__10TObjActionFv",
+   "orig": "8C046F74",
+   "label": "ext353_inflict_shock",
+   "edits": [
+    {
+     "find": "// @addr 8C046F74 inflict_shock__10TObjActionFv\n",
+     "replace": "extern \"C\" long ext353_can_shock(void *e);   // phase 353\nextern \"C\" long ext353_shock_frames(void);\n// @addr 8C046F74 inflict_shock__10TObjActionFv\n"
+    },
+    {
+     "find": "    if ((attribute_flags & 4) && !(entity_flags & 0x1000000)) {\n",
+     "replace": "    if (ext353_can_shock(this)) {\n"
+    },
+    {
+     "find": "        status[1].type = 3;\n        status[1].frames = 210;\n",
+     "replace": "        status[1].type = 3;\n        status[1].frames = ext353_shock_frames();\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C048540",
+   "expect": "8C04ADF8",
+   "target": "ext353_freeze_roll",
+   "comment": "receive_attack, cas 2 : tirage du gel (règle 15)"
+  },
+  {
+   "kind": "word",
+   "at": "8C048728",
+   "expect": "8C04ADF8",
+   "target": "ext353_shock_roll",
+   "comment": "receive_attack, cas 3 : tirage du choc (règle 30)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C046F74",
+   "target": "ext353_inflict_shock",
+   "comment": "inflict_shock (règle 30)"
+  }
+ ]
+}

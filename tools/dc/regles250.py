@@ -25,7 +25,7 @@ CORE = EXT / "core.json"
 DOC = EP2 / "docs" / "dc" / "370-regles-gc.md"
 LIEUX, OBJETS = range(0, 16), range(16, 32)
 # Modules des règles, liés après le bloc (un dossier ext/NOM/core.json chacun).
-MODULES = ["regles251", "regles252", "regles253", "regles255", "regles288", "regles289", "regles290", "regles291", "regles301", "regles303", "regles350", "regles325", "regles352"]   # regles254 : inclus par ext/items176 (cas 6 de 8C1C93B8)
+MODULES = ["regles251", "regles252", "regles253", "regles255", "regles288", "regles289", "regles290", "regles291", "regles301", "regles303", "regles350", "regles325", "regles352", "regles353"]   # regles254 : inclus par ext/items176 (cas 6 de 8C1C93B8)
 USE = re.compile(r"\bregle\(\s*([^)\s]*)\s*\)")
 
 

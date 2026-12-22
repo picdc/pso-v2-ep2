@@ -1487,3 +1487,10 @@ Doc : `docs/dc/445-techniques-fin.md`. Spec : `specs/326-techniques-fin/spec.md`
 - 8C047E80 n'est ni recompilée ni détournée : un mot (8C047F98) et une constante (8C0480A0).
 - Dolphin contre Flycast : Foie et Grants, mêmes dégâts et mêmes PT.
 - Vu en passant, pas porté : les soins ajoutent MST/2 sur GC, la MST entière au Ver.2.
+
+## Phase 353 — Gel et choc : règles 15 et 30 (2026-12-22)
+
+Doc : `docs/dc/463-gel-choc.md`. Spec : `specs/353-gel-choc/spec.md`. Fin du lot R5 du doc 450.
+- Chance de 75 % moins la résistance, contre un ennemi. Le choc touche aussi les humains, 300 images. Hors ligne seulement.
+- Deux mots changés dans 8C047E80, sans la détourner ; 8C046F74 recompilée.
+- Reste : un vrai coup de monstre, vu en jeu.

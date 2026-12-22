@@ -811,3 +811,9 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Vraie FOnewearl et vraie FOmarl : le menu des techniques affiche les coûts du GC (Foie 30 : 42, Grants 30 : 76).
 - [ ] Un monstre qui lance une technique fait les mêmes dégâts qu'avant.
 - [ ] Jouer une force au niveau 30 : dire si les PT manquent.
+
+## Gel et choc, règles 15 et 30 (phase 353, doc 463)
+
+- [x] Agent, Flycast : choc d'un humain par appel direct (éclairs, icône, attaque bloquée, guérison).
+- [ ] Coups de glace et de foudre reçus d'un monstre, sans résistance puis avec 75 ou plus. Dire si c'est trop dur.
+- [ ] Marcher pendant le choc.

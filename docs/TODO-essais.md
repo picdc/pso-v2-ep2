@@ -512,3 +512,11 @@ Image commune (zone249, gc ou ep). Faire une copie de la VMU avant l'essai : l'a
 - [ ] « NEW GAME » sur une VMU qui a l'ancien fichier : le nouveau fichier est créé à la première sauvegarde ; l'ancien reste.
       _Agent, Flycast, image gc, 2026-12-22 : conversion, ancien identique à l'octet, rechargement, VMU pleine (A1 et A2) :
       bons (doc 411 §8). Pas vus : console réelle, disque d'origine sur la carte convertie, « NEW GAME »._
+
+## Côte de nuit : q216, q239, q494 (phases 320 à 322, docs 440 à 442)
+
+Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/quest320.py`. Restera à voir :
+- [ ] q216, q239, q494 au menu du comptoir, étage chargé, première scène.
+- [ ] Offsets supposés : section ID (+0x814), niveau (+0xC18) ; invincibilité de F8D1 (minuteur +0x5C8).
+- [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
+- [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.

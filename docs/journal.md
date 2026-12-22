@@ -1229,3 +1229,18 @@ calculé). L'écart vient du joueur touché : sur GC, les phases « coup léger 
 (≈ 8 unités par coup), et le Booma doit le rejoindre ; sur DC, elles ne déplacent jamais le joueur, et un contact annule la
 vitesse. Vu sans aucune écriture du banc. Proposition : règle générale du recul (bloc 5 à 15), pas codée.
 Outil : `tests/jeu/cadence300.py` ; Dolphin permis sur :94 à :99 ; banc : `--ecran-gc`.
+
+## Phase 320 — q216 « Singing by the beach » : traduction (2026-12-22)
+
+Doc : `docs/dc/440-quete-q216.md` (partie commune aux phases 320 à 322). Code : `tools/dc/quest216.py` (ajouts),
+`ext/quest320` (F8C5..F8D6), `tools/dc/quest320.py` (non branché). Test : `tests/test_quest320.py`.
+- Script traduit, relu ; Labo et q201 identiques à l'octet. Pas dans l'image : PNJ Rappy 0x45, objets 0x24, 0x85, 0x220.
+
+## Phase 321 — q239 « Beach Laughter » : traduction (2026-12-22)
+
+Doc : `docs/dc/441-quete-q239.md`. Script traduit, relu. Pas dans l'image : PNJ 0x33 en Montagne, 0x45.
+
+## Phase 322 — q494 « MAXIMUM ATTACK 2 Ver2 » : traduction (2026-12-22)
+
+Doc : `docs/dc/442-quete-q494.md`. Script traduit, relu (va_call sur la pile, joueur dans un registre). Pas dans l'image :
+objets de dix étages hors des règles.

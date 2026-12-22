@@ -83,7 +83,7 @@ class Traducteur(unittest.TestCase):
         man = json.loads((REPO / "ext" / "quest248" / "ext.json").read_text())
         hooks = {h["at"]: h.get("value", h.get("target")) for h in man["hooks"]}
         for op, (_n, f, han, dec) in q().NEW_OPS.items():
-            if op == 0xF8BC:
+            if op == 0xF8BC or op > 0xF8C4:                    # F8C5.. : ext/quest320 (tests/test_quest320.py)
                 continue
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))

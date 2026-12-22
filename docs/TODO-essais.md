@@ -461,7 +461,7 @@ Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271
       _Vu dans Flycast, phase 312 (doc 432), par le menu « Use » : gc Anti 6 grisé, Foie 16 appris ; ep Foie 16 grisé, Anti 6
       appris. 8C16380C concorde._
 - [x] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
-      sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
+      sur (puissance + MST/2 ; MST entière depuis la phase 326). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
       _Phase 310 (doc 430), Flycast : AGNI vu (gc : Foie 15, puissance 460 → 654,5, sur un monstre 134 → 163 PV, × 1,22
       ; ep : 460). Pas vu : MADAM'S PARASOL, portée de Resta._
       _Vu dans Flycast, phase 312 (doc 432), portée au curseur : gc PARASOL Resta 195 → 390, Anti 45 → 90 (STRIKER : Shifta
@@ -804,3 +804,10 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
       3. si possible, Jungle Nord (étage 6) et Côte (étage 9) ; puis une carte d'origine (Mines 2) pour comparer.
       Rouge = débordement. Si `TAILLE` atteint 14F700 et que `n` monte encore, des polygones manquent à chaque image.
 
+
+## Fin du bloc techniques (phase 326, doc 445, image `gc`)
+
+- [x] Agent, Flycast contre Dolphin : Foie et Grants, niveaux 1 et 30, mêmes dégâts et mêmes PT (classe et MST écrites en mémoire).
+- [ ] Vraie FOnewearl et vraie FOmarl : le menu des techniques affiche les coûts du GC (Foie 30 : 42, Grants 30 : 76).
+- [ ] Un monstre qui lance une technique fait les mêmes dégâts qu'avant.
+- [ ] Jouer une force au niveau 30 : dire si les PT manquent.

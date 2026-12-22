@@ -48,6 +48,7 @@ void LockOn_configure_entry_for_action(LockOnCursor273 *c, Object273 *p, long k,
 Object273 *get_player_by_id(long id);                                   // 8C021EF8
 void ItemData_clear(ItemData273 *it);                                   // 8C1C833C
 float ext183_gain(Object273 *p, long tech);                             // ext/items176/merge183.cpp
+float ext326_class_gain(Object273 *p, long tech);                       // eq326.cpp
 }
 // @sym 8C0D98CC LockOn_configure_entry_for_action
 // @sym 8C021EF8 get_player_by_id
@@ -109,11 +110,11 @@ extern "C" float ext273_weapon_gain(Object273 *p, long tech) {
 }
 
 static float gain(Object273 *p, long tech) {
-    return ext183_gain(p, tech) + ext273_weapon_gain(p, tech);
+    return ext183_gain(p, tech) + ext273_weapon_gain(p, tech) + ext326_class_gain(p, tech);
 }
 
-// Comme ext183_power (merge183.cpp), avec le gain du bouclier et celui de l'arme : sur GC, (puissance + MST) x (1 + gain) ;
-// la Ver.2 ajoute MST x 0,5 à la puissance quand la cible est touchée.
+// Comme ext183_power (merge183.cpp), avec le gain du bouclier, celui de l'arme et celui de la classe (phase 326) : sur GC,
+// (puissance + MST) x (1 + gain) ; la MST d'un joueur est ajoutée entière quand la cible est touchée (eq326.cpp).
 extern "C" float ext273_power(Object273 *p, long tech, float power) {
     float g = gain(p, tech), mst;
     if (g == 0.0f)
@@ -121,7 +122,7 @@ extern "C" float ext273_power(Object273 *p, long tech, float power) {
     mst = p->stats->mst;
     if (mst < 0.0f)
         mst = 0.0f;
-    return power + (power + mst * 0.5f) * g;
+    return power + (power + mst) * g;
 }
 
 // Comme ext183_lockon_configure : portée de Deband, Shifta, Resta et Anti, gain du bouclier et de l'arme.

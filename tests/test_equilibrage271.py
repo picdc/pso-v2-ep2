@@ -1,5 +1,5 @@
-"""Phases 271 à 273 : MST des armes, niveaux max de technique, bonus de technique des armes (ext/equilibrage271,
-tools/dc/equilibrage271.py, docs/dc/391 à 393). Liés seulement en --equilibrage gc."""
+"""Phases 271 à 273 et 326 : MST des armes, niveaux max de technique, bonus de technique des armes (ext/equilibrage271,
+tools/dc/equilibrage271.py, docs/dc/391 à 393, 445). Liés seulement en --equilibrage gc."""
 import functools
 import json
 import pathlib
@@ -34,11 +34,13 @@ def manifest():
 
 class Manifeste(unittest.TestCase):
     def test_detours_et_motifs(self):
-        """Trois fonctions recompilées de leur preuve, chaque motif trouvé une fois, détournées vers leur copie."""
+        """Quatre fonctions recompilées de leur preuve, chaque motif trouvé une fois, détournées vers leur copie."""
         m = manifest()
         pf = {p["orig"]: p for p in m["proof_functions"]}
-        self.assertEqual(sorted(pf), ["8C0B3C58", "8C16380C", "8C1C85FC"])
-        self.assertEqual({h["at"]: h["target"] for h in m["hooks"]}, {k: p["label"] for k, p in pf.items()})
+        self.assertEqual(sorted(pf), ["8C0ADF80", "8C0B3C58", "8C16380C", "8C1C85FC"])
+        self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {k: p["label"] for k, p in pf.items()})
+        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour"],
+                         [{"kind": "word", "at": "8C047F98", "target": "ext326_set_attacker", "expect": "8C04AE60"}])
         for p in pf.values():
             text = (DECOMP / p["proof"]).read_text()
             for e in p["edits"]:
@@ -49,12 +51,12 @@ class Manifeste(unittest.TestCase):
         self.assertIn("ext273_power(owner, 9, params.power)", json.dumps(pf["8C0B3C58"]))
 
     def test_aucun_autre_detour_sur_ces_fonctions(self):
-        """Les trois adresses ne sont détournées par aucun autre manifeste d'ext/."""
+        """Les quatre adresses ne sont détournées par aucun autre manifeste d'ext/."""
         for p in sorted((REPO / "ext").rglob("*.json")):
             if p.parent == EXT:
                 continue
             t = p.read_text(encoding="utf-8", errors="replace")
-            for a in ("8C1C85FC", "8C16380C", "8C0B3C58"):
+            for a in ("8C1C85FC", "8C16380C", "8C0B3C58", "8C0ADF80", "8C047E80", "8C047F98", "8C0480A0"):
                 self.assertNotIn(f'"at": "{a}"', t, p)
 
     def copie(self, src):
@@ -127,6 +129,15 @@ class Manifeste(unittest.TestCase):
 
 
 class Donnees(unittest.TestCase):
+    @needs(GC / "PsoV3.dol")
+    def test_tables_du_dol(self):
+        """eq326.cpp : coûts et bonus de classe de PsoV3.dol ; hors attaque, le GC ne donne que de la portée et Megid."""
+        eq = mods()[1]
+        dol = (GC / "PsoV3.dol").read_bytes()
+        self.assertIn("conformes", eq.check_dol(dol))
+        reste = {(c, t) for c, r in enumerate(eq.dol_class_bonus(dol)) for t, x in enumerate(r) if t >= 10 and x}
+        self.assertEqual(reste, {(6, 10), (6, 13), (6, 15), (6, 16), (8, 15), (8, 16), (8, 18), (10, 10), (10, 13)})
+
     def test_boost_with_mst(self):
         it = mods()[0]
         self.assertEqual(it.boost_with_mst((0, 0, 0, 0), 30), (5, 0, 30, 0))
@@ -226,7 +237,64 @@ class Extension(unittest.TestCase):
         r = Machine(img, {0x8C02C320: (0, False)}, seg).run(Script().call(sym["ext272_refused"], USER, 19, 0))
         self.assertEqual(r, [1])
 
-    def puissance(self, arme, merge, tech, pid=0):
+    def test_cout_en_pt(self):
+        """tech_get_level_params détournée : coût du GC aux 30 niveaux, le reste de la fiche inchangé (phase 326)."""
+        img, seg, sym = built()
+        self.assertEqual(struct.unpack_from("<4HI", img, 0x8C0ADF80 - 0x8C010000)[4], sym["ext326_tech_get_level_params"])
+        nu = (REPO / "decomp/build/relink/dp_address.relink.bin").read_bytes()
+        for t, (base, pct) in enumerate(mods()[1].source_326()[0]):
+            s = Script()
+            for lv in range(30):
+                s.call(0x8C0ADF80, t, lv, keep=False).dump(0x8C47FCC4, 0x40)
+            new, old = Machine(img, {}, seg).run(s), Machine(nu, {}, {}).run(s)
+            for lv in range(30):
+                a, b = new[lv], old[lv]
+                if t not in (14, 17):
+                    self.assertEqual(struct.unpack_from("<i", a, 0x10)[0], base + lv * pct // 100, (t, lv))
+                else:
+                    self.assertEqual(struct.unpack_from("<i", a, 0x10)[0], base, (t, lv))
+                self.assertEqual(a[:0x10] + a[0x14:], b[:0x10] + b[0x14:], (t, lv))
+
+    def test_bonus_de_classe(self):
+        """ext326_class_gain : la table, 0 hors des techniques d'attaque et pour un monstre ; ajouté dans ext273_power."""
+        img, seg, sym = built()
+        gains = mods()[1].source_326()[1]
+        relais = USER + 0x1F00
+        code = struct.pack("<8HI", 0x4F22, 0xD003, 0x400B, 9, 0x4F26, 0xF01D, 0x000B, 0x005A, sym["ext326_class_gain"])
+        for c in range(12):
+            s = Script().fill(USER, 0, 0x40)
+            for k, (v,) in enumerate(struct.iter_unpack("<I", code)):
+                s.w32(relais + 4 * k, v)
+            for t in range(19):
+                s.call(relais, USER, t)
+            s.w32(USER + 0x20, 4).call(relais, USER, 0)
+            r = [round(fl(x), 4) for x in Machine(img, {0x8C02C320: (c, False), 0x8C021EF8: (USER, False)}, seg).run(s)]
+            self.assertEqual(r, [x / 10 for x in gains[c]] + [0.0] * 10, c)
+
+    def degats(self, img, seg, ident, mst, power, kind=1, resist=0):
+        """TObjAction_receive_attack entière, cible invulnérable et sans effet : le nombre rendu est celui du coup."""
+        cible, att, stats, relais = USER, USER + 0x1000, USER + 0x1E00, USER + 0x1F00
+        code = struct.pack("<14HI", 0x4F22, 0x2F76, 0x2F66, 0xE600, 0xD004, 0x400B, 9, 0x7F08, 0x4F26, 0xF01D, 0x000B, 0x005A, 9, 9,
+                           0x8C047E80)
+        s = Script().fill(USER, 0, 0x2000)
+        for k, (v,) in enumerate(struct.iter_unpack("<I", code)):
+            s.w32(relais + 4 * k, v)
+        s.w32(cible + 0x34, 0x2000000).w32(cible + 0x308, 2).w32(cible + 0x1CA & ~3, resist << 16)
+        s.w32(att + 0x20, ident).w32(att + 0x184, stats).w32(stats, (mst & 0xFFFF) << 16)
+        r = Machine(img, {}, seg).run(s.call(relais, cible, att, kind, f32(power)))
+        return fl(r[0])
+
+    def test_mst_entiere_d_un_joueur(self):
+        """Dégâts : puissance + MST pour un joueur (identifiant < 12, comme GC 80013194), + MST / 2 pour un monstre."""
+        img, seg, _sym = built()
+        nu = (REPO / "decomp/build/relink/dp_address.relink.bin").read_bytes()
+        for ident, mst, voulu in ((0, 400, 0.2 * 500), (3, 400, 100.0), (11, 400, 100.0), (12, 400, 60.0), (0x1000, 400, 60.0),
+                                  (0, -5, 20.0), (0x1000, 0, 20.0)):
+            self.assertAlmostEqual(self.degats(img, seg, ident, mst, 100.0), voulu, 3, (ident, mst))
+            self.assertAlmostEqual(self.degats(nu, {}, ident, mst, 100.0), 20.0 + max(mst, 0) * 0.1, 3, (ident, mst))
+        self.assertAlmostEqual(self.degats(img, seg, 0, 400, 100.0, resist=50), 50.0, 3)
+
+    def puissance(self, arme, merge, tech, pid=0, classe=0):
         img, seg, sym = built()
         joueur, stats, relais = USER, USER + 0x1E00, USER + 0x1F00
         s = Script()
@@ -239,18 +307,20 @@ class Extension(unittest.TestCase):
         code = struct.pack("<10HI", 0x4F22, 0x465A, 0xF40D, 0xD003, 0x400B, 9, 0x4F26, 0xF01D, 0x000B, 0x005A, sym["ext273_power"])
         for k, (v,) in enumerate(struct.iter_unpack("<I", code)):
             s.w32(relais + 4 * k, v)
-        m = Machine(img, {0x8C021EF8: (joueur, False)}, seg)
+        m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C02C320: (classe, False)}, seg)
         return fl(m.run(s.call(relais, joueur, tech, f32(100.0)))[0])
 
     def test_gain_de_l_arme(self):
-        """Puissance x : 100 + (100 + 400 x 0,5) x gain ; l'arme et le MERGE s'ajoutent, comme GC 8022BE64."""
+        """Puissance x : 100 + (100 + 400) x gain ; l'arme et le MERGE s'ajoutent, comme GC 8022BE64."""
         agni, bridge, nei = (0, 0x0C, 0x04, 0, 0), (0, 0x0B, 0x07, 0, 0), (0, 0x0D, 0x04, 0, 0)
-        cas = [(agni, 0, 0, 160.0), (agni, 0, 2, 160.0), (agni, 0, 3, 100.0), (bridge, 0, 9, 160.0), (bridge, 0, 18, 400.0),
-               (nei, 0, 6, 160.0), (nei, 0, 7, 100.0), (None, 0, 0, 100.0), ((0, 0x0C, 0x03, 0, 0), 0, 0, 100.0),
-               ((1, 0x0C, 0x04, 0, 0), 0, 0, 100.0), (agni, 0x44, 0, 250.0), (None, 0x44, 0, 190.0), (agni, 0x44, 1, 160.0)]
+        cas = [(agni, 0, 0, 200.0), (agni, 0, 2, 200.0), (agni, 0, 3, 100.0), (bridge, 0, 9, 200.0), (bridge, 0, 18, 600.0),
+               (nei, 0, 6, 200.0), (nei, 0, 7, 100.0), (None, 0, 0, 100.0), ((0, 0x0C, 0x03, 0, 0), 0, 0, 100.0),
+               ((1, 0x0C, 0x04, 0, 0), 0, 0, 100.0), (agni, 0x44, 0, 350.0), (None, 0x44, 0, 250.0), (agni, 0x44, 1, 200.0)]
         for arme, merge, tech, voulu in cas:
             self.assertAlmostEqual(self.puissance(arme, merge, tech), voulu, 3, (arme, merge, tech))
         self.assertEqual(self.puissance(agni, 0, 0, pid=4), 100.0)          # un monstre : rien
+        for arme, tech, classe, voulu in ((None, 0, 8, 250.0), (None, 9, 6, 350.0), (agni, 0, 8, 350.0), (None, 1, 8, 100.0)):
+            self.assertAlmostEqual(self.puissance(arme, 0, tech, classe=classe), voulu, 3, (tech, classe))   # phase 326
 
     def test_curseur(self):
         """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""

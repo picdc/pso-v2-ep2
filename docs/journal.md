@@ -1104,6 +1104,21 @@ le banc n'imposait la variante qu'à 3. Les essais vides étaient en variante [0
 relue après chargement). Forêt 1 Ultimate : ep 4 Booma, gc 2 Booma, à chaque essai. Écart ouvert : le Booma frappe
 toutes les 45 trames sur DC, 97 sur GC.
 
+## Phase 296 — Socle du fichier PSO_V25__SYS (2026-12-22)
+
+Doc : `docs/dc/411-sauvegarde-socle.md`. Spec : `specs/296-sauvegarde-socle/`. Module `ext/sauve296`, option
+`--sauvegarde v25|v2` (`tools/dc/sauve296.py`, défaut v25).
+- Fichier `PSO_V25__SYS`, 20 blocs : image d'origine + bloc d'extension 0xE84 (`P25S`, CRC-32). Trois mots posés (nom,
+  blocs, saut de « CONTINUE » 8C03FA30), dix fonctions recompilées de leurs preuves.
+- Conversion à sens unique au « CONTINUE » : lecture seule de `PSO______SYS`, écriture du nouveau. VMU pleine :
+  `TAdVmuSpace`, rien d'écrit. Compteurs de matériaux estimés d'après les stats contre les gains de la Ver.2 d'origine
+  (copie de 9 000 octets en gc), bornés à 250 / 150.
+- Invariants FICHE et SAUVE paramétriques (nom, blocs, bloc scellé). `tests/test_sauve296.py`.
+- Flycast (image gc) : conversion au « CONTINUE », ancien fichier identique à l'octet, nouveau de 20 blocs, rechargé ;
+  VMU pleine : écran de place, rien d'écrit. Premier essai : la conversion était dans `frontend_check_vmu_space`,
+  appelée seulement par « NEW GAME » ; corrigé par le mot 8C03FA30.
+- Reste : banque (297) et limite des matériaux (298), session Objets.
+
 ## Phase 295 — Une sauvegarde propre à notre version (2026-12-22, étude)
 
 Doc : `docs/dc/410-sauvegarde-etude.md`. Spec : `specs/295-sauvegarde-etude/`. Décision de l'utilisateur : fichier à part,

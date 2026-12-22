@@ -467,3 +467,14 @@ recharger).
   Écart du banc GC, pas du jeu DC (doc 367). Comparer DC et GC en variante 0,x.
 - [x] 283, banc DC, Forêt 1 en Ultimate, image gc : 2 Booma dans la vague, comme sur GC (doc 368).
 - [ ] 283 : Forêt 2 et Grottes 1 et 2 hors ligne, image gc : vagues complètes, aucune porte bloquée.
+
+## Sauvegarde PSO_V25__SYS (phase 296, doc 411)
+
+Image commune (zone249, gc ou ep). Faire une copie de la VMU avant l'essai : l'ancien fichier ne doit pas changer.
+- [ ] Console : VMU avec un ancien `PSO______SYS`. « CONTINUE » : un fichier `PSO_V25__SYS` de 20 blocs apparaît, le
+      personnage se charge, l'ancien fichier reste (gestionnaire de la console : deux fichiers PSO).
+- [ ] Sauver en ville, quitter, recharger : même personnage. Le disque d'origine charge toujours l'ancien fichier.
+- [ ] VMU avec moins de 20 blocs libres et l'ancien fichier seul : « CONTINUE » mène à l'écran de place (TAdVmuSpace).
+- [ ] « NEW GAME » sur une VMU qui a l'ancien fichier : le nouveau fichier est créé à la première sauvegarde ; l'ancien reste.
+      _Agent, Flycast, image gc, 2026-12-22 : conversion, ancien identique à l'octet, rechargement, VMU pleine (A1 et A2) :
+      bons (doc 411 §8). Pas vus : console réelle, disque d'origine sur la carte convertie, « NEW GAME »._

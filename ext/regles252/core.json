@@ -1,6 +1,6 @@
 {
  "name": "regles252",
- "comment": "Phase 252 (docs/dc/372-mesetas-mort.md) : règle GC 17, mesetas perdus à la mort en bataille seulement. 8C023950 recompilée de sa preuve.",
+ "comment": "Phases 252 et 293 (docs/dc/372-mesetas-mort.md) : règle GC 17, mesetas perdus à la mort en bataille seulement. 8C023950 et 8C1EF6B8 recompilées de leurs preuves.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -23,6 +23,22 @@
      "replace": "    if (*(long *)(p->stats + 0x10) && ext252_drop_meseta()) {\n        death_drop_items[n].c = 0xFFFFFFFF;\n"
     }
    ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjWarpBoss_8C1E7C88.cpp",
+   "func": "player_mark_dead",
+   "orig": "8C1EF6B8",
+   "label": "ext293_mark_dead",
+   "edits": [
+    {
+     "find": "// @addr 8C1EF6B8 player_mark_dead\n",
+     "replace": "extern \"C\" long ext252_drop_meseta(void);\n// @addr 8C1EF6B8 player_mark_dead\n"
+    },
+    {
+     "find": "    p->v64();\n    *(long *)(p->f_184 + 0x20) = 0;\n    p->f_5C8 = 0;\n",
+     "replace": "    p->v64();\n    if (ext252_drop_meseta()) *(long *)(p->f_184 + 0x20) = 0;\n    p->f_5C8 = 0;\n"
+    }
+   ]
   }
  ],
  "hooks": [
@@ -31,6 +47,12 @@
    "at": "8C023950",
    "target": "ext252_drop_items_on_death",
    "comment": "player_drop_items_on_death (appelée par player_die_and_send_6x89_6x4D seulement)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1EF6B8",
+   "target": "ext293_mark_dead",
+   "comment": "player_mark_dead (entrée de la phase de mort et 6x4D) : garde les mésètes quand le tas ne tombe pas"
   }
  ]
 }

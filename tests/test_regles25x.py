@@ -63,7 +63,7 @@ class Base(unittest.TestCase):
 
 class Mesetas(Base):
     def test_tas_en_bataille_seulement(self):
-        pf = self.detours("regles252", ["8C023950"])
+        pf = self.detours("regles252", ["8C023950", "8C1EF6B8"])
         self.assertIn("&& ext252_drop_meseta()) {", pf["8C023950"]["edits"][1]["replace"])
         self.assertIn("return !regle(17) || is_battle_mode();", src("regles252"))
 
@@ -108,7 +108,7 @@ class Antidote(Base):
 
 class ScapeDoll(Base):
     def test_pv_et_pt_pleins(self):
-        pf = self.detours("regles255", ["8C02AD64"])
+        pf = self.detours("regles255", ["8C02AD64", "8C027910"])
         rep = pf["8C02AD64"]["edits"][1]["replace"]
         self.assertIn("entity_set_hp_clamped(p, p->max_hp);\n            p->current_tp = p->max_tp;", rep)
         self.assertIn("player_revive_restore_hp(p);", rep)

@@ -1263,3 +1263,9 @@ hors dépôt (`../scratch/p310/`).
   271 à 273 en gc et en ep ; bloc des règles à 01 après une quête.
 - Défauts notés, non corrigés : règle 17 (mésètes perdus à la mort, `player_mark_dead`), règle 21 (1 PV après la
   poupée sur une vraie mort). À vérifier : Rabarta 16 à 30 plus faible que le 15 (données du GC). Tempest non conclu.
+
+## Phase 293 — Règles 17 et 21 sur une vraie mort (2026-12-22)
+
+Deux défauts trouvés par la campagne 310. Règle 17 : 8C1EF6B8 mettait les mésètes à 0 sans condition ; le compte est gardé
+quand le tas ne tombe pas (GC 801CA8A0). Règle 21 : le 6x31 qui suit la poupée remettait 1 PV ; 8C027910 rend maintenant
+PV et PT pleins après la poupée (GC : drapeau 4, 801CA1F8). `tests/test_regles293.py`. Vu dans Flycast. Docs 372 et 375.

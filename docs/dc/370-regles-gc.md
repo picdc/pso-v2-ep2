@@ -77,11 +77,11 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 14 | (réservé) | Lieux | 236–249 | | |
 | 15 | (réservé) | Lieux | 236–249 | | |
 | 16 | Rares en quête hors ligne (sauf défi) | Objets | 251 | 8C21A284 item_drop_rare_allowed, 8C21A2E8 item_drop_apply_mode_restrictions | faite (doc 371) |
-| 17 | Mesetas perdus à la mort en bataille seulement | Objets | 252 | 8C023950 player_drop_items_on_death | faite (doc 372) |
+| 17 | Mesetas perdus à la mort en bataille seulement | Objets | 252, 293 | 8C023950 player_drop_items_on_death, 8C1EF6B8 player_mark_dead | faite (doc 372) |
 | 18 | Tekker : plafond des % à 100 | Objets | 253 | 8C19D2DC tekker_adjust_bonuses | faite (doc 373) |
 | 19 | Tekker : grind d'une arme rare gardé | Objets | 253 | 8C19D198 tekker_adjust_grind | faite (doc 373) |
 | 20 | Antidote et antiparalysie refusés hors maladie | Objets | 254 | 8C1C93B8 item_test_usage_flags (copie ext179) | faite (doc 374) |
-| 21 | Scape Doll : PV et PT pleins | Objets | 255 | 8C02AD64 player_use_scape_doll | faite (doc 375) |
+| 21 | Scape Doll : PV et PT pleins | Objets | 255, 293 | 8C02AD64 player_use_scape_doll, 8C027910 Player_revive | faite (doc 375) |
 | 22 | Soins des Monomate à Difluid selon la difficulté | Objets | 288 | 8C2584D8 TItemObjHpRecover::v42, 8C258958 TItemObjTpRecover::v42 | faite (doc 400) |
 | 23 | Arme rare trouvée : pas de grind | Objets | 289 | 8C219200 item_drop_create_rare_item | faite (doc 401) |
 | 24 | Arme rare trouvée toujours non identifiée | Objets | 289 | 8C219594 item_drop_set_unidentified_flag | faite (doc 401) |

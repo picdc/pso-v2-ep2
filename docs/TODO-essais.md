@@ -348,21 +348,29 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
 - [x] Règle 1 (phase 237, doc 356) : Newman debout sans bouger, +1 PT par période ; androïde, +1 PV ; rien au salon.
       _Vu dans Flycast, phase 310 (doc 430), debout en Forêt 1 : FOnewm +15 PT en 166 trames (période 11), HUcast +28 PV
       (période 6), période selon le niveau ; octet 0 : rien. Pas vu : le salon (en ligne)._
+      _Vu dans Flycast, phase 312 (doc 432), au salon du newserv local : HUcast à 10 PV, 200 images, rien (octet 1 et 0) ;
+      témoin en partie : 10 → 27._
 - [x] Règle 2 (phase 238, doc 356) : RAcast en Normal, pièges rechargés au Labo selon le niveau (100/7+2, 100/9+2, 100/11+2 au niveau 100).
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de player_refill_traps : RAcast niv. 100, Normal : 16, 13,
       11 ; octet 0 : 0. Ultimate, octet 0 : 15. Pas vu : la recharge par l'infirmerie._
-- [x] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
+      _Vu dans Flycast, phase 312 (doc 432), par le vrai retour après la mort (« Are you OK? ») : Normal 16, 13, 11 ;
+      octet 0 : 0 ; Ultimate, octet 0 : 15. Le soin de l'infirmière ne recharge pas les pièges : c'est la réanimation._
+- [ ] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de TTecAnti_create, un monstre empoisonné servant
       d'équipier : Anti 2 soigne les deux ; octet 0 : lanceur seul (les deux à partir de 3). Pas vu : un vrai équipier._
+      _Phase 312 (doc 432), Flycast, vrai équipier PNJ en ligne : ÉCART. Anti 2 lancé par la palette ne soigne que le
+      lanceur : la liste de cibles du lancer est vide au niveau 2 (player_collect_technique_targets 8C0AF604). Domaine Lieux._
 - [ ] Règle 4 (phase 240, doc 356) : Rabarta niveau 16 et plus hors bataille, dégâts de la formule haute ; niveau 15 inchangé.
       _Phase 310 (doc 430), Flycast, appel direct de TTecRaBarta_create : formule haute prise dès 16 ; niveau 15
       inchangé (960). Mais 16 → 695 et 30 → 905, moins que le 15 : données du DC (8C310708, 470 + 15 × niveau). Valeurs
       du GC (804CC914) à relire avant de conclure._
-- [ ] Règle 16 (phase 251, doc 371) : rares en quête hors ligne. Hors ligne, lancer une quête de Forêt, casser des
+- [x] Règle 16 (phase 251, doc 371) : rares en quête hors ligne. Hors ligne, lancer une quête de Forêt, casser des
       caisses et tuer des Rappy jusqu'à un objet rare (nom en jaune). Le même essai en ligne : aucun rare en quête.
       En défi : aucun rare. Pour comparer : octet 8C2B7D50 à 0 → plus aucun rare en quête hors ligne.
       _Phase 310 (doc 430), Flycast : règle vue par appel direct (drapeau de quête écrit) : 8C21A284 rend 1 et la rare
       reste ; octet 0 : rare effacée. Pas vu : un vrai rare tombé en quête, le défi, le même essai en ligne._
+      _Vu dans Flycast, phase 312 (doc 432) : « Magnitude of Metal », caisses cassées (table des rares forcée) : DB's SABER
+      au sol ; octet 0 : aucune rare. Pas vu : par un monstre, le défi, en ligne._
 - [ ] Règle 17 (phase 252, doc 372) : mesetas à la mort. Hors ligne, avec quelques mesetas, mourir en Forêt 1 : pas de
       tas de mesetas au sol, le compte ne baisse pas. En bataille (en ligne) : le tas tombe. Octet 8C2B7D51 à 0 → le
       tas retombe à chaque mort.
@@ -374,11 +382,14 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
       (plafond) et 8C2B7D53 (grind) à 0 → plafond 60, grind tiré au sort.
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de tekker_judge_weapon 8C19CFE4 : % jusqu'à 100 (octet 0 :
       60) ; rare au grind 5 gardée 60 fois sur 60 (octet 0 : 3 à 7). Reste : le geste au comptoir._
+      _Vu dans Flycast, phase 312 (doc 432), au vrai comptoir : jusqu'à 63/100/100 (octet 0 : 60) ; « DB'S SABER +5 » 4
+      fois sur 4. Une rare non identifiée s'appelle « SPECIAL WEAPON », pas « ???? »._
 - [x] Règle 20 (phase 254, doc 374) : antidote. Sans être empoisonné, ouvrir l'inventaire : Antidote et Antiparalysis
       grisés, refusés. Empoisonné (Poison Lily, Forêt 2), l'Antidote marche ; paralysé, l'Antiparalysis marche.
       Octet 8C2B7D54 à 0 → ils s'emploient toujours (gaspillés).
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C1C93B8 : Antidote permis seulement empoisonné,
       Antiparalysis seulement paralysé ; octet 0 : toujours permis. Reste : le grisé à l'écran (« Use »)._
+      _Vu dans Flycast, phase 312 (doc 432), au vrai menu « Use » : grisés selon l'état ; octet 0 : permis partout._
 - [ ] Règle 21 (phase 255, doc 375) : Scape Doll. En Ultimate hors quête, avec une Scape Doll, mourir sur le terrain :
       retour avec PV et PT pleins (au lieu de 1 PV). Octet 8C2B7D55 à 0 → 1 PV.
       _Phase 310 (doc 430), Flycast : ÉCART. Appel direct de 8C02AD64 : PV et PT pleins. Mais sur une vraie mort en
@@ -402,6 +413,8 @@ Phases 288 à 291 : images `../scratch/p288/defaut/gdi/disc.gdi` (gc) et
       (DARK BRIDGE…, phase 176) inchangés. Octet 8C2B7D59 à 0 → formule complète (et 0 pour une non identifiée).
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C164128 : rare 80 (vente 10), non identifiée 8 (vente
       1) ; octet 0 : 18 750 et 1. DARK BRIDGE garde 96 000 à l'achat. Reste : l'écran de la boutique._
+      _Vu dans Flycast, phase 312 (doc 432), Arms Shop « Sell » : rares 10, non identifiées 1 (aussi SUMMIT MOON et AGNI
+      portées) ; octet 0 : 2343, 0, 12000… Achat : prix plein._
 - [x] Règle 26 (phase 291, doc 403) : invincibilité du mag. Mag dont un déclencheur donne l'invincibilité (voir sa
       fiche) : elle dure toujours 900 images (30 s : la formule compte 30 images par seconde). Au déclenchement, lire
       le mot +0x21C du mag et le minuteur du joueur (+0x5C8) : 900. Octet 8C2B7D5A à 0 → 1 200 à 4 380.
@@ -436,10 +449,14 @@ Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271
       (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C1C93B8 : gc HUnewearl Foie 16 et 20 oui, 21 non ;
       HUmar Anti 6 non ; RAmar Jellen non. ep : Foie 16 non, Anti 6 oui, Jellen oui. Pas vu : l'usage par le menu._
-- [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
+      _Vu dans Flycast, phase 312 (doc 432), par le menu « Use » : gc Anti 6 grisé, Foie 16 appris ; ep Foie 16 grisé, Anti 6
+      appris. 8C16380C concorde._
+- [x] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
       sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
       _Phase 310 (doc 430), Flycast : AGNI vu (gc : Foie 15, puissance 460 → 654,5, sur un monstre 134 → 163 PV, × 1,22
       ; ep : 460). Pas vu : MADAM'S PARASOL, portée de Resta._
+      _Vu dans Flycast, phase 312 (doc 432), portée au curseur : gc PARASOL Resta 195 → 390, Anti 45 → 90 (STRIKER : Shifta
+      221 → 442) ; ep : inchangé. Pas vu : le soin d'un équipier à cette distance._
 
 ## Armes de rang S (phase 275, doc 395)
 
@@ -471,6 +488,8 @@ Image `ep` : `../scratch/p285/ep/gdi/disc.gdi`.
       et 6-4 finies au guichet (0x219, 0x223) ; capsule +60 s (r144, r140), terminal (r43, r254) arrête le minuteur.
       Image d'avant 285 : pas de minuteur, registres à 0. 6-2 : la mort pose r130 ; hors ligne le jeu ramène au Labo
       avant que r253 (échec) soit posé._
+      _Vu dans Flycast, phase 312 (doc 432) : 6-2, après la mort, retour au Vaisseau puis un pas : r253 = 1, chef
+      « unsatisfactory », guichet « Was it more difficult… », quête fermée._
 
 
 ## Armes de rang S : fiches (phase 276, doc 397)
@@ -500,9 +519,13 @@ Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
       _Coordination, Flycast, 2026-12-22 : 0x89, k = 6 : après rechargement, mot 0x8906, +0x138 = 6, +0x1E6 = 0x1E,
       +0x1FC = 0x20F, vtable 8C34C79C, nom gardé. Effet sur un ennemi pas vu (aucun ennemi)._
       Attaque spéciale : effet de foudre (spécial ordinaire 0x1E), plus de tirage au sort entre 9 effets.
-- [ ] W + 0x138 = 1 (Jellen) : l'attaque spéciale baisse l'ATP de la cible. 2 (Zalure) : sa DFP.
-- [ ] W + 0x138 = 3 (HP-Revival) : regain de HP seul ; 4 : de TP seul. 0 : comme le Ver.2 (HP et TP, effet au hasard).
+- [x] W + 0x138 = 1 (Jellen) : l'attaque spéciale baisse l'ATP de la cible. 2 (Zalure) : sa DFP.
+      _Vu dans Flycast, phase 312 (doc 432), palette 02 02 : Jellen ATP 1000 → 740 ; Zalure DFP 476 → 277._
+- [x] W + 0x138 = 3 (HP-Revival) : regain de HP seul ; 4 : de TP seul. 0 : comme le Ver.2 (HP et TP, effet au hasard).
+      _Vu dans Flycast, phase 312 (doc 432) : k = 3 PV seuls, k = 4 PT seuls (+1 toutes les ~182 images) ; k = 0 les deux,
+      état au hasard sur la cible._
 - [ ] Même chose sur 89 (SWORDS). Sauver, recharger : le spécial reste. Pas de plantage.
+      _Phase 312 (doc 432) : Jellen sur 0x89 vu (ATP 1000 → 740). Pas vu : sauver et recharger par le menu._
 
 ## Côte de nuit et q201 dans l'image (phase 249, doc 364)
 
@@ -515,9 +538,13 @@ Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
 Images : `../scratch/p279/ep/gdi/disc.gdi` et `…/p279/gc/…`. Écriture de l'essai 275
 (groupe en W + 0x136, spécial k en W + 0x138, nom, et mot W + 0x130 = (groupe << 8 | k) XOR (W + 0x130) ; puis sauver et
 recharger).
-- [ ] ep, 89 (SWORDS) : ATP 676 à 838, besoin ATP 520 (niveau du Ver.2). gc : ATP 180, besoin ATP 800 (GC).
-- [ ] ep et gc, 70 (SABER du Ver.2) : ep comme à l'origine ; gc, stats du GC (phase 259).
+- [x] ep, 89 (SWORDS) : ATP 676 à 838, besoin ATP 520 (niveau du Ver.2). gc : ATP 180, besoin ATP 800 (GC).
+      _Vu dans Flycast, phase 312 (doc 432), menu Equip : ep +838, ATP 520 ; gc +180, ATP 800._
+- [x] ep et gc, 70 (SABER du Ver.2) : ep comme à l'origine ; gc, stats du GC (phase 259).
+      _Vu dans Flycast, phase 312 (doc 432) : ep +904, ATP 520 ; gc +150, ATP 800._
 - [ ] Les cinq types : nom, modèle (KNUCKLE : celui du genre), photon, équipement selon la classe du GC.
+      _Phase 312 (doc 432) : HUmar équipe SWORDS, KNUCKLE, AXE ; LAUNCHER et CARDS « Cannot Equip » ; noms en rouge. Pas vu :
+      modèle et photon._
 - [ ] Spéciaux : Tempest (6), Jellen (1), HP-Revival (3), et 0 (Ver.2), comme au guide de la 278.
 - [ ] Sauver, quitter, recharger ; passer de salle en salle avec l'arme équipée. Pas de plantage.
 
@@ -652,3 +679,8 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [x] À la limite, écrire 0 en 8C2B7D5C : le matériau s'emploie, le compteur ne monte plus. Remettre 1 : grisé.
 - [x] Sauver, relancer, « CONTINUE » : mêmes compteurs.
 - [ ] En ligne à deux : l'autre joueur prend un matériau ; nos six octets ne bougent pas.
+
+      _Phase 312 (doc 432), Flycast : Forêt 1 « FOREST 1 » et Dragon Ultimate « ???? » vus. Labo : « Area Map cannot be
+      used here. » (à vérifier au GC). Côte de nuit : pas vu._
+- [x] Zoom L / R dans la carte : aide et boussole restent en place.
+      _Vu dans Flycast, phase 312 (doc 432), Forêt 1 : L agrandit, R réduit ; titre, aide et boussole en place._

@@ -54,3 +54,12 @@ Test : `tests/test_srank276.py`. Toujours lié (ep et gc), comme la 275 : `srank
 - Classes et modèles (AXE modèle 31 ; KNUCKLE sans modèle) : 277, doc 398. Sans elle, l'arme peut s'afficher mal
   ou ne pas s'afficher.
 - Spéciaux 1 à 16 : 278. Option ep/gc pour les stats et sources : 279, doc 399.
+
+## Essai dans Flycast (2026-12-22)
+
+Image ep rebasée sur 6f8ebbb (piste 3 `0918d04f…`), hors ligne, Labo. Le Saber équipé devient l'arme 0x89, avec le nom
+« PSOGC » (même écriture en RAM qu'au doc 395). Liste d'équipement : « PSOGC SWORDS » en rouge (rang S), fiche remplie :
+« ATP Needed: 800 (922) », ATP total du joueur 977 et ATA 174 (avec le Saber : 922 et 144). L'arme se déséquipe ensuite
+sans plantage.
+
+Pas vus : les autres types (0x8A à 0x8D), une variante 5, le modèle (phase 277).

@@ -399,7 +399,9 @@ def proof_function(mp, mwc, exe, work, spec, label):
             fail(f"{name} (modifiée) : relocation de type {typ}")
         # fonction + décalage : table de sauts d'un « switch ». Elle doit viser la copie, sinon le premier saut ramène dans
         # le code d'origine et la modification ne sert à rien, sans aucun signe.
-        own = add != 0 and syms.get(sym) == orig
+        # Phase 304 : table ajoutée par la modification (absente de la base) : son symbole est la fonction elle-même, que
+        # syms ne connaît pas ; l'éditeur de liens la prendrait au jeu.
+        own = add != 0 and (syms.get(sym) == orig or sym == _n)
         relocs.append((off, None if own else syms.get(sym), "_" + label if own else sym, add))
     return name, bytes(ndata), relocs, len(bdata)
 

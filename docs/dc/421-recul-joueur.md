@@ -137,4 +137,4 @@ local et pour les copies des autres (6x4B). La position repart par les commandes
 
 ## 6. Reste
 
-En ligne ; coup fort (0xE) au banc. Liste : `docs/TODO-essais.md`.
+En ligne et coup fort : vus en phase 304 (doc 424). Liste : `docs/TODO-essais.md`.

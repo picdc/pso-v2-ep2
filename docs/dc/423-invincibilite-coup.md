@@ -50,4 +50,4 @@ Banc Forêt 1 Ultimate, même départ que le doc 421, deux Booma. Règle 5 activ
 
 ## 5. Reste
 
-En jeu : PNJ allié, en ligne, bataille. Liste : `docs/TODO-essais.md`.
+PNJ allié, en ligne et bataille : vus en phase 304 (doc 424). Liste : `docs/TODO-essais.md`.

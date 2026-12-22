@@ -355,11 +355,12 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
       11 ; octet 0 : 0. Ultimate, octet 0 : 15. Pas vu : la recharge par l'infirmerie._
       _Vu dans Flycast, phase 312 (doc 432), par le vrai retour après la mort (« Are you OK? ») : Normal 16, 13, 11 ;
       octet 0 : 0 ; Ultimate, octet 0 : 15. Le soin de l'infirmière ne recharge pas les pièges : c'est la réanimation._
-- [ ] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
+- [x] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de TTecAnti_create, un monstre empoisonné servant
       d'équipier : Anti 2 soigne les deux ; octet 0 : lanceur seul (les deux à partir de 3). Pas vu : un vrai équipier._
       _Phase 312 (doc 432), Flycast, vrai équipier PNJ en ligne : ÉCART. Anti 2 lancé par la palette ne soigne que le
       lanceur : la liste de cibles du lancer est vide au niveau 2 (player_collect_technique_targets 8C0AF604). Domaine Lieux._
+      _Corrigé et vu en phase 304 (doc 424) : Anti 2 lancé par la palette soigne le PNJ à 12 et à 40 ; octet 0 : lanceur seul._
 - [ ] Règle 4 (phase 240, doc 356) : Rabarta niveau 16 et plus hors bataille, dégâts de la formule haute ; niveau 15 inchangé.
       _Phase 310 (doc 430), Flycast, appel direct de TTecRaBarta_create : formule haute prise dès 16 ; niveau 15
       inchangé (960). Mais 16 → 695 et 30 → 905, moins que le 15 : données du DC (8C310708, 470 + 15 × niveau). Valeurs
@@ -610,21 +611,23 @@ Phase 313 (doc 433) : q216 et q239 dans l'image ; q494 pas encore.
 - [x] Agent, Flycast : triangles du verrou bordés de noir.
 - [ ] Marque des cibles secondaires (plusieurs cibles ou cible d'action) : liseré noir aussi.
 - [ ] Console en français, allemand, espagnol, japonais : titre et aide de la carte dans la langue, accents lisibles.
-- [ ] Carte en grand au Labo (« Lab »), en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
+- [ ] Carte en grand en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
 - [ ] Zoom L / R dans la carte : aide et boussole restent en place.
 
 ## Recul du joueur touché (phase 301, doc 421)
 
 - [x] Agent, Flycast, Forêt 1 Ultimate : recul de 9,9 par coup (Booma, Savage Wolf) ; obstacle non traversé ; règle coupée : 0.
-- [ ] En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
-- [ ] Coup fort (chute) : recul et relevé, dos à un mur.
+- [x] Agent, newserv local, deux clients (phase 304, doc 424) : même recul et même position chez l'autre client.
+- [x] Agent, Flycast et Dolphin (doc 424) : coup fort, recul de 10,0 et chute de 88 pas, comme le GC.
+- [ ] Coup fort dos à un mur.
 - [ ] Ressenti en jeu : recul dans les couloirs (Grottes, Mines) et contre les boss.
 
 ## Invincibilité après un coup léger (phase 303, doc 423)
 
 - [x] Agent, Flycast, Forêt 1 Ultimate : 98 pas en moyenne entre deux coups (GC 104, règle coupée 59).
-- [ ] PNJ allié (quête avec compagnon) : touché moins souvent qu'avant.
-- [ ] En ligne et en bataille : durée du DC inchangée.
+- [x] Agent, Flycast (doc 424) : PNJ allié touché 5 fois en 1 500 pas ; règle coupée : 14.
+- [x] Agent (doc 424) : en ligne et règles de bataille actives, durée du DC.
+- [ ] Vraie partie de bataille (l'essai active les règles en mémoire).
 
 ## Banque à 200 places (phase 297, doc 412)
 

@@ -1336,3 +1336,11 @@ Doc : `docs/dc/432-campagne-essais-2.md`. Spec : `specs/312-campagne-essais-2/sp
 - Défaut noté, non corrigé : règle 3 (Lieux) sans effet au vrai lancer, la liste de cibles d'Anti 2 est vide
   (8C0AF604). À vérifier : carte en grand refusée au Labo.
 - Correction du doc 430 : Tempest marche (doc 399, phase 294) ; la 310 n'avait pas d'attaque spéciale dans la palette.
+
+## Phase 304 — Règles 3, 5 et 6 en jeu (2026-12-22)
+
+Doc : `docs/dc/424-essais-coups.md`.
+- Règle 3 corrigée : Anti 2 soigne le groupe au vrai lancer (second seuil, au verrouillage 8C0D98CC). Portée d'au moins 60, comme le GC.
+- Règles 5 et 6 sans défaut : coup fort égal au GC, PNJ allié, deux clients en ligne, règles de bataille.
+- `extension.py` : une table de sauts ajoutée par une modification vise la copie.
+- Carte au Labo : interdite aussi sur GC.

@@ -13,15 +13,15 @@ BAND_MAX = 0x24000          # réserve de la liste translucide pendant le décor
 UNIT_POS, UNIT_SCL, SKIP_CHILD = 0x01, 0x04, 0x10
 
 
-def _far(d, model):
-    """Distance du sommet le plus loin de l'origine du modèle. Sa sphère GC (+8) ne contient pas toujours tous les sommets."""
+def _far(d, model, centre=(0.0, 0.0, 0.0)):
+    """Distance du sommet le plus loin de centre (l'origine du modèle). Sa sphère GC (+8) ne contient pas toujours tous les sommets."""
     p, far = struct.unpack_from('<I', d, model)[0], 0.0
     while d[p] != 0xFF:
         head, count = struct.unpack_from('<2I', d, p)
         step = 4 * VERTEX_WORDS[head & 0xFF]
         for k in range(count >> 16):
-            far = max(far, math.hypot(*struct.unpack_from('<3f', d, p + 8 + step * k)))
-        p += 4 + 4 * (head >> 16)
+            far = max(far, math.dist(struct.unpack_from('<3f', d, p + 8 + step * k), centre))
+        p += 8 + step * (count >> 16)          # la taille du chunk (16 bits) déborde pour un grand modèle
     return far
 
 
@@ -100,6 +100,41 @@ def add_radii(data):
                     done[q] = object_radius(data, obj, motion if at == 8 else 0)
                     struct.pack_into('<f', d, q + at, done[q])
     return bytes(d), len(done)
+
+
+def add_direct_radii(data, direct):
+    """Rayons des éléments compilés : +4 de leur entrée du n.rel (0 au chargement, jamais écrit par le jeu). L'objet
+    compilé commence par le centre de la sphère de son modèle ; le rayon écrit contient tous ses sommets, celui du GC non.
+    Objet déplacé, tourné, à enfants ou sans sommets : 0, toujours dessiné. Rend (données, nombre de rayons)."""
+    d, n = bytearray(data), 0
+    (root,), (droot,) = struct.unpack_from('<I', d, len(d) - 16), struct.unpack_from('<I', direct, len(direct) - 16)
+    count, secs = struct.unpack_from('<h', d, root)[0], struct.unpack_from('<I', d, root + 8)[0]
+    dcount, dsecs = struct.unpack_from('<h', direct, droot)[0], struct.unpack_from('<I', direct, droot + 8)[0]
+    for i in range(min(count, dcount)):
+        di, nd = struct.unpack_from('<I', d, secs + 0x3C * i + 0x24)[0], struct.unpack_from('<I', d, secs + 0x3C * i + 0x30)[0]
+        src, ns = (struct.unpack_from('<I', direct, dsecs + 0x3C * i + at)[0] for at in (0x20, 0x2C))
+        if nd != ns:
+            raise ValueError('salle %d : %d entrées compilées, %d objets' % (i, nd, ns))
+        for j in range(nd):
+            o, = struct.unpack_from('<I', direct, src + 0x30 * j)
+            model, = struct.unpack_from('<I', direct, o + 4) if o else (0,)
+            if not model or any(struct.unpack_from('<6I', direct, o + 8)) or any(struct.unpack_from('<2I', direct, o + 0x2C)):
+                continue
+            centre = struct.unpack_from('<3f', direct, model + 8)
+            struct.pack_into('<f', d, di + 0xC * j + 4, _far(direct, model, centre) * MARGIN)
+            n += 1
+    return bytes(d), n
+
+
+VIEW_MAX = 800.0
+VIEW_ORIGINAL = {'MAP_SPACE01': 1500.0, 'MAP_SPACE02': 1500.0}      # Vaisseau : distance du jeu d'origine, budget tenu
+
+
+def check_view(name, data):
+    """Refuse une carte de l'épisode 2 qui voit trop loin : le TA déborderait sur console (docs/dc/436, 464)."""
+    view, = struct.unpack_from('<f', data, struct.unpack_from('<I', data, len(data) - 16)[0] + 4)
+    if view > VIEW_ORIGINAL.get(name.upper().rsplit('_', 1)[0], VIEW_MAX):
+        raise SystemExit('%s : distance de vue %g, plus que %g (docs/dc/464-budget-ta.md)' % (name, view, VIEW_MAX))
 
 
 def bands(d, plist):

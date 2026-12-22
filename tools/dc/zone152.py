@@ -128,11 +128,16 @@ EVT_ARGS = {0: 0, 1: 0, 8: 4, 9: 4, 0xA: 2, 0xB: 2, 0xC: 4, 0xD: 4}     # opcode
 HEAP_Z, HEAP_Z_EXT, VRAM_V, AICA_END, AICA_MAX_DISC = 4251118, 3726830, 2952016, 0x200000, 0x1EBCA0
 
 
+VIEW_MAX = {None: 800, "map_jungle02": 700, "map_jungle03": 700, "map_space01": 1500, "map_space02": 1500}      # distance de vue (docs/dc/464-budget-ta.md)
+
+
 def sha1(b):
     return hashlib.sha1(b).hexdigest()
 
 
 def cli(*args):
+    if args[0] == "map":                                  # phase 354 : budget de la zone du TA (docs/dc/464-budget-ta.md)
+        args += ("--view-max", VIEW_MAX.get(str(args[2]).rsplit("_", 1)[0], VIEW_MAX[None]))
     r = subprocess.run([sys.executable, "-I", str(EP2 / "tools" / "convert" / "cli.py"), *map(str, args)],
                        capture_output=True, text=True)
     if r.returncode:

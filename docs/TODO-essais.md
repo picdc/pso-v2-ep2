@@ -834,3 +834,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Parler à Montague avec un des matériaux 030D09 à 030D10 (Gi Gue's body … Rappy's Wing) : il donne l'arme de la phase 327 (console).
       _Phase 370 (doc 470), Flycast : quête 21 vue en anglais et en allemand._
 - [ ] En français, allemand, japonais ou espagnol : un matériau 030E00 à 030E05 aussi.
+
+## Budget du TA (phase 354, doc 464)
+
+- [ ] **Console, image avec `--temoin-ta`** : Jungle Nord, Jungle Est, Côte, Côte de nuit et Gol Dragon. La ligne `TA` reste verte ; dire si des
+      polygones manquent.
+- [ ] Le brouillard des jungles, de la Côte et de la Montagne : dire si l'on voit assez loin, et si des salles apparaissent d'un coup.
+- [ ] Gol Dragon : le sol reste entier sous le joueur et près de la caméra (il est recoupé moins fin qu'avant).
+      Dans Flycast, régler le tri des transparences sur « Per Pixel » ; sinon des plaques noires apparaissent, sans rapport avec la console.

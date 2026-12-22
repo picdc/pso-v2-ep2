@@ -1515,3 +1515,12 @@ Doc : `docs/dc/447-recettes-montague.md`. Spec : `specs/328-recettes-montague/sp
 Doc : `docs/dc/470-essais-pas-vus.md`. Spec : `specs/370-essais-pas-vus/spec.md`. Aucun code.
 - Quête 21 en anglais et en allemand, menus des huit armes, vente, coûts en PT, plume de RAPPY'S FAN : bons.
 - Reverser ne vise pas un PNJ mort : c'est le Ver.2 d'origine. `NpcRevive` (phase 170) le permet, mais n'est pas dans l'image.
+
+## Phase 354 — Les cartes de l'épisode 2 tiennent dans la zone du TA (2026-12-22)
+
+Doc : `docs/dc/464-budget-ta.md`. Spec : `specs/354-budget-ta/spec.md`. Remède au doc 436.
+- Distance de vue 800 (700 aux Jungles Nord et Est), coupe élément par élément, brouillard court aux couleurs du GC, bandes recousues.
+- Pire vue : 0,90 de 0x10F700 (Jungle Nord), contre 1,52. Quêtes q201, q216, q222, q239 et q494 comprises.
+- Arène du Gol Dragon : 1,14 à 0,85, en recoupant moins son sol (phase 174).
+- Défaut corrigé : la zone 0x12 lisait un pointeur comme numéro de brouillard ; l'arène devenait noire après une jungle.
+- La construction refuse une carte qui voit plus loin que 800 (exception écrite : Vaisseau, 1500 d'origine).

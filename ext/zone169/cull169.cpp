@@ -61,6 +61,7 @@ long ext309_fits(void *object);                          // phase 309 : aucune b
 // @sym 8C39EC04 FUN_8c39ec04
 // @sym 8C0344F0 cnk_scroll_uv_by_texture_id
 
+float ext169_depth = 1.0e30f;                             // phase 354 : profondeur maximale, posée à chaque image (ext/zone354)
 unsigned long ext169_culled;                             // éléments sautés depuis le démarrage (relevé par les essais)
 
 // La sphère touche-t-elle l'écran ? z positif devant la caméra. Les bords sont les plans |x| * sx = z et |y| * sy = z ;
@@ -70,7 +71,7 @@ long ext169_in_view(float *pos, float r) {
     if (r <= 0.0f)
         return 1;
     njCalcPoint(0, pos, &v);
-    if (v.z + r < 0.0f)
+    if (v.z + r < 0.0f || v.z - r > ext169_depth)
         return 0;
     float sx = 2.0f * _nj_screen_[0] * _nj_scr_aspect_x_ / _nj_screen_[1];
     float sy = 2.0f * _nj_screen_[0] * _nj_scr_aspect_y_ / _nj_screen_[2];

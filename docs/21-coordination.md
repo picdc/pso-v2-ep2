@@ -68,6 +68,7 @@ Les rares en quête **en ligne** restent interdits : le butin du serveur est un 
 | Opcodes de quête neufs (table DC 8C3243xx) | F8BC (216, Objets), F8BD à F8C4 (248, Lieux) | Coordination | prochain libre : F8C5 ; le dire avant de le prendre |
 | Traducteur de quêtes `tools/dc/quest216.py` | Labo (Objets) ; décodage par étiquettes et q201 (Lieux, 248) | Objets | les 18 quêtes du Labo identiques à l'octet près (test) |
 | PNJ, `ext/npc170` | fait | Coordination | aucune régression ; signaler tout mot du jeu modifié en commun |
+| Fichier de sauvegarde `PSO_V25__SYS`, `ext/sauve296` (phase 296, doc 411) | socle fait : 20 blocs, bloc d'extension 0xE84 ; `--sauvegarde v25` (défaut) | Coordination ; banque 297 et matériaux 298 : Objets | passer par `ext296_ext()` (`ext/sauve296/include/sauve296.h`) ; ne pas changer la taille du bloc sans nouvelle version ; l'ancien `PSO______SYS` n'est jamais écrit |
 
 Dans chaque doc de phase : octets pris dans l'extension et mots du jeu modifiés.
 

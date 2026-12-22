@@ -51,8 +51,9 @@ class Panne(Exception):
 
 
 class Partie:
-    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None):
-        """chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console."""
+    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None, vmu2=None):
+        """chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console.
+        vmu, vmu2 : cartes A1 et A2 à la place de celles de la console d'essai."""
         base = BASES[console or (2 if chez else 1)]
         self.d = F / "parties" / nom
         if self.d.exists():
@@ -82,7 +83,7 @@ class Partie:
         shutil.copy(ICI / "flycast.lua", self.d / "config/flycast/flycast.lua")
         shutil.copy(base / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
         shutil.copy(vmu or base / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
-        shutil.copy(base / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
+        shutil.copy(vmu2 or base / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
         if subprocess.run([*SANS_RESEAU, "sh", "-c", "test $(ls /sys/class/net | wc -l) -le 1 || test -z \"$(ip route)\""],
                           capture_output=True).returncode:
             raise Panne("impossible de couper le réseau : Flycast n'est pas lancé")

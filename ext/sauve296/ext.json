@@ -1,0 +1,270 @@
+{
+ "name": "sauve296",
+ "comment": "Phase 296 (docs/dc/411-sauvegarde-socle.md) : socle du fichier PSO_V25__SYS (20 blocs : image d'origine + bloc d'extension 0xE84, marque P25S, CRC seul) ; conversion à sens unique depuis PSO______SYS, jamais réécrit. Dix fonctions recompilées de leurs preuves, trois mots posés (le troisième : « CONTINUE » passe par la conversion).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "sauve296.cpp",
+  "gains_ep.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "main_data_build_vmu_image",
+   "orig": "8C17F434",
+   "label": "ext296_main_data_build_vmu_image",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "vmu_build_main_data_file",
+   "orig": "8C17FAA0",
+   "label": "ext296_vmu_build_main_data_file",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_save_to_vmu",
+   "orig": "8C18055C",
+   "label": "ext296_char_file_save_to_vmu",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_force_save",
+   "orig": "8C181708",
+   "label": "ext296_char_file_force_save",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_save_after_item_drop",
+   "orig": "8C182354",
+   "label": "ext296_char_file_save_after_item_drop",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_save_inventory_only",
+   "orig": "8C182D74",
+   "label": "ext296_char_file_save_inventory_only",
+   "edits": [
+    {
+     "find": "inline void main_data_build_vmu_image_body(void) {\n",
+     "replace": "extern \"C\" void *ext296_image(void);              // phase 296\nextern \"C\" char ext296_commentaire[];\ninline void main_data_build_vmu_image_body(void) {\n"
+    },
+    {
+     "find": "    __strcpy(h.vms_comment, main_data_vms_comment);\n    __strcpy(h.btr_comment, main_data_btr_comment);\n",
+     "replace": "    __strcpy(h.vms_comment, ext296_commentaire);\n    __strcpy(h.btr_comment, ext296_commentaire);\n"
+    },
+    {
+     "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
+     "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_decode_loaded_image",
+   "orig": "8C17FBB0",
+   "label": "ext296_char_file_decode_loaded_image",
+   "edits": [
+    {
+     "find": "inline long char_file_flag1(void) {\n",
+     "replace": "extern \"C\" void ext296_load(const char *src);   // phase 296\ninline long char_file_flag1(void) {\n"
+    },
+    {
+     "find": "    memcpy(char_file_part2, &char_file_image->bank, sizeof(BankFile));\n    quest_flags_load_from_char_file();\n",
+     "replace": "    memcpy(char_file_part2, &char_file_image->bank, sizeof(BankFile));\n    ext296_load(img + 0x280 + sizeof(CharFile));\n    quest_flags_load_from_char_file();\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdVmuSaveCheck.cpp",
+   "func": "char_file_init_new",
+   "orig": "8C17E9C0",
+   "label": "ext296_char_file_init_new",
+   "edits": [
+    {
+     "find": "// @addr 8C17E9C0 _char_file_init_new\n",
+     "replace": "extern \"C\" void ext296_new(void);                // phase 296\n// @addr 8C17E9C0 _char_file_init_new\n"
+    },
+    {
+     "find": "    char_file_part2->f_12C8 = 0;\n}\n",
+     "replace": "    char_file_part2->f_12C8 = 0;\n    ext296_new();\n}\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdTitleMenu.cpp",
+   "func": "title_check_system_file",
+   "orig": "8C03FA5C",
+   "label": "ext296_title_check_system_file",
+   "edits": [
+    {
+     "find": "// @addr 8C03F818 frontend_check_vmu_space\n",
+     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\n// @addr 8C03F818 frontend_check_vmu_space\n"
+    },
+    {
+     "find": "    if (vmu_find_drive_with_file(str_PSO_SYS_8C325298) != -1) {\n        title_menu_cursor = 1;\n",
+     "replace": "    if (ext296_find_sys() != -1) {\n        title_menu_cursor = 1;\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TAdTitleMenu.cpp",
+   "func": "title_poll_system_file",
+   "orig": "8C03FC64",
+   "label": "ext296_title_poll_system_file",
+   "edits": [
+    {
+     "find": "// @addr 8C03F818 frontend_check_vmu_space\n",
+     "replace": "extern \"C\" long ext296_find_sys(void);           // phase 296\n// @addr 8C03F818 frontend_check_vmu_space\n"
+    },
+    {
+     "find": "    switch (vmu_find_drive_with_file(str_PSO_SYS_8C325298)) {\n    case -1:\n        m->system_file_found = 0;\n",
+     "replace": "    switch (ext296_find_sys()) {\n    case -1:\n        m->system_file_found = 0;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C32529C",
+   "expect": "5F5F5F5F",
+   "value": "5F353256",
+   "comment": "nom du fichier : PSO______SYS -> PSO_V25__SYS (chaîne 8C325298, 32 mots littéraux)"
+  },
+  {
+   "kind": "word",
+   "at": "8C17E568",
+   "expect": "E40FD530",
+   "value": "E414D530",
+   "comment": "char_files_init : mov #15,r4 -> mov #20,r4 (char_file_vmu_blocks)"
+  },
+  {
+   "kind": "word",
+   "at": "8C03FA30",
+   "expect": "8C1CCA48",
+   "target": "ext296_continuer",
+   "comment": "frontend_goto_start_menu_wrap (« CONTINUE ») : mot littéral de son saut, écran de choix de carte -> conversion puis cet écran"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17F434",
+   "target": "ext296_main_data_build_vmu_image"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17FAA0",
+   "target": "ext296_vmu_build_main_data_file"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17FBB0",
+   "target": "ext296_char_file_decode_loaded_image"
+  },
+  {
+   "kind": "detour",
+   "at": "8C17E9C0",
+   "target": "ext296_char_file_init_new"
+  },
+  {
+   "kind": "detour",
+   "at": "8C03FA5C",
+   "target": "ext296_title_check_system_file"
+  },
+  {
+   "kind": "detour",
+   "at": "8C03FC64",
+   "target": "ext296_title_poll_system_file"
+  },
+  {
+   "kind": "detour",
+   "at": "8C18055C",
+   "target": "ext296_char_file_save_to_vmu"
+  },
+  {
+   "kind": "detour",
+   "at": "8C181708",
+   "target": "ext296_char_file_force_save"
+  },
+  {
+   "kind": "detour",
+   "at": "8C182354",
+   "target": "ext296_char_file_save_after_item_drop"
+  },
+  {
+   "kind": "detour",
+   "at": "8C182D74",
+   "target": "ext296_char_file_save_inventory_only"
+  }
+ ]
+}

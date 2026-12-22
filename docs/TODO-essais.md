@@ -501,3 +501,14 @@ newserv local `../scratch/p181/newserv`, branche `feature/dc-v25` (non poussée)
   de la Jungle et du Temple. Une caisse fixe donne une arme ou une armure ; aucun « is not in the Episode 2 maps ».
 - [ ] Partie V2.5 Ep1 en mode serveur : un rare en quête (permis, comme le GC, doc 386).
 - [ ] Mag porté nourri en ligne : le mag évolue chez le client (le serveur ne suit pas, sans effet).
+
+## Sauvegarde PSO_V25__SYS (phase 296, doc 411)
+
+Image commune (zone249, gc ou ep). Faire une copie de la VMU avant l'essai : l'ancien fichier ne doit pas changer.
+- [ ] Console : VMU avec un ancien `PSO______SYS`. « CONTINUE » : un fichier `PSO_V25__SYS` de 20 blocs apparaît, le
+      personnage se charge, l'ancien fichier reste (gestionnaire de la console : deux fichiers PSO).
+- [ ] Sauver en ville, quitter, recharger : même personnage. Le disque d'origine charge toujours l'ancien fichier.
+- [ ] VMU avec moins de 20 blocs libres et l'ancien fichier seul : « CONTINUE » mène à l'écran de place (TAdVmuSpace).
+- [ ] « NEW GAME » sur une VMU qui a l'ancien fichier : le nouveau fichier est créé à la première sauvegarde ; l'ancien reste.
+      _Agent, Flycast, image gc, 2026-12-22 : conversion, ancien identique à l'octet, rechargement, VMU pleine (A1 et A2) :
+      bons (doc 411 §8). Pas vus : console réelle, disque d'origine sur la carte convertie, « NEW GAME »._

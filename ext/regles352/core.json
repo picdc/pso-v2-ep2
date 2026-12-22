@@ -1,0 +1,128 @@
+{
+ "name": "regles352",
+ "comment": "Phase 352 (docs/dc/462-regles-combat.md) : règles GC 10 et 12 à 14, combat. Cinq fonctions recompilées de leur preuve.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles352.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+   "func": "entity_compute_derived_stats",
+   "orig": "8C043D18",
+   "label": "ext352_derived_stats",
+   "edits": [
+    {
+     "find": "// @addr 8C043D18 _entity_compute_derived_stats\n",
+     "replace": "extern \"C\" short ext352_boosted_atp(long own, long atp_lo);   // phase 352\n// @addr 8C043D18 _entity_compute_derived_stats\n"
+    },
+    {
+     "find": "    e->base_atp = e->cur_atp = e->stats->atp + e->atk_params->atp_lo;\n",
+     "replace": "    e->base_atp = e->cur_atp = e->stats->atp + e->atk_params->atp_lo;\n    e->base_atp = ext352_boosted_atp(e->stats->atp, e->atk_params->atp_lo);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+   "func": "take_physical_damage__10TObjActionFP10TObjActionf",
+   "orig": "8C0477B8",
+   "label": "ext352_physical_damage",
+   "edits": [
+    {
+     "find": "// @addr 8C0477B8 take_physical_damage__10TObjActionFP10TObjActionf\n",
+     "replace": "extern \"C\" float ext352_plain_part(float atk, long atp_lo);   // phase 352\n// @addr 8C0477B8 take_physical_damage__10TObjActionFP10TObjActionf\n"
+    },
+    {
+     "find": "    atk = (src->cur_atp_range * entity_rand_float(this) + src->cur_atp) * 0.2f;\n",
+     "replace": "    atk = (src->cur_atp_range * entity_rand_float(this) + src->cur_atp) * 0.2f;\n    float plain = ext352_plain_part(atk, src->atk_params->atp_lo);\n    atk -= plain;\n"
+    },
+    {
+     "find": "    atk += src->s_1C0 * ((100 - s_1CA) * 0.01f);\n    atk += src->s_1C2",
+     "replace": "    atk += plain;\n    atk += src->s_1C0 * ((100 - s_1CA) * 0.01f);\n    atk += src->s_1C2"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+   "func": "update_poison__10TObjActionFv",
+   "orig": "8C045908",
+   "label": "ext352_update_poison",
+   "edits": [
+    {
+     "find": "// @addr 8C045908 update_poison__10TObjActionFv\n",
+     "replace": "extern \"C\" long ext352_poison(long hp);   // phase 352\n// @addr 8C045908 update_poison__10TObjActionFv\n"
+    },
+    {
+     "find": "            short n = (short)((float)hp * 0.0022222223f);\n",
+     "replace": "            short n = ext352_poison(hp);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjAction_8C043774.cpp",
+   "func": "roll_hit_from_point__10TObjActionFP10TObjActionP9HitSpherefP5Vec3f",
+   "orig": "8C04686C",
+   "label": "ext352_roll_hit_from_point",
+   "edits": [
+    {
+     "find": "// @addr 8C04686C roll_hit_from_point__10TObjActionFP10TObjActionP9HitSpherefP5Vec3f\n",
+     "replace": "extern \"C\" float ext352_distance_loss(void *attacker);   // phase 352\n// @addr 8C04686C roll_hit_from_point__10TObjActionFP10TObjActionP9HitSpherefP5Vec3f\n"
+    },
+    {
+     "find": "        p -= njSqrt(v.x * v.x + v.z * v.z) * 0.002f;\n",
+     "replace": "        p -= njSqrt(v.x * v.x + v.z * v.z) * ext352_distance_loss(a);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TOMine.cpp",
+   "func": "ct__10TOMineTrap",
+   "orig": "8C0FE010",
+   "label": "ext352_mine_trap",
+   "edits": [
+    {
+     "find": "// @addr 8C0FE010 __ct__10TOMineTrap\n",
+     "replace": "extern \"C\" float ext352_trap(void *p, float dc);   // phase 352\n// @addr 8C0FE010 __ct__10TOMineTrap\n"
+    },
+    {
+     "find": "                blast.damage = ((float)difficulty * 2.0f + 1.0f) * (m * 700.0f);\n",
+     "replace": "                blast.damage = ext352_trap(p, ((float)difficulty * 2.0f + 1.0f) * (m * 700.0f));\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C043D18",
+   "target": "ext352_derived_stats",
+   "comment": "entity_compute_derived_stats (règle 10)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0477B8",
+   "target": "ext352_physical_damage",
+   "comment": "take_physical_damage (règle 10)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C045908",
+   "target": "ext352_update_poison",
+   "comment": "update_poison (règle 12)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C04686C",
+   "target": "ext352_roll_hit_from_point",
+   "comment": "roll_hit_from_point (règle 13)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0FE010",
+   "target": "ext352_mine_trap",
+   "comment": "TOMineTrap (règle 14)"
+  }
+ ]
+}

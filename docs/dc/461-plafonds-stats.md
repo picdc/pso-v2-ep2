@@ -34,7 +34,8 @@ dans l'inventaire et lue par un opcode de quête). Avec les seuls plafonds du GC
 
 ## 3. À savoir
 
-- **Retour au jeu d'origine** : une fiche montée au-dessus d'un plafond du Ver.2 (par exemple l'ATA d'un HUmar au-dessus de 1 095) y sera
+- **Retour au jeu d'origine**, avec `--sauvegarde v2` seulement : par défaut, le mod a son propre fichier (`PSO_V25__SYS`, phase 296), que le jeu
+  d'origine ne lit pas. Avec `v2`, une fiche montée au-dessus d'un plafond du Ver.2 (par exemple l'ATA d'un HUmar au-dessus de 1 095) y sera
   réduite et marquée à la première sauvegarde. Même effet en ligne pour une console sans le mod qui ferait ce contrôle : non étudié.
 - `player_get_max_display_stats` (8C029A98) lit la même table : les stats maximales affichées suivent le GC.
 

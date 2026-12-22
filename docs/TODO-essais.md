@@ -330,6 +330,10 @@ image `ep` : `../scratch/p261/gdi-ep/disc.gdi/disc.gdi`.
       _Agent, Flycast, 2026-12-21 : 8-2 prise ; tas des étages 11 et 12 relevé (185 et 273 Ko au plus bas), vagues en partie._
 - [ ] 7-1 « From the Past » : elle plantait au départ dans les images d'avant le 2026-12-22 (section vide, corrigé). À jouer en entier.
       _Agent, Flycast, 2026-12-22 : prise au comptoir, Labo, étages 5, 6 et 7 chargés (sans y marcher). Fin non jouée._
+      _Agent, Flycast, 2026-12-22, jouée jusqu'à la fin avec des raccourcis : conversation passée (« Yes »), étages forcés,
+      drapeau 70 du terminal de l'étage 7 posé en mémoire. Vus ensuite : « Security Lock Disabled! », le chef (« You're back
+      safely. »), le guichet (« completed the job », 500 Meseta), drapeau 0x227 posé, retour au Labo. Restent : le trajet à
+      pied, le terminal lui-même, la conversation complète, l'argent versé (compte déjà au plafond, 999 999)._
 
 ## Règles GC (phases 250 et suite, doc 370)
 
@@ -387,6 +391,8 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
       60) ; rare au grind 5 gardée 60 fois sur 60 (octet 0 : 3 à 7). Reste : le geste au comptoir._
       _Vu dans Flycast, phase 312 (doc 432), au vrai comptoir : jusqu'à 63/100/100 (octet 0 : 60) ; « DB'S SABER +5 » 4
       fois sur 4. Une rare non identifiée s'appelle « SPECIAL WEAPON », pas « ???? »._
+      _Agent, Flycast, 2026-12-22 : pages 2/3 (%) et 3/3 (texte) vues au comptoir. Saber 58/95/99 : écran 48/85/89, 53/90/94,
+      58/95/99, égal à la mémoire ; octet 18 à 0 : 58/60/60 et 53/60/60. Au banc, gâchettes : touches `v` (R) et `f` (L)._
 - [x] Règle 20 (phase 254, doc 374) : antidote. Sans être empoisonné, ouvrir l'inventaire : Antidote et Antiparalysis
       grisés, refusés. Empoisonné (Poison Lily, Forêt 2), l'Antidote marche ; paralysé, l'Antiparalysis marche.
       Octet 8C2B7D54 à 0 → ils s'emploient toujours (gaspillés).

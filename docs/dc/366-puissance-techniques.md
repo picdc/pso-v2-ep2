@@ -1,5 +1,8 @@
 # 366 — Puissance des techniques du GC (phase 281)
 
+> **Corrigé par la phase 302 (doc 422).** Les pas du §3 étaient écrits dans des fonctions détournées, donc sans effet. Ils sont
+> maintenant dans les copies recompilées, avec ceux de GiFoie et de Megid.
+
 ## 1. Écart relevé
 
 Banc p261, Montagne en Ultimate (`scratch/p261/banc/montagne-u`) : le coup « phase 20 » de l'Ul Gibbon fait 96 sur GC,

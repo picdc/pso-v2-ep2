@@ -60,12 +60,46 @@ Règle coupée (`--regle-off 5` ou octet 8C2B7D45 à 0) : fonctions d'origine ; 
 
 - Les relevés `est` partent tous du même point (500, 3, −540), hors de l'encadrement, sur GC comme sur DC.
 - Même unité de temps des deux côtés : le Booma poursuit à 1,2 unité par trame sur GC et sur DC.
+- **Unité de temps** : voir « Pas par seconde » ci-dessous. Les cadences sont en pas du jeu.
 - « + 60 trames » : mot 8C1EEAC8 = E13C écrit en mémoire (`mov #30` → `#60`). **Pas dans l'image.**
 - Un joueur encadré par deux Booma reste bloqué : le recul de l'un pousse vers l'autre. Le GC a aussi deux coups à 0.
 - **Obstacle** (`long`, 3 000 trames) : 16 coups font reculer le joueur jusqu'en (549,3 ; −410,6), puis 14 coups le
   poussent contre un obstacle : position fixe, hauteur fixe. Nature de l'obstacle (mur ou zone de maintien) : pas vue.
 - **Savage Wolf** (capteur 22, joueur en −291, 17, −340 ; 1 200 trames) : 9,9 par coup avec la règle (2 coups), 0 sans
   (1 coup). Trop peu de coups pour une cadence.
+
+### Pas par seconde
+
+Mesure demandée par l'utilisateur (2026-12-22). Outil : `tests/jeu/pas301.py`. Pas : compteur de la boucle principale (DC 8C428D44, GC
+805D15E4). Horloge : images vidéo de l'émulateur (DC : rappel vblank de Flycast ; GC : compteur du gestionnaire VI, 805D33D0).
+
+| Scène | DC : pas / images | GC : pas / images |
+|---|---:|---:|
+| Vaisseau (2 mesures) | 600 / 1 200, 600 / 1 200 | 500 / 1 000, 414 / 828 |
+| Forêt 1 | 600 / 1 200, 600 / 1 200 | 216 / 432, 162 / 324 |
+| Forêt 1, 2 Booma | 600 / 1 200, 600 / 1 200 | 193 / 386, 211 / 422 |
+
+- **Un pas toutes les deux images**, des deux côtés, dans les trois scènes. DC : l'écart entre deux pas vaut toujours 2 images,
+  aucun saut.
+- **DC : 60 Hz, 30 pas par seconde.** Horloge interne émulée (RTC AICA) : 30 s, 1 799 images, 900 pas.
+- **GC : 50 Hz, 25 pas par seconde.** Notre disque est l'européen (GPOP8P) : mode TV lu en 800000CC = 1 (PAL), mode vidéo du
+  jeu en 804808C0 = PAL ; 49,5 images par seconde murales au vaisseau, première mesure, vitesse limitée à 100 %.
+- Vitesse réelle des émulateurs : la machine était chargée. Flycast tournait à 30 à 42 images par seconde murales, Dolphin à 16
+  à 49,5. Le rapport pas / images n'en dépend pas ; les secondes ci-dessus viennent du RTC (DC) et du mode vidéo (GC).
+- Limite : un émulateur ne reproduit pas forcément les ralentissements d'une console en scène chargée. Pas vu sur console.
+
+Les constantes du GC européen ne compensent pas les 50 Hz : le Booma avance de 1,2 par pas sur les deux jeux, l'attente est de 15
+pas, l'invincibilité de 60. Le jeu européen est donc plus lent de 1/6 en temps réel. Un GC en 60 Hz (NTSC) ferait 30 pas par
+seconde si sa boucle est la même : déduit, pas mesuré (pas de disque NTSC ici).
+
+| Durée | Pas | DC (30/s) | GC européen (25/s) | GC en 60 Hz (30/s, déduit) |
+|---|---:|---:|---:|---:|
+| Entre deux coups de Booma, DC d'origine | 42 | 1,4 s | — | — |
+| Règle 5 seule | 53 | 1,8 s | — | — |
+| Règle 5 et 60 pas d'invincibilité | 103 | 3,4 s | — | — |
+| GC | 102 | — | 4,1 s | 3,4 s |
+| Invincibilité DC, Ultimate | 30 | 1,0 s | — | — |
+| Invincibilité GC hors ligne | 60 | 2,0 s | 2,4 s | 2,0 s |
 
 ## 4. Seconde cause : invincibilité après un coup (à proposer, pas codée)
 

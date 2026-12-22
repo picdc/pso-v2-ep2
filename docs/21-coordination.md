@@ -11,8 +11,8 @@ règles ([20](20-regles-gc.md) §2), puis les statistiques de l'Ultimate d'Ep1&2
 |---|---|---|---|
 | Session | « Portage PSO EP1&2 vers PSO V2 » | « Portage objets PSO épisode 2 » | « Dépôt pso-v2-solo-playground » |
 | Dossier | `pso-v2-ep2` | `pso-v2-ep2-176` | `pso-v2-ep2-168` |
-| Phases | 190 à 199, 230 à 249, puis 280 à 284 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, puis 285 à 289 | 220 à 229, 260 à 269, puis 290 et suivantes |
-| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, 370 à 379, puis 390 à 399 | 340 à 349, 380 à 389, puis 400 et suivantes |
+| Phases | 190 à 199, 230 à 249, puis 280 à 284 | 186 à 189, 200 à 219, 250 à 259, 270 à 279, 285 à 289, puis 290 à 294 | 220 à 229, 260 à 269, puis 295 et suivantes |
+| Docs `docs/dc/` | 310 à 319, puis 350 à 369 | 304 à 309, 320 à 339, 370 à 379, 390 à 399, puis 400 à 409 | 340 à 349, 380 à 389, puis 410 et suivantes |
 | Contenu | zones, monstres, boss, choix d'épisode, Labo, quêtes, progression | armes, armures, outils, mags, combinaisons, butin | règles, statistiques, image commune |
 
 Les docs 300 à 303 sont prises.
@@ -121,3 +121,19 @@ C'est désormais la chaîne la plus complète : tout essai en jeu part d'elle, a
 **Équilibrage GC par défaut (phase 287, 2026-12-22)** : décision de l'utilisateur. Sans option, toute chaîne prend les
 tables du GC ; `--equilibrage ep` garde l'Enhancement Pack. Doc 377.
 Rang S (O4) fini : phases 275 à 279 (Objets), docs 395 à 399.
+
+## 7. Règles mineures des objets (doc 20 §6), demandées par l'utilisateur le 2026-12-22
+
+Objets, phases 288 à 294, docs 400 à 409. Chaque règle est un octet du bloc de la 250 (numéros 22 à 31), activé par défaut,
+avec un test et une ligne dans TODO-essais. Les règles « petites » du §6 :
+
+- soins Monomate à Difluid selon la difficulté (8011680C, 8011747C) ;
+- grind d'une arme rare trouvée : aucun (80107650 ; Ver.2 8C219200) ;
+- arme rare trouvée toujours non identifiée ;
+- prix de vente des rares à 10 (8010E180 ; Ver.2 8C1C8370) ;
+- invincibilité du mag, 900 images au plus (8011318C ; Ver.2 8C07DD04) ;
+- mag, condition « PV bas » du GC (PV < 10 % et coup ≥ 20 % des PV max) ;
+- photons (outil 0x10) en pile de 99, si l'étude le juge faisable sans toucher la sauvegarde.
+
+Hors de ce lot : banque à 200 places, limites de matériaux et matériau n° 6, armes à desceller (sauvegarde touchée),
+boutiques. Déjà faits : tables d'objets (259), combinaisons (179), AddSlot et cadeaux (185), mags du niveau 100 (209).

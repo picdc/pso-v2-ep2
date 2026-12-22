@@ -1195,3 +1195,14 @@ Doc : `docs/dc/387-essais-butin-serveur.md`. Essai : `tests/jeu/butin_serveur.py
 - Ep1 V2.5 : Grinder, Easter Egg, mag porté, disque 20, achat : connecté. Témoin d'avant 263 : cinq déconnexions.
 - Ep2 : notification d'un rare porté ; mode serveur : ennemi (une fois), caisse, Barba Ray ; le jeu ne tire pas en double.
 - Non vu : vrais combats, quête en mode serveur, objets au sol chez le client.
+
+## Phase 310 — Campagne d'essais automatiques dans Flycast (2026-12-22)
+
+Doc : `docs/dc/430-campagne-essais.md`. Spec : `specs/310-campagne-essais/spec.md`. Images gc et ep de `zone249.py`,
+hors dépôt (`../scratch/p310/`).
+- Outils : `tests/jeu/appel_local.py` (appel d'une fonction du jeu hors ligne, talon sur le slot 1 de la vtable du
+  joueur), `tests/jeu/campagne.py` (fiche, niveau et EXP, objets, techniques, octet de règle) ; `tests/test_appel_local.py`.
+- Vus : règles 0 à 4, 16, 18 à 20, 22 à 27 (octet à 1 et à 0) ; quêtes 5-4 et 6-4 finies, 6-2 (r130 à la mort) ;
+  271 à 273 en gc et en ep ; bloc des règles à 01 après une quête.
+- Défauts notés, non corrigés : règle 17 (mésètes perdus à la mort, `player_mark_dead`), règle 21 (1 PV après la
+  poupée sur une vraie mort). À vérifier : Rabarta 16 à 30 plus faible que le 15 (données du GC). Tempest non conclu.

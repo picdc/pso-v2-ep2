@@ -334,49 +334,85 @@ image `ep` : `../scratch/p261/gdi-ep/disc.gdi/disc.gdi`.
 Chaque règle a un octet en `8C2B7D40 + N` : 1 = règle GC (défaut), 0 = Ver.2. Pour comparer sans reconstruire :
 Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou reconstruire avec `--regle-off N`.
 
-- [ ] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.
-- [ ] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête (mort et retour en ville : vus).
+- [x] Phase 250 (bloc seul, aucune règle) : l'image démarre et se joue comme celle de la 219.
+      _Vu dans Flycast, phase 310 (doc 430) : l'image commune (zone249, avec le bloc) a servi à toute la campagne :
+      menus, Forêt 1, Labo, Temple, Vaisseau, quêtes, morts, sans plantage._
+- [x] Bloc des règles GC (phase 250, 8C2B7D40..5F) : les 32 octets valent 01 après une quête (mort et retour en ville : vus).
       _Agent, Flycast, 2026-12-21 : 01 partout au Labo, après un changement d'étage et après un combat (6 ennemis tués)._
+      _Vu dans Flycast, phase 310 (doc 430) : 01 sur les 32 octets après la quête 5-4 finie au guichet (drapeau 0x219
+      posé)._
 
-- [ ] Règle 0 (phase 236, doc 356) : Shifta 30 lancé, puis Shifta 1 : l'effet et sa durée restent ceux du 30 (octet 0 à 0 : le 1 remplace).
-- [ ] Règle 1 (phase 237, doc 356) : Newman debout sans bouger, +1 PT par période ; androïde, +1 PV ; rien au salon.
-- [ ] Règle 2 (phase 238, doc 356) : RAcast en Normal, pièges rechargés au Labo selon le niveau (100/7+2, 100/9+2, 100/11+2 au niveau 100).
-- [ ] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
+- [x] Règle 0 (phase 236, doc 356) : Shifta 30 lancé, puis Shifta 1 : l'effet et sa durée restent ceux du 30 (octet 0 à 0 : le 1 remplace).
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de TTecSifta_create_cast et TTecDeband_create_cast : le 30
+      reste (mult 0,477, durée qui continue) ; octet 0 : le 1 remplace (0,1, 1124 images)._
+- [x] Règle 1 (phase 237, doc 356) : Newman debout sans bouger, +1 PT par période ; androïde, +1 PV ; rien au salon.
+      _Vu dans Flycast, phase 310 (doc 430), debout en Forêt 1 : FOnewm +15 PT en 166 trames (période 11), HUcast +28 PV
+      (période 6), période selon le niveau ; octet 0 : rien. Pas vu : le salon (en ligne)._
+- [x] Règle 2 (phase 238, doc 356) : RAcast en Normal, pièges rechargés au Labo selon le niveau (100/7+2, 100/9+2, 100/11+2 au niveau 100).
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de player_refill_traps : RAcast niv. 100, Normal : 16, 13,
+      11 ; octet 0 : 0. Ultimate, octet 0 : 15. Pas vu : la recharge par l'infirmerie._
+- [x] Règle 3 (phase 239, doc 356) : Anti niveau 2 soigne l'équipier empoisonné à portée (octet 3 à 0 : le lanceur seul).
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de TTecAnti_create, un monstre empoisonné servant
+      d'équipier : Anti 2 soigne les deux ; octet 0 : lanceur seul (les deux à partir de 3). Pas vu : un vrai équipier._
 - [ ] Règle 4 (phase 240, doc 356) : Rabarta niveau 16 et plus hors bataille, dégâts de la formule haute ; niveau 15 inchangé.
+      _Phase 310 (doc 430), Flycast, appel direct de TTecRaBarta_create : formule haute prise dès 16 ; niveau 15
+      inchangé (960). Mais 16 → 695 et 30 → 905, moins que le 15 : données du DC (8C310708, 470 + 15 × niveau). Valeurs
+      du GC (804CC914) à relire avant de conclure._
 - [ ] Règle 16 (phase 251, doc 371) : rares en quête hors ligne. Hors ligne, lancer une quête de Forêt, casser des
       caisses et tuer des Rappy jusqu'à un objet rare (nom en jaune). Le même essai en ligne : aucun rare en quête.
       En défi : aucun rare. Pour comparer : octet 8C2B7D50 à 0 → plus aucun rare en quête hors ligne.
+      _Phase 310 (doc 430), Flycast : règle vue par appel direct (drapeau de quête écrit) : 8C21A284 rend 1 et la rare
+      reste ; octet 0 : rare effacée. Pas vu : un vrai rare tombé en quête, le défi, le même essai en ligne._
 - [ ] Règle 17 (phase 252, doc 372) : mesetas à la mort. Hors ligne, avec quelques mesetas, mourir en Forêt 1 : pas de
       tas de mesetas au sol, le compte ne baisse pas. En bataille (en ligne) : le tas tombe. Octet 8C2B7D51 à 0 → le
       tas retombe à chaque mort.
       _Agent, Flycast, 2026-12-21 : hors ligne, règle à 1 → arme seule ; octet à 0 → arme et `TItemMoney`. Bataille non vue._
-- [ ] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (????) chez le tekker :
+      _Phase 310 (doc 430), Flycast : ÉCART. Pas de tas, mais le compte tombe à 0 (999 999 → 0) : player_mark_dead
+      8C1EF6B8 remet les mésètes à 0 sans condition. Mésètes perdus au lieu d'être gardés._
+- [x] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (????) chez le tekker :
       un % peut dépasser 60 (jusqu'à 100). Une arme rare non identifiée garde son grind au jugement. Octets 8C2B7D52
       (plafond) et 8C2B7D53 (grind) à 0 → plafond 60, grind tiré au sort.
-- [ ] Règle 20 (phase 254, doc 374) : antidote. Sans être empoisonné, ouvrir l'inventaire : Antidote et Antiparalysis
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de tekker_judge_weapon 8C19CFE4 : % jusqu'à 100 (octet 0 :
+      60) ; rare au grind 5 gardée 60 fois sur 60 (octet 0 : 3 à 7). Reste : le geste au comptoir._
+- [x] Règle 20 (phase 254, doc 374) : antidote. Sans être empoisonné, ouvrir l'inventaire : Antidote et Antiparalysis
       grisés, refusés. Empoisonné (Poison Lily, Forêt 2), l'Antidote marche ; paralysé, l'Antiparalysis marche.
       Octet 8C2B7D54 à 0 → ils s'emploient toujours (gaspillés).
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C1C93B8 : Antidote permis seulement empoisonné,
+      Antiparalysis seulement paralysé ; octet 0 : toujours permis. Reste : le grisé à l'écran (« Use »)._
 - [ ] Règle 21 (phase 255, doc 375) : Scape Doll. En Ultimate hors quête, avec une Scape Doll, mourir sur le terrain :
       retour avec PV et PT pleins (au lieu de 1 PV). Octet 8C2B7D55 à 0 → 1 PV.
+      _Phase 310 (doc 430), Flycast : ÉCART. Appel direct de 8C02AD64 : PV et PT pleins. Mais sur une vraie mort en
+      Ultimate, retour avec 1 PV (PT pleins) : la réanimation qui suit (6x31 local, Player_revive → 8C02C998) remet 1
+      PV._
 Phases 288 à 291 : images `../scratch/p288/defaut/gdi/disc.gdi` (gc) et
 `../scratch/p288/ep/gdi/disc.gdi`.
-- [ ] Règle 22 (phase 288, doc 400) : soins selon la difficulté. Difficulté en 8C480EC0 (mot, 0 à 3). En Ultimate, un
+- [x] Règle 22 (phase 288, doc 400) : soins selon la difficulté. Difficulté en 8C480EC0 (mot, 0 à 3). En Ultimate, un
       Monomate rend 200 PV, un Dimate 500 (Ver.2 : 400), un Monofluid 150 PT, un Difluid 350. En Hard : 120, 300, 100,
       250 (Ver.2 : 80, 200, 75, 200 avec les fiches GC). Lire les PV avant et après l'usage. Octet 8C2B7D56 à 0 → Ver.2.
-- [ ] Règles 23 et 24 (phase 289, doc 401) : arme rare trouvée. Faire tomber une arme rare d'un groupe de 1 à 12 (DB's
+      _Vu dans Flycast, phase 310 (doc 430), par le vrai usage (8C029104) : Ultimate 200, 500, 150, 350 (octet 0 :
+      Dimate 400) ; Hard 120, 300, 100, 250 (octet 0 : 80, 200, 75, 200)._
+- [x] Règles 23 et 24 (phase 289, doc 401) : arme rare trouvée. Faire tomber une arme rare d'un groupe de 1 à 12 (DB's
       SWORD 01xx, FLOWEN'S SWORD 02xx, DARK BRIDGE 0B07…) : nom « ???? » (non identifiée) ; chez le tekker, grind +0
       (règle 19). En RAM, l'objet tombé : data1[3] (grind) = 0, bit 0x80 de data1[4] mis. Octet 8C2B7D58 à 0 → une rare de groupe 1 à 12 tombe identifiée ; 8C2B7D57 à 0 → grind
       tiré au sort (+1 à +3 possibles), à voir après identification.
-- [ ] Règle 25 (phase 290, doc 402) : vente des rares. Boutique d'armes, « vendre » : une arme ou un bouclier rare
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C219200 (50 armes, groupes 1 et 11) : grind 0 et bit
+      0x80 posés ; octet 23 à 0 : grind 0 à 8 ; octet 24 à 0 : identifiées. Reste : un vrai drop._
+- [x] Règle 25 (phase 290, doc 402) : vente des rares. Boutique d'armes, « vendre » : une arme ou un bouclier rare
       (étoiles >= 9) affiché à 10 mésètes, une arme non identifiée à 1. Les prix d'achat des armes rares de la boutique
       (DARK BRIDGE…, phase 176) inchangés. Octet 8C2B7D59 à 0 → formule complète (et 0 pour une non identifiée).
-- [ ] Règle 26 (phase 291, doc 403) : invincibilité du mag. Mag dont un déclencheur donne l'invincibilité (voir sa
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C164128 : rare 80 (vente 10), non identifiée 8 (vente
+      1) ; octet 0 : 18 750 et 1. DARK BRIDGE garde 96 000 à l'achat. Reste : l'écran de la boutique._
+- [x] Règle 26 (phase 291, doc 403) : invincibilité du mag. Mag dont un déclencheur donne l'invincibilité (voir sa
       fiche) : elle dure toujours 900 images (30 s : la formule compte 30 images par seconde). Au déclenchement, lire
       le mot +0x21C du mag et le minuteur du joueur (+0x5C8) : 900. Octet 8C2B7D5A à 0 → 1 200 à 4 380.
-- [ ] Règle 27 (phase 291, doc 403) : « PV bas » du mag. Un mag à effet sur PV bas : il ne part que sur un coup qui
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C07DD04 : 900 au mag et au joueur ; octet 0 : 1 200 et
+      4 380._
+- [x] Règle 27 (phase 291, doc 403) : « PV bas » du mag. Un mag à effet sur PV bas : il ne part que sur un coup qui
       fait perdre au moins 20 % des PV max et laisse moins de 10 % ; descendre lentement sous 9 % ne le déclenche plus.
       Table des PV suivis : 8 × (mag, PV), mots, en 8CFD43AC (image defaut ; ep : 8CFD338C), compteur juste après.
       Octet 8C2B7D5B à 0 → Ver.2 (PV max / PV > 10).
+      _Vu dans Flycast, phase 310 (doc 430) : PV écrits en mémoire, contrôle du jeu à chaque image : descente lente
+      jamais, coup de 1420 à 71 oui ; octet 0 : levé à 118 PV._
 - Photons en pile de 99 (phase 292, doc 404) : non faits, rien à essayer.
 
 ## Équilibrage GC (phases 257 à 259, docs 377 à 379)
@@ -392,12 +428,18 @@ Image `--equilibrage gc` : `../scratch/p257/gc/gdi/disc.gdi`.
       _Agent, Flycast, 2026-12-21 : fiches chargées et montée de niveau relevées en mémoire ; pas de combat._
 
 Phases 271 à 273 (docs 391 à 393), image `--equilibrage gc` : `../scratch/p271/gc/gdi/disc.gdi`.
-- [ ] 271 : FOmar, équiper SUMMIT MOON (code 004F00, via la Lieux de test ou un drop) : MST +55 et EVP +45 à l'écran
+- [x] 271 : FOmar, équiper SUMMIT MOON (code 004F00, via la Lieux de test ou un drop) : MST +55 et EVP +45 à l'écran
       d'état. Image `ep` : MST +55 seulement (EVP absent).
-- [ ] 272 : HUmar, disque Anti niveau 6 : grisé, refusé (GC : max 5). HUnewearl, disque Foie niveau 16 : accepté
+      _Vu dans Flycast, phase 310 (doc 430), en mémoire (FOnewm, pas de FOmar au Ver.2) : gc MST +55 et EVP +45 ; ep MST
+      +55 seulement. Écran d'état non photographié._
+- [x] 272 : HUmar, disque Anti niveau 6 : grisé, refusé (GC : max 5). HUnewearl, disque Foie niveau 16 : accepté
       (Ver.2 : refusé au-delà de 15). RAmar, disque Jellen : refusé. Image `ep` : Anti 6 accepté pour le HUmar.
+      _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C1C93B8 : gc HUnewearl Foie 16 et 20 oui, 21 non ;
+      HUmar Anti 6 non ; RAmar Jellen non. ep : Foie 16 non, Anti 6 oui, Jellen oui. Pas vu : l'usage par le menu._
 - [ ] 273 : FOmarl, Foie niveau connu, frapper un monstre avec et sans FIRE SCEPTER:AGNI équipé : dégâts ×1,2 environ
       sur (puissance + MST/2). MADAM'S PARASOL : Resta portée doublée au curseur. Image `ep` : pas de changement.
+      _Phase 310 (doc 430), Flycast : AGNI vu (gc : Foie 15, puissance 460 → 654,5, sur un monstre 134 → 163 PV, × 1,22
+      ; ep : 460). Pas vu : MADAM'S PARASOL, portée de Resta._
 
 ## Armes de rang S (phase 275, doc 395)
 
@@ -418,11 +460,17 @@ Image `ep` ou `gc` : `../scratch/p275/ep/gdi/disc.gdi`. Groupes vides : fiche «
 - [ ] Flottants (F8BF à F8C2) : le compteur par pas de 0,1 et 0,2 (étiquettes vers 0x6C9E du GC) mène aux bonnes branches.
 - [ ] `sync_register2` du Labo : le GC empile une valeur (0 ou 1), le DC lit son 2e argument comme un numéro de registre.
       Hors ligne, voir si l'envoi revient en local ; sinon, effet nul des deux côtés (relevé en phase 248, non changé).
+      _Phase 310 (doc 430) : l'envoi revient en local hors ligne. send_subcommand 8C036BEC traite toujours la commande
+      chez soi (dispatch_subcommand) : vu avec D9 dans 5-4, 6-2, 6-4 (registres posés). Pour l'EF de q201 : non essayé._
 ## `sync_register2` (phase 285, doc 396)
 
 Image `ep` : `../scratch/p285/ep/gdi/disc.gdi`.
-- [ ] 5-4, 6-2 et 6-4 jusqu'au bout. Les étapes gardées par les registres posés à 1 (portes, salles) se font ; avant, elles
+- [x] 5-4, 6-2 et 6-4 jusqu'au bout. Les étapes gardées par les registres posés à 1 (portes, salles) se font ; avant, elles
       restaient fermées ou se répétaient.
+      _Vu dans Flycast, phase 310 (doc 430), avec raccourcis (étage, capsule, terminal et chef par appel direct) : 5-4
+      et 6-4 finies au guichet (0x219, 0x223) ; capsule +60 s (r144, r140), terminal (r43, r254) arrête le minuteur.
+      Image d'avant 285 : pas de minuteur, registres à 0. 6-2 : la mort pose r130 ; hors ligne le jeu ramène au Labo
+      avant que r253 (échec) soit posé._
 
 
 ## Armes de rang S : fiches (phase 276, doc 397)
@@ -477,6 +525,8 @@ recharger).
 
 - [x] LAUNCHER, CARDS et KNUCKLE en main, après sauvegarde et rechargement (doc 398).
 - [ ] Tempest sur un ennemi : l'attaque spéciale (X) montre l'effet de foudre, mais le dégât n'est pas relevé (doc 399).
+      _Phase 310 (doc 430), Flycast : 16 attaques spéciales sur un El Rappy d'Ultimate, k = 6 : 184 PV, comme k = 0 ;
+      aucun effet de foudre, même avec un sabre commun au spécial 0x1E. Pas conclu : refaire sur une autre cible._
 - [x] Drop de monstre en Ultimate, image gc : mesetas et arme (doc 378).
 - [ ] Un rare en Ultimate, image gc : pas observable en un essai court.
 

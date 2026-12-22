@@ -1,6 +1,6 @@
 {
  "name": "regles255",
- "comment": "Phase 255 (docs/dc/375-scape-doll.md) : règle GC 21, Scape Doll : PV et PT pleins. 8C02AD64 recompilée de sa preuve.",
+ "comment": "Phases 255 et 293 (docs/dc/375-scape-doll.md) : règle GC 21, Scape Doll : PV et PT pleins. 8C02AD64 et 8C027910 recompilées de leur preuve.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -16,11 +16,27 @@
    "edits": [
     {
      "find": "// @addr 8C02AD64 _player_use_scape_doll\n",
-     "replace": "extern \"C\" long ext255_full_restore(void);\n// @addr 8C02AD64 _player_use_scape_doll\n"
+     "replace": "extern \"C\" long ext255_full_restore(void);\nextern \"C\" void ext293_doll_used(void *p);\n// @addr 8C02AD64 _player_use_scape_doll\n"
     },
     {
      "find": "        player_revive_restore_hp(p);\n        p->reset_state();\n",
-     "replace": "        if (ext255_full_restore()) {\n            entity_set_hp_clamped(p, p->max_hp);\n            p->current_tp = p->max_tp;\n        } else {\n            player_revive_restore_hp(p);\n        }\n        p->reset_state();\n"
+     "replace": "        if (ext255_full_restore()) {\n            entity_set_hp_clamped(p, p->max_hp);\n            p->current_tp = p->max_tp;\n            ext293_doll_used(p);\n        } else {\n            player_revive_restore_hp(p);\n        }\n        p->reset_state();\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "Player_revive",
+   "orig": "8C027910",
+   "label": "ext293_revive",
+   "edits": [
+    {
+     "find": "// @addr 8C027910 _Player_revive\n",
+     "replace": "extern \"C\" long ext293_doll_take(void *p);\n// @addr 8C027910 _Player_revive\n"
+    },
+    {
+     "find": "extern \"C\" void Player_revive(TObjPlayer *p) {\n    player_revive_restore_hp(p);\n",
+     "replace": "extern \"C\" void Player_revive(TObjPlayer *p) {\n    if (ext293_doll_take(p)) {\n        entity_set_hp_clamped(p, p->max_hp);\n        p->current_tp = p->max_tp;\n    } else {\n        player_revive_restore_hp(p);\n    }\n"
     }
    ]
   }
@@ -31,6 +47,12 @@
    "at": "8C02AD64",
    "target": "ext255_use_scape_doll",
    "comment": "player_use_scape_doll (appelée par LocalPlayer_death_update seulement)"
+  },
+  {
+   "kind": "detour",
+   "at": "8C027910",
+   "target": "ext293_revive",
+   "comment": "Player_revive (6x31 seulement) : PV et PT pleins après la poupée"
   }
  ]
 }

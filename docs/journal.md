@@ -1252,3 +1252,9 @@ Doc : `docs/dc/414-carte-curseur-gc.md`. Code : `ext/carte299/`, `tools/dc/carte
 - Verrou : liseré noir du GC (`obj_f_blackcarsol`) derrière le modèle DC, identique au principal du GC. « zako » jamais
   dessiné sur GC : pas porté. Couleurs DC gardées.
 - Coût : 4 336 octets d'extension, 11 mots. Vu dans Flycast (jungle Ep2). Pas vu : marque secondaire, autres langues.
+
+## Phase 293 — Règles 17 et 21 sur une vraie mort (2026-12-22)
+
+Deux défauts trouvés par la campagne 310. Règle 17 : 8C1EF6B8 mettait les mésètes à 0 sans condition ; le compte est gardé
+quand le tas ne tombe pas (GC 801CA8A0). Règle 21 : le 6x31 qui suit la poupée remettait 1 PV ; 8C027910 rend maintenant
+PV et PT pleins après la poupée (GC : drapeau 4, 801CA1F8). `tests/test_regles293.py`. Vu dans Flycast. Docs 372 et 375.

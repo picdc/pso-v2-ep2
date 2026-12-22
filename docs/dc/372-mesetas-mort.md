@@ -40,3 +40,18 @@ d'un ennemi) ; « Do you wish to return to Pioneer 2? » s'affiche.
 | 0 (Ver.2) | `TItemWpnSaber` et `TItemMoney` (le tas de mesetas) |
 
 Pas vu : la bataille en ligne.
+
+## Correction (phase 293, 2026-12-22) : le compte était perdu
+
+Défaut vu par la campagne 310 (doc 430) : avec la règle, le tas ne tombait plus, mais le compte passait quand même à 0.
+
+| Adresse | Lecture | Niveau |
+|---|---|---|
+| DC 8C1EF6B8 `player_mark_dead` | met le mot +0x20 des stats (mésètes) à 0, sans condition ; appelants : `player_phase_death_enter`, `sub6x4D_handler` | prouvé (`TObjWarpBoss_8C1E7C88.cpp`) |
+| GC 801CA8A0 (même rôle : drapeau 0x800, PV à 0) | ne touche pas aux mésètes | lu (Ghidra) |
+
+Patch : 8C1EF6B8 recompilée de sa preuve ; le compte passe à 0 seulement si `ext252_drop_meseta()`, donc quand le tas
+tombe. Test sous qemu : `tests/test_regles293.py`, classe `Mesetas`.
+
+**Flycast (2026-12-22)**, image `../scratch/p293/defaut` (gc), vraie mort (PV à 0) en Forêt 1, Normal, 123 456 mésètes :
+octet à 1, le compte reste à 123 456 et seul le Saber tombe ; octet à 0, le compte passe à 0 et un tas tombe.

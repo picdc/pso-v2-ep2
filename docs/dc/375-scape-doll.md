@@ -29,3 +29,23 @@ _2026-12-21. Bloc des règles : doc 370. Règle : doc 20 §2 (« Scape Doll »).
   8C02C998 comme avant. Détour en 8C02AD64. Source : `ext/regles255/`.
 - `--regle-off 21`, ou l'octet 8C2B7D55 à 0.
 - `tests/test_regles25x.py`, classe `ScapeDoll`.
+
+## Correction (phase 293, 2026-12-22) : 1 PV sur une vraie mort
+
+Défaut vu par la campagne 310 (doc 430) : la poupée rendait bien tout, puis la réanimation qui suit remettait 1 PV.
+
+| Adresse | Lecture | Niveau |
+|---|---|---|
+| DC 8C1EFEE4 (phase 18) | envoie toujours 6x31, traité aussi en local par 8C027910 `Player_revive`, qui appelle 8C02C998 | prouvé |
+| GC 801B19C8 | la poupée pose le drapeau 4 en joueur +0x858 | lu (Ghidra) |
+| GC 801CA1F8 (phase 18) | drapeau 4 : 6x31, PV et PT toujours pleins (801B4A54, 801B49FC) ; sinon 6xA1 | lu |
+| GC 6xA1 (801B4854, 801B47FC, 801B4768) | hors quête, sur le terrain, hors bataille : **moitié des PV**, dans toutes les difficultés | lu |
+
+Patch : 8C02AD64 note son joueur ; 8C027910, recompilée de sa preuve, rend alors PV et PT pleins, une seule fois.
+Sans poupée, `Player_revive` garde le comportement du Ver.2. Test sous qemu : `tests/test_regles293.py`, classe `ScapeDoll`.
+
+**Vu, non repris** : la réanimation sans poupée (moitié des PV au GC ; 1 PV en Ultimate et PV pleins ailleurs au Ver.2).
+**En ligne** : un Ver.2 sans l'extension traite le même 6x31 à sa façon et peut afficher 1 PV pour ce joueur. Pas essayé.
+
+**Flycast (2026-12-22)**, image `../scratch/p293/defaut` (gc), vraie mort en Forêt 1, Ultimate, PT mis à 5 : octet à 1, retour
+avec 1420 PV et 793 PT (les maximums) ; octet à 0, retour avec 1 PV et 5 PT.

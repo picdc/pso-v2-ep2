@@ -4,7 +4,8 @@
 // x de la fiche ; 7 dans q201 = le Bm3Fly de l'épisode I). Dans la Côte de nuit du GC, aucune classe chargée n'enregistre ce
 // numéro : le PNJ n'a pas de modèle, il ne se dessine pas, mais il parle (talk, étiquette : +0x38, +0x3C de la fiche).
 // Ici : un PNJ de la ville du DC (TObjNpcMaleBase, 0x08), sans rendu ni ombre (vtable recopiée, slots 2 et 3 vides).
-// Modèle (BM_N_EBM_I_BODY.BML, fichier du disque) chargé seulement dans la Côte de nuit (variante 27).
+// Modèle (BM_N_EBM_I_BODY.BML, fichier du disque) chargé seulement dans la Côte de nuit (variante 27) ; phase 313 : aussi
+// dans les jungles en quête (variantes 0 à 5 ; q239 : Montagne), même règle que TObjNpcLappy (ext/npc313).
 // Réécriture d'après le comportement lu dans PsoV3.dol ; aucun code GC n'est recopié.
 extern "C" {
 
@@ -17,7 +18,10 @@ extern void *vtable_TObjNpcMaleBase[];                   // 8C275D38 : 2 mots d'
 // @sym 8C11FBA0 TObjNpcMaleBase_release_assets
 // @sym 8C275D38 vtable_TObjNpcMaleBase
 long ext166_variant(void);
+extern long is_in_quest;                                 // 8C4ED300
+// @sym 8C4ED300 is_in_quest
 
+#define VAR_JUNGLE_LAST 5
 #define VAR_NIGHT_COAST 27
 #define VT_WORDS 100
 struct Obj280 { char _pad_0000[0x18]; void **vt; };
@@ -37,7 +41,8 @@ void *ext280_npc_enemy_create(void *rec) {
 }
 
 void ext280_npc_enemy_load_assets(void) {
-    on280 = ext166_variant() == VAR_NIGHT_COAST;
+    long v = ext166_variant();
+    on280 = v == VAR_NIGHT_COAST || (is_in_quest && v >= 0 && v <= VAR_JUNGLE_LAST);
     if (!on280)
         return;
     for (long i = 0; i < VT_WORDS; i++)

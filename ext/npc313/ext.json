@@ -1,0 +1,10 @@
+{
+ "name": "npc313",
+ "comment": "Phase 313 (docs/dc/433-quetes-cote-de-nuit-image.md) : TObjNpcLappy 0x45 (Rappy PNJ des quêtes q216, q239) dans la zone 0x12, jungles en quête et Côte de nuit. Branché par tools/dc/npc313.py (tables de création et de ressources de la zone 0x12).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "npc313.cpp"
+ ]
+}

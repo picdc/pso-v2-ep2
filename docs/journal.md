@@ -1287,3 +1287,14 @@ Doc : `docs/dc/422-pas-des-techniques.md`. Corrige la phase 281, en équilibrage
 - Règle 4 : juste. 470 et 15 sont les valeurs du GC (`PsoV3.dol`).
 - `extension.py` refuse une écriture dans une fonction détournée. Audit : aucune autre phase concernée.
 - Pas du jeu (`tests/jeu/pas301.py`, doc 421 §3) : un pas toutes les deux images ; 30 par seconde sur DC, 25 sur notre GC (PAL).
+
+## Phase 313 — q216 et q239 dans l'image (2026-12-22)
+
+Doc : `docs/dc/433-quetes-cote-de-nuit-image.md`. Spec : `specs/313-quetes-cote-de-nuit-image/spec.md`.
+- `tools/dc/quest320.py` branché dans `zone249.configure` ; q216 et q239 aux rangs 38 et 39, après q201.
+- Rappy PNJ 0x45 : `ext/npc313` (fabrique du DC 8C15DE84, ressources du Rag Rappy ; fichiers du modèle posés seuls sur le
+  disque). PNJ 0x33 (phase 280) : aussi en jungle en quête. Objets : 0x24 gardé ; 0x01, 0x85, 0x220 retirés (décor) ;
+  règles le temps de ces quêtes seulement.
+- Labo et q201 identiques à l'octet (123 fichiers comparés à l'image de master). Extension +1 920 octets (marge 138 944).
+- Flycast : menu, scènes du Labo, Rappys créés et visibles (q216), vagues de PNJ en Montagne (q239). Pas de plantage.
+- q494 : pas entrée. Départs absents sur 7 étages, objets de 4 types, étage 17 inconnu de la chaîne ; proposé en phase à part.

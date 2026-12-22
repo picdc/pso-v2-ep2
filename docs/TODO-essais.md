@@ -565,8 +565,14 @@ Image commune (zone249, gc ou ep). Faire une copie de la VMU avant l'essai : l'a
 
 ## Côte de nuit : q216, q239, q494 (phases 320 à 322, docs 440 à 442)
 
-Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/quest320.py`. Restera à voir :
-- [ ] q216, q239, q494 au menu du comptoir, étage chargé, première scène.
+Phase 313 (doc 433) : q216 et q239 dans l'image ; q494 pas encore.
+- [x] Agent, Flycast, 2026-12-22 : q216 et q239 au menu, offre, Labo et ses scènes ; q216 : 18 puis 15 Rappys PNJ (Côte,
+      Côte de nuit), visibles ; q239 : Montagne, 29 PNJ 0x33 et le Rappy par vagues. Pas de plantage.
+- [ ] q216 et q239 jouées à pied jusqu'au bout ; récompense.
+- [ ] Rappys PNJ : chant et sons (banque de la jungle, non remappée) ; animation.
+- [ ] PNJ 0x33 de q239 : invisibles (phase 280) ; parole si la quête les fait parler.
+- [ ] q216 : interrupteurs 0x24 (`TOSwitchAttack`, 1 et 110) à frapper ; décor retiré (rayons, poisson, particules).
+- [ ] q494 au menu, étages, tas (après la phase qui l'entre dans l'image, doc 433 §4).
 - [ ] Offsets supposés : section ID (+0x814), niveau (+0xC18) ; invincibilité de F8D1 (minuteur +0x5C8).
 - [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
 - [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.

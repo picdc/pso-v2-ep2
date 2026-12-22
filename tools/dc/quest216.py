@@ -184,6 +184,32 @@ TWO_REGS = {0xF938, 0xB0}                                # deux registres lus ; 
 # Sans effet au DC (doc 440 §3) : registre écrit -> 0 (opcode -> rang de ce registre : entier en ligne, « pN » empilé)
 ZERO_OPS = {0xF8DE: 1, 0xF8ED: 1, 0xF940: "p0", 0xF941: "p1"}
 DROP_320 = {0xF8F3, 0xF92E, 0xF93E, 0xF93F}             # particule, statistiques du serveur, détecteur de mots
+# Phase 323 (doc 443) : q222 « Seat of the Heart ». Mêmes règles ; formats en ligne : décodeurs de la table GC 804C6E78.
+OPS_323 = {
+    0x61: _op("npc_stop", pushed="L"), 0x62: _op("npc_play", pushed="L"), 0x63: _op("npc_kill", pushed="L"),
+    0x7C: _op("npc_talk_pl", "B"), 0x7F: _op("npc_crptalk", "B"), 0x8B: _op("construct_delayed_enemy", "B"),
+    0x8E: _op("npc_coords_call", "B", writes=[(0, 1)]), 0xB2: _op("particle_effect_nc", "B"), 0xC3: _op("create_pipe"),
+    0xC5: _op("masterkey_on"), 0xC6: _op("masterkey_off"), 0xD0: _op("del_enemy_bullets"), 0xDF: _op("npc_param", pushed="LL"),
+    0xF840: _op("load_npc_data"), 0xF841: _op("get_npc_data", "W"), 0xF85A: _op("equip_item", "B"),
+    0xF85B: _op("unequip_item", pushed="LL"), 0xF8C9: _op("run_to_coord", "BB"), 0xF8CC: _op("set_slot_poison", "B"),
+    0xF8CD: _op("set_slot_paralyze", "B"), 0xF8CE: _op("set_slot_shock", "B"), 0xF8CF: _op("set_slot_freeze", "B"),
+    0xF8D0: _op("set_slot_slow", "B"), 0xF8D1: _op("set_slot_confuse", "B"), 0xF8D4: _op("set_slot_jellen", "B"),
+    0xF8D5: _op("set_slot_zalure", "B"), 0xF8D7: _op("fleti_locked_camera", pushed="LB"), 0xF8DC: _op("npc_text_id", "BBW"),
+    0xF8E1: _op("freeze_everything"), 0xF8E2: _op("unfreeze_everything"), 0xF90D: _op("fmuli", "BF", writes=[(0, 1)]),
+    0xF912: _op("freeze_and_hide_equip"), 0xF913: _op("thaw_and_show_equip"), 0xF931: _op("chat_bubble", pushed="LS"),
+}
+GC_OPS.update(OPS_323)
+# Opcodes neufs du DC (ext/quest323) : F8D7..F8E0.
+NEW_OPS.update({
+    0xF8D7: ("fmuli", "BL", "ext323_op_fmuli", 0x8C16C770), 0xF8D8: ("call1", "BB", "ext323_op_call1", 0x8C16C730),
+    0xF8D9: ("call2", "BBW", "ext323_op_call2", 0x8C16CA24), 0xF8DA: ("message_r", "BS", "ext323_op_message", 0x8C16CD18),
+    0xF8DB: ("chat_bubble", "BS", "ext323_op_bubble", 0x8C16CD18), 0xF8DC: ("run_to_coord", "B", "ext323_op_run", 0x8C16C704),
+    0xF8DD: ("slot_status", "BB", "ext323_op_status", 0x8C16C730),
+    0xF8DE: ("locked_camera", "BB", "ext323_op_lockcam", 0x8C16C730),
+    0xF8DF: ("freeze_layers", "B", "ext323_op_freeze", 0x8C16C704),
+    0xF8E0: ("npc_line", "BBW", "ext323_op_npc_line", 0x8C16CA24)})
+STATUS_323 = {0xF8CC: 0, 0xF8CD: 1, 0xF8CE: 2, 0xF8CF: 3, 0xF8D0: 4, 0xF8D1: 5, 0xF8D4: 8, 0xF8D5: 9}   # rang k de F8DD
+CALL_323 = {0x61, 0x62, 0x63, 0x76, 0x7E}                # joueur (ou plus) dans un registre connu à l'exécution : F8D8, F8D9
 # Caméra fixe (F8D6) : registres flottants (closure par let et F903) -> F8D4 base, masque des registres qui tiennent les bits
 # d'un flottant (les autres : entiers arrondis, comme au Labo). Le Labo n'a aucun opcode flottant : sa traduction ne change pas.
 # Phase 305 (doc 425) : q201 aussi (quatre caméras lisaient des bits de flottant comme des entiers).
@@ -227,7 +253,7 @@ REPLACED[0x07] = "va_call : let (copie), leti r1..rn, call"
 REPLACED[0x06] = "va_end : let (remise de r1..rn)"
 # Opcodes à registre de base : B au GC, « L L » au DC dont le gestionnaire ne lit que le premier (qop_A8_pl_walk, qop_C0_particle,
 # qop_CD_particle_id, qop_87_pos_pipe : un seul paramètre, l'indice du registre ; quest_opcodes.cpp de decomp).
-REG_LL = {0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe", 0x84: "cam_pan"}
+REG_LL = {0x7C: "npc_talk_pl", 0x7F: "npc_crptalk", 0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe", 0x84: "cam_pan"}
 # Défauts d'origine relevés à la main (phase 217), par numéro de quête :
 # - REG_HINTS : registre empilé sans leti dans son bloc, posé plusieurs fois ailleurs. 6-4 (429), 0x2641 : r115 est
 #   l'interrupteur 0x73 posé au début (la 5-4, même passage, l'écrit juste avant) ;
@@ -268,6 +294,12 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
 # en jeu libre (zone190.GOL). Appliqué partout où le script nomme un étage : map_designate_ex, set_floor_handler,
 # set_switch_flag_sync, et le registre d'étage de if_zone_clear et de go_floor (leti du même bloc).
 FLOOR_MAP = {0xF: 0x10}
+Q222 = 477                                                # numéro de l'en-tête de q222 (newserv vr/q222)
+# Phase 323 : q222 emploie aussi l'étage 0x10 (Côte de nuit) ; son étage 15 (arène du Gol Dragon) va au 0xE, libre dans la quête.
+FLOOR_MAPS = {Q222: {0xF: 0xE}}
+# Phase 323 : quête qui garde sa progression par drapeaux si get_game_version rend 4, par compteurs du serveur sinon (sans effet au
+# DC). q222 (seul emploi : l'étiquette 6) : 4, donc ses drapeaux 270 à 275, qu'aucune quête du disque DC ne nomme.
+GAME_VERSION = {Q222: 4}
 
 
 class Refus(SystemExit):
@@ -348,6 +380,11 @@ def decode(q):
         if op == 0xF8F2 and len(pend) == 6 and pend[-1][0] == 0x4B and pend[-1][1] < len(q.labels):
             tables.add(q.labels[pend[-1][1]])
         pend = pend + [(op, args[0])] if op in PUSH else []
+    for a in sorted(tables & {x for x, _o, _y in out}):
+        out = [x for x in out if not a <= x[0] < ends[a]]
+        q.data[a] = bytes(q.code[a:ends[a]])
+    # Phase 323 (q222) : textes des répliques (F8DC) et fiches de PNJ (F841) : des données, même décodées par hasard.
+    tables = {q.labels[a[-1]] for _at, op, a in out if op in (0xF8DC, 0xF841) and a[-1] < len(q.labels)}
     for a in sorted(tables & {x for x, _o, _y in out}):
         out = [x for x in out if not a <= x[0] < ends[a]]
         q.data[a] = bytes(q.code[a:ends[a]])
@@ -511,7 +548,7 @@ def resolve(reg, block, glob, where, hints=None):
 def designate(t, base, block, glob):
     vals = [resolve((base + k) & 0xFF, block, glob, "map_designate_ex")[0] for k in range(5)]
     floor, zone, kind, var, _v2 = vals
-    floor = FLOOR_MAP.get(floor, floor)
+    floor = FLOOR_MAPS.get(t.q.number, FLOOR_MAP).get(floor, floor)
     vals[0] = floor
     if kind != 0 or (zone, var) not in GC_AREAS:
         raise Refus(f"map_designate_ex : étage {floor}, zone GC {zone:#x}, type {kind}, variante {var} sans équivalent DC")
@@ -617,6 +654,8 @@ def float_registers(ins):
             out.add(args[0])
         elif op in (0xF90A, 0xF90C, 0xF90E):                # phase 320 : fsub, fmul, fdiv
             out.update(args[:2])
+        elif op == 0xF90D:                                  # phase 323 : fmuli
+            out.add(args[0])
     return out
 
 
@@ -643,9 +682,14 @@ def translate(q, dc_formats, end_flag=None):
     except Refus:                    # phase 320 (q494) : aucun registre libre -> r1..rn sur la pile (F8C6, F8C7), comme le GC
         vsave = None
     olga = any(op == 0xF94A for _a, op, _x in ins)
-    p320 = any(op in OPS_320 for _a, op, _x in ins)
+    p323 = any(op in OPS_323 for _a, op, _x in ins)
+    if p323:                         # phase 323 : r1..r7 sauvés sur la pile (F8C6, F8C7), comme va_start et va_end au GC
+        vsave = None
+        npc_sheets(q, ins)
+    p320 = p323 or any(op in OPS_320 for _a, op, _x in ins)
+    fmap = FLOOR_MAPS.get(q.number, FLOOR_MAP)
     ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2) \
-        if p320 and any(op in PLAYER_OPS or op in REG_OPS for _a, op, _x in ins) else None   # phase 320 (hors de vsave)
+        if p320 and any(op in PLAYER_OPS or op in REG_OPS or op in OPS_323 for _a, op, _x in ins) else None   # phase 320 (hors de vsave)
     va = None
     glob = script_constants(ins)
     t = Translation(q, dc_formats, end_flag)
@@ -688,15 +732,17 @@ def translate(q, dc_formats, end_flag=None):
             args = [fix[args[0]]]
             t.note("remplacés", "étiquette absente réparée")
         w = written(op, args, pend)
-        if op == 0x09 and at in floors and args[1] in FLOOR_MAP:
-            args = [args[0], FLOOR_MAP[args[1]]]
-            t.note("remplacés", "étage 15 -> 0x10")
+        if op == 0x09 and at in floors and args[1] in fmap:
+            args = [args[0], fmap[args[1]]]
+            t.note("remplacés", f"étage 15 -> {args[1]:#x}")
         if op in FLOOR_PUSHED:
             k = FLOOR_PUSHED[op]
-            if k < len(pend) and pend[k][0] != "R" and pend[k][1] in FLOOR_MAP:
-                pend[k] = (pend[k][0], FLOOR_MAP[pend[k][1]])
-                t.note("remplacés", "étage 15 -> 0x10")
-        if op == 0xF8BC:                                    # set_episode
+            if k < len(pend) and pend[k][0] != "R" and pend[k][1] in fmap:
+                pend[k] = (pend[k][0], fmap[pend[k][1]])
+                t.note("remplacés", f"étage 15 -> {pend[k][1]:#x}")
+        if p323 and op_323(t, at, op, args, pend, block, glob, ptmp, fregs):    # phase 323 (doc 443)
+            pass
+        elif op == 0xF8BC:                                  # set_episode
             t.note("retirés", name)
         elif op == 0xF945:                                  # initial_floor
             if [v for _k, v in pend] != [0]:
@@ -797,7 +843,7 @@ def translate(q, dc_formats, end_flag=None):
                 if vsave is not None:
                     t.emit(0x08, vsave + k, 1 + k)
             if vsave is None:                               # phase 320 : sauvegarde sur la pile de l'extension
-                t.emit(0xF8C6, 1, len(vals))
+                t.emit(0xF8C6, 1, 7 if p323 else len(vals))
             for k, v in enumerate(vals):
                 if regs[k] is None:
                     t.emit(0x09, 1 + k, v)
@@ -811,7 +857,7 @@ def translate(q, dc_formats, end_flag=None):
             t.note("remplacés", name)
         elif op == 0x06:                                    # va_end
             if vsave is None and va:                        # phase 320 : remise depuis la pile
-                t.emit(0xF8C7, 1, va)
+                t.emit(0xF8C7, 1, 7 if p323 else va)
             for k in range(va or 0 if vsave is not None else 0):
                 t.emit(0x08, 1 + k, vsave + k)
             va = None
@@ -950,6 +996,132 @@ def translate(q, dc_formats, end_flag=None):
     t.code = bytearray(code)
     t.labels = labels
     return t
+
+
+# Fiches de PNJ (F841, 0x50 octets ; phase 323). La Ver.2 n'a que les classes 0 à 8 et les bornes de tenue ci-dessous (costume,
+# peau, visage, tête, coiffure ; 0 = champ sans objet) : une classe de l'épisode 2 devient la plus proche, une tenue hors bornes est
+# prise modulo la borne. Fiches à modèle ou classe trop différents : non transmises, le DC charge sa fiche de même numéro
+# (NPCPLAYERCHAR.DAT, identique au GC), qui a le bon modèle : 864 ELLY (fiche 4), 1628 KAREN (fiche 42).
+SHEET = 0x50
+CLASS_LIMITS = [(9, 4, 5, 0, 7), (9, 4, 5, 0, 10), (0, 9, 0, 5, 0), (9, 4, 5, 0, 7), (0, 9, 0, 5, 0), (0, 9, 0, 5, 0),
+                (9, 4, 5, 0, 10), (9, 4, 5, 0, 7), (9, 4, 5, 0, 10)]
+CLASS_DC = {9: 5, 10: 7, 11: 8}                          # HUcaseal -> RAcaseal, FOmar -> FOnewm, RAmarl -> FOnewearl
+CLASS_FLAGS = {5: 0x52, 7: 0x89, 8: 0x8A}                # drapeaux de classe (relevés dans NPCPLAYERCHAR.DAT)
+SHEET_DROP = {Q222: {864, 1628}}
+
+
+def npc_sheet(b):
+    """Fiche GC (0x50 octets, suite gardée) -> fiche pour la Ver.2 ; même longueur."""
+    b = bytearray(b)
+    cls = b[0x31]
+    if cls in CLASS_DC:
+        cls = b[0x31] = CLASS_DC[cls]
+        struct.pack_into("<I", b, 0x34, CLASS_FLAGS[cls])
+    if cls >= len(CLASS_LIMITS):
+        raise Refus(f"fiche de PNJ : classe {cls}")
+    b[0x1C] = b[0x32] = 0                                # modèle spécial, somme de la fiche
+    for k, lim in enumerate(CLASS_LIMITS[cls]):
+        v = struct.unpack_from("<H", b, 0x38 + 2 * k)[0]
+        struct.pack_into("<H", b, 0x38 + 2 * k, v % lim if lim else 0)
+    return bytes(b)
+
+
+def npc_sheets(q, ins):
+    """Convertit dans q.data les fiches que vise F841."""
+    for _at, op, args in ins:
+        if op == 0xF841 and args[0] not in SHEET_DROP.get(q.number, ()):
+            a = q.labels[args[0]]
+            if len(q.data.get(a, b"")) < SHEET:
+                raise Refus(f"fiche de PNJ {args[0]} : pas un bloc de données de {SHEET} octets")
+    for lab in sorted({a[0] for _at, op, a in ins if op == 0xF841}):
+        q.data[q.labels[lab]] = npc_sheet(q.data[q.labels[lab]])
+    q.sheets = {at: (nx[1] == 0xF841 and nx[2][0] in SHEET_DROP.get(q.number, ()))
+                for (at, op, _a), nx in zip(ins, ins[1:]) if op == 0xF840}
+
+
+def op_323(t, at, op, args, pend, block, glob, tmp, fregs):
+    """Opcodes de la phase 323 (q222) dont la traduction diffère des autres quêtes : vrai si l'instruction est écrite."""
+    name = GC_OPS[op]["name"]
+
+    def late(k):
+        return pend[k][0] == "R" and pend[k][1] not in block and pend[k][1] not in glob
+
+    def reg(k):
+        """Registre qui tient l'argument empilé k (une valeur va dans un registre libre)."""
+        kind, v = pend[k]
+        if kind == "R":
+            return v
+        if kind == "S":
+            raise Refus(f"{name} à {at:#06x} : chaîne empilée {pend}")
+        t.emit(0x09, tmp + k, v)
+        return tmp + k
+    if op in CALL_323 and any(late(k) for k in range(len(pend))):
+        if len(pend) != (1 if op < 0x70 else 2):
+            raise Refus(f"{name} à {at:#06x} : {pend}")
+        if len(pend) == 1:
+            t.emit(0xF8D8, op, reg(0))
+        else:
+            t.emit(0xF8D9, op, reg(0), reg(1))
+        t.note("neufs", f"{name} (registre)")
+    elif op == 0x50 and len(pend) == 2 and pend[1][0] == "S" and late(0):
+        t.emit(0xF8DA, pend[0][1], pend[1][1])
+        t.note("neufs", "message (registre)")
+    elif op == 0xF931:
+        if len(pend) != 2 or pend[1][0] != "S":
+            raise Refus(f"{name} à {at:#06x} : {pend}")
+        t.emit(0xF8DB, reg(0), pend[1][1])
+        t.note("neufs", name)
+    elif op == 0xF8C9:                                   # le 2e registre n'est pas lu par le GC
+        t.emit(0xF8DC, args[0])
+        t.note("neufs", name)
+    elif op in STATUS_323:
+        t.emit(0xF8DD, args[0], STATUS_323[op])
+        t.note("neufs", name)
+    elif op == 0xF8D7:
+        if len(pend) != 2 or pend[1][0] not in "BL":
+            raise Refus(f"{name} à {at:#06x} : {pend}")
+        if not {(pend[1][1] + k) & 0xFF for k in range(3)} <= fregs:
+            raise Refus(f"{name} à {at:#06x} : œil hors des registres flottants")
+        t.emit(0xF8DE, reg(0), pend[1][1])
+        t.note("neufs", name)
+    elif op in (0xF8E1, 0xF8E2):
+        t.emit(0xF8DF, int(op == 0xF8E1))
+        t.note("neufs", name)
+    elif op == 0xF8DC:
+        t.emit(0xF8E0, *args)
+        t.note("neufs", name)
+    elif op == 0xF90D:
+        t.emit(0xF8D7, args[0], struct.unpack("<I", struct.pack("<f", args[1]))[0])
+        t.note("neufs", name)
+    elif op in (0xF912, 0xF913):                         # couche des équipements du GC, absente du DC
+        t.note("retirés", name)
+    elif op == 0xF85B:                                   # le DC lit le joueur dans un registre (8C170D3C), le GC sa valeur
+        if len(pend) != 2 or pend[1][0] not in "BL":
+            raise Refus(f"{name} à {at:#06x} : {pend}")
+        t.emit(0xF85B, reg(0), pend[1][1])
+        t.note("traduits", f"{name} (registre du joueur)")
+    elif op == 0xF85A:                                   # objet GC -> DC (R[r] joueur, R[r+1..r+3] code)
+        data = [block.get((args[0] + k) & 0xFF) for k in (1, 2, 3)]
+        if None in data:
+            raise Refus(f"{name} à {at:#06x} : objet inconnu {data}")
+        new = ITEMS(bytes(v & 0xFF for v in data) + bytes(9)) if ITEMS is not None else bytes(data)
+        if new is None:
+            raise Refus(f"{name} à {at:#06x} : {bytes(data).hex()} absent du DC")
+        for k in range(3):
+            if new[k] != data[k]:
+                t.emit(0x09, (args[0] + 1 + k) & 0xFF, new[k])
+                block[(args[0] + 1 + k) & 0xFF] = new[k]
+                t.note("remplacés", "objet GC -> DC (octet)")
+        t.emit(0xF85A, args[0])
+        t.note("traduits", name)
+    elif op == 0xF840 and t.q.sheets.get(at) or op == 0xF841 and args[0] in SHEET_DROP.get(t.q.number, ()):
+        t.note("retirés", f"{name} (fiche du DC employée)")
+    elif op == 0xF88C and t.q.number in GAME_VERSION:
+        t.emit(0x09, args[0], GAME_VERSION[t.q.number])
+        t.note("remplacés", f"{name} -> {GAME_VERSION[t.q.number]} (progression par drapeaux)")
+    else:
+        return False
+    return True
 
 
 def add_end_flag(t, code, labels, success, flag):

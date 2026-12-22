@@ -1404,3 +1404,15 @@ Doc : `docs/dc/428-tampon-sommets.md`. Spec : `specs/308-tampon-sommets/spec.md`
 - Flycast : point exact sain, interface visible. La Jungle Est (q494) cassait aussi le tas : saine.
 - Reste : nappe de reflets de la Jungle Est absente à certains angles ; tenue sur console inconnue.
 - Suite : 1010 tests, 0 échec, 17 sautés.
+
+## Phase 323 — q222 « Seat of the Heart » dans l'image (2026-12-22)
+
+Doc : `docs/dc/443-quete-q222.md`. Code : `ext/quest323/`, `tools/dc/quest323.py`, ajouts à `tools/dc/quest216.py`. Test : `tests/test_quest323.py`.
+- 34 opcodes du GC de plus ; 10 opcodes neufs du DC, F8D7 à F8E0. Les autres quêtes gardent leur traduction à l'octet près.
+- Joueur connu à l'exécution seulement : deux opcodes neufs appellent le gestionnaire du jeu avec la valeur du registre.
+- Répliques par PNJ : le DC n'a qu'une table commune ; une table de plus et le mot 8C10DA00.
+- Étage 15 du GC à 0xE : 0x10 est déjà la Côte de nuit. Progression par drapeaux 270 à 275, la branche d'origine de la quête.
+- La quête demande le drapeau 0x52 (Gal Gryphon vaincu).
+- Rebasée sur la 308 (fe20130) : image gc d44bb9f6… (marge 115 104), « contrôle : OK ». Traduction des autres quêtes inchangée.
+- Flycast : menu, scène du Labo, les six autres étages chargés ; au moins 392 Ko de tas libre (un compagnon au Vaisseau).
+- Côte de nuit : le débordement du tampon de sommets, trouvé ici, est corrigé par la 308. Arrivée refaite : tas sain, interface visible.

@@ -510,14 +510,14 @@
       "kind": "word",
       "at": "8C1941F8",
       "expect": "000000EB",
-      "value": "00000132",
+      "value": "00000133",
       "comment": "ItemTexture.afs : 235 -> 306 fichiers"
     },
     {
       "kind": "word",
       "at": "8C194214",
       "expect": "000000E4",
-      "value": "0000012B",
+      "value": "0000012C",
       "comment": "ItemModel.afs : 228 -> 299 fichiers"
     },
     {

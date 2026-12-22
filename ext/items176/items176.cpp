@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 57, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 61, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -92,10 +92,16 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x56, 1, 0x128, 0x12F, -1, -1, 2, 1, -1, -1, 0 },   // FATSIA (phase 210)
     { 0x02, 18, 0x129, 0x130, 1, -1, 4, 3, -1, -1, 0 },   // DARK FLOW (phase 212)
     { 0x09, 8, 0x12A, 0x131, -1, -1, -1, -1, -1, -1, 0 },   // DARK METEOR (phase 212)
+    { 0x89, 0, 0xFA, 0x101, 1, -1, 3, 2, -1, -1, 0 },   // SWORDS (rang S, phase 277) : modèle de YAMATO/ASUKA
+    { 0x8A, 0, 0x114, 0x11B, 2, -1, -1, -1, -1, -1, 3 },   // LAUNCHER : modèle du PHOTON LAUNCHER
+    { 0x8B, 0, 0x10D, 0x114, 1, -1, -1, -1, -1, -1, 0 },   // CARDS : modèle de TALIS
+    { 0x8D, 0, 0x12B, 0x132, 1, -1, 2, 3, -1, -1, 0 },   // AXE : modèle GC 31 ; KNUCKLE (0x8C) sans modèle : celui du genre
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {
     long i;
+    if (group >= 0x89 && group < 0x8E)
+        variant = 0;                       // phase 277 : rang S, data1[2] = spécial
     for (i = 0; i < WEAPONS; i++) {
         if (weapons[i].group == group && weapons[i].variant == variant)
             return &weapons[i];

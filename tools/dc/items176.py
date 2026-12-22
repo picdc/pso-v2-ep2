@@ -221,17 +221,41 @@ def model_list(gc):
     return out
 
 
+NO_MODEL = 0xFFFF                                                           # KNUCKLE du GC : poings, pas de modèle
+
+
+def srank_drawn(gc):
+    """Armes de rang S à modèle GC (phase 277) ; KNUCKLE garde le modèle du genre (table 8C309138)."""
+    return [w for w in SRANK if gc_weapon(gc, w[0], w[1])["model"] != NO_MODEL]
+
+
+def srank_models(gc):
+    """Modèles GC du rang S absents des archives portées, ajoutés à la fin (phase 277) : AXE (31, celui du groupe 0x20)."""
+    m, out = model_list(gc), []
+    for c, v, _g, _k in srank_drawn(gc):
+        r = gc_weapon(gc, c, v)
+        if (r["model"], r["texture"]) not in m + out:
+            out.append((r["model"], r["texture"]))
+    return out
+
+
+def late_at(gc):
+    """Première entrée des armes tardives (LATE_WEAPONS) dans la liste des archives ajoutées."""
+    return len(archive_list(gc)) - len(LATE_WEAPONS) - len(srank_models(gc))
+
+
 def archive_list(gc):
-    """(modèle, texture) : entrées des archives du GC à ajouter, les MERGE, les armes, puis les boucliers de la phase 207."""
+    """(modèle, texture) : entrées des archives du GC à ajouter, les MERGE, les armes, les boucliers de la phase 207, les
+    mags, les armes tardives, puis le rang S (277)."""
     shield = lambda vs: [(GC_SHIELD_MODELS + x["model"], GC_SHIELD_TEXTURES + x["texture"]) for x in (gc_shield(gc, v) for v in vs)]
     mag = [(GC_MAG_MODELS + gc_mag(gc, t)["model"], GC_MAG_TEXTURES + gc_mag(gc, t)["texture"]) for t in MAGS]
     late = [(gc_weapon(gc, c, v)["model"], gc_weapon(gc, c, v)["texture"]) for c, v, _g, _k in LATE_WEAPONS]
-    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag + late
+    return shield(v for v, _k in MERGES) + model_list(gc) + shield(v for v, _k in MODELED) + mag + late + srank_models(gc)
 
 
 def mag_table(gc):
     """Table attendue dans mag209.cpp : entrées de modèle et de texture des neuf mags."""
-    i = len(archive_list(gc)) - len(LATE_WEAPONS) - len(MAGS)
+    i = late_at(gc) - len(MAGS)
     return [(w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j) for j in range(len(MAGS))]
 
 
@@ -301,7 +325,7 @@ def build_mag_edit(C, dc_prs, gc_prs):
 
 def modeled_table(gc):
     """Table attendue dans shield207.cpp : variante DC, entrées de modèle et de texture, nœud, mélange additif."""
-    i = len(archive_list(gc)) - len(LATE_WEAPONS) - len(MAGS) - len(MODELED)
+    i = late_at(gc) - len(MAGS) - len(MODELED)
     return [(k, w146.DC_MODELS + i + j, w146.DC_TEXTURES + i + j, *MODELED_POSE.get(v, (36, 0))) for j, (v, k) in enumerate(MODELED)]
 
 
@@ -327,10 +351,17 @@ def check_merges(gc, gc_raw):
 def weapon_table(gc):
     """Table attendue dans items176.cpp : groupe, variante, modèle, texture, nœuds photon, traînées, nœud du canon."""
     s8 = lambda x: x - 256 if x > 127 else x
-    m, out, late = model_list(gc), [], len(archive_list(gc)) - len(LATE_WEAPONS)
-    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS):
+    m, out, late, sm = model_list(gc), [], late_at(gc), srank_models(gc)
+    n = len(WEAPONS) + len(LATE_WEAPONS)
+    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS + srank_drawn(gc)):
         r = gc_weapon(gc, c, v)
-        i = len(MERGES) + m.index((r["model"], r["texture"])) if j < len(WEAPONS) else late + j - len(WEAPONS)   # MERGE devant
+        p = (r["model"], r["texture"])
+        if j < len(WEAPONS) or (j >= n and p in m):
+            i = len(MERGES) + m.index(p)                        # MERGE devant ; rang S à modèle déjà porté (277)
+        elif j < n:
+            i = late + j - len(WEAPONS)
+        else:
+            i = late + len(LATE_WEAPONS) + sm.index(p)
         node = s8(r["a1_0"]) if r["photon"] != 255 else -1      # sans photon, le jeu peindrait ce nœud en noir
         out.append((g, k, w146.DC_MODELS + i, w146.DC_TEXTURES + i, node, s8(r["a1_1"]), r["trail1_x"], r["trail1_y"],
                     r["trail2_x"], r["trail2_y"], r["projectile"]))
@@ -470,7 +501,7 @@ def check_source(gc):
     rows = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("};")], re.M)]
     if rows != weapon_table(gc):
         fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
-    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS)}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
+    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS) + len(srank_drawn(gc))}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
         fail(f"{EXT}/items176.cpp : nombres inattendus")
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
@@ -895,8 +926,9 @@ def generate(read, gc_dir, say):
     used = {e.get("gbix") or 0 for f in afs.read(dt).files for d in [prs.decompress(f)] if d[:4] == b"PVMH"
             for e in C["pvr"].read_pvm(d).entries}
     models, textures = [], []
+    mag0 = late_at(gc) - len(MAGS)                                            # mouvement : les mags seuls (277, explicite)
     for k, (m, t) in enumerate(archive_list(gc)):
-        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, k >= len(archive_list(gc)) - len(MAGS))
+        model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, mag0 <= k < mag0 + len(MAGS))
         pvm, n = build_texture(C, prs.decompress(gt.files[t]), used)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:

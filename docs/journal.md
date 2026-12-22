@@ -1206,3 +1206,11 @@ Doc : `docs/dc/388-caisses-ep2-serveur.md`. Décision : donner au serveur nos ca
 - Flycast : Temple Alpha (variantes 9 et 10), caisses d'armes et d'armures : arme et armure au sol chez le client ;
   Vaisseau Alpha : six caisses ordinaires au hasard. Témoin sans cartes : mesetas, noté au journal du serveur.
 - ctest newserv 17 sur 19, comme avant.
+
+## Phase 300 — Cadence d'attaque du Booma : recul du joueur (2026-12-22, étude)
+
+Doc : `docs/dc/420-cadence-booma.md`. L'IA du Booma est la même sur GC et DC (attaque, attente de 15 trames, recul
+calculé). L'écart vient du joueur touché : sur GC, les phases « coup léger » et « coup fort » appliquent la vitesse de recul
+(≈ 8 unités par coup), et le Booma doit le rejoindre ; sur DC, elles ne déplacent jamais le joueur, et un contact annule la
+vitesse. Vu sans aucune écriture du banc. Proposition : règle générale du recul (bloc 5 à 15), pas codée.
+Outil : `tests/jeu/cadence300.py` ; Dolphin permis sur :94 à :99 ; banc : `--ecran-gc`.

@@ -67,7 +67,10 @@ def cull(mapdir, say):
     for f in sorted(mapdir.glob("*N.REL")):
         data, n = tool.add_radii(f.read_bytes())
         f.write_bytes(data)
-        say(f"  {f.name} : {n} éléments de décor avec un rayon (docs/dc/283)")
+        band = tool.biggest_band(data)
+        if band > tool.BAND_MAX:
+            raise SystemExit(f"{f.name} : bande translucide de {band:#x} octets, plus que {tool.BAND_MAX:#x} (docs/dc/429)")
+        say(f"  {f.name} : {n} éléments de décor avec un rayon (docs/dc/283), plus grande bande translucide {band:#x} octets")
 
 
 def sounds(base):

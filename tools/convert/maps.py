@@ -363,7 +363,7 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True):
+                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True, split_big=None):
         self.direct = direct
         # share_models : un modèle GJ réutilisé par plusieurs objets n'est écrit qu'une fois (share.py) ;
         # ces objets restent alors dans n.rel, le tampon de compilation va aux modèles propres (phase 198)
@@ -376,6 +376,9 @@ class Opts:
         self.stitch = stitch
         self.split_floor = split_floor    # (arête, y bas, y haut) : recoupe les grands triangles du sol (gj.split_triangles)
         self.max_vertices = max_vertices  # découpe des modèles statiques (0 : jamais)
+        # split_big : (seuil, taille) en points de bande, ou None. Un objet fixe de n.rel au-dessus du seuil devient plusieurs
+        # objets, chacun jugé seul par le test hors écran (docs/dc/429-nappe-jungle-est.md).
+        self.split_big = split_big
         self.double_side = double_side
         self.ambient = ambient
 
@@ -434,6 +437,21 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
                 if ob.model is not None:
                     users.setdefault(ob.model.off, set()).add(o)
         reused = {o for us in users.values() if len(us) > 1 for o in us}
+
+    def split_entry(e):
+        tree = m.objects[e.obj]
+        if not opts.split_big or e.obj in reused or tree.model is None or tree.child or tree.sibling:
+            return [e]
+        if sum(len(v) for me in tree.model.opaque + tree.model.trans for _k, v in me.prims) <= opts.split_big[0]:
+            return [e]
+        out = []
+        for g, ob in enumerate(gj.split_object(tree, opts.split_big[1])):
+            c = GcEntry(e.kind, e.flags, (e.obj, g), uv=e.uv, anim=e.anim, raw=e.raw)
+            m.objects[c.obj] = ob
+            out.append(c)
+        rep.setdefault('split_big', []).append((e.obj, len(out)))
+        return out
+
     for s in m.sections:
         sk = s.skey if opts.share_lists else ('s-', len(plan))
         ak = s.akey if opts.share_lists else ('a-', len(plan))
@@ -444,7 +462,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
                 if opts.direct and static_goes_direct(e, fl) and e.obj not in reused:
                     ds.append((e, DC_DIRECT | (fl & DC_FOG_OFF)))
                 else:
-                    ns.append((e, fl))
+                    ns += [(x, fl) for x in split_entry(e)]
             shared[sk] = (ns, ds)
         if ak not in shared:
             shared[ak] = [(e, entry_flags(e, uv_ids, anim_ids)) for e in s.anims]
@@ -472,7 +490,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
                 sz = direct_compile_size(conv(e.obj, True)[0], 0)
                 if full or used + sz > opts.direct_budget:
                     full = True
-                    ns.append((e, (e.flags & GC_FOG_OFF and DC_FOG_OFF) | DC_EASY))
+                    ns += [(x, (e.flags & GC_FOG_OFF and DC_FOG_OFF) | DC_EASY) for x in split_entry(e)]
                     rep['over_budget'] = rep.get('over_budget', 0) + 1
                 else:
                     used += sz

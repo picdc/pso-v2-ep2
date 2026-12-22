@@ -392,6 +392,63 @@ def split_triangles(md, edge, lo, hi):
     return added
 
 
+def split_object(ob, limit):
+    """Découpe un objet d'un seul nœud, sans rotation ni échelle, en objets d'au plus `limit` points (phase 309).
+
+    Chaque morceau a sa position (milieu de ses points) : le test hors écran (cull.py) le juge seul. Les bandes GX restent
+    entières ; elles sont réparties par moitiés, selon le plus long côté. Rend [ob] si l'objet ne s'y prête pas."""
+    md = ob.model
+    if md is None or ob.child or ob.sibling or any(ob.ang) or any(x != 1.0 for x in ob.scl):
+        return [ob]
+    P = md.values[ATTR_POS]
+    items = []
+    for kind, mes in ((0, md.opaque), (1, md.trans)):
+        for k, me in enumerate(mes):
+            for pr in me.prims:
+                q = [P[v[ATTR_POS]] for v in pr[1]]
+                items.append((kind, k, pr, [min(x[i] for x in q) for i in range(3)], [max(x[i] for x in q) for i in range(3)]))
+    if sum(len(it[2][1]) for it in items) <= limit:
+        return [ob]
+
+    def box(its):
+        return [min(it[3][i] for it in its) for i in range(3)], [max(it[4][i] for it in its) for i in range(3)]
+
+    def halve(its):
+        if sum(len(it[2][1]) for it in its) <= limit or len(its) == 1:
+            return [its]
+        mids = [[it[3][i] + it[4][i] for it in its] for i in range(3)]
+        ax = max(range(3), key=lambda i: max(mids[i]) - min(mids[i]))
+        order = sorted(range(len(its)), key=lambda j: (mids[ax][j], j))
+        half, n, cut = sum(len(it[2][1]) for it in its) / 2, 0, 0
+        while n < half and cut < len(its) - 1:
+            n += len(its[order[cut]][2][1])
+            cut += 1
+        return [r for part in (order[:cut], order[cut:]) for r in halve([its[j] for j in sorted(part)])]
+
+    out = []
+    for g, its in enumerate(halve(items)):
+        lo, hi = box(its)
+        c = tuple((a + b) / 2 for a, b in zip(lo, hi))
+        m = Model((md.off, g))
+        m.arrays, m.fmts = md.arrays, getattr(md, 'fmts', {})
+        m.values = dict(md.values)
+        m.values[ATTR_POS] = [tuple(x - y for x, y in zip(v, c)) for v in P]
+        m.radius = max(sum((x - y) ** 2 for x, y in zip(P[v[ATTR_POS]], c)) ** 0.5 for it in its for v in it[2][1])
+        for kind, src, dst in ((0, md.opaque, m.opaque), (1, md.trans, m.trans)):
+            for k, me in enumerate(src):
+                prims = [it[2] for it in its if it[0] == kind and it[1] == k]
+                if prims:
+                    n = Mesh()
+                    n.params, n.state, n.prims = me.params, me.state, prims
+                    dst.append(n)
+        o = Obj((ob.off, g))
+        o.model = m
+        o.flags = ob.flags & ~0x1                       # la position compte
+        o.pos = tuple(x + y for x, y in zip((0.0, 0.0, 0.0) if ob.flags & 0x1 else ob.pos, c))
+        out.append(o)
+    return out
+
+
 def prim_triangles(kind, verts):
     """Triangles (orientés comme la console les forme) d'une primitive GX."""
     out = []

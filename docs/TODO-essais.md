@@ -755,7 +755,8 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 ## Tampon de sommets (phase 308, doc 428)
 
 - [x] Agent, Flycast : point exact de la Côte de nuit, tas sain et interface visible ; balayage du jeu libre, q216, q201 et q494.
-- [ ] **Console** : Jungle Est, Côte et Côte de nuit. Le total envoyé dépasse la zone de VRAM de la puce ; Flycast l'accepte.
-- [ ] Jungle Est : la nappe de reflets sur l'eau manque à certains angles. Découper cette bande à la conversion.
+- [ ] **Console** : Jungle Est, Côte et Côte de nuit. Le total envoyé (0x20DA20 à la Jungle Est) dépasse la zone de VRAM de la puce (0x10F700) ; Flycast l'accepte.
+- [x] Agent, Flycast (phase 309, doc 429) : nappe de reflets de la Jungle Est visible, salles proches dessinées d'abord.
 - [ ] Plus grande bande translucide des personnages, ennemis et effets (réserve de 2 559 points).
-- [ ] Balayage de q239 et des quêtes du Labo.
+- [ ] Balayage de q239 et des quêtes du Labo (session Objets).
+- [ ] Côte, entrée (-2040, 0, -100) : salles lointaines sautées caméra posée ; juger à l'œil (phase 309).

@@ -26,6 +26,13 @@ extern u32 nj_km_list_trans;
 // @sym 8C58CFFC _nj_vertex_buffer_
 // @sym 8C58488C nj_km_list_trans
 
+long get_current_map_area(void);
+extern char *scene_area_n_rel;              // nombre de salles (16 bits), salles à +8
+void njCalcPoint(void *m, float *p, float *out);
+// @sym 8C032B10 get_current_map_area
+// @sym 8C45C90C scene_area_n_rel
+// @sym 8C3CB1C0 njCalcPoint
+
 #define LOW 0x03FFFFFF
 #define SPARE 0x14000                       // jamais rempli : une bande entière de 2 560 points y tient
 #define SCENE_SPARE 0x24000                 // pendant le décor : 64 Kio de plus pour ce qui vient après
@@ -82,9 +89,56 @@ static void set_limit(u32 spare) {
     ext308_limit = (_nj_vertex_buffer_[-6] & LOW) - spare;
 }
 
+// Phase 309 : zones nouvelles, salles dessinées de la plus proche à la plus lointaine. La liste pleine ne prive alors
+// que les salles lointaines, souvent cachées par les murs. Le jeu les dessine dans l'ordre du fichier.
+#define LAST_AREA 0x11
+#define ROOMS 48                            // salles visibles à la fois ; au-delà, ordre du jeu
+#define VISIBLE 0x1000
+struct Room309 { u32 id; float pos[3]; long ang[3]; float radius; char _pad_0020[0x18]; u32 flags; };   // 0x3C
+
+static void draw_near_first(void *scene) {
+    Room309 *room[ROOMS], *r;
+    float key[ROOMS], v[3];
+    long n = 0, i, count;
+    if (get_current_map_area() <= LAST_AREA || !scene_area_n_rel) {
+        TScene_draw_sections(scene);
+        return;
+    }
+    count = *(short *)scene_area_n_rel;
+    r = *(Room309 **)(scene_area_n_rel + 8);
+    for (i = 0; i < count; i++, r++) {
+        if (!(r->flags & VISIBLE))
+            continue;
+        if (n == ROOMS) {
+            TScene_draw_sections(scene);
+            return;
+        }
+        njCalcPoint(0, r->pos, v);          // repère de la caméra
+        key[n] = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) / (r->radius * r->radius + 1.0f);
+        room[n++] = r;
+    }
+    for (i = 0; i < n; i++)
+        room[i]->flags &= ~VISIBLE;
+    for (count = n; count > 0; count--) {
+        long best = 0;
+        for (i = 1; i < count; i++)
+            if (key[i] < key[best])
+                best = i;
+        r = room[best];
+        r->flags |= VISIBLE;
+        TScene_draw_sections(scene);
+        r->flags &= ~VISIBLE;
+        room[best] = room[count - 1];
+        key[best] = key[count - 1];
+        room[count - 1] = r;
+    }
+    for (i = 0; i < n; i++)
+        room[i]->flags |= VISIBLE;
+}
+
 void ext308_sections(void *scene) {
     set_limit(SCENE_SPARE);
-    TScene_draw_sections(scene);
+    draw_near_first(scene);
     set_limit(SPARE);
 }
 
@@ -92,5 +146,58 @@ void ext308_sections_with_lod(void *scene) {
     set_limit(SCENE_SPARE);
     TScene_draw_sections_with_lod(scene);
     set_limit(SPARE);
+}
+
+// Phase 309 : la bande est refusée avant d'être écrite (décor fixe et animé, cull169.cpp). Rejoue la suite des bandes
+// translucides de l'objet, avec la limite ci-dessus ; faux si l'une d'elles sortirait de la liste.
+struct Model309 { void *vlist; const unsigned short *plist; };
+struct Object309 { u32 evalflags; Model309 *model; char _pad_0008[0x24]; Object309 *child, *sibling; };
+
+u32 ext309_refused;                         // objets refusés (relevé par les essais)
+
+static u32 bands(const unsigned short *p, u32 at, u32 end) {
+    for (;;) {
+        u32 type = *p & 0xFF, alpha = *p & 0x800, size, n;
+        if (type == 0xFF || type == 4 || type == 5)     // fin ; listes mises en cache : aucune dans les cartes
+            return at;
+        if (type < 8) {
+            p++;
+            continue;
+        }
+        if (type < 0x10) {
+            p += 2;
+            continue;
+        }
+        size = p[1];
+        if (type >= 0x40 && alpha) {
+            n = size - 1 - (p[2] & 0x3FFF);              // mots des points : 1 (indice), ou 3 avec u et v
+            if (type == 0x41 || type == 0x42)
+                n /= 3;
+            n = at + 32 + n * 32;
+            if (n > end)
+                return 0;
+            if (n <= ext308_limit)
+                at = n;
+        }
+        p += 2 + size;
+    }
+}
+
+static u32 tree(const Object309 *o, u32 at, u32 end) {
+    for (; o && at; o = o->sibling) {
+        if (o->model && o->model->plist)
+            at = bands(o->model->plist, at, end);
+        if (at && o->child)
+            at = tree(o->child, at, end);
+    }
+    return at;
+}
+
+long ext309_fits(void *object) {
+    u32 *v = _nj_vertex_buffer_;
+    if (tree((Object309 *)object, v[2] & LOW, v[-6] & LOW))
+        return 1;
+    ext309_refused++;
+    return 0;
 }
 }

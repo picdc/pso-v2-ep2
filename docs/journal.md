@@ -1425,3 +1425,10 @@ Doc : `docs/dc/450-regles-restantes.md`. Accord de l'utilisateur (« Oui ») pou
   à 15, plus 30 et 31 prêtés), R6 échanges des quêtes 20 et 21 (Objets).
 - Non portés sans nouvel accord : critique, monument, invincibilité en ligne, angle de vue, classes 9 à 11, 4 quêtes Ep1.
 - 307 (décors) suspendue : question de l'utilisateur sur le volume envoyé à la puce à la Jungle Est (0x20DA20 pour 0x10F700).
+
+## Phase 309 — Jungle Est : nappe de reflets et ordre des salles (2026-12-22)
+
+Doc : `docs/dc/429-nappe-jungle-est.md`. Spec : `specs/309-nappe-jungle-est/spec.md`.
+- La découpe seule ne suffisait pas. Zones nouvelles : salles dessinées de la plus proche à la plus lointaine. Reflets revenus.
+- Bande qui sortirait de la liste : objet refusé avant l'écriture ; carte refusée à la construction au-dessus de 0x24000.
+- Total envoyé à la puce relevé par étage : au-dessus de sa zone de VRAM sur les vues chargées ; jamais dans l'épisode 1 d'origine.

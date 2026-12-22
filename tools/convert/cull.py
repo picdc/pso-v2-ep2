@@ -9,6 +9,7 @@ import struct
 from .maps import VERTEX_WORDS
 
 MARGIN = 1.02
+BAND_MAX = 0x24000          # réserve de la liste translucide pendant le décor (SCENE_SPARE, ext/zone161/tampon308.cpp)
 UNIT_POS, UNIT_SCL, SKIP_CHILD = 0x01, 0x04, 0x10
 
 
@@ -99,3 +100,46 @@ def add_radii(data):
                     done[q] = object_radius(data, obj, motion if at == 8 else 0)
                     struct.pack_into('<f', d, q + at, done[q])
     return bytes(d), len(done)
+
+
+def bands(d, plist):
+    """Octets écrits par chaque bande translucide d'une liste de polygones : 32 d'en-tête et 32 par point."""
+    out = []
+    while True:
+        head = struct.unpack_from('<H', d, plist)[0]
+        kind = head & 0xFF
+        if kind == 0xFF:
+            return out
+        if kind < 8:
+            plist += 2
+            continue
+        if kind < 0x10:
+            plist += 4
+            continue
+        size = struct.unpack_from('<H', d, plist + 2)[0]
+        if kind >= 0x40 and head & 0x800:
+            words = size - 1 - (struct.unpack_from('<H', d, plist + 4)[0] & 0x3FFF)
+            out.append(32 + 32 * (words // 3 if kind in (0x41, 0x42) else words))
+        plist += 4 + 2 * size
+
+
+def biggest_band(d):
+    """Plus grande bande translucide des objets fixes et animés d'un n.rel DC."""
+    root, = struct.unpack_from('<I', d, len(d) - 16)
+    count, _view, secs = struct.unpack_from('<hxxfI', d, root)
+    seen, todo, big = set(), [], 0
+    for i in range(count):
+        st, _di, mo, ns, _nd, nm = struct.unpack_from('<6I', d, secs + 0x3C * i + 0x20)
+        for base, n, size in ((st, ns, 0x30), (mo, nm, 0x3C)):
+            todo += [struct.unpack_from('<I', d, q)[0] for q in range(base, base + n * size, size)]
+    while todo:
+        o = todo.pop()
+        if not o or o in seen:
+            continue
+        seen.add(o)
+        model, = struct.unpack_from('<I', d, o + 4)
+        plist = struct.unpack_from('<I', d, model + 4)[0] if model else 0
+        if plist:
+            big = max([big, *bands(d, plist)])
+        todo += struct.unpack_from('<2I', d, o + 0x2C)
+    return big

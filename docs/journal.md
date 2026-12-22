@@ -1502,3 +1502,10 @@ Doc : `docs/dc/446-armes-montague.md`. Spec : `specs/327-armes-montague/spec.md`
 - S-BERILL'S HANDS : le second objet du modèle est l'autre main ; dessiné à gauche. RAPPY'S FAN et GAL WIND gardent leur objet lancé.
 - Griffes de Booma au nœud 48, comme sur GC. Traînée de main gauche ôtée aux armes qui n'en ont pas (dont RIKA'S CLAW).
 - Dolphin contre Flycast : mêmes tables d'ATP. Quatre écarts de portée, notés.
+
+## Phase 328 — Les 20 recettes de Montague (2026-12-22)
+
+Doc : `docs/dc/447-recettes-montague.md`. Spec : `specs/328-recettes-montague/spec.md`. Lot R6 du doc 450, fin.
+- Quêtes 20 et 21, cinq langues : 8 recettes ajoutées en anglais, 14 ailleurs (le Ver.2 n'y en a que 6), 15 pour la 21 allemande.
+- La 21 allemande a un défaut d'origine : le SHIELD OF DELSABER ne s'obtient jamais. Recette refaite à côté.
+- Code d'origine gardé à l'octet ; une étiquette déplacée (426).

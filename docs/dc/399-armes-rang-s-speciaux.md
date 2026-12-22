@@ -50,9 +50,50 @@ Cinq copies de `TItemWpnOriginalName.cpp`, avec détour (`ext/srank278/core.json
 - Le spécial posé est rendu dans data1[4] par v31 (8C075F48, d'après l'analyse de decomp), comme au GC (+0x1D2). Un Ver.2 non patché verra donc
   un spécial ordinaire sur ces armes.
 
+### Essai dans Flycast (2026-12-22)
+
+Par la coordination, image `../scratch/p278/ep`. Objet de l'arme équipée : W = mot à P + 0xBE4.
+- Premier essai : groupe 0x89 (ou 0x70) en W + 0x136, k = 6 en W + 0x138, mot de contrôle 0x008900 (guide de la 275),
+  puis sauvegarde et rechargement. k revient à 0. Ce n'était pas le jeu : data1[0..2] sont sauvés depuis le mot de
+  contrôle W + 0x130 (`TItem::get_item_data` 8C0741B8, `item_get_code_check_bytes` 8C0751FC), pas depuis +0x138.
+  **Erreur du guide de la 275** : son mot 0x008900 ne posait pas k (valable pour k = 0 seulement).
+- Au GC, pas de mot de contrôle : 80101EEC recopie data1[0..2] en clair (+0xEC..+0xEE).
+- Second essai : 0x89, k = 6, mot (0x89 << 8 | 6) XOR (W + 0x130), sauvegarde, rechargement. Mot décodé 0x8906,
+  W + 0x138 = 6, W + 0x1E6 = 0x1E (Tempest), W + 0x1FC = 0x20F (bit 0x20 à 0), vtable de la copie 8C34C79C, nom
+  « PSOGC » gardé.
+- Effet sur un ennemi : pas vu (aucun ennemi au point d'arrivée).
+
 ## 2. Sources (phase 279)
 
+- GC : F862 (`give_s_rank_weapon`, 801ECB7C) et F867 (801EC958) construisent l'arme par 8010CBF8, avec data1[2] = 0.
+  Aucune voie du client ne pose un spécial de rang S : il ne vient que du serveur (objet déjà construit).
+- Arguments : au GC, F862 reçoit le **groupe** (0x70 à 0x88, 0xA5 à 0xA9). Au Ver.2 (8C1C9FDC), il reçoit un **index** :
+  1 à 25 → 0x70 à 0x88, 26 à 30 → 0x89 à 0x8D (phase 275), 0 = au hasard parmi les 25 du Ver.2.
+- Les 18 quêtes du Labo (traduites par `quest216.py`) n'emploient ni F862 ni F867 (relevé sur les scripts DC produits).
+  Rien à traduire aujourd'hui. Une quête GC qui s'en servirait demanderait de traduire la valeur du registre
+  (groupe → index).
+- Butin : les tables du GC (ItemPT, ItemRT) ne donnent pas d'arme de rang S. Rien à porter.
+- Pour essayer sans serveur : écriture en mémoire (guide de TODO-essais).
+
 ## 3. Option ep/gc des stats (phase 279)
+
+- Les stats des armes de rang S du GC sont bien plus basses que celles du Ver.2 : ATP 10 à 200 contre 500 à 1060,
+  ATP requis 800 contre 520, grind max 50 à 250 contre 250. Les 25 types du Ver.2 diffèrent tous.
+- `--equilibrage gc` : les 25 types du Ver.2 prennent déjà les stats du GC (lignes communes, phase 259). Nos cinq aussi
+  (276). Rien ne change.
+- `ep` : les 25 types gardent le Ver.2. Nos cinq prennent les champs de stats (`srank279.STATS` : ATP min et max,
+  besoins d'ATP, MST et ATA, grind max, ATA) du groupe du Ver.2 de même genre, celui de la phase 275 :
+
+| Type | Groupe du Ver.2 | ATP | Besoin | Grind max | ATA |
+|---|---|---|---|---|---|
+| SWORDS 0x89 | 0x72 | 676 à 838 | ATP 520 | 250 | 226 |
+| LAUNCHER 0x8A | 0x76 | 746 à 838 | ATA 130 | 250 | 200 |
+| CARDS 0x8B | 0x74 | 676 à 838 | ATP 520 | 250 | 164 |
+| KNUCKLE 0x8C | 0x84 | 723 à 853 | ATA 130 | 250 | 148 |
+| AXE 0x8D | 0x70 | 784 à 904 | ATP 520 | 250 | 200 |
+
+- Classe (usability), id, étoiles, modèle, photon, portée : ceux du GC dans les deux options.
+- `items176.build_pmt` et `check_pmt` : deux lignes chacun, par `srank279.ep_stats`.
 
 ## 4. Contrôles
 
@@ -63,6 +104,8 @@ Cinq copies de `TItemWpnOriginalName.cpp`, avec détour (`ext/srank278/core.json
     tirage du Ver.2 ; k = 3, 5, 16, la base ;
   - qemu, v54 : minuteries et durées selon k.
 - v49 (k ≥ 3 : chemin normal) n'est vu que par la compilation et l'essai.
+- `tests/test_srank279.py` (2 tests) : stats en ep (groupe du Ver.2) et en gc (GC), classe et id du GC dans les deux ;
+  `check_pmt` dans les deux options. `tests/test_srank276.py` ne vérifie plus que classe et photon.
 - Images : voir le journal.
 
 ## 5. Essais

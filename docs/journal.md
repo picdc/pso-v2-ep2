@@ -1025,3 +1025,9 @@ Doc : `docs/dc/364-cote-de-nuit.md`. Outil : `tools/dc/zone249.py` (reprend `ima
 - Variante 27 : `map_jungle06_00`, lumière GC 0x22, init de la Côte, nom « Seaside at Night ». `ext/quest248` lié.
 - q201 : Labo (garçon MaleChild parlant) et Côte de nuit (règles de l'étage 9, clés 0xC0 gardées, PNJ 0x33 retirés).
 - Flycast : quête acceptée à la guilde, scène du garçon, Côte de nuit chargée. Pas finissable sans les PNJ 0x33.
+
+## Phase 279 — Armes de rang S : sources, option ep/gc, essais (2026-12-22)
+
+Doc : `docs/dc/399-armes-rang-s-speciaux.md` (§2, §3). Sources : F862 et F867 du GC posent data1[2] = 0 ; aucune quête
+du Labo ne s'en sert ; rien à traduire. Stats : en ep, nos cinq types prennent les stats du groupe du Ver.2 de même genre
+(`tools/dc/srank279.py`) ; en gc, celles du GC. Test : `tests/test_srank279.py`.

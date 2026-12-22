@@ -102,7 +102,7 @@ class Copies(unittest.TestCase):
 @needs(SOURCE, GC)
 class Pmt(unittest.TestCase):
     def test_fiches_du_gc(self):
-        """ItemPMT construit : une fiche par groupe, champs du GC, id à la fin, 12 étoiles ; portées du GC en 143..147."""
+        """ItemPMT construit (ep) : une fiche par groupe, classe et photon du GC, id à la fin, 12 étoiles ; portées du GC."""
         it = tool("items176")
         sys.path.insert(0, str(REPO / "tools"))
         C = it.w146.converters(REPO)
@@ -118,8 +118,8 @@ class Pmt(unittest.TestCase):
             self.assertEqual(b.refs["weapon"][g][0], 1)
             rec, r = idx[(0, g, var)], it.gc_weapon(gc, c, v)
             self.assertEqual(rec["id"], ids[(0, g, var)])
-            self.assertEqual({f: rec[f] for f in ("atp_min", "atp_max", "ata", "max_grind", "usability", "photon")},
-                             {f: r[f] for f in ("atp_min", "atp_max", "ata", "max_grind", "usability", "photon")})
+            self.assertEqual({f: rec[f] for f in ("usability", "photon")}, {f: r[f] for f in ("usability", "photon")})
+            # stats : celles du Ver.2 en ep (phase 279, tests/test_srank279.py)
             self.assertEqual(stars[rec["id"] - it.w146.STAR_FIRST], 12)
             self.assertEqual(ranges[143 + k], gr[c])
         self.assertEqual(len(ranges), 148)

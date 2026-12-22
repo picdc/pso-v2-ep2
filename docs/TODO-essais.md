@@ -459,3 +459,11 @@ recharger).
 - [ ] Tempest sur un ennemi : l'attaque spéciale (X) montre l'effet de foudre, mais le dégât n'est pas relevé (doc 399).
 - [x] Drop de monstre en Ultimate, image gc : mesetas et arme (doc 378).
 - [ ] Un rare en Ultimate, image gc : pas observable en un essai court.
+
+### Essais des phases 282 et 283 (Lieux, 2026-12-22)
+
+- [ ] 282, banc GC, Montagne en Ultimate : après l'arrivée, relire la ligne de l'étage 8 de la table GC 80514940
+  (`80514940 + 12 × 8`) et la carte chargée (805D2208). Attendu : carte `_00`, arrivée au joueur 0 (1180, 44, 1505).
+  Écart du banc GC, pas du jeu DC (doc 367). Comparer DC et GC en variante 0,x.
+- [x] 283, banc DC, Forêt 1 en Ultimate, image gc : 2 Booma dans la vague, comme sur GC (doc 368).
+- [ ] 283 : Forêt 2 et Grottes 1 et 2 hors ligne, image gc : vagues complètes, aucune porte bloquée.

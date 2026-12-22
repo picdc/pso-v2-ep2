@@ -44,3 +44,16 @@ Test : `tests/test_srank277.py`. Toujours lié (ep et gc)._
 ## Reste
 
 - Essai Flycast : modèle, photon et traînée de SWORDS, LAUNCHER, CARDS, AXE ; KNUCKLE sur le modèle du genre.
+
+## Essai dans Flycast (2026-12-22)
+
+Image ep de la phase 277 (piste 3 `933674dd…`), hors ligne. Le Saber équipé est réécrit en RAM en 0x89, 0x8A, 0x8B, puis 0x8D,
+avec le nom « PSOGC », puis rééquipé par le menu.
+
+- Liste d'équipement : « PSOGC SWORDS » puis « PSOGC AXE » en rouge, avec leurs fiches (ATP du joueur 922 → 1102 avec SWORDS,
+  1122 avec AXE). Pas de plantage aux changements.
+- En ville, l'arme n'est pas montrée (comportement normal du jeu).
+- Sur le terrain (étage 1), avec 0x8D équipé : une arme à photon verte en main, et une attaque avec traînée, sans plantage.
+  À l'œil, je ne peux pas dire si c'est bien le modèle d'AXE du GC : à confirmer avec une image de référence.
+
+Pas vus : LAUNCHER et CARDS en main, KNUCKLE.

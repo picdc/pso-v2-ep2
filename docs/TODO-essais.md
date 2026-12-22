@@ -792,3 +792,15 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Règle 11 : Jellen et Zalure lancés sur un monstre.
 - [ ] Règle 13 : tirs de loin d'un Hunter et d'un Ranger.
 - [ ] Règle 14 : piège posé par un androïde, vraie explosion sur un monstre de l'épisode 2.
+
+## Zone de paramètres du TA (phase 316, doc 436)
+
+- [x] Agent, Flycast : volume rangé estimé, jeu d'origine et nos cartes. Jungle Est, Jungle Nord, Côte, Côte de nuit et arène v8
+      dépassent 0x10F700 ; Jungle Est et Jungle Nord dépassent même 0x14F700, la taille la plus grande que Kamui accepte.
+- [ ] **Console, avec le témoin** (image construite avec `--temoin-ta` ; ligne `TA n o TAILLE` en haut à droite) :
+      1. en ville, noter la ligne (attendu : `TA 0 0 10F700`, vert) ;
+      2. Jungle Est (jeu libre, étage 7), tourner la caméra dans la salle d'arrivée et vers l'eau ; noter `n`, `TAILLE`, et ce qui
+         manque à l'écran (sol, arbres, eau) ;
+      3. si possible, Jungle Nord (étage 6) et Côte (étage 9) ; puis une carte d'origine (Mines 2) pour comparer.
+      Rouge = débordement. Si `TAILLE` atteint 14F700 et que `n` monte encore, des polygones manquent à chaque image.
+

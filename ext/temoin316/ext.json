@@ -1,0 +1,11 @@
+{
+ "name": "temoin316",
+ "comment": "Phase 316 (docs/dc/436-budget-ta.md) : témoin du débordement de la zone de paramètres du TA (compteurs Kamui 8C5B9294 et 8C5B9290, taille courante de la zone), en haut à droite. Seulement avec l'option --temoin-ta. Un mot : vtable de TWindowCtrlMain (render).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": ["temoin316.cpp"],
+ "hooks": [
+  {"kind": "word", "at": "8C280B70", "expect": "8C1BF30C", "target": "ext316_window_render"}
+ ]
+}

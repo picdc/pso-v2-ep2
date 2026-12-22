@@ -1466,3 +1466,16 @@ Doc : `docs/dc/462-regles-combat.md`. Spec : `specs/352-combat/spec.md`. Lot R5 
 - Bonus % et Shifta, Jellen/Zalure, poison, précision à distance, piège d'androïde. Hors ligne seulement.
 - Défaut trouvé : le piège d'androïde faisait 0 dégât dans les zones de l'épisode 2. Corrigé par la règle 14.
 - Reste : gel et choc (15 et 30).
+
+## Phase 316 — Budget de la zone de paramètres du TA (2026-12-22)
+
+Doc : `docs/dc/436-budget-ta.md`. Spec : `specs/316-budget-ta/spec.md`. Code : `ext/temoin316/`, `tools/dc/temoin316.py`. Test : `tests/test_temoin316.py`.
+- Zone de la puce : 0x10F700 par banc, lue (vidage d'origine et Flycast). Kamui l'agrandit jusqu'à 0x14F700 au plus.
+- Sonde hors image (Flycast 32 Mo) : liste opaque détournée en RAM, décodée, renvoyée à la puce ; volume rangé estimé par le modèle de lxdream.
+- Jeu d'origine, 27 cartes : au pire 0x67984 rangés (Mines 2), 38 % de la zone.
+- Nos cartes : Jungle Est 0x17F3B0 à 0x184900, Jungle Nord jusqu'à 0x19D4C8, Côte de nuit 0x1771A4 : au-dessus de 0x14F700.
+  Côte et arène v8 entre les deux. Les autres tiennent.
+- Remèdes chiffrés : distance 800 (−38 à −57 %, tout sous 0x10F700) ; 1500 sans effet à la Jungle Est ; UV16 −9 % ; bandes idéales −18 à −24 %.
+- Témoin console `--temoin-ta` (absent par défaut) : `TA n o TAILLE` en haut à droite ; vu dans Flycast.
+- Première passe refaite : le garde-fou 308 des modèles compilés sautait l'opaque détourné (sous-comptage).
+- Suite : 1046 tests, 0 échec, 21 sautés.

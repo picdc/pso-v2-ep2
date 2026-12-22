@@ -27,6 +27,7 @@ zone219 = _load("zone219")
 regles236 = _load("regles236")
 equi242 = _load("equi242")                       # phases 242 à 244 : équilibrage GC des monstres et des joueurs
 sauve296 = _load("sauve296")                     # phase 296 : fichier PSO_V25__SYS (option --sauvegarde)
+temoin316 = _load("temoin316")                   # phase 316 : témoin du TA (option --temoin-ta, absent par défaut)
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
 
@@ -39,6 +40,7 @@ def configure(work, gc=None):
     if gc:
         equi242.configure(work, gc, zone154)        # après zone216 : --equilibrage déjà lu
     sauve296.configure(work, zone154, gains_gc=bool(gc) and equi242.eq.gc_any())   # phase 296 : --sauvegarde v25 | v2
+    temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
 
 
 if __name__ == "__main__":

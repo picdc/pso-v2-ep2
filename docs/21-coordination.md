@@ -114,3 +114,7 @@ Demande de l'utilisateur (2026-12-21) : une fois l'équilibrage GC fini, reprend
 | Butin tiré par le serveur (newserv, branche locale `feature/dc-v25`) : tables Ep2 au format V2, rares en quête en ligne | Coordination | 261 à 269 | étude des modes de butin de newserv ; rien n'est poussé |
 
 Chaque sujet : étude d'abord, envoyée à la coordination, puis phases.
+
+**Image commune (2026-12-22)** : `tools/dc/zone249.py` (Lieux) reprend `image260.py` et ajoute la Côte de nuit (q201).
+C'est désormais la chaîne la plus complète : tout essai en jeu part d'elle, avec ou sans `--equilibrage gc`.
+Rang S (O4) fini : phases 275 à 279 (Objets), docs 395 à 399.

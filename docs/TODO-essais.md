@@ -426,7 +426,8 @@ Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
 ## Côte de nuit et q201 dans l'image (phase 249, doc 364)
 
 - q201 jouée à pied du Labo à la Côte de nuit (téléporteur de la quête), clés 0xC0, ennemis.
-- Les deux PNJ `TObjNpcEnemy` 0x33 manquent : l'« homme violet » ne parle pas, la quête ne peut pas finir (doc 364 §4).
+- Les deux PNJ `TObjNpcEnemy` 0x33 : créés depuis la phase 280 (doc 365), invisibles comme au GC. À voir en jouant : leur
+  dialogue (étiquettes 204, puis R157), et la fin de la quête.
 
 ## Armes de rang S : guide complet (phases 275 à 279, docs 395 à 399)
 

@@ -1,0 +1,10 @@
+{
+ "name": "npc280",
+ "comment": "Phase 280 (docs/dc/365-pnj-cote-de-nuit.md) : TObjNpcEnemy 0x33 (PNJ parlant sans modèle) dans la zone 0x12, Côte de nuit seulement. Branché par tools/dc/npc280.py (tables de création et de ressources de la zone 0x12).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "npc280.cpp"
+ ]
+}

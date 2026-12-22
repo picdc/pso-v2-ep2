@@ -1031,3 +1031,11 @@ Doc : `docs/dc/364-cote-de-nuit.md`. Outil : `tools/dc/zone249.py` (reprend `ima
 Doc : `docs/dc/399-armes-rang-s-speciaux.md` (§2, §3). Sources : F862 et F867 du GC posent data1[2] = 0 ; aucune quête
 du Labo ne s'en sert ; rien à traduire. Stats : en ep, nos cinq types prennent les stats du groupe du Ver.2 de même genre
 (`tools/dc/srank279.py`) ; en gc, celles du GC. Test : `tests/test_srank279.py`.
+
+
+## Phase 280 — PNJ de q201 dans la Côte de nuit (2026-12-22)
+
+Doc : `docs/dc/365-pnj-cote-de-nuit.md`. Code : `ext/npc280/`, `tools/dc/npc280.py` (appelé par `zone249.py`).
+- Au GC, `TObjNpcEnemy` de q201 n'a pas de modèle dans la Côte de nuit : PNJ invisible et parlant.
+- DC : `TObjNpcMaleBase` de la ville, rendu et ombres vides ; entrée 0x33 dans la zone 0x12 ; modèle chargé en variante 27.
+- Flycast : les deux PNJ créés, champs du GC (présence par registre, mode, étiquette). Dialogue pas encore vu.

@@ -155,3 +155,13 @@ pile de 10 en dur, désaccord en ligne). Octets 28 à 31 encore libres.
 | Coordination, agent | caisses fixes de l'Ep2 en mode serveur (cartes au serveur) | 269, doc 388 | :151 à :153 |
 | Coordination, agent | carte en grand et curseur (aide, boussole, titre, modèles du verrou) | 299, doc 414 | :157 à :159 |
 | Coordination, agent | campagne d'essais automatiques de TODO-essais | 310, doc 430 | :141 à :146 |
+
+### 8 bis. Après la relance (2026-12-22)
+
+| Qui | Travail | Phases, docs | Écrans |
+|---|---|---|---|
+| Lieux | recul du joueur (301), puis relecture GC du Rabarta (règle 4) | 301, doc 421 | :93 à :99 |
+| Objets | banque à 200 places, limite des matériaux ; puis q222 | 297, 298, docs 412, 413 | :86 |
+| Coordination, agent | correction des règles 17 (mésètes) et 21 (Scape Doll) | 311, doc 431 | :151 à :153 |
+| Coordination, agent | suite de la campagne d'essais, avec Tempest | 312, doc 432 | :141 à :149 |
+| Coordination, agent | entrée de q216, q239 et q494 dans l'image | 313, doc 433 | :154 à :156 |

@@ -1002,3 +1002,11 @@ Doc : `docs/dc/397-armes-rang-s-fiches.md`. `tools/dc/srank276.py`, `ext/srank27
 copies (8C158550, 8C158BC8, 8C1585BC) : variante 0 pour 0x70 à 0x8D, portées des groupes neufs. Test :
 `tests/test_srank276.py`. Images ep et gc : contrôle OK ; ep diffère de la 285 par l'exécutable, ZONE168_CODE, ITEMPMT et
 les dix textes.
+
+## Phase 277 — Armes de rang S : modèles, photons, traînées (2026-12-22)
+
+Doc : `docs/dc/398-armes-rang-s-modeles.md`. Table de items176.cpp : SWORDS, LAUNCHER, CARDS (modèles déjà portés), AXE
+(modèle GC 31 ajouté en fin d'archives) ; KNUCKLE garde le modèle du genre. `ext176_find` : variante 0 pour 0x89 à 0x8D.
+Index des archives comptés depuis `late_at` ; formule NMDM explicite, sortie identique. Test : `tests/test_srank277.py`.
+Images ep et gc : contrôle OK ; ep diffère de la 276 par l'exécutable, ZONE168_CODE et les deux archives (une entrée de
+plus chacune, les autres identiques).

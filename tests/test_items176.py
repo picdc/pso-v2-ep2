@@ -102,7 +102,7 @@ class Donnees(unittest.TestCase):
         f = fichiers()[0]
         for nom, n in (("ITEMMODEL.AFS", objets.MODELES), ("ITEMTEXTURE.AFS", objets.TEXTURES)):
             a, b = afs(disque().lire(nom)), afs(f[nom])
-            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 71, len(disque().lire(nom))))
+            self.assertEqual((a, len(b) - n, len(f[nom])), (b[:n], 72, len(disque().lire(nom))))
         place = objets.PLACE
         try:
             objets.PLACE = 0x2000
@@ -114,7 +114,7 @@ class Donnees(unittest.TestCase):
         # les boucliers de la phase 207 prennent leurs entrées dans shield207.cpp, contrôlé par l'outil
         # les mags de la phase 209 prennent leurs entrées dans mag209.cpp, contrôlé par l'outil
         autres = [x for x in fautes if not any(str(c) in x for c in BOUCLIERS + ANNEAUX + MODELES_207 + MAGS_209)]
-        self.assertEqual(autres, [f"archives : {objets.MODELES + 71} et {objets.TEXTURES + 71} fichiers"])
+        self.assertEqual(autres, [f"archives : {objets.MODELES + 72} et {objets.TEXTURES + 72} fichiers"])
 
     def test_butin_ep2(self):
         """ITEMPT et ITEMRT : 40 entrées DC intactes puis 40 de l'épisode 2 (GC ItemPTl*, ItemRTl*), même taille de fichier."""
@@ -153,7 +153,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 91)
+        self.assertEqual(len(g), 93)                                      # 277 : AXE, deux textures
 
 
 @functools.lru_cache(None)

@@ -398,3 +398,11 @@ Image `ep` : `../scratch/p276/ep/gdi/disc.gdi` (`gc` : `…/p276/gc/…`).
       fiche du GC (ATP 180, ATA 45, ATP requis 800), 12 étoiles. Avec 8D : « AXE ». Modèle : celui du genre (le vrai : 277).
 - [ ] Même essai avec une variante W + 0x138 = 5 (spécial du GC) : même fiche, pas « ???? ».
 - [ ] Équiper (HUmar ATP 800+) et frapper : portée du GC, pas de plantage.
+
+## Armes de rang S : modèles (phase 277, doc 398)
+
+Image `ep` : `../scratch/p277/ep/gdi/disc.gdi` (`gc` : `…/p277/gc/…`).
+- [ ] Écriture de l'essai 275 avec 89, 8A, 8B, 8D (W + 0x136), puis équiper (HUmar, LAUNCHER : RAmar) : modèle du GC
+      (SWORDS comme YAMATO, LAUNCHER comme PHOTON LAUNCHER, CARDS comme TALIS, AXE : hache du GC), photon et traînée.
+- [ ] LAUNCHER : tir depuis le canon. Avec 8C (KNUCKLE) : modèle du genre, pas de plantage.
+- [ ] Même chose avec W + 0x138 = 7 (spécial) : même modèle.

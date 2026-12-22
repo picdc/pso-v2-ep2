@@ -1244,3 +1244,11 @@ Doc : `docs/dc/441-quete-q239.md`. Script traduit, relu. Pas dans l'image : PNJ 
 
 Doc : `docs/dc/442-quete-q494.md`. Script traduit, relu (va_call sur la pile, joueur dans un registre). Pas dans l'image :
 objets de dix étages hors des règles.
+
+## Phase 299 — Carte en grand et curseur de verrouillage au style GC (2026-12-22)
+
+Doc : `docs/dc/414-carte-curseur-gc.md`. Code : `ext/carte299/`, `tools/dc/carte299.py` (branché dans `zone249.configure`).
+- Carte en grand : titre GC (« Mountain Area », cinq langues), aide sur quatre lignes, boussole GC à la place de l'hexagone.
+- Verrou : liseré noir du GC (`obj_f_blackcarsol`) derrière le modèle DC, identique au principal du GC. « zako » jamais
+  dessiné sur GC : pas porté. Couleurs DC gardées.
+- Coût : 4 336 octets d'extension, 11 mots. Vu dans Flycast (jungle Ep2). Pas vu : marque secondaire, autres langues.

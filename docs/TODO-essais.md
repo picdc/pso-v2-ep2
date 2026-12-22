@@ -520,3 +520,12 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 - [ ] Offsets supposés : section ID (+0x814), niveau (+0xC18) ; invincibilité de F8D1 (minuteur +0x5C8).
 - [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
 - [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.
+
+## Carte en grand et curseur au style GC (phase 299, doc 414)
+
+- [x] Agent, Flycast : carte en grand en jungle Ep2 : « Mountain Area », aide sur quatre lignes, boussole GC (doc 414 §6).
+- [x] Agent, Flycast : triangles du verrou bordés de noir.
+- [ ] Marque des cibles secondaires (plusieurs cibles ou cible d'action) : liseré noir aussi.
+- [ ] Console en français, allemand, espagnol, japonais : titre et aide de la carte dans la langue, accents lisibles.
+- [ ] Carte en grand au Labo (« Lab »), en Forêt (« FOREST 1 »), à la Côte de nuit, en Ultimate (Dragon : « ???? »).
+- [ ] Zoom L / R dans la carte : aide et boussole restent en place.

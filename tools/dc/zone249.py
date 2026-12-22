@@ -37,6 +37,7 @@ zone190 = zone216.zone190
 npc280 = _load("npc280")
 tec281 = _load("tec281")                         # phase 281 : puissance des techniques du GC (--equilibrage gc)
 set283 = _load("set283")                         # phase 283 : placements hors ligne de l'épisode 1 du GC (--equilibrage gc)
+carte299 = _load("carte299")                     # phase 299 : carte en grand et curseur de verrouillage au style GC
 
 NUMBER = 201
 SETS = zone216.SETS.parent / "events"
@@ -133,6 +134,7 @@ def configure(work, gc=None):
         zone154.QUEST_FILES = quest_files(zone154.QUEST_FILES)
         tec281.configure(work, gc, zone154)
         set283.configure(gc, zone154)
+        carte299.configure(work, gc, zone154)       # en dernier : toutes les variantes de la zone 0x12 sont connues
 
 
 if __name__ == "__main__":

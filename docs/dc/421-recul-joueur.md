@@ -111,7 +111,7 @@ pas, l'invincibilité de 60. En 50 Hz, le jeu est donc plus lent de 1/6 en temps
 | Invincibilité DC, Ultimate | 30 | 1,0 s | — | — |
 | Invincibilité GC hors ligne | 60 | 2,0 s | 2,4 s | 2,0 s |
 
-## 4. Seconde cause : invincibilité après un coup (à proposer, pas codée)
+## 4. Seconde cause : invincibilité après un coup (codée en phase 303, doc 423)
 
 À l'entrée du coup léger, un compteur rend le joueur intouchable (DC +0x5C8, 8C1EEA7C ; GC +0x644, 801CB580).
 

@@ -1298,3 +1298,9 @@ Doc : `docs/dc/433-quetes-cote-de-nuit-image.md`. Spec : `specs/313-quetes-cote-
 - Labo et q201 identiques à l'octet (123 fichiers comparés à l'image de master). Extension +1 920 octets (marge 138 944).
 - Flycast : menu, scènes du Labo, Rappys créés et visibles (q216), vagues de PNJ en Montagne (q239). Pas de plantage.
 - q494 : pas entrée. Départs absents sur 7 étages, objets de 4 types, étage 17 inconnu de la chaîne ; proposé en phase à part.
+
+## Phase 303 — Règle 6, invincibilité après un coup léger (2026-12-22)
+
+Doc : `docs/dc/423-invincibilite-coup.md`. Code : `ext/regles303`.
+- Hors ligne : 60 pas même en Ultimate (30 sur DC) ; PNJ alliés 120 à 210. En ligne et en bataille : durée du DC gardée.
+- Banc Forêt 1 Ultimate : 98 pas en moyenne entre deux coups ; GC 104 ; règle coupée 59.

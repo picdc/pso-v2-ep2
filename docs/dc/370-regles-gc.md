@@ -66,7 +66,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 3 | Anti de groupe dès le niveau 2 | Lieux | 239 | 8C0AC89C | faite |
 | 4 | Rabarta au niveau 16 et plus : formule haute (bogue du DC) | Lieux | 240 | 8C0B7AF0 | faite |
 | 5 | Recul du joueur touché (coups léger et fort) : vitesse appliquée, contact seulement vers l'objet | Lieux | 301 | 8C1EEB58, 8C1EF000, 8C0259F8, 8C025C50, 8C052F94 | faite (doc 421) |
-| 6 | (réservé) | Lieux | 236–249 | | |
+| 6 | Invincibilité après un coup léger : 60 pas hors ligne, même en Ultimate ; PNJ alliés 120 à 210 | Lieux | 303 | 8C1EEA7C | faite (doc 423) |
 | 7 | (réservé) | Lieux | 236–249 | | |
 | 8 | (réservé) | Lieux | 236–249 | | |
 | 9 | (réservé) | Lieux | 236–249 | | |

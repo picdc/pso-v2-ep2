@@ -45,6 +45,12 @@ class Regle5(unittest.TestCase):
         self.assertIn("301", row[0])
         self.assertIn("8C1EEB58", row[0])
 
+    def test_sphere_touchee(self):
+        """Le sens du contact vient de la sphère touchée (8C052AAC), pas de la position du monstre."""
+        r = self.m["proof_functions"][1]["edits"][1]["replace"]
+        self.assertIn("&h->world.x, h->flags", r)
+        self.assertNotIn("&o->pos);\n", r.split("collision_sphere_list_test")[1])
+
 
 if __name__ == "__main__":
     unittest.main()

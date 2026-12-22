@@ -4,6 +4,9 @@ _2026-12-22. Demande de la coordination : un Booma frappe toutes les 45 trames s
 `specs/300-cadence-booma/`. Relevés : `tests/jeu/cadence300.py`. Brouillon : `../scratch/p300/` (`releves/`,
 `analyse300.py`)._
 
+> **Complété par le doc 421 (§4).** Le recul n'est pas la seule cause : l'invincibilité après un coup dure 30 trames sur DC en
+> Ultimate, 60 sur GC hors ligne.
+
 ## En bref
 
 | Question | Réponse |

@@ -36,11 +36,11 @@
    "edits": [
     {
      "find": "// @addr 8C052F94 entity_spheres_hit_nearby_object_at\n",
-     "replace": "extern \"C\" long ext301_toward(void *v, float *np, float *opos);   // phase 301\n// @addr 8C052F94 entity_spheres_hit_nearby_object_at\n"
+     "replace": "extern \"C\" long ext301_toward(void *v, float *np, float *world, unsigned long flags);   // phase 301\n// @addr 8C052F94 entity_spheres_hit_nearby_object_at\n"
     },
     {
      "find": "                && vec3_dist_sq_xz(&e->pos, &o->pos) < 10000.0f) {\n                SphereSet sb;\n                sb.s = o->spheres;\n                sb.n = o->sphere_count;\n                sb.pos = o->pos;\n                sb.angle = o->angle_y;\n                if (collision_sphere_list_test(sa, sb)) return 1;",
-     "replace": "                && vec3_dist_sq_xz(&e->pos, &o->pos) < 10000.0f) {\n                SphereSet sb;\n                sb.s = o->spheres;\n                sb.n = o->sphere_count;\n                sb.pos = o->pos;\n                sb.angle = o->angle_y;\n                if (collision_sphere_list_test(sa, sb)) return ext301_toward((void *)unused, (float *)pos, (float *)&o->pos);"
+     "replace": "                && vec3_dist_sq_xz(&e->pos, &o->pos) < 10000.0f) {\n                SphereSet sb;\n                sb.s = o->spheres;\n                sb.n = o->sphere_count;\n                sb.pos = o->pos;\n                sb.angle = o->angle_y;\n                CollSphere *h = collision_sphere_list_test(sa, sb);\n                if (h) return ext301_toward((void *)unused, (float *)pos, &h->world.x, h->flags);"
     }
    ]
   }

@@ -582,7 +582,7 @@ Pas encore dans l'image : rien à essayer avant le branchement de `tools/dc/ques
 
 ## Recul du joueur touché (phase 301, doc 421)
 
-- Banc Forêt 1 Ultimate : relevé où le joueur n'est pas coincé entre deux Booma ; cadence et déplacement comparés à GC.
-- Coup reçu dos à un mur : pas de traversée.
-- Savage Wolf ou Rag Rappy avec la règle.
-- En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
+- [x] Agent, Flycast, Forêt 1 Ultimate : recul de 9,9 par coup (Booma, Savage Wolf) ; obstacle non traversé ; règle coupée : 0.
+- [ ] En ligne (newserv local, deux clients) : position du joueur repoussé vue par l'autre client.
+- [ ] Coup fort (chute) : recul et relevé, dos à un mur.
+- [ ] Ressenti en jeu : recul dans les couloirs (Grottes, Mines) et contre les boss.

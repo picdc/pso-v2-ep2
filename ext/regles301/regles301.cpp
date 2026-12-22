@@ -14,17 +14,19 @@ extern "C" {
 long entity_spheres_hit_nearby_object_at(void *unused, void *e, float *pos);   // 8C052F94
 long ext301_nearby_object_toward(void *v, void *e, float *pos);                 // copie (ext.json)
 
-// Contact au point visé. Règle 5 : seulement si le recul va vers l'objet touché (position de l'objet, pas du point
-// de contact : le DC ne le rend pas).
+// Contact au point visé. Règle 5 : seulement si le recul va vers la sphère touchée.
 long ext301_contact(void *p, float *v, float *np) {
     if (!regle(5)) return entity_spheres_hit_nearby_object_at(p, p, np);
     return ext301_nearby_object_toward(v, p, np);
 }
 
-// Premier objet touché : vrai si (point visé - objet) . vitesse < 0 en XZ (801B6298).
-long ext301_toward(void *v, float *np, float *opos) {
+// Première sphère touchée (rendue par collision_sphere_list_test, 8C052AAC) : vrai si (point visé - centre) . vitesse < 0
+// en XZ (801B6298). Une sphère au drapeau 0x200 ne bloque pas (GC : 0x100 ; les drapeaux du GC à partir du bit 3 sont ceux
+// du DC décalés d'un bit).
+long ext301_toward(void *v, float *np, float *world, unsigned long flags) {
     float *w = (float *)v;
-    return (np[0] - opos[0]) * w[0] + (np[2] - opos[2]) * w[2] < 0.0f;
+    if (flags & 0x200) return 0;
+    return (np[0] - world[0]) * w[0] + (np[2] - world[2]) * w[2] < 0.0f;
 }
 
 // Vitesse / 2 (801B646C) : zéro seulement si |v| < 1e-05. Ver.2 (8C0259F8) : zéro si v < 1e-07, donc toute composante

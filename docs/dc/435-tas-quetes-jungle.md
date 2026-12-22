@@ -116,6 +116,11 @@ Seuls `DP_ADDRESS.JPN` et `ZONE168_CODE.BIN` diffèrent entre les deux images.
 - Comparaison fichier par fichier (`cmp.py`) avec l'image de la 314 : en plus, les six fichiers de q494 ; différents :
   `DP_ADDRESS.JPN`, `ZONE168_CODE.BIN`, `QTOFFTITLELIST_*.REL` (menu). Labo, q201, q216, q239 : 135 fichiers, aucun différent.
 
+- Après rebase sur master b937796 (phase 305, correctif de q431), image reconstruite : contrôle OK, extension 403 744 octets
+  (marge 119 520). Face à l'image d'avant le rebase, ne changent que `LABO431_J.DAT` (32 812 octets, correctif) et
+  `EVENT201_*.BIN` (caméras, 305), plus l'extension. Les fichiers de q494 sont identiques. Piste 3 : sha1
+  `f6d45fedc417ed4337e89c98298ce25beb2fe2b0`.
+
 ## 6. Pas vu
 
 - q494 jouée : minuterie, toutes les vagues, points, récompense, fin ; Mericarol, Gibbles et Gi Gue de l'étage 6.

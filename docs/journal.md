@@ -1385,3 +1385,4 @@ Doc : `docs/dc/435-tas-quetes-jungle.md`. Spec : `specs/315-tas-quetes-jungle/sp
   jungle sans classe Ep1, 158 Ko avec Sinow Beat.
 - q494 : Jungle Est 15 040 -> 297 344 octets libres ; neuf étages chargés, une vague de l'étage 7 vue. q494 dans `ORDER`.
 - Labo, q201, q216, q239 identiques à l'octet (135 fichiers).
+- Rebase sur master b937796 ; image reconstruite, contrôle OK. Suite : 1003 tests, 0 échec, 17 sautés.

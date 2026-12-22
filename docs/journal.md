@@ -1103,3 +1103,9 @@ Doc : `docs/dc/383-newserv-export.md`. Outil : `tools/dc/newserv_export.py`. Tes
 - Copie de l'ItemPT, l'ItemCT, l'ItemRT (80, 40, 80 entrées) et l'ItemPMT de la piste 3, sans conversion, avec un manifeste.
 - Refus dans ce dépôt et dans decomp ; dans un newserv local, `--newserv` et noms non suivis.
 - Image gc : newserv les charge sans erreur. Essais : dossier de lancement à part (`../scratch/p263/ns`).
+
+## Phase 265 — Tables V2.5 dans newserv (2026-12-22)
+
+Doc : `docs/dc/384-newserv-tables-v25.md`. newserv local `b623fd8d` (non poussé).
+- AFS de 80 entrées : 40 à 79 lues en épisode 2 (ItemPT et ItemRT). Mesuré : 40 tables Ep2 par mode.
+- Partie V2.5 : tables de l'image et ItemPMT V2.5 si elles sont chargées. Tests newserv : 17 sur 19, comme avant.

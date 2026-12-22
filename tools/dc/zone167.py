@@ -35,6 +35,7 @@ enemy167a, enemy167b = _load("enemy167a"), _load("enemy167b")
 EXT = EP2 / "ext" / "zone167"
 MAPS = [("map_jungle03", "map_jungle03_00"), ("map_jungle05", "map_jungle05_00")]      # variantes 4 et 5
 LIGHTS = [0x19, 0x1B]
+SPLIT_BIG = "1200,400"                                 # docs/dc/429-nappe-jungle-est.md
 EAST = [(f, 4, "map_jungle03_00", f"map_jungle03_0{k}_off") for k, f in enumerate((0x11, 0x10, 0x0A))]
 COAST = [(f, 5, "map_jungle05_00", f"map_jungle05_0{k}_off") for k, f in enumerate((0x09, 0x08, 0x07))]
 AREAS = [("Jungle East", 3), ("Seaside", 3)]
@@ -185,6 +186,7 @@ def configure(work, gc=None):
     zone163.SRCS = zone163.SRCS + [EXT / "zone167.cpp"]
     zone166.configure(work, gc)
     zone154.EXTRA_MAPS, zone154.LIGHT_ZONES = zone154.EXTRA_MAPS + MAPS, zone154.LIGHT_ZONES + LIGHTS
+    zone154.MAP_ARGS[MAPS[0][1]] = ("--split-big", SPLIT_BIG)      # phase 309 : nappe de reflets
     zone154.TYPES.update(TYPES)
     zone154.VARIANTS.update(VARIANTS)
     zone154.INSTANCE.update(INSTANCE)

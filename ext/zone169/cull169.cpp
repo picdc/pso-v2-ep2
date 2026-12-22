@@ -49,6 +49,7 @@ void FUN_8c39ebd4(void);                                 // 8C39EBD4 : sans brou
 void FUN_8c39ec04(void);                                 // 8C39EC04
 void cnk_scroll_uv_by_texture_id(void *plist, short u, short v, short tex);   // 8C0344F0
 void ext161_draw_motion(void *object, void *motion, float frame);   // garde-fou de la phase 161
+long ext309_fits(void *object);                          // phase 309 : aucune bande de l'objet ne sort de la liste
 // @sym 8C3CB1C0 njCalcPoint
 // @sym 8C3B6376 njCnkEasyDrawModel
 // @sym 8C3B638A njCnkEasyDrawObject
@@ -89,6 +90,8 @@ void ext169_draw_static_objects(void *scene, Section169 *sec, long clip) {
             ext169_culled++;
             continue;
         }
+        if (!ext309_fits(s->obj))
+            continue;
         unsigned long f = s->flags;
         long scroll = (f & 0x400) && s->obj->model;
         if (scroll)
@@ -119,6 +122,8 @@ void ext169_draw_motion_objects(void *scene, Section169 *sec, long clip) {
             ext169_culled++;
             continue;
         }
+        if (!ext309_fits(m->obj))
+            continue;
         unsigned long f = m->flags;
         long scroll = (f & 0x400) && m->obj->model;
         if (scroll)

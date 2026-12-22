@@ -601,6 +601,9 @@ Phase 313 (doc 433) : q216 et q239 dans l'image ; q494 pas encore.
 - [ ] PNJ 0x33 de q239 : invisibles (phase 280) ; parole si la quête les fait parler.
 - [ ] q216 : interrupteurs 0x24 (`TOSwitchAttack`, 1 et 110) à frapper ; décor retiré (rayons, poisson, particules).
 - [ ] q494 au menu, étages, tas (après la phase qui l'entre dans l'image, doc 433 §4).
+  Phase 314 (doc 434), image d'essai : menu, Labo, neuf étages chargés, tas mesuré ; Jungle Est 15 Ko libres -> hors image.
+- [ ] q494, après la décision sur le tas de la Jungle Est (doc 434 §5) : tas de l'étage 7 au-dessus de 150 Ko, puis jouée
+      (minuterie, vagues, Mericarol / Gibbles / Gi Gue de l'étage 6, scies 0x20F et leur son à la CCA, sortie de la Tour).
 - [ ] Offsets supposés : section ID (+0x814), niveau (+0xC18) ; invincibilité de F8D1 (minuteur +0x5C8).
 - [ ] Sans effet : boutons (pas de saut de scène), mot-clé « famitsu » (q216), statistiques ; caméra fixe en flottants (F8D4).
 - [ ] q201 : 4 caméras fixes lisent des bits de flottant comme des entiers (doc 440 §4) : vue de la scène à vérifier.

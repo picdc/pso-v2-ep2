@@ -60,6 +60,8 @@ position du premier `set_player_start_position` de l'étage ; (2) 0xDE, 0x225, 0
 0x20F gardé si le DC l'a (sinon retiré) ; (3) étage 17 ajouté aux destinations ; (4) image, puis tas mesuré dans Flycast
 étage par étage (Montagne d'abord).
 
+Phase 314 (doc 434) : remèdes faits, q494 se charge à ses neuf étages ; hors image (15 Ko de tas à la Jungle Est).
+
 ## 5. Mémoire et place
 
 - Extension : 8CF80000 + 345 280 octets chargés + bss 39 040 = 384 320 sur 523 264 (marge 138 944). Avant (master) :

@@ -387,11 +387,15 @@ static void saw_render(Saw184 *e) {
     njPopMatrixEx();
 }
 
+static void saw_load(void);
+
 void *ext184_saw_create(void *rec) {
     static const float by_difficulty[4] = { 1.0f, 2.0f, 3.0f, 6.0f };     // GC 802C878C
     Saw184 *e = ext163_saw_model ? (Saw184 *)THeap_heap_alloc(obj_heap, sizeof(Saw184)) : 0;
     if (e == 0)
         return 0;
+    if (saw_vt[2 + 1] == 0)                   // phase 314 : hors de la Tour (CCA de q494), la table n'est pas encore remplie
+        saw_load();
     TODecorBase_ctor(e, tl_05);
     e->vt = saw_vt;
     e->name = "TOTrapChainSawDamage";

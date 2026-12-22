@@ -173,3 +173,9 @@ Lieux : R3 (Megid de Falz, rares 1/500, pièges et plafonds), R4 (plafonds de st
 Ordre de Lieux : découpe de la nappe de la Jungle Est, puis R3 à R5 ; la 307 attend l'étude du volume envoyé à la puce.
 Plages nouvelles : Lieux, phases 350 à 359, docs 460 à 469 (300 à 309 pleines). Phase 316 (coordination, doc 436) :
 budget de la zone du TA par étage, témoin pour console, remèdes (distance d'affichage, brouillard GC, sections).
+
+## 10. Décisions de l'utilisateur (2026-12-22, soir)
+
+- Zone du TA (doc 436) : remède complet. Distance d'affichage 800 dans les zones Ep2, brouillard court, sommets UV16,
+  bandes plus longues. Chaque étage Ep2 reste sous 0x10F700 en volume rangé estimé. Lieux, phase 354, doc 464, puis 307.
+- Quêtes 20 et 21 (R6) : porter les 8 armes de Montague, puis les 8 recettes. Objets, phase 327 et suivantes, étude d'abord.

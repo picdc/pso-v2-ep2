@@ -39,6 +39,8 @@ Les autres paires (communes, les nôtres) restent, dans l'ordre. La libération 
 (épisode 1, quêtes, bataille, défi, autres zones) : la fonction du jeu. Le jeu en ligne de l'épisode 2 (phase 196) suit la même
 règle.
 
+**Phase 315 (doc 435)** : la même règle vaut aussi en quête de l'épisode 2 (`quest_floor_maps_active` 2).
+
 Les sept classes ne sont employées, en jeu libre de l'épisode 2, que par le Sinow Berill (0xD4) : relu sur les placements de
 l'image. Toutes les zones de la jungle en ont, sauf certaines variantes de la Jungle Nord.
 

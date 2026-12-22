@@ -70,7 +70,7 @@ class Regles(unittest.TestCase):
         cls.q = tool("quest320")
 
     def test_listes(self):
-        self.assertEqual(self.q.ORDER, [216, 239])
+        self.assertEqual(self.q.ORDER[:2], [216, 239])                       # q494 en plus depuis la phase 315
         self.assertEqual(self.q.KEEP_313, [0x0024, 0x000C])
         self.assertEqual(set(self.q.SKIP_313), {0x0001, 0x0085, 0x0220})
 

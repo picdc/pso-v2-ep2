@@ -88,9 +88,15 @@ class Chargement(unittest.TestCase):
             self.assertEqual(len(got), 2 * len(loads), hex(t))
 
     def test_ailleurs_le_jeu(self):
-        """Épisode 1, quête, autre zone : la fonction du jeu (chargement et libération)."""
-        for active, area in ((0, 0x12), (2, 0x12), (3, 0x11)):
+        """Épisode 1, défi, autre zone : la fonction du jeu (chargement et libération)."""
+        for active, area in ((0, 0x12), (1, 0x12), (3, 0x11), (2, 0x11)):
             self.assertEqual(run(7, {}, active, area), [LOAD, RELEASE], (active, area))
+
+    def test_quete_ep2(self):
+        """Phase 315 (doc 435) : quête de l'épisode 2 (quest_floor_maps_active 2), mêmes règles que le jeu libre."""
+        self.assertEqual(run(7, {7: [0xD5, 0xD9], 6: [0x40, 0x82]}, 2), [COMMON[0], OURS[0], OURS[1], COMMON[1]])
+        got = run(5, {4: [0x60], 5: [0xD4, 0xD5]}, 2)
+        self.assertEqual(got, [COMMON[0], EP1[4][0], OURS[0], OURS[1], EP1[4][1], COMMON[1]])
 
 
 @needs_qemu

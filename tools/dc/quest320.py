@@ -38,10 +38,11 @@ TOWER = (17, zone184.MAP)                                 # variante de la Tour 
 LIST = {216: ("events", "event216", {0: 1, 9: 5, 16: 27}),
         239: ("events", "event239", {0: 1, 5: 0, 6: 0, 7: 0, 8: 0, 16: 27}),
         494: ("vr", "vr494", {0: 1, 2: 11, 3: 14, 5: 3, 6: 2, 7: 4, 8: 0, 9: 5, 10: 19, 16: 27, 17: 17})}
-ORDER = [216, 239]                                        # dans l'image
+ORDER = [216, 239, 494]                                   # dans l'image
 # Phase 314 (doc 434) : q494 se construit (départs, objets, Tour) et se charge dans Flycast, mais la Jungle Est (étage 7) n'a
 # que 15 Ko de tas libre (seuil 150 Ko) : hors de l'image en attendant la décision (classes Ep1 en quête, doc 434 §5).
-PENDING = [494]
+# Phase 315 (doc 435) : ext197 vaut aussi en quête de l'épisode 2 ; q494 entre dans l'image.
+PENDING = []
 # PNJ du Labo de ces quêtes absents des tables des phases 194, 216, 249 : types de l'épisode 1, mêmes codes au DC (MaleOld 0x0D,
 # MaleTall 0x0E, Governor 0x1B, CloakRoom 0x1D, Expert 0x1E, Secretary 0x20) ; 0xFE comme dans les autres salles (0x1D).
 NPCS = {(0x0D, 30): 0x0D, (0x0D, 40): 0x0D, (0x0E, 30): 0x0E, (0x0E, 40): 0x0E, (0x0E, 10): 0x0E, (0xFE, 50): 0x1D,

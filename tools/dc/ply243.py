@@ -26,6 +26,7 @@ LOAD = 0x8C010000
 DELTAS, ATTACK = 0x8C32A148, 0x8C2937F0
 CLASSES, LEVELS, ENTRY, ATT = 9, 200, 12, 0x30
 GC_ATTACK = 0x80447408
+CAPS, CAP, GC_CAPS, SAVE = 0x8C2933C8, 0x24, 0x80447018, 0x14   # plafonds (phase 351) ; SAVE : plafonds de la fiche
 M = 0xFFFFFFFF
 
 
@@ -117,7 +118,19 @@ def deltas_bytes(exe, gc, gains=True, exp=True):
     return out
 
 
-def tables(exe, raw_cpt, dol, gains=True, exp=True, attack=True):
+def caps_bytes(exe, dol):
+    """Plafonds de stats (docs/dc/461-plafonds-stats.md) : ceux du GC, puis en +0x14 (octets libres) le plus haut du DC et du GC."""
+    out = b""
+    for c in range(CLASSES):
+        a, g = CAPS - LOAD + CAP * c, dol_read(dol, GC_CAPS + CAP * c, CAP)
+        if any(exe[a + 16:a + CAP]) or any(g[16:]):
+            raise ValueError(f"plafonds, classe {c} : fin non nulle")
+        dc, gc = struct.unpack_from("<8H", exe, a), struct.unpack_from(">8H", g)
+        out += struct.pack("<8H4x8H", *gc, *map(max, dc, gc))
+    return out
+
+
+def tables(exe, raw_cpt, dol, gains=True, exp=True, attack=True, caps=True):
     """[(adresse, octets, sha1 d'origine, quoi)] à écrire dans l'exécutable ; vide si rien n'est demandé."""
     out = []
     if gains or exp:
@@ -127,6 +140,9 @@ def tables(exe, raw_cpt, dol, gains=True, exp=True, attack=True):
     if attack:
         b = gc_attack(dol)
         out.append((ATTACK, b, sha1(exe, ATTACK, len(b)), "phase 243 : table d'attaque du GC (player_attack_data)"))
+    if caps:
+        b = caps_bytes(exe, dol)
+        out.append((CAPS, b, sha1(exe, CAPS, len(b)), "phase 351 : plafonds de stats du GC (player_max_stats)"))
     return out
 
 

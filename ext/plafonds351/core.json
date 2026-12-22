@@ -1,0 +1,54 @@
+{
+ "name": "plafonds351",
+ "comment": "Phase 351 (docs/dc/461-plafonds-stats.md) : une fiche au-dessus des plafonds du GC n'est ni marquée ni réduite. Ajouté en équilibrage gc par tools/dc/equi242.py.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "plafonds351.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "player_clamp_stats_to_class_max",
+   "orig": "8C02C390",
+   "label": "ext351_clamp_stats",
+   "edits": [
+    {
+     "find": "// @addr 8C02C390 _player_clamp_stats_to_class_max\n",
+     "replace": "extern \"C\" short *ext351_save_caps(short *max);   // phase 351\n// @addr 8C02C390 _player_clamp_stats_to_class_max\n"
+    },
+    {
+     "find": "    Stats7 *m = class_get_max_stats(p->visual.char_class);\n",
+     "replace": "    Stats7 *m = (Stats7 *)ext351_save_caps((short *)class_get_max_stats(p->visual.char_class));\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+   "func": "s16_add_clamped",
+   "orig": "8C025764",
+   "label": "ext351_add_clamped",
+   "edits": [
+    {
+     "find": "    short over = 0;\n    *s += v;\n    if (*s < 0) {\n        *s = over;\n",
+     "replace": "    short over = 0;\n    if (*s > (short)max) max = *s;      // phase 351 : une stat deja au-dessus reste ou elle est\n    *s += v;\n    if (*s < 0) {\n        *s = over;\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C02C390",
+   "target": "ext351_clamp_stats",
+   "comment": "player_clamp_stats_to_class_max"
+  },
+  {
+   "kind": "detour",
+   "at": "8C025764",
+   "target": "ext351_add_clamped",
+   "comment": "s16_add_clamped"
+  }
+ ]
+}

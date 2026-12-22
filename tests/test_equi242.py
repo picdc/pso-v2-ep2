@@ -31,14 +31,15 @@ class Branchement(unittest.TestCase):
 
     @needs(EXE, GC / "PlyLevelTbl.cpt", GC / "PsoV3.dol")
     def test_gc(self):
-        """En gc : fichiers de combat et manifeste exe_data (deux plages, sommes de l'exécutable d'origine)."""
+        """En gc : fichiers de combat et manifeste exe_data (trois plages, sommes de l'exécutable d'origine)."""
         self.e.eq.set_choice("gc")
         z = self.z()
         with tempfile.TemporaryDirectory() as w:
-            self.assertEqual(self.e.configure(w, GC, z), ["242", "243", "244"])
+            self.assertEqual(self.e.configure(w, GC, z), ["242", "243", "244", "351"])
             self.assertIsNotNone(z.PATCH_FILES)
             man = json.loads(pathlib.Path(z.INCLUDES[0]).read_text())
-            self.assertEqual([x["at"] for x in man["exe_data"]], ["8C32A148", "8C2937F0"])
+            self.assertEqual([x["at"] for x in man["exe_data"]], ["8C32A148", "8C2937F0", "8C2933C8"])
+            self.assertEqual(z.INCLUDES[1:], [REPO / "ext/plafonds351/core.json"])
             for x in man["exe_data"]:
                 self.assertTrue(pathlib.Path(x["file"]).exists())
 

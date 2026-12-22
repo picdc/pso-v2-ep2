@@ -768,3 +768,8 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Règle 7 : combat contre la 3e forme de Falz en Normal, Megid évitable.
 - [ ] Règle 8 : monstre rare vu en jeu (1 sur 500).
 - [ ] Règle 9 : plafonds « KeyQuick » des Cavernes.
+
+## Plafonds de stats du GC (phase 351, doc 461)
+
+- [ ] Sauvegarder une RAcaseal ou un RAmar au-dessus d'un plafond du GC : stat gardée, fiche non marquée.
+- [ ] Matériau et passage de niveau au plafond du GC.

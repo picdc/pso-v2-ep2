@@ -1438,3 +1438,9 @@ Doc : `docs/dc/429-nappe-jungle-est.md`. Spec : `specs/309-nappe-jungle-est/spec
 Doc : `docs/dc/460-regles-monstres-pieges.md`. Spec : `specs/350-regles-monstres-pieges/spec.md`. Lot R3 du doc 450.
 - Sept fonctions recompilées, trois octets (8C2B7D47 à 8C2B7D49). Hors ligne seulement.
 - Vu en jeu : pièges × 1, 2, 3, 6 et plafond. Falz et rares : qemu seulement.
+
+## Phase 351 — Plafonds de stats du GC (2026-12-22)
+
+Doc : `docs/dc/461-plafonds-stats.md`. Spec : `specs/351-plafonds-stats/spec.md`. Lot R4 du doc 450.
+- Table 8C2933C8 du GC en équilibrage gc. Plafond de fiche : le plus haut des deux jeux, dans les octets libres de la table.
+- Une fiche existante n'est ni marquée ni réduite (qemu). Sauvegarde en jeu : à essayer.

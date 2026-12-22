@@ -58,7 +58,7 @@ class Tables(unittest.TestCase):
         g = dict((a, b) for a, b, _o, _w in p.tables(e, raw, dol, exp=False))[p.DELTAS]
         self.assertEqual(struct.unpack_from("<I", g, 199 * 12 + 8)[0], 96349180)
         self.assertEqual(g[5::12], d[5::12])
-        self.assertEqual(p.tables(e, raw, dol, gains=False, exp=False, attack=False), [])
+        self.assertEqual(p.tables(e, raw, dol, gains=False, exp=False, attack=False, caps=False), [])
 
 
 @needs(EXE)

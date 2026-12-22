@@ -377,7 +377,7 @@ Flycast, triches, écrire 0 à cette adresse (8 bits), puis refaire l'essai. Ou 
       _Agent, Flycast, 2026-12-21 : hors ligne, règle à 1 → arme seule ; octet à 0 → arme et `TItemMoney`. Bataille non vue._
       _Phase 310 (doc 430), Flycast : ÉCART. Pas de tas, mais le compte tombe à 0 (999 999 → 0) : player_mark_dead
       8C1EF6B8 remet les mésètes à 0 sans condition. Mésètes perdus au lieu d'être gardés._
-- [x] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (????) chez le tekker :
+- [x] Règles 18 et 19 (phase 253, doc 373) : tekker. Faire juger plusieurs armes non identifiées (« SPECIAL WEAPON ») chez le tekker :
       un % peut dépasser 60 (jusqu'à 100). Une arme rare non identifiée garde son grind au jugement. Octets 8C2B7D52
       (plafond) et 8C2B7D53 (grind) à 0 → plafond 60, grind tiré au sort.
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de tekker_judge_weapon 8C19CFE4 : % jusqu'à 100 (octet 0 :
@@ -403,7 +403,7 @@ Phases 288 à 291 : images `../scratch/p288/defaut/gdi/disc.gdi` (gc) et
       _Vu dans Flycast, phase 310 (doc 430), par le vrai usage (8C029104) : Ultimate 200, 500, 150, 350 (octet 0 :
       Dimate 400) ; Hard 120, 300, 100, 250 (octet 0 : 80, 200, 75, 200)._
 - [x] Règles 23 et 24 (phase 289, doc 401) : arme rare trouvée. Faire tomber une arme rare d'un groupe de 1 à 12 (DB's
-      SWORD 01xx, FLOWEN'S SWORD 02xx, DARK BRIDGE 0B07…) : nom « ???? » (non identifiée) ; chez le tekker, grind +0
+      SWORD 01xx, FLOWEN'S SWORD 02xx, DARK BRIDGE 0B07…) : nom « SPECIAL WEAPON » (non identifiée, comme au GC, texte 382) ; chez le tekker, grind +0
       (règle 19). En RAM, l'objet tombé : data1[3] (grind) = 0, bit 0x80 de data1[4] mis. Octet 8C2B7D58 à 0 → une rare de groupe 1 à 12 tombe identifiée ; 8C2B7D57 à 0 → grind
       tiré au sort (+1 à +3 possibles), à voir après identification.
       _Vu dans Flycast, phase 310 (doc 430), par appel direct de 8C219200 (50 armes, groupes 1 et 11) : grind 0 et bit

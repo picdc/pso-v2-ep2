@@ -1,0 +1,119 @@
+{
+ "name": "srank278",
+ "comment": "Phase 278 (docs/dc/399) : spéciaux de rang S du GC (data1[2] = 1 à 16) dans la base des armes de rang S (TItemWpnOriginalName). Toujours lié.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "srank278.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TItemWpnOriginalName.cpp",
+   "func": "ct__20TItemWpnOriginalName",
+   "orig": "8C24C67C",
+   "label": "ext278_ctor",
+   "edits": [
+    {
+     "find": "// @addr 8C24C67C __ct__20TItemWpnOriginalName\n",
+     "replace": "extern \"C\" const unsigned char ext278_specials[17];\n#define SRANK_GC(k) ((unsigned long)((k) - 1) < 16)        // phase 278 : spécial de rang S du GC\n#define SRANK_TABLE(k) ((unsigned long)((k) - 3) < 14)     // 3 à 16 : spécial ordinaire, pas d'effet propre\n// @addr 8C24C67C __ct__20TItemWpnOriginalName\n"
+    },
+    {
+     "find": "    f_01FC |= 0x22;\n    f_0218 = 9;\n}",
+     "replace": "    f_01FC |= 0x22;\n    f_0218 = 9;\n    if (SRANK_GC(f_0138)) {\n        unsigned char *s = (unsigned char *)this + 0x1E6;\n        if (ext278_specials[f_0138])\n            *s = (*s & 0x80) | ext278_specials[f_0138];\n        if (SRANK_TABLE(f_0138))\n            f_01FC &= ~0x20;\n    }\n}"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemWpnOriginalName.cpp",
+   "func": "v49__20TItemWpnOriginalName",
+   "orig": "8C24C7A4",
+   "label": "ext278_v49",
+   "edits": [
+    {
+     "find": "// @addr 8C24C67C __ct__20TItemWpnOriginalName\n",
+     "replace": "extern \"C\" const unsigned char ext278_specials[17];\n#define SRANK_GC(k) ((unsigned long)((k) - 1) < 16)        // phase 278 : spécial de rang S du GC\n#define SRANK_TABLE(k) ((unsigned long)((k) - 3) < 14)     // 3 à 16 : spécial ordinaire, pas d'effet propre\n// @addr 8C24C67C __ct__20TItemWpnOriginalName\n"
+    },
+    {
+     "find": "        if (FUN_8c1ab024(&owner->techs) != 2) {",
+     "replace": "        if (FUN_8c1ab024(&owner->techs) != 2 || SRANK_TABLE(f_0138)) {"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemWpnOriginalName.cpp",
+   "func": "v54__20TItemWpnOriginalName",
+   "orig": "8C24C710",
+   "label": "ext278_v54",
+   "edits": [
+    {
+     "find": "// @addr 8C24C67C __ct__20TItemWpnOriginalName\n",
+     "replace": "extern \"C\" const unsigned char ext278_specials[17];\n#define SRANK_GC(k) ((unsigned long)((k) - 1) < 16)        // phase 278 : spécial de rang S du GC\n#define SRANK_TABLE(k) ((unsigned long)((k) - 3) < 14)     // 3 à 16 : spécial ordinaire, pas d'effet propre\n// @addr 8C24C67C __ct__20TItemWpnOriginalName\n"
+    },
+    {
+     "find": "    if (f_01BC) {\n        new vt8C283F60(f_01BC, f_00E6, 150);\n        new vt8C283F3C(f_01BC, f_00E6, 150);\n    }",
+     "replace": "    if (f_01BC && !SRANK_GC(f_0138)) {\n        new vt8C283F60(f_01BC, f_00E6, 150);\n        new vt8C283F3C(f_01BC, f_00E6, 150);\n    } else if (f_01BC && f_0138 == 3) {\n        new vt8C283F60(f_01BC, f_00E6, 90);      // HP-Revival (GC 8012A964)\n    } else if (f_01BC && f_0138 == 4) {\n        new vt8C283F3C(f_01BC, f_00E6, 90);      // TP-Revival\n    }"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemWpnOriginalName.cpp",
+   "func": "v58__20TItemWpnOriginalName",
+   "orig": "8C24C8BC",
+   "label": "ext278_v58",
+   "edits": [
+    {
+     "find": "// @addr 8C24C67C __ct__20TItemWpnOriginalName\n",
+     "replace": "extern \"C\" const unsigned char ext278_specials[17];\n#define SRANK_GC(k) ((unsigned long)((k) - 1) < 16)        // phase 278 : spécial de rang S du GC\n#define SRANK_TABLE(k) ((unsigned long)((k) - 3) < 14)     // 3 à 16 : spécial ordinaire, pas d'effet propre\n// @addr 8C24C67C __ct__20TItemWpnOriginalName\n"
+    },
+    {
+     "find": "    if (kind == 2)\n        apply_special((OrigHitTarget *)target, sphere);",
+     "replace": "    if (kind == 2 && !SRANK_TABLE(f_0138))\n        apply_special((OrigHitTarget *)target, sphere);"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TItemWpnOriginalName.cpp",
+   "func": "apply_special__20TItemWpnOriginalName",
+   "orig": "8C24C8EC",
+   "label": "ext278_apply_special",
+   "edits": [
+    {
+     "find": "// @addr 8C24C67C __ct__20TItemWpnOriginalName\n",
+     "replace": "extern \"C\" const unsigned char ext278_specials[17];\n#define SRANK_GC(k) ((unsigned long)((k) - 1) < 16)        // phase 278 : spécial de rang S du GC\n#define SRANK_TABLE(k) ((unsigned long)((k) - 3) < 14)     // 3 à 16 : spécial ordinaire, pas d'effet propre\n// @addr 8C24C67C __ct__20TItemWpnOriginalName\n"
+    },
+    {
+     "find": "    switch (*(long *)&f_0214) {",
+     "replace": "    if (f_0138 == 1 || f_0138 == 2) {            // Jellen {11, 16}, Zalure {12, 32} (GC 8012A6E0)\n        SpecialEffect j;\n        j.id = 10 + f_0138;\n        j.value = f_0138 == 1 ? 16.0f : 32.0f;\n        t->v25(o, &t->spheres[sphere], j);\n        return;\n    }\n    switch (*(long *)&f_0214) {"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C24C67C",
+   "target": "ext278_ctor"
+  },
+  {
+   "kind": "detour",
+   "at": "8C24C7A4",
+   "target": "ext278_v49"
+  },
+  {
+   "kind": "detour",
+   "at": "8C24C710",
+   "target": "ext278_v54"
+  },
+  {
+   "kind": "detour",
+   "at": "8C24C8BC",
+   "target": "ext278_v58"
+  },
+  {
+   "kind": "detour",
+   "at": "8C24C8EC",
+   "target": "ext278_apply_special"
+  }
+ ]
+}

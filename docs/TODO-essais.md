@@ -406,3 +406,12 @@ Image `ep` : `../scratch/p277/ep/gdi/disc.gdi` (`gc` : `…/p277/gc/…`).
       (SWORDS comme YAMATO, LAUNCHER comme PHOTON LAUNCHER, CARDS comme TALIS, AXE : hache du GC), photon et traînée.
 - [ ] LAUNCHER : tir depuis le canon. Avec 8C (KNUCKLE) : modèle du genre, pas de plantage.
 - [ ] Même chose avec W + 0x138 = 7 (spécial) : même modèle.
+
+## Armes de rang S : spéciaux (phase 278, doc 399)
+
+Image `ep` : `../scratch/p278/ep/gdi/disc.gdi` (`gc` : `…/p278/gc/…`).
+- [ ] Écriture de l'essai 275 sur une arme de rang S du Ver.2 (W + 0x136 = 70, SABER), avec W + 0x138 = 6 (Tempest).
+      Attaque spéciale : effet de foudre (spécial ordinaire 0x1E), plus de tirage au sort entre 9 effets.
+- [ ] W + 0x138 = 1 (Jellen) : l'attaque spéciale baisse l'ATP de la cible. 2 (Zalure) : sa DFP.
+- [ ] W + 0x138 = 3 (HP-Revival) : regain de HP seul ; 4 : de TP seul. 0 : comme le Ver.2 (HP et TP, effet au hasard).
+- [ ] Même chose sur 89 (SWORDS). Sauver, recharger : le spécial reste. Pas de plantage.

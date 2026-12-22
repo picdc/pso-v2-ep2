@@ -1010,3 +1010,11 @@ Doc : `docs/dc/398-armes-rang-s-modeles.md`. Table de items176.cpp : SWORDS, LAU
 Index des archives comptés depuis `late_at` ; formule NMDM explicite, sortie identique. Test : `tests/test_srank277.py`.
 Images ep et gc : contrôle OK ; ep diffère de la 276 par l'exécutable, ZONE168_CODE et les deux archives (une entrée de
 plus chacune, les autres identiques).
+
+## Phase 278 — Armes de rang S : spéciaux 1 à 16 (2026-12-22)
+
+Doc : `docs/dc/399-armes-rang-s-speciaux.md` (§1). GC : base 8012AA5C, data1[2] → spécial ordinaire (5 à 16), effet
+propre Jellen {11, 16} et Zalure {12, 32}, minuterie de regain pour HP- et TP-Revival ; pas de tirage au sort. Ver.2 :
+cinq copies de `TItemWpnOriginalName` (constructeur, v49, v54, v58, apply_special) ; data1[2] = 0 garde le Ver.2.
+`tools/dc/srank278.py`, `ext/srank278/`. Test : `tests/test_srank278.py`. Images ep et gc : contrôle OK ; ep diffère de la
+277 par l'exécutable et ZONE168_CODE.

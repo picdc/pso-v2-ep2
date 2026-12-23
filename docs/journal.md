@@ -1776,3 +1776,11 @@ Doc : `docs/dc/495-terminaux.md`. Spec : `specs/335-terminaux/spec.md`.
 - La boîte bleue du Centre de contrôle et le terminal gris de la Côte : même objet, qui a un autre modèle dans ces zones sur GC.
 - Le dessin Easy du DC éclaire tout sommet à normale, même « sans lumière » : `tools/convert/unlit.py` réécrit ces sommets.
 - Jungle Est remesurée à son pire point : 0,939 (0,961 avant).
+
+## Phase 416 — Compteurs de quête et The East Tower en ligne (2026-12-24)
+
+Doc : `docs/dc/516-compteurs-east-tower.md`. Spec : `specs/416-compteurs-q223/spec.md`. Test : `tests/test_quest416.py`, `tests/jeu/tour416.py`.
+- Les 16 compteurs du GC sont dans la réserve de `PSO_V25__SYS` ; opcodes F8E1 et F8E2 (`ext/quest416`).
+- Première quête servie par newserv à la V2.5 : numéro 9223, hors de l'image. Le guichet en ligne du Labo la propose et la lance.
+- Fin de la Tour : le script attend un joueur **qui court** (`get_player_state` = 3) après la mort de l'Epsilon. C'est ainsi au GC.
+- `$qcall` de newserv (commande AB) déconnecte un client Dreamcast : ne pas s'en servir.

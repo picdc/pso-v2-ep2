@@ -946,3 +946,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : conversion d'une carte d'essai, lâcher, reprise, dépôt, retrait ; retrait d'unités en ligne, serveur local.
 - [ ] **Console** : tes Photon Drops sont réunis en une pile, au sac et en banque ; rien ne manque. Sauvegarder, éteindre, relire.
 - [ ] En ligne, nouveau serveur local et `ItemStackLimits` à jour : ramasser, lâcher, échanger une pile entre deux consoles.
+
+## The East Tower en ligne et compteurs de quête (phase 416, doc 516)
+
+- [x] Agent, Flycast, serveur local : guichet, étages, Epsilon, récompense, retour au salon ; compteur relu sur la carte mémoire (sauvegarde demandée par l'essai).
+- [ ] **Console**, serveur local avec la quête 9223, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Control Tower ». Accepter la
+  demande de Hopkins (à droite en entrant), monter la Tour, prendre les données après l'Epsilon, les porter à Hopkins.
+- [ ] Sauvegarder, refaire la quête : Hopkins dit que son père travaille sur un grand projet (le compteur a tenu).

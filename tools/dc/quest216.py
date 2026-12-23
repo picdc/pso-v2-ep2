@@ -208,6 +208,10 @@ NEW_OPS.update({
     0xF8DE: ("locked_camera", "BB", "ext323_op_lockcam", 0x8C16C730),
     0xF8DF: ("freeze_layers", "B", "ext323_op_freeze", 0x8C16C704),
     0xF8E0: ("npc_line", "BBW", "ext323_op_npc_line", 0x8C16CA24)})
+# Phase 416 (doc 516) : compteurs de quête (ext/quest416), numéros internes des quêtes qui s'en servent. Les autres gardent
+# l'ancienne traduction (lecture 0, écriture retirée) : leurs fichiers ne changent pas.
+NEW_OPS.update({0xF8E1: ("counter_get", "BB", "ext416_op_get", 0x8C16C730), 0xF8E2: ("counter_set", "BB", "ext416_op_set", 0x8C16C730)})
+COUNTERS = {479}                                          # q223 « The East Tower »
 STATUS_323 = {0xF8CC: 0, 0xF8CD: 1, 0xF8CE: 2, 0xF8CF: 3, 0xF8D0: 4, 0xF8D1: 5, 0xF8D4: 8, 0xF8D5: 9}   # rang k de F8DD
 CALL_323 = {0x61, 0x62, 0x63, 0x76, 0x7E}                # joueur (ou plus) dans un registre connu à l'exécution : F8D8, F8D9
 # Caméra fixe (F8D6) : registres flottants (closure par let et F903) -> F8D4 base, masque des registres qui tiennent les bits
@@ -728,8 +732,15 @@ def translate(q, dc_formats, end_flag=None):
     fmap = FLOOR_MAPS.get(q.number, FLOOR_MAP)
     ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2) \
         if p320 and any(op in PLAYER_OPS or op in REG_OPS or op in OPS_323 for _a, op, _x in ins) else None   # phase 320 (hors de vsave)
+    counters = q.number in COUNTERS
+    if counters and ptmp is None:                         # phase 416 : numéro ou valeur immédiats
+        ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2)
     va = None
     glob = script_constants(ins)
+    if counters:                                          # un registre lu dans un compteur n'est pas une constante
+        for (_a, o1, x), (_b, o2, _y) in zip(ins, ins[1:]):
+            if o2 == 0xF925:
+                glob.pop(x[0], None)
     t = Translation(q, dc_formats, end_flag)
     starts = {o for o in q.labels if o != 0xFFFFFFFF}
     where = {}                       # offset GC -> offset DC
@@ -900,6 +911,19 @@ def translate(q, dc_formats, end_flag=None):
                 t.emit(0x08, 1 + k, vsave + k)
             va = None
             t.note("remplacés", name)
+        elif op in (0xF925, 0xF926) and counters:           # phase 416 : compteurs de la sauvegarde
+            if len(pend) != 2 or any(k == "S" for k, _v in pend) or (op == 0xF925 and pend[1][0] == "R"):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            regs = []
+            for k, (kind, v) in enumerate(pend if op == 0xF926 else pend[:1]):
+                if kind != "R":
+                    t.emit(0x09, ptmp + k, v)
+                    v = ptmp + k
+                regs.append(v)
+            t.emit(*((0xF8E1, regs[0], pend[1][1]) if op == 0xF925 else (0xF8E2, *regs)))
+            if op == 0xF925:
+                block.pop(pend[1][1], None)
+            t.note("neufs", name)
         elif op == 0xF925:                                  # read_counter : 0
             if len(pend) != 2 or pend[1][0] not in "BL":
                 raise Refus(f"read_counter à {at:#06x} : {pend}")

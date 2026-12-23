@@ -187,3 +187,6 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Test global DC contre GC (phase 390, doc 480, 2026-12-23) : le jeu tourne partout, sept écarts visuels. Lieux : six
   écarts de décor et d'éclairage, phases 330 à 339, docs 490 à 499, après la 358. Objets : couleur du mag. À refaire sur
   l'image finale, avec les classes GC.
+- Apparences spéciales exclusives au GC (demande de l'utilisateur, 2026-12-23) : étudier si on peut les porter, si la place
+  le permet. Objets, après les classes (376). Étude d'abord : liste GC contre DC (modèles 9 à 13 du DC, `9 + extra_model`),
+  comment on les obtient, taille des modèles et textures contre la tranche par joueur (0x9500), VRAM, extension, disque, newserv.

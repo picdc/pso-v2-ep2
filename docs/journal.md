@@ -1798,3 +1798,9 @@ Doc : `docs/dc/496-portes-fonds-marins.md`. Spec : `specs/336-portes-fonds-marin
 - Épaisse ou fine se déduit de la place dans la salle : placements et quêtes inchangés.
 - L'ancien son était celui du Mericarol.
 - Onze portes en vue aux pires points : une seule face dessinée, et une image au-delà de 250 unités, pour rester sous 0,9 de TA.
+
+## Phase 337 — Vues des comptoirs du Labo (2026-12-23)
+
+Doc : `docs/dc/497-guichet-labo.md`. Spec : `specs/337-guichet-labo/spec.md`.
+- Le décor noir au guichet du Labo : la caméra prenait les vues de Pioneer 2. Les sept comptoirs étaient touchés.
+- Le GC a une deuxième série de vues pour le Labo : reprise, un mot du jeu modifié.

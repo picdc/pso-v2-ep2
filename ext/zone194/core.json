@@ -49,6 +49,13 @@
       "expect": "8C1AA55C",
       "target": "ext194_bgm_cols",
       "comment": "area_city_init : zones de musique de la ville"
+    },
+    {
+      "kind": "word",
+      "at": "8C0A4D1C",
+      "expect": "8C290628",
+      "target": "ext337_talk_views",
+      "comment": "TCameraTalkView_run_task : vues des comptoirs (phase 337)"
     }
   ]
 }

@@ -60,8 +60,28 @@ V194 ext194_return_point;
 V194 ext194_pipe_points[4];
 long ext194_pipe_angles[4];
 
+// Phase 337 (docs/dc/497-guichet-labo.md) : vues des comptoirs. TCameraTalkView_run_task (8C0A4CC8) lit l'œil et la cible dans une
+// table (8C290628) calée sur la ville. Le GC en a une deuxième pour le Labo (80222DA4 : lignes 10 à 16 de 80437480).
+struct View194 { V194 eye, target; };
+#define VIEWS 10                 // vues demandées par le jeu : 0 à 9 (7 à 9 : bureau du Principal)
+#define COUNTERS 7               // 0 armes, 1 objets, 2 protections, 3 tekker, 4 banque, 5 guilde, 6 soins
+extern View194 talk_views[VIEWS];                        // 8C290628 camera_talk_view_preset_table
+// @sym 8C290628 talk_views
+extern const View194 ext337_labo_views[COUNTERS] = {
+    { { -158.8f, 13.5f, -125.4f }, { -189.3f, 19.8f, -150.5f } },
+    { { -144.6f, 13.0f, -187.0f }, { -170.4f, 19.9f, -214.1f } },
+    { { -93.0f, 14.6f, -197.7f }, { -99.8f, 20.0f, -236.8f } },
+    { { -91.5f, 13.1f, -110.0f }, { -62.0f, 20.0f, -110.0f } },
+    { { -122.0f, 12.7f, -73.8f }, { -164.3f, 21.9f, -26.6f } },
+    { { -1.0f, 13.0f, 209.9f }, { -56.0f, 20.0f, 202.8f } },
+    { { -0.58f, 12.0f, -210.3f }, { -32.26f, 16.64f, -221.77f } }
+};
+View194 ext337_talk_views[VIEWS];
+
 void *ext194_air_cars(void *self, void *parent) {
     int labo = current_map_variation == 1;
+    for (int v = 0; v < VIEWS; v++)
+        ext337_talk_views[v] = labo && v < COUNTERS ? ext337_labo_views[v] : talk_views[v];
     ext194_return_point = labo ? labo_return : city_return_point;
     for (int i = 0; i < 4; i++) {
         ext194_pipe_points[i] = labo ? labo_pipes[i] : town_spawn_points[i];

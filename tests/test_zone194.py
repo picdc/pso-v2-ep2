@@ -9,20 +9,21 @@ GC = REPO / "disc" / "extract" / "files"
 # mot détourné -> (valeur d'origine, symbole de l'extension)
 WORDS = {0x8C0208B0: (0x8C177DDC, "_ext194_intro_flag"), 0x8C122E5C: (0x8C1C1328, "_ext194_air_cars"),
          0x8C122E4C: (0x8C1AA55C, "_ext194_bgm_cols"), 0x8C0215A4: (0x8C2F2FE4, "_ext194_return_point"),
-         0x8C0B4E54: (0x8C290B08, "_ext194_pipe_angles"), 0x8C0B4E58: (0x8C290AD8, "_ext194_pipe_points")}
+         0x8C0B4E54: (0x8C290B08, "_ext194_pipe_angles"), 0x8C0B4E58: (0x8C290AD8, "_ext194_pipe_points"),
+         0x8C0A4D1C: (0x8C290628, "_ext337_talk_views")}
 
 
 @needs_build
 class Liaison(unittest.TestCase):
     def test_mots(self):
-        """Six mots de réserve détournés, chacun vers son symbole ; valeurs d'origine dans le jeu."""
+        """Sept mots de réserve détournés, chacun vers son symbole ; valeurs d'origine dans le jeu."""
         e = extension("zone194")
         self.assertEqual(dict(e["hooks"]), {a: e["sym"][s] for a, (_v, s) in WORDS.items()})
         for a, (v, _s) in WORDS.items():
             self.assertEqual(u32(a), v, hex(a))
         for n in ("_ext194_city_pairs", "_ext194_city_pairs_ult"):
             self.assertIn(n, e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0x400)
+        self.assertLess(len(e["payload"]) + e["bss"], 0x600)
 
     def test_mots_uniques(self):
         """Les mots détournés ne sont lus que par leur fonction : aucune autre copie de leur valeur dans la réserve voisine."""
@@ -30,6 +31,25 @@ class Liaison(unittest.TestCase):
         for a, (v, _s) in WORDS.items():
             near = [b for b in range(a - 0x400, a + 0x400, 4) if b != a and struct.unpack_from("<I", img, b - 0x8C010000)[0] == v]
             self.assertEqual(near, [], hex(a))
+
+
+class Vues(unittest.TestCase):
+    @needs_build
+    @needs(GC / "PsoV3.dol")
+    def test_vues_du_labo(self):
+        """Phase 337 : les vues des comptoirs du Labo sont celles que le GC choisit, comptoir par comptoir."""
+        d = (GC / "PsoV3.dol").read_bytes()
+        seg = list(zip(struct.unpack_from(">18I", d, 0), struct.unpack_from(">18I", d, 0x48), struct.unpack_from(">18I", d, 0x90)))
+
+        def gc(fmt, va):
+            return struct.unpack_from(">" + fmt, d, next(f + va - a for f, a, n in seg if n and a <= va < a + n))
+        city, labo = gc("7i", 0x8044C150), gc("7i", 0x8044C16C)          # par genre de comptoir : vue en ville, vue au Labo
+        self.assertEqual(sorted(city), list(range(7)))                   # en ville, mêmes numéros que le DC
+        e = extension("zone194")
+        at = e["sym"]["_ext337_labo_views"] - e["base"]
+        for c, v in zip(city, labo):
+            got = struct.unpack_from("<6f", e["payload"], at + 0x18 * c)
+            self.assertEqual(got, gc("6f", 0x80437480 + 0x18 * v), c)
 
 
 class Outil(unittest.TestCase):

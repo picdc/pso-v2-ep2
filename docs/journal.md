@@ -1557,3 +1557,13 @@ Doc : `docs/dc/471-classes-gc-etude.md`. Spec : `specs/371-classes-gc-etude/spec
 - Les modèles 9 à 13 du DC sont les apparences spéciales : les nouvelles classes prennent les lignes 14 à 16.
 - FOmar dépasse la place des modèles d'un joueur (39 328 sur 38 144). newserv remplace la classe pour tout DC, V2.5 compris.
 - Cinq lots proposés (372 à 376), quatre décisions à prendre.
+
+## Phase 390 — Test global de l'image commune, DC contre GC (2026-12-23)
+
+Doc : `docs/dc/480-test-global-dc-gc.md`. Spec : `specs/390-test-global/spec.md`. Demande de l'utilisateur. Aucun code de jeu.
+- Image de master 6828eee. 23 arrêts (16 Ep2, 6 Ep1, Ultimate) dans Flycast et Dolphin : même étage, même variante, même endroit.
+- Aucune panne. Monstres et fiches identiques au GC, Normal et Ultimate. Sauvegarde 296, en ligne Ep2, quête q201 : bons.
+- Écarts : murs d'Olga Flow absents, ciel de Barba Ray noir, joueur sombre en plein air Ep2, décor du CCA, portes des Fonds marins,
+  terminal de la Côte, couleur du mag.
+- Planche contact, film côte à côte de 7 min 50, une vidéo par arrêt : `../scratch/p390/`.
+- Outils de test : `tests/jeu/tour390.py`, `quete390.py`, `console390.py`.

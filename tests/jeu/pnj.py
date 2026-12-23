@@ -68,8 +68,8 @@ def jouer(gdi, nom, ecran=94, coeurs="0-1", sans_157=False, patch=None):
                 p.appel(fn, pnj())
                 q = pnj()
                 haut = s16(p, q + 0x198)
+                avant = nombres(p, q)                         # avant les PV bas : le PNJ prend son mate 1 ou 2 images après
                 p.lua(f"flycast.memory.write16({q + PV}, {haut * 2 // 5})")
-                avant = nombres(p, q)
                 etat = p.r32(q + 0x34) & bit
                 p.images(300)
                 r[quoi] = dict(pose=bool(etat), avant=avant, apres=nombres(p, pnj()), pv=[haut * 2 // 5, s16(p, pnj() + PV), haut],

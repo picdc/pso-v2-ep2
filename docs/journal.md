@@ -1776,3 +1776,9 @@ Doc : `docs/dc/495-terminaux.md`. Spec : `specs/335-terminaux/spec.md`.
 - La boîte bleue du Centre de contrôle et le terminal gris de la Côte : même objet, qui a un autre modèle dans ces zones sur GC.
 - Le dessin Easy du DC éclaire tout sommet à normale, même « sans lumière » : `tools/convert/unlit.py` réécrit ces sommets.
 - Jungle Est remesurée à son pire point : 0,939 (0,961 avant).
+
+## 2026-12-24 — test_pnj instable (coordination)
+
+`test_jeu_pilote.test_pnj` échouait une fois sur deux depuis le 23 (« 9 not less than 9 : poison »). Le jeu n'est pas en cause :
+le PNJ prend son mate une ou deux images après la mise des PV à 40 %, et le test lisait le sac après. Lecture déplacée avant.
+5 passages sur 5 bons. Le lien avec Flycast 2.7-2 n'est pas prouvé. Doc 290 §4.

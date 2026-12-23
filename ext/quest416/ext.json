@@ -1,0 +1,40 @@
+{
+ "name": "quest416",
+ "comment": "Phase 416 (docs/dc/516) : opcodes neufs F8E1 et F8E2, compteurs de quête du personnage.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest416.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C3244D0",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8E1 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244D4",
+   "expect": "00000000",
+   "target": "ext416_op_get",
+   "comment": "opcode F8E1 : counter_get"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244D8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8E2 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244DC",
+   "expect": "00000000",
+   "target": "ext416_op_set",
+   "comment": "opcode F8E2 : counter_set"
+  }
+ ]
+}

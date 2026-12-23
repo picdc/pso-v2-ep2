@@ -1782,3 +1782,11 @@ Doc : `docs/dc/495-terminaux.md`. Spec : `specs/335-terminaux/spec.md`.
 `test_jeu_pilote.test_pnj` échouait une fois sur deux depuis le 23 (« 9 not less than 9 : poison »). Le jeu n'est pas en cause :
 le PNJ prend son mate une ou deux images après la mise des PV à 40 %, et le test lisait le sac après. Lecture déplacée avant.
 5 passages sur 5 bons. Le lien avec Flycast 2.7-2 n'est pas prouvé. Doc 290 §4.
+
+## Phase 416 — Compteurs de quête et The East Tower en ligne (2026-12-24)
+
+Doc : `docs/dc/516-compteurs-east-tower.md`. Spec : `specs/416-compteurs-q223/spec.md`. Test : `tests/test_quest416.py`, `tests/jeu/tour416.py`.
+- Les 16 compteurs du GC sont dans la réserve de `PSO_V25__SYS` ; opcodes F8E1 et F8E2 (`ext/quest416`).
+- Première quête servie par newserv à la V2.5 : numéro 9223, hors de l'image. Le guichet en ligne du Labo la propose et la lance.
+- Fin de la Tour : le script attend un joueur **qui court** (`get_player_state` = 3) après la mort de l'Epsilon. C'est ainsi au GC.
+- `$qcall` de newserv (commande AB) déconnecte un client Dreamcast : ne pas s'en servir.

@@ -1621,4 +1621,12 @@ Doc : `docs/dc/477-mag-fiche-gc.md`. Spec : `specs/377-mag-fiche-gc/spec.md`.
 Doc : `docs/dc/475-classes-gc-reseau.md`. Spec : `specs/375-classes-gc-reseau/spec.md`.
 - newserv local, `feature/dc-v25`, commit `4a6c42fd`, jamais poussé. Les V2.5 voient les trois classes ; un disque d'origine voit
   HUcast, FOnewm et RAmar, aussi sur les cartes de guilde.
-- L'image commune annonce encore 0x26 : les V2.5 ne se reconnaissent pas sans la phase 181. À décider par l'utilisateur.
+- L'image commune annonce encore 0x26 : les V2.5 ne se reconnaissent pas sans la phase 181. Décidé ensuite : phase 378.
+
+## Phase 376 — Classes GC : mesures et fin du lot (2026-12-23)
+
+Doc : `docs/dc/476-classes-gc-mesures.md`. Spec : `specs/376-classes-gc-mesures/spec.md`.
+- Défaut trouvé en q216 : équipiers GC invisibles. Le jeu copiait 97 Ko de petits modèles pour les reloger, avec 88 Ko libres.
+  `ext/petits376` les reloge sur place, dans toutes les images. Équipe chargée, 192 480 octets libres.
+- TA, Jungle Nord à quatre : 0,997, contre 0,979 avec les classes d'origine. Au-dessus de 0,9 dans les deux cas : phase 358 de Lieux.
+- Fin de Dark Falz et vestiaire vus. `fiche_gc_dc.py convertir --classes-gc`.

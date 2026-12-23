@@ -1,0 +1,34 @@
+{
+ "name": "petits376",
+ "comment": "Phase 376 (docs/dc/476) : petits modèles d'un personnage relogés dans le fichier lu, sans copie de 97 Ko.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TObjCMLoadPlDataReq.cpp",
+   "func": "state_finish__19TObjCMLoadPlDataReqFv",
+   "orig": "8C1409A0",
+   "label": "ext376_petits_modeles",
+   "edits": [
+    {
+     "find": "    NjObject *objs[6];\n    for (long i = 0; i < 6; i++) {\n        long size = 0;\n        long magic;\n        void *b = nj_chunk_read_with_pof0(afs_a[i]->data(), &size, &magic, 0, 0);\n        if (!b)\n            return;\n        if (magic != 0x4E4A544C)\n            return;\n        syFree_wrap_8C011EC0(b);\n        objs[i] = (NjObject *)nj_chunk_read_with_pof0(afs_a[i]->data(), &size, &magic, 0, 0);\n        if (!objs[i] || magic != 0x4E4A434D) {\n            for (long j = 0; j < 6; j++)\n                syFree_wrap_8C011EC0(objs[j]);\n            return;\n        }\n        if (!nj_object_tree_is_relocated(objs[i])) {\n            for (long j = 0; j < 6; j++)\n                syFree_wrap_8C011EC0(objs[j]);\n            return;\n        }\n    }\n",
+     "replace": "    NjObject *objs[6];\n    for (long i = 0; i < 6; i++) {     // phase 376 : relogés dans le fichier lu, sans copie\n        long size = 0;\n        long magic;\n        char *d = afs_a[i]->data();\n        nj_chunk_read_with_pof0(d, &size, &magic, d + 8, 0);\n        if (magic == 0x4E4A544C)\n            objs[i] = (NjObject *)nj_chunk_read_with_pof0(d, &size, &magic, d + size + 8, 0);\n        if (magic != 0x4E4A434D || !nj_object_tree_is_relocated(objs[i])) {\n            load_timeout = 1;          // ne jamais reloger deux fois : la requête finit à la trame suivante\n            return;\n        }\n    }\n"
+    },
+    {
+     "find": "    for (long n = 0; n < 6; n++)\n        syFree_wrap_8C011EC0(objs[n]);\n",
+     "replace": ""
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C1409A0",
+   "target": "ext376_petits_modeles",
+   "comment": "phase 376 : state_finish__19TObjCMLoadPlDataReqFv"
+  }
+ ]
+}

@@ -95,6 +95,10 @@ class Fiche(unittest.TestCase):
         for c in (9, 10, 11):
             with self.assertRaises(F.Refus):
                 F.convertir(fiche(True, classe=c), self.dc)
+            out, _r = F.convertir(fiche(True, classe=c), self.dc, classes_gc=True)     # phase 376 : image des classes GC
+            self.assertEqual(F.lire(out, False)["classe"], c)
+        with self.assertRaises(F.Refus):
+            F.convertir(fiche(True, classe=12), self.dc, classes_gc=True)
         with self.assertRaises(F.Refus):
             F.convertir(fiche(True)[:0x400], self.dc)
 

@@ -886,3 +886,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Couleur d'un mag recopié du GC (rouge au lieu de vert).
 - [ ] Sons : Temple, Vaisseau, jungles, Fonds marins, arènes ; rien n'a pu être écouté dans les émulateurs.
 - [ ] Cadence sur console : Fonds marins bas (tas le plus bas, 261 Ko), Labo et Vaisseau Alpha (TA 0,75).
+
+## Classes GC (phases 372 à 378, docs 472 à 478)
+
+- [ ] **Console**, q216 à quatre avec HUcaseal, FOmar et RAmarl : les quatre personnages apparaissent à chaque étage (phase 376).
+- [ ] Vestiaire, 100 000 mésetas : changer HUcaseal et FOmar, sauver, relire.
+- [ ] Bruit de pas métallique de HUcaseal.
+- [ ] **En ligne, serveur local** : l'image annonce 0x2A (phase 378). Connexion, salon et équipe avec une seconde V2.5. Un serveur qui ne
+      connaît pas 0x2A peut refuser le disque.

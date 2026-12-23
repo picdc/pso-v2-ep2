@@ -59,7 +59,7 @@ Aucune marque de validation ni de triche. Image : « contrôle : OK ».
 
 ## 5. Pas vérifié
 
-- La fin de Dark Falz avec une de ces classes, et le bruit de pas à l'oreille.
+- La fin de Dark Falz : vue en phase 376. Le bruit de pas à l'oreille.
 - La sauvegarde puis la relecture d'un tel personnage : phase 374.
 - Le costume : 9 au plus pour l'instant, bornes du corps provisoire. Le jeu n'écrit qu'un chiffre de costume dans le nom des
   textures (8C034B20) : à changer en 373 pour les 18 costumes.

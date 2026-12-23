@@ -20,7 +20,8 @@ somme, les octets de validation et de version, les palettes. Les drapeaux d'un o
 les outils, DC : 0).
 
   python3 -I tools/fiche_gc_dc.py montrer FICHE.bin --gc|--dc
-  python3 -I tools/fiche_gc_dc.py convertir GC.bin DC.bin SORTIE.bin     (DC.bin : fiche DC de départ, gardée hors champs)
+  python3 -I tools/fiche_gc_dc.py convertir GC.bin DC.bin SORTIE.bin [--classes-gc]
+      DC.bin : fiche DC de départ, gardée hors champs ; --classes-gc : image qui a les classes 9 à 11 (phase 372)
 """
 import pathlib
 import struct
@@ -124,14 +125,14 @@ def code_dc(c, tables=None):
     return c
 
 
-def convertir(gc, dc, tables=None):
-    """Fiche GC (gros-boutiste) + fiche DC de départ -> (fiche DC, rapport). Refus si la classe n'existe pas en Ver.2."""
+def convertir(gc, dc, tables=None, classes_gc=False):
+    """Fiche GC (gros-boutiste) + fiche DC de départ -> (fiche DC, rapport). Refus si la classe n'existe pas dans l'image."""
     if len(gc) < TAILLE or len(dc) < TAILLE:
         raise Refus("fiche trop courte")
     tables = tables or table_codes()
     out = bytearray(dc[:TAILLE])
     classe = gc[APPARENCE + 0x31]
-    if classe >= DC_CLASSES:
+    if classe >= (len(CLASSES) if classes_gc else DC_CLASSES):
         raise Refus(f"classe {CLASSES[classe] if classe < len(CLASSES) else classe} absente de la Ver.2")
     for o, n in OCTETS:
         out[o:o + n] = gc[o:o + n]
@@ -179,8 +180,8 @@ def montrer(f):
 def main(a):
     if len(a) >= 3 and a[0] == "montrer":
         montrer(lire(pathlib.Path(a[1]).read_bytes(), a[2] == "--gc"))
-    elif len(a) == 4 and a[0] == "convertir":
-        out, r = convertir(pathlib.Path(a[1]).read_bytes(), pathlib.Path(a[2]).read_bytes())
+    elif a[:1] == ["convertir"] and (len(a) == 4 or a[4:] == ["--classes-gc"]):
+        out, r = convertir(pathlib.Path(a[1]).read_bytes(), pathlib.Path(a[2]).read_bytes(), classes_gc=len(a) == 5)
         pathlib.Path(a[3]).write_bytes(out)
         print("retirés :", r["retires"] or "aucun", "; changés :", r["changes"] or "aucun")
     else:

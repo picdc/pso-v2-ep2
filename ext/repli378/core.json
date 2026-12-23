@@ -1,0 +1,31 @@
+{
+ "name": "repli378",
+ "comment": "Phase 378 (docs/dc/478) : images sans les classes GC, HUcaseal, FOmar et RAmarl reçus en ligne ramenés à HUcast, FOnewm et RAmar.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "repli378.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C02C30C",
+   "target": "ext378_sanitize",
+   "comment": "char_class_sanitize"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1DCEA0",
+   "target": "ext378_card_invalid",
+   "comment": "guild_card_is_invalid : rangement et affichage d'une carte"
+  },
+  {
+   "kind": "word",
+   "at": "8C0350FC",
+   "expect": "8C034E20",
+   "target": "ext378_validate",
+   "comment": "TObjPlayer_init_model_textures : visual_config_validate"
+  }
+ ]
+}

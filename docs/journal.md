@@ -1635,4 +1635,5 @@ Doc : `docs/dc/476-classes-gc-mesures.md`. Spec : `specs/376-classes-gc-mesures/
 
 Doc : `docs/dc/478-version-0x2a.md`. Spec : `specs/378-version-0x2a/spec.md`. Décision de l'utilisateur.
 - `ext/version378`, dans toutes les images de `image260`. Essai à trois consoles bon, sans écriture en mémoire.
-- Un serveur qui ne connaît pas 0x2A peut refuser le disque. Une image sans classes GC recevra quand même les classes 9 à 11.
+- Un serveur qui ne connaît pas 0x2A peut refuser le disque. Une image sans classes GC reçoit quand même les classes 9 à 11 :
+  `ext/repli378` les y ramène à HUcast, FOnewm et RAmar.

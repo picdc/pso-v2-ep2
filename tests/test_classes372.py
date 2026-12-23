@@ -60,7 +60,7 @@ class Option(unittest.TestCase):
         c, z = tool("classes372"), types.SimpleNamespace(INCLUDES=[])
         with tempfile.TemporaryDirectory() as w:
             self.assertFalse(c.configure(w, GC, z, False, "v25", []))
-            self.assertEqual((z.INCLUDES, list(pathlib.Path(w).iterdir())), ([], []))
+            self.assertEqual((z.INCLUDES, list(pathlib.Path(w).iterdir())), ([c.REPLI], []))
 
 
 @donnees

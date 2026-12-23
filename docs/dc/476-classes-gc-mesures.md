@@ -24,6 +24,8 @@ Le jeu les libère de toute façon à la fin. Un fichier abîmé met fin à la r
 
 - **Une fois l'équipe chargée, le tas reste au-dessus de 150 Ko.** Pendant le chargement d'un équipier, il passe dessous quelques
   trames. C'était déjà le cas, en pire, avec les classes d'origine.
+- **Aucune allocation n'échoue pendant ce creux.** Compteur posé sur `syMalloc` (essai seulement), quatre joueurs, q216 : 0 refus sur
+  quatre arrivées (7:4, 9:5, 6:2, puis 7:4), équipiers tous chargés. Le même compteur donne 627 refus sur l'image d'avant.
 - Le tas change d'un essai à l'autre au même endroit (192 480 ou 403 104). La cause n'est pas cherchée ; on garde le plus petit.
 - q216, 9:5 et 6:2 : 529 344 et 487 424 au plus bas. Tas des objets : 256 856 au plus bas.
 

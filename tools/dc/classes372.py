@@ -24,6 +24,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 EP2 = HERE.parents[1]
 OPTION = "--classes-gc"
 CORE = EP2 / "ext" / "classes372" / "core.json"
+REPLI = EP2 / "ext" / "repli378" / "core.json"
 EXE = EP2 / "decomp" / "build" / "relink" / "dp_address.relink.bin"
 LOAD = 0x8C010000
 NOMS = {9: "HUcaseal", 10: "FOmar", 11: "RAmarl"}
@@ -172,6 +173,8 @@ def configure(work, gc_dir, zone154, gc_any, sauvegarde, argv=None):
         zone154.INCLUDES.append(manifest(work, EXE.read_bytes(), (gc_dir / "PlyLevelTbl.cpt").read_bytes(),
                                          (gc_dir / "PsoV3.dol").read_bytes()))
         brancher(zone154, _load("zone167").EXTRA_FILES, gc_dir)
+    elif not on:
+        zone154.INCLUDES.append(REPLI)             # phase 378 : ces classes, reçues en ligne, deviennent HUcast, FOnewm, RAmar
     print(f"phase 372 : classes {', '.join(NOMS.values())} " + ("présentes" if on else "absentes"))
     return on
 

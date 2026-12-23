@@ -53,6 +53,11 @@ def vus(p):
     return {i: p.r32(j + 0x818) & 0xFFFF for i in range(12) if (j := p.r32(visite.JOUEUR + 4 * i))}
 
 
+def marquees(p):
+    """Places des joueurs dont la fiche est marquée (+0x32, bits 2 et 8) : le jeu leur met une robe noire en ligne."""
+    return [i for i in range(12) if (j := p.r32(visite.JOUEUR + 4 * i)) and p.lire(j + 0x816, 1)[0] & 10]
+
+
 def cartes(a, consoles, noms):
     """Chaque joueur envoie sa carte aux deux autres ; rend {(de, à) : classe reçue}."""
     lire = lambda: (a.d / "serveur/newserv.log").read_text(errors="replace")
@@ -85,24 +90,28 @@ def main():
     ap.add_argument("nom")
     ap.add_argument("classes")
     ap.add_argument("--ecrans", default="154,155,156")
+    ap.add_argument("--sans-classes", help="image sans les classes GC, pour B : elle doit montrer ce que voit un disque d'origine")
     o = ap.parse_args()
     cl, e, noms = [int(x) for x in o.classes.split(",")], [int(x) for x in o.ecrans.split(",")], ("AAA", "BBB", "CCC")
     if cl[2] > 8:
         ap.error("le disque d'origine n'a que les classes 0 à 8")
+    if o.sans_classes and cl[1] > 8:
+        ap.error("B, sans les classes GC, n'a que les classes 0 à 8")
     fautes = []
 
     def attendu(quoi, vu, prevu):
         print("OK   " if vu == prevu else "FAUTE", quoi, vu, "" if vu == prevu else f"attendu {prevu}", flush=True)
         if vu != prevu:
             fautes.append(quoi)
-    with Partie(o.v25, o.nom + "-a", e[0], "8-9", serveur=True) as a, Partie(o.v25, o.nom + "-b", e[1], "10-11", chez=a) as b, \
+    with Partie(o.v25, o.nom + "-a", e[0], "8-9", serveur=True) as a, Partie(o.sans_classes or o.v25, o.nom + "-b", e[1], "10-11", chez=a) as b, \
             Partie(o.origine, o.nom + "-c", e[2], "8-11", chez=a, console=3) as c, ThreadPoolExecutor(3) as t:
         P = (a, b, c)
         for x in [t.submit(salon, p, k, n, p is not c) for p, k, n in zip(P, cl, noms)]:
             x.result()
         place = [p.r32(enligne.EMPLACEMENT) for p in P]
         for p, n in zip(P, noms):
-            attendu(f"salon vu par {n}", vus(p), {q: DRAPEAUX[VUE[k] if p is c else k] for q, k in sorted(zip(place, cl))})
+            attendu(f"salon vu par {n}", vus(p), {q: DRAPEAUX[VUE[k] if p is c or p is b and o.sans_classes else k] for q, k in sorted(zip(place, cl))})
+            attendu(f"fiches marquées au salon, chez {n}", marquees(p), [])
             p.photo("1-salon")
         attendu("cartes de guilde", cartes(a, P, noms),
                 {(d, v): VUE[k] if v == "CCC" else k for d, k in zip(noms, cl) for v in noms if v != d})
@@ -114,7 +123,9 @@ def main():
                     enligne.aller(p, etage)
             for p, n in zip((a, b), noms):
                 p.images(200)
-                attendu(f"équipe, étage {etage}, vue par {n}", vus(p), {0: DRAPEAUX[cl[0]], 1: DRAPEAUX[cl[1]]})
+                attendu(f"équipe, étage {etage}, vue par {n}", vus(p),
+                        {i: DRAPEAUX[VUE[k] if p is b and o.sans_classes else k] for i, k in enumerate(cl[:2])})
+                attendu(f"fiches marquées à l'étage {etage}, chez {n}", marquees(p), [])
                 p.photo(f"2-etage{etage}")
         attendu("console d'origine toujours au salon", c.r32(visite.MODE), visite.EN_LIGNE)
         attendu("erreurs du serveur", [x for x in (a.d / "serveur/newserv.log").read_text(errors="replace").splitlines()

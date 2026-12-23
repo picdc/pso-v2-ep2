@@ -14,6 +14,7 @@
     "loot202.cpp",
     "ring203.cpp",
     "keep206.cpp",
+    "pile415.cpp",
     "shield207.cpp",
     "mag209.cpp",
     "montague327.cpp"
@@ -482,6 +483,70 @@
           "replace": "        if (lvl % 5 == 0 && stage <= 3 && !ext209_level100(m))\n            mag_evolve_level50_by_stats(m);"
         }
       ]
+    },
+    {
+      "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+      "func": "player_get_room_for_item",
+      "orig": "8C022F5C",
+      "label": "ext415_get_room_for_item",
+      "edits": [
+        {
+          "find": "// @addr 8C022F5C _player_get_room_for_item\n",
+          "replace": "extern \"C\" long ext415_limite(long groupe);\n// @addr 8C022F5C _player_get_room_for_item\n"
+        },
+        {
+          "find": "                return 0;\n            return 10;\n",
+          "replace": "                return 0;\n            return ext415_limite(d->data1[1]);\n"
+        },
+        {
+          "find": "        room = 10 - it->get_stack_count();\n        if",
+          "replace": "        room = ext415_limite(d->data1[1]) - it->get_stack_count();\n        if"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TObjPlayer_8C01E5C0.cpp",
+      "func": "player_can_receive_item",
+      "orig": "8C02303C",
+      "label": "ext415_can_receive_item",
+      "edits": [
+        {
+          "find": "// @addr 8C02303C _player_can_receive_item\n",
+          "replace": "extern \"C\" long ext415_limite(long groupe);\n// @addr 8C02303C _player_can_receive_item\n"
+        },
+        {
+          "find": "            long room = 10 - it->get_stack_count();\n            return item_get",
+          "replace": "            long room = ext415_limite(d->data1[1]) - it->get_stack_count();\n            return item_get"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemObject.cpp",
+      "func": "validate",
+      "orig": "8C0E78BC",
+      "label": "ext415_object_validate",
+      "edits": [
+        {
+          "find": "// @addr 8C0E78BC validate__11TItemObject\n",
+          "replace": "extern \"C\" long ext415_limite(long groupe);\n// @addr 8C0E78BC validate__11TItemObject\n"
+        },
+        {
+          "find": "(long)get_count() > 10",
+          "replace": "(long)get_count() > ext415_limite(type)"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TShopKeepItemWindow.cpp",
+      "func": "select_item",
+      "orig": "8C19CB4C",
+      "label": "ext415_keep_select_item",
+      "edits": [
+        {
+          "find": "            case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: {\n                ItemData *d = &entries[v].item;\n                long c = bank_get",
+          "replace": "            case 0: case 1: case 3: case 4: case 5: case 6: case 7: case 8: case 16: {\n                ItemData *d = &entries[v].item;\n                long c = bank_get"
+        }
+      ]
     }
   ],
   "hooks": [
@@ -762,6 +827,51 @@
       "kind": "detour",
       "at": "8C07EAF8",
       "target": "ext209_mag_check_evolution"
+    },
+    {
+      "kind": "detour",
+      "at": "8C022F5C",
+      "target": "ext415_get_room_for_item"
+    },
+    {
+      "kind": "detour",
+      "at": "8C02303C",
+      "target": "ext415_can_receive_item"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0E78BC",
+      "target": "ext415_object_validate"
+    },
+    {
+      "kind": "detour",
+      "at": "8C19CB4C",
+      "target": "ext415_keep_select_item"
+    },
+    {
+      "kind": "detour",
+      "at": "8C074894",
+      "target": "ext415_code_is_stackable"
+    },
+    {
+      "kind": "detour",
+      "at": "8C1CD090",
+      "target": "ext415_is_usable_tool"
+    },
+    {
+      "kind": "detour",
+      "at": "8C158520",
+      "target": "ext415_pmt_get_tool"
+    },
+    {
+      "kind": "detour",
+      "at": "8C158E08",
+      "target": "ext415_pmt_find_tool_by_id"
+    },
+    {
+      "kind": "detour",
+      "at": "8C0E7714",
+      "target": "ext415_add_count"
     }
   ]
 }

@@ -939,3 +939,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : trois combinaisons par le menu, la rose tenue et lancée.
 - [ ] **Console** : acheter une Heart Key (un arrivage sur 31), la combiner ; attaquer à la rose.
 - [ ] En ligne, serveur local, tables de l'image18 : la combinaison, puis se reconnecter. Un Easter Egg donne-t-il la rose ?
+
+## Photons en piles de 99 (phase 415, doc 515)
+
+- [ ] **AVANT TOUT : copie de la carte mémoire.** La conversion est sans retour ; une image plus ancienne ne connaîtra plus ces objets.
+- [x] Agent, Flycast : conversion d'une carte d'essai, lâcher, reprise, dépôt, retrait ; retrait d'unités en ligne, serveur local.
+- [ ] **Console** : tes Photon Drops sont réunis en une pile, au sac et en banque ; rien ne manque. Sauvegarder, éteindre, relire.
+- [ ] En ligne, nouveau serveur local et `ItemStackLimits` à jour : ramasser, lâcher, échanger une pile entre deux consoles.

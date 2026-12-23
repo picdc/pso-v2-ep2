@@ -11,6 +11,7 @@
 //   Les treize fonctions de la banque (8C15B5E4..8C15BE38) sont réécrites ici d'après leur preuve
 //   (decomp/tests/mwshc/units/TCheckRoomSequence.cpp) : seules changent la table, la borne et les écarts notés plus bas.
 #include "include/sauve296.h"
+#include "include/pile415.h"
 
 #define PLACES   200
 #define PLACES_1 60                                     // places gardées dans l'image d'origine
@@ -75,6 +76,8 @@ static void poser(BankItem *it, const ItemData *d, long n) {
     bank_item_count++;
 }
 
+void ext297_bank_compact(void);
+
 static long en_banque(unsigned long i) {
     return i < PLACES && ext297_banque[i].present;
 }
@@ -86,6 +89,28 @@ void ext297_bank_clear(void) {
         vider_place(&ext297_banque[i]);
     bank_item_count = 0;
     bank_meseta = 0;
+}
+
+// Phase 415 : photons au code du GC, puis une seule pile par sorte, tant que 99 suffit. La quantité d'une place est amount ;
+// l'octet 5 de l'objet ne compte pas ici (le retrait le refait).
+static long convertir(void) {
+    BankItem *p, *q, *fin = &ext297_banque[PLACES];
+    long vides = 0;
+    for (p = ext297_banque; p < fin; p++)
+        if (p->present && pile415_code(p->data.data1) && p->amount < 1)
+            p->amount = 1;
+    for (p = ext297_banque; p < fin; p++) {
+        if (!p->present || p->data.data1[0] != 3 || p->data.data1[1] != PILE415_GROUPE)
+            continue;
+        for (q = p + 1; q < fin; q++)
+            if (q->present && q->data.data1[0] == 3 && q->data.data1[1] == PILE415_GROUPE && q->data.data1[2] == p->data.data1[2]
+                && p->amount + q->amount <= PILE415_MAX) {
+                p->amount += q->amount;
+                vider_place(q);
+                vides++;
+            }
+    }
+    return vides;
 }
 
 // 8C15B640 bank_load_from_char_file : fiche et bloc d'extension -> table.
@@ -101,6 +126,8 @@ void ext297_charger(void) {
     memcpy(ext297_banque, f->bank, sizeof(f->bank));
     if (f->bank_item_count || presents(ext297_banque, PLACES_1))
         memcpy(&ext297_banque[PLACES_1], e->banque, sizeof(e->banque));
+    if (convertir())
+        ext297_bank_compact();
     bank_item_count = presents(ext297_banque, PLACES);
 }
 
@@ -236,8 +263,8 @@ long ext297_bank_get_deposit_capacity(ItemData *d) {
     for (i = 0; i < PLACES; i++, it++)
         if (it->present && it->data.data1[0] == 3 && it->data.data1[1] == d->data1[1] && it->data.data1[2] == d->data1[2]
             && it->data.data1[4] == d->data1[4])
-            return 10 - it->amount;
-    return ext297_bank_has_free_slot() ? 10 : 0;
+            return pile415_limite(d->data1[1]) - it->amount;
+    return ext297_bank_has_free_slot() ? pile415_limite(d->data1[1]) : 0;
 }
 
 // 8C15BDB4 bank_compact : les places prises d'abord, dans le même ordre.

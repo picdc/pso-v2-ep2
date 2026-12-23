@@ -15,6 +15,7 @@
 // personnage neuf.
 // @flags -O4
 #include "include/sauve296.h"
+#include "include/pile415.h"
 
 extern "C" {
 
@@ -195,6 +196,43 @@ void ext296_new(void) {
     neuve(ext296_ext(), 0);
 }
 
+// Phase 415 : photons du sac au code du GC, regroupés en piles. La fiche : nombre d'objets en +0, puis 30 places de 0x1C :
+// marque (+0), octets de service (+1 à +3 : techniques, matériaux ; attachés à la place, pas à l'objet), drapeaux (+4),
+// objet (+8). Une pile garde l'identifiant de son premier objet ; les places suivantes descendent.
+struct Place { unsigned char pris, service[3]; unsigned long drapeaux; unsigned char data1[12]; unsigned long id, data2; };
+
+static void copier_place(Place *d, const Place *s) {
+    d->pris = s->pris;
+    memcpy(&d->drapeaux, &s->drapeaux, sizeof(Place) - 4);
+}
+
+void ext296_sac(unsigned char *fiche) {
+    Place *p = (Place *)(fiche + 4), *q, *fin;
+    long n = fiche[0], i, somme;
+    if (n > 30)
+        return;
+    for (i = 0; i < n; i++)
+        pile415_code(p[i].data1);
+    for (i = 0; i < n; i++) {
+        if (p[i].data1[0] != 3 || p[i].data1[1] != PILE415_GROUPE)
+            continue;
+        for (q = &p[i + 1]; q < p + n;) {
+            somme = p[i].data1[5] + q->data1[5];
+            if (q->data1[0] != 3 || q->data1[1] != PILE415_GROUPE || q->data1[2] != p[i].data1[2] || somme > PILE415_MAX) {
+                q++;
+                continue;
+            }
+            p[i].data1[5] = (unsigned char)somme;
+            fin = p + --n;
+            for (Place *r = q; r < fin; r++)
+                copier_place(r, r + 1);
+            fin->pris = 0;
+            memset(&fin->drapeaux, 0, sizeof(Place) - 4);
+        }
+    }
+    fiche[0] = (unsigned char)n;
+}
+
 // Lecture réussie (char_file_decode_loaded_image, parties 1 et 2 déjà posées) : src = bloc lu après l'image.
 void ext296_load(const unsigned char *src) {
     struct Ext296 *e = ext296_ext();
@@ -204,6 +242,7 @@ void ext296_load(const unsigned char *src) {
         neuve(e, ext296_conv ? EXT296_CONVERTI : EXT296_REFAIT);
         ext296_estimer(char_file_part1, e->materiaux);
     }
+    ext296_sac(char_file_part1);
     if (ext296_conv)
         ext296_conv = 2;
 }

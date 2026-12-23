@@ -6,7 +6,7 @@ _2026-12-21. Spec : `specs/206-objets-collection/`. Suite de [323](323-outils-co
 
 | Objets | Code GC | Code DC | Ids |
 |---|---|---|---|
-| Photon Drop, Photon Sphere, Photon Crystal | 031000 à 031002 | 030E42 à 030E44 | 2FF à 301 |
+| Photon Drop, Photon Sphere, Photon Crystal | 031000 à 031002 | 031000 à 031002 depuis la phase 415 ([515](515-pile-99.md)) ; avant, 030E42 à 030E44 | 2FF à 301 |
 | Chocolate, Candy, Siver Badge, Gold, Crystal, Iron, Aluminum, Leather, Bone Badge, Bouquet, Decoction | 031400, 031401, 031403 à 03140B | 030E45 à 030E4F | 302 à 30C |
 | DISK Vol.1 à Vol.7 | 031600 à 031606 | 030E50 à 030E56 | 30D à 313 |
 | Hunters Report (cinq) | 031700 à 031704 | 030E57 à 030E5B | 314 à 318 |

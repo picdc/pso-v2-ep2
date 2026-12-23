@@ -1762,3 +1762,10 @@ Doc : `docs/dc/513-boutique-gallon-etude.md` §9. Spec : `specs/414-boutique-gal
 - newserv accepte des quêtes traduites en version DC (216, 494, 223, 224 ; essai sur une copie). Il faut un numéro différent de la version GC.
 - q223 se traduit déjà sans opcode neuf, hors compteurs. q224 demande une carte non portée, `map_seabed01_02`.
 - Pile de 99 : neuf lieux à changer dans le jeu, une conversion sans retour, une limite propre à la V2.5 dans newserv.
+
+## Phase 415 — Photons du GC en piles de 99 (2026-12-23)
+
+Doc : `docs/dc/515-pile-99.md`. Spec : `specs/415-pile-99/spec.md`. Test : `tests/test_pile415.py`, `tests/jeu/pile415.py`.
+- Photon Drop, Sphere, Crystal : codes du GC, piles de 99 au sac et en banque. Conversion au chargement, sans retour.
+- Piège : le ramassage détruisait l'objet au-delà de 10 (8C0E7714, méthode virtuelle absente du relevé 414). Vu en jeu, corrigé.
+- newserv : branche locale `phase415-photon-stack`. À déployer avec l'image, avec les tables et `ItemStackLimits`.

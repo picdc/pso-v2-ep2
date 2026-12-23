@@ -182,3 +182,5 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Plages nouvelles : Objets, phases 370 à 379, docs 470 à 479 (après 329). Montague : 327 (armes, doc 446), 328 (recettes, doc 447).
 - Classes GC HUcaseal, FOmar, RAmarl (2026-12-23) : demandées par l'utilisateur. Objets, phases 371 à 379, doc 471
   (étude d'abord : création, équipement, sauvegarde, réseau, PNJ, place). Lieux attend un nouveau chantier.
+- Décisions de l'utilisateur sur les classes GC (doc 471, 2026-12-23) : tous les costumes et peaux du GC ; montrées
+  aux DC d'origine comme HUcast, FOnewm, RAmar ; absentes avec `--sauvegarde v2` ; réservées à l'équilibrage gc.

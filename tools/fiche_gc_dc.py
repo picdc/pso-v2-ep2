@@ -100,11 +100,11 @@ def table_codes():
     """{code GC : code DC} des objets portés (items176), et l'ensemble des codes GC absents de la Ver.2 (doc 17)."""
     sys.path.insert(0, str(ICI / "dc"))
     import items176 as t
-    port = {(0, c, v): (0, g, k) for c, v, g, k in t.WEAPONS + t.SAME_LOOK + t.LATE_WEAPONS}
+    port = {(0, c, v): (0, g, k) for c, v, g, k in t.WEAPONS + t.SAME_LOOK + t.LATE_WEAPONS + t.MONTAGUE + t.BERILL}
     port.update({(1, 2, v): (1, 2, k) for v, k in t.SHIELDS + t.MERGES + t.RINGS + t.MODELED})
     port.update({(1, 3, v): (1, 3, k) for v, k in t.UNITS})
     port.update({(3, t.TOOL_GROUP, v): (3, t.TOOL_GROUP, k) for v, k in t.TOOLS + t.AMPS + t.TOOLS200 + t.TOOLS205
-                 + t.CELLS + t.TOOLS211})
+                 + t.CELLS + t.TOOLS211 + t.TOOLS409})
     port.update({(3, g, v): (3, t.TOOL_GROUP, k) for g, v, k in t.GIFTS + t.KEEPSAKES + [t.XMAS]})
     port.update({(2, m, 0): (2, m, 0) for m in t.MAGS})
     port.update({(3, t.PARTS_GROUP, v): (3, t.PARTS_GROUP, k) for v, k in t.PARTS})

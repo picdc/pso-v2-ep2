@@ -127,5 +127,5 @@ Tests : `tests/test_montague327.py`, `tests/test_items176.py`.
 
 ## 9. Hors lot
 
-- S-BERILL'S HANDS #1 (008E01) : il faut Berill Photon et une combinaison. Pas demandé.
+- S-BERILL'S HANDS #1 (008E01) et Berill Photon : faits en phase 410, [doc 509](509-berill-photon.md).
 - En ligne avec un Ver.2 d'origine : codes inconnus chez l'autre joueur, comme pour toutes les armes portées.

@@ -83,8 +83,32 @@ class Dessin(unittest.TestCase):
     def test_dagues(self):
         """Main droite au nœud 48, gauche au nœud 35 ; seule S-BERILL'S HANDS y prend son second objet, puis rend le premier."""
         A, B = 0xAAAA0000, 0xBBBB0000
-        for v, second, gauche in ((0, B, A), (9, B, A), (13, B, A), (12, B, B), (12, 0, A)):
+        for v, second, gauche in ((0, B, A), (9, B, A), (13, B, A), (12, B, B), (12, 0, A), (14, B, B)):
             self.assertEqual(self.dessin(BLADE, v, second), ([(48, A), ("traînée", 1), (35, gauche), ("traînée", 0)], A), (v, second))
+
+    def test_camouflage(self):
+        """S-BERILL'S HANDS #1 (409) : visible pendant l'attaque et trois images après, puis très transparente ; #0 jamais."""
+        img, seg, sym = built()
+        fondu = 0x8C0755D0
+        DRAPEAUX = 0x8C58C910
+        self.assertEqual(struct.unpack_from("<I", img, 0x8C075BC0 - 0x8C010000)[0], sym["ext409_fade"])
+        f32 = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
+        # à la place du dessin d'un nœud : fr4 = 1.0, puis le crochet du fondu ; à celle du fondu : range fr4
+        m = Machine(img, {TRAIL: (0, False)}, seg)
+        w, o, res, code = USER, USER + 0x400, USER + 0x600, USER + 0x700
+        appel = struct.pack("<8HI", 0x4F22, 0xF49D, 0xD002, 0x400B, 9, 0x4F26, 0x000B, 9, sym["ext409_fade"])
+        range_ = struct.pack("<4HI", 0xD001, 0xF04A, 0x000B, 9, res)
+        fn, = struct.unpack_from("<I", img, BLADE - 0x8C010000)
+        for v, suite in ((14, [1.0] * 4 + [0.2] * 3), (12, [1.0] * 7)):
+            s = Script().fill(w, 0, 0x240).fill(o, 0, 0x100).w32(w + 0x38, 1).w8(w + 0x138, v).w32(w + 0x13C, o).w32(o + 0x20, 2).w32(DRAPEAUX, 0)
+            for a, b in ((DRAW, appel), (fondu, range_)):
+                for k, (x,) in enumerate(struct.iter_unpack("<I", b)):
+                    s.w32(a + 4 * k, x)
+            for k in range(7):
+                s.w32(w + 0x1FC, 0x10 if k == 0 else 0).call(fn, w, keep=False).dump(res, 4).dump(DRAPEAUX, 4).w32(DRAPEAUX, 0)
+            r = m.run(s)
+            self.assertEqual(r[::2], [f32(x) for x in suite], v)
+            self.assertEqual([x & 0x800 for x in r[1::2]], [0x800 * (x < 1) for x in suite], v)          # CNK_CONSTANT_ATTR
 
     def test_griffes(self):
         """Griffes de Booma au nœud de la main ; les autres au nœud 49, comme d'origine."""

@@ -15,7 +15,7 @@ from test_code_machine import LOG, USER, Machine, Script, _run, log_entries, nee
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-FIRST, LAST = 0x254, 0x344
+FIRST, LAST = 0x254, 0x346
 ARMES = [(0, 0x0B, 7), (0, 2, 8), (0, 2, 9), (0, 2, 10), (0, 2, 11), (0, 1, 8), (0, 1, 9), (0, 16, 7), (0, 16, 8)]
 BOUCLIERS = [(1, 2, 0x3A + k) for k in range(5)]
 UNITES = [(1, 3, 0x44 + k) for k in range(6)]
@@ -54,8 +54,10 @@ NEUFS += [(0, 0x02, 18), (0, 0x09, 8)]                                # DARK FLO
 NEUFS += [(0, 0x89 + k, 0) for k in range(5)]                         # SWORDS … AXE, rang S du GC (276)
 ARMES_327 = [(0, 7, 13), (0, 3, 12), (0, 3, 13), (0, 0x0D, 6), (0, 0x0D, 7), (0, 0x0D, 8), (0, 5, 24), (0, 5, 25)]   # Montague (327)
 NEUFS += ARMES_327
+NEUFS += [(0, 3, 14), (3, 14, 0x69)]                                  # S-BERILL'S HANDS #1, Berill Photon (409)
 ARMES = ARMES + ARMES_178 + ARMES_186 + ARMES_187 + ARMES_188 + ARMES_189 + ARMES_200 + ARMES_201
 ARMES_LISTE, ARMES_N, ARMURES_LISTE, ARMURES_N = 0x8C4EC784, 0x8C4EC8C8, 0x8C4ECA68, 0x8C4ECA60
+OUTILS_LISTE, OUTILS_N = 0x8C4ECC20, 0x8C4ECD88
 
 
 @functools.lru_cache(None)
@@ -209,7 +211,7 @@ class Extension(unittest.TestCase):
         img, seg, sym = built()
         s = Script()
         tardives = [(0x56, 1), (2, 18), (9, 8)]                                      # FATSIA (210), DARK FLOW, DARK METEOR (212)
-        tardives += [c[1:] for c in ARMES_327]
+        tardives += [c[1:] for c in ARMES_327] + [(3, 14)]
         codes = [c[1:] for c in ARMES] + tardives + [(1, 7), (2, 7), (2, 19), (0x0B, 6), (0x10, 6), (0x10, 10), (3, 7), (5, 26)]
         for g, v in codes:
             s.call(sym["ext176_find"], g, v)
@@ -248,6 +250,18 @@ class Extension(unittest.TestCase):
                 r = self.boutique(fn, liste, nombre, depart, tours)
                 self.assertTrue(all(n == min(place, depart + len(c)) for n, c in r))
                 self.assertEqual({x for _n, c in r for x in c}, set(voulu))
+
+    def test_boutique_outils(self):
+        """Un outil par arrivage : les 29 d'avant, puis Berill Photon (409), à la place du dernier si la liste est pleine."""
+        img, seg, sym = built()
+        for depart, place in ((18, 17), (5, 5)):
+            s = Script()
+            for _ in range(31):
+                s.w32(OUTILS_N, depart).call(sym["ext179_sell_tool"], keep=False).dump(OUTILS_N, 4).dump(OUTILS_LISTE + 20 * place, 20)
+            r = Machine(img, {}, seg).run(s)
+            self.assertEqual(set(r[::2]), {place + 1})
+            vus = [tuple(x[:3]) for x in r[1::2]]
+            self.assertEqual(vus, [(3, 14, v) for v in (*range(0x25, 0x42), 0x69, 0x25)])
 
     def test_etats(self):
         """Chaque unité Cure ne garde que de son état ; sans elle, la méthode du jeu est appelée."""
@@ -312,7 +326,9 @@ class Extension(unittest.TestCase):
                (0x62, [(1, (2, 0x31, 60, 0, 0))], 70, 1, 1), (0x62, [(1, (2, 0x31, 59, 0, 0))], 70, 1, 0),   # MASTER SYSTEM
                (0x5E, [(1, (2, 0x2F, 100, 0, 0))], 1, 1, 1),
                (0x68, [(6, (0, 0x0B, 0, 75, 0))], 100, 1, 1), (0x68, [(6, (0, 0x0B, 0, 74, 0))], 100, 1, 0),   # Flow : Rod +75 (211)
-               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 99, 1, 0), (0x68, [(6, (0, 0x02, 0, 50, 0))], 200, 1, 1)]   # niveau 100 ; Sword +50 → DARK FLOW (212)                                                 # Devil : DEVIL'S WING -> TAIL
+               (0x68, [(6, (0, 0x0B, 0, 75, 0))], 99, 1, 0), (0x68, [(6, (0, 0x02, 0, 50, 0))], 200, 1, 1),   # niveau 100 ; Sword +50
+               (0x69, [(6, (0, 3, 0x0C, 0, 0))], 1, 1, 1), (0x69, [(6, (0, 3, 0x0C, 0, 0))], 1, 0, 0),         # Berill Photon (409) : #0, sans condition
+               (0x69, [(6, (0, 3, 0x0E, 0, 0))], 200, 1, 0), (0x69, [(6, (0, 3, 0x0D, 0, 0))], 200, 1, 0)]   # niveau 100 ; Sword +50 → DARK FLOW (212)                                                 # Devil : DEVIL'S WING -> TAIL
         for outil, portes, niv, permis, voulu in cas:
             m = Machine(img, {a: (v, False) for a, v in ((0x8C16380C, permis), (0x8C021EF8, joueur), (ote, 0), (jette, 0),
                                                          (cree, 0), (met, 0))}, seg)

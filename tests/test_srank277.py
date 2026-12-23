@@ -21,7 +21,7 @@ class Table(unittest.TestCase):
         """Quatre lignes : SWORDS, LAUNCHER, CARDS sur des modèles déjà portés, AXE sur le modèle GC 31 ajouté en fin ; pas
         de KNUCKLE (pas de modèle au GC)."""
         it, gc = self.it, self.gc
-        rows = {r[0]: r for r in it.weapon_table(gc)[-4 - len(it.MONTAGUE):-len(it.MONTAGUE)]}
+        rows = {r[0]: r for r in it.weapon_table(gc)[-4 - len(it.MONTAGUE + it.BERILL):-len(it.MONTAGUE + it.BERILL)]}
         self.assertEqual(sorted(rows), [0x89, 0x8A, 0x8B, 0x8D])
         old = {(r[2], r[3]) for r in it.weapon_table(gc)[:len(it.WEAPONS)]}
         for g in (0x89, 0x8A, 0x8B):

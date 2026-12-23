@@ -521,9 +521,16 @@
     },
     {
       "kind": "word",
+      "at": "8C075BC0",
+      "expect": "8C0755D0",
+      "target": "ext409_fade",
+      "comment": "weapon_draw_at_owner_node : fondu de l'arme, S-BERILL'S HANDS #1 (phase 409)"
+    },
+    {
+      "kind": "word",
       "at": "8C15894C",
       "expect": "00000214",
-      "value": "00000344",
+      "value": "00000346",
       "comment": "item_pmt_get_star_value : dernier id lu"
     },
     {

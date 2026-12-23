@@ -121,8 +121,11 @@ KINDS.update(_load("srank276").KINDS)
 MONTAGUE = [(0x91, 0, 0x07, 13), (0x8E, 0, 0x03, 12), (0xA0, 0, 0x03, 13), (0xA2, 0, 0x0D, 6), (0xA2, 1, 0x0D, 7), (0xA2, 2, 0x0D, 8),
             (0xA1, 0, 0x05, 24), (0x96, 0, 0x05, 25)]
 KINDS.update({0x91: (17, 7), 0xA0: (15, 3), 0x96: (18, 5)})
+# phase 409 (docs/dc/509) : S-BERILL'S HANDS #1, au modèle de #0, puis Berill Photon (variante GC, variante DC) ; ids à la fin
+BERILL = [(0x8E, 1, 0x03, 14)]
+TOOLS409 = [(0x00, 0x69)]
 SECOND = {173, 194, 196}                                                    # modèles GJ dont le second objet est gardé : autre main, objets lancés
-LAST_ID = len(MONTAGUE) + len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
+LAST_ID = len(BERILL) + len(TOOLS409) + len(MONTAGUE) + len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
 # butin de l'épisode 2 (phase 202) : tables GC ItemPTl* et ItemRTl*, au format V2, en entrées 40 à 79 des deux AFS du DC
@@ -205,7 +208,8 @@ def items():
             + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS211]
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in LATE_WEAPONS[LATE_BEFORE_FLOW:]]
             + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in SRANK]
-            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in MONTAGUE])
+            + [((0, g, k), gc_weapon, (c, v)) for c, v, g, k in MONTAGUE + BERILL]
+            + [((3, TOOL_GROUP, k), gc_tool, (v,)) for v, k in TOOLS409])
 
 
 def ids():
@@ -361,11 +365,12 @@ def weapon_table(gc):
     s8 = lambda x: x - 256 if x > 127 else x
     m, out, late, sm = model_list(gc), [], late_at(gc), srank_models(gc)
     n = len(WEAPONS) + len(LATE_WEAPONS)
-    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS + srank_drawn(gc) + MONTAGUE):
+    for j, (c, v, g, k) in enumerate(WEAPONS + LATE_WEAPONS + srank_drawn(gc) + MONTAGUE + BERILL):
         r = gc_weapon(gc, c, v)
         p = (r["model"], r["texture"])
         if j >= n + len(srank_drawn(gc)):
-            i = len(archive_list(gc)) - len(MONTAGUE) + j - n - len(srank_drawn(gc))
+            a = archive_list(gc)
+            i = a.index(p, len(a) - len(MONTAGUE))              # 409 : S-BERILL'S HANDS #1 reprend l'entrée de #0
         elif j < len(WEAPONS) or (j >= n and p in m):
             i = len(MERGES) + m.index(p)                        # MERGE devant ; rang S à modèle déjà porté (277)
         elif j < n:
@@ -382,8 +387,8 @@ def gc_combis(C, gc_raw):
     """Combinaisons du GC pour TOOLS et AMPS, sous la forme de combi179.cpp. Aucune n'a de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    dc, out, var = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS + TOOLS211), [], dict(SHIELDS + MERGES + RINGS + MODELED)
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
+    dc, out, var = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS + TOOLS211 + TOOLS409), [], dict(SHIELDS + MERGES + RINGS + MODELED)
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE + BERILL}
 
     def code(c):
         """Code DC d'un code GC : les boucliers repris changent de variante, les armes reprises de groupe et de variante."""
@@ -413,7 +418,7 @@ def check_combis(C, gc_raw):
     if rows != gc_combis(C, gc_raw):
         fail(f"{EXT}/combi179.cpp : table {rows}, attendue {gc_combis(C, gc_raw)}")
     if f"COMBIS = {len(rows)}, TOOLS = {len(TOOLS) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(TOOLS205)}, TOOL_FIRST = 0x{TOOLS[0][1]:X}, GIFT_FIRST = 0x{GIFTS[0][2]:X}, GIFT_LAST = 0x{GIFTS[-1][2]:X}," not in src or \
-            f"TOOLS2_FIRST = 0x{CELLS[0][1]:X}, TOOLS2 = {len(CELLS) + 1 + len(TOOLS211)}, XMAS = 0x{XMAS[2]:X}," not in src:
+            f"TOOLS2_FIRST = 0x{CELLS[0][1]:X}, TOOLS2 = {len(CELLS) + 1 + len(TOOLS211) + len(TOOLS409)}, XMAS = 0x{XMAS[2]:X}, BERILL_PHOTON = 0x{TOOLS409[0][1]:X}," not in src:
         fail(f"{EXT}/combi179.cpp : nombres inattendus")
 
 
@@ -424,8 +429,8 @@ def check_combi_names(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    ported = {(0, c, v) for c, v, _g, _k in WEAPONS + SAME_LOOK + LATE_WEAPONS} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS + MODELED} | COMBI_LATER
-    dc = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS + TOOLS211)
+    ported = {(0, c, v) for c, v, _g, _k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE + BERILL} | {(1, 2, v) for v, _k in SHIELDS + MERGES + RINGS + MODELED} | COMBI_LATER
+    dc = dict(TOOLS + AMPS + TOOLS200 + TOOLS205 + CELLS + TOOLS211 + TOOLS409)
     for k in range(n):
         b = gc_raw[at + 16 * k:at + 16 * k + 16]
         if b[0] == 3 and b[1] == TOOL_GROUP and b[2] in dc:
@@ -446,7 +451,7 @@ def check_weapon_combis(C, gc_raw, gc, dc_raw, pr, gc_pr2):
     changent de code ; les autres doivent exister en Ver.2 sous le même code et le même nom. Pas de condition de mag ni de section."""
     u = lambda a: struct.unpack_from(">I", gc_raw, a)[0]
     n, at = struct.unpack_from(">II", gc_raw, u(u(len(gc_raw) - 16) + 0x44))
-    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS}
+    arms = {(c, v): (g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE + BERILL}
     P, text = C["itempmt"], C["text"]
     theirs, mine = P._code_index(gc), P._code_index(P.parse(C["prs"].decompress(dc_raw), False))
     gnames, ts = text.gc_collections(text.load(gc_pr2, True))[0], text.read_pair(*pr)[0]
@@ -511,7 +516,7 @@ def check_source(gc):
     rows = [tuple(int(x, 0) for x in m.split(",")) for m in re.findall(r"^    \{ (.+?) \},", body[:body.index("};")], re.M)]
     if rows != weapon_table(gc):
         fail(f"{EXT}/items176.cpp : table {rows}, attendue {weapon_table(gc)}")
-    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS) + len(srank_drawn(gc)) + len(MONTAGUE)}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
+    if f"WEAPONS = {len(WEAPONS) + len(LATE_WEAPONS) + len(srank_drawn(gc)) + len(MONTAGUE) + len(BERILL)}, SHOP_WEAPONS = {SHOP_WEAPONS}, SHIELDS = {len(SHIELDS)}, SHIELD_FIRST = 0x{SHIELDS[0][1]:X}," not in src:
         fail(f"{EXT}/items176.cpp : nombres inattendus")
     if f"UNITS = {len(UNITS)}, UNIT_FIRST = 0x{UNITS[0][1]:X} " not in src or \
             [gc_unit(gc, v)["stat"] for v, _k in UNITS] != CURES:
@@ -662,7 +667,7 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
     # armes : insérées à la suite de leur groupe, les groupes suivants descendent
     pool, num = dc.pools["weapon"], ids()
     refs = dc.refs["weapon"]
-    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + SRANK + MONTAGUE:
+    for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + SRANK + MONTAGUE + BERILL:
         n, s = refs[g]
         if k != n:
             fail(f"groupe {g:#x} : variante {k} attendue, {n} trouvées")
@@ -719,7 +724,7 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
     n, s = dc.refs["tool"][TOOL_GROUP]
     if n != TOOLS[0][1]:
         fail(f"ItemPMT : {n} outils dans le groupe {TOOL_GROUP:#x}")
-    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200 + TOOLS205] + KEEPSAKES + [(TOOL_GROUP, v, k) for v, k in CELLS] + [XMAS] + [(TOOL_GROUP, v, k) for v, k in TOOLS211]
+    tools = [(TOOL_GROUP, v, k) for v, k in TOOLS] + GIFTS + [(TOOL_GROUP, v, k) for v, k in AMPS + TOOLS200 + TOOLS205] + KEEPSAKES + [(TOOL_GROUP, v, k) for v, k in CELLS] + [XMAS] + [(TOOL_GROUP, v, k) for v, k in TOOLS211 + TOOLS409]
     if [k for _g, _v, k in tools] != list(range(n, n + len(tools))):
         fail("outils : variantes DC non contiguës")
     new = [{f: gc_tool(gc, v, g, True if (g, v, k) not in KEEPSAKES else None).get(f, 0) for f, _ in P.KINDS["tool"][0]} for g, v, k in tools]
@@ -981,12 +986,12 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     norm = lambda b: b.replace(b"\xb0", b"-")                                # VISK-235W (GC), VISK°235W (DC)
     for c, r in mine.items():
         by_name.setdefault(norm(ts.get_bytes(3, r["id"])), []).append(c)
-    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE}
+    ported = {(0, c, v): (0, g, k) for c, v, g, k in WEAPONS + SAME_LOOK + LATE_WEAPONS + MONTAGUE + BERILL}
     ported.update({(1, 2, v): (1, 2, k) for v, k in SHIELDS + MERGES + RINGS + MODELED})
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})
     ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS + KEEPSAKES + [XMAS]})
-    ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in CELLS + TOOLS211})
+    ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in CELLS + TOOLS211 + TOOLS409})
     ported.update({(2, t, 0): (2, t, 0) for t in MAGS})
     ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})
 

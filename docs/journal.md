@@ -1704,3 +1704,12 @@ Doc : `docs/dc/508-guichet-hors-ligne.md`. Spec : `specs/408-guichet-hors-ligne/
 Doc : `docs/dc/491-eau.md`. Spec : `specs/331-eau/spec.md`.
 - Le GC brouille la texture d'eau avec un bruit animé ; le DC montrait la texture brute, donc de longues stries blanches.
 - Bruit cuit dans la texture à la conversion : même taille, aucun coût TA, tas ou mémoire vidéo. Huit banques de textures changées.
+
+## Phases 409 et 410 — S-BERILL'S HANDS #1 et Berill Photon (2026-12-23)
+
+Doc : `docs/dc/509-berill-photon.md`. Spec : `specs/409-berill-photon/spec.md`.
+- #1 : 00030E, id 345, modèle de #0. Berill Photon : 030E69, id 346, en boutique une fois sur 30.
+- Combinaison du GC, sans condition : #0 équipée + Berill Photon → #1.
+- Au GC, #1 est camouflée hors attaque. Au DC : presque transparente (opacité 0,2).
+- Le fondu d'arme du Ver.2 pose `CONSTANT_ATTR`, pas `CNK_CONSTANT_ATTR` : une arme opaque n'y devient jamais transparente.
+- `fiche_gc_dc.py` : les armes de Montague y manquaient depuis la 327.

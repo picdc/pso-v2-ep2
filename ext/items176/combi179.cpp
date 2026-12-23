@@ -48,10 +48,11 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 165, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
-       TOOLS2_FIRST = 0x5C, TOOLS2 = 13, XMAS = 0x67, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 166, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
+       TOOLS2_FIRST = 0x5C, TOOLS2 = 14, XMAS = 0x67, BERILL_PHOTON = 0x69, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
+    { 0x69, { 0x00, 0x03, 0x0C }, { 0x00, 0x03, 0x0E }, 255, 255 },   // Berill Photon : S-BERILL'S HANDS #0 -> #1 (phase 409)
     { 0x68, { 0x00, 0x02, 0x00 }, { 0x00, 0x02, 0x12 }, 46, 100 },    // Parasitic gene "Flow" : Sword -> DARK FLOW
     { 0x68, { 0x00, 0x02, 0x01 }, { 0x00, 0x02, 0x12 }, 32, 110 },    // Parasitic gene "Flow" : Gigush -> DARK FLOW
     { 0x68, { 0x00, 0x02, 0x02 }, { 0x00, 0x02, 0x12 }, 18, 120 },    // Parasitic gene "Flow" : Breaker -> DARK FLOW
@@ -228,7 +229,7 @@ static long is_gift(ItemData *d) { return (d->b2 >= GIFT_FIRST && d->b2 <= GIFT_
 
 static long is_tool(ItemData *d) {
     return d->type == 3 && d->group == 0x0E && ((d->b2 >= TOOL_FIRST && d->b2 < TOOL_FIRST + TOOLS) ||
-                                                (d->b2 >= TOOLS2_FIRST && d->b2 < TOOLS2_FIRST + TOOLS2));   // cellules de mag, Christmas Present (208)
+                                                (d->b2 >= TOOLS2_FIRST && d->b2 < TOOLS2_FIRST + TOOLS2));   // cellules de mag, Christmas Present (208), gène Flow (211), Berill Photon (409)
 }
 
 // L'entrée qui s'applique, et la pièce équipée dans « piece ». Comme sur GC : une seule pièce équipée doit aller avec l'outil.
@@ -346,11 +347,12 @@ static unsigned long arrivals;
 
 extern "C" void ext179_sell_tool(void) {
     ItemData *d;
+    unsigned long k = arrivals++ % (TOOLS + 1);
     if (shop_tool_count > TOOL_LIST - 1)
         shop_tool_count = TOOL_LIST - 1;
     d = &shop_tool_list[shop_tool_count++];
     ItemData_clear(d);
     d->type = 3;
     d->group = 0x0E;
-    d->b2 = TOOL_FIRST + arrivals++ % TOOLS;
+    d->b2 = k < TOOLS ? TOOL_FIRST + k : BERILL_PHOTON;
 }

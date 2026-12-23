@@ -921,3 +921,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : trois PNJ, équipe pleine, étage 1 et retour, prise d'une quête ; Pioneer 2 et Labo.
 - [ ] **Console, hors ligne** : trois PNJ, un vrai combat, puis sauvegarder et quitter. Le personnage est-il intact au retour ?
+
+## S-BERILL'S HANDS #1 (phases 409 et 410, doc 509)
+
+- [x] Agent, Flycast : « Use » au menu, #1 en main, attributs gardés, camouflage, tirages de la boutique d'outils.
+- [ ] **Console** : acheter un Berill Photon (un arrivage sur 30), le combiner avec #0 ; #1 presque invisible au repos, visible en attaque.
+- [ ] En ligne, serveur local : la combinaison, puis changer d'étage et se reconnecter. L'arme est-elle toujours #1 ?

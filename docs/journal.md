@@ -1604,3 +1604,12 @@ Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creatio
 - Menus de costume et de peau : pages de dix, car 18 et 25 choix sortaient du cadre.
 - HUcaseal, FOmar et RAmarl créés, sauvés et relus dans Flycast.
 - Marge de l'extension : 39 872 octets.
+
+## Phase 391 — Dolphin sur la carte graphique par VirtualGL (2026-12-23, coordination)
+
+- Cause de la lenteur du banc GC : Xvfb n'a pas de carte graphique, Dolphin dessinait en OpenGL logiciel (llvmpipe).
+- VirtualGL installé par l'utilisateur. `vglrun -d egl` dessine sur la carte par EGL, sans serveur X sur la carte ;
+  l'image est recopiée dans Xvfb. Rien ne s'affiche sur le bureau, espace réseau vide inchangé.
+- Écran titre, mêmes réglages : 100 % de vitesse (max 1160 %) avec VirtualGL, 76 % sans. En jeu, la tournée 390 était à 0,2 fois.
+- `tests/jeu/dolphin.py` passe par `vglrun -d egl` s'il est présent ; `PSO_DOLPHIN_GPU=0` garde le rendu logiciel.
+  Banc essayé : Dolphin démarre, intro photographiée. Essais : `../scratch/p391/`.

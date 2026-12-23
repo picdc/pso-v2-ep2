@@ -104,7 +104,7 @@ def tunnel(gc, work, say):
     from convert import bml                              # noqa: E402
     tmp, pvm = work / "conv_arena173.bml", work / "arena173.pvm"
     for src, dst in ((MODEL, tmp), (TEXTURES, pvm)):
-        zone152.cli("conv", gc / src, dst, "--log", str(dst) + ".log.json")
+        zone152.cli("conv", gc / src, dst, "--log", str(dst) + ".log.json", "--double-names", "bosstenkyu")   # ciel vu de dedans (332)
     arc, tex = bml.read(tmp.read_bytes(), False), pvm.read_bytes()
     for e in arc.entries:
         if e.name.endswith(".gj"):

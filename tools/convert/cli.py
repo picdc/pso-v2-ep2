@@ -120,7 +120,8 @@ def cmd_unpack(a):
 def cmd_conv(a):
     d = rd(a.input)
     k = kind_of(a.input, d)
-    opts = {'tex_mode': a.tex_mode, 'mips': a.mips, 'iters': a.iters}
+    opts = {'tex_mode': a.tex_mode, 'mips': a.mips, 'iters': a.iters,
+            'double_names': [x for x in a.double_names.split(',') if x]}
     log = []
     if k == 'afs':
         out = auto.convert_afs(d, opts, log)
@@ -453,6 +454,7 @@ def main(argv=None):
     p.add_argument('--tex-mode', default='auto', choices=['auto', 'tw', 'vq'])
     p.add_argument('--mips', default='keep', choices=['keep', 'always', 'never'])
     p.add_argument('--iters', type=int, default=12)
+    p.add_argument('--double-names', default='', help='BML : modèles à deux faces, morceaux de nom séparés par des virgules')
     p.add_argument('--log')
     p = sp.add_parser('gj2nj')
     p.add_argument('input')

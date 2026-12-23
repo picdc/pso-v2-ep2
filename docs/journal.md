@@ -1713,3 +1713,9 @@ Doc : `docs/dc/509-berill-photon.md`. Spec : `specs/409-berill-photon/spec.md`.
 - Au GC, #1 est camouflée hors attaque. Au DC : presque transparente (opacité 0,2).
 - Le fondu d'arme du Ver.2 pose `CONSTANT_ATTR`, pas `CNK_CONSTANT_ATTR` : une arme opaque n'y devient jamais transparente.
 - `fiche_gc_dc.py` : les armes de Montague y manquaient depuis la 327.
+
+## Phase 332 — Ciel de Barba Ray (2026-12-23)
+
+Doc : `docs/dc/492-ciel-barba-ray.md`. Spec : `specs/332-ciel-barba-ray/spec.md`.
+- Les calottes du ciel se voient de l'intérieur ; le GC les dessine sans trier les faces, le DC les jetait. Converties à deux faces.
+- TA à quatre : 0,467 -> 0,471. Aucun code, aucune mémoire en plus.

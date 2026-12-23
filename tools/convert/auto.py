@@ -124,8 +124,10 @@ def convert_bml(data, opts=None, log=None):
     ents = []
     for e in arc.entries:
         payload = e.payload()
+        # double_names : morceaux de nom des modèles que le GC dessine sans trier les faces (803E36B4)
+        both = any(x in e.name for x in (opts or {}).get('double_names', ()))
         try:
-            conv, kind, rep = convert_blob(payload, opts)
+            conv, kind, rep = convert_blob(payload, dict(opts, double_side=True) if both else opts)
         except Unsupported as ex:
             conv, kind, rep = payload, 'unsupported', {'error': str(ex)}
         tex = b''

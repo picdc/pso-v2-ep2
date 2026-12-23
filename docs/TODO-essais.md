@@ -867,3 +867,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [ ] **Console** : Jungle Est et Jungle Nord. Les rais sont doux, sans bloc sombre dans le feuillage ; la cadence reste bonne.
 - [ ] Forêt de l'épisode 1, après une jungle : ses rais de lumière sont comme avant.
+
+## Image témoin pour la console (phase 356, doc 466)
+
+- [ ] **Console** : suivre la fiche du doc 466 (ville, Jungle Nord, Jungle Est, Gol Dragon, Vaisseau, Côte de nuit). Noter la ligne `TA`,
+      les trous et les ralentissements.
+      Image : `../scratch/p356/gdi/disc.gdi/disc.gdi`.
+- [ ] **Console**, Gol Dragon : aucune plaque noire au sol (doc 467).

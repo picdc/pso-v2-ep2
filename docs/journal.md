@@ -1557,3 +1557,9 @@ Doc : `docs/dc/471-classes-gc-etude.md`. Spec : `specs/371-classes-gc-etude/spec
 - Les modèles 9 à 13 du DC sont les apparences spéciales : les nouvelles classes prennent les lignes 14 à 16.
 - FOmar dépasse la place des modèles d'un joueur (39 328 sur 38 144). newserv remplace la classe pour tout DC, V2.5 compris.
 - Cinq lots proposés (372 à 376), quatre décisions à prendre.
+
+## Phase 356 — Image témoin pour la console (2026-12-23)
+
+Doc : `docs/dc/466-image-temoin.md`. Image de master 6828eee avec `--temoin-ta`, et fiche de parcours. Aucun code nouveau.
+- Accès rapide par les quêtes d'essai, vérifié dans Flycast, sauf la Côte de nuit.
+- Jungle Nord remesurée posée au sol : 0,92 de la zone du TA, et non 0,90. Limite de 0,9 dépassée, sans débordement.

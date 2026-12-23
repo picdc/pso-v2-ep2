@@ -63,6 +63,8 @@ Pire vue de chaque carte, volume rangé à l'écran divisé par 0x10F700. « Ava
   étant des ombres du boss).
 - Pour jouer dans Flycast : choisir « Per Pixel » dans les réglages vidéo.
 
+_Phase 357 : cause prouvée, doc 467. Phase 356 : Jungle Nord remesurée posée au sol, **0,92** et non 0,90 (doc 466)._
+
 ## 5. Pistes écartées
 
 - **UV16** : gain estimé −7 à −9 %. Les sommets du TA sont écrits par Ninja avec des UV de 32 bits ; il faudrait changer la

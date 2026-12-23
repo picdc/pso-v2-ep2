@@ -1755,3 +1755,10 @@ Doc : `docs/dc/494-teleporteurs-jungle.md`. Spec : `specs/334-teleporteurs-jungl
 - Les téléporteurs de la Jungle avaient l'aspect de la Forêt : modèle du GC, rouge ou bleu selon le placement (jeu libre).
 - Distance de dessin gardée à 400 (GC : 550) : sinon la Jungle Nord passe 0,9 de TA.
 - La boîte bleue est le terminal, à traiter avec celui de la Côte. La porte sans lueur est un choix (doc 282).
+
+## Phase 414 — Gallon's Shop en ligne : complément d'étude (2026-12-23)
+
+Doc : `docs/dc/513-boutique-gallon-etude.md` §9. Spec : `specs/414-boutique-gallon-en-ligne/spec.md`. Aucun code.
+- newserv accepte des quêtes traduites en version DC (216, 494, 223, 224 ; essai sur une copie). Il faut un numéro différent de la version GC.
+- q223 se traduit déjà sans opcode neuf, hors compteurs. q224 demande une carte non portée, `map_seabed01_02`.
+- Pile de 99 : neuf lieux à changer dans le jeu, une conversion sans retour, une limite propre à la V2.5 dans newserv.

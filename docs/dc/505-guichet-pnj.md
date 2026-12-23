@@ -78,4 +78,4 @@ Aucune erreur du serveur. Marge de l'extension : 33 664 octets (38 016 avant). P
 - `--guichet-niveau modele` : banc seulement, pas d'image construite.
 - Un combat avec un PNJ de niveau 200 et une arme de base.
 - Une quête qui crée ses propres équipiers. Le serveur évite leurs places ; s'il refuse, son message suit le nôtre.
-- Hors ligne : phase suivante, le guichet hors ligne ne change pas.
+- Hors ligne : phase 408, [doc 508](508-guichet-hors-ligne.md).

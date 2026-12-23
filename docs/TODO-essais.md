@@ -916,3 +916,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, serveur local** (newserv `cba4b098`), seul : guichet, « Recruit a partner », trois PNJ, un vrai combat. Force au niveau du
       joueur, cadence dans les jungles.
 - [ ] À deux humains : le guichet refuse. Un humain qui rejoint une équipe avec PNJ : que voit-il ?
+
+## Recruter un PNJ au guichet, hors ligne (phase 408, doc 508)
+
+- [x] Agent, Flycast : trois PNJ, équipe pleine, étage 1 et retour, prise d'une quête ; Pioneer 2 et Labo.
+- [ ] **Console, hors ligne** : trois PNJ, un vrai combat, puis sauvegarder et quitter. Le personnage est-il intact au retour ?

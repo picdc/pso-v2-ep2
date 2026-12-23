@@ -3,7 +3,7 @@ import math
 import struct
 import unittest
 
-from banc import needs_banc
+from banc import ARENA, needs_banc
 from common import BASE, REPO, exe, tool, u32
 from test_code_machine import LOG, USER, Script, log_entries, needs_build
 from test_code_pnj import DIFF, JOUEURS, MODELES, Scene
@@ -15,6 +15,7 @@ RECRUES = {10: 0, 11: 1, 12: 2, 13: 3, 14: 4, 37: 5, 16: 6, 17: 7, 42: 8}       
 MENU, AJOUT, DEFIL, CURSEUR, FICHE, FTEXTE, FERMER = (0x8C1A0080, 0x8C1A0148, 0x8C1CE1B0, 0x8C1CE200, 0x8C119A9C, 0x8C119B2C, 0x8C0DCB58)
 TEXTE, GUILDE, LIBRE, CHAT = 0x8C22107C, 0x8C2210D4, 0x8C221174, 0x8C02E95C
 OUVRIR, LISTE, ANNULER, JOUEUR, NOM = 0x8C208B00, 0x8C209008, 0x8C208DD0, 0x8C021EF8, 0x8C1C7C74
+HL_OUVRIR, HL_LISTE, ENVOI = 0x8C1597D4, 0x8C159A50, 0x8C036BEC
 SEQ, WIN, MOI = USER, USER + 0x1000, USER + 0x2000
 
 
@@ -60,7 +61,7 @@ class Menu(unittest.TestCase):
     def setUpClass(cls):
         cls.noms = {MENU: "menu", AJOUT: "ligne", DEFIL: "", CURSEUR: "", FICHE: "fiche", FTEXTE: "description", FERMER: "fermer",
                     TEXTE: "texte", GUILDE: "guilde", LIBRE: "", CHAT: "envoi", OUVRIR: "origine:ouvrir", LISTE: "origine:liste",
-                    ANNULER: "origine:annuler", NOM: ""}
+                    ANNULER: "origine:annuler", NOM: "", HL_OUVRIR: "hl:ouvrir", HL_LISTE: "hl:liste", ENVOI: "6x69"}
         rend = {MENU: WIN, FICHE: WIN + 0x200, LIBRE: 1}
         cls.m, cls.sym = machine(N, {a: (rend.get(a, 0), a in (CHAT, FTEXTE)) for a in cls.noms})
 
@@ -73,16 +74,18 @@ class Menu(unittest.TestCase):
         for i, k in enumerate(joueurs):                        # 1 : moi, 2 : humain, 3 : PNJ, 0 : libre
             t.w32(JOUEURS + 4 * i, k and MOI + 0x2000 * i)
             t.w32(MOI + 0x2000 * i + 0x308, k)
-        t.call(y["ext406_ouvrir"], SEQ)
+        t.w32(SEQ + 0x3C, 9)
+        t.call(y["ext408_ouvrir" if entree.startswith("ext408") else "ext406_ouvrir"], SEQ)
         for c, etat in [(0, 0), *choix]:
             t.w32(m.stub(CURSEUR) + 20, c)                     # valeur rendue par le talon
             t.w32(WIN + 0x80, etat)
             t.call(y[entree], SEQ)
         t.dump(LOG, 0x4000)
         t.dump(y["ext406_texte"], 64)
-        t.dump(SEQ + 0x24, 0x14)
+        t.dump(SEQ + 0x24, 0x1C)
         *_r, log, texte, seq = m.run(t)
         noms = list(self.noms.values())
+        self.sortie = struct.unpack_from("<I", seq, 0x18)[0]
         return ([noms[e[0]] for e in log_entries(log) if noms[e[0]]], texte.split(b"\0")[0].decode(),
                 struct.unpack_from("<I", seq)[0], struct.unpack_from("<I", seq, 0x10)[0])
 
@@ -130,6 +133,15 @@ class Menu(unittest.TestCase):
             return self.m.run(t.call(self.sym["ext406_prets"]))[0]
         self.assertEqual([vu(*x) for x in ((3, 40, 0), (3, 900, 0), (3, 0, 1), (2, 40, 0), (2, 60, 0), (2, 0, 1))], [1, 1, 1, 1, 0, 0])
 
+    def test_hors_ligne(self):
+        j, _t, etat, _i = self.jouer([(1, 2), (0, 2)], "ext408_liste")
+        self.assertEqual((j[0], j[-2:], etat, self.sortie), ("hl:ouvrir", ["6x69", "texte"], 5, 0))
+        self.assertNotIn("envoi", j)
+        j, *_ = self.jouer([(0, 2), (0, 0)], "ext408_liste")
+        self.assertEqual(j[-4:], ["fermer", "guilde", "hl:liste", "hl:liste"])
+        j, _t, etat, _i = self.jouer([(1, 2)], "ext408_liste", joueurs=(1, 3, 3, 3))
+        self.assertEqual((j[-1], "6x69" in j, etat, self.sortie), ("texte", False, 5, 0))
+
     def test_en_quete(self):
         j, *_ = self.jouer([(0, 2), (0, 0), (0, 0)], "ext406_annuler", quete=1)
         self.assertEqual(j[-5:], ["fermer", "guilde", "origine:annuler", "origine:annuler", "origine:annuler"])
@@ -163,6 +175,28 @@ class Niveau(unittest.TestCase):
                 modele = min(198, struct.unpack_from("<H", exe(), 0x8C317898 + 0x28 * m + 2 - BASE)[0] + base)
                 self.assertEqual([v[0] for v in vu], [modele, 76], (m, diff))
                 self.assertEqual(vu[0][1] < vu[1][1], modele < 76, vu)
+
+    def test_hors_ligne(self):
+        """Les vraies commandes, sans talon : 6x69 fabriqué par le guichet ; places 3, 2, 1 ; niveau du joueur."""
+        img, extra, sym = ext(N)
+        s = Scene(img)
+        for a, d in extra.items():
+            s.b.poke(a, d)
+        s.b.w32(s.b.r32(s.moi + 0x184) + 0x18, 76)
+        for place, m in ((3, 10), (2, 17), (1, 42)):
+            s.b.poke(0x8C4E8C54, MODELES.read_bytes()[80 * m:80 * m + 80])
+            s.b.w32(0x8C4E8CA4, 1)
+            k = list(RECRUES).index(m)
+            for n, v in (("hors_ligne", 1), ("phase", 2), ("curseur", k), ("fiche", 0), ("menu", ARENA)):
+                s.b.w32(sym["ext406_" + n], v)
+            s.b.w32(ARENA + 0x80, 2)                           # fenêtre validée
+            s.b.stubs({CURSEUR: k, FERMER: 0})
+            s.run(sym["ext408_liste"], ARENA + 0x1000)
+            s.b.stubs({})
+            self.assertEqual((s.b.r32(ARENA + 0x1024), s.b.r32(ARENA + 0x103C)), (5, 0))
+            p = s.b.r32(JOUEURS + 4 * place)
+            self.assertTrue(p, place)
+            self.assertEqual((s.s16(p + 0x308), s.b.r32(p + 0x5FC), s.b.r32(s.b.r32(p + 0x184) + 0x18)), (3, m, 76))
 
 
 if __name__ == "__main__":

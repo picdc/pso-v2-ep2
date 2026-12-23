@@ -1613,3 +1613,6 @@ Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creatio
 - Écran titre, mêmes réglages : 100 % de vitesse (max 1160 %) avec VirtualGL, 76 % sans. En jeu, la tournée 390 était à 0,2 fois.
 - `tests/jeu/dolphin.py` passe par `vglrun -d egl` s'il est présent ; `PSO_DOLPHIN_GPU=0` garde le rendu logiciel.
   Banc essayé : Dolphin démarre, intro photographiée. Essais : `../scratch/p391/`.
+- Flycast aussi : `tests/jeu/pilote.py` lance `vglrun -d egl /usr/bin/flycast` si VirtualGL est présent ;
+  `PSO_FLYCAST_GPU=0` garde llvmpipe. Écran titre, avance rapide, cœurs 0-3 : 125 images/s en logiciel, 170 à 184 sur la
+  carte (RTX 5070 Ti, OpenGL 4.3, lu dans flycast.log). Même image à l'œil. Le processeur ne dessine plus.

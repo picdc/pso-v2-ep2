@@ -48,6 +48,7 @@ def _load(name):
 
 ply243 = _load("ply243")
 modeles373 = _load("modeles373")                       # phase 373 : fichiers et tables de modèles
+creation374 = _load("creation374")                     # phase 374 : écran de création
 pnj317 = _load("pnj317")                               # lecture d'une option de la ligne de commande
 
 
@@ -118,10 +119,11 @@ def manifest(work, exe, raw_cpt, dol):
     d.mkdir(parents=True, exist_ok=True)
     (d / "tables372.cpp").write_text(source(tables(exe, raw_cpt, dol)), encoding="utf-8")
     (d / "modeles373.cpp").write_text(modeles373.source(exe, dol, ply243.dol_read), encoding="utf-8")
+    (d / "tables374.cpp").write_text(creation374.source(exe, dol, ply243.dol_read), encoding="utf-8")
     m = json.loads(CORE.read_text(encoding="utf-8"))
-    m["sources"] = [str(CORE.parent / s) for s in m["sources"]] + ["tables372.cpp", "modeles373.cpp"]
-    m["hooks"] += [{"kind": "word", "at": f"{at:08X}", "expect": f"{old:08X}", "target": sym, "comment": "table à 12 classes, ou à 17 lignes de modèles"}
-                   for sym, (old, places) in {**MOTS, **modeles373.MOTS}.items() for at in places]
+    m["sources"] = [str(CORE.parent / s) for s in m["sources"]] + ["tables372.cpp", "modeles373.cpp", "tables374.cpp"]
+    m["hooks"] += [{"kind": "word", "at": f"{at:08X}", "expect": f"{old:08X}", "target": sym, "comment": "table à 12 classes, ou à 17 lignes de modèles, ou écran de création"}
+                   for sym, (old, places) in {**MOTS, **modeles373.MOTS, **creation374.MOTS}.items() for at in places]
     p = d / "ext.json"
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return p
@@ -156,7 +158,10 @@ def brancher(zone154, extra, gc_dir):
         out = dict(patch(iso, say)) if patch else {}
         if not change or set(change) & set(out):
             fail("PLZSMPNJ.AFS : pas construite, ou déjà changée par la chaîne")
-        return {**out, **change}
+        w146 = _load("weapon146")
+        out.update(change)
+        out.update(creation374.fichiers(lambda p: out[p] if p in out else iso.read_file("/" + p), gc_dir, EXE.read_bytes(), w146))
+        return out
     zone154.EXTRA_MODELS, zone154.PATCH_FILES = modeles, patchs
 
 

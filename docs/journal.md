@@ -1596,3 +1596,11 @@ Doc : `docs/dc/480-test-global-dc-gc.md`. Spec : `specs/390-test-global/spec.md`
   terminal de la Côte, couleur du mag.
 - Planche contact, film côte à côte de 7 min 50, une vidéo par arrêt : `../scratch/p390/`.
 - Outils de test : `tests/jeu/tour390.py`, `quete390.py`, `console390.py`.
+
+## Phase 374 — Classes GC : écran de création et sauvegarde (2026-12-23)
+
+Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creation/spec.md`.
+- Douze classes à l'écran de choix, ordre du GC. Portraits du GC ; descriptions et hexagones écrits par nous.
+- Menus de costume et de peau : pages de dix, car 18 et 25 choix sortaient du cadre.
+- HUcaseal, FOmar et RAmarl créés, sauvés et relus dans Flycast.
+- Marge de l'extension : 39 872 octets.

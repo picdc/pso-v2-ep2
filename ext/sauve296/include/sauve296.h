@@ -17,6 +17,7 @@
 #define EXT296_CONVERTI  1               /* drapeau : bloc refait à la conversion depuis PSO______SYS */
 #define EXT296_REFAIT    2               /* drapeau : bloc absent ou faux dans PSO_V25__SYS, refait à la lecture */
 #define EXT296_BANQUE    140             /* places 61 à 200 */
+#define EXT296_COMPTEURS 16              /* compteurs de quête du GC */
 
 struct Ext296 {
     unsigned long marque;                /* +0x000 'P25S' */
@@ -27,7 +28,8 @@ struct Ext296 {
     unsigned long banque_n;              /* +0x010 nombre d'objets en banque, 0..200 (phase 297) */
     unsigned char banque[EXT296_BANQUE][0x18];   /* +0x014 places 61 à 200, comme +0x24C de la partie 2 */
     unsigned char materiaux[8];          /* +0xD34 puissance, esprit, esquive, défense, chance, précision ; 2 réservés */
-    unsigned char reserve[0x148];        /* +0xD3C */
+    unsigned long compteurs[EXT296_COMPTEURS];   /* +0xD3C compteurs de quête (phase 416) ; 0 dans les blocs d'avant */
+    unsigned char reserve[0x108];        /* +0xD7C */
 };
 
 /* Index de materiaux[] */

@@ -1769,3 +1769,11 @@ Doc : `docs/dc/515-pile-99.md`. Spec : `specs/415-pile-99/spec.md`. Test : `test
 - Photon Drop, Sphere, Crystal : codes du GC, piles de 99 au sac et en banque. Conversion au chargement, sans retour.
 - Piège : le ramassage détruisait l'objet au-delà de 10 (8C0E7714, méthode virtuelle absente du relevé 414). Vu en jeu, corrigé.
 - newserv : branche locale `phase415-photon-stack`. À déployer avec l'image, avec les tables et `ItemStackLimits`.
+
+## Phase 416 — Compteurs de quête et The East Tower en ligne (2026-12-24)
+
+Doc : `docs/dc/516-compteurs-east-tower.md`. Spec : `specs/416-compteurs-q223/spec.md`. Test : `tests/test_quest416.py`, `tests/jeu/tour416.py`.
+- Les 16 compteurs du GC sont dans la réserve de `PSO_V25__SYS` ; opcodes F8E1 et F8E2 (`ext/quest416`).
+- Première quête servie par newserv à la V2.5 : numéro 9223, hors de l'image. Le guichet en ligne du Labo la propose et la lance.
+- Fin de la Tour : le script attend un joueur **qui court** (`get_player_state` = 3) après la mort de l'Epsilon. C'est ainsi au GC.
+- `$qcall` de newserv (commande AB) déconnecte un client Dreamcast : ne pas s'en servir.

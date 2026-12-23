@@ -198,3 +198,6 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Recrutement de PNJ (2026-12-23, demande de l'utilisateur) : par le donneur de quêtes (guichet), Pioneer 2 et Labo.
   Menu court (quelques PNJ, avec niveau, classe, arme ou techniques), « équipe pleine » si besoin, autres joueurs comme
   avec `$npc`. En ligne d'abord, puis hors ligne. Objets, étude 404, doc 504, avant tout code.
+- Recrutement de PNJ, décisions de l'utilisateur sur le doc 504 (2026-12-23) : petit menu « Quests / Recruit a partner » ;
+  recrutement aussi en quête ; liste du §6 (9 PNJ, un par classe) ; refus du serveur à plusieurs humains gardé pour
+  l'instant. Coordination : correction de newserv local (`npc_types` vidé en début et fin de quête). Objets, phases 405 et suivantes.

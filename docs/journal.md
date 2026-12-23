@@ -671,7 +671,6 @@ Le téléporteur principal du Labo suit les drapeaux du GC (0x4B à 0x50), lus p
 Ver.2. Drapeaux « atteint » posés à l'arrivée. Garde de l'arène d'Olga (0x52) sur les deux classes de téléporteur de zone. Vu dans
 Flycast. Doc `docs/dc/315-progression.md`.
 
-
 ## 2026-12-21 — Phase 206 : objets de collection, Photon Drop au butin
 
 Doc : `docs/dc/324-objets-collection.md`. 26 outils sans usage (030E42 à 030E5B). Classe d'outil 0x1A des tables Ep2 :
@@ -692,7 +691,6 @@ pose du GC (801181C4 : RAGOL RING comme les anneaux). `shield207.cpp`, branchée
 Lots 1 et 2 de la doc 22. Troisième ligne au menu de version du comptoir ; C1 porte 2 ; nos étages passent après les variantes du
 serveur (rang 0 de online_floor_change_init_table). Vu dans Flycast avec newserv local : partie marquée, PNJ au Temple Alpha ;
 témoin Ver.2 en épisode 1. Doc `docs/dc/316-ep2-en-ligne.md`. Aussi : doublon de test_zone164 retiré de test_zone167 et 168.
-
 
 ## 2026-12-21 — Phase 208 : cellules de mag et Christmas Present
 
@@ -730,7 +728,6 @@ l'épisode 2, les sept classes de l'épisode 1 de la zone 0x12 ne sont chargées
 Levier D : hors ligne, plus de tampon de démo (128 Ko ; aucun fichier PSO_DEMO sur le disque). Jungle Est : 51 Ko → 402 Ko
 libres ; +0,29 à +0,41 Mo par étage de la jungle. Doc `docs/dc/317-ressources-par-etage.md`.
 
-
 ## 2026-12-21 — Phase 211 : Parasitic gene "Flow"
 
 Doc : `docs/dc/329-flow.md`. Outil 030E68 ; combinaisons vers DARK BRIDGE (Rod à Striker) ; celles vers DARK FLOW et
@@ -758,7 +755,6 @@ complète (`zone197.py`) : les phases 208 à 211 avaient été construites par `
 (`ext/zone199`, `GSL_SEABED.GSL`), Delbiter et Recobox ; les autres familles sont retirées des placements en attendant leurs
 phases. Téléporteur principal : ligne 10 après 0x52 ou 0x53 ; bas → Olga Flow ; Côte → Centre, comme sur GC. Tas libre :
 827 424 (haut), 679 008 (bas). `/PSO/EP2` : 384 places. Suite : 624 tests, 0 échec, 17 sautés. Doc `docs/dc/319-fonds-marins.md`.
-
 
 ## 2026-12-21 — Étude 341 : Dolphin à côté de Flycast
 
@@ -796,7 +792,6 @@ SE_TOWER.MLT (partage avec Objets noté). Doc `docs/dc/351-morfos.md`.
 `ext190_quest_hook` (début, fin de quête) et `ext190_prompt_name_hook` (noms du téléporteur principal), nuls par défaut,
 pour les quêtes du Labo d'Objets. Doc `docs/dc/352-crochets-de-quete.md`.
 
-
 ## 2026-12-21 — Phase 220 : banc d'essai GC (Dolphin) ↔ DC (Flycast)
 
 Doc : `docs/dc/342-banc-gc-dc.md` (coordination, demande de l'utilisateur). Scripts de l'étude 341 repris dans le dépôt
@@ -826,7 +821,6 @@ ajouté à la réussite. `ext/zone216` : opcode F8BC, garde des drapeaux 0x42..0
 
 Selftest du talon au-delà de 256 mots (31e615e). Code des phases 230 et 231 dans `ZONE215_CODE` : −23 Ko au résident,
 −24 Ko de tas aux Fonds marins (216 Ko libres en bas). Doc `docs/dc/354-module-fonds-marins.md`.
-
 
 ## 2026-12-21 — Doc 343 : écarts du banc GC/DC vérifiés
 
@@ -993,7 +987,6 @@ Doc : `docs/dc/363-quete-q201-traduction.md`. Code : `tools/dc/quest216.py`, `ex
 Doc : `docs/dc/396-sync-register2.md`. Au GC, D9 et EF ont le même gestionnaire (valeur immédiate) ; au DC, EF lit un
 registre. Une ligne dans `quest216.py` : EF → D9 si la valeur est immédiate. 64 instructions dans 424, 427 et 429 ; les
 registres posés à 1 valaient 0 avant. Test : `tests/test_quest285.py`.
-
 
 ## Phase 276 — Armes de rang S : fiches, portées, variante 0 (2026-12-22)
 
@@ -1605,6 +1598,12 @@ Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creatio
 - HUcaseal, FOmar et RAmarl créés, sauvés et relus dans Flycast.
 - Marge de l'extension : 39 872 octets.
 
+## Phase 377 — Couleur du mag dans la fiche recopiée du GC (2026-12-23)
+
+Doc : `docs/dc/477-mag-fiche-gc.md`. Spec : `specs/377-mag-fiche-gc/spec.md`.
+- Mag de Tali rouge sur DC : défaut de `tools/fiche_gc_dc.py`, pas du jeu. Corrigé dans l'outil ; vert dans Flycast.
+- La synchro et le QI du mag recopié étaient faux aussi.
+
 ## Phase 391 — Dolphin sur la carte graphique par VirtualGL (2026-12-23, coordination)
 
 - Cause de la lenteur du banc GC : Xvfb n'a pas de carte graphique, Dolphin dessinait en OpenGL logiciel (llvmpipe).
@@ -1616,3 +1615,10 @@ Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creatio
 - Flycast aussi : `tests/jeu/pilote.py` lance `vglrun -d egl /usr/bin/flycast` si VirtualGL est présent ;
   `PSO_FLYCAST_GPU=0` garde llvmpipe. Écran titre, avance rapide, cœurs 0-3 : 125 images/s en logiciel, 170 à 184 sur la
   carte (RTX 5070 Ti, OpenGL 4.3, lu dans flycast.log). Même image à l'œil. Le processeur ne dessine plus.
+
+## Phase 375 — Classes GC en ligne : newserv (2026-12-23)
+
+Doc : `docs/dc/475-classes-gc-reseau.md`. Spec : `specs/375-classes-gc-reseau/spec.md`.
+- newserv local, `feature/dc-v25`, commit `4a6c42fd`, jamais poussé. Les V2.5 voient les trois classes ; un disque d'origine voit
+  HUcast, FOnewm et RAmar, aussi sur les cartes de guilde.
+- L'image commune annonce encore 0x26 : les V2.5 ne se reconnaissent pas sans la phase 181. À décider par l'utilisateur.

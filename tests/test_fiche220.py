@@ -55,11 +55,23 @@ class Fiche(unittest.TestCase):
         for k in ("nom", "classe", "section", "drapeaux_classe", "apparence", "stats", "niveau", "exp", "meseta", "techniques"):
             self.assertEqual(f[k], g[k], k)
         self.assertEqual((f["nom"], f["niveau"], f["meseta"], f["stats"]["dfp"]), ("Tali", 7, 300, 23))
-        self.assertEqual([x["donnees"] for x in f["objets"]], [HANDGUN, MAG, MONOMATE])
+        self.assertEqual([x["donnees"] for x in f["objets"]], [HANDGUN, bytes.fromhex("02000500f501010000000000"), MONOMATE])
         self.assertEqual([x["drapeaux"] for x in f["objets"]], [0x4C, 0x4C, 0])
         self.assertEqual([x["id"] for x in f["objets"]], [0x00010000, 0x00010001, 0x00010002])
-        self.assertEqual(f["objets"][1]["donnees2"], bytes.fromhex("28000003"))
+        self.assertEqual(f["objets"][1]["donnees2"], bytes.fromhex("00002800"))      # QI 0, synchro 40 (phase 377)
         self.assertEqual(r, {"retires": [], "changes": []})
+
+    def test_mag(self):
+        """Phase 377 : relu comme le fait le DC (8C1C924C), le mag rend les valeurs du GC."""
+        for synchro, qi, pb, couleur in ((40, 0, 0, 3), (120, 200, 7, 9), (20, 5, 2, 0), (0, 0, 5, 12), (1, 2, 1, 17)):
+            d = bytes((2, 1, 200, 0x15)) + struct.pack("<4H", 5000, 7400, 3200, 4400)
+            d, d2 = F.mag_dc(d, bytes((synchro, qi, pb, couleur)))
+            w, (v,) = struct.unpack_from("<4H", d, 4), struct.unpack("<I", d2)
+            self.assertEqual((v >> 16 & 0x7FFF, v & 0xFFFF), (synchro, qi))
+            self.assertEqual(v >> 31 | (w[0] & 0x8000) >> 14 | (w[1] & 0x8000) >> 13, pb)
+            self.assertEqual(sum((x & 1) << i for i, x in enumerate(w)), min(couleur, 15))
+            self.assertEqual((w[0] & 0x7FFE, w[1] & 0x7FFE, w[2] & 0xFFFE, w[3] & 0xFFFE), (5000, 7400, 3200, 4400))
+            self.assertEqual(d[:4], bytes((2, 1, 200, 0x15)))
 
     def test_gardes_du_dc(self):
         """Langue, couleur du nom, palettes, octets de validation et de version : ceux du DC."""

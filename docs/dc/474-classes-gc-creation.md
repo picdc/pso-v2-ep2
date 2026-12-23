@@ -32,6 +32,8 @@ Les trois classes se créent, se sauvent et se relisent comme les autres. Hors l
 
 - `tests/test_creation374.py` : 5 tests.
 - Image : « contrôle : OK ». Marge de l'extension : 39 872 octets (48 032 avant).
+- Panneau des trois classes photographié dans les cinq langues.
+- 245 fichiers de quête identiques à l'octet à ceux de la phase 373.
 - Flycast, trois classes : choix, panneau, menus, nom, confirmation, ville, sauvegarde. Puis une nouvelle partie relit la carte :
   même nom, même tenue, même classe, à l'octet dans la fiche. Le petit modèle s'affiche au choix de la carte.
 

@@ -60,7 +60,7 @@ Elles sont suivies d'autres données : il faut les copier dans l'extension et ch
 | Cheveux et parties mobiles (22 entrées ; 36 au GC, dont 14 pour les trois classes) | 8C30A074 | 2 |
 | Hexagone des qualités, hauteur de caméra | 8C292D14, 8C30C710 | à compter |
 
-Aucune lecture par numéro de classe n'a été trouvée pour les sons et les voix. À confirmer à l'oreille.
+Sons : le bruit de pas dépend de la classe (8C1A79EC, corrigé en phase 372). Rien trouvé pour les voix. À confirmer à l'oreille.
 
 ### 3.3 Noms
 

@@ -72,12 +72,12 @@ def prc_decode(raw):
     return out
 
 
-def gc_deltas(raw):
-    """[classe][niveau] = (8 octets, EXP) pour les 9 classes communes."""
+def gc_deltas(raw, classes=CLASSES):
+    """[classe][niveau] = (8 octets, EXP) pour les 9 classes communes (classes=12 : toutes, phase 372)."""
     t = prc_decode(raw)
     root = struct.unpack_from(">I", t, len(t) - 0x10)[0]
     cls = struct.unpack_from(">12I", t, struct.unpack_from(">I", t, root)[0])
-    return [[struct.unpack_from(">8BI", t, cls[c] + ENTRY * k) for k in range(LEVELS)] for c in range(CLASSES)]
+    return [[struct.unpack_from(">8BI", t, cls[c] + ENTRY * k) for k in range(LEVELS)] for c in range(classes)]
 
 
 def dol_read(dol, addr, n):

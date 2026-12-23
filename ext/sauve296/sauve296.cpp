@@ -132,9 +132,10 @@ static void neuve(struct Ext296 *e, unsigned long drapeaux) {
     e->drapeaux = drapeaux;
 }
 
-// Limite GC de la somme des compteurs, six ici (803368C4, doc 413) : 250 pour les humains (classes 0, 3, 6), 150 sinon.
+// Limite GC de la somme des compteurs, six ici (803368C4, doc 413) : 250 pour les humains (classes 0, 3, 6 ; 10 et 11,
+// phase 372), 150 sinon.
 long ext296_limite(long classe) {
-    return (classe == 0 || classe == 3 || classe == 6) ? 250 : 150;
+    return (classe == 0 || classe == 3 || classe == 6 || classe == 10 || classe == 11) ? 250 : 150;
 }
 
 static long part(long cur, long base, long pas) {
@@ -150,13 +151,13 @@ void ext296_estimer(const unsigned char *d, unsigned char *m) {
     const short *st = (const short *)(d + 0x34C);        // atp mst evp hp dfp ata lck
     long cls = (signed char)d[0x3A1], lv = *(const long *)(d + 0x364);
     long n[6], somme, lim, i;
-    if (cls < 0 || cls > 8)
-        cls = 0;                                         // comme char_class_sanitize 8C02C30C
+    if (cls < 0 || cls > 11)
+        cls = 0;                                         // comme char_class_sanitize 8C02C30C (phase 372 : 12 classes)
     if (lv < 0)
         lv = 0;
     else if (lv > 199)
         lv = 199;
-    if (ext296_gains) {                                  // comme class_stats_add_level_gains 8C025178, autre table
+    if (ext296_gains && cls < 9) {                                  // comme class_stats_add_level_gains 8C025178, autre table
         const unsigned char *g = ext296_gains + cls * 200 * 5;
         const struct Stats7 *max = class_get_max_stats(cls);
         s = *player_get_base_stats(cls);

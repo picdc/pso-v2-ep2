@@ -14,6 +14,9 @@ _2026-12-21. Étude : doc 376 §2, §3. Option : doc 377 (`gc(difficulte)`). Out
 
 ## Rares GC sans équivalent DC
 
+**Corrigé en phase 411** ([511](511-butin-ep1-corrige.md)) : ces trois objets existent en Ver.2 sous le même code, avec un autre nom.
+Plus aucune case n'est vidée.
+
 Case vidée (chance 0) et listée dans le journal : « rares GC sans équivalent DC, cases vidées : […] ».
 
 | Code | Objet | Note |

@@ -927,3 +927,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : « Use » au menu, #1 en main, attributs gardés, camouflage, tirages de la boutique d'outils.
 - [ ] **Console** : acheter un Berill Photon (un arrivage sur 30), le combiner avec #0 ; #1 presque invisible au repos, visible en attaque.
 - [ ] En ligne, serveur local : la combinaison, puis changer d'étage et se reconnecter. L'arme est-elle toujours #1 ?
+
+## Butin de l'épisode 1 (phase 411, doc 511)
+
+- [x] Agent, Flycast : les trois rares et Photon Drop tirés par les fonctions du jeu, chance forcée.
+- [ ] **Console**, épisode 1 : un Photon Drop finit par tomber (0,8 % des outils en Ultimate) ; Delsaber lâche Delsabre's Left Arm (Hard et plus).
+- [ ] En ligne, serveur local corrigé, `$dropmode shared` : même chose.

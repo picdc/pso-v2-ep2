@@ -561,9 +561,9 @@ class Extension(unittest.TestCase):
         self.assertEqual(dict(zip(voulu, m.run(s))), voulu)
 
     def test_photon_drop(self):
-        """Classe d'outil 0x1A : Photon Drop (id 0x2FF) avec les tables de l'épisode 2, Cell of MAG 502 (id 26) sinon."""
+        """Classe d'outil 0x1A : Photon Drop (id 0x2FF), quelles que soient les tables chargées (phase 411)."""
         img, seg, sym = built()
-        for charge, voulu in ((40, 0x2FF), (0, 0x1A), (-1, 0x1A)):
+        for charge, voulu in ((40, 0x2FF), (0, 0x2FF), (-1, 0x2FF)):
             m = Machine(img, {}, seg)
             s = Script().w32(sym["ext202_loot_loaded"], charge & 0xFFFFFFFF)
             for c in (0x1A, 0x19, 0x1B, 0):

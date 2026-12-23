@@ -8,7 +8,8 @@ from common import REPO, needs, tool
 from test_donnees_lecture import SOURCE, afs, disque
 
 GC = REPO / "disc" / "extract" / "files"
-SANS_DC = {"010232", "030d04", "030d05"}            # RICO'S EARRING, Bringer's Right Arm, Delsaber's Left Arm
+SANS_DC = set()                                     # plus aucun depuis la phase 411
+RENOMMES = ("010232", "030d04", "030d05")           # RICO'S EARRINGS, C-bringer's Right Arm, Delsabre's Left Arm : même code, autre nom
 
 
 @functools.lru_cache(None)
@@ -103,10 +104,23 @@ class Butin258(unittest.TestCase):
         self.assertIn(f"cases vidées : {sorted(lost)}", "\n".join(notes))
         self.assertIn("rares absents de la Ver.2, retirés : []", "\n".join(notes))
 
-    def test_rares_sans_equivalent(self):
-        """gc : les trois rares GC de l'épisode 1 sans équivalent DC sont listés."""
-        _f, notes, _c = loot("gc")
-        self.assertIn(f"cases vidées : {sorted(SANS_DC)}", "\n".join(notes))
+    def test_rares_renommes(self):
+        """gc : les trois rares au nom corrigé par le GC gardent leur code et tombent ; aucune case de l'épisode 1 n'est vidée."""
+        f, notes, code = loot("gc")
+        self.assertIn("cases vidées : []", "\n".join(notes))
+        vus = b"".join(afs(f["ITEMRT.AFS"])[:40])
+        for c in map(bytes.fromhex, RENOMMES):
+            self.assertEqual(code(c), tuple(c))
+            self.assertIn(c, vus)
+
+    def test_classe_photon_drop(self):
+        """Classe d'outil 0x1A (Photon Drop) : poids nul partout dans les tables du disque, non nul dans celles du GC (phase 411)."""
+        def poids(e):
+            return struct.unpack_from("<10H", e, struct.unpack_from("<21I", e, items().rel_root(e, False))[15] + 20 * 0x1A)
+        disk = afs(disque().lire("ITEMPT.AFS"))
+        self.assertEqual({poids(e) for e in disk}, {(0,) * 10})
+        gc = afs(loot("gc")[0]["ITEMPT.AFS"])
+        self.assertEqual([poids(gc[k])[0] for k in range(0, 80, 10)], [15, 20, 50, 80] * 2)
 
 
 if __name__ == "__main__":

@@ -1727,3 +1727,10 @@ Doc : `docs/dc/493-murs-olga-flow.md`. Spec : `specs/333-murs-olga-flow/spec.md`
 - Le carré gris de l'intro était la roche vue à travers les murs absents.
 - Anneaux découpés et compilés comme le tunnel de De Rol Le : combat à 30-31 images/s à quatre, TA 0,668, tas 562 Ko au plus bas.
 - Restent : forme 2 à 21 images/s (déjà avant), rectangle blanc d'une attaque, rochers à voir à l'écran.
+
+## Phase 411 — Butin de l'épisode 1 : trois rares et Photon Drop (2026-12-23)
+
+Doc : `docs/dc/511-butin-ep1-corrige.md`. Spec : `specs/411-butin-ep1/spec.md`.
+- RICO'S EARRINGS, C-bringer's Right Arm, Delsabre's Left Arm : mêmes codes qu'au GC, noms différents. Ils tombent, et prennent la fiche du GC.
+- Classe d'outil 0x1A : Photon Drop dans les deux épisodes. Le disque ne tire jamais cette classe.
+- newserv avait le même défaut dans les deux épisodes : corrigé sur une branche locale, à fusionner.

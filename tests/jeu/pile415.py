@@ -102,8 +102,9 @@ def banque(p):
     p.images(150)
     p.photo("b0")
     depot = (("A", 60), ("DOWN", 30), ("A", 90), ("A", 60), ("DOWN", 30), ("A", 60), ("A", 60))      # « bas » depuis 1 : le plus grand nombre
-    retrait = (("B", 90), ("DOWN", 30), ("A", 60), ("DOWN", 30), ("A", 90), ("A", 60), ("DOWN", 30), ("A", 60), ("A", 90))
-    for nom, suite, voulu in (("depot", depot, (39, 99)), ("retrait", retrait, (99, 39))):
+    retrait = (("B", 90), ("DOWN", 30), ("A", 60), ("DOWN", 30), ("A", 90), ("A", 60), ("DOWN", 30), ("A", 60), ("A", 150))       # 99 : refusé
+    encore = (("A", 60), ("DOWN", 30), ("A", 60), ("DOWN", 30), ("A", 90), ("A", 60), ("LEFT", 30), *[("UP", 20)] * 5, ("A", 60), ("A", 90))      # 51
+    for nom, suite, voulu in (("depot", depot, (39, 99)), ("refus", retrait, (39, 99)), ("retrait", encore, (90, 48))):
         for k, (b, n) in enumerate(suite):
             p.bouton(b, apres=n)
             p.photo(f"{nom}{k}")

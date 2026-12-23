@@ -41,8 +41,7 @@ Vaisseau 1 à 5, Fonds marins 59 à 116, Tour 49.
 
 ## 3. Ce qui est retiré
 
-- **0x85, rais de lumière (`TKomorebi`)** : 6 à 31 par carte dans cinq jungles. La classe existe au DC, pas son modèle dans cette zone
-  (chargeur 8C081A8C). C'est l'écart le plus visible qui reste. Une étape à part est possible.
+- 0x85, rais de lumière (`TKomorebi`) : retirés ici, **portés en phase 355** (doc 465).
 - 0x01, numéros 512 et plus : ils viennent d'un fichier de particules du GC, que le DC n'a pas.
 - 0x07, collisions de brouillard : numéros 68 à 107, la table du DC a 64 entrées, et le brouillard de la phase 354 l'utilise.
 - 0xCD, 0x170, 0x190 au Vaisseau : classes du DC, ressources à charger.

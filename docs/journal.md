@@ -1542,3 +1542,10 @@ Doc : `docs/dc/427-decors.md`. Spec : `specs/307-decors/spec.md`. Demande de la 
 - Le radar ne montre une salle qu'une fois visitée, comme sur GC (comparé dans Dolphin).
 - Tas : 197 Ko libres au pire (q201, étage 16). TA et cadence inchangés. Quêtes identiques à l'octet. Extension : 960 octets.
 - Laissés : rais de lumière (0x85, modèle à charger), brouillards (0x07), poissons et autres classes absentes du DC.
+
+## Phase 355 — Rais de lumière des jungles (2026-12-23)
+
+Doc : `docs/dc/465-rais-de-lumiere.md`. Spec : `specs/355-rais-lumiere/spec.md`. Suite de la phase 307.
+- Objets 0x85 des jungles : constructeur du DC, modèle, échelle et défilement du GC. Teinte mesurée contre Dolphin, même caméra.
+- Piège : `cnk_scroll_uv_by_texture_id` fige le jeu avec un modèle converti (bloc de matière avant la bande).
+- Tas : 195 Ko libres au pire (q216, Jungle Est). TA 0,79. Cadence : −0,6 image en Jungle Est. Extension : 1 024 octets.

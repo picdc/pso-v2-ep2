@@ -3,6 +3,7 @@
 Appelé par tools/dc/zone249.py, une fois toutes les variantes de la zone 0x12 connues. Ne garde que les classes que le DC a et dont
 le modèle est déjà chargé dans la carte ; le reste est compté dans le journal de construction."""
 import collections
+import importlib.util
 import json
 import pathlib
 import struct
@@ -16,8 +17,10 @@ PARTICLE, LIGHT, SOUND, ROOM, RADAR = 0x01, 0x04, 0x06, 0x0E, 0x17
 PARTICLES = {72, 75, 78, 87, 88, 89, 90, 92, 113}
 EVERYWHERE = {PARTICLE, LIGHT, ROOM, RADAR}
 # début du nom de carte -> autres classes : sons 0x4000C et suivants des banques du Temple et du Vaisseau, comme sur GC ;
-# lumières de lentille du Temple ; rochers, herbes, bois, aquariums et moniteurs déjà posés dans ces mêmes cartes
-MORE = {"ruins": {SOUND, 0x1E, 0x1A8}, "space": {SOUND}, "jungle04": {0x209}, "jungle05": {0x208, 0x209, 0x213},
+# lumières de lentille du Temple ; rochers, herbes, bois, aquariums et moniteurs déjà posés dans ces mêmes cartes ;
+# 0x85 : rais de lumière (tools/dc/zone355.py)
+MORE = {"ruins": {SOUND, 0x1E, 0x1A8}, "space": {SOUND}, "jungle02": {0x85}, "jungle03": {0x85},
+        "jungle04": {0x85, 0x209}, "jungle05": {0x85, 0x208, 0x209, 0x213},
         "jungle06": {0x208, 0x209, 0x213}, "jungle07": {0x105}, "seabed": {0x223}}
 
 
@@ -69,6 +72,11 @@ def configure(work, gc, zone154):
     if len(pairs) != len(zone154.LIGHT_ZONES):
         raise SystemExit(f"zone307 : {len(pairs)} cartes, {len(zone154.LIGHT_ZONES)} variantes")
     names, out = files(pathlib.Path(gc), pairs, print)
+    spec = importlib.util.spec_from_file_location("zone355", EP2 / "tools" / "dc" / "zone355.py")
+    zone355 = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(zone355)
+    shafts = lambda n: any(d[i] == zone355.SHAFT and d[i + 1] == 0 for d in [out[f"/PSO/{n.upper()}"]] for i in range(0, len(d), SIZE))
+    zone355.configure(work, zone154, sys.modules["zone163"], zone355.maps_mask(names, shafts))
     work = pathlib.Path(work)
     (work / "decor307_gc.cpp").write_text(source(names), encoding="utf-8")
     p = work / "decor307.json"

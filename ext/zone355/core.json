@@ -1,0 +1,8 @@
+{
+ "name": "zone355",
+ "comment": "Phase 355 (docs/dc/465-rais-de-lumiere.md) : rais de lumière des jungles.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": ["komorebi.cpp"]
+}

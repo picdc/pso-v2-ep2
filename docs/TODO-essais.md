@@ -862,3 +862,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Une quête du Labo jouée en entier (q201 ou q216) : portes et vagues de monstres normales.
 - [ ] Forêt et Cavernes de l'épisode 1 : décors comme avant.
 - [ ] Console : cadence aux Fonds marins et au Temple.
+
+## Rais de lumière des jungles (phase 355, doc 465)
+
+- [ ] **Console** : Jungle Est et Jungle Nord. Les rais sont doux, sans bloc sombre dans le feuillage ; la cadence reste bonne.
+- [ ] Forêt de l'épisode 1, après une jungle : ses rais de lumière sont comme avant.

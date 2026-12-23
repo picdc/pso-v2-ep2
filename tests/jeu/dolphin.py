@@ -59,7 +59,7 @@ SIDevice3 = 0
 SelectedLanguage = 0
 EnableCheats = False
 CPUThread = True
-EmulationSpeed = 0.0
+EmulationSpeed = 1.0
 [Input]
 BackgroundInput = True
 [DSP]

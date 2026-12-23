@@ -1688,3 +1688,6 @@ Doc : `docs/dc/505-guichet-pnj.md`. Spec : `specs/405-guichet-pnj/spec.md`. Déc
 Doc : `docs/dc/490-joueur-sombre.md`. Spec : `specs/330-lampes-ep2/spec.md`.
 - Les lampes posées dans les cartes de l'épisode 2 sont réglées pour le repère du GC (Y et Z opposés). Le DC éclairait le mauvais côté.
 - `ext/lampes330`, un mot (8C0EE074), 96 octets. Direction lue en jeu égale à celle du GC au CCA et à la Montagne.
+- Dolphin du banc bridé à la vitesse réelle (`EmulationSpeed = 1.0`) : sur la carte graphique, la vitesse libre rendait les
+  appuis de manette trop longs en temps de jeu et faisait rater les menus (remarque de Lieux, phase 330). En rendu
+  logiciel, rien ne change : Dolphin reste sous la vitesse réelle.

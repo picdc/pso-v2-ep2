@@ -1652,3 +1652,17 @@ Doc : `docs/dc/500-flowen-elly.md`. Spec : `specs/400-flowen-elly/spec.md`.
 - Douze classes, deux apparences : 24 cas bons. q216 à quatre : équipe chargée.
 - TA, Jungle Nord à quatre : 1,005 au pire (0,979 avec les classes GC, même essai). À voir avec la phase 358.
 - Tas pendant le chargement, q216 à quatre : 0 refus sur quatre arrivées, 100 128 octets au plus bas (87 840 avec les classes GC).
+
+## Phase 403 — Monuments actifs d'emblée, règle 31 (2026-12-23)
+
+Doc : `docs/dc/503-monuments.md`. Spec : `specs/403-monument/spec.md`. Demande de l'utilisateur.
+- `ext/regles403`, un mot (8C0F21B0). Hors ligne seulement. Dernier octet du bloc 8C2B7D40 : il n'en reste plus de libre.
+- Aucun script de quête ne touche les drapeaux 40 à 48. La porte des Ruines reste dans la salle de Vol Opt : on ne saute rien.
+- Flycast : les trois monuments touchés avant Vol Opt, puis Vol Opt vaincu, sceaux levés, Ruines 1 chargées.
+
+## Phase 404 — Étude : recruter un PNJ au guichet de la guilde (2026-12-23)
+
+Doc : `docs/dc/504-recruter-pnj-etude.md`. Spec : `specs/404-recruter-pnj/spec.md`. Aucun code.
+- En ligne : le guichet envoie `$npc N`. Le niveau du joueur se règle chez le client (mot 8C110B74), les stats suivent.
+- Une quête qui commence détruit les PNJ. newserv ne vide jamais `npc_types` : places prises pour rien.
+- Attend l'accord de l'utilisateur.

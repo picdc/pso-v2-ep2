@@ -91,7 +91,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 28 | Limite des matériaux : 250 humains, 150 autres | Objets | 298 | 8C1C93B8 item_test_usage_flags (copie ext179), 8C258C80 TItemObjStatusUp::v42, 8C028EF8 player_can_use_tool | faite (doc 413) |
 | 29 | Réanimation hors quête, sur le terrain : moitié des PV, PT inchangés, 4 difficultés | Objets | 325 | 8C02C998 player_revive_restore_hp, 8C029A04 player_reset_after_reload | faite (doc 444) |
 | 30 | Choc reçu d'un ennemi : 75 % − ETH, tous les joueurs, 300 images, hors ligne | Lieux (prêtée par Objets) | 353 | 8C047E80 (mot 8C048728), 8C046F74 | faite (doc 463) |
-| 31 | (libre) | Objets | | | |
+| 31 | Monuments (Forêt 2, Grottes 2, Mines 2) actifs sans attendre Vol Opt, hors ligne | Objets | 403 | 8C0F213C TOMonumentAncient02_run_task (mot 8C0F21B0) | faite (doc 503) |
 
 ## Limites
 

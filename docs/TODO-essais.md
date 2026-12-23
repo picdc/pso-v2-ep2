@@ -896,3 +896,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
       connaît pas 0x2A peut refuser le disque.
 - [ ] **Console, serveur local** : `$edit npc flowen` puis `$edit npc elly` au salon, « Quit Game », retour, équipe : l'apparence reste
       (doc 500). `$edit npc none` rend la classe.
+
+## Règle 31, monuments (phase 403, doc 503)
+
+- [x] Agent, Flycast : les trois monuments touchés avant Vol Opt, puis sceaux de la porte levés après la victoire.
+- [ ] Console, hors ligne, sauvegarde sans Vol Opt vaincu : toucher les monuments de Forêt 2, Grottes 2 et Mines 2, battre Vol Opt,
+      passer la porte des Ruines à pied sans revenir.

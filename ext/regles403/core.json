@@ -1,0 +1,19 @@
+{
+ "name": "regles403",
+ "comment": "Phase 403 (docs/dc/503-monuments.md) : règle GC 31, monuments actifs sans attendre Vol Opt, hors ligne.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles403.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C0F21B0",
+   "expect": "8C177D48",
+   "target": "ext403_monument_ready",
+   "comment": "TOMonumentAncient02_run_task : quest_flag_get(42), seul appel de la fonction (règle 31)"
+  }
+ ]
+}

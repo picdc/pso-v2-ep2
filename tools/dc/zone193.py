@@ -47,6 +47,7 @@ ENDING_WARP = 0x02BC                                     # TObjAreaWarpEndingJun
 DROPPED = {0x0092}                                       # caisses du GC : modèle absent de la zone 0x12
 MODULE = "ZONE193_CODE"
 FORM_SRC, TUBE_SRC, TUBE_TEX = "boss06_plotfalz_dat.bml", "boss06_tube_dat.bml", "boss06_tube_dat.GVM"
+SECTORS = {0: (8, 1), 2: (8, 2)}                         # modèle du tube : (secteurs, étages) ; docs/dc/493
 FORM_OUT, TUBE_OUT = ["/PSO/ZONE193_OLGA1.BML", "/PSO/ZONE193_OLGA2.BML"], "/PSO/ZONE193_TUBE.BML"
 CAM_TEMPLATE = "PSO/BOSSOP_CAM_INT1.BML"                # BML de caméra du DC, modèle du format
 ADX = ("proto1.adx", "proto2.adx", "HALL.adx")
@@ -117,13 +118,65 @@ def forms(gc, work, say):
     return files
 
 
+def sectors(ob, n, floors):
+    """Couronne du tube : un seul modèle autour de la caméra, jamais hors écran. Rendue en morceaux frères (`n` secteurs
+    d'angle, `floors` étages), chacun avec sa sphère. Les points restent dans le repère de l'anneau : le dessin compilé du DC
+    ignore la position des objets."""
+    import math
+    from convert import gj                              # noqa: E402
+    md, A, cells = ob.model, gj.ATTR_POS, {}
+    if ob.child or ob.sibling or any(ob.pos) or any(ob.ang) or any(x != 1.0 for x in ob.scl):
+        raise SystemExit("tube : objet simple attendu")
+    P = md.values[A]
+
+    def cell(verts):
+        x, y, z = (sum(P[v[A]][i] for v in verts) / len(verts) for i in range(3))
+        return int(math.atan2(z, x) / (2 * math.pi) * n + n) % n, min(floors - 1, max(0, int((y / 800 + 0.5) * floors)))
+    meshes = [(0, me) for me in md.opaque] + [(1, me) for me in md.trans]
+    for i, (_t, me) in enumerate(meshes):
+        for kind, verts in me.prims:
+            q = [P[v[A]] for v in verts]
+            dx, dy, dz = (max(c[k] for c in q) - min(c[k] for c in q) for k in range(3))
+            if kind != 0x90 and max(dx, dz) < 450 and dy < max(450, 808 / floors):
+                cells.setdefault(cell(verts), {}).setdefault(i, ([], []))[0].append((kind, verts))
+                continue
+            for t in gj.prim_triangles(kind, verts):    # fait le tour de l'anneau : triangle par triangle, recousus ensuite
+                cells.setdefault(cell(t), {}).setdefault(i, ([], []))[1].extend(t)
+    out = []
+    for g, by in sorted(cells.items()):
+        m = gj.Model((md.off, g))
+        m.arrays, m.fmts, m.values = md.arrays, getattr(md, "fmts", {}), md.values
+        for i, (strips, loose) in sorted(by.items()):
+            k = gj.Mesh()
+            k.params, k.state = meshes[i][1].params, meshes[i][1].state
+            k.prims = strips + ([(0x90, loose)] if loose else [])
+            (m.trans if meshes[i][0] else m.opaque).append(k)
+        used = [P[v[A]] for me in m.opaque + m.trans for pr in me.prims for v in pr[1]]
+        m.center = tuple((min(q[i] for q in used) + max(q[i] for q in used)) / 2 for i in range(3))
+        m.radius = max(math.dist(q, m.center) for q in used)
+        o = gj.Obj((ob.off, g))
+        o.model, o.flags = m, ob.flags
+        o.pos, o.ang, o.scl = ob.pos, ob.ang, ob.scl
+        out.append(o)
+    for a, b in zip(out, out[1:]):
+        a.sibling = b
+    return out
+
+
 def tube(gc, work, say):
     """Tube du GC, ses textures (GVM) jointes au premier modèle, comme le décor de la phase 172."""
-    from convert import bml, prs                         # noqa: E402
+    from convert import bml, gj, gj2nj, nj, prs          # noqa: E402
     tmp, pvm = work / "conv_tube193.bml", work / "tube193.pvm"
     for src, dst in ((TUBE_SRC, tmp), (TUBE_TEX, pvm)):
         zone152.cli("conv", gc / src, dst, "--log", str(dst) + ".log.json")
     arc, tex = bml.read(tmp.read_bytes(), False), pvm.read_bytes()
+    src = bml.read((gc / TUBE_SRC).read_bytes()).entries
+    for k, cut in SECTORS.items():
+        parts = sectors(gj.read(src[k].payload()).root, *cut)
+        cnk, ptrs = gj2nj.convert_tree(parts[0], gj2nj.Opts(stitch="best"))
+        x = gj2nj._iff("NJCM", cnk) + gj2nj._iff("POF0", nj.pof0_encode(ptrs))
+        arc.entries[k].data, arc.entries[k].dsize = prs.compress(x), len(x)
+        say(f"tube, {src[k].name} : {len(parts)} morceaux, sphères de {max(o.model.radius for o in parts):.0f} au plus")
     for e in arc.entries:
         if e.name.endswith(".gj"):
             e.name = e.name[:-3] + ".nj"

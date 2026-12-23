@@ -113,6 +113,32 @@ void njTranslateEx(Vec3f *v);                                         // 8C38F98
 // @sym 8C38F980 njTranslateEx
 void njCnkSimpleDrawObject(NjObject *o);                              // 8C3B7656
 // @sym 8C3B7656 njCnkSimpleDrawObject
+extern unsigned long _nj_control_3d_flag_, _nj_constant_attr_and_, _nj_constant_attr_or_;   // 8C58C910, 8C58C944, 8C58C948
+// @sym 8C58C910 _nj_control_3d_flag_
+// @sym 8C58C944 _nj_constant_attr_and_
+// @sym 8C58C948 _nj_constant_attr_or_
+void syFree_wrap(void *p);                                            // 8C011EC0
+// @sym 8C011EC0 syFree_wrap
+void njControl3D(unsigned long flag);                                 // 8C399020
+// @sym 8C399020 njControl3D
+void njSetConstantAttr(unsigned long a, unsigned long b);             // 8C399026
+// @sym 8C399026 njSetConstantAttr
+unsigned long njCnkDirectObjectCompileSize(NjObject *o);              // 8C3CE3A0
+// @sym 8C3CE3A0 njCnkDirectObjectCompileSize
+void njCnkDirectObjectCompile(NjObject *o, void *buf);                // 8C3CE036
+// @sym 8C3CE036 njCnkDirectObjectCompile
+struct ClipRect193 { float x, y, w, h; };                             // en tuiles de 32 points
+struct CameraCtrl193 { char _pad_0000[0x90]; Vec3f eye; };
+extern CameraCtrl193 *camera_ctrl;                                    // 8C47F980
+// @sym 8C47F980 camera_ctrl
+long camera_screen_is_custom(void);                                   // 8C0A2FB4
+// @sym 8C0A2FB4 camera_screen_is_custom
+void njUserClipping(long mode, ClipRect193 *rect);                    // 8C38DB9A
+// @sym 8C38DB9A njUserClipping
+void njSetDirectClip(void);                                           // 8C3CE3E0
+// @sym 8C3CE3E0 njSetDirectClip
+void njDirectDrawObject(void *o);                                     // 8C3CEEC2
+// @sym 8C3CEEC2 njDirectDrawObject
 long rand(void);                                                      // 8C12BD28
 // @sym 8C12BD28 rand
 float njSin(long a);                                                  // 8C38BA4C
@@ -163,7 +189,9 @@ static const BmlDesc193 form_bml[2] = {
     { "zone193_olga2.bml", model_names, motion_names, 14, 62 } };
 static const char *const tube_model_names[3] = { "boss06_light01.nj", "boss06_light02.nj", "boss06_tube01.nj" };
 static const BmlDesc193 tube_bml = { "zone193_tube.bml", tube_model_names, 0, 3, 0 };
+#define TUBE_WALL_FAR 2800.0f                      // murs dessinés jusqu'à cette distance ; GC : partout
 static BinModel *tube_model;
+static void *tube_direct[3];                       // les mêmes, compilés (docs/dc/493) ; 0 : dessin ordinaire
 
 static void nothing(void *o) {}
 
@@ -604,16 +632,56 @@ static void tube_render(OlgaTube *t) {             // GC 802B07B4 : trois anneau
     float off = (1.0f - (float)(t->scroll & 0x7FFFF) / 524288.0f) * 800.0f;
     if (tube_model->entry[0].texlist)                   // textures du GVM, jointes au premier modèle (tools/dc/zone193.py)
         njSetTexture(tube_model->entry[0].texlist);
+    if (!camera_screen_is_custom()) {                   // comme De Rol Le : le radar a réduit le cadre du dessin compilé
+        ClipRect193 full = { 0.0f, 0.0f, 20.0f, 15.0f };
+        njUserClipping(2, &full);
+        njSetDirectClip();
+        njUserClipping(0, &full);
+    }
     for (long k = 0; k < 3; k++) {
         static const long order[3] = { 2, 0, 1 };
         BmlEntry *e = &tube_model->entry[order[k]];
+        void *direct = tube_direct[order[k]];
         for (float y = lo - off; y < hi; y += 800.0f) {
             Vec3f v = { 0.0f, y, 0.0f };
+            float far_y = y - camera_ctrl->eye.y;
+            if (order[k] == 2 && (far_y > TUBE_WALL_FAR || far_y < -TUBE_WALL_FAR))
+                continue;                               // au loin, presque noirs : les lumières suffisent
             njPushMatrixEx();
             njTranslateEx(&v);
-            njCnkSimpleDrawObject(e->object);
+            if (direct)
+                njDirectDrawObject(direct);
+            else
+                njCnkSimpleDrawObject(e->object);
             njPopMatrixEx();
         }
+    }
+}
+// Anneaux compilés une fois pour toutes, comme les salles (scene_compile_direct_objects) et le tunnel de De Rol Le.
+// Du début du combat à la salle 2 : la forme 2 a besoin de la place.
+static void tube_compile(void) {
+    unsigned long flag = _nj_control_3d_flag_, attr_and = _nj_constant_attr_and_, attr_or = _nj_constant_attr_or_;
+    if (tube_model == 0 || tube_model->entry[0].texlist == 0)
+        return;
+    njControl3D(8);
+    njSetConstantAttr(0xFFFFFFFF, 0);
+    _nj_control_3d_flag_ &= ~0x400UL;
+    njSetTexture(tube_model->entry[0].texlist);
+    for (long k = 0; k < 3; k++) {
+        NjObject *o = tube_model->entry[k].object;
+        tube_direct[k] = o ? syMalloc_wrap(njCnkDirectObjectCompileSize(o)) : 0;
+        if (tube_direct[k])
+            njCnkDirectObjectCompile(o, tube_direct[k]);
+    }
+    _nj_constant_attr_and_ = attr_and;
+    _nj_constant_attr_or_ = attr_or;
+    _nj_control_3d_flag_ = flag;
+}
+static void tube_direct_free(void) {
+    for (long k = 0; k < 3; k++) {
+        if (tube_direct[k])
+            syFree_wrap(tube_direct[k]);
+        tube_direct[k] = 0;
     }
 }
 static void *tube_dtor(OlgaTube *t, short del) {
@@ -621,6 +689,7 @@ static void *tube_dtor(OlgaTube *t, short del) {
         OlgaPlot *p = (OlgaPlot *)t->plot;
         if (p && p->tube == t)
             p->tube = 0;
+        tube_direct_free();
         TObject_dtor(t, 0);
         if (del > 0)
             THeap_heap_free(obj_heap, t);
@@ -637,6 +706,8 @@ OlgaTube *ext193_tube_create(void *plot) {
     t->o.size = sizeof(OlgaTube);
     t->mode = t->count = t->speed = t->scroll = 0;
     t->plot = plot;
+    tube_direct_free();
+    tube_compile();
     return t;
 }
 
@@ -676,6 +747,7 @@ void ext193_release_assets(void) {
     ext193c_release_assets();
     ext193b_release_assets();
     ext193a_release_assets();
+    tube_direct_free();
     if (tube_model)
         TBinModel_release(tube_model, 1);
     tube_model = 0;

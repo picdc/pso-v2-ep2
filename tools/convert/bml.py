@@ -89,6 +89,9 @@ def _read(data, be, align_override):
 def write(arc, be=False):
     e = '>' if be else '<'
     n = len(arc.entries)
+    if any(ent.tex for ent in arc.entries) and not arc.flags[1]:
+        # sans ce drapeau, le jeu lit le bloc de textures à la place du modèle suivant (docs/dc/493)
+        arc.flags = arc.flags[:1] + b'\x01' + arc.flags[2:]
     out = bytearray(align(0x40 + 0x40 * n, 0x800))
     struct.pack_into(e + 'II', out, 0, arc.head0, n)
     out[8:12] = arc.flags

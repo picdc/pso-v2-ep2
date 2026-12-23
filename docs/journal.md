@@ -1719,3 +1719,11 @@ Doc : `docs/dc/509-berill-photon.md`. Spec : `specs/409-berill-photon/spec.md`.
 Doc : `docs/dc/492-ciel-barba-ray.md`. Spec : `specs/332-ciel-barba-ray/spec.md`.
 - Les calottes du ciel se voient de l'intérieur ; le GC les dessine sans trier les faces, le DC les jetait. Converties à deux faces.
 - TA à quatre : 0,467 -> 0,471. Aucun code, aucune mémoire en plus.
+
+## Phase 333 — Murs du puits d'Olga Flow (2026-12-23)
+
+Doc : `docs/dc/493-murs-olga-flow.md`. Spec : `specs/333-murs-olga-flow/spec.md`.
+- Un BML avec textures doit avoir l'octet 9 à 1 : sans lui, seul le premier modèle se charge. Tube et rochers corrigés par `bml.write`.
+- Le carré gris de l'intro était la roche vue à travers les murs absents.
+- Anneaux découpés et compilés comme le tunnel de De Rol Le : combat à 30-31 images/s à quatre, TA 0,668, tas 562 Ko au plus bas.
+- Restent : forme 2 à 21 images/s (déjà avant), rectangle blanc d'une attaque, rochers à voir à l'écran.

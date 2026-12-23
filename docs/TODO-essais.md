@@ -874,3 +874,15 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
       les trous et les ralentissements.
       Image : `../scratch/p356/gdi/disc.gdi/disc.gdi`.
 - [ ] **Console**, Gol Dragon : aucune plaque noire au sol (doc 467).
+
+## Test global DC contre GC (phase 390, doc 480)
+
+- [ ] **Console**, arène d'Olga Flow : voit-on les murs du puits, ou du noir avec des points (Flycast) ? Un carré gris autour d'Olga pendant l'intro ?
+- [ ] **Console**, arène de Barba Ray : le ciel orangé est-il là (noir dans Flycast) ?
+- [ ] **Console**, CCA, Jungle Nord, Montagne, Côte : le personnage est-il éclairé normalement, ou presque noir (Flycast) ?
+- [ ] CCA, salle d'arrivée : structure orange en haut à gauche, comme sur GC ?
+- [ ] Fonds marins : voyants des portes (quatre verts sur DC, deux barres cyan sur GC) ; la porte s'ouvre-t-elle normalement ?
+- [ ] Côte : écran du terminal (gris sur DC, vert sur GC).
+- [ ] Couleur d'un mag recopié du GC (rouge au lieu de vert).
+- [ ] Sons : Temple, Vaisseau, jungles, Fonds marins, arènes ; rien n'a pu être écouté dans les émulateurs.
+- [ ] Cadence sur console : Fonds marins bas (tas le plus bas, 261 Ko), Labo et Vaisseau Alpha (TA 0,75).

@@ -97,11 +97,17 @@ class Partie:
         env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE")}
         env |= dict(DISPLAY=self.ecran, SDL_VIDEODRIVER="x11", SDL_VIDEO_DRIVER="x11", SDL_AUDIODRIVER="dummy",
                     SDL_AUDIO_DRIVER="dummy", SDL_JOYSTICK_HIDAPI="0", GDK_BACKEND="x11", LD_LIBRARY_PATH=str(F / "lib"),
-                    LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2", XDG_CONFIG_HOME=str(self.d / "config"),
+                    XDG_CONFIG_HOME=str(self.d / "config"),
                     XDG_DATA_HOME=str(self.d / "data"), XDG_CACHE_HOME=str(self.d / "cache"), PSO_PONT=str(self.d / "pont"))
+        # Phase 391 : rendu sur la carte graphique par VirtualGL (EGL), s'il est présent ; PSO_FLYCAST_GPU=0 garde llvmpipe.
+        gpu = []
+        if os.environ.get("PSO_FLYCAST_GPU", "1") != "0" and shutil.which("vglrun"):
+            gpu = ["vglrun", "-d", "egl"]
+        else:
+            env |= dict(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
         self.vite = vite
-        self.p = subprocess.Popen([*lancer, "/usr/bin/flycast", str(pathlib.Path(gdi).resolve())], env=env, stdout=self.log,
-                                  stderr=subprocess.STDOUT)
+        self.p = subprocess.Popen([*lancer, *gpu, "/usr/bin/flycast", str(pathlib.Path(gdi).resolve())], env=env,
+                                  stdout=self.log, stderr=subprocess.STDOUT)
 
     @staticmethod
     def serveur(src, d, patch=None):

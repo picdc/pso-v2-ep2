@@ -16,6 +16,7 @@ Manette : backend « Pipe » de Dolphin, tube nommé Pipes/pad1 créé avant le 
 import json
 import os
 import pathlib
+import shutil
 import signal
 import socket
 import struct
@@ -367,9 +368,16 @@ class Console:
         self._lancer("xvfb", self.entrer(["Xvfb", self.ecran, "-screen", "0", "1024x768x24", "-nolisten", "tcp"]))
         time.sleep(1.5)
         env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE")}
-        env |= dict(DISPLAY=self.ecran, QT_QPA_PLATFORM="xcb", LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
-        self._lancer("dolphin", self.entrer(["taskset", "-c", coeurs, "dolphin-emu", "-u", str(self.u), "-b", "-v", "OGL",
-                                             "-e", str(iso)]), env)
+        env |= dict(DISPLAY=self.ecran, QT_QPA_PLATFORM="xcb")
+        # Phase 391 : rendu sur la carte graphique par VirtualGL (EGL, sans serveur X sur la carte), si présent.
+        # PSO_DOLPHIN_GPU=0 garde le rendu logiciel (llvmpipe).
+        gpu = []
+        if os.environ.get("PSO_DOLPHIN_GPU", "1") != "0" and shutil.which("vglrun"):
+            gpu = ["vglrun", "-d", "egl"]
+        else:
+            env |= dict(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
+        self._lancer("dolphin", self.entrer(["taskset", "-c", coeurs, *gpu, "dolphin-emu", "-u", str(self.u), "-b",
+                                             "-v", "OGL", "-e", str(iso)]), env)
         self.verrou.write_text(str(self.pids["dolphin"]))
         self._lancer("relais", self.entrer([sys.executable, "-I", str(ICI / "dolphin.py"), "relais", str(self.etat)]))
         sock = self.etat / "gdb.sock"

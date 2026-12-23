@@ -190,3 +190,5 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Apparences spéciales exclusives au GC (demande de l'utilisateur, 2026-12-23) : étudier si on peut les porter, si la place
   le permet. Objets, après les classes (376). Étude d'abord : liste GC contre DC (modèles 9 à 13 du DC, `9 + extra_model`),
   comment on les obtient, taille des modèles et textures contre la tranche par joueur (0x9500), VRAM, extension, disque, newserv.
+- Numéro de disque (2026-12-23, décision de l'utilisateur) : l'image commune annonce toujours 0x2A (V2.5), même sans les
+  classes GC. Un serveur qui ne connaît pas 0x2A peut refuser le disque. Objets, après la 376.

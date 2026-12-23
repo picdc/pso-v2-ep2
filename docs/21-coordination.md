@@ -211,3 +211,10 @@ Inventaire d'Objets : 324 des 327 codes du doc 17 couverts ; restent AMORE ROSE,
 - Lot B, décision de l'utilisateur : Heart Key en boutique d'outils (un arrivage sur 30), code neuf, 6 combinaisons du GC ; AMORE ROSE.
 - Lot C, décision de l'utilisateur : étude seulement de Gallon's Shop (q204), rapport avant tout code.
 - De côté : descellement de SEALED J-SWORD, finitions d'armes (MAHU, projectiles, pièces mobiles).
+
+## Gallon's Shop en ligne (étude 414, 2026-12-23)
+
+Décisions de l'utilisateur : quêtes q204 (459), q223 (479), q224 (480) servies en ligne par newserv à la V2.5 ; pile de 99 du GC ;
+conditions du GC via les deux Tours ; Photon Sphere au dernier palier ; conversion sans retour des photons acceptée, avec copie de
+la carte mémoire avant. Ordre (Objets, phases 415 et suivantes) : pile de 99, compteurs et q223, q204, puis q224.
+Lieux : carte map_seabed01_02 après ses défauts en cours, pour q224.

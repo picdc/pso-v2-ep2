@@ -1682,3 +1682,9 @@ Doc : `docs/dc/505-guichet-pnj.md`. Spec : `specs/405-guichet-pnj/spec.md`. Déc
 - Défaut trouvé : un PNJ resté loin bloquait les quêtes au Labo. Les PNJ ne comptent plus dans « membres prêts ».
 - newserv local `cba4b098`, jamais poussé : places des PNJ libérées au début d'une quête.
 - Flycast : Pioneer 2 et Labo, bons.
+
+## Phase 330 — Joueur sombre dans l'épisode 2 (2026-12-23)
+
+Doc : `docs/dc/490-joueur-sombre.md`. Spec : `specs/330-lampes-ep2/spec.md`.
+- Les lampes posées dans les cartes de l'épisode 2 sont réglées pour le repère du GC (Y et Z opposés). Le DC éclairait le mauvais côté.
+- `ext/lampes330`, un mot (8C0EE074), 96 octets. Direction lue en jeu égale à celle du GC au CCA et à la Montagne.

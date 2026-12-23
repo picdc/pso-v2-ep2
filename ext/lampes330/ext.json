@@ -1,0 +1,19 @@
+{
+ "name": "lampes330",
+ "comment": "Phase 330 (docs/dc/490-joueur-sombre.md) : zone 0x12, direction des lampes posées dans le repère du DC.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "lampes330.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C0EE074",
+   "expect": "8C388570",
+   "target": "ext330_lamp_direction",
+   "comment": "littéral de njUnitVector dans TObjLight_run_task"
+  }
+ ]
+}

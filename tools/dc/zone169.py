@@ -98,6 +98,7 @@ def configure(work, gc=None):
     zone168.configure(work, gc)
     zone154.INCLUDES.append(EXT / "core.json")
     zone154.INCLUDES.append(EP2 / "ext" / "zone354" / "core.json")     # phase 354 : décor coupé à 800, brouillard
+    zone154.INCLUDES.append(EP2 / "ext" / "lampes330" / "core.json")   # phase 330 : lampes de l'épisode 2 dans le repère du DC
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + CREATE
     zone152.OBJECTS.update({FOG: (FOG, fog_rule), ICON: (ICON, "keep"), DOOR: (DOOR, "keep")})
     zone154.EDIT_MAP = cull

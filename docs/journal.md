@@ -1790,3 +1790,11 @@ Doc : `docs/dc/516-compteurs-east-tower.md`. Spec : `specs/416-compteurs-q223/sp
 - Première quête servie par newserv à la V2.5 : numéro 9223, hors de l'image. Le guichet en ligne du Labo la propose et la lance.
 - Fin de la Tour : le script attend un joueur **qui court** (`get_player_state` = 3) après la mort de l'Epsilon. C'est ainsi au GC.
 - `$qcall` de newserv (commande AB) déconnecte un client Dreamcast : ne pas s'en servir.
+
+## Phase 336 — Portes des Fonds marins (2026-12-23)
+
+Doc : `docs/dc/496-portes-fonds-marins.md`. Spec : `specs/336-portes-fonds-marins/spec.md`.
+- Les Fonds marins avaient la porte du Temple : les deux portes du GC (épaisse, fine) la remplacent, avec leurs lampes et leur son.
+- Épaisse ou fine se déduit de la place dans la salle : placements et quêtes inchangés.
+- L'ancien son était celui du Mericarol.
+- Onze portes en vue aux pires points : une seule face dessinée, et une image au-delà de 250 unités, pour rester sous 0,9 de TA.

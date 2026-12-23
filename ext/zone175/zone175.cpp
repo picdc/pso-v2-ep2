@@ -276,7 +276,10 @@ static void *door_dtor(Door175 *e, short del) {
 
 // param4 = premier interrupteur (au-delà de 0x100 : toujours fermée ; négatif : libre), param5 = leur nombre ;
 // param6 négatif : reste ouverte une fois ouverte (sur GC, seulement en quête : c'est toujours le cas ici).
+void *(*ext175_door_create_other)(void *rec);            // phase 336 : portes des Fonds marins, posées par ext/doors336 le temps d'y être
 void *ext175_door_create(void *rec) {
+    if (ext175_door_create_other)
+        return ext175_door_create_other(rec);
     Door175 *e = door_model ? (Door175 *)THeap_heap_alloc(obj_heap, sizeof(Door175)) : 0;
     if (e == 0)
         return 0;
@@ -329,7 +332,6 @@ static void door_load(long space) {
 
 static void door_load_assets(void) { door_load(0); }
 void ext175_space_door_load_assets(void) { door_load(1); }
-void ext175_temple_door_load_assets(void) { door_load(0); }   // phase 199 : aussi dans les Fonds marins
 
 void ext175_door_release_assets(void) {
     if (door_texture) {

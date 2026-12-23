@@ -1,7 +1,7 @@
 // Phase 199 (docs/dc/319-fonds-marins.md) : les Fonds marins du GC (haut et bas), variantes 19 à 22 de la zone 0x12, étages 10
 // et 11 du jeu libre de l'épisode 2.
 //
-//   - init et libération propres aux Fonds marins : archive gsl_seabed.gsl (objets de la jungle, porte du Temple, aquarium de
+//   - init et libération propres aux Fonds marins : archive gsl_seabed.gsl (objets de la jungle, portes de la phase 336, aquarium de
 //     la Tour), sons de la Tour, fiches de combat de l'épisode II, lumière des zones GC 0x1C et 0x1D ;
 //   - ennemis déjà portés dans la zone 0x12 : Delbiter, Recobox ; musique W_N.adx ; drapeaux « atteint » du GC (0x54, 0x55).
 // Ailleurs : l'init de la phase 193 (et, sous elle, celles des phases précédentes).
@@ -35,8 +35,8 @@ long ext166_variant(void);
 void ext193_area_init(void);
 void ext193_area_release(void);
 void ext175_battle_params(void);
-void ext175_temple_door_load_assets(void);
-void ext175_door_release_assets(void);
+void ext336_doors_load_assets(void);
+void ext336_doors_release_assets(void);
 void ext184_tank_load_assets(void);
 void ext184_tank_release_assets(void);
 extern const unsigned long *const ext152_light;
@@ -57,7 +57,7 @@ PAIR199(ext184a_delbiter) PAIR199(ext184b_recobox) PAIR199(common199) PAIR199(pr
 
 #define ROW199(n) { n##_load_assets, n##_release_assets }
 static const AE199 seabed_objects[] = {
-    { ext175_temple_door_load_assets, ext175_door_release_assets }, { ext184_tank_load_assets, ext184_tank_release_assets },
+    { ext336_doors_load_assets, ext336_doors_release_assets }, { ext184_tank_load_assets, ext184_tank_release_assets },
 };
 static const AE199 seabed_enemies[] = {
     ROW199(common199), ROW199(probe199), ROW199(ext184a_delbiter), ROW199(ext184b_recobox),

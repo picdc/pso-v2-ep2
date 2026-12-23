@@ -122,6 +122,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(p)
     if gc:
         zone154.EDIT_MLT = sounds(zone154.EDIT_MLT)
+        zone154.EDIT_MLT = zone199.doors336.sounds(zone154.EDIT_MLT, zone154, zone167, zone184.SE_OUT)      # phase 336
         zone154.EXTRA_MODELS = models(zone154.EXTRA_MODELS)
 
 

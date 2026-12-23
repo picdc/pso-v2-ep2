@@ -31,6 +31,7 @@ zone197 = _load("zone197")
 zone154, zone161, zone190 = zone197.zone154, zone197.zone161, zone197.zone190
 zone184, zone175, zone152, zone167, zone169 = (_load("zone184"), _load("zone175"), _load("zone152"), _load("zone167"),
                                                _load("zone169"))
+doors336 = _load("doors336")
 
 EXT = EP2 / "ext" / "zone199"
 PLACE = "Fonds marins"
@@ -115,7 +116,9 @@ def zone_set(base):
 def archive(gc, iso, work, say):
     from convert import gsl                              # noqa: E402
     data = zone175.archive(gc, iso, work, say, ME)
-    ents = gsl.read(data) + [gsl.GslEntry(zone184.TANK_DC, zone184.tank(gc, work, say))]
+    ents = [e for e in gsl.read(data) if e.name not in (DOOR_DC, GREEN_DC)]             # phase 336 : ses propres portes
+    ents += [gsl.GslEntry(zone184.TANK_DC, zone184.tank(gc, work, say))]
+    ents += [gsl.GslEntry(n, d) for n, d in doors336.files(gc, work, say).items()]
     out = gsl.write(ents)
     say(f"archive : {GSL_OUT} {len(ents)} fichiers, {len(out)} octets (avec l'aquarium)")
     return out
@@ -147,6 +150,7 @@ def configure(work, gc=None):
     zone190.zone_set = zone_set(zone190.zone_set)
     zone154.ZONE_WORDS["area_table"].update({"1": "&ext199_area_init", "2": "&ext199_area_release"})
     zone154.INCLUDES.append(EXT / "core.json")
+    zone154.INCLUDES.append(EP2 / "ext" / "doors336" / "core.json")    # phase 336 : portes des Fonds marins
     if gc:
         zone154.EXTRA_MODELS = models(zone154.EXTRA_MODELS)
 

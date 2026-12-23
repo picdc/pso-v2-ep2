@@ -1637,3 +1637,9 @@ Doc : `docs/dc/478-version-0x2a.md`. Spec : `specs/378-version-0x2a/spec.md`. D�
 - `ext/version378`, dans toutes les images de `image260`. Essai à trois consoles bon, sans écriture en mémoire.
 - Un serveur qui ne connaît pas 0x2A peut refuser le disque. Une image sans classes GC reçoit quand même les classes 9 à 11 :
   `ext/repli378` les y ramène à HUcast, FOnewm et RAmar.
+
+## Phase 379 — Étude des apparences spéciales du GC (2026-12-23)
+
+Doc : `docs/dc/479-apparences-speciales-etude.md`. Spec : `specs/379-apparences-speciales/spec.md`. Aucun code.
+- Deux seulement manquent à la Ver.2 : Flowen (5) et Elly (6). Elles tiennent dans la tranche par joueur.
+- Des deux côtés, elles ne s'affichent qu'en ligne, sur une fiche marquée ; seul un serveur les donne. À décider : comment les offrir.

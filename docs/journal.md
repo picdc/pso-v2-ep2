@@ -1586,3 +1586,13 @@ Doc : `docs/dc/473-classes-gc-modeles.md`. Spec : `specs/373-classes-gc-modeles/
 - `/PSO/EP2` était plein : 448 places.
 - TA à quatre joueurs en Jungle Nord : 0,96, avec ou sans les classes GC. Tas : 805 Ko libres au plus bas.
 - Extension : 33 632 octets de plus, marge 48 032.
+
+## Phase 390 — Test global de l'image commune, DC contre GC (2026-12-23)
+
+Doc : `docs/dc/480-test-global-dc-gc.md`. Spec : `specs/390-test-global/spec.md`. Demande de l'utilisateur. Aucun code de jeu.
+- Image de master 6828eee. 23 arrêts (16 Ep2, 6 Ep1, Ultimate) dans Flycast et Dolphin : même étage, même variante, même endroit.
+- Aucune panne. Monstres et fiches identiques au GC, Normal et Ultimate. Sauvegarde 296, en ligne Ep2, quête q201 : bons.
+- Écarts : murs d'Olga Flow absents, ciel de Barba Ray noir, joueur sombre en plein air Ep2, décor du CCA, portes des Fonds marins,
+  terminal de la Côte, couleur du mag.
+- Planche contact, film côte à côte de 7 min 50, une vidéo par arrêt : `../scratch/p390/`.
+- Outils de test : `tests/jeu/tour390.py`, `quete390.py`, `console390.py`.

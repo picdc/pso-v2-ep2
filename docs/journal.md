@@ -1673,3 +1673,12 @@ Doc : `docs/dc/468-vue-quatre.md`. Spec : `specs/358-vue-quatre/spec.md`.
 - Jungle Nord à 590, Jungle Est à 600, Vaisseau à 1400, Fonds marins à 520 et 540. La construction refuse une carte au-delà de sa limite.
 - Les sondes 316 à 355 ne tournaient pas la caméra : leurs maxima étaient trop bas. Mesures refaites à quatre sur toutes les cartes.
 - Tout est sous 0,9 sauf un coin de la Jungle Est : 0,961, sans débordement. La distance n'y change presque rien.
+
+## Phases 405 à 407 — Recruter un PNJ au guichet de la guilde, en ligne (2026-12-23)
+
+Doc : `docs/dc/505-guichet-pnj.md`. Spec : `specs/405-guichet-pnj/spec.md`. Décisions de l'utilisateur : doc 504 §12.
+- `ext/guichet406` : « Quests / Recruit a partner », neuf PNJ, aussi pendant une quête. Le guichet envoie `$npc N`.
+- PNJ au niveau du joueur (`--guichet-niveau modele` pour l'autre choix), posé derrière lui.
+- Défaut trouvé : un PNJ resté loin bloquait les quêtes au Labo. Les PNJ ne comptent plus dans « membres prêts ».
+- newserv local `cba4b098`, jamais poussé : places des PNJ libérées au début d'une quête.
+- Flycast : Pioneer 2 et Labo, bons.

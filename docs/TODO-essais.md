@@ -909,3 +909,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Jungles Nord et Est : le brouillard, plein à 590 et 600, gêne-t-il en jeu ?
 - [ ] **Console**, image avec le témoin (`--temoin-ta`), Jungle Est (7:4), quatre personnages devant la caméra, en (700, 16, −500), vers la
       cascade (angle 6/8) : noter la ligne `TA`. Morceaux d'image manquants ? Estimé à 0,96.
+
+## Recruter un PNJ au guichet (phases 405 à 407, doc 505)
+
+- [x] Agent, Flycast, en ligne : trois PNJ, équipe pleine, étage 1 et retour, liste des quêtes, recrutement en quête ; Pioneer 2 et Labo.
+- [ ] **Console, serveur local** (newserv `cba4b098`), seul : guichet, « Recruit a partner », trois PNJ, un vrai combat. Force au niveau du
+      joueur, cadence dans les jungles.
+- [ ] À deux humains : le guichet refuse. Un humain qui rejoint une équipe avec PNJ : que voit-il ?

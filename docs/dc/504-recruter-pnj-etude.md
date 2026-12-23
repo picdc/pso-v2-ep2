@@ -43,9 +43,10 @@ Il ne met pas `npc_types` à jour.
 **Quand un humain rejoint** : chaque client n'envoie que son propre personnage (8C01B1AC). Le PNJ reste donc invisible pour lui.
 S'il prend la place d'un PNJ, ce PNJ est effacé chez le meneur (8C019F50). C'est ainsi aujourd'hui avec `$npc` ; lu, pas essayé.
 
-**Défaut trouvé dans le serveur** : `npc_types` n'est jamais remis à zéro. Après une quête, les PNJ ont disparu du jeu, mais leurs places
-restent prises : `$npc` finit par répondre « No free NPC slots ». À corriger dans newserv local : vider la liste au début et à la fin
-d'une quête, et quand un humain prend la place. Ce défaut existe déjà, avec ou sans guichet.
+**Défaut trouvé dans le serveur** : `npc_types` n'est jamais remis à zéro dans une partie. Quand une quête commence, les PNJ ont disparu
+du jeu, mais leurs places restent prises : `$npc` peut répondre « No free NPC slots ». À corriger dans newserv local : vider la liste au
+début d'une quête, et quand un humain prend la place. En fin de quête, l'équipe quitte la partie (8C115DB8) : rien à faire.
+Ce défaut existe déjà, avec ou sans guichet. _(Corrigé le 2026-12-23 : la première version disait « début et fin de quête ».)_
 
 ## 4. Au guichet
 
@@ -134,7 +135,7 @@ Les places de la quête sont à éviter par notre code : le serveur n'est pas l�
 
 | Lot | Contenu |
 |---|---|
-| 1 | newserv local : vider `npc_types` au début et à la fin d'une quête. Corrige aussi `$npc` au clavier |
+| 1 | newserv local : vider `npc_types` au début d'une quête, et quand un humain prend la place. Corrige aussi `$npc` au clavier |
 | 2 | Menu au guichet en ligne, hors quête : liste, description, équipe pleine, envoi de `$npc` |
 | 3 | Niveau du joueur, et son option |
 | 4 | Le même menu pendant une quête |
@@ -155,3 +156,8 @@ Les places de la quête sont à éviter par notre code : le serveur n'est pas l�
 - L'effet d'un PNJ recruté sur les quêtes qui créent les leurs.
 - La force réelle d'un PNJ de niveau 200 avec une arme de base.
 - Le coût d'extension est une estimation.
+
+## 12. Décisions de l'utilisateur (2026-12-23)
+
+Petit menu d'abord ; recrutement aussi en quête ; liste du §6 telle quelle ; refus du serveur gardé à plusieurs humains (à étudier
+après) ; niveau du joueur par défaut, option pour celui du modèle. Suite : [doc 505](505-guichet-pnj.md).

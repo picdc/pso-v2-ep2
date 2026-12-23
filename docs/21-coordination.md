@@ -201,3 +201,5 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
 - Recrutement de PNJ, décisions de l'utilisateur sur le doc 504 (2026-12-23) : petit menu « Quests / Recruit a partner » ;
   recrutement aussi en quête ; liste du §6 (9 PNJ, un par classe) ; refus du serveur à plusieurs humains gardé pour
   l'instant. Coordination : correction de newserv local (`npc_types` vidé en début et fin de quête). Objets, phases 405 et suivantes.
+- Recrutement hors ligne (2026-12-23, décision de l'utilisateur) : pas pendant une quête pour l'instant. Plus tard, après
+  analyse des quêtes qui créent leurs équipiers (quatre créations à détourner, doc 508).

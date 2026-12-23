@@ -1734,3 +1734,10 @@ Doc : `docs/dc/511-butin-ep1-corrige.md`. Spec : `specs/411-butin-ep1/spec.md`.
 - RICO'S EARRINGS, C-bringer's Right Arm, Delsabre's Left Arm : mêmes codes qu'au GC, noms différents. Ils tombent, et prennent la fiche du GC.
 - Classe d'outil 0x1A : Photon Drop dans les deux épisodes. Le disque ne tire jamais cette classe.
 - newserv avait le même défaut dans les deux épisodes : corrigé sur une branche locale, à fusionner.
+
+## Phase 412 — Heart Key et AMORE ROSE (2026-12-23)
+
+Doc : `docs/dc/512-heart-key.md`. Spec : `specs/412-heart-key/spec.md`.
+- Heart Key (030E6A) : boutique d'outils, une fois sur 31 ; six combinaisons du GC (172 en tout).
+- AMORE ROSE (00051A) : modèle du GC, lancée comme MAHU ; de retour dans l'Easter Egg (7/100). Plus aucun cadeau du GC ne manque.
+- Flycast : trois combinaisons par le menu, la rose sur deux classes.

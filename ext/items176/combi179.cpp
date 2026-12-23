@@ -48,8 +48,8 @@ extern long shop_tool_count;                                            // 8C4EC
 // @sym 8C4ECC20 shop_tool_list
 // @sym 8C4ECD88 shop_tool_count
 
-enum { COMBIS = 166, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
-       TOOLS2_FIRST = 0x5C, TOOLS2 = 14, XMAS = 0x67, BERILL_PHOTON = 0x69, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
+enum { COMBIS = 172, TOOLS = 29, TOOL_FIRST = 0x25, GIFT_FIRST = 0x2A, GIFT_LAST = 0x2C,
+       TOOLS2_FIRST = 0x5C, TOOLS2 = 15, XMAS = 0x67, SOLD2 = 2, SOLD2_FIRST = 0x69, TOOL_LIST = 18, NONE = 0xFF, VTABLE = 45, USE = 44 };
 
 static const Combi179 combis[COMBIS] = {
     { 0x69, { 0x00, 0x03, 0x0C }, { 0x00, 0x03, 0x0E }, 255, 255 },   // Berill Photon : S-BERILL'S HANDS #0 -> #1 (phase 409)
@@ -82,6 +82,12 @@ static const Combi179 combis[COMBIS] = {
     { 0x41, { 0x01, 0x01, 0x20 }, { 0x01, 0x01, 0x21 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:De Rol -> PARASITE WEAR:Nelgal
     { 0x41, { 0x01, 0x01, 0x21 }, { 0x01, 0x01, 0x22 }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:Nelgal -> PARASITE WEAR:Vajulla
     { 0x41, { 0x01, 0x01, 0x22 }, { 0x01, 0x01, 0x2F }, 255, 255 },   // Parasitic cell Type D : PARASITE WEAR:Vajulla -> VIRUS ARMOR:Lafuteria
+    { 0x6A, { 0x00, 0x0C, 0x00 }, { 0x00, 0x24, 0x00 }, 15, 100 },   // Heart Key : Wand -> MAGICAL PIECE (phase 412)
+    { 0x6A, { 0x00, 0x0C, 0x01 }, { 0x00, 0x24, 0x00 }, 15, 110 },   // Heart Key : Staff -> MAGICAL PIECE (phase 412)
+    { 0x6A, { 0x00, 0x0C, 0x02 }, { 0x00, 0x24, 0x00 }, 10, 120 },   // Heart Key : Baton -> MAGICAL PIECE (phase 412)
+    { 0x6A, { 0x00, 0x0C, 0x03 }, { 0x00, 0x24, 0x00 }, 10, 130 },   // Heart Key : Scepter -> MAGICAL PIECE (phase 412)
+    { 0x6A, { 0x01, 0x01, 0x1C }, { 0x01, 0x01, 0x2D }, 255, 255 },   // Heart Key : SPIRIT GARMENT -> LOVE HEART (phase 412)
+    { 0x6A, { 0x01, 0x02, 0x15 }, { 0x01, 0x02, 0x2A }, 255, 255 },   // Heart Key : INVISIBLE GUARD -> SAFETY HEART (phase 412)
     { 0x25, { 0x00, 0x0A, 0x00 }, { 0x00, 0x4F, 0x00 }, 55, 100 },      // magic rock "Moola" : Cane -> SUMMIT MOON
     { 0x25, { 0x00, 0x0A, 0x01 }, { 0x00, 0x4F, 0x00 }, 40, 110 },      // magic rock "Moola" : Stick -> SUMMIT MOON
     { 0x25, { 0x00, 0x0A, 0x02 }, { 0x00, 0x4F, 0x00 }, 25, 120 },      // magic rock "Moola" : Mace -> SUMMIT MOON
@@ -229,7 +235,7 @@ static long is_gift(ItemData *d) { return (d->b2 >= GIFT_FIRST && d->b2 <= GIFT_
 
 static long is_tool(ItemData *d) {
     return d->type == 3 && d->group == 0x0E && ((d->b2 >= TOOL_FIRST && d->b2 < TOOL_FIRST + TOOLS) ||
-                                                (d->b2 >= TOOLS2_FIRST && d->b2 < TOOLS2_FIRST + TOOLS2));   // cellules de mag, Christmas Present (208), gène Flow (211), Berill Photon (409)
+                                                (d->b2 >= TOOLS2_FIRST && d->b2 < TOOLS2_FIRST + TOOLS2));   // cellules de mag, Christmas Present (208), gène Flow (211), Berill Photon (409), Heart Key (412)
 }
 
 // L'entrée qui s'applique, et la pièce équipée dans « piece ». Comme sur GC : une seule pièce équipée doit aller avec l'outil.
@@ -347,12 +353,12 @@ static unsigned long arrivals;
 
 extern "C" void ext179_sell_tool(void) {
     ItemData *d;
-    unsigned long k = arrivals++ % (TOOLS + 1);
+    unsigned long k = arrivals++ % (TOOLS + SOLD2);
     if (shop_tool_count > TOOL_LIST - 1)
         shop_tool_count = TOOL_LIST - 1;
     d = &shop_tool_list[shop_tool_count++];
     ItemData_clear(d);
     d->type = 3;
     d->group = 0x0E;
-    d->b2 = k < TOOLS ? TOOL_FIRST + k : BERILL_PHOTON;
+    d->b2 = k < TOOLS ? TOOL_FIRST + k : SOLD2_FIRST + k - TOOLS;           // Berill Photon, Heart Key
 }

@@ -35,13 +35,15 @@ extern long local_slot;                                                 // 8C428
 // @sym 8C12BD28 rand
 // @sym 8C428D48 local_slot
 
-enum { GIFTS = 25, ADDSLOT = 0x2A, ARMOR = 2, MAX_SLOTS = 4, BAG = 30 };
+enum { GIFTS = 26, ADDSLOT = 0x2A, ARMOR = 2, MAX_SLOTS = 4, BAG = 30 };
 
+// 2B : Easter Egg (avec AMORE ROSE, 00 05 1A, depuis la phase 412) ; 2C : Jack-O'-Lantern ; 67 : Christmas Present
 static const Gift185 gifts[GIFTS] = {
     { 0x2B, 0x00, 0x0F, 0x03, 14 },
     { 0x2B, 0x00, 0x37, 0x00, 13 },
     { 0x2B, 0x00, 0x47, 0x00, 11 },
     { 0x2B, 0x00, 0x31, 0x00, 11 },
+    { 0x2B, 0x00, 0x05, 0x1A, 7 },
     { 0x2B, 0x00, 0x55, 0x00, 11 },
     { 0x2B, 0x00, 0x4A, 0x00, 11 },
     { 0x2B, 0x00, 0x5F, 0x00, 11 },

@@ -38,7 +38,7 @@ FRAME = bytes.fromhex("010100000000000000000000")
 MAG = bytes.fromhex("02000500f401000000000000")
 MONOMATE = bytes.fromhex("030000000004000000000000")
 DARK_BRIDGE_GC = bytes.fromhex("009f00030000000000000000")
-ABSENT = bytes.fromhex("00a400000000000000000000")             # AMORE ROSE, arme GC absente de la Ver.2 et pas portée
+ABSENT = bytes.fromhex("031300000000000000000000")             # Present, outil GC absent de la Ver.2 et pas porté
 
 
 class Fiche(unittest.TestCase):
@@ -107,7 +107,8 @@ class Fiche(unittest.TestCase):
         self.assertEqual(port[(0, 0x9F, 0)], (0, 0x0B, 7))
         self.assertEqual(F.code_dc((0, 6, 0), (port, absents)), (0, 6, 0))
         self.assertEqual(F.code_dc((0, 0x8E, 1), (port, absents)), (0, 3, 14))                       # portée en 409
-        self.assertIsNone(F.code_dc((0, 0xA4, 0), (port, absents)))                              # AMORE ROSE
+        self.assertEqual(F.code_dc((0, 0xA4, 0), (port, absents)), (0, 5, 26))                       # AMORE ROSE, portée en 412
+        self.assertIsNone(F.code_dc((3, 0x13, 0), (port, absents)))                              # Present
         self.assertTrue(all(c[0] in (0, 1, 2, 3) for c in absents))
 
 

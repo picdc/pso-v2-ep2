@@ -31,7 +31,7 @@ extern long shop_armor_count;                    // 8C4ECA60
 // @sym 8C4ECA68 shop_armor_items
 // @sym 8C4ECA60 shop_armor_count
 
-enum { WEAPONS = 70, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
+enum { WEAPONS = 71, SHOP_WEAPONS = 54, SHIELDS = 5, SHIELD_FIRST = 0x3A, WEAPON_LIST = 16, ARMOR_LIST = 21,
        WEAPON_SALE = 3, SHIELD_SALE = 2, UNITS = 6, UNIT_FIRST = 0x44 };
 
 static const Weapon176 weapons[WEAPONS] = {
@@ -105,6 +105,7 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x05, 24, 0x132, 0x139, 1, -1, 2, 3, -1, -1, 0 },   // RAPPY'S FAN (phase 327)
     { 0x05, 25, 0x133, 0x13A, -1, -1, -1, -1, -1, -1, 0 },   // GAL WIND (phase 327)
     { 0x03, 14, 0x12D, 0x134, -1, -1, -1, -1, -1, -1, 0 },   // S-BERILL'S HANDS #1 : modèle de #0 (phase 409)
+    { 0x05, 26, 0x134, 0x13B, -1, -1, -1, -1, -1, -1, 0 },   // AMORE ROSE (phase 412)
 };
 
 extern "C" const Weapon176 *ext176_find(long group, long variant) {

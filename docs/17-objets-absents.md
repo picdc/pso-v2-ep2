@@ -625,7 +625,7 @@ calculés par une quête, quêtes absentes de newserv, événements). Deux quêt
 | 00A200 | BOOMA'S CLAW | aucune |
 | 00A201 | GOBOOMA'S CLAW | aucune |
 | 00A202 | GIGOBOOMA'S CLAW | aucune |
-| 00A400 | AMORE ROSE | cadeau : Easter Egg (7/100) |
+| 00A400 | AMORE ROSE | cadeau : Easter Egg (7/100) ; portée en 412 (00051A) |
 
 ### Boucliers et unités
 
@@ -676,7 +676,7 @@ calculés par une quête, quêtes absentes de newserv, événements). Deux quêt
 | 030E03 | Blue-black stone | cité dans Gallon's Shop, Today's Rate |
 | 030E05 | Magic Water | cité dans Gallon's Shop, Today's Rate |
 | 030E06 | Parasitic cell Type D | cité dans Gallon's Shop |
-| 030E07 | magic rock "Heart Key" | quête : Famitsu -Maximum Attack- ; quête : White Day |
+| 030E07 | magic rock "Heart Key" | quête : Famitsu -Maximum Attack- ; quête : White Day ; portée en 412 (030E6A) |
 | 030E0B | Heart of Chu Chu | cadeau : Jack-O'-Lantern (13/100) |
 | 030E0D | Heart of Angel | cadeau : Christmas Present (15/100) |
 | 030E0E | Heart of Devil | cadeau : Christmas Present (15/100) |

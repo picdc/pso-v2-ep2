@@ -21,12 +21,12 @@ class Table(unittest.TestCase):
         """Quatre lignes : SWORDS, LAUNCHER, CARDS sur des modèles déjà portés, AXE sur le modèle GC 31 ajouté en fin ; pas
         de KNUCKLE (pas de modèle au GC)."""
         it, gc = self.it, self.gc
-        rows = {r[0]: r for r in it.weapon_table(gc)[-4 - len(it.MONTAGUE + it.BERILL):-len(it.MONTAGUE + it.BERILL)]}
+        rows = {r[0]: r for r in it.weapon_table(gc)[-4 - len(it.MONTAGUE + it.BERILL + it.ROSE):-len(it.MONTAGUE + it.BERILL + it.ROSE)]}
         self.assertEqual(sorted(rows), [0x89, 0x8A, 0x8B, 0x8D])
         old = {(r[2], r[3]) for r in it.weapon_table(gc)[:len(it.WEAPONS)]}
         for g in (0x89, 0x8A, 0x8B):
             self.assertIn(rows[g][2:4], old)
-        n = len(it.archive_list(gc)) - len(it.MONTAGUE)
+        n = len(it.archive_list(gc)) - len(it.MONTAGUE + it.ROSE)
         self.assertEqual(it.srank_models(gc), [(31, 31)])
         self.assertEqual(it.archive_list(gc)[n - 1], (31, 31))
         self.assertEqual(rows[0x8D][2:4], (it.w146.DC_MODELS + n - 1, it.w146.DC_TEXTURES + n - 1))
@@ -35,7 +35,7 @@ class Table(unittest.TestCase):
     def test_mags_inchanges(self):
         """Les mags et les boucliers à modèle ne bougent pas : l'entrée du rang S vient après les armes tardives."""
         it, gc = self.it, self.gc
-        self.assertEqual(it.late_at(gc) + len(it.LATE_WEAPONS), len(it.archive_list(gc)) - 1 - len(it.MONTAGUE))
+        self.assertEqual(it.late_at(gc) + len(it.LATE_WEAPONS), len(it.archive_list(gc)) - 1 - len(it.MONTAGUE) - len(it.ROSE))
         self.assertEqual(it.mag_table(gc)[0], (0x11F, 0x126))
         self.assertEqual(it.modeled_table(gc)[0][1:3], (0x119, 0x120))
 

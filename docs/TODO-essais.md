@@ -933,3 +933,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : les trois rares et Photon Drop tirés par les fonctions du jeu, chance forcée.
 - [ ] **Console**, épisode 1 : un Photon Drop finit par tomber (0,8 % des outils en Ultimate) ; Delsaber lâche Delsabre's Left Arm (Hard et plus).
 - [ ] En ligne, serveur local corrigé, `$dropmode shared` : même chose.
+
+## Heart Key et AMORE ROSE (phase 412, doc 512)
+
+- [x] Agent, Flycast : trois combinaisons par le menu, la rose tenue et lancée.
+- [ ] **Console** : acheter une Heart Key (un arrivage sur 31), la combiner ; attaquer à la rose.
+- [ ] En ligne, serveur local, tables de l'image18 : la combinaison, puis se reconnecter. Un Easter Egg donne-t-il la rose ?

@@ -34,7 +34,7 @@ combinaisons ([295](295-combinaisons.md)) et les cadeaux ([299](299-addslot-cade
 ## 3. Cadeaux (`gift185.cpp`)
 - Christmas Present : Heart of Angel, Heart of Devil, Kit of Hamburger, Panther's Spirit, Kit of MARK3 (15 chacun),
   MASTER SYSTEM 10, GENESIS 7, SEGA SATURN 5, DREAMCAST 3. Table du GC.
-- Jack-O'-Lantern : Heart of Chu Chu et Heart of KAPU KAPU (13 chacun) reviennent ; seul AMORE ROSE reste retiré.
+- Jack-O'-Lantern : Heart of Chu Chu et Heart of KAPU KAPU (13 chacun) reviennent ; seul AMORE ROSE reste retiré (remis en 412, doc 512).
 - Christmas Present revient dans les rares de l'épisode 2 (retiré en phase 202 faute d'objet).
 - Pas vendus.
 

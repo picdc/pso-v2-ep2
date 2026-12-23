@@ -19,7 +19,7 @@ _2026-12-20. Spec : `specs/185-addslot-cadeaux/spec.md`. Fin du point 5 de [16](
 - **Christmas Present (031500)** : ses neuf objets sont des Heart et des Kit pour des mags que la Ver.2 n'a pas. Il n'aurait rien à
   donner.
 - AMORE ROSE (7 sur 100, Easter Egg), Heart of Chu Chu et Heart of KAPU KAPU (13 chacun, Jack-O'-Lantern) : absents de la Ver.2,
-  retirés du tirage. Les autres gagnent leur part.
+  retirés du tirage. Les autres gagnent leur part. (Tous remis depuis : phase 208, puis 412.)
 
 **Piège** : un même code n'a pas toujours le même sens dans les deux jeux. 030E0D est Heart of Angel sur GC et un badge en Ver.2. La
 première version comparait les codes et aurait donné des badges. L'outil compare maintenant aussi les **noms**.

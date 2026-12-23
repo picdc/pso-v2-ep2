@@ -184,3 +184,6 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
   (étude d'abord : création, équipement, sauvegarde, réseau, PNJ, place). Lieux attend un nouveau chantier.
 - Décisions de l'utilisateur sur les classes GC (doc 471, 2026-12-23) : tous les costumes et peaux du GC ; montrées
   aux DC d'origine comme HUcast, FOnewm, RAmar ; absentes avec `--sauvegarde v2` ; réservées à l'équilibrage gc.
+- Test global DC contre GC (phase 390, doc 480, 2026-12-23) : le jeu tourne partout, sept écarts visuels. Lieux : six
+  écarts de décor et d'éclairage, phases 330 à 339, docs 490 à 499, après la 358. Objets : couleur du mag. À refaire sur
+  l'image finale, avec les classes GC.

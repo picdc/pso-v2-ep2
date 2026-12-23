@@ -101,8 +101,8 @@ Côté DC, la fiche est écrite dans `char_file_part1` en ville, puis la partie 
 joueur est reconstruit depuis la fiche. Vu en jeu : « Tali », RAcaseal, niveau 1, 31 PV, Handgun, Frame, mag, quatre
 Monomate et quatre Monofluid.
 
-À vérifier plus tard : l'octet 2 des données 2 d'un mag (GC `28 00 00 03` = synchro 40, couleur 3 ; DC d'un mag niveau 200
-`00 00 23 00`). Recopié tel quel ; aucun effet sur les stats.
+Mag : la synchro, le QI, les photon blasts et la couleur ne sont pas rangés pareil. Traduits depuis la phase 377 (doc 477) ;
+avant, ils étaient recopiés tels quels et donc faux côté DC.
 
 ## 4. Résultats (lot 3) : Montagne, Normal, variante 1,1
 

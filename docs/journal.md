@@ -1594,3 +1594,9 @@ Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creatio
 - Menus de costume et de peau : pages de dix, car 18 et 25 choix sortaient du cadre.
 - HUcaseal, FOmar et RAmarl créés, sauvés et relus dans Flycast.
 - Marge de l'extension : 39 872 octets.
+
+## Phase 377 — Couleur du mag dans la fiche recopiée du GC (2026-12-23)
+
+Doc : `docs/dc/477-mag-fiche-gc.md`. Spec : `specs/377-mag-fiche-gc/spec.md`.
+- Mag de Tali rouge sur DC : défaut de `tools/fiche_gc_dc.py`, pas du jeu. Corrigé dans l'outil ; vert dans Flycast.
+- La synchro et le QI du mag recopié étaient faux aussi.

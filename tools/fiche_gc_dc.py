@@ -13,7 +13,7 @@ Même disposition des deux côtés (relue dans 802C3708 / 8C027FF0 `player_save_
   +0x3C0 palettes d'actions (0x48) : pas recopiées (dispositions différentes, voir doc)
   +0x408 niveaux des techniques (19 octets, 0xFF = non apprise)
 
-Les octets des objets (données 1 et 2) sont dans le même ordre sur GC et sur DC (mesuré : mag, outils). Les codes
+Les octets des objets (données 1 et 2) sont dans le même ordre sur GC et sur DC, sauf la fin d'un mag (`mag_dc`, phase 377). Les codes
 passent par les tables du projet (tools/dc/items176.py) ; un objet GC absent de la Ver.2 et non porté est retiré.
 Ne sont pas recopiés : creation_timestamp, signature, save_count (hors de cette partie), la langue, la couleur du nom et sa
 somme, les octets de validation et de version, les palettes. Les drapeaux d'un objet non équipé sont mis à 0 (GC : 0x50 sur
@@ -80,6 +80,21 @@ def code(d):
     return (d[0], d[1], 0) if d[0] == 2 else (d[0], d[1], d[2])
 
 
+def mag_dc(d, d2):
+    """Mag GC -> mag DC (données 1, données 2), phase 377, docs/dc/477-mag-fiche-gc.md.
+
+    GC : données 2 = synchro, QI, photon blasts, couleur (un octet chacun).
+    DC (lu par 8C1C924C, écrit par 8C1C92F8) : données 2 = QI (u16), synchro (15 bits), 1er bit des photon blasts ; les deux autres
+    bits en haut de DEF et de POW ; la couleur dans le bit bas de DEF, POW, DEX et MIND."""
+    synchro, qi, pb, couleur = d2
+    couleur = min(couleur, 15)                          # au-delà de 9, le DC prend la couleur du costume (8C07F400)
+    s = [x & m for x, m in zip(struct.unpack_from("<4H", d, 4), (0x7FFE, 0x7FFE, 0xFFFE, 0xFFFE))]
+    s = [x | couleur >> i & 1 for i, x in enumerate(s)]
+    s[0] |= (pb & 2) << 14
+    s[1] |= (pb & 4) << 13
+    return bytes(d[:4]) + struct.pack("<4H", *s), struct.pack("<I", (pb & 1) << 31 | synchro << 16 | qi)
+
+
 def table_codes():
     """{code GC : code DC} des objets portés (items176), et l'ensemble des codes GC absents de la Ver.2 (doc 17)."""
     sys.path.insert(0, str(ICI / "dc"))
@@ -137,12 +152,15 @@ def convertir(gc, dc, tables=None):
         if c2 != c:
             d[0:3] = bytes(c2) if c2[0] != 2 else bytes(c2[:2]) + d[2:3]
             rapport["changes"].append((x["donnees"].hex(), bytes(d).hex()))
+        d2 = x["donnees2"]
+        if d[0] == 2:
+            d, d2 = mag_dc(d, d2)
         p = OBJETS + n * OBJET
         out[p:p + 4] = gc[o:o + 4]
         struct.pack_into("<I", out, p + 4, x["drapeaux"] if x["drapeaux"] & EQUIPE else 0)   # GC : 0x50 sur les outils
         out[p + 8:p + 0x14] = d
         struct.pack_into("<I", out, p + 0x14, 0x00010000 + n)       # ids du joueur 0, comme le DC les range
-        out[p + 0x18:p + 0x1C] = x["donnees2"]
+        out[p + 0x18:p + 0x1C] = d2
         n += 1
     out[0] = n
     return bytes(out), rapport

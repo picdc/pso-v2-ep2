@@ -1651,3 +1651,4 @@ Doc : `docs/dc/500-flowen-elly.md`. Spec : `specs/400-flowen-elly/spec.md`.
 - Pour garder l'apparence en équipe : « Quit Game » au salon, puis revenir. Règle de toute Ver.2.
 - Douze classes, deux apparences : 24 cas bons. q216 à quatre : équipe chargée.
 - TA, Jungle Nord à quatre : 1,005 au pire (0,979 avec les classes GC, même essai). À voir avec la phase 358.
+- Tas pendant le chargement, q216 à quatre : 0 refus sur quatre arrivées, 100 128 octets au plus bas (87 840 avec les classes GC).

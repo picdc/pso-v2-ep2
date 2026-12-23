@@ -39,6 +39,16 @@ _2026-12-23. Étude : doc 479. Décision de l'utilisateur : données par le serv
 Dans les 24 cas, l'apparence est écrite dans la fiche avant la connexion, telle que « Quit Game » la sauvegarde.
 Pour les mesures à quatre, hors ligne, le test « en ligne » du jeu est forcé en mémoire (essai seulement).
 
+Tas pendant le chargement, q216 à quatre, même compteur `syMalloc` qu'en phase 376 (essai seulement) :
+
+| | Deux Flowen, deux Elly | HUcaseal, FOmar, RAmarl, FOmar |
+|---|---|---|
+| Allocations refusées, quatre arrivées (7:4, 9:5, 6:2, 7:4) | **0** sur 4 116 | 0 sur 4 121 |
+| Tas au plus bas, arrivée des trois équipiers en 7:4 | **100 128** octets | 87 840 |
+| Tas, équipe chargée, au plus bas | 192 480 | 192 480 |
+
+Le tas est relevé une fois par image ; le compteur, lui, voit chaque allocation.
+
 ## 4. TA (volume estimé / 0x10F700)
 
 | Carte | Deux Flowen, deux Elly | HUcaseal, FOmar, RAmarl, FOmar |
@@ -53,7 +63,5 @@ avec les classes GC (doc 476) et change selon le point d'arrivée. Les apparence
 ## 5. Pas vérifié
 
 - La console.
-- Le creux du tas pendant le chargement : le suivi a commencé trop tard. Les petits modèles sont plus légers que ceux de FOmar
-  (au plus 89 748 octets, contre 98 256).
 - Les gestes d'attaque et de technique, regardés de près.
 - Un joueur GC en Flowen ou Elly au même salon.

@@ -1691,3 +1691,10 @@ Doc : `docs/dc/490-joueur-sombre.md`. Spec : `specs/330-lampes-ep2/spec.md`.
 - Dolphin du banc bridé à la vitesse réelle (`EmulationSpeed = 1.0`) : sur la carte graphique, la vitesse libre rendait les
   appuis de manette trop longs en temps de jeu et faisait rater les menus (remarque de Lieux, phase 330). En rendu
   logiciel, rien ne change : Dolphin reste sous la vitesse réelle.
+
+## Phase 408 — Recruter un PNJ au guichet de la guilde, hors ligne (2026-12-23)
+
+Doc : `docs/dc/508-guichet-hors-ligne.md`. Spec : `specs/408-guichet-hors-ligne/spec.md`.
+- Même menu et mêmes PNJ qu'en ligne ; le guichet crée lui-même la commande 6x69.
+- Hors quête seulement (décision de l'utilisateur) : une quête crée ses équipiers à une place fixe. Vu : « Magnitude of Metal », place 3.
+- Flycast : Pioneer 2 et Labo, bons.

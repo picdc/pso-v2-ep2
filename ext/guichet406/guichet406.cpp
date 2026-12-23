@@ -1,4 +1,4 @@
-// Phases 406 et 407 (docs/dc/505-guichet-pnj.md) : recruter un PNJ équipier au guichet de la guilde, en ligne.
+// Phases 406 à 408 (docs/dc/505-guichet-pnj.md, 508) : recruter un PNJ équipier au guichet de la guilde.
 //
 // THunterGuildSeqOnline_Server (8C2088F8, le chef de l'équipe) : trois mots du pool de update_state.
 //   8C208AB8 open_member_check -> ext406_ouvrir    remise à zéro du menu, une fois par séquence
@@ -6,6 +6,9 @@
 //   8C208ACC ask_cancel_quest  -> ext406_annuler   le même menu pendant une quête
 //   8C208CE4, 8C21DE84 quest_counter_members_ready -> ext406_prets   un PNJ éloigné ne bloque plus les quêtes
 // Le choix envoie au serveur le texte « $npc N », comme au clavier ; le serveur répond par 6x69.
+// Hors ligne, THunterGuildSeqOffline (8C159600), hors quête seulement ; le 6x69 est créé ici, comme le font les quêtes.
+//   8C159798 open_counter      -> ext408_ouvrir
+//   8C1597A4 open_quest_list   -> ext408_liste
 //   8C110B74 npc_prepare_template (sub6x69_handler) -> ext407_modele   niveau du joueur pour le PNJ demandé ici
 //   8C110B78 TObjPlayer_create (sub6x69_handler)    -> ext407_creer    il arrive derrière le joueur
 // @flags -O4
@@ -39,6 +42,13 @@ struct Sequence {                        // THunterGuildSeqOnline_Server
     long state;                          // +0x24
     char _pad_0028[0x34 - 0x28];
     long outcome;                        // +0x34
+    char _pad_0038[4];
+    long exit_action;                    // +0x3C : THunterGuildSeqOffline
+};
+struct Pkt6x69 {
+    unsigned char cmd, size;
+    unsigned short _2, leader, client;   // +0x04, +0x06
+    short mode, model;                   // +0x08, +0x0A
 };
 struct Reglage {                         // npc_ai_params_table, 0x28 octets
     unsigned short _0, level;
@@ -52,6 +62,9 @@ extern "C" {
 void srv_open_member_check(Sequence *s);
 void srv_open_quest_list(Sequence *s);
 void srv_ask_cancel_quest(Sequence *s);
+void off_open_counter(Sequence *s);
+void off_open_quest_list(Sequence *s);
+void send_subcommand(void *p);
 void shop_message_show_guild(long id, long a);
 void shop_message_show_text(const char *s, long a);
 long shop_message_window_is_idle(void);
@@ -79,6 +92,9 @@ extern Reglage npc_ai_params_table[64];
 // @sym 8C208B00 srv_open_member_check
 // @sym 8C209008 srv_open_quest_list
 // @sym 8C208DD0 srv_ask_cancel_quest
+// @sym 8C1597D4 off_open_counter
+// @sym 8C159A50 off_open_quest_list
+// @sym 8C036BEC send_subcommand
 // @sym 8C2210D4 shop_message_show_guild
 // @sym 8C22107C shop_message_show_text
 // @sym 8C221174 shop_message_window_is_idle
@@ -122,6 +138,7 @@ Recrue ext406_recrues[9] = {
 long ext407_niveau = 1;
 
 long ext406_phase;                       // 0 ouvrir, 1 premier menu, 2 liste, 3 question d'origine
+long ext406_hors_ligne;
 long ext406_curseur;
 Fenetre *ext406_menu, *ext406_fiche;
 long ext407_attendu;                     // modèle + 1 demandé au serveur, 0 : aucun
@@ -188,10 +205,15 @@ static void ouvrir_liste(void) {
     ext406_phase = 2;
 }
 
-// Fin de la conversation : le message reste affiché, le joueur valide, la séquence se ferme (état 12, comme B dans la liste).
+// Fin de la conversation : le message reste affiché, le joueur valide, la séquence se ferme (état 12 ou 5, comme B dans la liste).
 static void finir(Sequence *s) {
-    s->outcome = 0;
-    s->state = 12;
+    if (ext406_hors_ligne) {
+        s->exit_action = 0;
+        s->state = 5;
+    } else {
+        s->outcome = 0;
+        s->state = 12;
+    }
     ext406_phase = 0;
 }
 
@@ -214,11 +236,26 @@ static const char *refus(void) {
 }
 
 static void recruter(long i) {
-    ChatOpt o = {0, 0};
     Recrue *r = &ext406_recrues[i];
     ext407_attendu = r->model + 1;
-    sprintf(ext406_texte, "$npc %d", r->model);
-    TProtocol_send_chat(root_protocol, ext406_texte, o);
+    if (ext406_hors_ligne) {
+        Pkt6x69 k;
+        long place = 3;
+        while (place > 0 && get_player_by_id(place))
+            place--;                     // de 3 vers 1, comme le serveur ; refus() a vu une place libre
+        k.cmd = 0x69;
+        k.size = 3;
+        k._2 = 0;
+        k.leader = local_slot;
+        k.client = place;
+        k.mode = 0;
+        k.model = r->model;
+        send_subcommand(&k);
+    } else {
+        ChatOpt o = {0, 0};
+        sprintf(ext406_texte, "$npc %d", r->model);
+        TProtocol_send_chat(root_protocol, ext406_texte, o);
+    }
     sprintf(ext406_texte, "%s will\njoin your team.", r->name);
     shop_message_show_text(ext406_texte, 1);
 }
@@ -264,10 +301,30 @@ static long menu(Sequence *s) {
     return 0;
 }
 
-extern "C" void ext406_ouvrir(Sequence *s) {
+static void remise(long hors_ligne) {
+    ext406_hors_ligne = hors_ligne;
     ext406_phase = 0;                    // une séquence coupée (déconnexion) a pu laisser des fenêtres déjà détruites
     ext406_menu = ext406_fiche = 0;
+}
+
+extern "C" void ext406_ouvrir(Sequence *s) {
+    remise(0);
     srv_open_member_check(s);
+}
+
+extern "C" void ext408_ouvrir(Sequence *s) {
+    remise(1);
+    off_open_counter(s);
+}
+
+extern "C" void ext408_liste(Sequence *s) {
+    if (ext406_phase != 3) {
+        if (!menu(s))
+            return;
+        shop_message_show_guild(4, 1);   // le message d'origine, puis la liste quand il est lu
+        ext406_phase = 3;
+    }
+    off_open_quest_list(s);
 }
 
 extern "C" void ext406_liste(Sequence *s) {

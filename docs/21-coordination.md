@@ -180,3 +180,5 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
   bandes plus longues. Chaque étage Ep2 reste sous 0x10F700 en volume rangé estimé. Lieux, phase 354, doc 464, puis 307.
 - Quêtes 20 et 21 (R6) : porter les 8 armes de Montague, puis les 8 recettes. Objets, phase 327 et suivantes, étude d'abord.
 - Plages nouvelles : Objets, phases 370 à 379, docs 470 à 479 (après 329). Montague : 327 (armes, doc 446), 328 (recettes, doc 447).
+- Classes GC HUcaseal, FOmar, RAmarl (2026-12-23) : demandées par l'utilisateur. Objets, phases 371 à 379, doc 471
+  (étude d'abord : création, équipement, sauvegarde, réseau, PNJ, place). Lieux attend un nouveau chantier.

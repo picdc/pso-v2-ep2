@@ -1565,3 +1565,15 @@ Doc : `docs/dc/472-classes-gc-tables.md`. Spec : `specs/372-classes-gc-tables/sp
 - Absentes en `--equilibrage ep` et avec `--sauvegarde v2` (décisions de l'utilisateur).
 - La fin de Dark Falz lisait ses tables par classe, sans borne : couvert. Le bruit de pas dépend aussi de la classe.
 - Extension : 11 392 octets, marge 81 664.
+
+## Phase 356 — Image témoin pour la console (2026-12-23)
+
+Doc : `docs/dc/466-image-temoin.md`. Image de master 6828eee avec `--temoin-ta`, et fiche de parcours. Aucun code nouveau.
+- Accès rapide par les quêtes d'essai, vérifié dans Flycast, sauf la Côte de nuit.
+- Jungle Nord remesurée posée au sol : 0,92 de la zone du TA, et non 0,90. Limite de 0,9 dépassée, sans débordement.
+
+## Phase 357 — Plaques noires du sol de l'arène du Gol Dragon (2026-12-23)
+
+Doc : `docs/dc/467-plaques-sol-arene.md`. Étude seule, aucun code changé.
+- Cause : Flycast, réglage par défaut, trie par triangle et dessine une couche du dessous après celles du dessus. Prouvé à images égales.
+- Le jeu demande le tri par pixel à la puce : la console ne devrait pas avoir ces plaques.

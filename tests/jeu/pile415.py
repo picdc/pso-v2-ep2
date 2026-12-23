@@ -140,6 +140,15 @@ def conversion(o):
             p.photo("sac")
             for _ in range(3):
                 p.bouton("B", apres=30)
+            installer(p)
+            appeler(p, COMPTOIR, p.r32(C.JOUEUR))                    # la table convertie repart dans la fiche à la fermeture
+            p.images(150)
+            for b, n in (("DOWN", 30), ("A", 60), ("DOWN", 30), ("A", 90)):
+                p.bouton(b, apres=n)
+            p.photo("banque")
+            for _ in range(4):
+                p.bouton("B", apres=60)
+            attendu("banque après", en_banque(p), [("031000", 2), ("030100", 3)])
             sauver(p)
             p.images(120)
             vmu = p.d / "carte.bin"

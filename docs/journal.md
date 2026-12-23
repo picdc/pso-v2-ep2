@@ -1557,3 +1557,11 @@ Doc : `docs/dc/471-classes-gc-etude.md`. Spec : `specs/371-classes-gc-etude/spec
 - Les modèles 9 à 13 du DC sont les apparences spéciales : les nouvelles classes prennent les lignes 14 à 16.
 - FOmar dépasse la place des modèles d'un joueur (39 328 sur 38 144). newserv remplace la classe pour tout DC, V2.5 compris.
 - Cinq lots proposés (372 à 376), quatre décisions à prendre.
+
+## Phase 372 — Classes GC : tables et stats (2026-12-23)
+
+Doc : `docs/dc/472-classes-gc-tables.md`. Spec : `specs/372-classes-gc-tables/spec.md`. Option `--classes-gc`.
+- Le jeu accepte les classes 9 à 11, avec base, gains, plafonds et attaque du GC. Corps provisoires ; création en 374.
+- Absentes en `--equilibrage ep` et avec `--sauvegarde v2` (décisions de l'utilisateur).
+- La fin de Dark Falz lisait ses tables par classe, sans borne : couvert. Le bruit de pas dépend aussi de la classe.
+- Extension : 11 392 octets, marge 81 664.

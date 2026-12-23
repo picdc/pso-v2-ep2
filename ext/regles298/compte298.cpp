@@ -37,8 +37,8 @@ static unsigned char *a_nous(const void *player, long kind) {
 
 static long atteinte(const unsigned char *m) {
     long cls = (signed char)char_file_part1[0x3A1];
-    if (cls < 0 || cls > 8)
-        cls = 0;                                         // comme char_class_sanitize 8C02C30C
+    if (cls < 0 || cls > 11)
+        cls = 0;                                         // comme char_class_sanitize 8C02C30C (phase 372 : 12 classes)
     return m[0] + m[1] + m[2] + m[3] + m[4] + m[5] >= ext296_limite(cls);
 }
 

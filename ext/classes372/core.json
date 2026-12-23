@@ -1,0 +1,131 @@
+{
+ "name": "classes372",
+ "comment": "Phase 372 (docs/dc/472-classes-gc-tables.md) : classes GC 9 à 11, bornes de classe. Repris dans le dossier de travail par tools/dc/classes372.py, avec les tables à 12 lignes et leurs mots ; seul, ce manifeste n'est pas lié.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "classes372.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/TCharaMaking.cpp",
+   "func": "chara_model_resolve_part_files",
+   "orig": "8C034D28",
+   "label": "ext372_resolve_part_files",
+   "edits": [
+    {
+     "find": "// @addr 8C034D28 _chara_model_resolve_part_files\n",
+     "replace": "extern \"C\" long ext372_model_class(VisualConfig *vc);   // phase 372\n// @addr 8C034D28 _chara_model_resolve_part_files\n"
+    },
+    {
+     "find": "    ModelClassParts *k = &chara_model_class_table[vc_model_class(vc)];\n",
+     "replace": "    ModelClassParts *k = &chara_model_class_table[ext372_model_class(vc)];\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TCharaMaking.cpp",
+   "func": "visual_config_validate",
+   "orig": "8C034E20",
+   "label": "ext372_visual_config_validate",
+   "edits": [
+    {
+     "find": "// @addr 8C034E20 _visual_config_validate\n",
+     "replace": "extern \"C\" long ext372_row(long cls);             // phase 372\nextern \"C\" long ext372_flags[12];\n// @addr 8C034E20 _visual_config_validate\n"
+    },
+    {
+     "find": "vc->height_class >= 9) {",
+     "replace": "vc->height_class >= 12) {"
+    },
+    {
+     "find": "    if (vc->f_0034 != ((long *)visual_config_height_scale_table)[vc->height_class]) {\n        vc->f_0034 = ((long *)visual_config_height_scale_table)[vc->height_class];\n",
+     "replace": "    if (vc->f_0034 != ext372_flags[vc->height_class]) {\n        vc->f_0034 = ext372_flags[vc->height_class];\n"
+    },
+    {
+     "find": "    ModelClassParts *k = &chara_model_class_table[vc->height_class];\n",
+     "replace": "    ModelClassParts *k = &chara_model_class_table[ext372_row(vc->height_class)];\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/chara.cpp",
+   "func": "chara_part_is_unlocked_for_class",
+   "orig": "8C0356AC",
+   "label": "ext372_part_is_unlocked",
+   "edits": [
+    {
+     "find": "    switch (kind) {\n    case 0:\n        return (chara_unlock_masks",
+     "replace": "    if (chara_making_visual->cls >= 9)                  // phase 372 : tout est ouvert, comme au GC\n        return 1;\n    switch (kind) {\n    case 0:\n        return (chara_unlock_masks"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjDFEnding.cpp",
+   "func": "ct__12TObjDFEndingFP7TObject",
+   "orig": "8C23BA90",
+   "label": "ext372_dfending_ctor",
+   "edits": [
+    {
+     "find": "// @addr 8C23BA90 __ct__12TObjDFEndingFP7TObject\n",
+     "replace": "extern \"C\" long ext372_ending(long cls);          // phase 372\n// @addr 8C23BA90 __ct__12TObjDFEndingFP7TObject\n"
+    },
+    {
+     "find": "            long cls = p->char_class;\n",
+     "replace": "            long cls = ext372_ending(p->char_class);\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C02C30C",
+   "target": "ext372_sanitize",
+   "comment": "char_class_sanitize"
+  },
+  {
+   "kind": "detour",
+   "at": "8C034C7C",
+   "target": "ext372_model_class",
+   "comment": "visual_config_get_model_class"
+  },
+  {
+   "kind": "detour",
+   "at": "8C034D28",
+   "target": "ext372_resolve_part_files",
+   "comment": "chara_model_resolve_part_files"
+  },
+  {
+   "kind": "detour",
+   "at": "8C034E20",
+   "target": "ext372_visual_config_validate",
+   "comment": "visual_config_validate"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0351C8",
+   "target": "ext372_default",
+   "comment": "get_default_visual_config"
+  },
+  {
+   "kind": "detour",
+   "at": "8C0356AC",
+   "target": "ext372_part_is_unlocked",
+   "comment": "chara_part_is_unlocked_for_class"
+  },
+  {
+   "kind": "detour",
+   "at": "8C23BA90",
+   "target": "ext372_dfending_ctor",
+   "comment": "TObjDFEnding"
+  },
+  {
+   "kind": "word",
+   "at": "8C028810",
+   "expect": "8C1A79EC",
+   "target": "ext372_footstep",
+   "comment": "bruit de pas de HUcaseal"
+  }
+ ]
+}

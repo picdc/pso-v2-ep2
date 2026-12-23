@@ -2,7 +2,7 @@
 """Phase 260 (coordination) : image commune. Tout le portage et toutes les petites règles GC dans une seule image.
 
   python3 -I tools/dc/image260.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR] [--regle-off N]
-      [--pnj off|LISTE] [--pnj-atomiseurs N]
+      [--pnj off|LISTE] [--pnj-atomiseurs N] [--guichet off] [--guichet-niveau joueur|modele]
 
 Reprend tools/dc/zone219.py (Objets : 219 -> 218 -> 217 -> 234 -> 216, donc le bloc de la 250 et les règles 16 à 21),
 puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176),
@@ -30,6 +30,7 @@ equi242 = _load("equi242")                       # phases 242 à 244 : équilibr
 sauve296 = _load("sauve296")                     # phase 296 : fichier PSO_V25__SYS (option --sauvegarde)
 temoin316 = _load("temoin316")                   # phase 316 : témoin du TA (option --temoin-ta, absent par défaut)
 pnj317 = _load("pnj317")                         # phase 317 : PNJ équipiers de la phase 170 (option --pnj, présents par défaut)
+guichet406 = _load("guichet406")                 # phase 406 : recruter un PNJ au guichet (options --guichet, --guichet-niveau)
 classes372 = _load("classes372")                 # phase 372 : classes GC 9 à 11 (option --classes-gc)
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
@@ -48,6 +49,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EP2 / "ext" / "version378" / "core.json")   # phase 378 : 0x2A annoncé au serveur, toujours
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
+    guichet406.configure(work, zone154, pnj317._value)   # phase 406 : --guichet off, --guichet-niveau joueur | modele
 
 
 if __name__ == "__main__":

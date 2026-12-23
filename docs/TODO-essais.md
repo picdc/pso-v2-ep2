@@ -902,3 +902,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : les trois monuments touchés avant Vol Opt, puis sceaux de la porte levés après la victoire.
 - [ ] Console, hors ligne, sauvegarde sans Vol Opt vaincu : toucher les monuments de Forêt 2, Grottes 2 et Mines 2, battre Vol Opt,
       passer la porte des Ruines à pied sans revenir.
+
+## Recruter un PNJ au guichet (phases 405 à 407, doc 505)
+
+- [x] Agent, Flycast, en ligne : trois PNJ, équipe pleine, étage 1 et retour, liste des quêtes, recrutement en quête ; Pioneer 2 et Labo.
+- [ ] **Console, serveur local** (newserv `cba4b098`), seul : guichet, « Recruit a partner », trois PNJ, un vrai combat. Force au niveau du
+      joueur, cadence dans les jungles.
+- [ ] À deux humains : le guichet refuse. Un humain qui rejoint une équipe avec PNJ : que voit-il ?

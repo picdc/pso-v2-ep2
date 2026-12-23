@@ -1666,3 +1666,12 @@ Doc : `docs/dc/504-recruter-pnj-etude.md`. Spec : `specs/404-recruter-pnj/spec.m
 - En ligne : le guichet envoie `$npc N`. Le niveau du joueur se règle chez le client (mot 8C110B74), les stats suivent.
 - Une quête qui commence détruit les PNJ. newserv ne vide jamais `npc_types` : places prises pour rien.
 - Attend l'accord de l'utilisateur.
+
+## Phases 405 à 407 — Recruter un PNJ au guichet de la guilde, en ligne (2026-12-23)
+
+Doc : `docs/dc/505-guichet-pnj.md`. Spec : `specs/405-guichet-pnj/spec.md`. Décisions de l'utilisateur : doc 504 §12.
+- `ext/guichet406` : « Quests / Recruit a partner », neuf PNJ, aussi pendant une quête. Le guichet envoie `$npc N`.
+- PNJ au niveau du joueur (`--guichet-niveau modele` pour l'autre choix), posé derrière lui.
+- Défaut trouvé : un PNJ resté loin bloquait les quêtes au Labo. Les PNJ ne comptent plus dans « membres prêts ».
+- newserv local `cba4b098`, jamais poussé : places des PNJ libérées au début d'une quête.
+- Flycast : Pioneer 2 et Labo, bons.

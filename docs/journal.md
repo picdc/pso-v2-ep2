@@ -1769,3 +1769,10 @@ Doc : `docs/dc/515-pile-99.md`. Spec : `specs/415-pile-99/spec.md`. Test : `test
 - Photon Drop, Sphere, Crystal : codes du GC, piles de 99 au sac et en banque. Conversion au chargement, sans retour.
 - Piège : le ramassage détruisait l'objet au-delà de 10 (8C0E7714, méthode virtuelle absente du relevé 414). Vu en jeu, corrigé.
 - newserv : branche locale `phase415-photon-stack`. À déployer avec l'image, avec les tables et `ItemStackLimits`.
+
+## Phase 335 — Terminal à écran vert (2026-12-23)
+
+Doc : `docs/dc/495-terminaux.md`. Spec : `specs/335-terminaux/spec.md`.
+- La boîte bleue du Centre de contrôle et le terminal gris de la Côte : même objet, qui a un autre modèle dans ces zones sur GC.
+- Le dessin Easy du DC éclaire tout sommet à normale, même « sans lumière » : `tools/convert/unlit.py` réécrit ces sommets.
+- Jungle Est remesurée à son pire point : 0,939 (0,961 avant).

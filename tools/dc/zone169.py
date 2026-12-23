@@ -34,7 +34,9 @@ FOG, ICON, DOOR = 0x0018, 0x0027, 0x0204
 CREATE = [(FOG, 0x8C136F18),                     # TObjFogCollisionSwitch_create : absente de la table du Temple
           (ICON, "ext169_icon_create"), (DOOR, "ext169_door_create"),
           (0x020A, "ext334_main_create")]        # téléporteur principal du Centre de contrôle (docs/dc/494)
-ASSETS = ["ext169_main_door", "ext334_warp"]
+ASSETS = ["ext169_main_door", "ext334_warp", "ext335_terminal"]
+TERM_BML = "/PSO/ZONE335_TERM.BML"
+TERM_TEX = ("fs_obj_tanmatu02.gvm", "ZONE335_TERM.PVM")          # textures du terminal vert (docs/dc/495), fichier à part
 DOOR_GSL = "gsl_jungle01.gsl"                    # les autres objets viennent de enemy154b.GSL
 SE = [0x43220, 0x4C123]                          # SE_OPENING, SE_UNLOCK de objects169.cpp
 SE_FIRST = 0x40022                               # après le dernier son du Mericarol
@@ -49,13 +51,38 @@ def fog_rule(x):
     struct.pack_into("<i", x, 0x34, n)
 
 
+def terminal_screen(data):
+    """Écran sans lumière : le dessin du DC éclaire tout sommet à normale (tools/convert/unlit.py)."""
+    from convert import bml, prs, unlit                  # noqa: E402
+    arc, n = bml.read(data, False), 0
+    for e in arc.entries:
+        x, k = unlit.convert(e.payload())
+        if k:
+            e.data, e.dsize, n = prs.compress(x), len(x), n + k
+    if n != 1:
+        raise SystemExit(f"terminal : {n} nœud(s) sans lumière, 1 attendu")
+    return bml.write(arc, False)
+
+
+def terminal_textures(gc, work):
+    from convert import gsl                              # noqa: E402
+    src = next(e for e in gsl.read((gc / DOOR_GSL).read_bytes()) if e.name == TERM_TEX[0])
+    (work / TERM_TEX[0]).write_bytes(src.payload())
+    dst = work / TERM_TEX[1].lower()
+    zone152.cli("conv", work / TERM_TEX[0], dst, "--log", str(dst) + ".log.json")
+    return dst.read_bytes()
+
+
 def models(base):
     def run(gc, iso, work, say):
         out = base(gc, iso, work, say)
         old = zone163.SRCS, zone163.DC_FILES, enemy154b.GSL
-        zone163.SRCS, zone163.DC_FILES, enemy154b.GSL = [EXT / "objects169.cpp", EP2 / "ext" / "warp334" / "warp334.cpp"], {}, DOOR_GSL
+        zone163.SRCS, zone163.DC_FILES, enemy154b.GSL = [EXT / "objects169.cpp", EP2 / "ext" / "warp334" / "warp334.cpp",
+                                                                    EP2 / "ext" / "terminal335" / "terminal335.cpp"], {}, DOOR_GSL
         try:
             out.update(zone163.models(gc, iso, work, say))
+            out["/PSO/" + TERM_TEX[1]] = terminal_textures(gc, work)
+            out[TERM_BML] = terminal_screen(out[TERM_BML])
         finally:
             zone163.SRCS, zone163.DC_FILES, enemy154b.GSL = old
         return out
@@ -101,6 +128,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EP2 / "ext" / "zone354" / "core.json")     # phase 354 : décor coupé à 800, brouillard
     zone154.INCLUDES.append(EP2 / "ext" / "lampes330" / "core.json")   # phase 330 : lampes de l'épisode 2 dans le repère du DC
     zone154.INCLUDES.append(EP2 / "ext" / "warp334" / "core.json")     # phase 334 : téléporteurs de la Jungle
+    zone154.INCLUDES.append(EP2 / "ext" / "terminal335" / "core.json")  # phase 335 : terminal vert
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + CREATE
     zone152.OBJECTS.update({FOG: (FOG, fog_rule), ICON: (ICON, "keep"), DOOR: (DOOR, "keep")})
     zone154.EDIT_MAP = cull

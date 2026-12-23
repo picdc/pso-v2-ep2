@@ -1,0 +1,13 @@
+{
+ "name": "terminal335",
+ "comment": "Phase 335 (docs/dc/495-terminaux.md) : terminal 0x8B à écran vert, comme sur GC, dans la Jungle et les Fonds marins.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "selftest335.cpp"
+ ],
+ "include": [
+  "core.json"
+ ]
+}

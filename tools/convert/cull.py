@@ -126,15 +126,16 @@ def add_direct_radii(data, direct):
     return bytes(d), n
 
 
-VIEW_MAX = 800.0
-VIEW_ORIGINAL = {'MAP_SPACE01': 1500.0, 'MAP_SPACE02': 1500.0}      # Vaisseau : distance du jeu d'origine, budget tenu
+VIEW_LIMITS = {None: 800.0, 'MAP_JUNGLE02': 590.0, 'MAP_JUNGLE03': 600.0, 'MAP_SPACE01': 1400.0, 'MAP_SPACE02': 1400.0,
+               'MAP_SEABED01': 520.0, 'MAP_SEABED02': 540.0}
 
 
 def check_view(name, data):
     """Refuse une carte de l'épisode 2 qui voit trop loin : le TA déborderait sur console (docs/dc/436, 464)."""
     view, = struct.unpack_from('<f', data, struct.unpack_from('<I', data, len(data) - 16)[0] + 4)
-    if view > VIEW_ORIGINAL.get(name.upper().rsplit('_', 1)[0], VIEW_MAX):
-        raise SystemExit('%s : distance de vue %g, plus que %g (docs/dc/464-budget-ta.md)' % (name, view, VIEW_MAX))
+    limit = VIEW_LIMITS.get(name.upper().rsplit('_', 1)[0], VIEW_LIMITS[None])
+    if view > limit:
+        raise SystemExit('%s : distance de vue %g, plus que %g (docs/dc/464-budget-ta.md)' % (name, view, limit))
 
 
 def bands(d, plist):

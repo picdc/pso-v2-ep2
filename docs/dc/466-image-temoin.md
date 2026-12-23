@@ -46,8 +46,9 @@ Une photo de l'écran suffit. En cas de plantage : l'étage, la difficulté et l
 ## Trouvé en préparant la fiche : Jungle Nord à 0,92
 
 - La sonde des phases 316 à 355 posait le joueur à la hauteur de la salle, pas sur le sol. À la Jungle Nord, un des points les plus chargés,
-  (100, 0, −690), est sous le sol : le vrai sol est à 73.
+  (100, 0, −690), a été cru sous le sol. C'était faux : son sol est bien à 0 (doc 468).
 - Remesuré posé au sol, à l'arrivée et dans 14 salles sur 15 (une sans sol au centre), 8 directions : 0,924 au plus, en (80, 0, −870), salle atteignable. Le doc 464 disait 0,90.
 - Cela tient dans la zone (moins de 1), mais **la limite de 0,9 est dépassée** ici, déjà sur master.
 - Remède possible : distance de vue de cette carte un peu sous 700 (`zone152.VIEW_MAX`). Non fait : cette phase ne change pas le jeu.
+  _Fait en phase 358 (doc 468)._
 - Les autres cartes n'ont pas été remesurées posées au sol.

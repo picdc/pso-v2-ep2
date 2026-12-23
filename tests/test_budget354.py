@@ -24,18 +24,17 @@ class Distance(unittest.TestCase):
 
     def test_refus(self):
         c = cull()
-        c.check_view("MAP_JUNGLE03_00N.REL", self.nrel(800.0))
-        for name, view in (("MAP_JUNGLE03_00N.REL", 801.0), ("MAP_JUNGLE05_00N.REL", 3000.0), ("MAP_SPACE01_00N.REL", 1501.0)):
+        c.check_view("MAP_JUNGLE05_00N.REL", self.nrel(800.0))
+        for name, view in (("MAP_JUNGLE05_00N.REL", 801.0), ("MAP_JUNGLE03_00N.REL", 601.0), ("MAP_JUNGLE05_00N.REL", 3000.0), ("MAP_SPACE01_00N.REL", 1401.0)):
             with self.assertRaises(SystemExit):
                 c.check_view(name, self.nrel(view))
-        c.check_view("MAP_SPACE01_00N.REL", self.nrel(1500.0))
+        c.check_view("MAP_SPACE01_00N.REL", self.nrel(1400.0))
 
     def test_chaine(self):
         """Chaque carte de l'image passe par le contrôle, et la conversion reçoit la même limite."""
         self.assertIn("tool.check_view(f.name, data)", (REPO / "tools/dc/zone169.py").read_text(encoding="utf-8"))
         c, z = cull(), tool("zone152")
-        self.assertEqual(z.VIEW_MAX[None], c.VIEW_MAX)
-        self.assertEqual({k.upper(): float(v) for k, v in z.VIEW_MAX.items() if v > c.VIEW_MAX}, c.VIEW_ORIGINAL)
+        self.assertEqual({k and k.upper(): float(v) for k, v in z.VIEW_MAX.items()}, c.VIEW_LIMITS)
 
 
 class Bandes(unittest.TestCase):

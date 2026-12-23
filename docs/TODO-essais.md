@@ -896,3 +896,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
       connaît pas 0x2A peut refuser le disque.
 - [ ] **Console, serveur local** : `$edit npc flowen` puis `$edit npc elly` au salon, « Quit Game », retour, équipe : l'apparence reste
       (doc 500). `$edit npc none` rend la classe.
+
+## Distance de vue à quatre (phase 358, doc 468)
+
+- [ ] Fonds marins : longues enfilades de salles, porte ouverte. Un bout de décor manque-t-il au loin ?
+- [ ] Jungles Nord et Est : le brouillard, plein à 590 et 600, gêne-t-il en jeu ?
+- [ ] **Console**, image avec le témoin (`--temoin-ta`), Jungle Est (7:4), quatre personnages devant la caméra, en (700, 16, −500), vers la
+      cascade (angle 6/8) : noter la ligne `TA`. Morceaux d'image manquants ? Estimé à 0,96.

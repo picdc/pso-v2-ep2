@@ -1,4 +1,4 @@
-// Phase 354 (docs/dc/464-budget-ta.md) : zone 0x12, rien n'est dessiné au-delà de la distance de vue de la carte (800 ; 700 dans les Jungles Nord et Est),
+// Phase 354 (docs/dc/464-budget-ta.md) : zone 0x12, rien n'est dessiné au-delà de la distance de vue de la carte (800 ; 590 en Jungle Nord, 600 en Jungle Est),
 // et un brouillard plein à cette distance cache la coupure. But : le volume rangé par le TA tient dans sa zone (0x10F700).
 //
 // Le jeu coupe une salle quand son centre est trop loin : une grande salle apparaît d'un coup, tout près du joueur. Ici une
@@ -85,7 +85,7 @@ long ext354_fog_area(long entry) {
         return entry;
     f.mode = 1;
     f.color = color();
-    f.far_z = current_map_variation == 2 || current_map_variation == 4 ? 700.0f : 800.0f;   // comme zone152.VIEW_MAX
+    f.far_z = current_map_variation == 2 ? 590.0f : current_map_variation == 4 ? 600.0f : 800.0f;   // comme zone152.VIEW_MAX
     f.link_speed = 0.01f;
     f._10 = 0;
     f.count = 5;

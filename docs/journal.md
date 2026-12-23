@@ -1652,3 +1652,10 @@ Doc : `docs/dc/500-flowen-elly.md`. Spec : `specs/400-flowen-elly/spec.md`.
 - Douze classes, deux apparences : 24 cas bons. q216 à quatre : équipe chargée.
 - TA, Jungle Nord à quatre : 1,005 au pire (0,979 avec les classes GC, même essai). À voir avec la phase 358.
 - Tas pendant le chargement, q216 à quatre : 0 refus sur quatre arrivées, 100 128 octets au plus bas (87 840 avec les classes GC).
+
+## Phase 358 — Distance de vue réglée pour quatre joueurs (2026-12-23)
+
+Doc : `docs/dc/468-vue-quatre.md`. Spec : `specs/358-vue-quatre/spec.md`.
+- Jungle Nord à 590, Jungle Est à 600, Vaisseau à 1400, Fonds marins à 520 et 540. La construction refuse une carte au-delà de sa limite.
+- Les sondes 316 à 355 ne tournaient pas la caméra : leurs maxima étaient trop bas. Mesures refaites à quatre sur toutes les cartes.
+- Tout est sous 0,9 sauf un coin de la Jungle Est : 0,961, sans débordement. La distance n'y change presque rien.

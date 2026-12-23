@@ -203,3 +203,11 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
   l'instant. Coordination : correction de newserv local (`npc_types` vidé en début et fin de quête). Objets, phases 405 et suivantes.
 - Recrutement hors ligne (2026-12-23, décision de l'utilisateur) : pas pendant une quête pour l'instant. Plus tard, après
   analyse des quêtes qui créent leurs équipiers (quatre créations à détourner, doc 508).
+
+## Objets après la 410 (2026-12-23)
+
+Inventaire d'Objets : 324 des 327 codes du doc 17 couverts ; restent AMORE ROSE, Heart Key, Present.
+- Lot A : trois rares vidés à tort (010232, 030D04, 030D05) et Photon Drop absent du butin Ep1. Défauts, lancé.
+- Lot B, décision de l'utilisateur : Heart Key en boutique d'outils (un arrivage sur 30), code neuf, 6 combinaisons du GC ; AMORE ROSE.
+- Lot C, décision de l'utilisateur : étude seulement de Gallon's Shop (q204), rapport avant tout code.
+- De côté : descellement de SEALED J-SWORD, finitions d'armes (MAHU, projectiles, pièces mobiles).

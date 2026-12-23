@@ -106,6 +106,7 @@ def table_codes():
     port.update({(3, t.TOOL_GROUP, v): (3, t.TOOL_GROUP, k) for v, k in t.TOOLS + t.AMPS + t.TOOLS200 + t.TOOLS205
                  + t.CELLS + t.TOOLS211 + t.TOOLS409 + t.TOOLS412})
     port.update({(3, g, v): (3, t.TOOL_GROUP, k) for g, v, k in t.GIFTS + t.KEEPSAKES + [t.XMAS]})
+    port.update({(3, t.PHOTON_GROUP, v): (3, t.PHOTON_GROUP, v) for v in range(t.PHOTONS)})                # phase 415
     port.update({(2, m, 0): (2, m, 0) for m in t.MAGS})
     port.update({(3, t.PARTS_GROUP, v): (3, t.PARTS_GROUP, k) for v, k in t.PARTS})
     absents = set()

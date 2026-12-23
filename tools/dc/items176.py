@@ -90,6 +90,7 @@ SAME_LOOK = [(g, 1, g, 1) for g in (0x15, 0x2F, 0x45, 0x4E, 0x6D)]           # B
 # objets de collection du GC, sans usage (phase 206) : (groupe GC, variante GC, variante DC) ; Cake (031402) existe déjà en Ver.2
 KEEPSAKES = [(g, v, 0x42 + k) for k, (g, v) in enumerate(
     [(0x10, v) for v in range(3)] + [(0x14, v) for v in (0, 1, *range(3, 12))] + [(0x16, v) for v in range(7)] + [(0x17, v) for v in range(5)])]
+PHOTONS, PHOTON_GROUP = 3, 0x10                                             # phase 415 : les trois premiers, au code du GC (17e table d'outils)
 PHOTON_DROP_CLASS = 0x1A                                                    # classe d'outil du butin GC remplacée par Photon Drop
 COMBI_LATER = set()                                                          # pièces de combinaison pas encore portées (aucune depuis la phase 212)
 PARTS, PARTS_GROUP = [(0x0C + k, 0x09 + k) for k in range(8)], 0x0D        # Gi Gue's body … Rappy's Wing (phase 200), sans usage
@@ -753,6 +754,10 @@ def build_pmt(C, dc_raw, gc, common=None, say=print):
     dc.pools["tool"][s + n:s + n] = new
     dc.refs["tool"] = [(m + len(new), t) if h == PARTS_GROUP else (m, t + (len(new) if t >= s + n else 0))
                        for h, (m, t) in enumerate(dc.refs["tool"])]
+    # phase 415 : groupe 0x10 du GC, après « ???? ». Mêmes fiches et mêmes ids que les anciens rangs 0x42 à 0x44, gardés
+    if len(dc.refs["tool"]) != PHOTON_GROUP or [x[:2] for x in KEEPSAKES[:PHOTONS]] != [(PHOTON_GROUP, k) for k in range(PHOTONS)]:
+        fail(f"ItemPMT : {len(dc.refs['tool'])} groupes d'outils")
+    dc.refs["tool"].append((PHOTONS, dc.refs["tool"][TOOL_GROUP][1] + KEEPSAKES[0][2]))
     # mags (phase 209) : insérés avant « ???? », que le jeu prend au rang « nombre de mags »
     (n, s), = dc.refs["mag"]
     if n != MAG_FALLBACK or s != 0 or len(dc.pools["mag"]) != n + 1:
@@ -804,7 +809,10 @@ def check_pmt(C, dc_raw, body, gc, common=None):
         return got == want
     bad = [k for k in ca if not same(k)]
     extra = sorted(set(cb) - set(ca))
-    if bad or extra != sorted(codes):
+    alias = {(3, PHOTON_GROUP, k): (3, TOOL_GROUP, KEEPSAKES[k][2]) for k in range(PHOTONS)}      # phase 415
+    if any(cb.get(x) != cb.get(y) for x, y in alias.items()):
+        fail("ItemPMT relu : groupe 0x10")
+    if bad or extra != sorted(codes + list(alias)):
         fail(f"ItemPMT relu : objets changés {bad[:5]}, nouveaux {extra}")
     for code, i, r in zip(codes, range(FIRST_ID, LAST_ID + 1), gc_records(gc)):
         n = cb[code]
@@ -1001,6 +1009,7 @@ def loot_code_map(C, gc, dc_raw, pr, gc_pr2):
     ported.update({(1, 3, v): (1, 3, k) for v, k in UNITS})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in TOOLS + AMPS + TOOLS200 + TOOLS205})
     ported.update({(3, g, v): (3, TOOL_GROUP, k) for g, v, k in GIFTS + KEEPSAKES + [XMAS]})
+    ported.update({(3, PHOTON_GROUP, v): (3, PHOTON_GROUP, v) for v in range(PHOTONS)})
     ported.update({(3, TOOL_GROUP, v): (3, TOOL_GROUP, k) for v, k in CELLS + TOOLS211 + TOOLS409 + TOOLS412})
     ported.update({(2, t, 0): (2, t, 0) for t in MAGS})
     ported.update({(3, PARTS_GROUP, v): (3, PARTS_GROUP, k) for v, k in PARTS})

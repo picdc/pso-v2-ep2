@@ -9,6 +9,7 @@ comme les siennes. Les objets sont créés par player_create_inventory_item (8C0
 
 ep1 : partie Ver.2 (épisode 1), mode CLIENT. Gravité 1 et 2 du doc 381 §2.2 : Grinder sur une arme de rang S ajoutée,
       Easter Egg (outil « Use » porté), nourrir un mag porté, disque de niveau 20, achat d'une arme ajoutée.
+      photons (phase 415) : 98 Photon Drops retirés en quatre fois, sans erreur du serveur.
       Après chaque cas : toujours en ligne, aucune erreur du serveur.
 ep2 : partie « Ver.2 Episode 2 » (ligne 3). $itemnotifs rare, puis un 6x5F d'objet porté (notification). $dropmode
       shared ; Temple Alpha : un ennemi (deux fois : un seul tirage), une caisse ; arène de Barba Ray : le boss.
@@ -39,6 +40,7 @@ GRINDER = bytes([0x03, 0x0A, 0x00, 0, 0, 1]) + bytes(6)       # Monogrinder
 EASTER = bytes([0x03, 0x0E, 0x2B, 0, 0, 1]) + bytes(6)        # Easter Egg (030E2B, doc 299)
 MAG = bytes([0x02, 0x3A, 0x00]) + bytes(9)                    # mag porté (023A)
 MONOMATE = bytes([0x03, 0x00, 0x00, 0, 0, 1]) + bytes(6)
+PHOTONS = bytes([0x03, 0x10, 0x00, 0, 0, 98]) + bytes(6)      # 98 Photon Drops (031000, phase 415)
 DISQUE20 = bytes([0x03, 0x02, 0x13, 0, 0x00, 1]) + bytes(6)   # Foie niveau 20 (niveau - 1 en +2, technique en +4)
 
 
@@ -85,7 +87,7 @@ def creer(p, data1, data2=bytes(4)):
     return i
 
 
-CAS_EP1 = ("grinder", "easter", "mag", "disque20", "achat")
+CAS_EP1 = ("grinder", "easter", "mag", "disque20", "achat", "photons")
 
 
 def cas_ep1(p, cid, seul=None):
@@ -118,6 +120,13 @@ def cas_ep1(p, cid, seul=None):
             d = creer(p, DISQUE20)
             utiliser(d)
             r[cas] = [connecte(p), hex(d)]
+        elif cas == "photons":                                                        # pile de 98, retirée en quatre fois
+            d = creer(p, PHOTONS)
+            for n in (1, 1, 90, 6):
+                envoyer(p, h(0x29, 3) + struct.pack("<II", d, n))
+            p.images(120)
+            fautes = journal(p, r"Ignored error in subcommand|server inventory not updated|item not (found|present)")
+            r[cas] = [connecte(p) and not fautes, hex(d), fautes[:3]]
         else:
             item = ARME_BOUTIQUE + struct.pack("<I", 0xFFFFFFFF) + bytes(4)
             p.lua("local m=flycast.memory; " + " ".join(f"m.write32({OBJET + 4 * i}, {w});"

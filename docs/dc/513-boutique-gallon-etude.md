@@ -158,6 +158,8 @@ Pas vérifié : le comptoir de la guilde en ligne au Labo, le lancement, la mém
 
 ### 9.5 Pile de 99 : relevé
 
+**Fait en phase 415 (doc [515](515-pile-99.md)), avec un dixième lieu qui manquait ici : 8C0E7714, une méthode virtuelle.**
+
 Méthode : toutes les références de l'image aux six fonctions de pile et de place, puis lecture du C prouvé. Un site qui n'appelle aucune d'elles échappe à ce relevé.
 
 | Lieu | Aujourd'hui | À faire |
@@ -184,6 +186,8 @@ Le codage réseau du Ver.2 (8C1C9980) garde le groupe 0x10 et la quantité, et n
 - **Sans retour** : une image plus ancienne ne connaîtra pas les photons convertis. Garder une copie de la carte mémoire avant le premier essai.
 
 ### 9.7 newserv et disque d'origine
+
+**Corrigé en phase 415** : pas besoin d'un choix par client, le Ver.2 d'origine n'a aucun outil du groupe 0x10.
 
 - Limites de pile : choisies par version à une trentaine d'endroits, 1 pour un groupe ≥ 9 en V2. Il faut une limite propre à la V2.5, choisie par client.
   Sans elle, une pile vaut un seul objet pour le serveur : la première unité retirée l'efface chez lui, les suivantes donnent une erreur.

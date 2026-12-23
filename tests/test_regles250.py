@@ -3,6 +3,7 @@ import functools
 import json
 import os
 import pathlib
+import re
 import struct
 import tempfile
 import unittest
@@ -82,9 +83,11 @@ class Bloc(unittest.TestCase):
             p = pathlib.Path(t) / "m" / "a.cpp"
             os.makedirs(p.parent)
             p.write_text("if (regle(31)) x(); if (regle(40)) y(); if (regle(k)) z();\n")
-            err = r().problems(root=pathlib.Path(t))
+            doc = pathlib.Path(t) / "370.md"              # la même table, ligne 31 rendue libre (prise depuis la phase 403)
+            doc.write_text(re.sub(r"(?m)^\| 31 \|.*$", "| 31 | (libre) | Objets | | | |", r().DOC.read_text(encoding="utf-8")), encoding="utf-8")
+            err = r().problems(doc=doc, root=pathlib.Path(t))
         self.assertEqual(len(err), 3, err)
-        self.assertTrue(any("regle(31)" in e and "pas de ligne" in e for e in err))   # 31 : encore libre
+        self.assertTrue(any("regle(31)" in e and "pas de ligne" in e for e in err))
         self.assertTrue(any("regle(40)" in e and "hors du bloc" in e for e in err))
         self.assertTrue(any("regle(k)" in e for e in err))
 

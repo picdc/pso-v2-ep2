@@ -143,7 +143,7 @@ Statistiques GC divisées par celles du disque, moyenne des lignes qui changent 
 | Megid de Falz, 3e forme | part à distance, toujours (800588C0) | sur le joueur, sauf Ultimate (8C1BA834) | P | oui |
 | Pièges de carte N/H/VH/U | × 1/2/3/6 (8017903C) | × 1/3/5/14 (8C1415F0) | P | choix |
 | Plafonds des Cavernes | × 1/2/3/6 | × 1/1/1/20 | P | choix |
-| Monument des Ruines | actif d'emblée (80172EF8) | après Vol Opt (8C0F213C) | P | non |
+| Monument des Ruines | actif d'emblée (80172EF8) | après Vol Opt (8C0F213C) | P | fait à la demande de l'utilisateur, règle 31 (phase 403, doc 503) |
 | Quêtes hors ligne | 25 | 21 | M : les scripts GC sont à réécrire | contenu |
 | Échanges des quêtes 20 et 21 | 20 objets | 12 | D | avec les objets |
 | Angle de vue visé | 77° (8006E388) | 65° (8C0A5F5C) | P | à voir : effet réel non prouvé, coût de rendu |

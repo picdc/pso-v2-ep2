@@ -1755,3 +1755,10 @@ Doc : `docs/dc/494-teleporteurs-jungle.md`. Spec : `specs/334-teleporteurs-jungl
 - Les téléporteurs de la Jungle avaient l'aspect de la Forêt : modèle du GC, rouge ou bleu selon le placement (jeu libre).
 - Distance de dessin gardée à 400 (GC : 550) : sinon la Jungle Nord passe 0,9 de TA.
 - La boîte bleue est le terminal, à traiter avec celui de la Côte. La porte sans lueur est un choix (doc 282).
+
+## Phase 335 — Terminal à écran vert (2026-12-23)
+
+Doc : `docs/dc/495-terminaux.md`. Spec : `specs/335-terminaux/spec.md`.
+- La boîte bleue du Centre de contrôle et le terminal gris de la Côte : même objet, qui a un autre modèle dans ces zones sur GC.
+- Le dessin Easy du DC éclaire tout sommet à normale, même « sans lumière » : `tools/convert/unlit.py` réécrit ces sommets.
+- Jungle Est remesurée à son pire point : 0,939 (0,961 avant).

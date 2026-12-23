@@ -140,6 +140,8 @@ void ext334_scroll_v(short *p, long id, long dv) {
             p++;
         } else if (type < 16) {
             on = (p[1] & 0x1FFF) == id;
+            if (on)
+                *p = (short)(*p & ~0x3000);              // sans blocage au bord : la texture se répète
             p += 2;
         } else {
             short *next = p + 2 + (unsigned short)p[1];

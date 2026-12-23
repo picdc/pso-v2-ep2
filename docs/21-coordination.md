@@ -192,3 +192,9 @@ budget de la zone du TA par étage, témoin pour console, remèdes (distance d'a
   comment on les obtient, taille des modèles et textures contre la tranche par joueur (0x9500), VRAM, extension, disque, newserv.
 - Numéro de disque (2026-12-23, décision de l'utilisateur) : l'image commune annonce toujours 0x2A (V2.5), même sans les
   classes GC. Un serveur qui ne connaît pas 0x2A peut refuser le disque. Objets, après la 376.
+- Règle du monument des Ruines (2026-12-23, accord de l'utilisateur) : Objets, phase 403, doc 503, règle 31. Les autres règles
+  de techniques « à éviter » (Resta MST/2, rayon 60, Anti limité, Megid à une cible, portée ×2, techniques interdites),
+  critique /500, invincibilité d'une image et angle 77° : de côté.
+- Recrutement de PNJ (2026-12-23, demande de l'utilisateur) : par le donneur de quêtes (guichet), Pioneer 2 et Labo.
+  Menu court (quelques PNJ, avec niveau, classe, arme ou techniques), « équipe pleine » si besoin, autres joueurs comme
+  avec `$npc`. En ligne d'abord, puis hors ligne. Objets, étude 404, doc 504, avant tout code.

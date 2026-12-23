@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Phase 372 (docs/dc/472-classes-gc-tables.md) : classes GC HUcaseal (9), FOmar (10) et RAmarl (11), tables à 12 lignes.
+"""Phases 372 et 373 (docs/dc/472, 473) : classes GC HUcaseal (9), FOmar (10) et RAmarl (11), tables à 12 lignes ;
+modèles et textures : tools/dc/modeles373.py.
 
   (absente)          défaut : présentes en équilibrage gc avec la sauvegarde v25, absentes sinon
   --classes-gc on    exige les deux ; refus sinon
@@ -46,6 +47,7 @@ def _load(name):
 
 
 ply243 = _load("ply243")
+modeles373 = _load("modeles373")                       # phase 373 : fichiers et tables de modèles
 pnj317 = _load("pnj317")                               # lecture d'une option de la ligne de commande
 
 
@@ -115,10 +117,11 @@ def manifest(work, exe, raw_cpt, dol):
     d = pathlib.Path(work) / "classes372"
     d.mkdir(parents=True, exist_ok=True)
     (d / "tables372.cpp").write_text(source(tables(exe, raw_cpt, dol)), encoding="utf-8")
+    (d / "modeles373.cpp").write_text(modeles373.source(exe, dol, ply243.dol_read), encoding="utf-8")
     m = json.loads(CORE.read_text(encoding="utf-8"))
-    m["sources"] = [str(CORE.parent / s) for s in m["sources"]] + ["tables372.cpp"]
-    m["hooks"] += [{"kind": "word", "at": f"{at:08X}", "expect": f"{old:08X}", "target": sym, "comment": "table à 12 classes"}
-                   for sym, (old, places) in MOTS.items() for at in places]
+    m["sources"] = [str(CORE.parent / s) for s in m["sources"]] + ["tables372.cpp", "modeles373.cpp"]
+    m["hooks"] += [{"kind": "word", "at": f"{at:08X}", "expect": f"{old:08X}", "target": sym, "comment": "table à 12 classes, ou à 17 lignes de modèles"}
+                   for sym, (old, places) in {**MOTS, **modeles373.MOTS}.items() for at in places]
     p = d / "ext.json"
     p.write_text(json.dumps(m, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return p
@@ -135,12 +138,35 @@ def choix(argv, gc_any, sauvegarde):
     return possible and v != "off"
 
 
+def brancher(zone154, extra, gc_dir):
+    """Phase 373 : fichiers neufs dans extra (EXTRA_FILES de zone167), PLZSMPNJ.AFS par PATCH_FILES, plus tard dans la construction."""
+    avant, patch, change = zone154.EXTRA_MODELS, zone154.PATCH_FILES, {}
+
+    def modeles(gc_, iso, work_, say):
+        out = avant(gc_, iso, work_, say) if avant else {}
+        modeles373.EXE = EXE.read_bytes()
+        neufs, z = modeles373.fichiers(gc_dir, iso, (gc_dir / "PsoV3.dol").read_bytes(), ply243.dol_read, say)
+        if set(neufs) & (set(extra) | set(out)):
+            fail("fichier déjà écrit par la chaîne")
+        extra.update(neufs)
+        change.update(z)
+        return out
+
+    def patchs(iso, say):
+        out = dict(patch(iso, say)) if patch else {}
+        if not change or set(change) & set(out):
+            fail("PLZSMPNJ.AFS : pas construite, ou déjà changée par la chaîne")
+        return {**out, **change}
+    zone154.EXTRA_MODELS, zone154.PATCH_FILES = modeles, patchs
+
+
 def configure(work, gc_dir, zone154, gc_any, sauvegarde, argv=None):
     on = choix(sys.argv if argv is None else argv, gc_any, sauvegarde)
     if on and work and gc_dir:
         gc_dir = pathlib.Path(gc_dir)
         zone154.INCLUDES.append(manifest(work, EXE.read_bytes(), (gc_dir / "PlyLevelTbl.cpt").read_bytes(),
                                          (gc_dir / "PsoV3.dol").read_bytes()))
+        brancher(zone154, _load("zone167").EXTRA_FILES, gc_dir)
     print(f"phase 372 : classes {', '.join(NOMS.values())} " + ("présentes" if on else "absentes"))
     return on
 

@@ -1565,3 +1565,12 @@ Doc : `docs/dc/472-classes-gc-tables.md`. Spec : `specs/372-classes-gc-tables/sp
 - Absentes en `--equilibrage ep` et avec `--sauvegarde v2` (décisions de l'utilisateur).
 - La fin de Dark Falz lisait ses tables par classe, sans borne : couvert. Le bruit de pas dépend aussi de la classe.
 - Extension : 11 392 octets, marge 81 664.
+
+## Phase 373 — Classes GC : modèles et textures (2026-12-23)
+
+Doc : `docs/dc/473-classes-gc-modeles.md`. Spec : `specs/373-classes-gc-modeles/spec.md`.
+- Vrais corps de HUcaseal, FOmar et RAmarl, 18 costumes et 25 peaux. Huit tenues comparées à Dolphin.
+- FOmar tient dans la tranche d'un joueur sans l'agrandir : bandes refaites, 12 sommets retirés à une coiffure.
+- `/PSO/EP2` était plein : 448 places.
+- TA à quatre joueurs en Jungle Nord : 0,96, avec ou sans les classes GC. Tas : 805 Ko libres au plus bas.
+- Extension : 33 632 octets de plus, marge 48 032.

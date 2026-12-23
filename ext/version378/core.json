@@ -1,0 +1,18 @@
+{
+ "name": "version378",
+ "comment": "Phase 378 (docs/dc/478) : l'image commune annonce toujours 0x2A au serveur (doc 303, tools/dc/version181.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "proof_functions": [],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C015348",
+   "expect": "E626D08D",
+   "value": "E62AD08D",
+   "comment": "TLobby_ctor : mov #0x26,r6 -> mov #0x2A,r6"
+  }
+ ]
+}

@@ -45,6 +45,7 @@ def configure(work, gc=None):
     sauvegarde = sauve296.configure(work, zone154, gains_gc=bool(gc) and equi242.eq.gc_any())   # phase 296 : --sauvegarde v25 | v2
     classes372.configure(work, gc, zone154, bool(gc) and equi242.eq.gc_any(), sauvegarde)   # phase 372
     zone154.INCLUDES.append(EP2 / "ext" / "petits376" / "core.json")    # phase 376 : petits modèles relogés sans copie
+    zone154.INCLUDES.append(EP2 / "ext" / "version378" / "core.json")   # phase 378 : 0x2A annoncé au serveur, toujours
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
 

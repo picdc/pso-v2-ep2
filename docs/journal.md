@@ -1630,3 +1630,9 @@ Doc : `docs/dc/476-classes-gc-mesures.md`. Spec : `specs/376-classes-gc-mesures/
   `ext/petits376` les reloge sur place, dans toutes les images. Équipe chargée, 192 480 octets libres.
 - TA, Jungle Nord à quatre : 0,997, contre 0,979 avec les classes d'origine. Au-dessus de 0,9 dans les deux cas : phase 358 de Lieux.
 - Fin de Dark Falz et vestiaire vus. `fiche_gc_dc.py convertir --classes-gc`.
+
+## Phase 378 — L'image commune annonce toujours 0x2A (2026-12-23)
+
+Doc : `docs/dc/478-version-0x2a.md`. Spec : `specs/378-version-0x2a/spec.md`. Décision de l'utilisateur.
+- `ext/version378`, dans toutes les images de `image260`. Essai à trois consoles bon, sans écriture en mémoire.
+- Un serveur qui ne connaît pas 0x2A peut refuser le disque. Une image sans classes GC recevra quand même les classes 9 à 11.

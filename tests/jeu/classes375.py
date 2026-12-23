@@ -3,7 +3,7 @@
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/classes375.py IMAGE_V25.gdi DISQUE_ORIGINE NOM 10,9,1 [--ecrans 154,155,156]
 
 Trois consoles au même salon : A et B sur notre image, C sur le disque d'origine. Classes données dans cet ordre, écrites dans
-la fiche au menu. Notre image annonce 0x26 : l'essai écrit 0x2A avant la connexion (phase 181). Puis cartes de guilde
+la fiche au menu. Notre image doit annoncer 0x2A seule (phase 378). Puis cartes de guilde
 (6x06 injectées par la console de newserv), équipe de A et B, Forêt 1. Affiche ce que chaque console voit."""
 import argparse
 import pathlib
@@ -41,7 +41,8 @@ def salon(p, classe, nom, v25):
     f[F.OBJETS:F.OBJETS + F.NB_OBJETS * F.OBJET] = bytes(F.NB_OBJETS * F.OBJET)
     banc_gc_dc.dc_ecrire(p, p.r32(F.PTR_DC), bytes(f))
     if v25:
-        p.lua(f"flycast.memory.write16({VERSION}, {MOV2A})")
+        if struct.unpack("<H", p.lire(VERSION, 2))[0] != MOV2A:
+            sys.exit("l'image n'annonce pas 0x2A (phase 378)")
     enligne.connexion(p, aide=True)
     enligne.attendre(p, lambda: enligne.moi(p), "salon", avant=lambda: p.bouton("A"))
     p.images(700)

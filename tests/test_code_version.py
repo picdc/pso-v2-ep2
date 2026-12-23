@@ -1,9 +1,10 @@
 """Phase 181 (docs/dc/303) : le disque « V2.5 » annonce 0x2A au serveur. Un seul octet change, au seul endroit possible."""
+import json
 import re
 import struct
 import unittest
 
-from common import BASE, exe, functions, tool
+from common import BASE, REPO, exe, functions, tool
 
 V = tool("version181")
 
@@ -33,6 +34,18 @@ class Version(unittest.TestCase):
     def test_numero_libre(self):
         """0x20 à 0x29 et 0x30 à 0x43 sont pris par les vrais jeux (newserv, faits)."""
         self.assertNotIn(V.OURS, [*range(0x20, 0x2A), *range(0x30, 0x44)])
+
+    def test_image_commune(self):
+        """Phase 378 : image260 pose le même octet, sans condition (le mot de 8C015348 porte l'instruction de AT)."""
+        (h,) = json.loads((REPO / "ext/version378/core.json").read_text(encoding="utf-8"))["hooks"]
+        a, old, new = int(h["at"], 16), int(h["expect"], 16), int(h["value"], 16)
+        self.assertEqual((h["kind"], a, struct.unpack_from("<I", exe(), a - BASE)[0]), ("word", V.AT & ~3, old))
+        (at, avant, apres, _quoi), = V.blocks()
+        mot = bytearray(struct.pack("<I", old))
+        mot[at - a:at - a + 2] = apres
+        self.assertEqual(struct.unpack("<I", mot)[0], new)
+        src = (REPO / "tools/dc/image260.py").read_text(encoding="utf-8")
+        self.assertIn('\n    zone154.INCLUDES.append(EP2 / "ext" / "version378" / "core.json")', src)
 
 
 def liste():

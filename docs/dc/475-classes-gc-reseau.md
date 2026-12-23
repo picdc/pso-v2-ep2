@@ -16,7 +16,9 @@ _2026-12-23. Suite du doc [474](474-classes-gc-creation.md). newserv local, `fea
 - V2.5 : costumes et peaux du GC gardés pour ces trois classes (18 et 25).
 - Table de niveaux V2.5 : celle de la V2, plus les trois lignes du GC. Sans elle, les modes Battle et Challenge auraient échoué.
 
-## 2. À décider : le numéro de version de l'image
+## 2. Le numéro de version de l'image
+
+**Décidé le 2026-12-23 : toujours 0x2A, fait en phase 378 ([478](478-version-0x2a.md)).** Texte d'origine :
 
 **L'image commune annonce 0x26, comme le disque d'origine.** Le numéro 0x2A (phase 181, doc 303) reste une option à part.
 Sans lui, newserv prend notre image pour un disque d'origine : deux V2.5 se voient alors en HUcast, FOnewm et RAmar.

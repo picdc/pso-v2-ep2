@@ -32,8 +32,9 @@ zone163, enemy154b = zone168.zone163, zone167.enemy154b
 EXT = EP2 / "ext" / "zone169"
 FOG, ICON, DOOR = 0x0018, 0x0027, 0x0204
 CREATE = [(FOG, 0x8C136F18),                     # TObjFogCollisionSwitch_create : absente de la table du Temple
-          (ICON, "ext169_icon_create"), (DOOR, "ext169_door_create")]
-ASSETS = ["ext169_main_door"]
+          (ICON, "ext169_icon_create"), (DOOR, "ext169_door_create"),
+          (0x020A, "ext334_main_create")]        # téléporteur principal du Centre de contrôle (docs/dc/494)
+ASSETS = ["ext169_main_door", "ext334_warp"]
 DOOR_GSL = "gsl_jungle01.gsl"                    # les autres objets viennent de enemy154b.GSL
 SE = [0x43220, 0x4C123]                          # SE_OPENING, SE_UNLOCK de objects169.cpp
 SE_FIRST = 0x40022                               # après le dernier son du Mericarol
@@ -52,7 +53,7 @@ def models(base):
     def run(gc, iso, work, say):
         out = base(gc, iso, work, say)
         old = zone163.SRCS, zone163.DC_FILES, enemy154b.GSL
-        zone163.SRCS, zone163.DC_FILES, enemy154b.GSL = [EXT / "objects169.cpp"], {}, DOOR_GSL
+        zone163.SRCS, zone163.DC_FILES, enemy154b.GSL = [EXT / "objects169.cpp", EP2 / "ext" / "warp334" / "warp334.cpp"], {}, DOOR_GSL
         try:
             out.update(zone163.models(gc, iso, work, say))
         finally:
@@ -99,6 +100,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EXT / "core.json")
     zone154.INCLUDES.append(EP2 / "ext" / "zone354" / "core.json")     # phase 354 : décor coupé à 800, brouillard
     zone154.INCLUDES.append(EP2 / "ext" / "lampes330" / "core.json")   # phase 330 : lampes de l'épisode 2 dans le repère du DC
+    zone154.INCLUDES.append(EP2 / "ext" / "warp334" / "core.json")     # phase 334 : téléporteurs de la Jungle
     zone154.OBJ_CREATE = zone154.OBJ_CREATE + CREATE
     zone152.OBJECTS.update({FOG: (FOG, fog_rule), ICON: (ICON, "keep"), DOOR: (DOOR, "keep")})
     zone154.EDIT_MAP = cull

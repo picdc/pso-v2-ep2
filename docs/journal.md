@@ -1747,3 +1747,11 @@ Doc : `docs/dc/512-heart-key.md`. Spec : `specs/412-heart-key/spec.md`.
 Doc : `docs/dc/513-boutique-gallon-etude.md`. Aucun code.
 - Sans pile, le sac de 30 cases ferme les paliers à 50 et 99 Photon Drops et les trois rangs ES. Restent l'échange simple et le +5 %.
 - Il manque au Ver.2 surtout un opcode pour choisir un objet du sac. Quatre décisions attendent l'utilisateur.
+
+## Phase 334 — Téléporteurs de la Jungle (2026-12-23)
+
+Doc : `docs/dc/494-teleporteurs-jungle.md`. Spec : `specs/334-teleporteurs-jungle/spec.md`.
+- La structure orange du Centre de contrôle est le téléporteur principal 0x020A, jamais posé. Ajouté, avec son menu : étages 6, 8, 9.
+- Les téléporteurs de la Jungle avaient l'aspect de la Forêt : modèle du GC, rouge ou bleu selon le placement (jeu libre).
+- Distance de dessin gardée à 400 (GC : 550) : sinon la Jungle Nord passe 0,9 de TA.
+- La boîte bleue est le terminal, à traiter avec celui de la Côte. La porte sans lueur est un choix (doc 282).

@@ -1,0 +1,19 @@
+{
+ "name": "warp334",
+ "comment": "Phase 334 (docs/dc/494-teleporteurs-jungle.md) : téléporteurs de la Jungle, modèle du GC et menu du Centre de contrôle.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "warp334.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C270598",
+   "expect": "8C08996C",
+   "target": "ext334_warp_render",
+   "comment": "table virtuelle de TObjAreaWarpForest, case 2 (dessin)"
+  }
+ ]
+}

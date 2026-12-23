@@ -131,13 +131,18 @@ def read_table(d):
     return out
 
 
+MAIN_WARP = 0x020A                                   # téléporteur principal du Centre de contrôle (docs/dc/494)
+FREE_PLAY = False                                    # vrai pendant les placements du jeu libre : les quêtes ne changent pas
+
+
 def warp_rule(floor):
     """Le param4 du GC est déjà le bon numéro d'étage ; une destination absente est une erreur."""
     def warp(x):
         to = struct.unpack_from("<i", x, 0x34)[0]
         if to not in READY:
             raise SystemExit(f"étage {floor:#x} : téléporteur vers l'étage {to:#x}, absent")
-        struct.pack_into("<3f3i", x, 0x28, 1.0, 1.0, 1.0, to, 0, 0)
+        color = struct.unpack_from("<i", x, 0x3C)[0] % 2 if FREE_PLAY and 5 <= floor <= 9 else 0      # faisceau : 0 rouge, 1 bleu
+        struct.pack_into("<3f3i", x, 0x28, 1.0, 1.0, 1.0, to, 0, color)
 
     def boss(x):
         struct.pack_into("<i", x, 0x34, BOSS_AFTER[floor])
@@ -149,7 +154,8 @@ def warp_rule(floor):
 def rules(floor):
     warp, boss = warp_rule(floor)
     if floor >= 5:
-        return {**zone152.OBJECTS, **{t: (None, "drop") for t in JUNGLE_DROP}, 0x0201: (0x0002, warp), 0x0019: (0x0002, boss)}
+        keep = {MAIN_WARP: (MAIN_WARP, "keep")} if FREE_PLAY and floor == 5 else {}
+        return {**zone152.OBJECTS, **{t: (None, "drop") for t in JUNGLE_DROP}, **keep, 0x0201: (0x0002, warp), 0x0019: (0x0002, boss)}
     z = zone175.ME if floor < 3 else zone182.ME
     return {**{t: (t, "keep") for t in z.KEPT}, z.WARP: (z.WARP, warp), z.BOSS_WARP: (z.BOSS_WARP, boss), **z.RULES,
             **{t: (None, "drop") for t in z.DROPPED}}
@@ -210,6 +216,7 @@ def boss_set(S, mapdir, floor, say):
 
 def free_sets(S, gc, city, mapdir, say):
     """{fichier du disque: octets} : placements et table du jeu libre ; city : étage 0 de la table d'origine (Pioneer 2)."""
+    global FREE_PLAY
     table, floors, out = gc_table((gc / GC_TABLE).read_bytes()), [city] + [[] for _ in range(FLOORS - 1)], {}
 
     def put(floor, var, rank, name, mp, data):
@@ -231,7 +238,12 @@ def free_sets(S, gc, city, mapdir, say):
     for floor, (first, maps) in MAPS.items():
         for m, mp in enumerate(maps):
             for rank, (name, enemy) in enumerate(table[floor][m]):
-                put(floor, first + m, rank, name, mp, zone_set(S, mapdir, floor, mp, name, enemy, say))
+                FREE_PLAY = True
+                try:
+                    done = zone_set(S, mapdir, floor, mp, name, enemy, say)
+                finally:
+                    FREE_PLAY = False
+                put(floor, first + m, rank, name, mp, done)
     for floor, r in BOSSES.items():
         put(floor, r[1], 0, table[GOL_GC if floor == GOL else floor][0][0][0], r[2], boss_set(S, mapdir, floor, say))
     rel = dc_table(floors)

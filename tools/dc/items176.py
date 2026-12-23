@@ -134,7 +134,8 @@ PT_SIZES = [12, 12, 12, 36, 5, 5, 0x64 * 4, 0x64, 0x64, 10 * 4, None, 30, 60, 10
 PT_U16 = {6, 9, 15}                                                         # tables de mots : octets permutés
 PT_KEEP_DC = 10                                                             # valeurs des bonus : même table GC en Ep1 et Ep2, gardée du DC
 RT_MONSTERS, RT_BOXES = 0x65, 30
-LOOT_RENAMED = {(0, 0x6C, 0)}                                                # YASMINKOV 9000M (GC), 9200M (DC) : même arme (doc 17)
+LOOT_RENAMED = {(0, 0x6C, 0),                                                # YASMINKOV 9000M (GC), 9200M (DC) : même arme (doc 17)
+                (1, 2, 0x32), (3, 0x0D, 4), (3, 0x0D, 5)}                    # RICO'S EARRINGS, C-bringer's Right Arm, Delsabre's Left Arm (DC) : 411
 
 
 def fail(msg):

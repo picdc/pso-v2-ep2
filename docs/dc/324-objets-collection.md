@@ -20,6 +20,9 @@ _2026-12-21. Spec : `specs/206-objets-collection/`. Suite de [323](323-outils-co
 - « Siver Badge » : faute du GC, gardée.
 
 ## 2. Photon Drop au butin de l'épisode 2
+
+**Depuis la phase 411** ([511](511-butin-ep1-corrige.md)) : dans les deux épisodes.
+
 - Le tirage d'outil choisit une classe de 0 à 27, puis l'outil dont l'id de fiche vaut cette classe
   (`item_drop_generate_common_variances`, 8C21979C).
 - Le GC (V3) remplace la classe 0x1A par l'id de Photon Drop avant la recherche (newserv,

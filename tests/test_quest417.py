@@ -1,0 +1,117 @@
+"""Phase 417 (docs/dc/517) : q204 « Gallon's Shop » servie par newserv, opcodes F8E3 à F8E7."""
+import json
+import pathlib
+import struct
+import tempfile
+import unittest
+
+from common import REPO, tool
+from test_code_machine import Machine, Script, needs_build, needs_qemu
+from test_quest320 import FMTS320, QUESTS, ROM
+from test_zone216 import GC, L, REGSP, REGS, build
+
+SHOP = QUESTS / "shops" / "q204-gc-e.bin"
+
+
+def q():
+    tool("quest416")
+    return tool("quest216")
+
+
+def traduire(g):
+    Q = q()
+    keep = Q.RETOUCHES.pop(Q.Q204, None)
+    try:
+        t = Q.translate(Q.gc_quest(g.bin(Q.Q204)), FMTS320)
+    finally:
+        if keep:
+            Q.RETOUCHES[Q.Q204] = keep
+    return bytes(t.code)
+
+
+class Traducteur(unittest.TestCase):
+    def test_objets(self):
+        g = GC().label(0).raw(0xF9, 0x2A, 0xF9, 0x2C, 7, 0x48, 7, 0x4A, 20, 0xF9, 0x3A, 0x48, 7, 0xF9, 0x39, 0xF9, 0x1E, 9, 1)
+        self.assertEqual(traduire(g), bytes([0xF8, 0xE3, 7, 0xF8, 0xE4, 7, 20, 0xF8, 0xE5, 7, 0xF8, 0xE7, 9, 1]))
+
+    def test_emballage_refuse(self):
+        g = GC().label(0).raw(0x48, 7, 0x4A, 20, 0xF9, 0x44, 0x48, 7, 0xF9, 0x3B, 1)
+        self.assertEqual(traduire(g), bytes([9, 20]) + L(1) + bytes([1]))
+
+    def test_boutons(self):
+        """F8DE lit la manette dans q204 seulement ; ailleurs, 0 comme avant."""
+        g = GC().label(0).raw(0xF8, 0xDE, 4, 5, 1)
+        self.assertEqual(traduire(g), bytes([0xF8, 0xE6, 4, 5, 1]))
+        t = q().translate(q().gc_quest(g.bin(479)), FMTS320)
+        self.assertEqual(bytes(t.code), bytes([9, 5]) + L(0) + bytes([1]))
+
+    def test_lots(self):
+        c = tool("quest417")
+        leti = lambda at, r, v: (at, 9, [r, v])
+        table = {b"\x03\x0e\x07": b"\x03\x0e\x6a", b"\x03\x16\x00": b"\x03\x0e\x50"}
+        items = lambda d: table[d[:3]] + d[3:]
+        ins = [leti(0, 11, 3), leti(6, 12, 14), leti(12, 13, 7), leti(18, 11, 3), leti(24, 12, 0x16), (30, 8, [13, 50]), (33, 1, [])]
+        out, n = c.lots(ins, items)
+        self.assertEqual(n, 2)
+        self.assertEqual([x[2] for x in out], [[11, 3], [12, 14], [13, 0x6A], [11, 3], [12, 14], [13, 50], [13, 0x50], []])
+        self.assertEqual(out[6][1], 0x19)
+
+    def test_rang_s(self):
+        c = tool("quest417")
+        ins = [(0, 0x33, [111, 0xA9, 1]), (8, 0x37, [111, 0x89, 1]), (16, 0x33, [111, 0xA4, 1]), (24, 0x33, [112, 0xA9, 1])]
+        self.assertEqual([x[2][1] for x in c.srank(ins)[0]], [0x8D, 0x89, 0x88, 0xA9])
+
+    def test_manifeste(self):
+        hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest417/ext.json").read_text())["hooks"]}
+        self.assertEqual(len(hooks), 10)
+        for op in range(0xF8E3, 0xF8E8):
+            _n, _f, han, dec = q().NEW_OPS[op]
+            a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
+            self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))
+
+
+@needs_qemu
+@needs_build
+class Machine417(unittest.TestCase):
+    def test_cartes_et_manette(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = pathlib.Path(d) / "essai417.json"
+            base = json.loads((REPO / "ext/quest417/ext.json").read_text())
+            m.write_text(json.dumps({k: base[k] for k in ("base", "limit", "stub_at")} | {
+                "name": "essai417", "sources": [], "hooks": [], "include": [str(REPO / "ext/quest417/ext.json")]}))
+            img, seg, sym, _h = build(m)
+        cartes = REGS + 0x1000
+        s = Script().w32(REGSP, REGS).fill(REGS, 0, 0x400).fill(cartes, 0, 0x3314).w32(0x8C4EC4E8, cartes).w32(0x8C42D6C0, 0x204)
+        for k in (0, 5, 99):
+            s.fill(cartes + 4 + 0x80 * k + 0x79, 1, 1)
+        s.fill(cartes + 4 + 0x80 * 7 + 0x79, 2, 1)
+        s.call(sym["ext417_op_cards"], 9, keep=False).call(sym["ext417_op_pad"], 1, 10, keep=False)
+        regs = Machine(img, {}, seg).run(s.dump(REGS + 36, 8))
+        regs = regs[0] if isinstance(regs, (list, tuple)) else regs
+        self.assertEqual(struct.unpack("<2I", regs), (3, 0x204))
+
+
+@unittest.skipUnless(SHOP.exists() and ROM.exists(), "quêtes newserv ou image absentes")
+class Quete(unittest.TestCase):
+    def test_q204(self):
+        z, c, fmts = tool("zone218"), tool("quest417"), tool("zone144").op_formats(ROM.read_bytes())
+        Q = c.quest216
+        keep = Q.ITEMS, Q.RETOUCHES.get(Q.Q204)
+        Q.ITEMS, Q.RETOUCHES[Q.Q204] = z.item_map(), c.retoucher
+        try:
+            g = Q.gc_quest(SHOP.read_bytes())
+            t = Q.translate(g, fmts)
+        finally:
+            Q.ITEMS = keep[0]
+            Q.RETOUCHES.pop(Q.Q204)
+            if keep[1]:
+                Q.RETOUCHES[Q.Q204] = keep[1]
+        self.assertEqual(g.number, Q.Q204)
+        self.assertGreater(Q.check(bytes(t.code), t.labels, fmts, t.data), 2900)
+        n = t.report["neufs"]
+        self.assertEqual((n["read_counter"], n["write_counter"], n["get_chosen_item_id"], n["get_pressed_buttons"]), (24, 15, 4, 2))
+        self.assertNotIn(b"Wrap an item", bytes(t.code))
+
+
+if __name__ == "__main__":
+    unittest.main()

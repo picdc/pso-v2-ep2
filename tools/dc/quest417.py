@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Phase 417 (docs/dc/517-boutique-gallon.md) : q204 « Gallon's Shop », servie par newserv (écrite par tools/dc/quest416.py).
+
+Retouches du script GC avant sa traduction (tools/dc/quest216.py, RETOUCHES), cherchées par motif, jamais par adresse :
+- lots et disques de musique : trois leti r11, r12, r13 qui se suivent -> code du DC (tables du projet) ;
+- armes de rang S : comparaisons de r111 avec les groupes du GC 0xA5 à 0xA9 -> 0x89 à 0x8D ;
+- emballage retiré des deux menus : le Ver.2 n'a pas d'objet emballé.
+"""
+import importlib.util
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+EP2 = HERE.parents[1]
+
+
+def _load(name):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+quest216 = _load("quest216")
+EXT = EP2 / "ext" / "quest417" / "ext.json"
+R = (11, 12, 13)                                          # registres du lot (type, groupe, numéro)
+WEAPON = 111                                              # registre du groupe de l'arme choisie
+# bornes et égalités du GC -> DC. 0x89..0xA4 : groupes hors rang S au GC ; plage vide au DC (0x89 suit 0x88).
+SRANK = {0xA9: 0x8D, 0xA4: 0x88, 0xA8: 0x8C}
+COMPARE = range(0x2D, 0x40)                               # jmpi_*
+WRAP = "Wrap an item\n"
+# 0xFD guichetier -> 0x1D, comme aux autres salles (quest323, zone194) ; 0x0B : même code au DC
+NPCS = {(0x0B, 80): 0x0B, (0xFD, 40): 0x1D}
+
+
+def lots(ins, items):
+    """Trois leti r11, r12, r13 : code GC -> DC. Disques : leti 3, 0x16 puis let r13, r : numéro ajouté à 030E50."""
+    out, k, n = [], 0, 0
+    while k < len(ins):
+        a = ins[k:k + 3]
+        regs = [x[2][0] for x in a if x[1] in (0x08, 0x09)]
+        if len(a) == 3 and tuple(regs) == R and a[0][1] == a[1][1] == 0x09:
+            fixe = a[2][1] == 0x09
+            d = bytes([a[0][2][1], a[1][2][1], a[2][2][1] if fixe else 0]) + bytes(9)
+            new = items(d)
+            if new is None:
+                raise quest216.Refus(f"lot {d[:3].hex()} absent du DC")
+            out += [(a[0][0], 0x09, [R[0], new[0]]), (a[1][0], 0x09, [R[1], new[1]])]
+            if fixe:
+                out.append((a[2][0], 0x09, [R[2], new[2]]))
+            else:
+                out += [a[2], (a[2][0] + 1, 0x19, [R[2], new[2]])]
+            k, n = k + 3, n + 1
+            continue
+        out.append(ins[k])
+        k += 1
+    return out, n
+
+
+def srank(ins):
+    out, n = [], 0
+    for at, op, a in ins:
+        if op in COMPARE and a[0] == WEAPON and a[1] in SRANK:
+            a, n = [a[0], SRANK[a[1]], *a[2:]], n + 1
+        out.append((at, op, a))
+    return out, n
+
+
+def sans_emballage(ins):
+    """La ligne « Wrap an item » et son étiquette du switch_jmp qui suit la liste."""
+    out, n, attend = [], 0, False
+    for at, op, a in ins:
+        if op == 0x4E and texte(a[0]).startswith(WRAP):
+            a, attend = [coupe(a[0])], True
+        elif attend and op == 0x40:
+            a, attend, n = [a[0], a[1][1:]], False, n + 1
+        out.append((at, op, a))
+    return out, n
+
+
+def texte(s):
+    return s.decode("latin-1") if isinstance(s, (bytes, bytearray)) else s
+
+
+def coupe(s):
+    return s[len(WRAP):]
+
+
+def retoucher(ins):
+    ins, a = lots(ins, quest216.ITEMS)
+    ins, b = srank(ins)
+    ins, c = sans_emballage(ins)
+    if (b, c) != (5, 2) or not a:
+        raise quest216.Refus(f"q204 : retouches inattendues ({a} lots, {b} comparaisons, {c} menus)")
+    return ins
+
+
+def configure(zone154):
+    zone154.INCLUDES.append(EXT)
+    quest216.RETOUCHES[quest216.Q204] = retoucher

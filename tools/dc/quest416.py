@@ -29,16 +29,18 @@ quest320 = _load("quest320")
 zone154, zone216, zone144 = quest320.zone154, quest320.zone216, quest320.zone144
 EXT = EP2 / "ext" / "quest416" / "ext.json"
 # numéro GC -> (dossier newserv, nom, {étage DC: variante}) ; numéro servi = 9000 + numéro GC
-LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17})}
+LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1})}
 SERVED = 9000
 META = {"ClientCustomizationOnly": True, "AvailableIf": "V_NumPlayers == 1"}
 # Hopkins (0x31 TObjNpcNFM01) : classe et modèle présents au DC (table 8C309C28). Paganini (0xF5) : modèle du GC seul,
 # remplacé par le vieil homme 0x0D.
-NPCS = {(0x31, 10): 0x31, (0x31, 70): 0x31, (0xF5, 70): 0x0D}
+NPCS = {(0x31, 10): 0x31, (0x31, 70): 0x31, (0xF5, 70): 0x0D,
+        **_load("quest417").NPCS}
 
 
 def configure():
     zone154.INCLUDES.append(EXT)
+    _load("quest417").configure(zone154)                  # phase 417 : q204 « Gallon's Shop »
     for k, v in NPCS.items():
         zone216.NPC_TYPES.setdefault(k, v)
 

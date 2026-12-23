@@ -1,0 +1,82 @@
+{
+ "name": "quest417",
+ "comment": "Phase 417 (docs/dc/517) : opcodes neufs F8E3 à F8E7 pour q204 « Gallon's Shop » (objets du sac, manette, cartes de guilde).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest417.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C3244E0",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8E3 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244E4",
+   "expect": "00000000",
+   "target": "ext417_op_pick",
+   "comment": "opcode F8E3 : item_pick"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244E8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8E4 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244EC",
+   "expect": "00000000",
+   "target": "ext417_op_info",
+   "comment": "opcode F8E4 : item_info"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244F0",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8E5 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244F4",
+   "expect": "00000000",
+   "target": "ext417_op_remove",
+   "comment": "opcode F8E5 : item_remove"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244F8",
+   "expect": "00000000",
+   "value": "8C16C730",
+   "comment": "opcode F8E6 : décodeur B B"
+  },
+  {
+   "kind": "word",
+   "at": "8C3244FC",
+   "expect": "00000000",
+   "target": "ext417_op_pad",
+   "comment": "opcode F8E6 : pad_held"
+  },
+  {
+   "kind": "word",
+   "at": "8C324500",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8E7 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324504",
+   "expect": "00000000",
+   "target": "ext417_op_cards",
+   "comment": "opcode F8E7 : guildcards"
+  }
+ ]
+}

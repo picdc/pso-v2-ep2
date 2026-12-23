@@ -94,9 +94,9 @@ class Quete(unittest.TestCase):
 
     def test_seule(self):
         """Les quêtes de l'image n'ont pas de compteurs : leurs fichiers ne changent pas."""
-        self.assertEqual(q().COUNTERS, {479})
+        self.assertEqual(q().COUNTERS, {479, 459})
         c = tool("quest416")
-        self.assertEqual({n: c.SERVED + n for n in c.LIST}, {223: 9223})
+        self.assertEqual({n: c.SERVED + n for n in c.LIST}, {223: 9223, 204: 9204})
         self.assertFalse(set(c.LIST) & set(tool("quest320").LIST))
 
 

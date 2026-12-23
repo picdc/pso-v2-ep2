@@ -1,6 +1,6 @@
 {
  "name": "classes372",
- "comment": "Phase 372 (docs/dc/472-classes-gc-tables.md) : classes GC 9 à 11, bornes de classe. Repris dans le dossier de travail par tools/dc/classes372.py, avec les tables à 12 lignes et leurs mots ; seul, ce manifeste n'est pas lié.",
+ "comment": "Phases 372 et 373 (docs/dc/472, 473) : classes GC 9 à 11, bornes de classe, modèles. Repris dans le dossier de travail par tools/dc/classes372.py, avec les tables et leurs mots ; seul, ce manifeste n'est pas lié.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -16,11 +16,11 @@
    "edits": [
     {
      "find": "// @addr 8C034D28 _chara_model_resolve_part_files\n",
-     "replace": "extern \"C\" long ext372_model_class(VisualConfig *vc);   // phase 372\n// @addr 8C034D28 _chara_model_resolve_part_files\n"
+     "replace": "extern \"C\" long ext372_model_class(VisualConfig *vc);   // phase 372\nextern \"C\" ModelClassParts ext373_modeles[];        // phase 373\n// @addr 8C034D28 _chara_model_resolve_part_files\n"
     },
     {
      "find": "    ModelClassParts *k = &chara_model_class_table[vc_model_class(vc)];\n",
-     "replace": "    ModelClassParts *k = &chara_model_class_table[ext372_model_class(vc)];\n"
+     "replace": "    ModelClassParts *k = &ext373_modeles[ext372_model_class(vc)];\n"
     }
    ]
   },
@@ -32,7 +32,7 @@
    "edits": [
     {
      "find": "// @addr 8C034E20 _visual_config_validate\n",
-     "replace": "extern \"C\" long ext372_row(long cls);             // phase 372\nextern \"C\" long ext372_flags[12];\n// @addr 8C034E20 _visual_config_validate\n"
+     "replace": "extern \"C\" long ext372_row(long cls);             // phase 372\nextern \"C\" ModelClassParts ext373_modeles[];        // phase 373\nextern \"C\" long ext372_flags[12];\n// @addr 8C034E20 _visual_config_validate\n"
     },
     {
      "find": "vc->height_class >= 9) {",
@@ -44,7 +44,7 @@
     },
     {
      "find": "    ModelClassParts *k = &chara_model_class_table[vc->height_class];\n",
-     "replace": "    ModelClassParts *k = &chara_model_class_table[ext372_row(vc->height_class)];\n"
+     "replace": "    ModelClassParts *k = &ext373_modeles[ext372_row(vc->height_class)];\n"
     }
    ]
   },
@@ -73,6 +73,42 @@
     {
      "find": "            long cls = p->char_class;\n",
      "replace": "            long cls = ext372_ending(p->char_class);\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TCharaMaking.cpp",
+   "func": "load_platex_afs_tables",
+   "orig": "8C034A70",
+   "label": "ext373_load_platex",
+   "edits": [
+    {
+     "find": "// @addr 8C034A70 _load_platex_afs_tables\n",
+     "replace": "extern \"C\" AfsEntry ext373_platex[];               // phase 373\nextern \"C\" void *ext373_ptinfo[];\nextern \"C\" long ext373_tailles[], ext373_petits[], ext373_nombre;\n// @addr 8C034A70 _load_platex_afs_tables\n"
+    },
+    {
+     "find": "i < 14; i++",
+     "replace": "i < 17; i++"
+    },
+    {
+     "find": "        if (ADXF_LoadPartition(platex_afs_table[i].id, platex_afs_table[i].name, platex_afs_buffers[i],\n                               platex_afs_sizes[i])) {\n",
+     "replace": "        if (ADXF_LoadPartition(ext373_platex[i].id, ext373_platex[i].name, ext373_ptinfo[i],\n                               ext373_tailles[i])) {\n"
+    },
+    {
+     "find": "\"PLZSMPNJ.AFS\", plzsmpnj_afs_buffer, 0x118)",
+     "replace": "\"PLZSMPNJ.AFS\", ext373_petits, ext373_nombre)"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TCharaMaking.cpp",
+   "func": "player_model_build_texture_names",
+   "orig": "8C034B20",
+   "label": "ext373_texture_names",
+   "edits": [
+    {
+     "find": "                    *d = vc->f_0038 + '1';\n",
+     "replace": "                    *d = (vc->f_0038 + 1) % 10 + '0';       // phase 373 : 18 costumes au GC\n                    if (vc->f_0038 > 8)\n                        d[-1] = '1';\n"
     }
    ]
   }
@@ -126,6 +162,18 @@
    "expect": "8C1A79EC",
    "target": "ext372_footstep",
    "comment": "bruit de pas de HUcaseal"
+  },
+  {
+   "kind": "detour",
+   "at": "8C034A70",
+   "target": "ext373_load_platex",
+   "comment": "phase 373 : 17 archives de textures, 350 petits modèles"
+  },
+  {
+   "kind": "detour",
+   "at": "8C034B20",
+   "target": "ext373_texture_names",
+   "comment": "phase 373 : numéro de costume à deux chiffres"
   }
  ]
 }

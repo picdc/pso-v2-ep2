@@ -171,8 +171,46 @@ class Jeu(unittest.TestCase):
                 for special in (0, 1):
                     s.fill(USER, 0, 0x50).w32(USER + 0x1C, 3 if special else 0)
                     s.w32(USER + 0x30, cls << 8 | (0x01020000 if special else 0)).call(0x8C034C7C, USER)
-                    veut.append(12 if special and en_ligne else {9: 5, 10: 7, 11: 1}.get(cls, cls))
+                    veut.append(12 if special and en_ligne else {9: 14, 10: 15, 11: 16}.get(cls, cls))
             self.assertEqual(m.run(s), veut)
+
+    def nom(self, m, sym, cls, modele, costume, peau, visage, section=0):
+        """player_model_build_texture_names (8C034B20) sur un nom ; opt lu dans la table des modèles."""
+        t = modele.encode() + b"\0"
+        t += bytes(-len(t) % 4)
+        s = Script().fill(USER, 0, 0x400)
+        for i in range(0, len(t), 4):
+            s.w32(USER + 0x300 + i, struct.unpack_from("<I", t, i)[0])
+        s.w32(USER + 0x2F0, USER + 0x300).w32(USER + 0x2E0, USER + 0x2F0).w32(USER + 0x2E4, 1)
+        s.w32(USER + 0x230, cls << 8 | section).w32(USER + 0x238, costume | peau << 16).w32(USER + 0x23C, visage)
+        ligne = {9: 14, 10: 15, 11: 16}.get(cls, cls)
+        s.call(0x8C034B20, USER, USER + 0x200, sym["ext373_modeles"] + 0x2C * ligne, USER + 0x2E0, keep=False)
+        return m.run(s.dump(USER + 4, 0x18))[0].split(b"\0")[0].decode()
+
+    def test_noms_de_textures(self):
+        """Costumes à deux chiffres (phase 373) ; comme avant pour les neuf premiers. Même règle que l'outil, qui contrôle
+        que chaque nom possible existe dans l'archive."""
+        t = tool("modeles373")
+        m = self.m()
+        opt = {10: (18, 4, 5), 9: (0, 25, 0), 0: (9, 4, 5), 2: (0, 9, 0)}
+        for cls, nom, cas in ((10, "pxtKb_02z_t_fuku1", [(k, 0, 0) for k in range(18)]), (10, "pxtKf_01a_t_kao", [(3, 2, 4), (17, 3, 0)]),
+                              (9, "pxtJb_01e_w_huku1", [(0, 24, 0), (0, 3, 0)]), (0, "pxtAb_01z_w_huku1", [(0, 0, 0), (8, 3, 2)]),
+                              (2, "pxtCb_01a_w_kao1", [(0, 8, 0)]), (10, "pxtZc_01g_t_core", [(17, 0, 0)])):
+            for co, pe, vi in cas:
+                self.assertEqual(self.nom(m, self.sym, cls, nom, co, pe, vi), t.nom_texture(nom, opt[cls], co, pe, vi, 0), (cls, nom, co))
+        self.assertEqual(self.nom(m, self.sym, 10, "pxtKb_02z_t_fuku1", 17, 0, 0), "pxtKb_18z_t_fuku1")
+
+    def test_bornes_apparence(self):
+        """18 costumes pour FOmar et RAmarl, 25 peaux pour HUcaseal ; un de plus revient à 0."""
+        m = self.m()
+        for cls, champ, n in ((9, 1, 25), (9, 3, 5), (10, 0, 18), (10, 4, 10), (11, 0, 18), (11, 1, 4), (0, 0, 9)):
+            for v in (n - 1, n):
+                s = Script().fill(USER, 0, 0x50).w32(USER, 0x41414141).w32(USER + 0x18, 0xFFFFFFFF)
+                s.w32(USER + 0x30, cls << 8).w32(USER + 0x34, DRAPEAUX[cls])
+                a = USER + 0x38 + 2 * champ
+                s.w32(a & ~3, v << (16 if a & 2 else 0)).call(0x8C034E20, USER, keep=False)
+                d = m.run(s.dump(USER, 0x50))[0]
+                self.assertEqual(struct.unpack_from("<H", d, 0x38 + 2 * champ)[0], v if v < n else 0, (cls, champ, v))
 
     def test_tailles(self):
         """Le mot du jeu vise la table à 12 lignes, avec les tailles du GC."""

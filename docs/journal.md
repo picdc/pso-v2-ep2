@@ -1577,3 +1577,12 @@ Doc : `docs/dc/466-image-temoin.md`. Image de master 6828eee avec `--temoin-ta`,
 Doc : `docs/dc/467-plaques-sol-arene.md`. Étude seule, aucun code changé.
 - Cause : Flycast, réglage par défaut, trie par triangle et dessine une couche du dessous après celles du dessus. Prouvé à images égales.
 - Le jeu demande le tri par pixel à la puce : la console ne devrait pas avoir ces plaques.
+
+## Phase 373 — Classes GC : modèles et textures (2026-12-23)
+
+Doc : `docs/dc/473-classes-gc-modeles.md`. Spec : `specs/373-classes-gc-modeles/spec.md`.
+- Vrais corps de HUcaseal, FOmar et RAmarl, 18 costumes et 25 peaux. Huit tenues comparées à Dolphin.
+- FOmar tient dans la tranche d'un joueur sans l'agrandir : bandes refaites, 12 sommets retirés à une coiffure.
+- `/PSO/EP2` était plein : 448 places.
+- TA à quatre joueurs en Jungle Nord : 0,96, avec ou sans les classes GC. Tas : 805 Ko libres au plus bas.
+- Extension : 33 632 octets de plus, marge 48 032.

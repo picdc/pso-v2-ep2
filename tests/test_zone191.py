@@ -82,16 +82,16 @@ class Dossier(unittest.TestCase):
         for code, num in ((0, 0), (0xFFFFFFF8, 0)):
             s, sym = self.script(self.NAMES, "PSO")
             r, n, size = self.machine(code).run(s.call(sym["ext191_enter_pso"], P).dump(sym["ext191_dir"], 4).dump(sym["ext191_dir"] + 4, 4))
-            self.assertEqual((r, size, n), (0x77, 384, num))          # places de la table (phase 199 ; 256 avant)
+            self.assertEqual((r, size, n), (0x77, 448, num))          # places de la table (phase 373 ; 384 avant)
 
 
 class Outil(unittest.TestCase):
     def test_places(self):
-        """Phase 199 : 384 places dans la table de /PSO/EP2, les mêmes pour l'outil et pour l'extension."""
+        """Phase 373 : 448 places dans la table de /PSO/EP2, les mêmes pour l'outil et pour l'extension."""
         import re
         src = (REPO / "ext" / "zone191" / "files191.cpp").read_text(encoding="utf-8")
         self.assertEqual(int(re.search(r"#define MAX (\d+)", src)[1]), tool("zone154").DIR_OURS)
-        self.assertEqual(tool("zone154").DIR_OURS, 384)
+        self.assertEqual(tool("zone154").DIR_OURS, 448)
 
     def test_noms(self):
         z = tool("zone154")

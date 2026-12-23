@@ -31,10 +31,9 @@ signed char ext372_sanitize(signed char c) {             // 8C02C30C
     return c >= 0 && c < 12 ? c : 0;
 }
 
-// Ligne de la classe dans les tables de modèles et de textures. Phase 372, provisoire : une classe du DC de même corps
-// (RAcaseal, FOnewm, HUnewearl). Les vraies lignes viennent avec les modèles (phase 373).
+// Ligne de la classe dans les tables de modèles et de textures (phase 373 : 14 à 16, tables de tools/dc/modeles373.py).
 long ext372_row(long cls) {
-    return cls == 9 ? 5 : cls == 10 ? 7 : cls == 11 ? 1 : cls;
+    return cls >= 9 ? cls + 5 : cls;
 }
 
 long ext372_model_class(struct Visual *v) {              // 8C034C7C
@@ -51,7 +50,7 @@ struct Visual *ext372_default(long c) {                  // 8C0351C8
 
 // Classe du DC qui prête sa place et son mouvement à la scène de fin de Dark Falz (tables 8C345B28 et 8C345DF8).
 long ext372_ending(long cls) {
-    return cls >= 9 ? ext372_row(cls) : cls;
+    return cls == 9 ? 5 : cls == 10 ? 7 : cls == 11 ? 1 : cls;   // RAcaseal, FOnewm, HUnewearl
 }
 
 // Bruit de pas : métal pour HUcaseal, comme HUcast et RAcaseal.

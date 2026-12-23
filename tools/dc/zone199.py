@@ -34,7 +34,7 @@ zone184, zone175, zone152, zone167, zone169 = (_load("zone184"), _load("zone175"
 
 EXT = EP2 / "ext" / "zone199"
 PLACE = "Fonds marins"
-MAPS = ["map_seabed01_00", "map_seabed01_01", "map_seabed02_00", "map_seabed02_01"]   # /PSO/EP2 : 384 places (ext/zone191)
+MAPS = ["map_seabed01_00", "map_seabed01_01", "map_seabed02_00", "map_seabed02_01"]   # /PSO/EP2 : 448 places (ext/zone191)
 FIRST, LIGHTS = 19, [0x1C, 0x1C, 0x1D, 0x1D]          # zones GC de la lumière : 0x1C haut, 0x1D bas
 UPPER, LOWER, OLGA, CCA, SEASIDE = 10, 11, 0xD, 5, 9
 FLOORS = {UPPER: (FIRST, MAPS[:2]), LOWER: (FIRST + 2, MAPS[2:])}

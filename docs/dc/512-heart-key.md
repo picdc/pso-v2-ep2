@@ -15,7 +15,7 @@ _2026-12-23. Combinaisons : [295](295-combinaisons.md) ; cadeaux : [299](299-add
 
 ## 2. Où les obtenir
 
-- **Heart Key**, au GC : quêtes White Day et Famitsu -Maximum Attack-, et l'échange de Gallon (quête 204), un lot sur 16 ou 17
+- **Heart Key**, au GC : quêtes White Day et Famitsu -Maximum Attack-, et l'échange de Gallon (quête 204), un lot sur 15 ou 16
   au-dessus d'une cinquantaine de Photon Drops. Chez nous : la boutique d'outils, à tour de rôle.
   Le tour passe de 30 à 31 arrivages : le Berill Photon et la Heart Key viennent une fois sur 31.
 - **AMORE ROSE** : l'Easter Egg, 7 chances sur 100, comme au GC. Elle en avait été retirée faute d'objet (doc 299).

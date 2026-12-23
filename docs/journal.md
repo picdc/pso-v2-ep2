@@ -1741,3 +1741,9 @@ Doc : `docs/dc/512-heart-key.md`. Spec : `specs/412-heart-key/spec.md`.
 - Heart Key (030E6A) : boutique d'outils, une fois sur 31 ; six combinaisons du GC (172 en tout).
 - AMORE ROSE (00051A) : modèle du GC, lancée comme MAHU ; de retour dans l'Easter Egg (7/100). Plus aucun cadeau du GC ne manque.
 - Flycast : trois combinaisons par le menu, la rose sur deux classes.
+
+## Phase 413 — Gallon's Shop : étude (2026-12-23)
+
+Doc : `docs/dc/513-boutique-gallon-etude.md`. Aucun code.
+- Sans pile, le sac de 30 cases ferme les paliers à 50 et 99 Photon Drops et les trois rangs ES. Restent l'échange simple et le +5 %.
+- Il manque au Ver.2 surtout un opcode pour choisir un objet du sac. Quatre décisions attendent l'utilisateur.

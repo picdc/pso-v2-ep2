@@ -1549,3 +1549,11 @@ Doc : `docs/dc/465-rais-de-lumiere.md`. Spec : `specs/355-rais-lumiere/spec.md`.
 - Objets 0x85 des jungles : constructeur du DC, modèle, échelle et défilement du GC. Teinte mesurée contre Dolphin, même caméra.
 - Piège : `cnk_scroll_uv_by_texture_id` fige le jeu avec un modèle converti (bloc de matière avant la bande).
 - Tas : 195 Ko libres au pire (q216, Jungle Est). TA 0,79. Cadence : −0,6 image en Jungle Est. Extension : 1 024 octets.
+
+## Phase 371 — Étude des classes HUcaseal, FOmar et RAmarl (2026-12-23)
+
+Doc : `docs/dc/471-classes-gc-etude.md`. Spec : `specs/371-classes-gc-etude/spec.md`. Aucun code.
+- Faisable. Équipement et mags suivent les drapeaux ; le travail est dans les tables à 9 lignes, les modèles et l'écran de choix.
+- Les modèles 9 à 13 du DC sont les apparences spéciales : les nouvelles classes prennent les lignes 14 à 16.
+- FOmar dépasse la place des modèles d'un joueur (39 328 sur 38 144). newserv remplace la classe pour tout DC, V2.5 compris.
+- Cinq lots proposés (372 à 376), quatre décisions à prendre.

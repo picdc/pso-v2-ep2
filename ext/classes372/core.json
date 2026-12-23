@@ -1,11 +1,12 @@
 {
  "name": "classes372",
- "comment": "Phases 372 et 373 (docs/dc/472, 473) : classes GC 9 à 11, bornes de classe, modèles. Repris dans le dossier de travail par tools/dc/classes372.py, avec les tables et leurs mots ; seul, ce manifeste n'est pas lié.",
+ "comment": "Phases 372 à 374 (docs/dc/472 à 474) : classes GC 9 à 11, bornes de classe, modèles, écran de création. Repris dans le dossier de travail par tools/dc/classes372.py, avec les tables et leurs mots ; seul, ce manifeste n'est pas lié.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
  "sources": [
-  "classes372.cpp"
+  "classes372.cpp",
+  "creation374.cpp"
  ],
  "proof_functions": [
   {
@@ -111,6 +112,166 @@
      "replace": "                    *d = (vc->f_0038 + 1) % 10 + '0';       // phase 373 : 18 costumes au GC\n                    if (vc->f_0038 > 8)\n                        d[-1] = '1';\n"
     }
    ]
+  },
+  {
+   "proof": "tests/mwshc/units/chara_making_class.cpp",
+   "func": "chara_making_class_select_input",
+   "orig": "8C096940",
+   "label": "ext374_class_input",
+   "edits": [
+    {
+     "find": "++chara_making_class_cursor >= 9",
+     "replace": "++chara_making_class_cursor >= 12"
+    },
+    {
+     "find": "chara_making_class_cursor = 8;",
+     "replace": "chara_making_class_cursor = 11;"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/chara_making_class.cpp",
+   "func": "chara_making_class_select_finish",
+   "orig": "8C096A3C",
+   "label": "ext374_class_finish",
+   "edits": [
+    {
+     "find": "*get_default_visual_config(chara_making_class_cursor)",
+     "replace": "*get_default_visual_config(ext374_classe(chara_making_class_cursor))"
+    },
+    {
+     "find": "void TCharaMaking_create(TObject *parent, char *visual);   // 8C0348BC\n",
+     "replace": "void TCharaMaking_create(TObject *parent, char *visual);   // 8C0348BC\nlong ext374_classe(long rang);                          // phase 374\n"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMSprCharSelBG.cpp",
+   "func": "TObjCMSprCharSelBG_create",
+   "orig": "8C1963D0",
+   "label": "ext374_bg_create",
+   "edits": [
+    {
+     "find": "            class_index += 9;\n        shown_class",
+     "replace": "            class_index += 12;\n        shown_class"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMSprCharSelBG.cpp",
+   "func": "run_task__18TObjCMSprCharSelBGFv",
+   "orig": "8C19647C",
+   "label": "ext374_bg_run",
+   "edits": [
+    {
+     "find": "        class_index += 9;\n    if (shown_class",
+     "replace": "        class_index += 12;\n    if (shown_class"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMSprCharSelBG.cpp",
+   "func": "TObjCMSprCharSelBG_draw_sprite_strip",
+   "orig": "8C19688C",
+   "label": "ext374_bg_strip",
+   "edits": [
+    {
+     "find": "extern Vec2f cm_strip_pos[2];                  // 8C327C28\n",
+     "replace": "extern \"C\" long ext374_portrait(long rang);          // phase 374\nextern \"C\" long ext374_nom(long rang);\nextern Vec2f cm_strip_pos[2];                  // 8C327C28\n"
+    },
+    {
+     "find": "draw_sprite(k * 2 + 45,",
+     "replace": "draw_sprite(ext374_portrait(k),"
+    },
+    {
+     "find": "draw_sprite(k * 2 + 46,",
+     "replace": "draw_sprite(ext374_portrait(k) + 1,"
+    },
+    {
+     "find": "        cm_strip_pos[1].x += 65.0f;\n        if (k >= 9)",
+     "replace": "        cm_strip_pos[1].x += 65.0f;\n        if (k >= 12)"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMSprCharSelBG.cpp",
+   "func": "TObjCMSprCharSelBG_draw_side_panels",
+   "orig": "8C19692C",
+   "label": "ext374_bg_side",
+   "edits": [
+    {
+     "find": "extern Vec2f cm_strip_pos[2];                  // 8C327C28\n",
+     "replace": "extern \"C\" long ext374_portrait(long rang);          // phase 374\nextern \"C\" long ext374_nom(long rang);\nextern Vec2f cm_strip_pos[2];                  // 8C327C28\n"
+    },
+    {
+     "find": "draw_sprite(k + 64, &p2, &sb, z, a);\n            k++;\n            if (k >= 9)",
+     "replace": "draw_sprite(ext374_nom(k), &p2, &sb, z, a);\n            k++;\n            if (k >= 12)"
+    },
+    {
+     "find": "draw_sprite(k / 3 + 73, &p3, &sc, -253.0f, 1.0f);\n        k++;\n        if (k >= 9)",
+     "replace": "draw_sprite(k / 4 + 73, &p3, &sc, -253.0f, 1.0f);\n        k++;\n        if (k >= 12)"
+    },
+    {
+     "find": "draw_sprite(k / 3 + 76, &p4, &sd, -252.0f, a);\n            k++;\n            if (k >= 9)",
+     "replace": "draw_sprite(k / 4 + 76, &p4, &sd, -252.0f, a);\n            k++;\n            if (k >= 12)"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMMainMenu.cpp",
+   "func": "draw_confirm_popup__14TObjCMMainMenuFv",
+   "orig": "8C097BCC",
+   "label": "ext374_popup",
+   "edits": [
+    {
+     "find": "extern char *cm_main_menu_height_names[];                             // 8C30CA98\n",
+     "replace": "extern char *cm_main_menu_height_names[];                             // 8C30CA98\nextern \"C\" char *ext374_noms[3];                                      // phase 374\n"
+    },
+    {
+     "find": "draw_text_at(263.0f, ys * 172.0f, cm_main_menu_height_names[idx], color);",
+     "replace": "draw_text_at(263.0f, ys * 172.0f, !(char_record->f_32 & 2) && idx >= 9 && idx < 12 ? ext374_noms[idx - 9] : cm_main_menu_height_names[idx], color);"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMAssignMenu.cpp",
+   "func": "render__16TObjCMAssignMenuFv",
+   "orig": "8C098BF8",
+   "label": "ext374_assign_render",
+   "edits": [
+    {
+     "find": "static inline void draw_icon(long id, Vec2f pos, float a) {\n",
+     "replace": "extern \"C\" long ext374_visible(long i, long choix);     // phase 374\nextern \"C\" void ext374_nombre(long v, Vec2f *pos, float alpha);\nstatic inline void draw_icon(long id, Vec2f pos, float a) {\n"
+    },
+    {
+     "find": "        for (i = 0; i < option_count; i++) {\n            float a = t;",
+     "replace": "        for (i = 0; i < option_count; i++) {\n            if (!ext374_visible(i, selected_rank))\n                continue;\n            float a = t;"
+    },
+    {
+     "find": "draw_sprite_unit_scale(selected_rank + 96, -3.4f, &num, t * pulse);\n        num.x = w + 305.0f;",
+     "replace": "ext374_nombre(selected_rank + 1, &num, t * pulse);\n        num.x = w + 305.0f;"
+    },
+    {
+     "find": "draw_sprite_unit_scale(option_count + 95, -3.4f, &num, t);",
+     "replace": "ext374_nombre(option_count, &num, t);"
+    }
+   ]
+  },
+  {
+   "proof": "tests/mwshc/units/TObjCMAssignMenu.cpp",
+   "func": "draw_options__16TObjCMAssignMenuFv",
+   "orig": "8C098F4C",
+   "label": "ext374_assign_options",
+   "edits": [
+    {
+     "find": "static inline void draw_icon(long id, Vec2f pos, float a) {\n",
+     "replace": "extern \"C\" long ext374_visible(long i, long choix);     // phase 374\nextern \"C\" void ext374_nombre(long v, Vec2f *pos, float alpha);\nstatic inline void draw_icon(long id, Vec2f pos, float a) {\n"
+    },
+    {
+     "find": "            if (!(idx >= 7))\n                draw_sprite_unit_scale(cm_assign_menu_option_sprites[idx], -3.4f, &pos, t);\n            pos.x += 17.0f;",
+     "replace": "            if (!ext374_visible(i, selected_rank))\n                continue;\n            if (!(idx >= 7))\n                draw_sprite_unit_scale(cm_assign_menu_option_sprites[idx], -3.4f, &pos, t);\n            pos.x += 17.0f;"
+    }
+   ]
   }
  ],
  "hooks": [
@@ -174,6 +335,60 @@
    "at": "8C034B20",
    "target": "ext373_texture_names",
    "comment": "phase 373 : numéro de costume à deux chiffres"
+  },
+  {
+   "kind": "detour",
+   "at": "8C096940",
+   "target": "ext374_class_input",
+   "comment": "phase 374 : chara_making_class_select_input"
+  },
+  {
+   "kind": "detour",
+   "at": "8C096A3C",
+   "target": "ext374_class_finish",
+   "comment": "phase 374 : chara_making_class_select_finish"
+  },
+  {
+   "kind": "detour",
+   "at": "8C1963D0",
+   "target": "ext374_bg_create",
+   "comment": "phase 374 : TObjCMSprCharSelBG_create"
+  },
+  {
+   "kind": "detour",
+   "at": "8C19647C",
+   "target": "ext374_bg_run",
+   "comment": "phase 374 : run_task__18TObjCMSprCharSelBGFv"
+  },
+  {
+   "kind": "detour",
+   "at": "8C19688C",
+   "target": "ext374_bg_strip",
+   "comment": "phase 374 : TObjCMSprCharSelBG_draw_sprite_strip"
+  },
+  {
+   "kind": "detour",
+   "at": "8C19692C",
+   "target": "ext374_bg_side",
+   "comment": "phase 374 : TObjCMSprCharSelBG_draw_side_panels"
+  },
+  {
+   "kind": "detour",
+   "at": "8C097BCC",
+   "target": "ext374_popup",
+   "comment": "phase 374 : draw_confirm_popup__14TObjCMMainMenuFv"
+  },
+  {
+   "kind": "detour",
+   "at": "8C098BF8",
+   "target": "ext374_assign_render",
+   "comment": "phase 374 : render__16TObjCMAssignMenuFv"
+  },
+  {
+   "kind": "detour",
+   "at": "8C098F4C",
+   "target": "ext374_assign_options",
+   "comment": "phase 374 : draw_options__16TObjCMAssignMenuFv"
   }
  ]
 }

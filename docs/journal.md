@@ -1586,3 +1586,11 @@ Doc : `docs/dc/473-classes-gc-modeles.md`. Spec : `specs/373-classes-gc-modeles/
 - `/PSO/EP2` était plein : 448 places.
 - TA à quatre joueurs en Jungle Nord : 0,96, avec ou sans les classes GC. Tas : 805 Ko libres au plus bas.
 - Extension : 33 632 octets de plus, marge 48 032.
+
+## Phase 374 — Classes GC : écran de création et sauvegarde (2026-12-23)
+
+Doc : `docs/dc/474-classes-gc-creation.md`. Spec : `specs/374-classes-gc-creation/spec.md`.
+- Douze classes à l'écran de choix, ordre du GC. Portraits du GC ; descriptions et hexagones écrits par nous.
+- Menus de costume et de peau : pages de dix, car 18 et 25 choix sortaient du cadre.
+- HUcaseal, FOmar et RAmarl créés, sauvés et relus dans Flycast.
+- Marge de l'extension : 39 872 octets.

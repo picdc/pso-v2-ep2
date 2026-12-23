@@ -37,8 +37,8 @@ long ext372_row(long cls) {
 }
 
 long ext372_model_class(struct Visual *v) {              // 8C034C7C
-    if ((v->flags & 10) && v->npc_on > 0 && v->npc_kind >= 0 && v->npc_kind < 5 && is_sequence_online())
-        return v->npc_kind + 9;
+    if ((v->flags & 10) && v->npc_on > 0 && v->npc_kind >= 0 && v->npc_kind < 7 && is_sequence_online())
+        return v->npc_kind < 5 ? v->npc_kind + 9 : v->npc_kind + 12;   // phase 400 : 5 Flowen, 6 Elly, lignes 17 et 18
     return ext372_row(v->cls);
 }
 

@@ -1642,4 +1642,12 @@ Doc : `docs/dc/478-version-0x2a.md`. Spec : `specs/378-version-0x2a/spec.md`. D�
 
 Doc : `docs/dc/479-apparences-speciales-etude.md`. Spec : `specs/379-apparences-speciales/spec.md`. Aucun code.
 - Deux seulement manquent à la Ver.2 : Flowen (5) et Elly (6). Elles tiennent dans la tranche par joueur.
-- Des deux côtés, elles ne s'affichent qu'en ligne, sur une fiche marquée ; seul un serveur les donne. À décider : comment les offrir.
+- Des deux côtés, elles ne s'affichent qu'en ligne, sur une fiche marquée ; seul un serveur les donne. Décidé par l'utilisateur : par le serveur seulement, jamais hors ligne.
+
+## Phases 400 à 402 — Flowen et Elly (2026-12-23)
+
+Doc : `docs/dc/500-flowen-elly.md`. Spec : `specs/400-flowen-elly/spec.md`.
+- PLR et PLS, lignes 17 et 18. `$edit npc flowen|elly` pour un disque V2.5 ; newserv local `d58515f9`, jamais poussé.
+- Pour garder l'apparence en équipe : « Quit Game » au salon, puis revenir. Règle de toute Ver.2.
+- Douze classes, deux apparences : 24 cas bons. q216 à quatre : équipe chargée.
+- TA, Jungle Nord à quatre : 1,005 au pire (0,979 avec les classes GC, même essai). À voir avec la phase 358.

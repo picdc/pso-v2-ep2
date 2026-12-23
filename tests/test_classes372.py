@@ -163,15 +163,16 @@ class Jeu(unittest.TestCase):
             self.assertEqual((d[0x31], struct.unpack_from("<I", d, 0x34)[0], d[0x32], ok), (veut, DRAPEAUX[veut], marque, int(not marque)))
 
     def test_modeles(self):
-        """Hors ligne : ligne de la classe. En ligne avec une apparence spéciale : lignes 9 à 13, comme avant."""
+        """Hors ligne : ligne de la classe. En ligne avec une apparence spéciale : lignes 9 à 13, comme avant ;
+        phase 400 : 17 (Flowen) et 18 (Elly). Au-delà, ou hors ligne : la classe."""
         for en_ligne in (0, 1):
             m = self.m({0x8C034CE4: (en_ligne, False)})
             s, veut = Script(), []
             for cls in CLASSES:
-                for special in (0, 1):
-                    s.fill(USER, 0, 0x50).w32(USER + 0x1C, 3 if special else 0)
+                for special, ligne in ((0, 0), (1, 9), (4, 12), (5, 13), (6, 17), (7, 18), (8, 0), (0x80, 0)):   # numéro + 1
+                    s.fill(USER, 0, 0x50).w32(USER + 0x1C, (special - 1) & 0xFF if special else 0)
                     s.w32(USER + 0x30, cls << 8 | (0x01020000 if special else 0)).call(0x8C034C7C, USER)
-                    veut.append(12 if special and en_ligne else {9: 14, 10: 15, 11: 16}.get(cls, cls))
+                    veut.append(ligne if ligne and en_ligne else {9: 14, 10: 15, 11: 16}.get(cls, cls))
             self.assertEqual(m.run(s), veut)
 
     def nom(self, m, sym, cls, modele, costume, peau, visage, section=0):

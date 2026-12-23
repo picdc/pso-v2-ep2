@@ -894,3 +894,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Bruit de pas métallique de HUcaseal.
 - [ ] **En ligne, serveur local** : l'image annonce 0x2A (phase 378). Connexion, salon et équipe avec une seconde V2.5. Un serveur qui ne
       connaît pas 0x2A peut refuser le disque.
+- [ ] **Console, serveur local** : `$edit npc flowen` puis `$edit npc elly` au salon, « Quit Game », retour, équipe : l'apparence reste
+      (doc 500). `$edit npc none` rend la classe.

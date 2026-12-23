@@ -5,8 +5,11 @@ Appelé par tools/dc/classes372.py (option --classes-gc). Au DC, plJ à plN sont
 et plL du GC deviennent PLO, PLP et PLQ, lignes 14 à 16 des tables de modèles. Produit :
 - PL?BDY00.NJ, PL?HED??.NJ, PL?HAI??.NJ, PL?CAP??.NJ, PL?NJ.BML, PL?SMP.REL (convert/nj.py, blocs de même disposition) ;
 - PL?TEX.AFS : textures GC en PVR, GBIX d'une plage à nous ; les textures communes du DC (pxtZc, même GBIX partout) sont gardées ;
-- PLZSMPNJ.AFS : 280 entrées du DC, puis 70 petits modèles ;
-- modeles373.cpp (dossier de travail) : les tables du jeu, à 17 lignes.
+- PLZSMPNJ.AFS : 280 entrées du DC, puis 98 petits modèles ;
+- modeles373.cpp (dossier de travail) : les tables du jeu, à 19 lignes.
+
+Phase 400 (docs/dc/500) : Flowen (plT) et Elly (plS), apparences spéciales 5 et 6 du GC, deviennent PLR et PLS, lignes 17 et 18.
+Une seule coiffure et une seule tête chacun : les tables répètent la même entrée, un indice trop grand reste dans la table.
 
 FOmar : la mémoire des modèles d'un joueur est une tranche de 0x9500 octets, et le jeu écrit au-delà sans le voir. Ses bandes de
 triangles sont refaites (mêmes triangles, moins d'octets) ; si une coiffure dépasse encore, ses sommets les plus plats sont retirés.
@@ -21,15 +24,16 @@ sys.path.insert(0, str(HERE.parent))
 from convert import afs, bml, gvm2pvm, nj, prs, rel  # noqa: E402
 
 LOAD = 0x8C010000
-CLASSES = {9: ("J", "O"), 10: ("K", "P"), 11: ("L", "Q")}
-LIGNES, DEBUT = 17, 14
+CLASSES = {9: ("J", "O"), 10: ("K", "P"), 11: ("L", "Q"), 13: ("T", "R"), 12: ("S", "S")}   # ligne du GC : lettres GC, DC ;
+#                                                          dans l'ordre des lignes du DC, à partir de 14
+SPECIAUX = (13, 12)
 TRANCHE = 0x9500
 GBIX = 0x0C373000
 PARTITION = 0xE0                                         # libres : le jeu prend 0xB4, 0xB5, 0xB8, 0xBE et 0xC8 à 0xD6
 GC_MODELES, GC_PLATEX, GC_CHEVEUX = 0x804D91E0, 0x804D8C78, 0x8049DE38
 DC_MODELES, DC_PLATEX, DC_SMP, DC_BML = 0x8C301588, 0x8C30119C, 0x8C301164, 0x8C30D0EC
 DC_PTINFO, DC_TAILLES, DC_NOMBRES, DC_BASES, DC_CHEVEUX = 0x8C2F7A50, 0x8C28FC70, 0x8C320138, 0x8C320170, 0x8C30A074
-PETITS_DC, PETITS_GC = 280, {9: (210, 42), 10: (252, 14), 11: (266, 14)}
+PETITS_DC, PETITS_GC = 280, {9: (210, 42), 10: (252, 14), 11: (266, 14), 13: (294, 14), 12: (280, 14)}
 MOTS = {"ext373_modeles": (DC_MODELES, (0x8C035110, 0x8C0355D4, 0x8C098A0C, 0x8C09919C, 0x8C099C88, 0x8C09B640, 0x8C09BAEC,
                                        0x8C09CA70, 0x8C140620)),
         "ext373_platex": (DC_PLATEX, (0x8C13FFC4, 0x8C140228)), "ext373_smp": (DC_SMP, (0x8C09B894,)),
@@ -435,7 +439,10 @@ def fichiers(gc_dir, iso, dol, lire, say=print):
         for e in arc.entries:
             if e.payload() != m[e.name[3:8]]:
                 fail(f"{e.name} : le paquet et le fichier diffèrent")
-        if ligne[c]["hai"]:
+        if c in SPECIAUX:
+            if sum(map(place, m.values())) >= TRANCHE:
+                fail(f"apparence pl{g} : tranche dépassée")
+        elif ligne[c]["hai"]:
             m = alleger(m, say)
         elif max(place(m["bdy00"]) + place(m[f"hed{i:02}"]) for i in range(5)) >= TRANCHE:
             fail(f"classe {c} : tranche dépassée")
@@ -478,27 +485,31 @@ def source(exe, dol, lire):
     mod, pla, smp, pk = (list(u(a, n)) for a, n in ((DC_MODELES, 14 * 11), (DC_PLATEX, 14 * 4), (DC_SMP, 14), (DC_BML, 14)))
     pti, tai, nb, ba = (list(u(a, 14)) for a in (DC_PTINFO, DC_TAILLES, DC_NOMBRES, DC_BASES))
     base, chv, tampons = PETITS_DC, [], []
-    for c, (_g, l) in CLASSES.items():
+    for rang, (c, (_g, l)) in enumerate(CLASSES.items()):
         m, o = ligne[c], ligne[c]["opt"]
         f = lambda k: f"pl{l}{k}.nj"
         hed = [f(f"hed{i:02}") for i in range(max(o[3], 1))]
-        table(f"hed{l}", [q(x) for x in hed], 5)
-        table(f"hedt{l}", [liste(f"hedt{l}{i}", x) if x else 0 for i, x in enumerate(m["hed"])])
+        nh, nc = (5, 10) if c in SPECIAUX else (1, 1)     # tables remplies de la même entrée
+        table(f"hed{l}", [q(x) for x in hed] * nh, 5)
+        table(f"hedt{l}", [liste(f"hedt{l}{i}", x) if x else 0 for i, x in enumerate(m["hed"])] * nh)
         corps = [f("bdy00")]
         if m["hai"]:
-            hai, cap = ([f(f"{k}{i:02}") for i in range(10)] for k in ("hai", "cap"))
-            table(f"hai{l}", [q(x) for x in hai], 5)
-            table(f"cap{l}", [q(x) for x in cap], 5)
-            table(f"hait{l}", [liste(f"hait{l}{i}", x) if x else 0 for i, x in enumerate(m["hai"])])
+            hai, cap = ([f(f"{k}{i:02}") for i in range(o[4])] for k in ("hai", "cap"))
+            table(f"hai{l}", [q(x) for x in hai] * nc, 5)
+            if c in SPECIAUX:
+                cap = []
+            else:
+                table(f"cap{l}", [q(x) for x in cap], 5)
+            table(f"hait{l}", [liste(f"hait{l}{i}", x) if x else 0 for i, x in enumerate(m["hai"])] * nc)
             corps += cap + hai
         table(f"paquet{l}_n", [q(x) for x in corps + hed] + [0], 5)
         table(f"paquet{l}", [q(f"pl{l.lower()}nj.bml"), f"paquet{l}_n", f"(paquet{l}_n + {len(corps + hed)})", len(corps + hed)])
         h = struct.unpack("<4I", struct.pack("<8h", *o))
-        mod += [*h, *((f"hai{l}", f"cap{l}") if m["hai"] else (0, 0)), f"hed{l}", q(f("bdy00")),
+        mod += [*h, *((f"hai{l}", f"cap{l}" if cap else 0) if m["hai"] else (0, 0)), f"hed{l}", q(f("bdy00")),
                 f"hait{l}" if m["hai"] else 0, f"hedt{l}", liste(f"bdyt{l}", m["bdy"])]
         noms = noms_afs(d, c)
         table(f"noms{l}", [q(x) for x in noms], 6)
-        pla += [PARTITION + c - 9, len(noms), q(f"PL{l}TEX.AFS"), f"noms{l}"]
+        pla += [PARTITION + rang, len(noms), q(f"PL{l}TEX.AFS"), f"noms{l}"]
         smp.append(q(f"pl{l}smp.rel"))
         pk.append(f"paquet{l}")
         tampons.append(f"unsigned long tampon{l}[{len(noms) // 2 + 32}];")

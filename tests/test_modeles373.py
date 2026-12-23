@@ -103,6 +103,19 @@ class Modeles(unittest.TestCase):
         for c in (9, 10, 11):
             m.controle_noms(c, ligne[c], m.noms_afs(d, c))
 
+    def test_apparences(self):
+        """Phase 400 : Flowen et Elly tiennent dans la tranche ; textures présentes ; dix coiffures et cinq têtes, toutes la même."""
+        m, d, dol, p = outils()
+        s = m.source(RELINK.read_bytes(), dol, p.dol_read)
+        for c, l, n in ((13, "R", 17), (12, "S", 16)):
+            noms, g = m.noms_afs(d, c), m.CLASSES[c][0]
+            self.assertEqual(len(noms), n)
+            m.controle_noms(c, m.modeles(d)[c], noms)
+            self.assertLess(sum(m.place((GC / f"pl{g}{k}.nj").read_bytes()) for k in ("bdy00", "hed00", "hai00")), m.TRANCHE)
+            for t, k, v in (("hai", 10, "hai00"), ("hed", 5, "hed00")):
+                c2 = s.split(f"void *{t}{l}[{k}] = {{")[1].split("};")[0]
+                self.assertEqual(c2.count(f'"pl{l}{v}.nj"'), k)
+
     def test_tables(self):
         """Lignes 0 à 13 : celles du jeu. Lignes neuves : nombres et bases des petits modèles à la suite."""
         m, _d, dol, p = outils()
@@ -117,11 +130,11 @@ class Modeles(unittest.TestCase):
                               ("ext373_bml", m.DC_BML, 1), ("ext373_nombres", m.DC_NOMBRES, 1), ("ext373_bases", m.DC_BASES, 1),
                               ("ext373_ptinfo", m.DC_PTINFO, 1), ("ext373_tailles", m.DC_TAILLES, 1)):
             t = table(nom)
-            self.assertEqual(len(t), 17 * large, nom)
+            self.assertEqual(len(t), 19 * large, nom)
             self.assertEqual([int(x, 16) for x in t[:14 * large]], list(u(a, 14 * large)), nom)
-        self.assertEqual([int(x, 16) for x in table("ext373_nombres")[14:]], [6, 2, 2])
-        self.assertEqual([int(x, 16) for x in table("ext373_bases")[14:]], [280, 322, 336])
-        self.assertIn("long ext373_nombre = 350;", s)
+        self.assertEqual([int(x, 16) for x in table("ext373_nombres")[14:]], [6, 2, 2, 2, 2])
+        self.assertEqual([int(x, 16) for x in table("ext373_bases")[14:]], [280, 322, 336, 350, 364])
+        self.assertIn("long ext373_nombre = 378;", s)
         ch = table("ext373_cheveux")
         self.assertEqual(len(ch), 4 * (22 + 14 + 1))
         self.assertEqual([int(x, 16) for x in ch[:88]], list(u(m.DC_CHEVEUX, 88)))

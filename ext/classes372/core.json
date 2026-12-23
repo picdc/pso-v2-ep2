@@ -89,7 +89,7 @@
     },
     {
      "find": "i < 14; i++",
-     "replace": "i < 17; i++"
+     "replace": "i < 19; i++"
     },
     {
      "find": "        if (ADXF_LoadPartition(platex_afs_table[i].id, platex_afs_table[i].name, platex_afs_buffers[i],\n                               platex_afs_sizes[i])) {\n",

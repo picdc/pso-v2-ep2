@@ -69,7 +69,10 @@ Points à surveiller :
 - Les mouvements restent ceux de la classe. Un corps d'Elly avec les gestes de RAcast peut mal rendre.
 - Le personnage reste marqué invalide tant qu'il porte l'apparence.
 
-## 6. À décider par l'utilisateur
+## 6. Décisions de l'utilisateur
+
+**Décidé le 2026-12-23 : 1. choix A, par le serveur seulement. 2. Non, pas hors ligne.** Lots 1 à 3, à partir de la phase 400.
+Questions d'origine :
 
 1. **Comment les obtenir ?**
    - A. Par le serveur seulement, comme aujourd'hui : `$edit npc flowen`. Le plus simple, fidèle au GC, en ligne seulement. **Conseillé.**

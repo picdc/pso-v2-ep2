@@ -1698,3 +1698,9 @@ Doc : `docs/dc/508-guichet-hors-ligne.md`. Spec : `specs/408-guichet-hors-ligne/
 - Même menu et mêmes PNJ qu'en ligne ; le guichet crée lui-même la commande 6x69.
 - Hors quête seulement (décision de l'utilisateur) : une quête crée ses équipiers à une place fixe. Vu : « Magnitude of Metal », place 3.
 - Flycast : Pioneer 2 et Labo, bons.
+
+## Phase 331 — Eau de l'épisode 2 (2026-12-23)
+
+Doc : `docs/dc/491-eau.md`. Spec : `specs/331-eau/spec.md`.
+- Le GC brouille la texture d'eau avec un bruit animé ; le DC montrait la texture brute, donc de longues stries blanches.
+- Bruit cuit dans la texture à la conversion : même taille, aucun coût TA, tas ou mémoire vidéo. Huit banques de textures changées.

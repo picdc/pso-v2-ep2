@@ -1666,3 +1666,10 @@ Doc : `docs/dc/504-recruter-pnj-etude.md`. Spec : `specs/404-recruter-pnj/spec.m
 - En ligne : le guichet envoie `$npc N`. Le niveau du joueur se règle chez le client (mot 8C110B74), les stats suivent.
 - Une quête qui commence détruit les PNJ. newserv ne vide jamais `npc_types` : places prises pour rien.
 - Attend l'accord de l'utilisateur.
+
+## Phase 358 — Distance de vue réglée pour quatre joueurs (2026-12-23)
+
+Doc : `docs/dc/468-vue-quatre.md`. Spec : `specs/358-vue-quatre/spec.md`.
+- Jungle Nord à 590, Jungle Est à 600, Vaisseau à 1400, Fonds marins à 520 et 540. La construction refuse une carte au-delà de sa limite.
+- Les sondes 316 à 355 ne tournaient pas la caméra : leurs maxima étaient trop bas. Mesures refaites à quatre sur toutes les cartes.
+- Tout est sous 0,9 sauf un coin de la Jungle Est : 0,961, sans débordement. La distance n'y change presque rien.

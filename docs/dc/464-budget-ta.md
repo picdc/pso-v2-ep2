@@ -3,6 +3,9 @@
 _2026-12-22. Remède au doc 436. Code : `ext/zone354`, `ext/zone169/cull169.cpp`, `tools/convert/`. Tests : `tests/test_budget354.py`.
 Brouillon : `../scratch/p354/`. Sonde : celle de la phase 316._
 
+_**Phase 358 (doc 468)** : distances revues pour quatre joueurs. Les mesures du §2 sont trop basses : la caméra ne suivait pas l'angle
+demandé._
+
 ## 1. Ce qui change
 
 | Moyen | Où | Effet |

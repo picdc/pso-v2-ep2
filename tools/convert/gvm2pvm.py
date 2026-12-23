@@ -27,9 +27,10 @@ def alpha_kind(levels):
     return 'full'
 
 
-def convert_texture(g, palette=None, mode='auto', iters=12, mips='keep'):
-    """GvrTexture -> (PvrTexture, rapport). mips : 'keep' (comme le GC), 'always', 'never'."""
-    levels = gvr.to_rgba_levels(g, palette)
+def convert_texture(g, palette=None, mode='auto', iters=12, mips='keep', levels=None):
+    """GvrTexture -> (PvrTexture, rapport). mips : 'keep' (comme le GC), 'always', 'never'. levels : images à la place de
+    celles de g."""
+    levels = levels or gvr.to_rgba_levels(g, palette)
     w, h, rgba = levels[0]
     ak = alpha_kind(levels)
     pf = {'opaque': 1, '1bit': 0, 'full': 2}[ak]
@@ -56,15 +57,15 @@ def convert_texture(g, palette=None, mode='auto', iters=12, mips='keep'):
     return t, rep
 
 
-def convert_gvm(data, palette=None, mode='auto', iters=12, mips='keep'):
-    """Fichier GVM -> (octets PVM, rapports par texture)."""
+def convert_gvm(data, palette=None, mode='auto', iters=12, mips='keep', edit=None):
+    """Fichier GVM -> (octets PVM, rapports par texture). edit(nom, GvrTexture) : images à écrire à la place, ou None."""
     arc = gvr.read_gvm(data)
     out = []
     reps = []
     for k, g in enumerate(arc.textures):
-        t, rep = convert_texture(g, palette, mode, iters, mips)
         e = arc.entries[k] if k < len(arc.entries) else {}
         name = e.get('name', 'tex%03d' % k)
+        t, rep = convert_texture(g, palette, mode, iters, mips, edit and edit(name, g))
         out.append((name, t, e.get('gbix', 0)))
         rep['name'] = name
         reps.append(rep)

@@ -1691,3 +1691,9 @@ Doc : `docs/dc/490-joueur-sombre.md`. Spec : `specs/330-lampes-ep2/spec.md`.
 - Dolphin du banc bridé à la vitesse réelle (`EmulationSpeed = 1.0`) : sur la carte graphique, la vitesse libre rendait les
   appuis de manette trop longs en temps de jeu et faisait rater les menus (remarque de Lieux, phase 330). En rendu
   logiciel, rien ne change : Dolphin reste sous la vitesse réelle.
+
+## Phase 331 — Eau de l'épisode 2 (2026-12-23)
+
+Doc : `docs/dc/491-eau.md`. Spec : `specs/331-eau/spec.md`.
+- Le GC brouille la texture d'eau avec un bruit animé ; le DC montrait la texture brute, donc de longues stries blanches.
+- Bruit cuit dans la texture à la conversion : même taille, aucun coût TA, tas ou mémoire vidéo. Huit banques de textures changées.

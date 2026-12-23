@@ -1085,7 +1085,7 @@ def convert_map(scene_dir, base, out_dir, tex_base=None, opts=None, tex_mode='au
     Scene/ du disque GC) vers `out_dir` (noms DC en capitales). `tex_base` : nom des textures de la
     carte (par défaut : `base` sans la variante _NN si le GVM de `base` manque). Rend le rapport."""
     import os
-    from . import gvm2pvm, njm
+    from . import bruit, gvm2pvm, njm
     opts = opts or Opts()
     os.makedirs(out_dir, exist_ok=True)
     rep = {'base': base, 'files': {}}
@@ -1141,10 +1141,21 @@ def convert_map(scene_dir, base, out_dir, tex_base=None, opts=None, tex_mode='au
             tex_base = base
             if _find(scene_dir, base + '.gvm') is None and base[-3:-2] == '_':
                 tex_base = base[:-3]
+        noisy = {}
+        up = os.path.join(scene_dir, os.pardir)
+        ind, info, table = _find(scene_dir, base + 'i.bin'), _find(up, 'indinfo.dat'), _find(up, 'indirect.dat')
+        if ind and info and table:                  # eau : bruit du GC cuit dans la texture (docs/dc/491)
+            noisy = bruit.choose(read_gc_nrel(rd(_find(scene_dir, base + 'n.rel'))), bruit.read_effects(rd(ind), rd(info)))
+            table = bruit.noises(rd(table))
+            rep['bruit'] = {k: list(v) for k, v in sorted(noisy.items())}
+
+        def edit(name, g):
+            e = noisy.get(name.lower())
+            return bruit.bake_levels(g, table, e) if e else None
         for src, dst in ((tex_base + '.gvm', tex_base + '.pvm'), (base + 's.gvm', base + 's.pvm')):
             p = _find(scene_dir, src)
             if p:
-                b = gvm2pvm.convert_gvm(rd(p), mode=tex_mode)
+                b = gvm2pvm.convert_gvm(rd(p), mode=tex_mode, edit=edit)
                 if isinstance(b, tuple):
                     b = b[0]
                 wr(dst, b)

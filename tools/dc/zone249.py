@@ -145,6 +145,7 @@ def configure(work, gc=None):
     _load("quest416").configure()                         # phase 416 : compteurs de quête ; la quête servie n'est pas dans l'image (doc 516)
     _load("quest341").configure(work, gc)                 # phase 341 : quêtes 15, 16, 19 et 22 de l'épisode 1 (doc 540)
     if gc:
+        _load("ecrans422").configure(gc, zone154)           # phase 422 : images des écrans de titre, de menus et de création (doc 532)
         _load("quest328").configure(gc)                       # phase 328 : recettes de Montague, quêtes 20 et 21 (doc 447)
         _load("zone307").configure(work, gc, zone154)     # phase 307 : décors d.dat des cartes de l'épisode 2 (doc 427)
 

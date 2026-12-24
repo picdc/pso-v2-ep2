@@ -80,5 +80,5 @@ pas de différence de décor vue. Jungle Est (520) : près du joueur, rien. Au l
 - La même vue varie d'environ 0,04 d'un passage à l'autre, avec les monstres présents. La Jungle Nord (0,876) et la Jungle Est (0,926) ont
   une marge de cet ordre, pas plus. Le jeu 2 de la Jungle Est (0,904) compte dans l'exception de la carte.
 - Les paires d'écart plus faible n'ont pas été relues.
-- Pas refaits ici : cartes à une seule variante (boss, Tour, Côte de nuit) et cartes _02 des quêtes.
+- Pas refaits ici : cartes à une seule variante (boss, Tour, Côte de nuit) et cartes _02 des quêtes. Fait en phase 342 (doc 541).
 - Mesures sur Flycast. Rien sur console.

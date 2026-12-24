@@ -1854,3 +1854,11 @@ Doc : `docs/dc/540-quetes-ep1.md`. Spec : `specs/341-quetes-ep1/spec.md`. Tests 
 - Les placements du GC servent tels quels ; seuls les scripts sont traduits.
 - Traducteur : un bloc à opcode inconnu passait pour des données. Il est maintenant refusé ; aucune quête intégrée n'était touchée.
 - `proof_functions` ne suffit pas : sans `hooks`, la fonction refaite n'est jamais appelée. Seul l'essai en jeu l'a montré.
+
+## Phase 342 — Mesures du TA restantes, Letter from Lionel jouée en entier (2026-12-24)
+
+Doc : `docs/dc/541-mesures-quetes-boss.md`. Spec : `specs/342-mesures-quetes-boss/spec.md`. Outils : `tests/jeu/ta340.py`, `tests/jeu/lionel342.py`.
+- Boss, Tour et cartes _02 : 0,712 au plus. Côte de nuit : 0,909, ramenée à 0,821 par une vue de 650.
+- Labo 431, 432 et 435, Jungle Est : 126 à 130 Ko de tas libre, sous les 150 Ko. Signalé, non traité.
+- Quête 16 jouée jusqu'aux 4500 Meseta ; le jeu pose lui-même le drapeau de fin.
+- Olga Flow : tenir le joueur pendant la mort de la forme 1 annule le passage en salle 2. Attendre avant de mesurer.

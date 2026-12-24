@@ -49,6 +49,20 @@ class Traducteur(unittest.TestCase):
         g = GC().label(0).raw(9, 3, L(5), 0x48, 1, 0x4A, 3, 0xF9, 0x25, 0x48, 3, 0x48, 3, 0xB0, 0x01)
         self.assertEqual(bytes(compter(g).code)[-5:], bytes([0xF8, 0xD5, 3, 3, 1]))
 
+    def test_tour_ouest(self):
+        """Phase 418 : q224, étage 10 = variante 28, clé gardée à cet étage pour q224 seulement."""
+        c = tool("quest416")
+        Z, z217, z190 = c.zone249, c.zone217, c.zone190
+        self.assertEqual(c.LIST[224][2], {0: 1, 10: Z.SEABED_VARIANT, 17: 17})
+        maps, rules = z217.MAPS, z190.rules
+        with c.seabed(224):
+            self.assertEqual(z217.MAPS[28], "map_seabed01_02")
+            self.assertEqual(z190.rules(10)[Z.KEY], (Z.KEY, "keep"))
+        self.assertIs(z217.MAPS, maps)
+        self.assertIs(z190.rules, rules)
+        with c.seabed(223):
+            self.assertIs(z217.MAPS, maps)
+
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest416/ext.json").read_text())["hooks"]}
         self.assertEqual(len(hooks), 4)
@@ -94,9 +108,9 @@ class Quete(unittest.TestCase):
 
     def test_seule(self):
         """Les quêtes de l'image n'ont pas de compteurs : leurs fichiers ne changent pas."""
-        self.assertEqual(q().COUNTERS, {479, 459})
+        self.assertEqual(q().COUNTERS, {479, 480, 459})
         c = tool("quest416")
-        self.assertEqual({n: c.SERVED + n for n in c.LIST}, {223: 9223, 204: 9204})
+        self.assertEqual({n: c.SERVED + n for n in c.LIST}, {223: 9223, 204: 9204, 224: 9224})
         self.assertFalse(set(c.LIST) & set(tool("quest320").LIST))
 
 

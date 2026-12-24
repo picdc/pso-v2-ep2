@@ -212,7 +212,7 @@ NEW_OPS.update({
 # l'ancienne traduction (lecture 0, écriture retirée) : leurs fichiers ne changent pas.
 NEW_OPS.update({0xF8E1: ("counter_get", "BB", "ext416_op_get", 0x8C16C730), 0xF8E2: ("counter_set", "BB", "ext416_op_set", 0x8C16C730)})
 Q204 = 459                                                # numéro de l'en-tête de q204 (newserv shops/q204)
-COUNTERS = {479, Q204}                                    # q223 « The East Tower », q204 « Gallon's Shop »
+COUNTERS = {479, 480, Q204}                               # q223 et q224 (tours Est et Ouest), q204 « Gallon's Shop »
 # Phase 417 (doc 517) : q204. Opcodes neufs F8E3 à F8E7 et F8E9 (ext/quest417).
 # F93B (emballer) : pas d'objet emballé au Ver.2 ; F944 rend 1 (« s'empile »), le script refuse alors l'objet.
 OPS_417 = {

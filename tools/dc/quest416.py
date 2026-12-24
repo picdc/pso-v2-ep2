@@ -8,6 +8,7 @@ Même chaîne que q494 (tools/dc/quest320.py). L'image ne reçoit que les deux o
 désigne déjà la quête de l'épisode 2 (« different episode »). ClientCustomizationOnly : disques d'origine exclus ; un seul joueur :
 les monstres de l'épisode 2 ne sont pas synchronisés (doc 22). Sorties hors du dépôt, jamais versionnées.
 """
+import contextlib
 import importlib.util
 import json
 import pathlib
@@ -27,9 +28,11 @@ def _load(name):
 
 quest320 = _load("quest320")
 zone154, zone216, zone144 = quest320.zone154, quest320.zone216, quest320.zone144
+zone249, zone217, zone190 = quest320.zone249, quest320.zone217, quest320.zone190
 EXT = EP2 / "ext" / "quest416" / "ext.json"
 # numéro GC -> (dossier newserv, nom, {étage DC: variante}) ; numéro servi = 9000 + numéro GC
-LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1})}
+LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1}),
+        224: ("tower", "tower224", {0: 1, 10: 28, 17: 17})}     # phase 418 : carte map_seabed01_02 (phase 339)
 SERVED = 9000
 META = {"ClientCustomizationOnly": True, "AvailableIf": "V_NumPlayers == 1"}
 # Hopkins (0x31 TObjNpcNFM01) : classe et modèle présents au DC (table 8C309C28). Paganini (0xF5) : modèle du GC seul,
@@ -45,12 +48,28 @@ def configure():
         zone216.NPC_TYPES.setdefault(k, v)
 
 
+@contextlib.contextmanager
+def seabed(n):
+    """q224 : variante 28 ; à l'étage 10, clé TOKeyCave01 gardée (le jeu libre la retire). Les autres quêtes ne changent pas."""
+    if zone249.SEABED_VARIANT not in LIST[n][2].values():
+        yield
+        return
+    maps, rules = zone217.MAPS, zone190.rules
+    zone217.MAPS = {**maps, zone249.SEABED_VARIANT: zone249.SEABED[1]}
+    zone190.rules = lambda f: {**rules(f), **({zone249.KEY: (zone249.KEY, "keep")} if f == zone249.SEABED_RULE else {})}
+    try:
+        yield
+    finally:
+        zone217.MAPS, zone190.rules = maps, rules
+
+
 def served(n, rom, mapdir, say, S):
     """{chemin sous system/quests: octets} de la quête n."""
     folder, nm, _w = LIST[n]
     quest320.LIST[n] = LIST[n]
     try:
-        add, _q = quest320.quest(n, rom, mapdir, say, S)
+        with seabed(n):
+            add, _q = quest320.quest(n, rom, mapdir, say, S)
     finally:
         del quest320.LIST[n]
     base = f"{folder}/q{SERVED + n}"
@@ -60,7 +79,6 @@ def served(n, rom, mapdir, say, S):
 
 
 def main():
-    zone249 = quest320.zone249
     arg = zone249.zone161.arg
     gc, maps, work, dest = arg("--gc-files"), arg("--map"), arg("--work"), arg("--out")
     if not (gc and maps and work and dest) or any(EP2 in pathlib.Path(p).resolve().parents for p in (work, dest)):

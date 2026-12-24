@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 216 (docs/dc/334-quetes-labo-1.md) : quêtes du Labo traduites du GC.
 //
 //   - opcode neuf F8BC get_player_room (L id, B r) : R[r] = étage courant, R[r+1] = salle du joueur (8C032A2C

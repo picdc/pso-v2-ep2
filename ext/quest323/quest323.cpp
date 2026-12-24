@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 323 (docs/dc/443-quete-q222.md) : opcodes neufs du DC pour q222 « Seat of the Heart » (quête « vr » du GC). Entrées
 // F8D7..F8E0 de la table des opcodes 8C3235C8 (libres au DC). Effets relevés dans les gestionnaires GC (adresses seulement) ;
 // le code ci-dessous est écrit pour le DC.

@@ -1,5 +1,5 @@
 // @unit combi179
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 179 (docs/dc/295-combinaisons.md) : combinaisons d'objets du GC. Un outil remplace la pièce équipée qui va avec lui.
 // La table est contrôlée contre l'ItemPMT du GC par tools/dc/items176.py.
 struct ItemData {

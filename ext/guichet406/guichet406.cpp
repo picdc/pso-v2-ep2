@@ -11,7 +11,7 @@
 //   8C1597A4 open_quest_list   -> ext408_liste
 //   8C110B74 npc_prepare_template (sub6x69_handler) -> ext407_modele   niveau du joueur pour le PNJ demandé ici
 //   8C110B78 TObjPlayer_create (sub6x69_handler)    -> ext407_creer    il arrive derrière le joueur
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 
 struct Vec2 { float x, y; };
 struct ItemData { unsigned char data1[12]; unsigned long id; unsigned long data2; };                  // 0x14 octets

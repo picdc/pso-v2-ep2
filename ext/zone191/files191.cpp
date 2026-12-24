@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 191 : nos fichiers dans /PSO/EP2. Les dossiers PSO et SCENE du jeu ont 681 et 704 fichiers pour 712 places : au lieu
 // d'agrandir la table (45 Ko), un second dossier a la sienne. Un nom y est cherché d'abord, quel que soit le dossier courant ;
 // aucun ne doit donc porter le nom d'un fichier du jeu (contrôlé par zone154.py).

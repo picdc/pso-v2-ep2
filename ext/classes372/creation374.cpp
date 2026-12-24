@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 374 (docs/dc/474-classes-gc-creation.md) : douze classes à l'écran de choix.
 //
 // Le curseur et la première classe montrée sont maintenant des rangs (0 à 11) dans l'ordre du GC, quatre classes par type.

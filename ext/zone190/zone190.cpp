@@ -7,7 +7,7 @@
 //   - écran d'épisode : classe DC TAdNetModeSelect (cadre, fond, curseur), avec d'autres textes.
 // En défi, en bataille et en épisode 1, les fonctions du jeu sont appelées telles quelles. En ligne (phase 196, doc 316) : partie
 // créée par la ligne « Ver.2 Episode 2 » du comptoir (ext/zone196), mêmes fonctions par les mots de online_floor_change_init_table.
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 
 extern "C" {
 

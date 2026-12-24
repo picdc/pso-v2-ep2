@@ -49,7 +49,7 @@ def translate(g):
 class Traducteur(unittest.TestCase):
     def test_donnees_entre_fonctions(self):
         """Un bloc d'étiquette qui ne se décode pas (table de flottants) est recopié tel quel, étiquette gardée."""
-        table = F(1.5) + F(-2.0) + bytes([0xF5, 0x47, 0x0E])
+        table = F(1.5) + F(-2.0) + b"".join(F(k * 10.5) for k in range(6)) + bytes([0xF5, 0x47, 0x0E])      # 8 au moins (phase 341)
         g = GC().label(0).raw(0x09, 3, L(7), 0x01).label(1).raw(table).label(2).raw(0x01)
         t = translate(g)
         self.assertEqual(t.data, [(t.labels[1], len(table))])

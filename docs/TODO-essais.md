@@ -987,3 +987,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : volume à quatre, photos avant et après.
 - [ ] **Console**, à quatre si possible : Côte, Jungle Nord, Jungle Est, Vaisseau, Fonds marins bas. Rien ne doit clignoter ni manquer au loin.
 - [ ] Jungle Est, vers la cascade : dire si les falaises vert menthe au large gênent (déjà là avant).
+
+## Quatre quêtes hors ligne de l'épisode 1 (phase 341, doc 540)
+
+- [x] Agent, Flycast : menu, déblocage, lancement, chaque étage chargé, récompense et drapeau.
+- [ ] Jouer chaque quête du début à la fin : Soul of a Blacksmith, Letter from Lionel, The Retired Hunter, Soul of Steel.
+- [ ] Soul of Steel : la Mag Cell d'Elenor est bien reçue, puis reconnue et reprise par la quête.
+- [ ] Sauver après une quête finie, relancer : elle reste marquée finie dans la liste.

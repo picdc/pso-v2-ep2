@@ -144,7 +144,7 @@ Statistiques GC divisées par celles du disque, moyenne des lignes qui changent 
 | Pièges de carte N/H/VH/U | × 1/2/3/6 (8017903C) | × 1/3/5/14 (8C1415F0) | P | choix |
 | Plafonds des Cavernes | × 1/2/3/6 | × 1/1/1/20 | P | choix |
 | Monument des Ruines | actif d'emblée (80172EF8) | après Vol Opt (8C0F213C) | P | fait à la demande de l'utilisateur, règle 31 (phase 403, doc 503) |
-| Quêtes hors ligne | 25 | 21 | M : les scripts GC sont à réécrire | contenu |
+| Quêtes hors ligne | 25 | 21 | M : les scripts GC sont traduits par `quest216` | fait (phase 341, doc 540) : 15, 16, 19 et 22 |
 | Échanges des quêtes 20 et 21 | 20 objets | 12 | D | avec les objets |
 | Angle de vue visé | 77° (8006E388) | 65° (8C0A5F5C) | P | à voir : effet réel non prouvé, coût de rendu |
 

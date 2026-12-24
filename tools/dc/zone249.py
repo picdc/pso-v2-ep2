@@ -143,6 +143,7 @@ def configure(work, gc=None):
     _load("quest320").configure(work, gc)                 # phase 313 : q216, q239, q494 après q201 (doc 433)
     _load("quest323").configure(work, gc)                 # phase 323 : q222 après celles de quest320 (doc 443)
     _load("quest416").configure()                         # phase 416 : compteurs de quête ; la quête servie n'est pas dans l'image (doc 516)
+    _load("quest341").configure(work, gc)                 # phase 341 : quêtes 15, 16, 19 et 22 de l'épisode 1 (doc 540)
     if gc:
         _load("quest328").configure(gc)                       # phase 328 : recettes de Montague, quêtes 20 et 21 (doc 447)
         _load("zone307").configure(work, gc, zone154)     # phase 307 : décors d.dat des cartes de l'épisode 2 (doc 427)

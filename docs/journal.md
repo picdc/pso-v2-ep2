@@ -1846,3 +1846,11 @@ Doc : `docs/dc/520-mesures-variantes.md`. Spec : `specs/340-mesures-variantes/sp
 - Carte et placements imposés ensemble, chaque jeu mesuré : la Côte montait à 1,004 et la Jungle Est à 1,007.
 - Vue raccourcie : Jungle Nord 460, Jungle Est 520, Côte 650, Vaisseau 1200 et 1300, Fonds marins bas 480. Tout est sous 0,9, sauf la Jungle Est (0,926, exception 0,961).
 - Une vue varie d'environ 0,04 d'un passage à l'autre : viser une marge de cet ordre.
+
+## Phase 341 — Quatre quêtes hors ligne de l'épisode 1 (2026-12-24)
+
+Doc : `docs/dc/540-quetes-ep1.md`. Spec : `specs/341-quetes-ep1/spec.md`. Tests : `tests/test_quest341.py`, `tests/jeu/quete341.py`.
+- 15 Soul of a Blacksmith, 16 Letter from Lionel, 19 The Retired Hunter, 22 Soul of Steel : au menu, dans les cinq langues, ouvertes aux conditions du GC.
+- Les placements du GC servent tels quels ; seuls les scripts sont traduits.
+- Traducteur : un bloc à opcode inconnu passait pour des données. Il est maintenant refusé ; aucune quête intégrée n'était touchée.
+- `proof_functions` ne suffit pas : sans `hooks`, la fonction refaite n'est jamais appelée. Seul l'essai en jeu l'a montré.

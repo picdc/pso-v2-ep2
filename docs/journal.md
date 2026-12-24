@@ -1855,6 +1855,28 @@ Doc : `docs/dc/540-quetes-ep1.md`. Spec : `specs/341-quetes-ep1/spec.md`. Tests 
 - Traducteur : un bloc à opcode inconnu passait pour des données. Il est maintenant refusé ; aucune quête intégrée n'était touchée.
 - `proof_functions` ne suffit pas : sans `hooks`, la fonction refaite n'est jamais appelée. Seul l'essai en jeu l'a montré.
 
+## Phase 420 — Gestes des armes du GC (2026-12-24)
+
+Doc : `docs/dc/530-armes-gc.md`. Spec : `specs/420-armes-gc/spec.md`. Test : `tests/test_armes420.py`, `tests/jeu/armes420.py`.
+- Cartes, poupées, projectiles, bazookas, ondes de DARK FLOW, nappe de DARK METEOR, pièces mobiles, portées de visée du GC.
+- La vtable d'un objet DC est à +0x18. Un essai sous qemu qui range lui-même la vtable ne voit pas une mauvaise place.
+- Un nom importé peut tromper : `dc_player_attack_get_type` (8011E55C) dit « spécial valable », pas « type d'attaque ».
+- Matériau : le drapeau 0x10 remplace la couleur, 0x20 l'ajoute. Le jeu jette un triangle entier qui sort de l'écran.
+
+## Phase 421 — Cadre des menus au style GC (2026-12-24)
+
+Doc : `docs/dc/531-cadres-gc.md`. Spec : `specs/421-cadres-gc/spec.md`. Test : `tests/test_cadre421.py`, `tests/jeu/menus421.py`, `tests/jeu/fleche421.py`.
+- Fond rayé, plaque du menu Start, reflet des cadres, carte assombrie, flèche du salon un peu plus grande. `obj_f_blackcarsol` y prend la couleur du joueur : ce n’est pas un liseré noir. Couleurs du curseur inchangées (avis de l'utilisateur).
+- `njDrawTriangle2D(p, n, 0x60, pri)` attend des triangles séparés, pas une bande. Pour un quadrilatère : `njDrawPolygon2D`, sommets dans l'ordre du contour.
+- `// @flags -O4 -cw_inline noauto` : le compilateur ne recopie plus les petites fonctions. Coût final : 1 664 octets.
+
+## Phase 423 — Code froid compilé sans recopie en ligne (2026-12-24)
+
+Doc : `docs/dc/533-code-froid.md`. Spec : `specs/423-inline-selectif/spec.md`. Banc : `tests/jeu/cadence423.py`.
+- `-cw_inline noauto` sur 15 sources froides : marge 2 816 -> 8 256 octets. Code chaud identique, cadence identique.
+- Essai « tout froid » : marge 56 544, 0,15 % d'images en moins dans Flycast. Choix laissé à l'utilisateur.
+- `_nj_vsync_count_` (8C58C960) avance d'un par image dessinée, pas par trame. Pour la cadence, compter les trames de l'émulateur.
+
 ## Phase 342 — Mesures du TA restantes, Letter from Lionel jouée en entier (2026-12-24)
 
 Doc : `docs/dc/541-mesures-quetes-boss.md`. Spec : `specs/342-mesures-quetes-boss/spec.md`. Outils : `tests/jeu/ta340.py`, `tests/jeu/lionel342.py`.

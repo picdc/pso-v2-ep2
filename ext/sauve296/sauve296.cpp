@@ -13,7 +13,7 @@
 // de l'ancien fichier (seule opération sur lui), décodage normal, bloc neuf (compteurs estimés), écriture du nouveau.
 // L'ancien n'est jamais ouvert en écriture ni effacé. Sans la place : rien n'est écrit, écran TAdVmuSpace comme pour un
 // personnage neuf.
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 #include "include/sauve296.h"
 #include "include/pile415.h"
 

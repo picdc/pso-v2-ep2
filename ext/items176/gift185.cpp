@@ -1,5 +1,5 @@
 // @unit gift185
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 185 (docs/dc/299-addslot-cadeaux.md) : AddSlot et deux cadeaux du GC, dans la suite des outils de la phase 179.
 // La table est contrôlée contre l'ItemPMT du GC par tools/dc/items176.py.
 struct ItemData {

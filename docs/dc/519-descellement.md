@@ -57,9 +57,10 @@ L'expert en armes modifie la valeur, mais le compteur ne commence qu'à l'équip
 | 22 998 victimes, deux monstres tués | Flycast, image 25 | 23 000, « Use » proposé, TSUMIKIRI J-SWORD avec ses attributs |
 | Épée avec un attribut à la troisième place | Flycast | attribut gardé, compteur 0, 1, 2 |
 | La même chose en ligne | Flycast, newserv local | arme et compteur suivis par le serveur, aucune erreur |
+| Une épée tirée par le serveur corrigé (newserv 312b02db) | Flycast, newserv local, trois attributs forcés, `tests/jeu/butin_descelle419.py` | troisième place vide, compteur parti de 0, aucune erreur de lecture |
 | Quêtes de l'image | image 25 contre image 24 | 267 fichiers identiques |
 
 ## 7. Pas vérifié
 
-- Console. Échange de l'arme entre deux joueurs. Une épée tirée par le serveur corrigé.
+- Console. Échange de l'arme entre deux joueurs.
 - Un joueur sur un disque Ver.2 d'origine : son jeu montrerait l'arme sans troisième attribut.

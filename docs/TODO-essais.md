@@ -838,7 +838,7 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [x] Agent, Flycast : les huit en main ; six frappent un Booma ; tables d'ATP comparées à Dolphin.
 - [x] Agent, Flycast (phase 370, doc 470) : noms, descriptions, étoiles, vente ; plume lancée par RAPPY'S FAN.
 - [ ] Console : jouer chaque arme ; objet lancé de RAPPY'S FAN et de GAL WIND.
-- [ ] Portées différentes du GC : GI GUE BAZOOKA 210 (170), SABERS 14 (18), GAL WIND 95 (170), RAPPY'S FAN 95 (105). Dire si l'une gêne.
+- [x] Portées différentes du GC : toutes reprises à la phase 420 (doc 530).
 - [ ] RIKA'S CLAW : pas de traînée à la main gauche (corrigé dans cette phase).
 
 ## Recettes de Montague, quêtes 20 et 21 (phase 328, doc 447)
@@ -995,6 +995,26 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] Jouer chaque quête du début à la fin : Soul of a Blacksmith, Letter from Lionel, The Retired Hunter, Soul of Steel.
 - [ ] Soul of Steel : la Mag Cell d'Elenor est bien reçue, puis reconnue et reprise par la quête.
 - [ ] Sauver après une quête finie, relancer : elle reste marquée finie dans la liste.
+
+## Gestes des armes du GC (phase 420, doc 530)
+
+- [x] Agent, Flycast : chaque arme, dégâts, formes et couleurs contre des films du GC.
+- [ ] **Console** : DARK FLOW, spécial sous un huitième des PV. L'écran blanchit, comme au GC. La cadence tient-elle ?
+- [ ] MAHU ou une carte de section : trois cartes au spécial. RED SCORPIO : le tir part quand la cible est visée, et la touche.
+- [ ] DANCING HITOGATA : attendre les poupées, attaquer au milieu d'un groupe.
+- [ ] En ligne à deux : l'autre joueur voit les projectiles et les pièces mobiles.
+
+## Cadre des menus au style GC (phase 421, doc 531)
+
+- [x] Agent, Flycast : neuf menus avant et après, flèche du salon en quatre couleurs, TA.
+- [ ] **Console** : menu Start, inventaire, carte. Le fond rayé et les mots de la plaque sont-ils lisibles sur le téléviseur ?
+- [ ] Laisser un menu ouvert quelques secondes : une lueur très pâle traverse les cadres. Aller aussi à la boutique et à la banque.
+- [ ] Au salon en ligne : flèche un peu plus grande, mêmes couleurs.
+
+## Code froid (phase 423, doc 533)
+
+- [x] Agent, Flycast : cadence de trois combats chargés, inchangée.
+- [ ] **Console** : guichet, banque, sauvegarde, choix de l'épisode, combinaison d'objets. Tout doit marcher comme avant.
 
 ## Côte de nuit raccourcie, tas de trois quêtes du Labo (phase 342, doc 541)
 

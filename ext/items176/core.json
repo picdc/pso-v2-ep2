@@ -18,7 +18,8 @@
     "pile415.cpp",
     "shield207.cpp",
     "mag209.cpp",
-    "montague327.cpp"
+    "montague327.cpp",
+    "armes420.cpp"
   ],
   "include": [
     "../regles254/core.json",
@@ -49,11 +50,11 @@
       "edits": [
         {
           "find": "// @addr 8C076238 _load_model_data__11TItemWeapon\n",
-          "replace": "struct Weapon176 { unsigned char group, variant; unsigned short model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
+          "replace": "struct Weapon176 { unsigned char group, variant; unsigned short model, texture; signed char photon, photon2, trail_base, trail_tip, alt_base, alt_tip, shot_node; };\nextern \"C\" const Weapon176 *ext176_find(long group, long variant);\nextern \"C\" void ext420_pret(void *w);\n// @addr 8C076238 _load_model_data__11TItemWeapon\n"
         },
         {
           "find": "        if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n",
-          "replace": "        const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n        if (x) {\n            photon_node_index = x->photon;\n            photon_node_index_2 = x->photon2;\n        } else if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n"
+          "replace": "        const Weapon176 *x = ext176_find(item_data1_1, item_data1_2);\n        if (x) {\n            photon_node_index = x->photon;\n            photon_node_index_2 = x->photon2;\n            ext420_pret(this);\n        } else if (item_data1_1 < 0x89) {\n            long t = item_data1_1;\n"
         }
       ]
     },

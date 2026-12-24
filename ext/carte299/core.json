@@ -1,11 +1,12 @@
 {
   "name": "carte299-core",
-  "comment": "Phase 299 (docs/dc/414-carte-curseur-gc.md) : carte en grand au style GC (titre, aide sur quatre lignes, boussole) et liseré noir du curseur de verrouillage GC (obj_f_blackcarsol), couleurs DC gardées. Textes et modèle GC : carte299_gc.cpp, écrit par tools/dc/carte299.py dans le dossier de travail. Demande ext/ui171 (ext171_compass_anim).",
+  "comment": "Phase 299 (docs/dc/414-carte-curseur-gc.md) : carte en grand au style GC (titre, aide sur quatre lignes, boussole) et liseré noir du curseur de verrouillage GC (obj_f_blackcarsol), couleurs DC gardées. Textes et modèle GC : carte299_gc.cpp, écrit par tools/dc/carte299.py dans le dossier de travail. Demande ext/ui171 (ext171_compass_anim). Phase 421 (docs/dc/531-cadres-gc.md) : ext/cadre421, fond et plaque des menus, reflet, carte sans bordure, flèche du salon.",
   "base": "8CF80000",
   "limit": "8CFFFC00",
   "stub_at": "8C296D00",
   "sources": [
-    "carte299.cpp"
+    "carte299.cpp",
+    "../cadre421/cadre421.cpp"
   ],
   "hooks": [
     {
@@ -39,6 +40,41 @@
       "at": "8C0DAE20",
       "target": "ext299_main_cursor",
       "comment": "TMainCursor_draw_target_marker : liseré noir puis curseur"
+    },
+    {
+      "kind": "word",
+      "at": "8C27DB64",
+      "expect": "8C18C28C",
+      "target": "ext421_menu_render",
+      "comment": "TWindowMainMenu, vtable : render (fond et plaque GC)"
+    },
+    {
+      "kind": "word",
+      "at": "8C27DB80",
+      "expect": "8C18D21C",
+      "target": "ext421_command_render",
+      "comment": "TWindowMainMenuCommand, vtable : render (ligne sur la plaque)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0DBB4C",
+      "expect": "8C0DBB64",
+      "target": "ext421_frame_row",
+      "comment": "TWindowBase_draw_frame : retient la fenêtre"
+    },
+    {
+      "kind": "word",
+      "at": "8C0DBB60",
+      "expect": "8C397E52",
+      "target": "ext421_frame_end",
+      "comment": "TWindowBase_draw_frame : reflet après le cadre"
+    },
+    {
+      "kind": "word",
+      "at": "8C03B5C4",
+      "expect": "8C2EE3B4",
+      "target": "ext299_black_object",
+      "comment": "TLobbyArrow_render : grand chevron du GC, dans la couleur du joueur"
     }
   ],
   "proof_functions": [

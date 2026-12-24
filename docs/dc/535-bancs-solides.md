@@ -56,3 +56,5 @@ l'efface en s'arrêtant. Flycast tourne toujours isolé et n'a que ce fichier po
 - Correction : un verrou (`flock`) par écran dans `/tmp/.pso-ecrans/`, commun à toute la machine, gardé jusqu'à l'arrêt de Xvfb. Un
   écran où un serveur X répond déjà est sauté, même sans notre verrou.
 - `test_pilote425` : un processus sur deux est maintenant isolé, et chaque écran doit rester joignable par son fichier.
+- Mesure, quatre essais voisins qui ouvrent et ferment des écrans : **0 faute sur 200** si tous ont le verrou, **7 sur 200** si les
+  voisins ont l'ancien code. Tant qu'une copie de l'ancien code tourne sur la machine, elle peut encore voler un écran.

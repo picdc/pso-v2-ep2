@@ -3,6 +3,9 @@
 _2026-12-23. Suite des docs 464 et 466. Code : `zone152.VIEW_MAX`, `cull.VIEW_LIMITS`, `ext/zone354`. Tests : `tests/test_budget354.py`.
 Brouillon : `../scratch/p358/`._
 
+**Remplacé en partie par le [doc 520](520-mesures-variantes.md)** : les mesures d'ici pouvaient garder les placements d'une autre variante. Distances
+actuelles : Jungle Nord 460, Jungle Est 520, Côte 650, Vaisseau 1200 et 1300, Fonds marins bas 480.
+
 ## 1. Ce qui change
 
 | Carte | Avant | Après | Pire vue à quatre, après |

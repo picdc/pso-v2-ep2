@@ -1,5 +1,5 @@
-// Phase 354 (docs/dc/464-budget-ta.md) : zone 0x12, rien n'est dessiné au-delà de la distance de vue de la carte (800 ; 590 en Jungle Nord, 600 en Jungle Est),
-// et un brouillard plein à cette distance cache la coupure. But : le volume rangé par le TA tient dans sa zone (0x10F700).
+// Phase 354 (docs/dc/464-budget-ta.md) : zone 0x12, rien n'est dessiné au-delà de la distance de vue de la carte
+// (800 ; 460 en Jungle Nord, 520 en Jungle Est, 650 sur la Côte), et un brouillard plein à cette distance cache la coupure. But : le volume rangé par le TA tient dans sa zone (0x10F700).
 //
 // Le jeu coupe une salle quand son centre est trop loin : une grande salle apparaît d'un coup, tout près du joueur. Ici une
 // salle est gardée tant qu'un de ses bords peut être assez près, et chaque élément du décor est jugé seul, à la profondeur
@@ -74,6 +74,18 @@ long ext354_direct_visible(float *obj, float radius) {
     return 0;
 }
 
+// Loin du brouillard, comme zone152.VIEW_MAX : cartes ordinaires, Jungle Nord, Jungle Est, Côte. Phase 340 : trois cartes plus
+// courtes ; leurs clés gardent à peu près la profondeur de chaque densité (d'après 800 pour la Côte, 600 pour les jungles) : le brouillard ne
+// change pas de près, il se ferme plus vite à la fin.
+static const float ext354_far[4] = { 800.0f, 460.0f, 520.0f, 650.0f };
+static const unsigned char ext354_keys[4][5] = {
+    { 100, 111, 118, 123, 127 },        // 237, 400, 512, 640, 800
+    { 106, 118, 123, 126, 127 },        // 175, 294, 368, 433, 460
+    { 103, 115, 121, 125, 127 },        // 173, 297, 378, 462, 520
+    { 105, 117, 123, 126, 127 },        // 236, 400, 520, 612, 650
+};
+static const float ext354_vals[5] = { 0.0f, 0.12f, 0.40f, 0.72f, 1.0f };
+
 // Numéro de l'entrée de brouillard de la zone ; entry : celui de la table 8C31D6C0. Elle a 18 entrées : pour la zone 0x12,
 // le jeu lit le pointeur qui la suit. L'entrée folle ne refaisait pas la table de densité : celle de la carte d'avant restait.
 long ext354_fog_area(long entry) {
@@ -85,16 +97,16 @@ long ext354_fog_area(long entry) {
         return entry;
     f.mode = 1;
     f.color = color();
-    f.far_z = current_map_variation == 2 ? 590.0f : current_map_variation == 4 ? 600.0f : 800.0f;   // comme zone152.VIEW_MAX
+    unsigned long v = current_map_variation, k = v == 2 ? 1 : v == 4 ? 2 : v == 5 ? 3 : 0;
+    f.far_z = ext354_far[k];
     f.link_speed = 0.01f;
     f._10 = 0;
     f.count = 5;
     // clé j : profondeur far_z / x (en marge : pour 800), x de 1 (j = 127) à 2 (111) puis 4 (95)
-    f.key[0] = 100; f.val[0] = 0.0f;    // 308
-    f.key[1] = 111; f.val[1] = 0.12f;   // 400
-    f.key[2] = 118; f.val[2] = 0.40f;   // 512
-    f.key[3] = 123; f.val[3] = 0.72f;   // 640
-    f.key[4] = 127; f.val[4] = 1.0f;    // 800
+    for (i = 0; i < 5; i++) {
+        f.key[i] = ext354_keys[k][i];
+        f.val[i] = ext354_vals[i];
+    }
     for (i = 5; i < 8; i++) {
         f.val[i] = 0.0f;
         f.key[i] = 0;

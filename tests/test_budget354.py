@@ -24,11 +24,11 @@ class Distance(unittest.TestCase):
 
     def test_refus(self):
         c = cull()
-        c.check_view("MAP_JUNGLE05_00N.REL", self.nrel(800.0))
-        for name, view in (("MAP_JUNGLE05_00N.REL", 801.0), ("MAP_JUNGLE03_00N.REL", 601.0), ("MAP_JUNGLE05_00N.REL", 3000.0), ("MAP_SPACE01_00N.REL", 1401.0)):
+        c.check_view("MAP_JUNGLE06_00N.REL", self.nrel(800.0))
+        for name, view in (("MAP_JUNGLE06_00N.REL", 801.0), ("MAP_JUNGLE05_00N.REL", 651.0), ("MAP_JUNGLE03_00N.REL", 521.0), ("MAP_JUNGLE05_00N.REL", 3000.0), ("MAP_SPACE01_00N.REL", 1201.0)):
             with self.assertRaises(SystemExit):
                 c.check_view(name, self.nrel(view))
-        c.check_view("MAP_SPACE01_00N.REL", self.nrel(1400.0))
+        c.check_view("MAP_SPACE01_00N.REL", self.nrel(1200.0))
 
     def test_chaine(self):
         """Chaque carte de l'image passe par le contrôle, et la conversion reçoit la même limite."""
@@ -131,6 +131,21 @@ def machine_354(stubs):
     ex = tcm.extension("zone354")                         # ext.json : avec selftest354.cpp, à la place de cull169.cpp
     sym = {k.lstrip("_"): v for k, v in ex["sym"].items()}
     return tcm.Machine(ex["exe"], stubs, {ex["base"]: ex["payload"] + bytes(ex["bss"])}), sym
+
+
+class Accord(unittest.TestCase):
+    def test_distances(self):
+        """Phase 340 : la conversion, le contrôle de l'image et le brouillard ont les mêmes distances, et les clés croissent."""
+        import re
+        limits, view = tool("zone249").zone154.zone152.VIEW_MAX, cull().VIEW_LIMITS
+        self.assertEqual({k and k.upper(): float(v) for k, v in limits.items()}, view)
+        src = (REPO / "ext" / "zone354" / "coupe354.cpp").read_text(encoding="utf-8")
+        far = [float(x) for x in re.findall(r"([0-9.]+)f", re.search(r"ext354_far\[4\] = \{(.*?)\}", src).group(1))]
+        self.assertEqual(far, [view[k] for k in (None, "MAP_JUNGLE02", "MAP_JUNGLE03", "MAP_JUNGLE05")])
+        keys = [[int(x) for x in k.split(",")] for k in re.findall(r"\{ (\d+(?:, \d+){4}) \}", src)]
+        self.assertEqual(len(keys), 4)
+        for k in keys:
+            self.assertEqual((sorted(set(k)), k[-1]), (k, 127))
 
 
 if __name__ == "__main__":

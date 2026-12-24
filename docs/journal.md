@@ -1839,3 +1839,10 @@ Doc : `docs/dc/519-descellement.md`. Spec : `specs/419-descellement/spec.md`. Te
 - 23 000 victimes, puis « Use » : TSUMIKIRI J-SWORD. Compteur dans les octets du troisième attribut, comme au GC et dans newserv.
 - La sauvegarde n'était pas l'obstacle : ces octets sont déjà gardés partout. L'ancien avis « non en ligne » (doc 20) tombe.
 - Une épée qui a déjà trois attributs les garde et ne compte pas.
+
+## Phase 340 — Mesures du TA avec les bons placements (2026-12-24)
+
+Doc : `docs/dc/520-mesures-variantes.md`. Spec : `specs/340-mesures-variantes/spec.md`. Outil : `tests/jeu/ta340.py`. Tests : `tests/test_ta340.py`, `tests/test_budget354.py`.
+- Carte et placements imposés ensemble, chaque jeu mesuré : la Côte montait à 1,004 et la Jungle Est à 1,007.
+- Vue raccourcie : Jungle Nord 460, Jungle Est 520, Côte 650, Vaisseau 1200 et 1300, Fonds marins bas 480. Tout est sous 0,9, sauf la Jungle Est (0,926, exception 0,961).
+- Une vue varie d'environ 0,04 d'un passage à l'autre : viser une marge de cet ordre.

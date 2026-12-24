@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "jeu"))
 import pilote  # noqa: E402
@@ -66,6 +67,28 @@ class Dossiers(unittest.TestCase):
         x.wait()
         v.close()
         self.assertEqual(n, int(r[0][0]))
+
+    def test_pret_en_deux_fois(self):
+        """Xvfb écrit son numéro, puis la fin de ligne à part ; fermer le tuyau entre les deux le tue. Faux Xvfb qui attend entre les deux."""
+        faux = self.f / "Xvfb"
+        faux.write_text(f"""#!{sys.executable}
+import os, sys, time
+w = int(sys.argv[3])
+os.write(w, sys.argv[1][1:].encode())
+time.sleep(0.3)
+os.write(w, b"\\n")
+time.sleep(30)
+""")
+        faux.chmod(0o755)
+        with unittest.mock.patch.dict("os.environ", PATH=f"{self.f}:/usr/bin:/bin"):
+            _n, x, v = pilote.ouvrir_ecran()
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                x.wait(0.5)
+        finally:
+            x.kill()
+            x.wait()
+            v.close()
 
 
 if __name__ == "__main__":

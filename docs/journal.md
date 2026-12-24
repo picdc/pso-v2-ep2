@@ -1915,7 +1915,8 @@ Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-dis
 - Deux suites se gênaient par l'écran :97, mais aussi par le dossier de partie : la deuxième effaçait celui de la première.
 - Mutations de Gol Dragon : une seule était lente (combat sans fin). Limite de qemu comptée en temps de processeur.
 
-## Phase 425b — Le verrou d'écran (2026-12-24)
+## Phase 425b — Deux défauts du choix d'écran (2026-12-24)
 
-Doc : `docs/dc/535-bancs-solides.md`, dernière partie. Avec `-displayfd`, Xvfb ne pose pas son verrou : d'un espace réseau à l'autre, il volait
-l'écran d'un essai en cours. Un `flock` par écran dans `/tmp/.pso-ecrans/` règle cela. Test : `tests/test_pilote425.py`.
+Doc : `docs/dc/535-bancs-solides.md`, dernière partie. Test : `tests/test_pilote425.py`.
+- L'outil fermait le tuyau de `-displayfd` avant la fin de ligne : Xvfb mourait juste après avoir dit « prêt », surtout machine chargée.
+- D'un espace réseau à l'autre, Xvfb volait l'écran d'un essai en cours : un `flock` par écran dans `/tmp/.pso-ecrans/`.

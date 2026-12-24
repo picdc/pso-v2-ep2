@@ -45,16 +45,21 @@ La réponse, dans `tests/jeu/pilote.py` :
 - `dolphin.py` : même faiblesse pour l'écran, mais son verrou n'autorise déjà qu'un Dolphin par dossier. Non touché.
 - Si l'essai est tué (`kill -9`), son Xvfb peut rester ouvert, comme avant. L'écran est alors sauté.
 
-## Suite : le verrou d'écran (phase 425b)
+## Suite : deux défauts du choix d'écran (phase 425b)
 
-Défaut de la première version : avec `-displayfd`, Xvfb **ne pose pas** `/tmp/.Xn-lock`. Deux Xvfb du même espace réseau se refusent
-bien le même numéro. Mais un Xvfb lancé sous `unshare -rn` ne voit pas l'autre : il remplace son fichier `/tmp/.X11-unix/Xn`, puis
-l'efface en s'arrêtant. Flycast tourne toujours isolé et n'a que ce fichier pour joindre son écran : « SDL: Initialization failed! ».
+**1. Xvfb tué au démarrage, par notre outil.** Avec `-displayfd`, Xvfb écrit son numéro, puis la fin de ligne à part. L'outil lisait le
+numéro et fermait le tuyau aussitôt. Si la fin de ligne n'était pas encore écrite, Xvfb s'arrêtait : « Cannot write display number to
+fd ». L'outil croyait l'écran prêt, et Flycast disait « SDL: Initialization failed! ».
 
-- Reproduit avec Xvfb seul, d'un espace réseau à l'autre. Dans le même espace : 0 fois sur 150 arrêts et démarrages croisés.
-- Le lien avec l'échec de `test_a_deux` du 24 décembre est probable, pas prouvé : on ne sait pas quel autre essai tenait l'écran.
+- Prouvé : 59 morts sur 60 sur un cœur chargé, avec ce message. Sans charge, presque jamais : d'où des échecs rares en apparence.
+- Correction : lire jusqu'à la fin de ligne. `test_pilote425`, six cœurs de calcul à côté : presque chaque tour échouait ; 0 sur 200 ensuite.
+- Test sans hasard : un faux Xvfb qui attend entre les deux écritures (`test_pret_en_deux_fois`).
+
+**2. Écran volé d'un espace réseau à l'autre.** Avec `-displayfd`, Xvfb ne pose pas `/tmp/.Xn-lock`. Lancé sous `unshare -rn`, il ne voit
+pas l'autre serveur : il remplace son fichier `/tmp/.X11-unix/Xn`, puis l'efface en s'arrêtant. Reproduit avec Xvfb seul.
+
 - Correction : un verrou (`flock`) par écran dans `/tmp/.pso-ecrans/`, commun à toute la machine, gardé jusqu'à l'arrêt de Xvfb. Un
   écran où un serveur X répond déjà est sauté, même sans notre verrou.
-- `test_pilote425` : un processus sur deux est maintenant isolé, et chaque écran doit rester joignable par son fichier.
-- Mesure, quatre essais voisins qui ouvrent et ferment des écrans : **0 faute sur 200** si tous ont le verrou, **7 sur 200** si les
-  voisins ont l'ancien code. Tant qu'une copie de l'ancien code tourne sur la machine, elle peut encore voler un écran.
+
+L'échec de `test_a_deux` du 24 décembre a le symptôme du premier défaut, et la machine était chargée. C'est l'explication probable ; elle
+n'est pas prouvée pour ce cas précis. Une première version de cette page l'attribuait au second défaut : ses mesures mêlaient les deux.

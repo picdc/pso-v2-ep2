@@ -91,8 +91,14 @@ def ouvrir_ecran(ecran=None):
             x = subprocess.Popen(["Xvfb", f":{n}", "-displayfd", str(w), "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, pass_fds=[w])
             os.close(w)
-            pret = bool(select.select([r], [], [], 30)[0]) and os.read(r, 16).strip() == str(n).encode()
+            dit = b""                                         # « n », puis la fin de ligne à part : fermer entre les deux tuerait Xvfb
+            while not dit.endswith(b"\n") and select.select([r], [], [], 30)[0]:
+                m = os.read(r, 16)
+                if not m:
+                    break
+                dit += m
             os.close(r)
+            pret = dit == b"%d\n" % n
             if pret:
                 return n, x, v
             x.terminate()

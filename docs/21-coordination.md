@@ -244,3 +244,4 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - Réservés : Objets 419-424 et docs 519, 530-535 ; Lieux 341 et suivantes (plage 340-349) et docs 540-544.
 - Si une vraie limite bloque (place, VRAM, TA, sauvegarde), la session écrit les options et l'utilisateur tranche.
 - Le test global 392 reste après la fusion de la 340.
+- 2026-12-24 : newserv local `feature/dc-v25` avancé à 312b02db (troisième attribut de SEALED J-SWORD laissé vide). Serveurs de test `scratch/p263` et `scratch/p269` reconstruits ; anciens binaires gardés en `newserv-avant-312b02db.bin`. test_guichet406 et test_newserv_export : 21 tests, 0 échec. Branche non poussée.

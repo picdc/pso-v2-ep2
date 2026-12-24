@@ -105,9 +105,10 @@ def se_ids():
 # Essai sous qemu-sh4
 # ---------------------------------------------------------------------------------------------
 
-def selftest_one(work, variant="gc", src=EXT, data=None):
+def selftest_one(work, variant="gc", src=EXT, data=None, cpu=120):
     """([(cas, réussi)], bouchons, cas attendus), ou un texte d'erreur ; None sans qemu-sh4.
-    `data` : gc_data174.cpp, pour la variante « real » (combats simulés avec les vrais paramètres)."""
+    `data` : gc_data174.cpp, pour la variante « real » (combats simulés avec les vrais paramètres).
+    `cpu` : secondes de processeur laissées à qemu ; au-delà, un texte d'erreur."""
     qemu = shutil.which("qemu-sh4")
     if not qemu:
         return None
@@ -155,7 +156,9 @@ def selftest_one(work, variant="gc", src=EXT, data=None):
     ph = struct.pack("<8I", 1, 0x1000, 0x10001000, 0x10001000, len(b), len(b), 7, 0x1000)
     (d / "t.exe").write_bytes((eh + ph).ljust(0x1000, b"\0") + b)
     (d / "t.exe").chmod(0o755)
-    r = subprocess.run([qemu, str(d / "t.exe")], capture_output=True, timeout=120)
+    # limite en temps de processeur, pas en temps réel : une machine chargée ne fait plus échouer l'essai (phase 425)
+    r = subprocess.run(["sh", "-c", 'ulimit -c 0; ulimit -t "$1"; shift; exec "$@"', "sh", str(cpu), qemu, str(d / "t.exe")],
+                       capture_output=True, timeout=10 * cpu)
     if r.returncode or len(r.stdout) % 4:
         return r.stderr.decode("latin-1").strip()[-300:] or f"code {r.returncode}"
     words = struct.unpack(f"<{len(r.stdout) // 4}I", r.stdout)

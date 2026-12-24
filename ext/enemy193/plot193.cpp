@@ -712,6 +712,8 @@ OlgaTube *ext193_tube_create(void *plot) {
 }
 
 // ---- chargement ------------------------------------------------------------------------------------------------------
+void ext338_effects_load(void);                          // effets338.cpp
+void ext338_effects_release(void);
 void ext193_load_assets(void) {
     long i;
     ext193_plot_obj = 0;
@@ -742,8 +744,10 @@ void ext193_load_assets(void) {
     ext193a_load_assets();
     ext193b_load_assets();
     ext193c_load_assets();
+    ext338_effects_load();
 }
 void ext193_release_assets(void) {
+    ext338_effects_release();
     ext193c_release_assets();
     ext193b_release_assets();
     ext193a_release_assets();

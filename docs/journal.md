@@ -1804,3 +1804,10 @@ Doc : `docs/dc/496-portes-fonds-marins.md`. Spec : `specs/336-portes-fonds-marin
 Doc : `docs/dc/497-guichet-labo.md`. Spec : `specs/337-guichet-labo/spec.md`.
 - Le décor noir au guichet du Labo : la caméra prenait les vues de Pioneer 2. Les sept comptoirs étaient touchés.
 - Le GC a une deuxième série de vues pour le Labo : reprise, un mot du jeu modifié.
+
+## Phase 338 — Restes d'Olga Flow (2026-12-24)
+
+- Carrés blancs de la forme 1 : quatre images de particules du GC manquaient au DC ; elles empruntent quatre places dans l'arène.
+- Une planche de 16 vignettes dans une place d'une vignette bloque le jeu : chaque image va dans une place de même genre.
+- Forme 2 : 21 → 31 images/s à quatre en combat. Les objets de la salle, tous centrés, n'étaient jamais écartés ; ils sont découpés.
+- Rochers de la forme 2 : vus. Doc 498.

@@ -76,6 +76,19 @@ def descriptor(src, key):
     return re.findall(r'"([\w]+\.njm?)"', s[i:s.index("};", i)])
 
 
+FX_OUT, FX_IDS = "/PSO/ZONE338_FX.PVM", [785591, 785911, 785997, 785601]     # dans l'ordre des places prêtées
+
+
+def effects(gc, say):
+    """Phase 338 : les images de particules du combat que l'EFFECT_NT.PVM du DC n'a pas (ext/enemy193/effets338.cpp)."""
+    from convert import gvm2pvm, gvr, pvr                # noqa: E402
+    src = gvr.read_gvm((gc / "effect_nt.gvm").read_bytes())
+    by = {e["gbix"]: (e["name"], t) for e, t in zip(src.entries, src.textures)}
+    data = pvr.write_pvm(pvr.new_pvm([(by[i][0], gvm2pvm.convert_texture(by[i][1])[0], i) for i in FX_IDS]))
+    say(f"particules d'Olga Flow : {FX_OUT} {len(data)} octets, images {', '.join(by[i][0] for i in FX_IDS)}")
+    return {FX_OUT: data}
+
+
 def forms(gc, work, say):
     """Deux BML (forme 1, forme 2) aux entrées du GC ; celles de l'autre forme sont des doublures (laser, motion la plus courte)."""
     from convert import bml                              # noqa: E402
@@ -274,6 +287,7 @@ def models(base):
                                                                (gc / c.PART_COMMON).read_bytes(), say), encoding="utf-8")
         more.update(forms(gc, work, say))
         more.update(tube(gc, work, say))
+        more.update(effects(gc, say))
         more.update(cameras(gc, iso, say))
         more[SE_OUT] = sounds(gc, iso, say)
         for f in ADX:
@@ -362,6 +376,9 @@ def floors(work):
     zone154.INCLUDES[i] = w / "zone190_193.json"
 
 
+SPLIT = "1200,600"        # phase 338 : objets de la salle 2 au-dessus de 1200 points, en morceaux de 600 (hors champ, écartés)
+
+
 def configure(work, gc=None):
     zone192.MODULES[MODULE] = module_sources(work, gc)
     zone192.configure(work, gc)
@@ -383,6 +400,7 @@ def configure(work, gc=None):
     zone154.EXTRA_MAPS, zone154.LIGHT_ZONES = zone154.EXTRA_MAPS + [(MAP, MAP)], zone154.LIGHT_ZONES + [LIGHT]
     if len(zone154.LIGHT_ZONES) != VARIANT + 1:
         raise SystemExit(f"variante {VARIANT} attendue, {len(zone154.LIGHT_ZONES) - 1} trouvée")
+    zone154.MAP_ARGS[MAP] = ("--split-direct", SPLIT, "--split-big", SPLIT)
     zone154.NO_SKY.add(MAP)                               # pas de ciel (fichiers S) sur GC
     zone154.TYPES[OLGA], zone154.VARIANTS[OLGA, 0], zone154.INSTANCE[OLGA] = "Olga Flow", "Olga Flow", INSTANCE
     enemy_table(work)

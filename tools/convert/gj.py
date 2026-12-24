@@ -392,11 +392,13 @@ def split_triangles(md, edge, lo, hi):
     return added
 
 
-def split_object(ob, limit):
+def split_object(ob, limit, moved=True):
     """Découpe un objet d'un seul nœud, sans rotation ni échelle, en objets d'au plus `limit` points (phase 309).
 
     Chaque morceau a sa position (milieu de ses points) : le test hors écran (cull.py) le juge seul. Les bandes GX restent
-    entières ; elles sont réparties par moitiés, selon le plus long côté. Rend [ob] si l'objet ne s'y prête pas."""
+    entières ; elles sont réparties par moitiés, selon le plus long côté. Rend [ob] si l'objet ne s'y prête pas.
+    moved (phase 338) : True ; 'fin' : découpe triangle par triangle ; False : de même, mais pour un objet compilé de d.rel,
+    dont les points ne bougent pas : le centre va dans la sphère du modèle."""
     md = ob.model
     if md is None or ob.child or ob.sibling or any(ob.ang) or any(x != 1.0 for x in ob.scl):
         return [ob]
@@ -404,7 +406,8 @@ def split_object(ob, limit):
     items = []
     for kind, mes in ((0, md.opaque), (1, md.trans)):
         for k, me in enumerate(mes):
-            for pr in me.prims:
+            # phase 338 : triangle par triangle, les bandes qui font le tour d'une salle ne se rangent dans aucun morceau
+            for pr in me.prims if moved is True else [(0x90, list(t)) for pr in me.prims for t in prim_triangles(*pr)]:
                 q = [P[v[ATTR_POS]] for v in pr[1]]
                 items.append((kind, k, pr, [min(x[i] for x in q) for i in range(3)], [max(x[i] for x in q) for i in range(3)]))
     if sum(len(it[2][1]) for it in items) <= limit:
@@ -432,7 +435,10 @@ def split_object(ob, limit):
         m = Model((md.off, g))
         m.arrays, m.fmts = md.arrays, getattr(md, 'fmts', {})
         m.values = dict(md.values)
-        m.values[ATTR_POS] = [tuple(x - y for x, y in zip(v, c)) for v in P]
+        if moved:
+            m.values[ATTR_POS] = [tuple(x - y for x, y in zip(v, c)) for v in P]
+        else:
+            m.center = c
         m.radius = max(sum((x - y) ** 2 for x, y in zip(P[v[ATTR_POS]], c)) ** 0.5 for it in its for v in it[2][1])
         for kind, src, dst in ((0, md.opaque, m.opaque), (1, md.trans, m.trans)):
             for k, me in enumerate(src):
@@ -443,8 +449,11 @@ def split_object(ob, limit):
                     dst.append(n)
         o = Obj((ob.off, g))
         o.model = m
-        o.flags = ob.flags & ~0x1                       # la position compte
-        o.pos = tuple(x + y for x, y in zip((0.0, 0.0, 0.0) if ob.flags & 0x1 else ob.pos, c))
+        if moved:
+            o.flags = ob.flags & ~0x1                   # la position compte
+            o.pos = tuple(x + y for x, y in zip((0.0, 0.0, 0.0) if ob.flags & 0x1 else ob.pos, c))
+        else:
+            o.flags, o.pos = ob.flags, ob.pos
         out.append(o)
     return out
 

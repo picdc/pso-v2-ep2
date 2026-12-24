@@ -127,6 +127,7 @@ class GcEntry:
         self.uv = uv              # id de défilement UV (u16) ou None
         self.anim = anim          # id d'animation de texture ou None
         self.raw = raw
+        self.twin = None          # (nom, objet) : la version de n.rel d'un morceau compilé
 
 
 class GcSection:
@@ -363,7 +364,7 @@ def convert_tam(data, report=None):
 
 class Opts:
     def __init__(self, direct=True, max_vertices=VERTEX_LIMIT, double_side=False, ambient=None,
-                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True, split_big=None, view_max=None):
+                 direct_budget=None, stitch='best', share_lists=True, split_floor=None, share_models=True, split_big=None, view_max=None, split_direct=None):
         self.view_max = view_max          # distance de vue maximale (docs/dc/464-budget-ta.md) ; None : celle du GC
         self.direct = direct
         # share_models : un modèle GJ réutilisé par plusieurs objets n'est écrit qu'une fois (share.py) ;
@@ -380,6 +381,9 @@ class Opts:
         # split_big : (seuil, taille) en points de bande, ou None. Un objet fixe de n.rel au-dessus du seuil devient plusieurs
         # objets, chacun jugé seul par le test hors écran (docs/dc/429-nappe-jungle-est.md).
         self.split_big = split_big
+        # split_direct : (seuil, taille), pour les objets compilés de d.rel (docs/dc/498-olga-restes.md). Ceux qui ne tiennent
+        # pas dans le tampon vont dans n.rel, découpés aussi.
+        self.split_direct = split_direct
         self.double_side = double_side
         self.ambient = ambient
 
@@ -439,15 +443,22 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
                     users.setdefault(ob.model.off, set()).add(o)
         reused = {o for us in users.values() if len(us) > 1 for o in us}
 
-    def split_entry(e):
+    def split_entry(e, how=None, moved=True):
+        how = how or opts.split_big
+        if e.twin is not None:                          # morceau d'un objet compilé : le même, posé à sa place
+            m.objects.setdefault(e.twin[0], e.twin[1])
+            return [GcEntry(e.kind, e.flags, e.twin[0], uv=e.uv, anim=e.anim, raw=e.raw)]
         tree = m.objects[e.obj]
-        if not opts.split_big or e.obj in reused or tree.model is None or tree.child or tree.sibling:
+        if not how or e.obj in reused or tree.model is None or tree.child or tree.sibling:
             return [e]
-        if sum(len(v) for me in tree.model.opaque + tree.model.trans for _k, v in me.prims) <= opts.split_big[0]:
+        if sum(len(v) for me in tree.model.opaque + tree.model.trans for _k, v in me.prims) <= how[0]:
             return [e]
         out = []
-        for g, ob in enumerate(gj.split_object(tree, opts.split_big[1])):
+        twins = gj.split_object(tree, how[1], 'fin') if not moved else ()
+        for g, ob in enumerate(gj.split_object(tree, how[1], moved)):
             c = GcEntry(e.kind, e.flags, (e.obj, g), uv=e.uv, anim=e.anim, raw=e.raw)
+            if twins:
+                c.twin = (e.obj, g, 'n'), twins[g]
             m.objects[c.obj] = ob
             out.append(c)
         rep.setdefault('split_big', []).append((e.obj, len(out)))
@@ -461,7 +472,7 @@ def convert_nrel(data, tam_ids=(set(), set()), opts=None, report=None):
             for e in s.statics:
                 fl = entry_flags(e, uv_ids, anim_ids)
                 if opts.direct and static_goes_direct(e, fl) and e.obj not in reused:
-                    ds.append((e, DC_DIRECT | (fl & DC_FOG_OFF)))
+                    ds += [(x, DC_DIRECT | (fl & DC_FOG_OFF)) for x in (split_entry(e, opts.split_direct, False) if opts.split_direct else [e])]
                 else:
                     ns += [(x, fl) for x in split_entry(e)]
             shared[sk] = (ns, ds)

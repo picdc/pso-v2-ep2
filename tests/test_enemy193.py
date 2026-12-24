@@ -1,5 +1,6 @@
 """Phase 193 (docs/dc/313-olga-flow.md) : contrôleur d'Olga Flow, son arène et l'outil de zone. Liaison et contrôles statiques."""
 import re
+import struct
 import unittest
 
 from common import REPO, tool
@@ -14,7 +15,7 @@ class Liaison(unittest.TestCase):
         """Contrôleur et doublures des lots : ils se lient, sans branchement."""
         e = extension("enemy193")
         self.assertEqual(e["hooks"], [])
-        for n in ("_ext193_plot_create", "_ext193_load_assets", "_ext193_release_assets", "_ext193_tube_create"):
+        for n in ("_ext193_plot_create", "_ext193_load_assets", "_ext193_release_assets", "_ext193_tube_create", "_ext338_effects_load", "_ext338_effects_release"):
             self.assertIn(n, e["sym"])
         self.assertLess(len(e["payload"]) + e["bss"], 0x4000)
 
@@ -36,6 +37,34 @@ class Outil(unittest.TestCase):
         z = tool("zone193")
         self.assertEqual(z.descriptor("plot193.cpp", "tube_model_names["),
                          ["boss06_light01.nj", "boss06_light02.nj", "boss06_tube01.nj"])
+
+    def test_particules(self):
+        """Phase 338 : quatre images de particules, dans l'ordre des places prêtées, sous le nom que lit le module."""
+        z = tool("zone193")
+        s = (SRC / "effets338.cpp").read_text(encoding="utf-8")
+        lent = re.search(r"ext338_lent\[N\] = \{ ([\d, ]+) \}", s)[1].split(",")
+        self.assertEqual((len(lent), len(z.FX_IDS)), (4, 4))
+        self.assertEqual(re.search(r'LoadPvmFileTls\("(\w+\.pvm)"\)', s)[1].upper(), z.FX_OUT.rsplit("/", 1)[1])
+        gc = REPO / "disc" / "extract" / "files"
+        if not (gc / "effect_nt.gvm").exists():
+            self.skipTest("fichiers GC absents")
+        from convert import pvr
+        pvm = pvr.read_pvm(z.effects(gc, lambda *_: None)[z.FX_OUT])
+        self.assertEqual([e["gbix"] for e in pvm.entries], z.FX_IDS)
+        # genre de la place : planche (…16) ou image entière (…01), sorte (r : tournante), demi-taille d'une vignette
+        look = [tuple(float(v) for v in m) for m in re.findall(r"\{ (\d+), (\d), ([\d.]+)f \}", s)]
+        want = []
+        for e, t in zip(pvm.entries, pvm.textures()):
+            name, sheet = e["name"], e["name"].endswith("16")
+            size = pvr.to_rgba(pvr.parse_pvrt(t))[0]
+            want.append((16.0 if sheet else 1.0, 4.0 if name[-3] == "r" else 3.0, size / (8 if sheet else 2)))
+        self.assertEqual(look, want)
+        ram = REPO / "decomp" / "dumps" / "pso-ram.bin"
+        if ram.exists():                                     # les places prêtées du jeu sont de ce genre
+            d = ram.read_bytes()
+            ids = struct.unpack_from("<55I", d, 0x47F8A4)
+            rows = [struct.unpack_from("<10I", d, 0x2FB91C + 0x28 * ids.index(int(x))) for x in lent]
+            self.assertEqual([(r[2], r[8]) for r in rows], [(int(a), int(b)) for a, b, _c in look])
 
     def test_etages(self):
         """La ligne de l'étage 0xD que l'outil remplace existe une seule fois dans ext/zone190."""

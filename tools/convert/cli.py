@@ -239,7 +239,8 @@ def cmd_map(a):
                   split_floor=[float(x) for x in a.split_floor.split(',')] if a.split_floor else None,
                   share_models=not getattr(a, 'no_share', False),
                   view_max=getattr(a, 'view_max', None),
-                  split_big=[int(x) for x in a.split_big.split(',')] if getattr(a, 'split_big', None) else None)
+                  split_big=[int(x) for x in a.split_big.split(',')] if getattr(a, 'split_big', None) else None,
+                  split_direct=[int(x) for x in a.split_direct.split(',')] if getattr(a, 'split_direct', None) else None)
     rep = maps.convert_map(a.scene, a.base, a.outdir, opts=o, textures=not a.no_tex, tex_mode=a.tex_mode)
     n = rep.get('n_rel', {})
     print('sections %s, statiques n.rel %s, d.rel %s, animés %s, compilation directe estimée %s octets'
@@ -479,6 +480,7 @@ def main(argv=None):
     p.add_argument('--max-vertices', type=int, default=maps.VERTEX_LIMIT)
     p.add_argument('--split-floor', help='ARÊTE,YBAS,YHAUT : recoupe les grands triangles du sol')
     p.add_argument('--view-max', type=float, help='distance de vue maximale de la carte')
+    p.add_argument('--split-direct', help='SEUIL,TAILLE : la même découpe pour les objets compilés de d.rel')
     p.add_argument('--split-big', help='SEUIL,TAILLE : découpe les grands objets fixes de n.rel (points de bande)')
     p.add_argument('--log')
     p = sp.add_parser('tex2png')

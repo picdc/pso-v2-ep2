@@ -129,7 +129,8 @@ TOOLS409 = [(0x00, 0x69)]
 ROSE = [(0xA4, 0, 0x05, 26)]
 TOOLS412 = [(0x07, 0x6A)]
 KINDS.update({0xA4: (18, 5)})
-SECOND = {173, 194, 196}                                                    # modèles GJ dont le second objet est gardé : autre main, objets lancés
+EXTRA = {179: 785591}                                                        # modèle GC : image d'effet ajoutée à ses textures (420)
+SECOND = {138, 139, 140, 141, 173, 174, 191, 194, 196, 198}                 # modèles GJ dont le second objet est gardé : autre main, objets lancés, projectiles (420)
 LAST_ID = len(ROSE) + len(TOOLS412) + len(BERILL) + len(TOOLS409) + len(MONTAGUE) + len(SRANK) + FIRST_ID + len(WEAPONS) + len(SHIELDS) + len(UNITS) + len(TOOLS) + len(MERGES) + len(GIFTS) + len(AMPS) + len(TOOLS200) + len(PARTS) + len(RINGS) + len(SAME_LOOK) + len(TOOLS205) + len(KEEPSAKES) + len(MODELED) + len(CELLS) + 1 + len(MAGS) + len(LATE_WEAPONS) + len(TOOLS211) - 1
 FILES = ["PSO/ITEMPMT.PRS", "PSO/ITEMMODEL.AFS", "PSO/ITEMTEXTURE.AFS"] + [
     f"PSO/TEXT{lang}.PR{k}" for lang, _ in w146.LANGS for k in (2, 3)] + ["PSO/ITEMPT.AFS", "PSO/ITEMRT.AFS", "PSO/ITEMMAGEDIT.PRS"]
@@ -647,11 +648,40 @@ def gc_common_lines(P, dc, gc, common, boost, boosts):
             f"MST en seconde case (arme à deux bonus, phase 271) : {[bytes(c).hex() for c in mst_both]}")
 
 
+def aims(P, gc):
+    """Phase 420 : portées de visée du GC des armes portées. (lignes distinctes, [groupe, de, à, ligne] comme portees420.cpp)."""
+    g, rows, at = P.blob_elements(gc, "weapon_range"), [], {}
+    for c, _v, group, k in WEAPONS + LATE_WEAPONS + MONTAGUE + ROSE + BERILL:
+        if c < 0x89:
+            continue
+        if g[c] not in rows:
+            rows.append(g[c])
+        at[group, k] = rows.index(g[c])
+    table = []
+    for (group, k), n in sorted(at.items()):
+        if table and [table[-1][0], table[-1][2], table[-1][3]] == [group, k - 1, n]:
+            table[-1][2] = k
+        else:
+            table.append([group, k, k, n])
+    return rows, table
+
+
+def add_aims(P, dc, gc):
+    rows, table = aims(P, gc)
+    d = P.blob_elements(dc, "weapon_range")
+    src = (EP2 / "ext/srank276/portees420.cpp").read_text(encoding="utf-8")
+    if [[int(x) for x in m] for m in re.findall(r"\{ (\d+), (\d+), (\d+), (\d+) \}", src)] != table or f"FIRST_ROW = {len(d)}," not in src:
+        fail(f"portees420.cpp : attendu {table}, première ligne {len(d)}")
+    dc.blobs["weapon_range"] = P.blob_v2("weapon_range", d + rows)
+    return f"phase 420 : {len(rows)} portées de visée du GC en {len(d)}..{len(d) + len(rows) - 1}"
+
+
 def build_pmt(C, dc_raw, gc, common=None, say=print):
     P = C["itempmt"]
     dc = P.parse(C["prs"].decompress(dc_raw), False)
     say(_load("srank275").add_groups(P, dc))                                  # phase 275 : groupes 0x89..0x8D
     say(_load("srank276").add_ranges(P, dc, gc))                              # phase 276 : leurs portées
+    say(add_aims(P, dc, gc))
     used = {r["id"] for t in P.ITEM_TABLES for r in dc.pools[t]}
     if max(used) != FIRST_ID - 1:
         fail(f"ItemPMT : dernier id {max(used):#x}")
@@ -789,6 +819,7 @@ def check_pmt(C, dc_raw, body, gc, common=None):
     a, b = P.parse(C["prs"].decompress(dc_raw), False), P.parse(body, False)
     _load("srank275").add_groups(P, a)                                         # phases 275 et 276 : même forme que b
     _load("srank276").add_ranges(P, a, gc)
+    add_aims(P, a, gc)
     ca, cb = P._code_index(a), P._code_index(b)
     codes = list(ids())
     gci = P._code_index(gc)
@@ -875,7 +906,23 @@ def texlist_count(C, model):
     return struct.unpack_from("<I", model, p + 4)[0]
 
 
-def build_texture(C, raw, used):
+def add_texture_name(C, model, name):
+    """Un nom de plus à la fin de la liste NJTL (premier bloc) : la dernière texture du PVM ne sert à aucun matériau."""
+    nj = C["nj"]
+    (_t, p, sz), (_t2, p2, sz2) = nj.iff_chunks(model)[0][:2]
+    d = model[p:p + sz]
+    at, n = struct.unpack_from("<2I", d)
+    names = [d[q:d.index(b"\0", q)] for q in (struct.unpack_from("<I", d, at + 12 * k)[0] for k in range(n))] + [name.encode("latin-1")]
+    pos, rows, text = 8 + 12 * (n + 1), b"", b""
+    for q in names:
+        rows += struct.pack("<3I", pos + len(text), 0, 0)
+        text += q + b"\0"
+    body = struct.pack("<2I", 8, n + 1) + rows + text + bytes(-len(text) % 4)
+    pof = nj.pof0_encode([0] + [8 + 12 * k for k in range(n + 1)])
+    return b"NJTL" + struct.pack("<I", len(body)) + body + b"POF0" + struct.pack("<I", len(pof)) + pof + model[p2 + sz2:]
+
+
+def build_texture(C, raw, used, extra=None):
     """GVM -> PVM ; index global du GC, ou un neuf s'il est pris : le jeu partage les textures de même index."""
     g = C["gvr"].read_gvm(raw)
     out = []
@@ -885,6 +932,7 @@ def build_texture(C, raw, used):
             gbix = max(used) + 1
         used.add(gbix)
         out.append((e["name"], C["gvm2pvm"].convert_texture(t)[0], gbix))
+    out += [extra] if extra else []
     return C["pvr"].write_pvm(C["pvr"].new_pvm(out, flags=0x109)), len(out)
 
 
@@ -967,7 +1015,12 @@ def generate(read, gc_dir, say):
     mag0 = late_at(gc) - len(MAGS)                                            # mouvement : les mags seuls (277, explicite)
     for k, (m, t) in enumerate(archive_list(gc)):
         model = build_model(C, prs.decompress(gm.files[m]), m in THROWN, mag0 <= k < mag0 + len(MAGS), m in SECOND)
-        pvm, n = build_texture(C, prs.decompress(gt.files[t]), used)
+        extra = EXTRA.get(m)
+        if extra:                                                              # DARK FLOW : l'image de ses colonnes (phase 420)
+            g = C["gvr"].read_gvm(gcd.read("effect_nt.gvm"))
+            extra = next((e["name"], C["gvm2pvm"].convert_texture(x)[0], extra) for e, x in zip(g.entries, g.textures) if e["gbix"] == extra)
+            model = add_texture_name(C, model, extra[0])
+        pvm, n = build_texture(C, prs.decompress(gt.files[t]), used, extra)
         place = w146.slot_use(C, model)
         if texlist_count(C, model) != n or place > w146.SLOT_NEW:
             fail(f"modèle GC {m} : {texlist_count(C, model)} textures nommées, {n} fournies, place {place:#x}")

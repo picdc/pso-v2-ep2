@@ -46,6 +46,8 @@ Les trois griffes de Booma n'ont aucun code propre sur GC. Les cinq autres ont u
 Choix (validé par la coordination) : animations et tir du groupe DC, comme pour les armes déjà portées. Les pièces mobiles, l'arme masquée
 et la taille double de l'éventail ne sont pas reprises.
 
+**Phase 420 (doc 530)** : pièces mobiles, projectiles, taille de l'éventail et portées du GC sont repris. Ce qui suit date de la phase 327.
+
 **Quatre écarts de portée**, GC → DC : GI GUE BAZOOKA 170 → 210 ; G-ASSASSIN'S SABERS 18 → 14 ; GAL WIND 170 → 95 ; RAPPY'S FAN 105 → 95.
 
 ## 3. Modèles et textures
@@ -96,7 +98,7 @@ Mesures de l'étude, convertisseur d'avant la phase. Emplacement réservé par l
 - **Traînées** : une arme sans traînée au GC n'en a plus à la main gauche. Avant, la classe Blade ou Claw y gardait la sienne.
   Cela touche aussi RIKA'S CLAW (000D03), portée en phase 188. Vérifié dans Dolphin (2026-12-22) : aucun objet de traînée,
   ni à droite ni à gauche (+18C et +190 à 0).
-- GI GUE BAZOOKA : le second objet du modèle (projectile du GC) n'est pas repris, comme pour RED SCORPIO.
+- GI GUE BAZOOKA : le second objet du modèle (projectile du GC) est repris depuis la phase 420, comme pour RED SCORPIO.
 
 ## 7. Dolphin contre Flycast
 

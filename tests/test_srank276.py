@@ -98,6 +98,20 @@ class Copies(unittest.TestCase):
         r = Machine(img, {}, seg).run(s)
         self.assertEqual(r, [ranges + 20 * 0x88, ranges + 20 * 143, ranges + 20 * 145, ranges + 20 * 147])
 
+    def test_portees_420(self):
+        """Phase 420 : armes portées, leur ligne du GC ; arme du DC, son groupe ; GAL WIND, portée à part au spécial, une fois identifiée."""
+        img, seg, _sym = built()
+        for identifiee in (0, 1):
+            s = Script()
+            _f, _b, ranges = self.pmt(s, USER + 0x8000)
+            cas = ((7, 8, 0, 152), (7, 13, 2, 163), (5, 8, 0, 153), (5, 0, 0, 5), (3, 13, 0, 151), (0x1F, 0, 2, 137),
+                   (5, 25, 0, 158), (5, 25, 2, 137 if identifiee else 158))
+            for g, v, mode, _r in cas:
+                it = USER + 0x400
+                s.fill(it, 0, 0x140).w32(it + 0x18, 0x8C26EF54).w8(it + 0x136, g).w8(it + 0x138, v).call(RANGE, it, mode)
+            r = Machine(img, {0x8C077440: (identifiee, False)}, seg).run(s)
+            self.assertEqual([(x - ranges) // 20 for x in r], [c[3] for c in cas])
+
 
 @needs(SOURCE, GC)
 class Pmt(unittest.TestCase):
@@ -122,7 +136,7 @@ class Pmt(unittest.TestCase):
             # stats : celles du Ver.2 en ep (phase 279, tests/test_srank279.py)
             self.assertEqual(stars[rec["id"] - it.w146.STAR_FIRST], 12)
             self.assertEqual(ranges[143 + k], gr[c])
-        self.assertEqual(len(ranges), 148)
+        self.assertEqual(len(ranges), 148 + 18)                             # 420 : portées de visée des armes portées
 
 
 if __name__ == "__main__":

@@ -1854,3 +1854,11 @@ Doc : `docs/dc/540-quetes-ep1.md`. Spec : `specs/341-quetes-ep1/spec.md`. Tests 
 - Les placements du GC servent tels quels ; seuls les scripts sont traduits.
 - Traducteur : un bloc à opcode inconnu passait pour des données. Il est maintenant refusé ; aucune quête intégrée n'était touchée.
 - `proof_functions` ne suffit pas : sans `hooks`, la fonction refaite n'est jamais appelée. Seul l'essai en jeu l'a montré.
+
+## Phase 420 — Gestes des armes du GC (2026-12-24)
+
+Doc : `docs/dc/530-armes-gc.md`. Spec : `specs/420-armes-gc/spec.md`. Test : `tests/test_armes420.py`, `tests/jeu/armes420.py`.
+- Cartes, poupées, projectiles, bazookas, ondes de DARK FLOW, nappe de DARK METEOR, pièces mobiles, portées de visée du GC.
+- La vtable d'un objet DC est à +0x18. Un essai sous qemu qui range lui-même la vtable ne voit pas une mauvaise place.
+- Un nom importé peut tromper : `dc_player_attack_get_type` (8011E55C) dit « spécial valable », pas « type d'attaque ».
+- Matériau : le drapeau 0x10 remplace la couleur, 0x20 l'ajoute. Le jeu jette un triangle entier qui sort de l'écran.

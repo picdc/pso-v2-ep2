@@ -6,7 +6,8 @@
 // fois le même ; ici la main gauche prend le second, que le chargeur range en +0x1D4.
 // S-BERILL'S HANDS #1 (phase 409, docs/dc/509) : camouflage. Au GC, hors attaque, elle déforme le décor derrière elle ; elle se montre
 // pendant l'attaque et trois images après (803069C4, 80306A38, 80306AD0). Ici : très transparente, par le fondu d'arme du jeu.
-// Griffes de Booma (Claw, variantes 6 à 8) : le GC les dessine au nœud de la main ; la classe Claw prend le nœud 49.
+// SANGE & YASHA (Dagger, variante 11 ; 802D489C) : même règle, le fichier du GC a les deux épées (phase 420).
+// MORNING GLORY (Claw, variante 5 ; 80325F00) et griffes de Booma (Claw, variantes 6 à 8) : le GC les dessine au nœud de la main ; la classe Claw prend le nœud 49.
 struct TObjPlayer {
     char _pad_0000[0x20];
     long id;                     // +0x20
@@ -25,7 +26,7 @@ struct Weapon327 {
     char _pad_01D8[0x1FC - 0x1D8];
     unsigned long weapon_flags;  // +0x1FC : 0x10 = le porteur attaque (update_equipped)
 };
-enum { RIGHT_HAND = 48, LEFT_HAND = 35, CLAW_NODE = 49, BERILL_HANDS = 12, BERILL_HANDS_1 = 14, BOOMA_CLAW = 6, GIGOBOOMA_CLAW = 8,
+enum { RIGHT_HAND = 48, LEFT_HAND = 35, CLAW_NODE = 49, SANGE_YASHA = 11, BERILL_HANDS = 12, BERILL_HANDS_1 = 14, MORNING_GLORY = 5, BOOMA_CLAW = 6, GIGOBOOMA_CLAW = 8,
        ATTACKING = 0x10, SHOWN = 4 };
 extern "C" {
 long weapon_draw_at_owner_node(Weapon327 *w, TObjPlayer *o, long node);   // 8C075A8C
@@ -64,7 +65,7 @@ extern "C" void ext327_blade_draw_parts(Weapon327 *w) {
     }
     weapon_draw_at_owner_node(w, w->owner, RIGHT_HAND);
     weapon_update_swing_trail(w, 1);
-    if ((w->variant == BERILL_HANDS || w->variant == BERILL_HANDS_1) && w->second)
+    if ((w->variant == BERILL_HANDS || w->variant == BERILL_HANDS_1 || w->variant == SANGE_YASHA) && w->second)
         w->model = w->second;
     weapon_draw_at_owner_node(w, w->owner, LEFT_HAND);
     w->model = first;
@@ -74,7 +75,7 @@ extern "C" void ext327_blade_draw_parts(Weapon327 *w) {
 
 // Place 54 (draw_parts) de la vtable de TItemWpnClaw
 extern "C" void ext327_claw_draw_parts(Weapon327 *w) {
-    long booma = w->variant >= BOOMA_CLAW && w->variant <= GIGOBOOMA_CLAW;
+    long booma = w->variant == MORNING_GLORY || w->variant >= BOOMA_CLAW && w->variant <= GIGOBOOMA_CLAW;
     weapon_draw_at_owner_node(w, w->owner, booma ? RIGHT_HAND : CLAW_NODE);
     weapon_update_swing_trail(w, 1);
     weapon_update_swing_trail(w, 0);

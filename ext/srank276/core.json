@@ -4,7 +4,9 @@
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
- "sources": [],
+ "sources": [
+  "portees420.cpp"
+ ],
  "proof_functions": [
   {
    "proof": "tests/mwshc/units/unit_8C15838C.cpp",
@@ -52,6 +54,14 @@
    "orig": "8C1585BC",
    "label": "ext276_item_pmt_get_weapon_range",
    "edits": [
+    {
+     "find": "// @addr 8C1585BC _item_pmt_get_weapon_range\n",
+     "replace": "extern \"C\" long ext420_aim(void *item, long mode);\n// @addr 8C1585BC _item_pmt_get_weapon_range\n"
+    },
+    {
+     "find": "    if (item) {\n        unsigned char kind = item->weapon_kind;\n        if (kind < 0x89) {\n            if (mode == 2) {",
+     "replace": "    long aim = item ? ext420_aim(item, mode) : -1;           // phase 420 : armes portées, portées GC\n    if (aim >= 0)\n        return &item_pmt_root->ranges[aim];\n    if (item) {\n        unsigned char kind = item->weapon_kind;\n        if (kind < 0x89) {\n            if (mode == 2) {"
+    },
     {
      "find": "        if (kind < 0x89) {\n            WeaponTable *t = tables;",
      "replace": "        if (kind >= 0x70 && kind < 0x8E)\n            i = 0;                   // phase 276 : rang S, data1[2] = spécial au GC\n        if (kind < 0x8E) {\n            WeaponTable *t = tables;"

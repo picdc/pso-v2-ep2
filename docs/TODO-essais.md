@@ -981,3 +981,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast, hors ligne et serveur local : compteur, « Use » à 23 000, TSUMIKIRI J-SWORD.
 - [ ] **Console** : équiper SEALED J-SWORD, tuer quelques monstres, sauvegarder, éteindre, relire : l'arme garde ses attributs.
 - [ ] En ligne : `$killcount` donne le nombre de victimes après avoir rejoint une partie.
+
+## Vue raccourcie de six cartes (phase 340, doc 520)
+
+- [x] Agent, Flycast : volume à quatre, photos avant et après.
+- [ ] **Console**, à quatre si possible : Côte, Jungle Nord, Jungle Est, Vaisseau, Fonds marins bas. Rien ne doit clignoter ni manquer au loin.
+- [ ] Jungle Est, vers la cascade : dire si les falaises vert menthe au large gênent (déjà là avant).

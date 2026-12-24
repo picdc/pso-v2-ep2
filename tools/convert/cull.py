@@ -126,8 +126,8 @@ def add_direct_radii(data, direct):
     return bytes(d), n
 
 
-VIEW_LIMITS = {None: 800.0, 'MAP_JUNGLE02': 590.0, 'MAP_JUNGLE03': 600.0, 'MAP_SPACE01': 1400.0, 'MAP_SPACE02': 1400.0,
-               'MAP_SEABED01': 520.0, 'MAP_SEABED02': 540.0}
+VIEW_LIMITS = {None: 800.0, 'MAP_JUNGLE02': 460.0, 'MAP_JUNGLE03': 520.0, 'MAP_JUNGLE05': 650.0, 'MAP_SPACE01': 1200.0, 'MAP_SPACE02': 1300.0,
+               'MAP_SEABED01': 520.0, 'MAP_SEABED02': 480.0}
 
 
 def check_view(name, data):

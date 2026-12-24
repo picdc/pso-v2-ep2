@@ -1915,3 +1915,11 @@ Doc : `docs/dc/536-trous-test-global.md`. Spec : `specs/426-trous-392/spec.md`. 
 - q201 hors ligne jouée jusqu'aux 1 000 Meseta (`tests/jeu/reve426.py`). Sauvegarde : conversion et banque de 200 objets relues. En ligne Ep2 : bon.
 - Une zone de quête (`TObjQuestCol`) ne se déclenche qu'à l'entrée : un robot immobile dedans attend pour rien.
 - Les positions des déclencheurs se lisent sur les objets vivants, pas dans le `.dat`.
+
+## Phase 427 — Échanges à deux en ligne (2026-12-24)
+
+Doc : `docs/dc/537-echanges-a-deux.md`. Spec : `specs/427-echanges/spec.md`. Essai : `tests/jeu/echange427.py`. Aucun code de jeu.
+- Pile, Heart Key, BLUE BARRIER, DARK FLOW : bons chez les deux joueurs et au serveur.
+- SEALED J-SWORD : le compteur arrive en retard (100 au lieu de 104). La pose n'envoie qu'un numéro, et chaque console compte seule.
+  Recréer l'arme avant de la poser suffit (essayé par l'outil). Décision à prendre.
+- `banc_gc_dc.dc_monstres` prenait l'autre joueur pour un monstre.

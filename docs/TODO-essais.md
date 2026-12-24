@@ -1043,3 +1043,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : q201 hors ligne jusqu'à la récompense ; conversion de sauvegarde et banque de 200 ; partie en ligne Ep2.
 - [ ] **Console** : « Dream Messenger » hors ligne. Les 15 minutes suffisent-elles en jouant vraiment ?
 - [ ] **Console**, carte copiée d'abord : déposer et retirer un objet à la banque, éteindre, rallumer, tout est là.
+
+## Échanges à deux en ligne (phase 427, doc 537)
+
+- [x] Agent, deux Flycast : Photon Drops, Heart Key, BLUE BARRIER, DARK FLOW passent d'un joueur à l'autre.
+- [ ] **Décision** : SEALED J-SWORD perd à l'échange les victimes de la partie en cours. Corriger, ou laisser ?

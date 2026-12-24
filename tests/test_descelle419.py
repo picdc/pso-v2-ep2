@@ -84,12 +84,40 @@ class Descellement(unittest.TestCase):
                 self.assertEqual([v[:len(w)] for v, w in zip(vus, attendu)], attendu)
                 self.assertEqual(len(vus), len(attendu))
 
+    def test_pose(self):
+        """Phase 429 : mise en file d'une pose (8C16C24C du jeu, le constructeur de la tâche remplacé par un relevé de ses arguments).
+        SEALED J-SWORD qui compte : numéro -1 dans la file, donc objet entier envoyé. Tout autre objet garde son numéro."""
+        img, seg, sym = I.built()
+        file, tache, pos = USER + 0x2000, USER + 0x2400, USER + 0x2500
+        releve = struct.pack("<8H", 0x60F2, 0x1400, 0x51F1, 0x1411, 0x1462, 0x1473, 0x000B, 0x6043)
+        for code, extra, neuf in (("003300", "011e00008064", 1), ("003300", "011e0219032d", 0), ("003200", "011e00008064", 0),
+                                  ("003301", "011e00008064", 0), ("013300", "011e00008064", 0), ("031000", "000000008000", 0)):
+            d = bytes.fromhex(code) + bytes(3) + bytes.fromhex(extra) + struct.pack("<II", 0x10005, 0)
+            voulu = d[:12] + b"\xff" * 4 + d[16:] if neuf else d
+            for mort in (0, 1):                               # 8C16C190 : armes équipées, à la mort ; entrées de 28 octets
+                s = Script().fill(file, 0, 0x200).fill(tache, 0, 0x60)
+                for k, (v,) in enumerate(struct.iter_unpack("<I", releve)):
+                    s.w32(0x8C16BD4C + 4 * k, v)
+                if mort:
+                    for k in range(8):
+                        s.data(OBJ + 0x1C * k, bytes(8) + d)
+                    s.call(0x8C16C190, file, pos, JOUEUR, OBJ, keep=False)
+                else:
+                    s.data(OBJ, d).call(0x8C16C24C, file, pos, JOUEUR, OBJ, keep=False)
+                args, objets, nb = Machine(img, {0x8C122AC8: (tache, False)}, seg).run(
+                    s.dump(tache, 16).dump(file + 0xB0, 0x1C * 8).dump(file, 4))
+                self.assertGreaterEqual(nb, 1)
+                self.assertEqual(struct.unpack("<4I", args), (pos, nb - 1, file, JOUEUR), (code, mort))
+                for k in range(nb):
+                    self.assertEqual(objets[0x1C * k:][:20], voulu, (code, mort, k))
+
     def test_branchements(self):
         """Places 53 et 54 de la vtable : celles de SEALED J-SWORD seulement."""
         img, _seg, sym = I.built()
         mot = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
         self.assertEqual((mot(0x8C2877C4), mot(0x8C2877C8)), (sym["ext419_compte"], sym["ext419_equipe"]))
         self.assertEqual(mot(0x8C2876E8 + 8), 0x8C24B3D4)
+        self.assertEqual({mot(0x8C16C248), mot(0x8C16C2E0)}, {sym["ext429_pose"]})
 
 
 if __name__ == "__main__":

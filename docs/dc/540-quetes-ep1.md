@@ -54,7 +54,8 @@ Flycast, hors ligne, un joueur. Les conditions sont posées en mémoire ; le res
 
 ## 5. Limites
 
-- Les quêtes n'ont pas été jouées de bout en bout. L'essai prend chaque quête au guichet, passe l'introduction, charge chaque étage, puis pose
+- **Suite (phase 342, doc 541)** : la 16 a été jouée jusqu'à la récompense. Les 15, 19 et 22 non.
+- Dans cette phase, les quêtes n'ont pas été jouées de bout en bout. L'essai prend chaque quête au guichet, passe l'introduction, charge chaque étage, puis pose
   le registre 255 (quête réussie) et va chercher la récompense. Le parcours complet reste à faire à la main.
 - La charge du TA n'a pas été mesurée : ce sont les cartes d'origine, à un seul joueur.
 - Le jeu a une fonction qui efface les drapeaux des 21 quêtes (8C22F434) et une qui teste si elles sont toutes finies (8C22F460). Elles restent telles

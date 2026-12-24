@@ -129,7 +129,7 @@ HEAP_Z, HEAP_Z_EXT, VRAM_V, AICA_END, AICA_MAX_DISC = 4251118, 3726830, 2952016,
 
 
 # Distance de vue par carte : budget tenu à quatre personnages (docs/dc/464-budget-ta.md, 468-vue-quatre.md, 520-mesures-variantes.md) ; comme cull.VIEW_LIMITS
-VIEW_MAX = {None: 800, "map_jungle02": 460, "map_jungle03": 520, "map_jungle05": 650, "map_space01": 1200, "map_space02": 1300,
+VIEW_MAX = {None: 800, "map_jungle02": 460, "map_jungle03": 520, "map_jungle05": 650, "map_jungle06": 650, "map_space01": 1200, "map_space02": 1300,
             "map_seabed01": 520, "map_seabed02": 480}
 
 

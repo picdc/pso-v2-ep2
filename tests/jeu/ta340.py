@@ -4,6 +4,8 @@
   python3 -I tests/jeu/ta340.py --image DISC.gdi --sortie DIR --nom N --ecran 95 [--coeurs 4-9] ETAGE:VARIANTE:PLACEMENTS ...
       [--equipe lourde|mixte] [--points FICHIER.json] [--fin N] [--distance D] [--comparer D] [--photos]
   python3 -I tests/jeu/ta340.py --image DISC.gdi --liste          jeux de placements de chaque étage
+  python3 -I tests/jeu/ta340.py --image DISC.gdi --sortie DIR --quete labo423 1 2      étages d'une quête hors ligne (phase 342)
+  python3 -I tests/jeu/ta340.py --image DISC.gdi --sortie DIR --combat 60 12:6:0       boss : le volume suit le combat, pas la place
   python3 -I tests/jeu/ta340.py --bilan DIR/N.jsonl ...
 
 La partie est relancée à l'étage, carte et placements imposés ensemble (banc_gc_dc.dc_aller). Forcer la variante d'une partie
@@ -34,6 +36,7 @@ CADENCE, CAMERA, CAMERA_OBJ, NREL = 0x8C58C960, 0x8C47F980, 0x8C30ED28, 0x8C45C9
 DECLENCHEUR = 0x08
 # Classe, puis apparence spéciale (-1 : aucune). « lourde » : deux Flowen, deux Elly (doc 468 §3).
 EQUIPES = {"lourde": [("RAcast", 5), ("HUmar", 6), ("RAmar", 5), ("FOnewm", 6)],
+           "seul": [("RAcast", 5)],                          # hors ligne : pour le tas
            "mixte": [("RAmarl", -1), ("HUcaseal", -1), ("FOmar", -1), ("FOmarl", -1)]}
 # Le garde-fou de la phase 308 prend la liste opaque détournée pour la translucide : mots d'origine remis, pour la mesure seulement.
 EMISSION = {0x8C3CEFA0: 0x8C39A068, 0x8C3CEFB0: 0x8C39A252, 0x8C3CF070: 0x8C39A252, 0x8C3CF068: 0x8C39A2C0, 0x8C3CF06C: 0x8C39A522}
@@ -75,6 +78,18 @@ def fiches(data, ennemis):
     taille, pos = (0x48, 0x14) if ennemis else (0x44, 0x10)
     return [(*struct.unpack_from("<H", data, i), *struct.unpack_from("<H", data, i + 0xC), *struct.unpack_from("<3f", data, i + pos))
             for i in range(0, len(data) - taille + 1, taille)]
+
+
+# Cartes que seules les quêtes désignent (zone 0x12) ; les autres variantes sont dans la table du jeu libre.
+CARTES_QUETE = {17: "map_jungle07_00", 23: "map_ruins01_02", 24: "map_ruins02_02", 25: "map_space01_02", 26: "map_space02_02",
+                27: "map_jungle06_00", 28: "map_seabed01_02"}
+
+
+def placements_quete(data, etage):
+    """(objets, ennemis) d'un étage dans un fichier de placements de quête : mêmes fiches que les fichiers SET."""
+    import zone144
+    blocs = zone144.parse_dat(data)
+    return tuple([x for k, f, b in blocs if (k, f) == (genre, etage) for x in fiches(b, genre == 2)] for genre in (1, 2))
 
 
 def sols(tris, x, z):
@@ -143,6 +158,8 @@ def accord(attendus, vus):
 
 def reconnu(notes, cle):
     """Le jeu demandé ressort : au moins un quart de ses objets (dehors, tous ne sont pas créés d'emblée), deux fois le suivant."""
+    if len(notes) == 1:                                    # arène de boss : un seul jeu, dont des objets n'arrivent qu'en combat
+        return notes[cle] > 0
     return notes[cle] >= 0.25 and all(notes[cle] >= 2 * n for k, n in notes.items() if k != cle)
 
 
@@ -332,6 +349,56 @@ class Mesure:
         notes.sort(reverse=True)
         print(self.plan, f"aspect {d0:.0f} -> {d1:.0f} :", len(notes), "vues ; écart > 0,3 % :", sum(n[0] > 0.003 for n in notes), "; pires", notes[:6], flush=True)
 
+    def prendre(self, nom):
+        """Prend la quête au guichet du Labo, à son rang parmi les entrées visibles. Seul son drapeau est posé : au Labo, le
+        drapeau « visible » d'une quête est aussi celui qui dit la précédente finie."""
+        import quete341
+        import tour416
+        p, menu = self.p, quete341.menu(self.a.image)
+        v = dict(menu)[nom]
+        if v >= 0:
+            quete341.pose(p, v)
+        tour416.devant(p, tour416.cherche(p, "Cloakroom"))
+        for _ in range(4):
+            p.bouton("A", apres=90)
+        for _ in range([n for n, v in menu if v < 0 or quete341.lit(p, v)].index(nom)):
+            p.bouton("DOWN", apres=12)
+        p.images(90)
+        pathlib.Path(p.photo("ta340")).replace(self.a.sortie / f"{self.a.nom}-{nom}-choix.png")
+        for _ in range(4):
+            p.bouton("A", apres=90)
+        for _ in range(80):
+            p.images(60)
+            if p.r32(quete341.EN_QUETE) and p.r32(self.V.MODE + 16) == 0 and p.r32(self.V.JOUEUR):
+                break
+        else:
+            raise self.P.Panne(f"{nom} : quête non commencée")
+        p.images(400)
+        quete341.dialogues(p)
+
+    def etage_quete(self, etage):
+        """Étage d'une quête : la carte et les placements sont ceux que la quête désigne."""
+        import quete341
+        p, t0 = self.p, time.time()
+        self.plan, self.tas = f"{self.a.quete}@{etage}", []
+        quete341.aller(p, etage)
+        v = p.r32(self.V.VARIANTE)
+        nom = CARTES_QUETE.get(v) or next(m for l in range(len(self.img.table)) for w, _r, _n, _e, m in self.img.jeux(l) if l and w == v)
+        salles, tris = carte(self.img, nom)
+        objets, ennemis = placements_quete(self.img.lire(f"/PSO/EP2/{self.a.quete.upper()}_J.DAT"), etage)
+        vus = self.positions()
+        note = round(accord([monde(salles[f[1]], *f[2:])[::2] for f in objets if f[1] in salles], vus), 3)
+        self.noter(quoi="placements", plan=self.plan, jeu=self.a.quete, carte=nom, accord=note, objets=len(vus))
+        print(self.plan, nom, "variante", v, "; placements retrouvés :", note, flush=True)
+        if note < 0.25:
+            raise self.P.Panne(f"{self.plan} : ce ne sont pas les placements de la quête ({note})")
+        self.mesurer(salles, tris, objets, ennemis, t0)
+
+    def positions(self):
+        p = self.p
+        return [self.pos(o)[::2] for o in (p.r32(self.B.DC_ENTITES + 4 * k) for k in range(min(p.r32(self.B.DC_NB), 600)))
+                if 0x8C010000 <= o < 0x8D000000]
+
     def etage(self, etage, variante, rang):
         p, t0 = self.p, time.time()
         self.plan, self.tas = f"{etage}:{variante}:{rang}", []
@@ -343,9 +410,7 @@ class Mesure:
         if (p.r32(self.V.ETAGE), p.r32(self.V.VARIANTE)) != (etage, variante):
             raise self.P.Panne(f"{self.plan} : étage {p.r32(self.V.ETAGE)}, variante {p.r32(self.V.VARIANTE)} chargés")
         salles, tris = carte(self.img, jeu[4])
-        vus = [self.pos(o)[::2] for o in (p.r32(self.B.DC_ENTITES + 4 * k) for k in range(min(p.r32(self.B.DC_NB), 600)))
-               if 0x8C010000 <= o < 0x8D000000]
-        notes = {}
+        vus, notes = self.positions(), {}
         for v, r, n, _e, m in self.img.jeux(etage):
             s = salles if m == jeu[4] else carte(self.img, m)[0]
             objs = fiches(self.img.lire(f"/PSO/SET/{n.upper()}O.DAT"), False)
@@ -354,6 +419,11 @@ class Mesure:
         print(self.plan, jeu[2], "placements retrouvés :", notes, flush=True)
         if not reconnu(notes, f"{variante}:{rang}"):
             raise self.P.Panne(f"{self.plan} : ce ne sont pas les placements demandés : {notes}")
+        self.mesurer(salles, tris, fiches(self.img.lire(f"/PSO/SET/{jeu[2].upper()}O.DAT"), False),
+                     fiches(self.img.lire(f"/PSO/SET/{jeu[3].upper()}E.DAT"), True), t0)
+
+    def mesurer(self, salles, tris, objets, ennemis, t0):
+        p = self.p
         for w, o in EMISSION.items():
             if p.r32(w) != o:
                 p.w32(w, o)
@@ -363,11 +433,12 @@ class Mesure:
             self.B.dc_ecrire(p, nrel + 4, struct.pack("<f", self.a.distance))
             distance = self.a.distance
         self.equipiers()
+        if self.a.combat:
+            return self.combat(salles, t0, distance)
         if self.a.points:
             pts = [tuple(x) for x in json.loads(self.a.points.read_text())]
         else:
-            pts = points(salles, tris, fiches(self.img.lire(f"/PSO/SET/{jeu[2].upper()}O.DAT"), False),
-                         fiches(self.img.lire(f"/PSO/SET/{jeu[3].upper()}E.DAT"), True))
+            pts = points(salles, tris, objets, ennemis)
         if self.a.photos:
             for i, q in enumerate(pts):
                 self.B.dc_ecrire(p, self.joueur() + self.B.DC["pos"], struct.pack("<3f", q[0], q[1] + 1, q[2]))
@@ -395,13 +466,86 @@ class Mesure:
         self.noter(**bilan)
         print(json.dumps(bilan, ensure_ascii=False), flush=True)
 
+    def user(self, part):
+        """Retire part des PV de chaque ennemi touchable ; à zéro, pose le bit « mort » comme boss.py. Rend les PV restants."""
+        p, reste, moi = self.p, [], {self.joueur(k) for k in range(4)}
+        for o, f in self.B.dc_monstres(p, self.joueur()):
+            if o in moi:
+                continue
+            pv, e = p.r32(o + self.B.DC["pv"]) & 0xFFFF, p.r32(o + 0x34)
+            n = max(0, pv - max(1, int(f["pvmax"] * part)))
+            if e & 0x40800:                                  # déjà mort, ou intouchable pour l'instant
+                n = pv
+            elif n == 0 and not self.plan.startswith("13:"):     # Olga Flow : le contrôleur finit lui-même chaque forme (doc 313)
+                p.w32(o + 0x34, e | 0x800)
+            if n != pv:
+                self.B.dc_ecrire(p, o + self.B.DC["pv"], struct.pack("<H", n))
+            reste.append(n)
+        return reste
+
+    def salle2(self):
+        """Olga Flow, forme 1 morte : laisser le jeu emmener l'équipe en salle 2, toucher l'âme qui tourne (190 à 270 du centre,
+        doc 313c), attendre la forme 2. Sans prise de vue : tenir le joueur le ramènerait en salle 1."""
+        p = self.p
+        p.images(900)
+        for k in range(60):
+            if self.pos(self.joueur())[0] > -5000:
+                p.images(120)
+                continue
+            if any(p.r32(o + self.B.DC["pv"]) & 0xFFFF for o, _f in self.B.dc_monstres(p, self.joueur())
+                   if o not in {self.joueur(n) for n in range(4)}):
+                self.noter(quoi="forme2", plan=self.plan, essais=k)
+                p.images(600)
+                return
+            self.B.dc_ecrire(p, self.joueur() + self.B.DC["pos"], struct.pack("<3f", -10000.0, 10.0, 190.0 + 20 * (k % 5)))
+            p.images(200)
+        raise self.P.Panne("Olga Flow : la forme 2 n'est pas venue")
+
+    def combat(self, salles, t0, distance):
+        """Le combat du début à la fin : à chaque tour, huit directions, de l'endroit où le jeu a mis le joueur ou du centre de la
+        salle la plus proche ; les PV des ennemis baissent de tour en tour. Une photo à chaque record au-dessus de 0,6."""
+        p, vues, record = self.p, [], 0.6
+        base = tenu = self.pos(self.joueur())
+        for t in range(self.a.combat):
+            p.images(60)
+            ici = self.pos(self.joueur())
+            if math.dist(ici[::2], tenu[::2]) > 100:
+                base = ici
+            q = (base[0], ici[1], base[2])
+            if t % 3 == 2:
+                c = min((s["pos"] for s in salles.values()), key=lambda c: math.dist(c[::2], q[::2]))
+                q = (c[0], q[1], c[2]) if math.dist(c[::2], q[::2]) < 600 else q
+            tenu = q
+            pv = self.user(0 if t < 4 else 2.5 / self.a.combat if self.plan.startswith("13:") else 1.5 / self.a.combat)
+            if self.plan.startswith("13:") and pv and not any(pv) and q[0] > -5000:
+                self.salle2()
+                continue
+            for v in self.vues([q], [k * 0x2000 for k in range(8)], f"tour {t}"):
+                vues.append(v)
+            m = max(vues[-8:], key=lambda v: v["ta"])
+            self.noter(quoi="tour", plan=self.plan, tour=t, ta=m["ta"], pv=pv, pt=list(q))
+            if m["ta"] > record:
+                record = m["ta"]
+                self.tenir(q, m["ang"], 30)
+                pathlib.Path(p.photo("ta340")).replace(self.a.sortie / f"{self.a.nom}-{self.plan.replace(':', '-')}-tour{t:02}-{record:.3f}.png")
+            if p.r32(self.V.ETAGE) != int(self.plan.split(":")[0]):
+                break
+        pire = max(vues, key=lambda v: v["ta"])
+        bilan = dict(quoi="bilan", plan=self.plan, distance=distance, equipe=self.a.equipe, points=len(vues) // 8, vues=len(vues), ta=pire["ta"],
+                     pt=pire["pt"], ang=pire["ang"], grille=pire["ta"], au_dela=sum(v["ta"] > 0.9 for v in vues), tas=min(int(float(x)) for x in self.tas),
+                     quatre=min(v["equipe"] for v in vues), duree=round(time.time() - t0))
+        self.noter(**bilan)
+        print(json.dumps(bilan, ensure_ascii=False), flush=True)
+
     def tout(self, plans):
         self.sonde = construire(self.a.sortie / self.a.nom)
         with self.P.Partie(str(self.a.image), f"ta340-{self.a.nom}", self.a.ecran, self.a.coeurs) as p:
             self.ouvrir(p)
+            if self.a.quete:
+                self.prendre(self.a.quete)
             for q in plans:
                 try:
-                    self.etage(*q)
+                    (self.etage_quete if self.a.quete else self.etage)(*q)
                 except self.P.Panne as e:
                     self.noter(quoi="panne", plan=self.plan, erreur=str(e))
                     print("PANNE", self.plan, e, flush=True)
@@ -412,10 +556,10 @@ def bilan(noms):
         for l in open(n, encoding="utf-8"):
             r = json.loads(l)
             if r["quoi"] == "bilan":
-                print(f"{r['plan']:9} {r['equipe']:7} TA {r['ta']:.3f} (grille {r['grille']:.3f}) en {r['pt']} angle {r['ang']:#x} ; > 0,9 : {r['au_dela']}"
+                print(f"{r['plan']:11} {r['equipe']:7} TA {r['ta']:.3f} (grille {r['grille']:.3f}) en {r['pt']} angle {r['ang']:#x} ; > 0,9 : {r['au_dela']}"
                       f"/{r['vues']} ; tas {r['tas'] // 1024} Ko ; distance {r['distance']:.0f} ; {r['quatre']} personnages")
             elif r["quoi"] == "panne":
-                print(f"{r['plan']:9} PANNE {r['erreur']}")
+                print(f"{r['plan']:11} PANNE {r['erreur']}")
 
 
 def main():
@@ -432,6 +576,8 @@ def main():
     ap.add_argument("--distance", type=float)
     ap.add_argument("--comparer", type=float, metavar="D", help="photos à la distance de la carte et à D, au lieu du volume")
     ap.add_argument("--photos", action="store_true", help="une photo par point et par quart de tour, au lieu du volume")
+    ap.add_argument("--combat", type=int, default=0, metavar="N", help="arène de boss : N tours pendant le combat")
+    ap.add_argument("--quete", help="quête hors ligne de l'épisode 2 (nom du menu, ex. labo423) ; les plans sont alors ses étages")
     ap.add_argument("--liste", action="store_true")
     ap.add_argument("--bilan", nargs="+")
     a = ap.parse_args()

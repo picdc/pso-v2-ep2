@@ -24,7 +24,7 @@ class Distance(unittest.TestCase):
 
     def test_refus(self):
         c = cull()
-        c.check_view("MAP_JUNGLE06_00N.REL", self.nrel(800.0))
+        c.check_view("MAP_JUNGLE04_00N.REL", self.nrel(800.0))
         for name, view in (("MAP_JUNGLE06_00N.REL", 801.0), ("MAP_JUNGLE05_00N.REL", 651.0), ("MAP_JUNGLE03_00N.REL", 521.0), ("MAP_JUNGLE05_00N.REL", 3000.0), ("MAP_SPACE01_00N.REL", 1201.0)):
             with self.assertRaises(SystemExit):
                 c.check_view(name, self.nrel(view))

@@ -991,6 +991,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 ## Quatre quêtes hors ligne de l'épisode 1 (phase 341, doc 540)
 
 - [x] Agent, Flycast : menu, déblocage, lancement, chaque étage chargé, récompense et drapeau.
+- [x] Agent, Flycast (phase 342) : Letter from Lionel jusqu'à la récompense, déplacements et Hildebear faits par l'outil.
 - [ ] Jouer chaque quête du début à la fin : Soul of a Blacksmith, Letter from Lionel, The Retired Hunter, Soul of Steel.
 - [ ] Soul of Steel : la Mag Cell d'Elenor est bien reçue, puis reconnue et reprise par la quête.
 - [ ] Sauver après une quête finie, relancer : elle reste marquée finie dans la liste.
@@ -1014,3 +1015,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : cadence de trois combats chargés, inchangée.
 - [ ] **Console** : guichet, banque, sauvegarde, choix de l'épisode, combinaison d'objets. Tout doit marcher comme avant.
+
+## Côte de nuit raccourcie, tas de trois quêtes du Labo (phase 342, doc 541)
+
+- [x] Agent, Flycast : volume à quatre, photos avant et après.
+- [ ] **Console** : Côte de nuit (q201 ou q216), rien ne doit clignoter ni manquer au loin.
+- [ ] **Console** : Labo 431, 432 et 435, traverser toute la Jungle Est (environ 126 Ko de tas libre).

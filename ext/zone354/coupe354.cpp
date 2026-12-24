@@ -74,7 +74,7 @@ long ext354_direct_visible(float *obj, float radius) {
     return 0;
 }
 
-// Loin du brouillard, comme zone152.VIEW_MAX : cartes ordinaires, Jungle Nord, Jungle Est, Côte. Phase 340 : trois cartes plus
+// Loin du brouillard, comme zone152.VIEW_MAX : cartes ordinaires, Jungle Nord, Jungle Est, Côte (de jour ; de nuit, phase 342). Phase 340 : trois cartes plus
 // courtes ; leurs clés gardent à peu près la profondeur de chaque densité (d'après 800 pour la Côte, 600 pour les jungles) : le brouillard ne
 // change pas de près, il se ferme plus vite à la fin.
 static const float ext354_far[4] = { 800.0f, 460.0f, 520.0f, 650.0f };
@@ -97,7 +97,7 @@ long ext354_fog_area(long entry) {
         return entry;
     f.mode = 1;
     f.color = color();
-    unsigned long v = current_map_variation, k = v == 2 ? 1 : v == 4 ? 2 : v == 5 ? 3 : 0;
+    unsigned long v = current_map_variation, k = v == 2 ? 1 : v == 4 ? 2 : v == 5 || v == 27 ? 3 : 0;
     f.far_z = ext354_far[k];
     f.link_speed = 0.01f;
     f._10 = 0;

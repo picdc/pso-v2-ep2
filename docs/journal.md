@@ -1876,3 +1876,11 @@ Doc : `docs/dc/533-code-froid.md`. Spec : `specs/423-inline-selectif/spec.md`. B
 - `-cw_inline noauto` sur 15 sources froides : marge 2 816 -> 8 256 octets. Code chaud identique, cadence identique.
 - Essai « tout froid » : marge 56 544, 0,15 % d'images en moins dans Flycast. Choix laissé à l'utilisateur.
 - `_nj_vsync_count_` (8C58C960) avance d'un par image dessinée, pas par trame. Pour la cadence, compter les trames de l'émulateur.
+
+## Phase 342 — Mesures du TA restantes, Letter from Lionel jouée en entier (2026-12-24)
+
+Doc : `docs/dc/541-mesures-quetes-boss.md`. Spec : `specs/342-mesures-quetes-boss/spec.md`. Outils : `tests/jeu/ta340.py`, `tests/jeu/lionel342.py`.
+- Boss, Tour et cartes _02 : 0,712 au plus. Côte de nuit : 0,909, ramenée à 0,821 par une vue de 650.
+- Labo 431, 432 et 435, Jungle Est : 126 à 130 Ko de tas libre, sous les 150 Ko. Signalé, non traité.
+- Quête 16 jouée jusqu'aux 4500 Meseta ; le jeu pose lui-même le drapeau de fin.
+- Olga Flow : tenir le joueur pendant la mort de la forme 1 annule le passage en salle 2. Attendre avant de mesurer.

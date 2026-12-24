@@ -35,6 +35,8 @@ class Outil(unittest.TestCase):
         self.assertTrue(self.m.reconnu({"21:0": 0.0, "22:0": 0.667}, "22:0"))
         self.assertFalse(self.m.reconnu({"21:0": 0.65, "22:0": 0.0}, "22:0"))
         self.assertFalse(self.m.reconnu({"0:0": 0.3, "0:1": 0.2}, "0:0"))
+        self.assertTrue(self.m.reconnu({"18:0": 0.05}, "18:0"))                            # arène de boss : un seul jeu
+        self.assertFalse(self.m.reconnu({"18:0": 0.0}, "18:0"))
 
     def test_constant(self):
         """Seul ce qui suit l'alternance compte."""
@@ -57,6 +59,17 @@ class Outil(unittest.TestCase):
         struct.pack_into("<H", e, 0, 0xDD); struct.pack_into("<H", e, 0xC, 8); struct.pack_into("<3f", e, 0x14, 4, 5, 6)
         self.assertEqual(self.m.fiches(bytes(o) * 2, False), [(0x221, 7, 1.0, 2.0, 3.0)] * 2)
         self.assertEqual(self.m.fiches(bytes(e), True), [(0xDD, 8, 4.0, 5.0, 6.0)])
+
+    def test_placements_quete(self):
+        """Fichier de quête : seuls les blocs de l'étage demandé, objets et ennemis séparés."""
+        o, e = bytearray(0x44), bytearray(0x48)
+        struct.pack_into("<H", o, 0, 0x221); struct.pack_into("<3f", o, 0x10, 1, 2, 3)
+        struct.pack_into("<H", e, 0, 0xD4); struct.pack_into("<3f", e, 0x14, 4, 5, 6)
+        bloc = lambda genre, etage, b: struct.pack("<4I", genre, 16 + len(b), etage, len(b)) + bytes(b)      # noqa: E731
+        dat = bloc(1, 7, o) + bloc(2, 7, e * 2) + bloc(1, 6, o * 3) + bytes(16)
+        self.assertEqual(self.m.placements_quete(dat, 7), ([(0x221, 0, 1.0, 2.0, 3.0)], [(0xD4, 0, 4.0, 5.0, 6.0)] * 2))
+        self.assertEqual([len(x) for x in self.m.placements_quete(dat, 6)], [3, 0])
+        self.assertEqual(self.m.placements_quete(dat, 5), ([], []))
 
     def test_points(self):
         """Déclencheurs d'abord ; tout est au sol ; rien hors du sol ; voisins à 13 et 25 unités."""

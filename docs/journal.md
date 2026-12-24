@@ -1884,3 +1884,14 @@ Doc : `docs/dc/541-mesures-quetes-boss.md`. Spec : `specs/342-mesures-quetes-bos
 - Labo 431, 432 et 435, Jungle Est : 126 à 130 Ko de tas libre, sous les 150 Ko. Signalé, non traité.
 - Quête 16 jouée jusqu'aux 4500 Meseta ; le jeu pose lui-même le drapeau de fin.
 - Olga Flow : tenir le joueur pendant la mort de la forme 1 annule le passage en salle 2. Attendre avant de mesurer.
+
+## Phase 392 — Deuxième test global, DC contre GC (2026-12-24)
+
+Doc : `docs/dc/482-test-global-2.md`. Spec : `specs/392-test-global/spec.md`. Demande de l'utilisateur. Aucun code de jeu.
+- Image de master a100582. 29 arrêts des deux côtés (les 23 de la 390, six pires vues de la 340), six arrêts de classes GC. Aucune panne.
+- Les sept écarts de la 390 sont corrigés. Classes GC, TSUMIKIRI J-SWORD, Heart Key, pile de 99 : bons. q204, q223, q224 en ligne : bons.
+- Défaut : une salle du Vaisseau Beta _01 presque noire sur DC (déjà sur l'image de la 339). Écarts mineurs : eau des Fonds marins
+  opaque, brume du CCA, balises d'un pont de la Jungle Nord, lointain vert menthe de la Jungle Est.
+- TA à quatre : Jungle Est 0,942 (sous 0,961), tout le reste sous 0,9. Tas : 207 Ko au plus bas. Extension : 8CFFA4C0.
+- Rendu des deux émulateurs sur la carte graphique (VirtualGL). Photos et film : `photos/test-global-392/`.
+- Outils de test : `tests/jeu/tour392.py`, `tests/jeu/lancer392.py`.

@@ -16,7 +16,7 @@ sys.path.insert(0, sys.argv[1])
 import pilote
 pilote.F = pathlib.Path(sys.argv[2])
 d = pilote.prendre_dossier("essai", True)
-n, x = pilote.ouvrir_ecran()
+n, x, _v = pilote.ouvrir_ecran()
 print(n, d.name, flush=True)
 sys.stdin.readline()
 x.terminate()
@@ -44,23 +44,27 @@ class Dossiers(unittest.TestCase):
     @unittest.skipUnless(shutil.which("Xvfb"), "Xvfb absent")
     def test_parallele(self):
         """Six processus lancés ensemble : six écrans et six dossiers différents ; un écran pris est refusé, puis rendu."""
-        ps = [subprocess.Popen([sys.executable, "-c", AUTRE, str(pathlib.Path(pilote.__file__).parent), str(self.f)],
-                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(6)]
+        # un sur deux dans son propre espace réseau, comme une suite lancée en unshare -rn (phase 425b)
+        ps = [subprocess.Popen([*(pilote.SANS_RESEAU if k % 2 else []), sys.executable, "-c", AUTRE, str(pathlib.Path(pilote.__file__).parent), str(self.f)],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for k in range(6)]
         try:
             with concurrent.futures.ThreadPoolExecutor(6) as ex:
                 r = [x.split() for x in ex.map(lambda p: p.stdout.readline(), ps)]
             self.assertEqual([len({x[k] for x in r}) for k in (0, 1)], [6, 6], r)
             self.assertTrue(all(int(n) in pilote.ECRANS for n, _d in r))
-            with self.assertRaises(pilote.Panne):
-                pilote.ouvrir_ecran(int(r[0][0]))
+            for n, _d in r:                                   # chacun se joint par son fichier, le seul chemin de Flycast isolé
+                self.assertTrue(pilote.ecran_servi(int(n)), n)
+                with self.assertRaises(pilote.Panne):
+                    pilote.ouvrir_ecran(int(n))
             with self.assertRaises(pilote.Panne):
                 pilote.prendre_dossier("essai")               # tenue par un autre processus
         finally:
             for p in ps:
                 p.communicate("\n", timeout=30)
-        n, x = pilote.ouvrir_ecran(int(r[0][0]))              # rendu
+        n, x, v = pilote.ouvrir_ecran(int(r[0][0]))           # rendu
         x.terminate()
         x.wait()
+        v.close()
         self.assertEqual(n, int(r[0][0]))
 
 

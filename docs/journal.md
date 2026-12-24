@@ -1914,3 +1914,8 @@ Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.m
 Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-displayfd`), verrou par nom de partie. Aucun code de jeu changé.
 - Deux suites se gênaient par l'écran :97, mais aussi par le dossier de partie : la deuxième effaçait celui de la première.
 - Mutations de Gol Dragon : une seule était lente (combat sans fin). Limite de qemu comptée en temps de processeur.
+
+## Phase 425b — Le verrou d'écran (2026-12-24)
+
+Doc : `docs/dc/535-bancs-solides.md`, dernière partie. Avec `-displayfd`, Xvfb ne pose pas son verrou : d'un espace réseau à l'autre, il volait
+l'écran d'un essai en cours. Un `flock` par écran dans `/tmp/.pso-ecrans/` règle cela. Test : `tests/test_pilote425.py`.

@@ -44,3 +44,15 @@ La réponse, dans `tests/jeu/pilote.py` :
 - Deux `test_jeu_pilote` réels en même temps : la consigne est d'un seul Flycast à la fois.
 - `dolphin.py` : même faiblesse pour l'écran, mais son verrou n'autorise déjà qu'un Dolphin par dossier. Non touché.
 - Si l'essai est tué (`kill -9`), son Xvfb peut rester ouvert, comme avant. L'écran est alors sauté.
+
+## Suite : le verrou d'écran (phase 425b)
+
+Défaut de la première version : avec `-displayfd`, Xvfb **ne pose pas** `/tmp/.Xn-lock`. Deux Xvfb du même espace réseau se refusent
+bien le même numéro. Mais un Xvfb lancé sous `unshare -rn` ne voit pas l'autre : il remplace son fichier `/tmp/.X11-unix/Xn`, puis
+l'efface en s'arrêtant. Flycast tourne toujours isolé et n'a que ce fichier pour joindre son écran : « SDL: Initialization failed! ».
+
+- Reproduit avec Xvfb seul, d'un espace réseau à l'autre. Dans le même espace : 0 fois sur 150 arrêts et démarrages croisés.
+- Le lien avec l'échec de `test_a_deux` du 24 décembre est probable, pas prouvé : on ne sait pas quel autre essai tenait l'écran.
+- Correction : un verrou (`flock`) par écran dans `/tmp/.pso-ecrans/`, commun à toute la machine, gardé jusqu'à l'arrêt de Xvfb. Un
+  écran où un serveur X répond déjà est sauté, même sans notre verrou.
+- `test_pilote425` : un processus sur deux est maintenant isolé, et chaque écran doit rester joignable par son fichier.

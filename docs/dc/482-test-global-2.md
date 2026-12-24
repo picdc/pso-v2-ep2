@@ -152,6 +152,7 @@ arrêt dans `tour/*/dc.json`.
   nouvelles quêtes ; il a pris « Magnitude of Metal » au lieu de « Dream Messenger ». Liste du guichet photographiée, comptoir bon. Non rejouée.
 - **Lot de Gallon** : l'échange a pris 81 Photon Drops et le père a remercié, mais aucun objet nouveau n'est relu dans le sac. La 417 avait
   vu le lot (Monomate) avec un autre rang. À regarder si le lot de ce rang est censé tomber au sol ou arriver plus tard.
+  **Réglé en phase 424** ([534](534-gallon-echange.md)) : l'essai lisait le sac trop tôt ; le lot arrive bien.
 - **Boss à quatre** : voir §5.
 - **Sons, cadence console** : comme en 390, aucun son, aucune cadence valable pour une console.
 - **Sauvegarde 296, en ligne Ep2 (`ep2_enligne`)** : non rejoués ici (vus en 390). Le jeu en ligne Ep2 passe par les trois quêtes.

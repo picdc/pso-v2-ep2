@@ -124,5 +124,23 @@ class Quete(unittest.TestCase):
         self.assertNotIn(b"Wrap an item", bytes(t.code))
 
 
+class Echange(unittest.TestCase):
+    """Contrôle du lot dans l'essai Flycast (phase 424, docs/dc/534)."""
+
+    def setUp(self):
+        src = (REPO / "tests/jeu/boutique417.py").read_text()
+        a, b = src.index('DROPS = "'), src.index("def attendre_lot")
+        self.m = {}
+        exec(src[a:b], self.m)                    # sans importer pilote : il demande Flycast
+
+    def test_lot(self):
+        lot = self.m["lot_recu"]
+        depart = ["031000000063", "030000000005", "007000000000"]
+        self.assertIsNone(lot(depart, ["031000000012", *depart[1:]]))           # échange en cours : 18 pièces
+        self.assertEqual(lot(depart, depart[1:]), [])                           # pièces prises, rien reçu
+        self.assertEqual(lot(depart, [*depart[1:], "01023d000000"]), ["01023d000000"])
+        self.assertEqual(lot(depart, [*depart[1:], depart[2]]), [depart[2]])    # lot pareil à un objet du sac
+
+
 if __name__ == "__main__":
     unittest.main()

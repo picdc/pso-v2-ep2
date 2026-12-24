@@ -218,3 +218,11 @@ Décisions de l'utilisateur : quêtes q204 (459), q223 (479), q224 (480) servies
 conditions du GC via les deux Tours ; Photon Sphere au dernier palier ; conversion sans retour des photons acceptée, avec copie de
 la carte mémoire avant. Ordre (Objets, phases 415 et suivantes) : pile de 99, compteurs et q223, q204, puis q224.
 Lieux : carte map_seabed01_02 après ses défauts en cours, pour q224.
+
+## Fin des défauts du test global et des quêtes de Gallon (2026-12-24)
+
+- Lieux, 335 à 339 : terminaux, portes des Fonds marins, guichet du Labo, restes d'Olga Flow, carte map_seabed01_02 (variante 28).
+  Les huit défauts du test 390 sont traités. Règle 14 : facteur de piège des cartes _02 corrigé (b766dd8).
+- Objets, 415 à 418 : pile de 99, compteurs de quête, q223 (9223), q204 (9204), q224 (9224), en ligne, V2.5, un joueur.
+  Déploiement : image 24 ou suivante avec les trois quêtes. Emballage cadeau : laissé de côté (décision de l'utilisateur).
+- Lieux, plage 340 à 349, docs 520 à 529 : mesures TA refaites avec les bons placements ; Jungle Est (0,970) à ramener à 0,961.

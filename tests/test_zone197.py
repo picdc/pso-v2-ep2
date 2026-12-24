@@ -1,9 +1,10 @@
 """Phase 197 (docs/dc/317-ressources-par-etage.md) : ennemis de l'épisode 1 chargés seulement aux étages qui en ont."""
 import functools
+import re
 import struct
 import unittest
 
-from common import BASE, u32
+from common import BASE, REPO, u32
 from test_code_machine import LOG, USER, Machine, Script, extension, log_entries, needs_build, needs_qemu
 
 LOAD, RELEASE = 0x8C03C730, 0x8C03C758                   # area_load/release_enemy_assets
@@ -67,6 +68,25 @@ class Liaison(unittest.TestCase):
         self.assertLess(len(e["payload"]), 0x400)
 
 
+class SinowBerill(unittest.TestCase):
+    """Phase 343 (doc 542) : pourquoi Sinow Berill se passe des ressources de Sinow Beat."""
+    UNITE = range(0x8C0D46F4, 0x8C0D7F50)                    # code de TObjEneMe3Shinowa
+
+    def test_aucune_methode_de_sinow_beat(self):
+        """Chaque slot de la vtable copiée qui mène au code de Sinow Beat est remplacé par Sinow Berill."""
+        src = (REPO / "ext" / "enemy154b" / "berill.cpp").read_text(encoding="utf-8")
+        siens = {int(n) for n in re.findall(r"ber_vt\[2 \+ (\d+)\] = ", src)}
+        beat = {i for i in range(124) if u32(0x8C272A00 + 4 * (2 + i)) in self.UNITE}
+        self.assertEqual(len(beat), 25)
+        self.assertLessEqual(beat, siens)
+
+    def test_donnees_lues_par_sinow_beat_seul(self):
+        """Modèle, textures, paramètres et tables (8C480894..E3) : aucune adresse hors du code de Sinow Beat."""
+        for a in range(0x8C010000, 0x8C400000, 4):
+            if 0x8C480894 <= u32(a) < 0x8C4808E4:
+                self.assertIn(a, self.UNITE, hex(a))
+
+
 @needs_qemu
 @needs_build
 class Chargement(unittest.TestCase):
@@ -75,9 +95,12 @@ class Chargement(unittest.TestCase):
         got = run(7, {7: [0xD5, 0xD9], 6: [0x40, 0x82]})
         self.assertEqual(got, [COMMON[0], OURS[0], OURS[1], COMMON[1]])
 
-    def test_sinow_berill_garde_sinow_beat(self):
-        got = run(5, {5: [0xD4, 0xD5]})
-        self.assertEqual(got, [COMMON[0], EP1[4][0], OURS[0], OURS[1], EP1[4][1], COMMON[1]])
+    def test_sinow_berill_sans_sinow_beat(self):
+        """Phase 343 (doc 542) : Sinow Berill seul ne garde plus Sinow Beat ; un vrai Sinow Beat au même étage, si."""
+        self.assertEqual(run(5, {5: [0xD4, 0xD5]}), [COMMON[0], OURS[0], OURS[1], COMMON[1]])
+        self.assertEqual(run(5, {4: [0x82], 5: [0xD4]}), [COMMON[0], OURS[0], OURS[1], COMMON[1]])
+        self.assertEqual(run(5, {5: [0xD4, 0x82]}), [COMMON[0], EP1[4][0], OURS[0], OURS[1], EP1[4][1], COMMON[1]])
+        self.assertEqual(run(6, {5: [0xD4], 6: [0x82]}), [COMMON[0], EP1[4][0], OURS[0], OURS[1], EP1[4][1], COMMON[1]])
 
     def test_chaque_type(self):
         """0x40, 0x60 (avec son ombre), 0x63, 0x82, 0xA0, 0xA4 : leur classe et rien d'autre."""
@@ -95,7 +118,8 @@ class Chargement(unittest.TestCase):
     def test_quete_ep2(self):
         """Phase 315 (doc 435) : quête de l'épisode 2 (quest_floor_maps_active 2), mêmes règles que le jeu libre."""
         self.assertEqual(run(7, {7: [0xD5, 0xD9], 6: [0x40, 0x82]}, 2), [COMMON[0], OURS[0], OURS[1], COMMON[1]])
-        got = run(5, {4: [0x60], 5: [0xD4, 0xD5]}, 2)
+        self.assertEqual(run(5, {4: [0x60], 5: [0xD4, 0xD5]}, 2), [COMMON[0], OURS[0], OURS[1], COMMON[1]])
+        got = run(5, {4: [0x60], 5: [0x82, 0xD5]}, 2)
         self.assertEqual(got, [COMMON[0], EP1[4][0], OURS[0], OURS[1], EP1[4][1], COMMON[1]])
 
 

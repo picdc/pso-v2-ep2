@@ -41,7 +41,7 @@ static const unsigned long ep1_loads[7] = {
     0x8C0387FC,                                          // 0 TObjEneMoja (Hildebear)
     0x8C04CE34, 0x8C0548A8,                              // 1 TObjGrass, TObjCGrass (Grass Assassin)
     0x8C03769C,                                          // 2 TObjEneShark (Evil Shark)
-    0x8C0D46F4,                                          // 3 TObjEneMe3Shinowa (Sinow Beat ; aussi Sinow Berill)
+    0x8C0D46F4,                                          // 3 TObjEneMe3Shinowa (Sinow Beat)
     0x8C0BCD04,                                          // 4 TObjEneSaver (Delsaber)
     0x8C0F491C,                                          // 5 TObjEneDf2Bringer (Chaos Bringer)
 };
@@ -53,7 +53,7 @@ static long type_bit(unsigned long t) {
     case 0x40: return 0;                                 // Hildebear
     case 0x60: return 1;                                 // Grass Assassin
     case 0x63: return 2;                                 // Evil Shark
-    case 0x82: case 0xD4: return 3;                      // Sinow Beat ; Sinow Berill (méthodes de Sinow Beat)
+    case 0x82: return 3;                                 // Sinow Beat. Sinow Berill (0xD4) n'en emploie rien (phase 343, doc 542)
     case 0xA0: return 4;                                 // Delsaber
     case 0xA4: return 5;                                 // Chaos Bringer
     }

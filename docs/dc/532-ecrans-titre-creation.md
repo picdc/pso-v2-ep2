@@ -8,8 +8,7 @@ _Photo : `photos/etude-422-dc-gc.png` (à gauche DC, à droite GC)._
 - Une bonne part est un **échange d'images** : les planches GC portent les mêmes noms et la même découpe que celles du DC.
 - La **VRAM ne bloque pas** : les planches DC sont non compressées. En VQ, celles du GC prennent moins de place.
 - La limite est l'extension : 8 256 octets libres après la phase 423.
-- Les lots A à D (titre, création turquoise, menus d'avant-partie) devraient y tenir. Le lot E (choix de la classe) non, sauf si d'autres
-  sources passent en froid (doc 533 §4).
+- Les lots A à D (titre, création turquoise, menus d'avant-partie) devraient y tenir. Le lot E (choix de la classe) ne tient pas en plus.
 
 ## 2. Ce qui diffère
 
@@ -50,14 +49,13 @@ A + B + C + D : 4 à 7 Ko, pour 8,1 Ko libres. Avec E : 10 à 15 Ko.
 
 Pas proposé : le reste des 33 classes `TAd*GC` (partie à plusieurs, réglages du téléviseur, réseau du GC). Rien d'équivalent sur DC.
 
-## 5. À décider
+## 5. Décisions de l'utilisateur (2026-12-24, relayées par la coordination)
 
-1. **Les lots.** Recommandé : A à D maintenant. E ensuite, si d'autres sources passent en froid.
-2. **Le logo.** « EPISODE I&II », comme au GC, ou « Ver.2 » gardé dans le nouveau décor. Recommandé : « EPISODE I&II », car le disque contient
-   les deux épisodes.
-3. **La ligne légale.** Le fond GC porte « Licensed by NINTENDO » et « 2000, 2002 ». Elle serait fausse sur DC. Recommandé : l'effacer et
-   garder celle du DC (« © SEGA / SONICTEAM, 2000, 2001 »).
-4. **Les mots du menu.** « NEW GAME » et « CONTINUE » n'existent pas au GC. Recommandé : garder les images du DC pour les mots.
+- **Logo** : « EPISODE I&II », comme au GC.
+- **Ligne légale** : celle du DC. Celle du GC est effacée du fond.
+- **Mots du menu du titre** : ceux du DC (« NEW GAME », « CONTINUE »).
+- **Phase 423** : aucune autre source en froid. Le lot E ne tient donc pas avec A à D.
+- **Lots A à E** : pas encore choisis. Rien n'est codé avant ce choix. Recommandé : A à D.
 
 ## 6. Pas vérifié
 

@@ -1862,3 +1862,10 @@ Doc : `docs/dc/530-armes-gc.md`. Spec : `specs/420-armes-gc/spec.md`. Test : `te
 - La vtable d'un objet DC est à +0x18. Un essai sous qemu qui range lui-même la vtable ne voit pas une mauvaise place.
 - Un nom importé peut tromper : `dc_player_attack_get_type` (8011E55C) dit « spécial valable », pas « type d'attaque ».
 - Matériau : le drapeau 0x10 remplace la couleur, 0x20 l'ajoute. Le jeu jette un triangle entier qui sort de l'écran.
+
+## Phase 421 — Cadre des menus au style GC (2026-12-24)
+
+Doc : `docs/dc/531-cadres-gc.md`. Spec : `specs/421-cadres-gc/spec.md`. Test : `tests/test_cadre421.py`, `tests/jeu/menus421.py`, `tests/jeu/fleche421.py`.
+- Fond rayé, plaque du menu Start, reflet des cadres, carte assombrie, flèche du salon un peu plus grande. `obj_f_blackcarsol` y prend la couleur du joueur : ce n’est pas un liseré noir. Couleurs du curseur inchangées (avis de l'utilisateur).
+- `njDrawTriangle2D(p, n, 0x60, pri)` attend des triangles séparés, pas une bande. Pour un quadrilatère : `njDrawPolygon2D`, sommets dans l'ordre du contour.
+- `// @flags -O4 -cw_inline noauto` : le compilateur ne recopie plus les petites fonctions. Coût final : 1 664 octets.

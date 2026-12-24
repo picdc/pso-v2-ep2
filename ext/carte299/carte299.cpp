@@ -162,32 +162,13 @@ extern "C" void ext299_map_render(void *w) {
     }
 }
 
-// Cadre de la carte en grand (détour de rader_map_draw_full_frame 8C102810) : la bordure du DC, puis la boussole GC
-// à la place de l'hexagone.
-static void edge(Quad *q, float x1, float y1, float x2, float y2, float u2, float v2) {
-    q->x1 = x1;
-    q->y1 = y1;
-    q->x2 = x2;
-    q->y2 = y2;
-    q->u1 = 0.0f;
-    q->v1 = 0.0f;
-    q->u2 = u2;
-    q->v2 = v2;
-    njDrawQuadTexture(q, 0.8f);
-}
+// Cadre de la carte en grand (détour de rader_map_draw_full_frame 8C102810) : pas de bordure, un rectangle assombri
+// (ext/cadre421, phase 421), puis la boussole GC à la place de l'hexagone.
+extern "C" void ext421_map_shade(void);
 
 extern "C" void ext299_full_frame(char *core) {
-    Quad q;
     camera_screen_save_disable_clip();
-    if (TRaderMapCore_frame_texlist)
-        njSetTexture(TRaderMapCore_frame_texlist);
-    ext299_quad_start(1);
-    ext299_set_quad_texture(0, 0xFFFFFFFF);
-    edge(&q, 30.0f, 286.0f, 482.0f, 288.0f, 0.75f, 0.0625f);
-    edge(&q, 30.0f, 416.0f, 482.0f, 418.0f, 0.75f, 0.0625f);
-    edge(&q, 30.0f, 286.0f, 32.0f, 418.0f, 0.0625f, 0.75f);
-    edge(&q, 480.0f, 286.0f, 482.0f, 418.0f, 0.0625f, 0.75f);
-    njQuadTextureEnd();
+    ext421_map_shade();
     NjsSprite s = *(NjsSprite *)(core + 0x16C);
     if (s.tlist) {
         s.tanim = ext171_compass_anim;

@@ -1002,3 +1002,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] MAHU ou une carte de section : trois cartes au spécial. RED SCORPIO : le tir part quand la cible est visée, et la touche.
 - [ ] DANCING HITOGATA : attendre les poupées, attaquer au milieu d'un groupe.
 - [ ] En ligne à deux : l'autre joueur voit les projectiles et les pièces mobiles.
+
+## Cadre des menus au style GC (phase 421, doc 531)
+
+- [x] Agent, Flycast : neuf menus avant et après, flèche du salon en quatre couleurs, TA.
+- [ ] **Console** : menu Start, inventaire, carte. Le fond rayé et les mots de la plaque sont-ils lisibles sur le téléviseur ?
+- [ ] Laisser un menu ouvert quelques secondes : une lueur très pâle traverse les cadres. Aller aussi à la boutique et à la banque.
+- [ ] Au salon en ligne : flèche un peu plus grande, mêmes couleurs.

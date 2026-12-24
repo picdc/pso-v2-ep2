@@ -14,5 +14,7 @@ extern const unsigned short ext299_help_at[5][4] = { { 30, 34, 38, 42 }, { 30, 3
 extern const unsigned char ext299_variant_zone[2] = { 0x1A, 0x1A };
 extern const long ext299_variants = 2;
 extern const char ext299_black_object[0x34] = { 0x17 };
+void *ext421_test_ptr = 0;             // tests/test_cadre421.py : état de fenêtre rendu par une fausse vtable
+void *ext421_test_state(void) { return ext421_test_ptr; }
 long ext299_selftest(void) { return 299; }
 }

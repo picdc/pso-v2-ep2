@@ -9,7 +9,8 @@ AREA, ASSIGN = 0x8C032B10, 0x8C1A9F68
 CTOR, INIT, DTOR, MALLOC, NEW, DELETE = 0x8C1D7EC0, 0x8C19A088, 0x8C19A0A8, 0x8C011ECC, 0x8C18E3B4, 0x8C18E370
 FONT, PARAMS, QUAD, SPRITE = 0x8C19A908, 0x8C19A8D8, 0x8C397FDE, 0x8C38BA5C
 CHALLENGE, DIFFICULTY, LANGUAGE = 0x8C527F40, 0x8C480EC0, 0x8C477C88
-GRAPHICS = (0x8C0A3094, 0x8C0A30E4, 0x8C38F718, 0x8C397DF4)
+TRIANGLE = 0x8C39BE6C
+GRAPHICS = (0x8C0A3094, 0x8C0A30E4, 0x8C38F718, 0x8C397DF4, TRIANGLE)
 MUTE = (0x8C397E52, 0x8C397E62, QUAD)
 W, LABEL, TEXT = USER, USER + 0x300, USER + 0x400
 
@@ -105,9 +106,10 @@ class AideEtBoussole(unittest.TestCase):
     def test_boussole_gc_sans_hexagone(self):
         log = self.boussole(0x8C010000)
         self.assertEqual([n for a, n in log if a == SPRITE], [0, 1])
-        self.assertEqual(sum(a == 0x8C397DF4 for a, _n in log), 1)
+        self.assertEqual(sum(a == 0x8C397DF4 for a, _n in log), 0)             # phase 421 : plus de bordure
+        self.assertEqual(sum(a == TRIANGLE for a, _n in log), 1)               # rectangle assombri
 
-    def test_sans_textures_bordure_seule(self):
+    def test_sans_textures_rectangle_seul(self):
         self.assertEqual([a for a, _n in self.boussole(0) if a == SPRITE], [])
 
 

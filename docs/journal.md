@@ -1846,3 +1846,11 @@ Doc : `docs/dc/520-mesures-variantes.md`. Spec : `specs/340-mesures-variantes/sp
 - Carte et placements imposés ensemble, chaque jeu mesuré : la Côte montait à 1,004 et la Jungle Est à 1,007.
 - Vue raccourcie : Jungle Nord 460, Jungle Est 520, Côte 650, Vaisseau 1200 et 1300, Fonds marins bas 480. Tout est sous 0,9, sauf la Jungle Est (0,926, exception 0,961).
 - Une vue varie d'environ 0,04 d'un passage à l'autre : viser une marge de cet ordre.
+
+## Phase 420 — Gestes des armes du GC (2026-12-24)
+
+Doc : `docs/dc/530-armes-gc.md`. Spec : `specs/420-armes-gc/spec.md`. Test : `tests/test_armes420.py`, `tests/jeu/armes420.py`.
+- Cartes, poupées, projectiles, bazookas, ondes de DARK FLOW, nappe de DARK METEOR, pièces mobiles, portées de visée du GC.
+- La vtable d'un objet DC est à +0x18. Un essai sous qemu qui range lui-même la vtable ne voit pas une mauvaise place.
+- Un nom importé peut tromper : `dc_player_attack_get_type` (8011E55C) dit « spécial valable », pas « type d'attaque ».
+- Matériau : le drapeau 0x10 remplace la couleur, 0x20 l'ajoute. Le jeu jette un triangle entier qui sort de l'écran.

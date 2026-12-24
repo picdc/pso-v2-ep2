@@ -111,9 +111,9 @@ class Dessin(unittest.TestCase):
             self.assertEqual([x & 0x800 for x in r[1::2]], [0x800 * (x < 1) for x in suite], v)          # CNK_CONSTANT_ATTR
 
     def test_griffes(self):
-        """Griffes de Booma au nœud de la main ; les autres au nœud 49, comme d'origine."""
+        """MORNING GLORY (420) et griffes de Booma au nœud de la main ; les autres au nœud 49, comme d'origine."""
         for v in range(10):
-            n = 48 if v in (6, 7, 8) else 49
+            n = 48 if v in (5, 6, 7, 8) else 49
             self.assertEqual(self.dessin(CLAW, v)[0], [(n, 0xAAAA0000), ("traînée", 1), ("traînée", 0)], v)
 
 

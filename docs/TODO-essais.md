@@ -838,7 +838,7 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [x] Agent, Flycast : les huit en main ; six frappent un Booma ; tables d'ATP comparées à Dolphin.
 - [x] Agent, Flycast (phase 370, doc 470) : noms, descriptions, étoiles, vente ; plume lancée par RAPPY'S FAN.
 - [ ] Console : jouer chaque arme ; objet lancé de RAPPY'S FAN et de GAL WIND.
-- [ ] Portées différentes du GC : GI GUE BAZOOKA 210 (170), SABERS 14 (18), GAL WIND 95 (170), RAPPY'S FAN 95 (105). Dire si l'une gêne.
+- [x] Portées différentes du GC : toutes reprises à la phase 420 (doc 530).
 - [ ] RIKA'S CLAW : pas de traînée à la main gauche (corrigé dans cette phase).
 
 ## Recettes de Montague, quêtes 20 et 21 (phase 328, doc 447)
@@ -987,3 +987,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : volume à quatre, photos avant et après.
 - [ ] **Console**, à quatre si possible : Côte, Jungle Nord, Jungle Est, Vaisseau, Fonds marins bas. Rien ne doit clignoter ni manquer au loin.
 - [ ] Jungle Est, vers la cascade : dire si les falaises vert menthe au large gênent (déjà là avant).
+
+## Gestes des armes du GC (phase 420, doc 530)
+
+- [x] Agent, Flycast : chaque arme, dégâts, formes et couleurs contre des films du GC.
+- [ ] **Console** : DARK FLOW, spécial sous un huitième des PV. L'écran blanchit, comme au GC. La cadence tient-elle ?
+- [ ] MAHU ou une carte de section : trois cartes au spécial. RED SCORPIO : le tir part quand la cible est visée, et la touche.
+- [ ] DANCING HITOGATA : attendre les poupées, attaquer au milieu d'un groupe.
+- [ ] En ligne à deux : l'autre joueur voit les projectiles et les pièces mobiles.

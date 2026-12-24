@@ -16,8 +16,7 @@ Fiches, noms, descriptions et modèles sont ceux du GC. Les ids des phases 176 e
 ## 2. Écarts avec le GC
 
 - Les animations sont celles de la classe prise, pas celles du genre GC.
-- RED SCORPIO : portée 210 (170 sur GC), tir de la Rifle ; le projectile GC n'est pas repris.
-- MAHU : portée 95 (150 sur GC) ; le GC lance trois cartes sur l'attaque forte, ici une seule.
+- **Repris depuis à la phase 420 (doc 530)** : le projectile de RED SCORPIO (portée 170), et les cartes de MAHU (portée 150, trois au spécial).
 
 ## 3. Défaut trouvé en jeu : MAHU noire
 

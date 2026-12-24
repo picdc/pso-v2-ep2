@@ -165,7 +165,7 @@ class Donnees(unittest.TestCase):
         g = [e.get("gbix") for d in afs(fichiers()[0]["ITEMTEXTURE.AFS"])[objets.TEXTURES:]
              for e in pvr.read_pvm(objets.prs(d)).entries]
         self.assertEqual(len(set(g)), len(g))
-        self.assertEqual(len(g), 106)                                     # 277 : AXE, 2 textures ; 327 : 12 ; 412 : 1
+        self.assertEqual(len(g), 107)                                     # 277 : AXE, 2 textures ; 327 : 12 ; 412 : 1 ; 420 : 1
 
 
 @functools.lru_cache(None)

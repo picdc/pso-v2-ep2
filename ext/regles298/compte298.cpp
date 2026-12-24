@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 298 (docs/dc/413-limite-materiaux.md) : règle GC 28, limite des matériaux. Lié avec ext/sauve296 seulement.
 //
 //   GC 8033678C : un matériau pris ajoute 1 à son compteur si la somme (80336860) reste sous la limite de la classe

@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 297 (docs/dc/412-banque-200.md) : banque à 200 places.
 //
 //   Ver.2 : 60 places (24 octets) en 8C4EB680, dans la partie 2 de la fiche (+0x244 nombre, +0x248 mésètas, +0x24C objets).

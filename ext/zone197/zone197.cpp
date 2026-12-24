@@ -9,7 +9,7 @@
 // opcode 8B) naît d'un placement de l'étage courant (doc 435 §2).
 // Ailleurs (épisode 1, bataille, défi, autres zones) : la fonction du jeu, telle quelle.
 // Levier D (fin du fichier) : hors ligne, plus de tampon d'enregistrement des démos (128 Ko).
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 
 extern "C" {
 

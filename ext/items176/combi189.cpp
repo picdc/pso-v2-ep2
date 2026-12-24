@@ -1,5 +1,5 @@
 // @unit combi189
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 189 (docs/dc/307-use-armes.md) : « Use » sur une arme, comme sur GC. L'arme utilisée et l'arme équipée donnent une
 // troisième arme : SANGE & YASHA, GULD MILLA. La table est contrôlée contre l'ItemPMT du GC par tools/dc/items176.py.
 struct ItemData {

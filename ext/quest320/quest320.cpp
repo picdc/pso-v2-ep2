@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phases 320 à 322 (docs/dc/440-q216.md, 441-q239.md, 442-q494.md) : opcodes neufs du DC pour q216, q239 et q494 (Côte de nuit,
 // quêtes « events » et « vr » du GC). Entrées F8C5..F8D6 de la table des opcodes 8C3235C8 (libres au DC). Effets relevés
 // dans les gestionnaires GC (adresses seulement) ; le code ci-dessous est écrit pour le DC.

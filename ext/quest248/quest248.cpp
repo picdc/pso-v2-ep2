@@ -1,4 +1,4 @@
-// @flags -O4
+// @flags -O4 -cw_inline noauto
 // Phase 248 (docs/dc/363-quete-q201-traduction.md) : opcodes neufs du DC pour q201 « Dream Messenger » (Côte de nuit).
 // Entrées F8BD..F8C3 de la table des opcodes 8C3235C8 (libres au DC). Effets relevés dans les gestionnaires GC (adresses) :
 //   F8BD push r     (GC 0x42, 801F2290) : empile R[r] ;        F8BE pop r (GC 0x43, 801F2258) : R[r] = dépile.

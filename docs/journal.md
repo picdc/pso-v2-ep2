@@ -1869,3 +1869,10 @@ Doc : `docs/dc/531-cadres-gc.md`. Spec : `specs/421-cadres-gc/spec.md`. Test : `
 - Fond rayé, plaque du menu Start, reflet des cadres, carte assombrie, flèche du salon un peu plus grande. `obj_f_blackcarsol` y prend la couleur du joueur : ce n’est pas un liseré noir. Couleurs du curseur inchangées (avis de l'utilisateur).
 - `njDrawTriangle2D(p, n, 0x60, pri)` attend des triangles séparés, pas une bande. Pour un quadrilatère : `njDrawPolygon2D`, sommets dans l'ordre du contour.
 - `// @flags -O4 -cw_inline noauto` : le compilateur ne recopie plus les petites fonctions. Coût final : 1 664 octets.
+
+## Phase 423 — Code froid compilé sans recopie en ligne (2026-12-24)
+
+Doc : `docs/dc/533-code-froid.md`. Spec : `specs/423-inline-selectif/spec.md`. Banc : `tests/jeu/cadence423.py`.
+- `-cw_inline noauto` sur 15 sources froides : marge 2 816 -> 8 256 octets. Code chaud identique, cadence identique.
+- Essai « tout froid » : marge 56 544, 0,15 % d'images en moins dans Flycast. Choix laissé à l'utilisateur.
+- `_nj_vsync_count_` (8C58C960) avance d'un par image dessinée, pas par trame. Pour la cadence, compter les trames de l'émulateur.

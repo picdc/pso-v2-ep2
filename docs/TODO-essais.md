@@ -1009,3 +1009,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : menu Start, inventaire, carte. Le fond rayé et les mots de la plaque sont-ils lisibles sur le téléviseur ?
 - [ ] Laisser un menu ouvert quelques secondes : une lueur très pâle traverse les cadres. Aller aussi à la boutique et à la banque.
 - [ ] Au salon en ligne : flèche un peu plus grande, mêmes couleurs.
+
+## Code froid (phase 423, doc 533)
+
+- [x] Agent, Flycast : cadence de trois combats chargés, inchangée.
+- [ ] **Console** : guichet, banque, sauvegarde, choix de l'épisode, combinaison d'objets. Tout doit marcher comme avant.

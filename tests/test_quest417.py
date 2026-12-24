@@ -32,7 +32,7 @@ def traduire(g):
 class Traducteur(unittest.TestCase):
     def test_objets(self):
         g = GC().label(0).raw(0xF9, 0x2A, 0xF9, 0x2C, 7, 0x48, 7, 0x4A, 20, 0xF9, 0x3A, 0x48, 7, 0xF9, 0x39, 0xF9, 0x1E, 9, 1)
-        self.assertEqual(traduire(g), bytes([0xF8, 0xE3, 7, 0xF8, 0xE4, 7, 20, 0xF8, 0xE5, 7, 0xF8, 0xE7, 9, 1]))
+        self.assertEqual(traduire(g), bytes([0xF8, 0xE9, 0, 0xF8, 0xE3, 7, 0xF8, 0xE4, 7, 20, 0xF8, 0xE5, 7, 0xF8, 0xE7, 9, 1]))
 
     def test_emballage_refuse(self):
         g = GC().label(0).raw(0x48, 7, 0x4A, 20, 0xF9, 0x44, 0x48, 7, 0xF9, 0x3B, 1)
@@ -63,8 +63,8 @@ class Traducteur(unittest.TestCase):
 
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest417/ext.json").read_text())["hooks"]}
-        self.assertEqual(len(hooks), 10)
-        for op in range(0xF8E3, 0xF8E8):
+        self.assertEqual(len(hooks), 12)
+        for op in [*range(0xF8E3, 0xF8E8), 0xF8E9]:
             _n, _f, han, dec = q().NEW_OPS[op]
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))
@@ -85,10 +85,12 @@ class Machine417(unittest.TestCase):
         for k in (0, 5, 99):
             s.fill(cartes + 4 + 0x80 * k + 0x79, 1, 1)
         s.fill(cartes + 4 + 0x80 * 7 + 0x79, 2, 1)
-        s.call(sym["ext417_op_cards"], 9, keep=False).call(sym["ext417_op_pad"], 1, 10, keep=False)
-        regs = Machine(img, {}, seg).run(s.dump(REGS + 36, 8))
-        regs = regs[0] if isinstance(regs, (list, tuple)) else regs
-        self.assertEqual(struct.unpack("<2I", regs), (3, 0x204))
+        fen = REGS + 0x5000                                  # F8E3 : liste ouverte -> le fil revient sur l'opcode
+        s.fill(fen, 0, 0x90).w32(0x8C4EBF14, fen).w32(0x8C4EBF20, 100).w32(0x8C4EBF28, 0).w32(REGS + 44, 7)
+        s.call(sym["ext417_op_pick"], 11, keep=False).call(sym["ext417_op_cards"], 9, keep=False).call(sym["ext417_op_pad"], 1, 10, keep=False)
+        regs = Machine(img, {}, seg).run(s.dump(REGS + 36, 12).dump(0x8C4EBF20, 12))
+        self.assertEqual(struct.unpack("<3I", regs[0]), (3, 0x204, 7))
+        self.assertEqual(struct.unpack("<IxxxxI", regs[1]), (97, 1))
 
 
 @unittest.skipUnless(SHOP.exists() and ROM.exists(), "quêtes newserv ou image absentes")

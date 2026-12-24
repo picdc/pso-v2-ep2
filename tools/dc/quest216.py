@@ -213,7 +213,7 @@ NEW_OPS.update({
 NEW_OPS.update({0xF8E1: ("counter_get", "BB", "ext416_op_get", 0x8C16C730), 0xF8E2: ("counter_set", "BB", "ext416_op_set", 0x8C16C730)})
 Q204 = 459                                                # numéro de l'en-tête de q204 (newserv shops/q204)
 COUNTERS = {479, Q204}                                    # q223 « The East Tower », q204 « Gallon's Shop »
-# Phase 417 (doc 517) : q204. Opcodes neufs F8E3 à F8E7 (ext/quest417). F92A ouvre la fenêtre et F92C l'attend : un seul opcode au DC.
+# Phase 417 (doc 517) : q204. Opcodes neufs F8E3 à F8E7 et F8E9 (ext/quest417).
 # F93B (emballer) : pas d'objet emballé au Ver.2 ; F944 rend 1 (« s'empile »), le script refuse alors l'objet.
 OPS_417 = {
     0xF87B: _op("take_slot_meseta", "BB", writes=[(1, 2)]), 0xF91E: _op("get_guildcard_total", "B", writes=[(0, 1)]),
@@ -225,7 +225,7 @@ GC_OPS.update(OPS_417)
 NEW_OPS.update({
     0xF8E3: ("item_pick", "B", "ext417_op_pick", 0x8C16C704), 0xF8E4: ("item_info", "BB", "ext417_op_info", 0x8C16C730),
     0xF8E5: ("item_remove", "B", "ext417_op_remove", 0x8C16C704), 0xF8E6: ("pad_held", "BB", "ext417_op_pad", 0x8C16C730),
-    0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704)})
+    0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704), 0xF8E9: ("item_open", "B", "ext417_op_open", 0x8C16C704)})
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 # Retouches du script GC avant traduction : numéro -> fonction(instructions) -> instructions (tools/dc/quest417.py)
 RETOUCHES = {}
@@ -826,7 +826,9 @@ def translate(q, dc_formats, end_flag=None):
             pend = []
             continue
         elif op in OPS_417 and op != 0xF87B or (op == 0xF8DE and q.number == Q204):    # phase 417
-            if op == 0xF92C:
+            if op == 0xF92A:
+                t.emit(0xF8E9, 0)
+            elif op == 0xF92C:
                 t.emit(0xF8E3, args[0])
             elif op == 0xF91E:
                 t.emit(0xF8E7, args[0])
@@ -838,7 +840,7 @@ def translate(q, dc_formats, end_flag=None):
                 if pend[0][0] != "R" or (op == 0xF93A and pend[1][0] not in "BL"):
                     raise Refus(f"{name} à {at:#06x} : {pend}")
                 t.emit(*((0xF8E5, pend[0][1]) if op == 0xF939 else (0xF8E4, pend[0][1], pend[1][1])))
-            t.note("retirés" if op in (0xF92A, 0xF93B) else "remplacés" if op == 0xF944 else "neufs", name)
+            t.note("retirés" if op == 0xF93B else "remplacés" if op == 0xF944 else "neufs", name)
         elif op in PLAYER_OPS or (p320 and op in REG_OPS and any(
                 k == "R" and v not in block and v not in glob for k, v in pend)):
             # phase 320 : joueur (et valeur) empilés -> registres en ligne

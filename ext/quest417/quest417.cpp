@@ -1,6 +1,7 @@
 // @flags -O4
 // Phase 417 (docs/dc/517-boutique-gallon.md) : opcodes neufs du DC pour q204 « Gallon's Shop ». Le script reste celui du GC.
-//   F8E3 item_pick o      (GC F92A puis F92C) : liste du sac ; R[o] = id de l'objet choisi, -1 si annulé ou sac vide.
+//   F8E9 item_open 0      (GC F92A) : ouvre la liste du sac.
+//   F8E3 item_pick o      (GC F92C) : attend le choix ; R[o] = id de l'objet choisi, -1 si annulé ou sac vide.
 //   F8E4 item_info i o    (GC F93A) : R[o..o+11] = data1 de l'objet d'id R[i] ; R[o] = -1 s'il n'existe pas.
 //   F8E5 item_remove i    (GC F939) : retire l'objet d'id R[i] (déséquipé d'abord).
 //   F8E6 pad_held j o     (GC F8DE) : R[o] = boutons tenus de la manette du joueur local.
@@ -62,33 +63,40 @@ typedef long (*GetData)(void *o, ItemData *d);
 
 long ext417_ids[31];
 
-void ext417_op_pick(unsigned char o) {
+// L'ouverture écrase quest_list_window (comme qop_51_list) : un fil peut naître avec une fenêtre périmée dans son contexte.
+void ext417_op_open(unsigned char) {
     void *objs[31];
-    long n, i, r;
+    long n, i;
+    Menu *m;
+    char *p = get_player_by_id(local_slot);
+    quest_list_window = 0;
+    n = p ? TPlyItem_collect_items(PLY_ITEM(p), objs) : 0;
+    if (n <= 0)
+        return;
+    m = TWindowMenuIconLine_create_list("Items", n);
+    for (i = 0; i < n; i++) {
+        ext417_ids[i] = ITEM_ID(objs[i]);
+        TWindowMenuIconLine_add_item_object(m, objs[i], i);
+    }
+    TWindowMenuIconLine_update_scroll_range(m);
+    quest_list_window = m;
+}
+
+void ext417_op_pick(unsigned char o) {
+    long r = -1;
     Menu *m = quest_list_window;
-    if (!m) {
-        char *p = get_player_by_id(local_slot);
-        n = p ? TPlyItem_collect_items(PLY_ITEM(p), objs) : 0;
-        if (n <= 0) {
-            quest_registers[o] = -1;
+    if (m) {
+        if (!(m->flags & 6)) {
+            quest_pc -= PICK_SIZE;
+            quest_thread_state = 1;
             return;
         }
-        m = TWindowMenuIconLine_create_list("Items", n);
-        for (i = 0; i < n; i++) {
-            ext417_ids[i] = ITEM_ID(objs[i]);
-            TWindowMenuIconLine_add_item_object(m, objs[i], i);
-        }
-        TWindowMenuIconLine_update_scroll_range(m);
-        quest_list_window = m;
-    } else if (m->flags & 6) {
-        r = m->flags & 4 ? -1 : ext417_ids[TWindowMenuIconLine_get_cursor_value(m)];
+        if (!(m->flags & 4))
+            r = ext417_ids[TWindowMenuIconLine_get_cursor_value(m)];
         TWindowBase_close_and_destroy(m);
         quest_list_window = 0;
-        quest_registers[o] = r;
-        return;
     }
-    quest_pc -= PICK_SIZE;
-    quest_thread_state = 1;
+    quest_registers[o] = r;
 }
 
 void ext417_op_info(unsigned char i, unsigned char o) {

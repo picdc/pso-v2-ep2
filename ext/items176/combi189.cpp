@@ -27,6 +27,8 @@ void player_send_delete_inventory_item(Object *p, unsigned long id, long n);    
 void player_create_inventory_item(Object *p, ItemData *d);              // 8C023BB4
 void player_send_equip_item(Object *p, unsigned long id, long slot);    // 8C02231C
 }
+extern "C" long ext419_prete(const ItemData *d);                        // descelle419.cpp : SEALED J-SWORD
+extern "C" void ext419_use(Object *p, const ItemData *used);
 // @sym 8C1C833C ItemData_clear
 // @sym 8C074838 get_item_by_id
 // @sym 8C16380C player_check_item_requirements
@@ -53,9 +55,11 @@ static long used_by(const Combi189 *c, ItemData *d) {
     return d->type == 0 && c->used[0] == d->group && c->used[1] == d->b2;
 }
 
-// Une arme de la table ?
+// Une arme de la table, ou une arme prête à être descellée ?
 extern "C" long ext189_has_use(ItemData *d) {
     long k;
+    if (ext419_prete(d))
+        return 1;
     for (k = 0; k < COMBIS; k++) {
         if (used_by(&combis[k], d))
             return 1;
@@ -100,7 +104,7 @@ static const Combi189 *find(Object *p, ItemData *used, ItemData *piece) {
 // Appelée par item_test_usage_flags pour une arme de la table : faux si « Use » doit être grisé.
 extern "C" long ext189_usable(Object *p, ItemData *d) {
     ItemData piece;
-    return find(p, d, &piece) != 0;
+    return ext419_prete(d) || find(p, d, &piece) != 0;
 }
 
 // Appelée par player_send_use_item_6x27 au début : vrai si l'objet est une arme de la table (rien d'autre n'est envoyé).
@@ -113,6 +117,10 @@ extern "C" long ext189_use(Object *p, unsigned long id) {
     if (!it || !p)
         return 0;
     read_item(it, &used);
+    if (ext419_prete(&used)) {
+        ext419_use(p, &used);
+        return 1;
+    }
     if (!ext189_has_use(&used))
         return 0;
     c = find(p, &used, &piece);

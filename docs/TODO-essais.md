@@ -975,3 +975,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
   prendre les données sur un ordinateur des Fonds marins, monter la Tour, rapporter les données à Hopkins.
 - [ ] À pied, du début à la fin : portes à clé des Fonds marins, toutes les salles de la Tour.
 - [ ] Ensuite, Gallon's Shop : le père de Hopkins propose ses trois services.
+
+## SEALED J-SWORD (phase 419, doc 519)
+
+- [x] Agent, Flycast, hors ligne et serveur local : compteur, « Use » à 23 000, TSUMIKIRI J-SWORD.
+- [ ] **Console** : équiper SEALED J-SWORD, tuer quelques monstres, sauvegarder, éteindre, relire : l'arme garde ses attributs.
+- [ ] En ligne : `$killcount` donne le nombre de victimes après avoir rejoint une partie.

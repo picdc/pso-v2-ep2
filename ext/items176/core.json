@@ -11,6 +11,7 @@
     "merge183.cpp",
     "gift185.cpp",
     "combi189.cpp",
+    "descelle419.cpp",
     "loot202.cpp",
     "ring203.cpp",
     "keep206.cpp",
@@ -370,6 +371,22 @@
     },
     {
       "proof": "tests/mwshc/units/TItemDrop.cpp",
+      "func": "item_drop_generate_weapon_bonuses",
+      "orig": "8C219488",
+      "label": "ext419_generate_weapon_bonuses",
+      "edits": [
+        {
+          "find": "// @addr 8C219488 item_drop_generate_weapon_bonuses\n",
+          "replace": "extern \"C\" void ext419_butin(unsigned char *d);\n// @addr 8C219488 item_drop_generate_weapon_bonuses\n"
+        },
+        {
+          "find": "            if (item[6 + i * 2] == 0)\n                item[7 + i * 2] = 0;\n        }\n",
+          "replace": "            if (item[6 + i * 2] == 0)\n                item[7 + i * 2] = 0;\n        }\n        ext419_butin(item);\n"
+        }
+      ]
+    },
+    {
+      "proof": "tests/mwshc/units/TItemDrop.cpp",
       "func": "item_drop_generate_common_variances",
       "orig": "8C21979C",
       "label": "ext206_generate_common_variances",
@@ -682,6 +699,25 @@
       "kind": "detour",
       "at": "8C0240F0",
       "target": "ext189_player_send_use_item_6x27"
+    },
+    {
+      "kind": "detour",
+      "at": "8C219488",
+      "target": "ext419_generate_weapon_bonuses"
+    },
+    {
+      "kind": "word",
+      "at": "8C2877C4",
+      "expect": "8C0764CC",
+      "target": "ext419_compte",
+      "comment": "vtable de TItemWpnSealNodachi, place 53 (phase 419)"
+    },
+    {
+      "kind": "word",
+      "at": "8C2877C8",
+      "expect": "8C24B418",
+      "target": "ext419_equipe",
+      "comment": "vtable de TItemWpnSealNodachi, place 54 (phase 419)"
     },
     {
       "kind": "word",

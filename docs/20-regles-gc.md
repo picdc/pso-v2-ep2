@@ -111,7 +111,7 @@ par niveau ; Megid arrêté par la première cible.
 | Banque | 200 places (802102AC) | 60 (8C15BE38) | G (sauvegarde) | intéressant, mais lourd |
 | Photons, outil 0x10 | pile de 99 | pas de pile | M | avec leurs échanges |
 | Combinaisons d'objets | table et conditions (8011C290) | absentes | G | avec les objets |
-| Armes à desceller | compteur de victimes ; 23 000 pour l'arme 0x32 (8012D640) | absentes | G : le compteur prend la place du 3e attribut | non en ligne |
+| Armes à desceller | SEALED J-SWORD (003300) : compteur de victimes, 23 000 (8012D640) | absent à l'origine | fait, phase 419 (doc 519) | en ligne aussi |
 | AddSlot, cadeaux | présents | absents | M | choix |
 | Boutiques | pas d'arme spéciale de la section, ni Scape Doll, ni Trimate garanti | vendus | D | non : Ver.2 plus riche |
 | Invincibilité du mag | 900 images au plus (8011318C) | jusqu'à 4 380 (8C07DD04) | P | non |
@@ -169,7 +169,7 @@ partielle), verrouillage de cible.
 ## 10. Non tranché
 
 - Origine des règles « Ultimate » et des monstres du disque : il faudrait un disque Ver.2 d'origine.
-- Sens de six effets d'unité GC (types 0x16 à 0x1B) ; autres armes à desceller ; spéciaux des armes de rang S.
+- Sens de six effets d'unité GC (types 0x16 à 0x1B) ; spéciaux des armes de rang S.
 - Rebonds de Gizonde, cône des techniques, dégâts par classe et par arme, Star Atomizer et Trap Vision.
 - Titres et récompenses du défi ; séquence GC des 25 quêtes finies (8019BFF0).
 - Relus une seconde fois : % d'arme, Shifta, mesetas, réanimation, rares en quête, tekker, monstres rares, repos, pièges,

@@ -133,14 +133,14 @@ class Aiguillage(unittest.TestCase):
     def test_creation(self):
         """0xE0 : Sinow Zoa aux variantes 19 à 22, l'Epsilon ailleurs (Tour : 17)."""
         rec = 0x8C700000
-        for v, want in ((17, 0x184C), (18, 0x184C), (19, 0x213), (22, 0x213), (23, 0x184C), (0, 0x184C)):
+        for v, want in ((17, 0x184C), (18, 0x184C), (19, 0x213), (22, 0x213), (23, 0x184C), (0, 0x184C), (28, 0x213)):
             r, log, _on = self.run_at(v, [("ext215_e0_create", rec)])
             self.assertEqual((r[0] - rec, log), (want, [want]), v)
 
     def test_fonds_marins(self):
         """Fonds marins : module chargé, init de la 230 (puis 199), modèles ; à la sortie : modèles, libération de la 230, module.
         Deldepth seulement en haut (19, 20)."""
-        for v, want in ((19, [1, 3, 5, 7, 8, 6, 4, 2]), (20, [1, 3, 5, 7, 8, 6, 4, 2]), (21, [1, 3, 5, 6, 4, 2]),
+        for v, want in ((19, [1, 3, 5, 7, 8, 6, 4, 2]), (28, [1, 3, 5, 7, 8, 6, 4, 2]), (20, [1, 3, 5, 7, 8, 6, 4, 2]), (21, [1, 3, 5, 6, 4, 2]),
                         (22, [1, 3, 5, 6, 4, 2])):
             (_a, _b), log, on = self.run_at(v, [("ext215_area_init", 0), ("ext215_area_release", 0)])
             self.assertEqual((log, on), (want, 0), v)

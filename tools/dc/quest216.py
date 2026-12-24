@@ -347,6 +347,8 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
             (0x13, 2): (0x12, 23), (0x14, 2): (0x12, 24), (0x15, 2): (0x12, 25), (0x16, 2): (0x12, 26),
             # phase 248 : Côte de nuit (q201), variante 27 (doc 359 §4)
             (0x22, 0): (0x12, 27),
+            # phase 339 : Fonds marins haut, carte _02 (q224), variante 28 (doc 499)
+            (0x1C, 2): (0x12, 28),
             # phase 322 : la Tour (q494), variante 17 (phase 184 ; les cinq cartes du GC sont identiques)
             (0x23, 0): (0x12, 17)}
 # Étages du GC renumérotés au DC (phase 217) : l'étage 15 du DC est le salon (on n'y attaque pas) ; le Gol Dragon y est à 0x10

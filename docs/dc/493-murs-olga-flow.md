@@ -41,7 +41,7 @@ Dessinés comme sur GC, les murs faisaient tomber le combat de 31 à 15-21 image
 
 Tests : `tests/test_bml333.py` (lecture comme le jeu, triangles conservés par la découpe).
 
-## 4. Reste
+## 4. Reste (repris par la phase 338, doc 498)
 
 - Rochers de la forme 2 : les sept modèles se lisent maintenant ; pas encore vus à l'écran (l'attaque n'est pas sortie pendant l'essai).
 - Forme 2 à quatre : 21 images/s, comme avant cette phase. Cause non cherchée.

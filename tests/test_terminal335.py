@@ -14,7 +14,7 @@ from convert import auto, bml, gj, gsl  # noqa: E402
 
 SRC = REPO / "ext" / "terminal335" / "terminal335.cpp"
 FILES = REPO / "disc" / "extract" / "files"
-GREEN = {0, 1, 2, 3, 4, 5, 17, 19, 20, 21, 22, 27}
+GREEN = {0, 1, 2, 3, 4, 5, 17, 19, 20, 21, 22, 27, 28}
 
 
 def pack(name):

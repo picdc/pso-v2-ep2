@@ -1,0 +1,10 @@
+{
+ "name": "doors336",
+ "comment": "Phase 336 (docs/dc/496-portes-fonds-marins.md) : les deux portes des Fonds marins, modèles et son du GC.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "doors336.cpp"
+ ]
+}

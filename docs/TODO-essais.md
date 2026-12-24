@@ -806,6 +806,7 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Règle 11 : Jellen et Zalure lancés sur un monstre.
 - [ ] Règle 13 : tirs de loin d'un Hunter et d'un Ranger.
 - [ ] Règle 14 : piège posé par un androïde, vraie explosion sur un monstre de l'épisode 2.
+- [ ] La même chose dans les quêtes 5-3 (Temple) et 6-3 (Vaisseau) : les pièges n'y faisaient aucun dégât avant le 2026-12-24.
 
 ## Zone de paramètres du TA (phase 316, doc 436)
 
@@ -961,3 +962,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, image 23 et quête 9204 ensemble, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Shops », « Gallon's Shop ».
   Entrer par le guichet Transport, acheter un disque, jouer aux deux bornes, voir Hopkins avec des Photon Drops au sac.
 - [ ] Sauvegarder, revenir : points Gallon et record toujours là.
+
+## Fonds marins hauts, carte _02 (phase 339, doc 499)
+
+- [x] Agent, Flycast : carte, portes et monstres avec les placements de la quête 224 (image d'essai).
+- [ ] La carte dans la vraie quête 224, quand elle sera servie : finir l'étage, prendre le téléporteur de la Tour.

@@ -1797,3 +1797,31 @@ Doc : `docs/dc/517-boutique-gallon.md`. Spec : `specs/417-boutique-gallon/spec.m
 - q204 servie par newserv sous le numéro 9204. Six opcodes neufs, F8E3 à F8E7 et F8E9 (`ext/quest417`).
 - Au DC, `item_delete2` (B6) n'agit qu'à l'image suivante : un script qui supprime « jusqu'à -1 » sans pause inonde le serveur et perd la connexion.
 - Le Ver.2 n'a pas d'objet emballé : service d'emballage retiré des menus.
+
+## Phase 336 — Portes des Fonds marins (2026-12-23)
+
+Doc : `docs/dc/496-portes-fonds-marins.md`. Spec : `specs/336-portes-fonds-marins/spec.md`.
+- Les Fonds marins avaient la porte du Temple : les deux portes du GC (épaisse, fine) la remplacent, avec leurs lampes et leur son.
+- Épaisse ou fine se déduit de la place dans la salle : placements et quêtes inchangés.
+- L'ancien son était celui du Mericarol.
+- Onze portes en vue aux pires points : une seule face dessinée, et une image au-delà de 250 unités, pour rester sous 0,9 de TA.
+
+## Phase 337 — Vues des comptoirs du Labo (2026-12-23)
+
+Doc : `docs/dc/497-guichet-labo.md`. Spec : `specs/337-guichet-labo/spec.md`.
+- Le décor noir au guichet du Labo : la caméra prenait les vues de Pioneer 2. Les sept comptoirs étaient touchés.
+- Le GC a une deuxième série de vues pour le Labo : reprise, un mot du jeu modifié.
+
+## Phase 338 — Restes d'Olga Flow (2026-12-24)
+
+- Carrés blancs de la forme 1 : quatre images de particules du GC manquaient au DC ; elles empruntent quatre places dans l'arène.
+- Une planche de 16 vignettes dans une place d'une vignette bloque le jeu : chaque image va dans une place de même genre.
+- Forme 2 : 21 → 31 images/s à quatre en combat. Les objets de la salle, tous centrés, n'étaient jamais écartés ; ils sont découpés.
+- Rochers de la forme 2 : vus. Doc 498.
+
+## Phase 339 — Fonds marins hauts, carte _02 (2026-12-24)
+
+- `map_seabed01_02` est la variante 28 de la zone 0x12, pour la quête 224. Doc 499.
+- À quatre, avec les placements de la quête : TA 0,704, tas 492 Ko.
+- Mesurer une carte de quête : forcer la variante ne change pas les placements, choisis au début de la partie.
+- Avant la carte : les pièges des cartes _02 du Temple et du Vaisseau avaient un facteur 0 (doc 462).

@@ -1048,3 +1048,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, deux Flycast : Photon Drops, Heart Key, BLUE BARRIER, DARK FLOW passent d'un joueur à l'autre.
 - [ ] **Décision** : SEALED J-SWORD perd à l'échange les victimes de la partie en cours. Corriger, ou laisser ?
+
+## Coupure pendant l'échange de Gallon (phase 428, doc 538)
+
+- [x] Agent, Flycast : serveur arrêté au milieu de l'échange, avec et sans START.
+- [ ] **Décision** : ôter la pause de la boucle dans la quête 9204 (serveur seulement), ou laisser ?

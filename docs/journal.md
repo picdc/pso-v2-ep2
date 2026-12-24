@@ -1941,3 +1941,9 @@ Doc : `docs/dc/537-echanges-a-deux.md`. Spec : `specs/427-echanges/spec.md`. Ess
 - SEALED J-SWORD : le compteur arrive en retard (100 au lieu de 104). La pose n'envoie qu'un numéro, et chaque console compte seule.
   Recréer l'arme avant de la poser suffit (essayé par l'outil). Décision à prendre.
 - `banc_gc_dc.dc_monstres` prenait l'autre joueur pour un monstre.
+
+## Phase 428 — Coupure pendant l'échange de Gallon (2026-12-24)
+
+Doc : `docs/dc/538-coupure-gallon.md`. Spec : `specs/428-coupure-gallon/spec.md`. Étude seule.
+- La coupure ne fait rien perdre : le script finit sur la console et le lot est sauvé. START pressé aussitôt : 99 → 65 pièces, sans lot.
+- Conseil : ôter la pause de la boucle dans la quête 9204 (serveur seulement). Décision à prendre.

@@ -239,8 +239,8 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 | Trois cartes de MAHU, projectiles GC, pièces mobiles d'armes | Objets | 420 | 530 |
 | Curseur de visée et carte en grand au style GC (docs 360, 361) | Objets | 421 | 531 |
 | Écrans de titre et de création du GC | Objets | 422 | 532 |
-| Quatre quêtes hors ligne de l'Ep1 propres au GC | Lieux, après la 340 | 350 | 540 |
+| Quatre quêtes hors ligne de l'Ep1 propres au GC | Lieux, après la 340 | 341 | 540 |
 
-- Réservés : Objets 419-424 et docs 519, 530-535 ; Lieux 350-354 et docs 540-544.
+- Réservés : Objets 419-424 et docs 519, 530-535 ; Lieux 341 et suivantes (plage 340-349) et docs 540-544.
 - Si une vraie limite bloque (place, VRAM, TA, sauvegarde), la session écrit les options et l'utilisateur tranche.
 - Le test global 392 reste après la fusion de la 340.

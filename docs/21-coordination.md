@@ -226,3 +226,5 @@ Lieux : carte map_seabed01_02 après ses défauts en cours, pour q224.
 - Objets, 415 à 418 : pile de 99, compteurs de quête, q223 (9223), q204 (9204), q224 (9224), en ligne, V2.5, un joueur.
   Déploiement : image 24 ou suivante avec les trois quêtes. Emballage cadeau : laissé de côté (décision de l'utilisateur).
 - Lieux, plage 340 à 349, docs 520 à 529 : mesures TA refaites avec les bons placements ; Jungle Est (0,970) à ramener à 0,961.
+- Décision de l'utilisateur (2026-12-24) : nouveau test global DC/GC sur l'image finale (phase 392, doc 482), avec photos et
+  vidéo (VirtualGL), après la phase 340 de Lieux.

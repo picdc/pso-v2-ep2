@@ -962,6 +962,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, image 23 et quête 9204 ensemble, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Shops », « Gallon's Shop ».
   Entrer par le guichet Transport, acheter un disque, jouer aux deux bornes, voir Hopkins avec des Photon Drops au sac.
 - [ ] Sauvegarder, revenir : points Gallon et record toujours là.
+- [x] Agent, Flycast (phase 424, doc 534) : échange de 99 Photon Drops, lot reçu dans le sac, trois fois.
+- [ ] Échange chez le père de Hopkins : attendre la fin (environ trois secondes), le lot est dans le sac.
 
 ## Fonds marins hauts, carte _02 (phase 339, doc 499)
 
@@ -1021,3 +1023,17 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : volume à quatre, photos avant et après.
 - [ ] **Console** : Côte de nuit (q201 ou q216), rien ne doit clignoter ni manquer au loin.
 - [ ] **Console** : Labo 431, 432 et 435, traverser toute la Jungle Est, à quatre si possible (tas remonté d'environ 121 Ko en phase 343, doc 542). Tuer le Sinow Berill.
+
+## Deuxième test global DC/GC (phase 392, doc 482)
+
+- [x] Agent, Flycast et Dolphin : 29 arrêts, classes GC, objets, trois quêtes en ligne. Photos : `test-global-392/` du dossier partagé.
+- [ ] **Console**, Vaisseau Beta, carte _01 : la salle autour du point (18, 80, 458) est-elle noire aussi ? (Flycast : oui, depuis la 339 au moins.)
+- [ ] **Console**, Fonds marins : l'eau au sol laisse-t-elle voir le sol, comme au GC ?
+- [ ] **Console**, Jungle Nord : les balises du pont près de l'arrivée sont-elles allumées ?
+
+## Écrans de titre, de menus et de création du GC (phase 422, doc 532)
+
+- [x] Agent, Flycast : titre, options, carte mémoire, mode, épisode, création ; VRAM et TA.
+- [ ] **Console** : écran de titre. Les cercles tournent, un éclair passe toutes les dix secondes, « DREAMCAST EDITION » est lisible.
+- [ ] Menus d'avant-partie, puis création d'un personnage : tout s'affiche, les touches marchent comme avant.
+- [ ] Écran de la difficulté : le titre « SELECT GAME LEVEL » est bien placé (non vu par l'agent).

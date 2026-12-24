@@ -6,6 +6,10 @@
 Le personnage part avec 99 Photon Drops, une Photon Sphere, trois armes et des mésètas ; compteur 2 posé (Paganini connu). --etapes :
 rang choisi dans chaque liste, dans l'ordre (négatif : B ; m : A martelé, mini-jeux) ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
 compteurs sont relus à la fin, et après chaque étape s'ils ont changé.
+--lot (phase 424) : échange de tous les Photon Drops. Une pièce part par image, puis le lot arrive : on relit le sac jusqu'à ce qu'il ne
+change plus, et l'essai échoue s'il reste des Photon Drops ou si le sac n'a pas exactement un objet nouveau.
+Exemple : --qui hopkins --etapes 1,0,0,1,1 --lot.
+--touches : par défaut, le guichet du serveur complet (« Shops » en 5e, Gallon's Shop en 2e).
 """
 import argparse
 import json
@@ -86,6 +90,38 @@ def choisir(p, i, k, n=120):
     print("étape", k, "ligne", i, x, flush=True)
 
 
+DROPS = "031000"
+
+
+def lot_recu(avant, apres):
+    """Objets de plus dans le sac après l'échange, sans compter les Photon Drops ; None s'il en reste (échange pas fini)."""
+    if any(d.startswith(DROPS) for d in apres):
+        return None
+    reste, neufs = list(avant), []
+    for d in apres:
+        if d in reste:
+            reste.remove(d)
+        else:
+            neufs.append(d)
+    return neufs
+
+
+def attendre_lot(p, avant, tours=60):
+    """Relit le sac jusqu'au lot ; rend (sac, objets neufs, nombre de Photon Drops à chaque lecture)."""
+    suivi, neufs, s = [], None, avant
+    for k in range(tours):
+        s = sac(p)[0]
+        suivi.append(next((int(d[10:12], 16) for d in s if d.startswith(DROPS)), 0))
+        neufs = lot_recu(avant, s)
+        if neufs:
+            break
+        p.bouton("A", apres=40)
+    p.images(120)
+    p.photo("lot")
+    s = sac(p)[0]
+    return s, lot_recu(avant, s), suivi
+
+
 def marteler(p, images=1000):
     """A appuyé 3 images sur 8 : mini-jeux."""
     b = 1 << BOUTONS["A"]
@@ -158,6 +194,11 @@ def jouer(a):
                     if s != avant:
                         print("   sac", s, "compteurs", [hex(p.r32(vif + 0xD3C + 4 * i)) for i in range(4)], flush=True)
                         avant = s
+            if a.lot:
+                s, neufs, suivi = attendre_lot(p, r["depart"][0])
+                r["lot"] = {"neufs": neufs, "photon_drops": suivi}
+                if neufs is None or len(neufs) != 1:
+                    raise Panne(f"échange : lot attendu, sac {s}")
             for k in range(a.apres):
                 p.bouton("A", apres=70)
                 p.photo(f"f{k:02}")
@@ -187,12 +228,13 @@ def main():
     ap.add_argument("--compteur", type=lambda s: int(s, 0), default=0x60)
     ap.add_argument("--points", type=int, default=0)
     ap.add_argument("--suivre", action="store_true")
+    ap.add_argument("--lot", action="store_true", help="échange : attendre et contrôler l'objet reçu")
     ap.add_argument("--apres", type=int, default=6)
     ap.add_argument("--x", type=int, default=0)
     ap.add_argument("--z", type=int, default=0)
     ap.add_argument("--ecran", type=int, default=155)
     ap.add_argument("--coeurs", default="8-9")
-    ap.add_argument("--touches", default="A,A,A,A,A,A,A,A")
+    ap.add_argument("--touches", default="A,A,A,A,DOWN,DOWN,DOWN,DOWN,A,DOWN,A,A,A")
     a = ap.parse_args()
     r = jouer(a)
     for k, v in r.items():

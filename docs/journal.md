@@ -1884,3 +1884,39 @@ Doc : `docs/dc/541-mesures-quetes-boss.md`. Spec : `specs/342-mesures-quetes-bos
 - Labo 431, 432 et 435, Jungle Est : 126 à 130 Ko de tas libre, sous les 150 Ko. Signalé, non traité.
 - Quête 16 jouée jusqu'aux 4500 Meseta ; le jeu pose lui-même le drapeau de fin.
 - Olga Flow : tenir le joueur pendant la mort de la forme 1 annule le passage en salle 2. Attendre avant de mesurer.
+
+## Phase 392 — Deuxième test global, DC contre GC (2026-12-24)
+
+Doc : `docs/dc/482-test-global-2.md`. Spec : `specs/392-test-global/spec.md`. Demande de l'utilisateur. Aucun code de jeu.
+- Image de master a100582. 29 arrêts des deux côtés (les 23 de la 390, six pires vues de la 340), six arrêts de classes GC. Aucune panne.
+- Les sept écarts de la 390 sont corrigés. Classes GC, TSUMIKIRI J-SWORD, Heart Key, pile de 99 : bons. q204, q223, q224 en ligne : bons.
+- Défaut : une salle du Vaisseau Beta _01 presque noire sur DC (déjà sur l'image de la 339). Écarts mineurs : eau des Fonds marins
+  opaque, brume du CCA, balises d'un pont de la Jungle Nord, lointain vert menthe de la Jungle Est.
+- TA à quatre : Jungle Est 0,942 (sous 0,961), tout le reste sous 0,9. Tas : 207 Ko au plus bas. Extension : 8CFFA4C0.
+- Rendu des deux émulateurs sur la carte graphique (VirtualGL). Photos et film : `photos/test-global-392/`.
+- Outils de test : `tests/jeu/tour392.py`, `tests/jeu/lancer392.py`.
+
+## Phase 424 — Gallon's Shop : le lot de l'échange (2026-12-24)
+
+Doc : `docs/dc/534-gallon-echange.md`. Le jeu était bon : l'essai de la 392 lisait le sac pendant que les Photon Drops partaient, un par image.
+Trois échanges rejoués : 99 → 0, BLUE BARRIER, Heart Key et Monofluid reçus. `boutique417.py --lot` attend le lot et le contrôle.
+
+## Phase 422 — Écrans de titre, de menus et de création du GC (2026-12-24)
+
+Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.md`. Code : `ext/ecrans422`, `tools/dc/ecrans422.py`. Test : `tests/test_ecrans422.py`.
+- Titre avec cercles magiques, « EPISODE I&II » et « DREAMCAST EDITION » ; menus d'avant-partie ; création en turquoise. Coût : 3 584 octets, VRAM des textures −919 552 octets.
+- `njQuadTextureStart` lit le mélange de couleurs : le régler avant. Fermer chaque série avant d'en ouvrir une autre, sinon seule la dernière se voit.
+- Les filets des menus sont dans un fichier du disque (`AdDrawLineTask.prs`), même moteur au GC. Le jeu 3 du DC ne sert jamais.
+- `game_mode` : écrire l'écran voulu en 8C42D604 et 1 en 8C42D610 y mène directement (2 titre, 0xA carte mémoire, 0xB mode, 0xC épisode, 0xE connexion).
+
+## Phase 425 — Bancs d'essai plus solides (2026-12-24)
+
+Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-displayfd`), verrou par nom de partie. Aucun code de jeu changé.
+- Deux suites se gênaient par l'écran :97, mais aussi par le dossier de partie : la deuxième effaçait celui de la première.
+- Mutations de Gol Dragon : une seule était lente (combat sans fin). Limite de qemu comptée en temps de processeur.
+
+## Phase 343 — Sinow Berill sans Sinow Beat, banc de charge de la mémoire (2026-12-24)
+
+Labo 431, 432 et 435, Jungle Est : environ 121 Ko de tas rendus, extension −32 octets. Banc `tests/jeu/charge343.py` : quatre personnages,
+toutes les vagues, arrivées et techniques ; 0 refus de `syMalloc`, creux le plus bas 103 Ko (q494). Sans le correctif : 22 Ko.
+Règle proposée : 0 refus et creux ≥ 64 Ko ; l'utilisateur tranche. Doc : `docs/dc/542-charge-memoire.md`.

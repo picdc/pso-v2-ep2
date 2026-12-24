@@ -5,7 +5,8 @@ Suite du doc 541 §3. Outils : `tests/jeu/charge343.py` (et `.s`), `tests/jeu/be
 ## 1. En bref
 
 - Les quêtes 431, 432 et 435 du Labo gagnent environ **121 Ko** en Jungle Est. Un seul test change dans `zone197.cpp`.
-- Extension : **−32 octets**. `__ext_end` 8CFFDBE0 → 8CFFDBC0 ; il reste 8256 octets. Mots du jeu modifiés : aucun de plus.
+- Extension : **−32 octets**. `__ext_end` 8CFFDBE0 → 8CFFDBC0 ; il restait 8256 octets. Sur le master 7438a76, avec les écrans de la phase 422 : 8CFFE9C0,
+  il reste 4672 octets. Mots du jeu modifiés : aucun de plus.
 - Au banc, à quatre et en plein combat : **0 refus de syMalloc** sur tous les étages essayés. Creux le plus bas : **103 Ko** (q494, Jungle Est).
 - Sans le correctif, le même banc descend à **22 Ko**, et un passage a eu un **refus** : le modèle d'un équipier n'est jamais arrivé.
 - Règle proposée au §5 : 0 refus au banc et un plancher de 64 Ko. **L'utilisateur tranche.**
@@ -50,6 +51,8 @@ valeur, la moitié du vtable de ce Barta. Le banc ne touche plus que les monstre
 Les chiffres ci-dessous viennent tous de la version corrigée, sauf mention.
 
 ## 4. Résultats
+
+Image posée sur le master 18ea941. Le banc reste à refaire sur l'image du master 7438a76 (phase 422 comprise).
 
 En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus bas, tout le combat compris. Trois chiffres : trois équipes.
 

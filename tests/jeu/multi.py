@@ -58,7 +58,7 @@ def equipe(p):
     return p.r32(enligne.EMPLACEMENT), p.r32(MENEUR), [i for i in range(4) if p.r32(JOUEUR + 4 * i)]
 
 
-def depart(gdi, nom, ecrans=(97, 98, 99), coeurs=("0-3",) * 3):
+def depart(gdi, nom, ecrans=(None,) * 3, coeurs=("0-3",) * 3):
     """À trois contre le Dragon : l'hôte, meneur de l'équipe, disparaît en plein combat (console éteinte).
     Les deux autres doivent garder une équipe cohérente, finir le combat et garder la victoire."""
     r = {}
@@ -105,7 +105,7 @@ def depart(gdi, nom, ecrans=(97, 98, 99), coeurs=("0-3",) * 3):
     return r
 
 
-def jouer(gdi, nom, ecrans=(97, 98), coeurs=("0-1", "2-3"), vmu_hote=None):
+def jouer(gdi, nom, ecrans=(None,) * 2, coeurs=("0-1", "2-3"), vmu_hote=None):
     r = {}
     with Partie(gdi, nom + "-hote", ecrans[0], coeurs[0], serveur=True, vmu=vmu_hote) as a, \
             Partie(gdi, nom + "-invite", ecrans[1], coeurs[1], chez=a) as b, ThreadPoolExecutor(2) as t:
@@ -171,7 +171,7 @@ def main():
     ap.add_argument("nom")
     ap.add_argument("--vmu-hote")
     ap.add_argument("--depart", action="store_true", help="à trois, le meneur s'éteint pendant le combat du Dragon")
-    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[97, 98, 99])
+    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[None] * 3, help="par défaut : écrans libres")
     a = ap.parse_args()
     r = depart(a.gdi, a.nom, a.ecrans) if a.depart else jouer(a.gdi, a.nom, a.ecrans, vmu_hote=a.vmu_hote)
     for k, v in r.items():

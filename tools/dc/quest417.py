@@ -4,6 +4,8 @@
 Retouches du script GC avant sa traduction (tools/dc/quest216.py, RETOUCHES), cherchées par motif, jamais par adresse :
 - lots et disques de musique : trois leti r11, r12, r13 qui se suivent -> code du DC (tables du projet) ;
 - armes de rang S : comparaisons de r111 avec les groupes du GC 0xA5 à 0xA9 -> 0x89 à 0x8D ;
+- échange de tous les Photon Drops : le GC supprime en boucle jusqu'à -1. Au DC item_delete2 (B6) ne fait qu'envoyer 6x29, l'objet
+  reste dans le sac pendant l'image : boucle sans fin, client déconnecté. Boucle comptée à la place (r141 = nombre lu par F911) ;
 - emballage retiré des deux menus : le Ver.2 n'a pas d'objet emballé.
 """
 import importlib.util
@@ -25,6 +27,7 @@ def _load(name):
 quest216 = _load("quest216")
 EXT = EP2 / "ext" / "quest417" / "ext.json"
 R = (11, 12, 13)                                          # registres du lot (type, groupe, numéro)
+DROPS = 141                                               # registre du nombre de Photon Drops
 WEAPON = 111                                              # registre du groupe de l'arme choisie
 # bornes et égalités du GC -> DC. 0x89..0xA4 : groupes hors rang S au GC ; plage vide au DC (0x89 suit 0x88).
 SRANK = {0xA9: 0x8D, 0xA4: 0x88, 0xA8: 0x8C}
@@ -67,6 +70,18 @@ def srank(ins):
     return out, n
 
 
+def suppression(ins):
+    """« B6 ; si r149 != -1, recommencer » -> « B6 ; sync ; r141 -= 1 ; si r141 > 0, recommencer »."""
+    out, n = [], 0
+    for at, op, a in ins:
+        if op == 0x2F and out[-1][1] == 0xB6 and a[0] == out[-1][2][1] and a[1] & 0xFFFFFFFF == 0xFFFFFFFF:
+            out += [(at, 0x02, []), (at + 1, 0x1B, [DROPS, 1]), (at + 2, 0x33, [DROPS, 0, a[2]])]
+            n += 1
+        else:
+            out.append((at, op, a))
+    return out, n
+
+
 def sans_emballage(ins):
     """La ligne « Wrap an item » et son étiquette du switch_jmp qui suit la liste."""
     out, n, attend = [], 0, False
@@ -91,8 +106,9 @@ def retoucher(ins):
     ins, a = lots(ins, quest216.ITEMS)
     ins, b = srank(ins)
     ins, c = sans_emballage(ins)
-    if (b, c) != (5, 2) or not a:
-        raise quest216.Refus(f"q204 : retouches inattendues ({a} lots, {b} comparaisons, {c} menus)")
+    ins, d = suppression(ins)
+    if (b, c, d) != (5, 2, 1) or not a:
+        raise quest216.Refus(f"q204 : retouches inattendues ({a} lots, {b} comparaisons, {c} menus, {d} boucles)")
     return ins
 
 

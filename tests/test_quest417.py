@@ -61,6 +61,15 @@ class Traducteur(unittest.TestCase):
         ins = [(0, 0x33, [111, 0xA9, 1]), (8, 0x37, [111, 0x89, 1]), (16, 0x33, [111, 0xA4, 1]), (24, 0x33, [112, 0xA9, 1])]
         self.assertEqual([x[2][1] for x in c.srank(ins)[0]], [0x8D, 0x89, 0x88, 0xA9])
 
+    def test_suppression(self):
+        """Tous les Photon Drops : boucle comptée, une suppression par image (6x29 n'agit qu'à l'image suivante au DC)."""
+        c = tool("quest417")
+        ins = [(0, 0xB6, [150, 149]), (3, 0x2F, [149, 0xFFFFFFFF, 0x120]), (11, 0x2F, [149, 0xFFFFFFFF, 0x120])]
+        out, n = c.suppression(ins)
+        self.assertEqual(n, 1)
+        self.assertEqual([x[1:] for x in out], [(0xB6, [150, 149]), (0x02, []), (0x1B, [141, 1]), (0x33, [141, 0, 0x120]),
+                                                (0x2F, [149, 0xFFFFFFFF, 0x120])])
+
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest417/ext.json").read_text())["hooks"]}
         self.assertEqual(len(hooks), 12)

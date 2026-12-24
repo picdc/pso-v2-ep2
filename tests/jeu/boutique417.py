@@ -1,10 +1,10 @@
 """Gallon's Shop servie par newserv à la V2.5, en ligne (phase 417, docs/dc/517-boutique-gallon.md).
 
-  PSO_NEWSERV=../scratch/p417/ns python3 tests/jeu/boutique417.py IMAGE.gdi NOM --carte ext.map --qui hopkins|gallon|transport \\
+  PSO_NEWSERV=../scratch/p417/ns python3 tests/jeu/boutique417.py IMAGE.gdi NOM --carte ext.map --qui hopkins|gallon|transport|borne \\
       --etapes 1,0,1,0,0,1 [--touches A,A,…] [--compteur 0x60]
 
 Le personnage part avec 99 Photon Drops, une Photon Sphere, trois armes et des mésètas ; compteur 2 posé (Paganini connu). --etapes :
-rang choisi dans chaque liste, dans l'ordre ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
+rang choisi dans chaque liste, dans l'ordre (négatif : B ; m : A martelé, mini-jeux) ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
 compteurs sont relus à la fin, et après chaque étape s'ils ont changé.
 """
 import argparse
@@ -18,11 +18,11 @@ import enligne
 import fiche_gc_dc as F
 import tour416 as Q
 from ep2_enligne import creer_ep2
-from pilote import Panne, Partie
+from pilote import BOUTONS, Panne, Partie
 from quete390 import EN_QUETE, entites, nom
 from version import journal
 
-RACINES = [0x8C45C984 + 4 * k for k in range(8)]          # tl_00 à tl_07
+RACINES = [0x8C45C980 + 4 * k for k in range(9)]          # tl_su (quêtes), tl_00 à tl_07
 TACHE, PART2 = 0x8C4EC5EC, 0x8C4EC4E4
 SAC = [((3, 0x10, 0, 0, 0, 99), False), ((3, 0x10, 1, 0, 0, 1), False), ((0x00, 0x70, 0, 0, 0, 0), False),
        ((0x00, 0x8C, 0, 0, 0, 0), False), ((0x00, 0x01, 0, 0, 0, 0, 1, 20, 2, 50), True), ((3, 0, 0, 0, 0, 5), False)]
@@ -86,6 +86,15 @@ def choisir(p, i, k, n=120):
     print("étape", k, "ligne", i, x, flush=True)
 
 
+def marteler(p, images=1000):
+    """A appuyé 3 images sur 8 : mini-jeux."""
+    b = 1 << BOUTONS["A"]
+    p.lua(f"""return function(k)
+      if k % 8 == 0 then flycast.input.pressButtons(1, {b}) elseif k % 8 == 3 then flycast.input.releaseButtons(1, {b}) end
+      if k >= {images} then flycast.input.releaseButtons(1, {b}) return true, "" end
+      return false end""", 120)
+
+
 def jouer(a):
     r = {}
     vif = next(int(x.split()[0], 16) for x in pathlib.Path(a.carte).read_text().splitlines() if x.split()[1:2] == ["_ext296_vif"])
@@ -125,20 +134,25 @@ def jouer(a):
                 p.images(200)
                 pnj = [(nom(p, o), [round(v) for v in struct.unpack("<3f", p.lire(o + Q.POS, 12))], o) for o in entites(p) if "Npc" in nom(p, o)]
                 o = min(pnj, key=lambda t: abs(t[1][0] + 4000) + abs(t[1][2]))
+            elif a.qui == "borne":
+                o = None
+                Q.aller_a(p, a.x, a.z)
+                p.images(200)
             else:
                 o = min(pnj, key=lambda t: abs(t[1][0] + a.x) + abs(t[1][2] + a.z))
-            print("vers", o, flush=True)
-            Q.devant(p, o[2], 14)
+            if a.points:                                      # octet bas du compteur 0 : points Gallon
+                p.w32(vif + 0xD3C, p.r32(vif + 0xD3C) & ~0xFF | a.points)
+            print("vers", o or (a.x, a.z), flush=True)
+            if o:
+                Q.devant(p, o[2], 14)
             p.photo("devant")
-            if a.sonde:
-                x = liste(p)
-                print(x, flush=True)
-                w, o = int(x.split()[-5], 16), int(x.split()[-3], 16)
-                print("fil", p.lire(o, 0xA8).hex(" ", 4), "\nfenêtre", p.lire(w, 0x90).hex(" ", 4), flush=True)
-                raise StopIteration
             avant = None
-            for k, e in enumerate(a.etapes.split(",")):
-                choisir(p, int(e), k)
+            for k, e in enumerate([e for e in a.etapes.split(",") if e]):
+                if e == "m":
+                    marteler(p)
+                    p.photo(f"e{k:02}-m")
+                else:
+                    choisir(p, int(e), k)
                 if a.suivre:
                     s = sac(p)
                     if s != avant:
@@ -168,10 +182,10 @@ def main():
     ap.add_argument("gdi")
     ap.add_argument("nom")
     ap.add_argument("--carte", required=True, help="ext.map de la construction")
-    ap.add_argument("--qui", default="hopkins", choices=("menu", "hopkins", "gallon", "transport"))
+    ap.add_argument("--qui", default="hopkins", choices=("menu", "hopkins", "gallon", "transport", "borne"))
     ap.add_argument("--etapes", default="1")
     ap.add_argument("--compteur", type=lambda s: int(s, 0), default=0x60)
-    ap.add_argument("--sonde", action="store_true")
+    ap.add_argument("--points", type=int, default=0)
     ap.add_argument("--suivre", action="store_true")
     ap.add_argument("--apres", type=int, default=6)
     ap.add_argument("--x", type=int, default=0)

@@ -1825,3 +1825,10 @@ Doc : `docs/dc/497-guichet-labo.md`. Spec : `specs/337-guichet-labo/spec.md`.
 - À quatre, avec les placements de la quête : TA 0,704, tas 492 Ko.
 - Mesurer une carte de quête : forcer la variante ne change pas les placements, choisis au début de la partie.
 - Avant la carte : les pièges des cartes _02 du Temple et du Vaisseau avaient un facteur 0 (doc 462).
+
+## Phase 418 — The West Tower en ligne (2026-12-24)
+
+Doc : `docs/dc/518-tour-ouest.md`. Spec : `specs/418-tour-ouest/spec.md`. Test : `tests/test_quest416.py`, `tests/jeu/tour416.py --quete 224`.
+- q224 servie par newserv sous le numéro 9224, sur la carte de la phase 339. Aucun opcode neuf.
+- Hopkins exige The East Tower finie. Les deux tours ouvrent tous les services de son père dans Gallon's Shop.
+- Les objets de carte ne sont pas dans la table des entités : les chercher dans l'arbre des tâches (`tour416.taches`).

@@ -967,3 +967,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : carte, portes et monstres avec les placements de la quête 224 (image d'essai).
 - [ ] La carte dans la vraie quête 224, quand elle sera servie : finir l'étage, prendre le téléporteur de la Tour.
+
+## The West Tower en ligne (phase 418, doc 518)
+
+- [x] Agent, Flycast, serveur local : guichet, téléporteurs, données, Epsilon, récompense, compteur relu sur la carte mémoire.
+- [ ] **Console**, image 24 et quête 9224, partie « Ver.2 Episode 2 » seul, **après The East Tower** : accepter la demande de Hopkins,
+  prendre les données sur un ordinateur des Fonds marins, monter la Tour, rapporter les données à Hopkins.
+- [ ] À pied, du début à la fin : portes à clé des Fonds marins, toutes les salles de la Tour.
+- [ ] Ensuite, Gallon's Shop : le père de Hopkins propose ses trois services.

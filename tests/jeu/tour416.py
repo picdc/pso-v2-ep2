@@ -2,6 +2,9 @@
 
   PSO_NEWSERV=../scratch/p416/ns python3 tests/jeu/tour416.py IMAGE.gdi NOM --carte ext.map [--ecran 155] [--etages 5,17]
 
+--quete 224 (phase 418, docs/dc/518-tour-ouest.md) : The West Tower. Bit 0x20 posé d'avance (tour de l'Est finie) ; les données sont dans
+les Fonds marins (étage 10, trois points), prises avant la Tour ; la remise pose le bit 0x40.
+
 Le newserv d'essai a la quête 9223 (tools/dc/quest416.py). Partie « Ver.2 Episode 2 », guichet du Labo : catégorie « Control
 Tower », quête, départ. Puis : étages, ennemis, tas libre ; Hopkins et Paganini (le compteur 2 est lu : bit 0x20 absent) ;
 étages 5 et 17 ; l'Epsilon de la salle 0x1E abattu à l'arme, PV à 1, données ramassées ; retour au Chef, puis à Paganini : le bit est posé.
@@ -49,6 +52,66 @@ def devant(p, o, d=22, cote=1):
     B.dc_ecrire(p, j + POS, struct.pack("<3f", x + cote * d * math.sin(t), y, z + cote * d * math.cos(t)))
     B.dc_ecrire(p, j + ANGLE, struct.pack("<I", (an + (0x8000 if cote > 0 else 0)) & 0xFFFF))
     p.images(60)
+
+
+DONNEES = {223: (17, [(20084.0, 0.0, 0.0), (20088.0, 0.0, 0.0), (20092.0, 0.0, 0.0)]),
+           224: (10, [(x + d, y, z) for x, y, z in ((-1055.0, -94.0, 360.0), (-595.0, -64.0, -500.0), (605.0, -64.0, 500.0))
+                      for d in (-14.0, -10.0)])}
+BIT = {223: 0x20, 224: 0x40}
+
+
+def donnees(p, points):
+    """Se poser devant chaque point, tourné vers +x, et appuyer sur A jusqu'au bit 4 de r120."""
+    for k, (x, y, z) in enumerate(points):
+        aller_a(p, x, z, y)
+        p.images(120)
+        B.dc_ecrire(p, enligne.moi(p) + ANGLE, struct.pack("<I", 0x4000))
+        avancer(p, 10, f"donnees-{k}", 60, 2)
+        if registre(p, 120) & 4:
+            return (x, y, z)
+    return None
+
+
+def taches(p, texte):
+    """Tâches vivantes dont le nom contient « texte » (objets de carte : hors de la table des entités)."""
+    v = p.lua("""local m, out, vus = flycast.memory, {}, 0
+      local function nom(o) local a = m.read32(o) if a < 0x8C010000 or a >= 0x8D000000 then return "" end
+        local s = "" for i = 0, 23 do local c = m.read8(a + i) if c < 32 or c > 126 then break end s = s .. string.char(c) end return s end
+      local function va(o)
+        while o >= 0x8C010000 and o < 0x8D000000 and vus < 6000 do
+          vus = vus + 1
+          if nom(o):find("%s", 1, true) then out[#out + 1] = string.format("%%x", o) end
+          va(m.read32(o + 0x14))
+          o = m.read32(o + 0xC)
+        end
+      end
+      for k = 0, 8 do local a = m.read32(0x8C45C980 + 4 * k) if a >= 0x8C010000 and a < 0x8D000000 then va(m.read32(a + 0x14)) end end
+      return table.concat(out, " ")""" % texte)
+    return [int(x, 16) for x in v.split()]
+
+
+def par_teleporteur(p, vers):
+    """Monte sur chaque téléporteur (classe TObjWarp*, TObj*Warp) de l'étage dont la destination est « vers », et appuie sur A."""
+    vus = []
+    ici = [struct.unpack("<3f", p.lire(o + POS, 12)) for o in taches(p, "TObjAreaWarp")]
+    for x, y, z in sorted(ici, key=lambda t: -math.hypot(t[0], t[2])):       # les deux du retour sont près de l'entrée
+        vus.append((round(x), round(y), round(z)))
+        aller_a(p, x, z, y + 2)
+        p.images(90)
+        p.photo(f"warp-{len(vus)}")
+        for _ in range(6):
+            p.bouton("A", apres=120)
+            if p.r32(visite.ETAGE) == vers:
+                enligne.attendre(p, lambda: enligne.moi(p), "arrivée")
+                p.images(1500)
+                p.photo("warp-arrivee")
+                break
+        else:
+            raise Panne(f"téléporteur {vus[-1]} : reste à l'étage {p.r32(visite.ETAGE)}")
+        if len(vus) == 3:
+            return vus
+        enligne.aller(p, 10, 500)
+    raise Panne(f"aucun téléporteur vers {vers} : {vus}")
 
 
 def cherche(p, texte):
@@ -192,35 +255,56 @@ def jouer(a):
             p.photo("labo")
             r["labo"] = etat(p)
             r["pnj"] = sorted({nom(p, o) for o in entites(p) if "Npc" in nom(p, o)})
-            avancer(p, 14, "intro", une_sur=6)
+            avancer(p, 14 if not a.labo else 40, "intro", une_sur=6)
             r["r120"] = registre(p, 120)                      # bit 1 : le Chef a parlé
             if a.menu:
                 raise StopIteration
+            if a.labo:                                        # téléporteurs du Labo : ce qu'ils proposent, où ils mènent
+                r["warps"] = []
+                for k, o in enumerate(taches(p, "Warp")):
+                    x, y, z = struct.unpack("<3f", p.lire(o + POS, 12))
+                    r["warps"].append((nom(p, o), round(x), round(y), round(z)))
+                    aller_a(p, x, z, y + 2)
+                    p.images(120)
+                    p.photo(f"labo-warp{k}")
+                    for i in range(4):
+                        p.bouton("A", apres=150)
+                        p.photo(f"labo-warp{k}-{i}")
+                        if p.r32(visite.ETAGE):
+                            p.images(1500)
+                            p.photo("labo-arrivee")
+                            r["arrivee"] = etat(p)
+                            raise StopIteration
+                raise StopIteration
             if vif:
+                if a.quete == 224:
+                    p.w32(vif + COMPTEUR, compteur(p, vif) | BIT[223])
                 r["compteur"] = [compteur(p, vif)]
-            if vif and not a.court:
+            if vif and not a.court and not a.teleporteur:
                 devant(p, hopkins(p), 14)
                 avancer(p, 7, "hopkins")                      # « Would you come see my father now? »
                 jusque(p, lambda: registre(p, 120) & 2, "demande de Paganini", "paganini")
                 avancer(p, 6, "accepte")
                 r["r120_accepte"] = registre(p, 120)
             if vif and a.court:                               # à la place de Paganini : le bit posé directement
-                p.w32(vif + COMPTEUR, 0x20)
+                p.w32(vif + COMPTEUR, compteur(p, vif) | BIT[a.quete])
+            etage, points = DONNEES[a.quete]
             for f in (int(x) for x in a.etages.split(",")):
                 enligne.aller(p, f, 500)
                 r[f"etage{f}"] = etat(p)
                 p.photo(f"etage{f}")
+                if vif and f == etage != 17 and registre(p, 120) & 2:
+                    r["donnees_en"] = donnees(p, points)
+                if a.teleporteur and f == 10:
+                    r["teleporteur"] = par_teleporteur(p, 17)
+                    r["arrivee"] = etat(p)
+                    raise StopIteration
             r["images_epsilon"] = vider(p)
             p.photo("tour-vide")
             avancer(p, 2, "fin")
             if vif:                                           # données de recherche : objet en (20100, 0), puis le téléporteur
-                if registre(p, 120) & 2:
-                    for x in (20084.0, 20088.0, 20092.0):
-                        aller_a(p, x, 0.0)
-                        B.dc_ecrire(p, enligne.moi(p) + ANGLE, struct.pack("<I", 0x4000))      # vers +x
-                        avancer(p, 10, f"donnees-{int(x)}", 60, 2)
-                        if registre(p, 120) & 4:
-                            break
+                if etage == 17 and registre(p, 120) & 2:
+                    r["donnees_en"] = donnees(p, points)
                 r["r120_donnees"] = registre(p, 120)          # bit 4
                 aller_a(p, 19870.0, 0.0)
                 avancer(p, 3, "depart")
@@ -231,7 +315,7 @@ def jouer(a):
             if vif:
                 devant(p, hopkins(p), 14)
                 if registre(p, 120) & 4:
-                    jusque(p, lambda: compteur(p, vif), "compteur", "retour")
+                    jusque(p, lambda: compteur(p, vif) & BIT[a.quete], "compteur", "retour")
                 avancer(p, 10, "remerciement", 60, 3)
                 r["compteur"].append(compteur(p, vif))
             guichet(p, ["A"] * 6)
@@ -277,6 +361,9 @@ def main():
     ap.add_argument("--ecran", type=int, default=155)
     ap.add_argument("--coeurs", default="8-9")
     ap.add_argument("--touches", default="A,A,A,A,UP,A,A,A,A", help="touches au guichet, dans l'ordre")
+    ap.add_argument("--quete", type=int, default=223, choices=sorted(BIT))
+    ap.add_argument("--teleporteur", action="store_true", help="étage 10 : prend le téléporteur vers la Tour, puis s'arrête")
+    ap.add_argument("--labo", action="store_true", help="prend les téléporteurs du Labo, puis s'arrête")
     ap.add_argument("--menu", action="store_true", help="s'arrête au Labo de la quête")
     ap.add_argument("--etages", default="5,17")
     ap.add_argument("--court", action="store_true", help="sans Paganini ; le compteur est posé directement, pour la sauvegarde")

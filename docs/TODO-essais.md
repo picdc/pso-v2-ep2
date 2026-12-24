@@ -957,8 +957,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 ## Gallon's Shop en ligne (phase 417, doc 517)
 
 - [ ] **AVANT TOUT : copie de la carte mémoire.** Les échanges sont sans retour.
-- [x] Agent, Flycast, serveur local : entrée, sortie, disques, points, mini-jeux, +5 %, +30 %, armes ES, échange de 99 Photon Drops.
+- [x] Agent, Flycast, serveur local : entrée, sortie, disques, points, mini-jeux, +5 %, +30 %, armes ES, échange de 99 Photon Drops, annulation (B).
 - [ ] **Console**, image 23 et quête 9204 ensemble, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Shops », « Gallon's Shop ».
   Entrer par le guichet Transport, acheter un disque, jouer aux deux bornes, voir Hopkins avec des Photon Drops au sac.
-- [ ] Dans la liste du sac, appuyer sur B : le père reprend la parole, rien n'est pris.
 - [ ] Sauvegarder, revenir : points Gallon et record toujours là.

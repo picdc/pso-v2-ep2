@@ -55,6 +55,7 @@ Flycast en ligne, serveur local, image 23, un joueur, sac préparé par l'essai 
 | Arme ES, rang A, Hell | 99 puis 49 ; octet 2 = 0A ; octet 4 = 22 |
 | Échange | 99 puis 0 ; lot reçu ; aucune erreur du serveur |
 | Objet qui n'est pas une arme | refusé, comme au GC |
+| B dans la liste du sac | rien de pris, retour au menu, puis au Labo |
 | Tas libre | 1,24 Mo |
 
 Quêtes de l'image : 267 fichiers identiques entre les images 21, 22 et 23.
@@ -62,7 +63,7 @@ Quêtes de l'image : 267 fichiers identiques entre les images 21, 22 et 23.
 ## 5. Pas vérifié
 
 - Console. TA. Son. Langues autres que l'anglais.
-- Annulation dans la liste du sac (B) : essayée en qemu seulement. Sac plein. Service refusé faute de Photon Drops.
+- Sac plein. Service refusé faute de Photon Drops.
 - Chaque lot un par un : seul le Monomate a été reçu. Les codes viennent des tables du projet.
 - Effet en combat des armes modifiées. Points gardés d'une partie à l'autre.
 - Rang C, cartes de guilde non vides, victoire au chronomètre.

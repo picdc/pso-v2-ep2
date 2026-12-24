@@ -1,7 +1,8 @@
-# 532 — Écrans de titre et de création au style GC : étude (phase 422)
+# 532 — Écrans de titre et de création au style GC (phase 422)
 
-_2026-12-24. Spec : `specs/422-ecrans-gc/spec.md`. Étude seulement : rien n'est porté._
-_Photo : `photos/etude-422-dc-gc.png` (à gauche DC, à droite GC)._
+_2026-12-24. Spec : `specs/422-ecrans-gc/spec.md`. Lots A à D portés ; lot E abandonné._
+_Photos dans `photos/` : `etude-422-dc-gc.png`, `ecrans-422-avant-apres-gc.png`, `titre-422-dreamcast-edition.png`._
+_Les sections 1 à 4 sont l'étude ; le résultat est aux sections 6 à 8._
 
 ## 1. En bref
 
@@ -40,7 +41,7 @@ Taille GC lue dans le DOL. Taille extension : **estimation**, à partir du code 
 | Lot | Contenu | Code GC | Extension, estimation |
 |---|---|---:|---:|
 | A | Titre : fond et logo | 0,5 Ko | 0,3 à 0,5 Ko |
-| B | Titre : cercles magiques et hexagones animés (`TAdTitleGC`, `TAdTitleTexGC`) | 2,3 Ko | 1,5 à 2 Ko |
+| B | Titre : cercles magiques et hexagones animés (80335CB8, 80335EB0 ; `TAdTitleGC` est le titre des menus, lot D) | 2,3 Ko | 1,5 à 2 Ko |
 | C | Création en turquoise : images et couleurs | — | 0,1 à 0,3 Ko |
 | D | Menus d'avant-partie : titre orange, filets, fond | non isolé | 2 à 4 Ko |
 | E | Choix de la classe (`TChCrTag*` et effets) | environ 10,5 Ko | 6 à 8 Ko |
@@ -55,10 +56,55 @@ Pas proposé : le reste des 33 classes `TAd*GC` (partie à plusieurs, réglages 
 - **Ligne légale** : celle du DC. Celle du GC est effacée du fond.
 - **Mots du menu du titre** : ceux du DC (« NEW GAME », « CONTINUE »).
 - **Phase 423** : aucune autre source en froid. Le lot E ne tient donc pas avec A à D.
-- **Lots A à E** : pas encore choisis. Rien n'est codé avant ce choix. Recommandé : A à D.
+- **Lots** : A, B, C et D portés ; E abandonné. Si la marge ne suffit pas, le lot le moins utile est retiré.
+- **Compilation** : on ne touche plus aux options (rien n'est encore essayé sur console).
+- **« DREAMCAST EDITION »** sous « EPISODE I&II », pour distinguer cette version (demande directe de l'utilisateur, 2026-12-24).
 
-## 6. Pas vérifié
+## 6. Ce qui est porté
 
-- Le rendu en VQ.
-- La VRAM et le tas mesurés en jeu : on sait seulement que chaque planche nouvelle serait plus petite que celle qu'elle remplace.
-- Le code GC qui dessine les cercles : repéré, pas encore lu en détail.
+Code : `ext/ecrans422/ecrans422.cpp`, lié avec `ext/carte299`. Images : `tools/dc/ecrans422.py`. Tests : `tests/test_ecrans422.py`.
+Les fichiers du disque gardent leurs noms ; seul leur contenu change.
+
+| Lot | Porté |
+|---|---|
+| A | Fond, logo. Ligne légale du GC effacée ; celle du DC passe dans une place vide de `f256_ad` |
+| B | Cercles : un tour en 900 images, éclat blanc toutes les 300. Éclair qui passe derrière le fond percé d'hexagones |
+| C | `hexback0` à `hexback5`, hexagones et cadres de `y256_cc04`. Aucun code |
+| D | Quadrillage, cercles de code (cinq images), titre orange qui se rejoint en dix images, filets du haut et du bas |
+
+- **Filets** : le moteur `TAdDrawLineCtrl` et son fichier `AdDrawLineTask.prs` existent des deux côtés. Le jeu 3 du DC (13 traits)
+  n'est jamais créé. Il reçoit les jeux 8 et 9 du GC (7 + 6 traits). Même taille de fichier.
+- **Titres** : DC « GAME DIFFICULTY », « SELECT MODE », « SELECT A MEMORY CARD », « OPTIONS » deviennent
+  « SELECT GAME LEVEL », « SELECT GAME MODE », « SELECT MEMORYCARD », « OPTIONS ».
+- **« DREAMCAST EDITION »** : dessiné avec Liberation Serif Bold (licence OFL), au dégradé de « EPISODE I&II », avec sa lueur.
+  Le motif est dans `tools/dc/edition422.txt`. Rien ne vient d'un disque.
+- **Éclat du logo** (particules) : deux mots de données, pour le mettre entre « PHANTASY STAR » et « ONLINE » comme au GC.
+- Restent au DC : le choix de la classe (lot E, abandonné), les cadres et l'emplacement des menus, les boutons.
+
+### Deux pièges
+
+- `njQuadTextureStart` lit le mélange de couleurs. Il faut donc régler l'additif **avant** de l'appeler.
+- Une série de quads doit être fermée (`njQuadTextureEnd`) avant d'en ouvrir une autre. Sinon seule la dernière se voit.
+
+Le test contrôle les deux.
+
+## 7. Mesures (Flycast, image complète)
+
+| | Avant | Après |
+|---|---:|---:|
+| Extension, marge | 8 256 octets | 4 672 octets (coût 3 584) |
+| VRAM des textures, du titre aux options | 3 419 904 octets | 2 500 352 octets (−919 552) |
+| TA, pic sur le titre | 0,030 | 0,030 |
+| TA, pic dans les menus | 0,043 | 0,032 |
+
+- Les textures sont chargées ensemble : la VRAM est la même sur le titre et dans les options.
+- `S256_1ST_TITLE` fait 726 400 octets une fois décompressé. Le tampon du jeu en fait 1 048 576.
+- `CCCONSOLE.PVM` garde sa taille : la VRAM de la création ne change pas.
+- Le code neuf garde l'option habituelle, `-O4`.
+
+## 8. Pas vérifié
+
+- La vraie console.
+- L'écran de la difficulté : non photographié. Il utilise le même code que les autres, avec la première rangée de titres.
+- « NOW DIALING » (connexion) garde le bandeau du DC : ce n'est pas la même classe.
+- Le choix de l'épisode affiche « SELECT GAME MODE » : le DC y met le même titre que pour le mode. Le GC a « SELECT EPISODE ».

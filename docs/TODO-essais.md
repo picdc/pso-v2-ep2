@@ -1014,3 +1014,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : cadence de trois combats chargés, inchangée.
 - [ ] **Console** : guichet, banque, sauvegarde, choix de l'épisode, combinaison d'objets. Tout doit marcher comme avant.
+
+## Écrans de titre, de menus et de création du GC (phase 422, doc 532)
+
+- [x] Agent, Flycast : titre, options, carte mémoire, mode, épisode, création ; VRAM et TA.
+- [ ] **Console** : écran de titre. Les cercles tournent, un éclair passe toutes les dix secondes, « DREAMCAST EDITION » est lisible.
+- [ ] Menus d'avant-partie, puis création d'un personnage : tout s'affiche, les touches marchent comme avant.
+- [ ] Écran de la difficulté : le titre « SELECT GAME LEVEL » est bien placé (non vu par l'agent).

@@ -1876,3 +1876,11 @@ Doc : `docs/dc/533-code-froid.md`. Spec : `specs/423-inline-selectif/spec.md`. B
 - `-cw_inline noauto` sur 15 sources froides : marge 2 816 -> 8 256 octets. Code chaud identique, cadence identique.
 - Essai « tout froid » : marge 56 544, 0,15 % d'images en moins dans Flycast. Choix laissé à l'utilisateur.
 - `_nj_vsync_count_` (8C58C960) avance d'un par image dessinée, pas par trame. Pour la cadence, compter les trames de l'émulateur.
+
+## Phase 422 — Écrans de titre, de menus et de création du GC (2026-12-24)
+
+Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.md`. Code : `ext/ecrans422`, `tools/dc/ecrans422.py`. Test : `tests/test_ecrans422.py`.
+- Titre avec cercles magiques, « EPISODE I&II » et « DREAMCAST EDITION » ; menus d'avant-partie ; création en turquoise. Coût : 3 584 octets, VRAM des textures −919 552 octets.
+- `njQuadTextureStart` lit le mélange de couleurs : le régler avant. Fermer chaque série avant d'en ouvrir une autre, sinon seule la dernière se voit.
+- Les filets des menus sont dans un fichier du disque (`AdDrawLineTask.prs`), même moteur au GC. Le jeu 3 du DC ne sert jamais.
+- `game_mode` : écrire l'écran voulu en 8C42D604 et 1 en 8C42D610 y mène directement (2 titre, 0xA carte mémoire, 0xB mode, 0xC épisode, 0xE connexion).

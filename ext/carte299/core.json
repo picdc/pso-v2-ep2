@@ -1,12 +1,13 @@
 {
   "name": "carte299-core",
-  "comment": "Phase 299 (docs/dc/414-carte-curseur-gc.md) : carte en grand au style GC (titre, aide sur quatre lignes, boussole) et liseré noir du curseur de verrouillage GC (obj_f_blackcarsol), couleurs DC gardées. Textes et modèle GC : carte299_gc.cpp, écrit par tools/dc/carte299.py dans le dossier de travail. Demande ext/ui171 (ext171_compass_anim). Phase 421 (docs/dc/531-cadres-gc.md) : ext/cadre421, fond et plaque des menus, reflet, carte sans bordure, flèche du salon.",
+  "comment": "Phase 299 (docs/dc/414-carte-curseur-gc.md) : carte en grand au style GC (titre, aide sur quatre lignes, boussole) et liseré noir du curseur de verrouillage GC (obj_f_blackcarsol), couleurs DC gardées. Textes et modèle GC : carte299_gc.cpp, écrit par tools/dc/carte299.py dans le dossier de travail. Demande ext/ui171 (ext171_compass_anim). Phase 421 (docs/dc/531-cadres-gc.md) : ext/cadre421, fond et plaque des menus, reflet, carte sans bordure, flèche du salon. Phase 422 (docs/dc/532-ecrans-titre-creation.md) : ext/ecrans422, écran de titre et menus d'avant-partie ; images par tools/dc/ecrans422.py.",
   "base": "8CF80000",
   "limit": "8CFFFC00",
   "stub_at": "8C296D00",
   "sources": [
     "carte299.cpp",
-    "../cadre421/cadre421.cpp"
+    "../cadre421/cadre421.cpp",
+  "../ecrans422/ecrans422.cpp"
   ],
   "hooks": [
     {
@@ -75,7 +76,84 @@
       "expect": "8C2EE3B4",
       "target": "ext299_black_object",
       "comment": "TLobbyArrow_render : grand chevron du GC, dans la couleur du joueur"
-    }
+    },
+  {
+   "kind": "word",
+   "at": "8C03F73C",
+   "expect": "8C03FCBC",
+   "target": "ext422_title_background",
+   "comment": "TAdTitleMenu_render : fond, cercles et logo du GC"
+  },
+  {
+   "kind": "word",
+   "at": "8C2FAF90",
+   "expect": "8C2FAF18",
+   "target": "ext422_title_names",
+   "comment": "écran de titre : liste de textures"
+  },
+  {
+   "kind": "word",
+   "at": "8C328114",
+   "expect": "8C3280B4",
+   "target": "ext422_back_names",
+   "comment": "TAdBack : liste de textures"
+  },
+  {
+   "kind": "word",
+   "at": "8C27DE10",
+   "expect": "8C1989C0",
+   "target": "ext422_back_render",
+   "comment": "TAdBack, vtable : render (quadrillage et cercles de code)"
+  },
+  {
+   "kind": "word",
+   "at": "8C27DEC4",
+   "expect": "8C199DB8",
+   "target": "ext422_ad_title_run",
+   "comment": "TAdTitle, vtable : run_task (filets, arrivée)"
+  },
+  {
+   "kind": "word",
+   "at": "8C27DEC8",
+   "expect": "8C199F98",
+   "target": "ext422_ad_title_render",
+   "comment": "TAdTitle, vtable : render (titre orange)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2FAF94",
+   "expect": "0000000A",
+   "value": "00000015",
+   "comment": "écran de titre : 21 textures"
+  },
+  {
+   "kind": "word",
+   "at": "8C328118",
+   "expect": "00000008",
+   "value": "0000000D",
+   "comment": "TAdBack : 13 textures"
+  },
+  {
+   "kind": "word",
+   "at": "8C328544",
+   "expect": "00000004",
+   "value": "00000002",
+   "comment": "TAdTitle : 2 textures"
+  },
+  {
+   "kind": "word",
+   "at": "8C2FB784",
+   "expect": "3FC00000",
+   "value": "00000000",
+   "comment": "écran de titre : éclat du logo au centre (GC 80335964), x"
+  },
+  {
+   "kind": "word",
+   "at": "8C2FB788",
+   "expect": "3FECCCCD",
+   "value": "40B80000",
+   "comment": "écran de titre : éclat du logo entre PHANTASY STAR et ONLINE, y (5,75 : hauteur 200 à l'écran)"
+  }
   ],
   "proof_functions": [
     {

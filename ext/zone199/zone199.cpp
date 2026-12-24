@@ -53,6 +53,7 @@ PAIR199(ext184a_delbiter) PAIR199(ext184b_recobox) PAIR199(common199) PAIR199(pr
 
 #define VAR_UPPER 19             // 19, 20 : haut ; 21, 22 : bas
 #define VAR_LAST 22
+#define VAR_UPPER_02 28          // haut, carte _02 (phase 339) : quêtes seulement
 #define FREE_EP2 3
 
 #define ROW199(n) { n##_load_assets, n##_release_assets }
@@ -75,7 +76,7 @@ static long seabed_on;
 
 void ext199_area_init(void) {
     long v = ext166_variant();
-    seabed_on = v >= VAR_UPPER && v <= VAR_LAST;
+    seabed_on = (v >= VAR_UPPER && v <= VAR_LAST) || v == VAR_UPPER_02;
     if (!seabed_on) {
         ext193_area_init();
         return;

@@ -1811,3 +1811,10 @@ Doc : `docs/dc/497-guichet-labo.md`. Spec : `specs/337-guichet-labo/spec.md`.
 - Une planche de 16 vignettes dans une place d'une vignette bloque le jeu : chaque image va dans une place de même genre.
 - Forme 2 : 21 → 31 images/s à quatre en combat. Les objets de la salle, tous centrés, n'étaient jamais écartés ; ils sont découpés.
 - Rochers de la forme 2 : vus. Doc 498.
+
+## Phase 339 — Fonds marins hauts, carte _02 (2026-12-24)
+
+- `map_seabed01_02` est la variante 28 de la zone 0x12, pour la quête 224. Doc 499.
+- À quatre, avec les placements de la quête : TA 0,704, tas 492 Ko.
+- Mesurer une carte de quête : forcer la variante ne change pas les placements, choisis au début de la partie.
+- Avant la carte : les pièges des cartes _02 du Temple et du Vaisseau avaient un facteur 0 (doc 462).

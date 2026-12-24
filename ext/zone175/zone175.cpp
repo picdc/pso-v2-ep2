@@ -126,7 +126,7 @@ extern const SeWord175 ext175_se_words[];        // généré par tools/dc/zone1
 #define VAR_ALPHA 9              // 9, 10 : Temple Alpha ; 11, 12 : Temple Beta
 #define VAR_LAST 12
 #define VAR_02 23                // 23, 24 : Temple Alpha et Beta _02 (phase 233)
-#define VAR_NAMES 28             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184) ; 18 : Olga ; 19 à 22 : Fonds marins (199) ; 23 à 26 : _02 (233) ; 27 : Côte de nuit (249)
+#define VAR_NAMES 29             // 13 à 16 : Vaisseau (phase 182, ext/zone182) ; 17 : Tour (184) ; 18 : Olga ; 19 à 22 : Fonds marins (199) ; 23 à 26 : _02 (233) ; 27 : Côte de nuit (249) ; 28 : Fonds marins haut _02 (339)
 #define SE_DOOR 0x4001B          // GC 0x4BF0B, banque 4 de se_temple.mlt
 #define SE_SPACE_DOOR 0x4001D    // GC 0x4004AA0B, banque 4 de se_space.mlt
 
@@ -452,6 +452,7 @@ static const char *const area_names[VAR_NAMES] = {
     "Seabed Upper", "Seabed Upper", "Seabed Lower", "Seabed Lower",          // phase 199
     "Temple Alpha", "Temple Beta", "Spaceship Alpha", "Spaceship Beta",      // phase 233 : cartes _02
     "Seaside at Night",                                                      // phase 249
+    "Seabed Upper",                                                          // phase 339 : carte _02
 };
 
 const char *ext175_area_name(long area) {

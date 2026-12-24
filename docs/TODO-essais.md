@@ -954,3 +954,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, serveur local avec la quête 9223, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Control Tower ». Accepter la
   demande de Hopkins (à droite en entrant), monter la Tour, prendre les données après l'Epsilon, les porter à Hopkins.
 - [ ] Sauvegarder, refaire la quête : Hopkins dit que son père travaille sur un grand projet (le compteur a tenu).
+
+## Fonds marins hauts, carte _02 (phase 339, doc 499)
+
+- [x] Agent, Flycast : carte, portes et monstres avec les placements de la quête 224 (image d'essai).
+- [ ] La carte dans la vraie quête 224, quand elle sera servie : finir l'étage, prendre le téléporteur de la Tour.

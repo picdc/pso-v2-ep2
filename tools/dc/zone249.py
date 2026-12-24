@@ -45,6 +45,7 @@ MAP = ("map_jungle06", "map_jungle06_00")
 VARIANT, LIGHT = 27, 0x22                                 # variante DC ; zone GC de la lumière
 FLOOR, RULE = 0x10, 9                                     # étage de la quête ; étage du jeu libre dont on prend les règles (Côte)
 EXT = EP2 / "ext" / "quest248" / "ext.json"
+SEABED, SEABED_VARIANT, SEABED_LIGHT, SEABED_RULE = ("map_seabed01", "map_seabed01_02"), 28, 0x1C, 10   # phase 339 : quêtes seulement (q224)
 KEY = 0x00C0                                              # TOKeyCave01 (table GC de la zone 0x22, analysis/gc-tables-creation.tsv) ;
                                                           # classe DC de la zone 0x12, modèle dans GSL_VERSUS02 (base des jungles), comme la 199
 NPC_ENEMY = 0x0033                                        # TObjNpcEnemy : deux PNJ de la Côte de nuit, parlants (phase 280)
@@ -57,7 +58,7 @@ def name(n=NUMBER):
 
 
 def rule_floor(old):
-    return lambda floor, var: RULE if var == VARIANT else old(floor, var)
+    return lambda floor, var: {VARIANT: RULE, SEABED_VARIANT: SEABED_RULE}.get(var) or old(floor, var)
 
 
 def quest(rom, mapdir, say):
@@ -126,6 +127,9 @@ def configure(work, gc=None):
     zone154.LIGHT_ZONES = zone154.LIGHT_ZONES + [LIGHT]
     if len(zone154.LIGHT_ZONES) != VARIANT + 1:
         raise SystemExit(f"variante {VARIANT} attendue, {len(zone154.LIGHT_ZONES)} lumières")
+    zone154.EXTRA_MAPS = zone154.EXTRA_MAPS + [SEABED]           # phase 339 (docs/dc/499-seabed-02.md)
+    zone154.LIGHT_ZONES = zone154.LIGHT_ZONES + [SEABED_LIGHT]
+    zone154.STILL_SKY.add(SEABED[1])                             # comme map_seabed01_00 et _01 (phase 199)
     zone154.INCLUDES.append(EXT)
     npc280.configure(zone154, work)
     zone217.RULE_FLOOR = rule_floor(zone217.RULE_FLOOR)

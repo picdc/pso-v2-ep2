@@ -50,7 +50,7 @@ static unsigned long screen_frame, screen_count;
 
 // Zones 0x17 à 0x1D, 0x22 et 0x23 du GC.
 long ext335_green_zone(long v) {
-    return (v >= 0 && v <= 5) || v == 17 || (v >= 19 && v <= 22) || v == 27;
+    return (v >= 0 && v <= 5) || v == 17 || (v >= 19 && v <= 22) || v == 27 || v == 28;
 }
 
 // Après la ressource d'origine dans la liste : remplace ce qu'elle vient de charger. La libération reste la sienne.

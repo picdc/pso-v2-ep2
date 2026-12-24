@@ -1,0 +1,35 @@
+{
+ "name": "quest341",
+ "comment": "Phase 341 (docs/dc/540) : déblocage des quêtes hors ligne 15, 16, 19 et 22 de l'épisode 1, comme au GC.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest341.cpp"
+ ],
+ "proof_functions": [
+  {
+   "proof": "tests/mwshc/units/offline_quest_apply_unlock_rules.cpp",
+   "func": "offline_quest_apply_unlock_rules",
+   "orig": "8C22F250",
+   "label": "ext341_apply_unlock_rules",
+   "edits": [
+    {
+     "find": "// @addr 8C22F250 offline_quest_apply_unlock_rules\n",
+     "replace": "extern \"C\" void ext341_unlock(void);   // phase 341\n// @addr 8C22F250 offline_quest_apply_unlock_rules\n"
+    },
+    {
+     "find": "    if (quest_flag_get(0x8D) && quest_flag_get(0x30))\n        quest_flag_set_or_send(0x94);\n",
+     "replace": "    if (quest_flag_get(0x8D) && quest_flag_get(0x30))\n        quest_flag_set_or_send(0x94);\n    ext341_unlock();\n"
+    }
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "kind": "detour",
+   "at": "8C22F250",
+   "target": "ext341_apply_unlock_rules"
+  }
+ ]
+}

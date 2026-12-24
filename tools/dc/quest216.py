@@ -95,6 +95,19 @@ GC_OPS = {
     0xF934: _op("scroll_text", pushed="LLLLLFBS"), 0xF945: _op("initial_floor", pushed="L"),
     0xF94A: _op("olga_flow_is_dead", "B", writes=[(0, 1)]),
 }
+# Phase 341 (doc 540) : opcodes des quêtes hors ligne de l'épisode 1, présents dans les deux jeux. Noms : gestionnaires du DC
+# (decomp, qop_XX). Formes lues dans les scripts GC et vérifiées sur les 21 quêtes que les deux disques ont en commun.
+GC_OPS.update({
+    0x04: _op("thread", "W"), 0x66: _op("npc_crp", "B"), 0x68: _op("create_pipe", pushed="L"),
+    0x69: _op("p_hpstat", pushed="LL", writes=[("p0", 1)]), 0x6D: _op("p_move", "B"), 0x6E: _op("p_look", pushed="L"),
+    0x79: _op("npc_talk_pl", "B"), 0x7D: _op("op_7d", "B"), 0x81: _op("cam_adj"), 0x8F: _op("col_npcinr", "B"),
+    0x90: _op("switch_on", pushed="L"), 0x91: _op("switch_off", pushed="L"), 0x96: _op("clr_floor_handler", pushed="L"),
+    0x97: _op("col_plinaw", "B"), 0xB7: _op("item_check", "BB", writes=[(1, 1)]), 0xB8: _op("setevt", pushed="L"),
+    0xC1: _op("npc_text", pushed="LS"), 0xC2: _op("npc_chkwarp"), 0xC4: _op("map_designate", "B"),
+    0xCE: _op("npc_crptalk_id", "B"), 0xCF: _op("npc_lang_clean"), 0xD4: _op("start_battlebgm"),
+    0xD8: _op("set_eventflag", pushed="LL"), 0xDB: _op("set_returncity"),
+    0xF883: _op("get_player_proximity", "BB", writes=[(1, 1)]),
+})
 # Phase 248 (doc 363) : opcodes de q201 « Dream Messenger » (Côte de nuit). Arguments en ligne : décodeurs de la table GC 804C6E78 ;
 # arguments empilés : ceux de l'opcode du DC de même numéro.
 GC_OPS.update({
@@ -312,7 +325,8 @@ REPLACED[0x07] = "va_call : let (copie), leti r1..rn, call"
 REPLACED[0x06] = "va_end : let (remise de r1..rn)"
 # Opcodes à registre de base : B au GC, « L L » au DC dont le gestionnaire ne lit que le premier (qop_A8_pl_walk, qop_C0_particle,
 # qop_CD_particle_id, qop_87_pos_pipe : un seul paramètre, l'indice du registre ; quest_opcodes.cpp de decomp).
-REG_LL = {0x7C: "npc_talk_pl", 0x7F: "npc_crptalk", 0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe", 0x84: "cam_pan"}
+REG_LL = {0x66: "npc_crp", 0x6D: "p_move", 0x7D: "op_7d", 0xCE: "npc_crptalk_id",          # phase 341
+          0x7C: "npc_talk_pl", 0x7F: "npc_crptalk", 0xA8: "pl_walk", 0xC0: "particle", 0xCD: "particle_id", 0x87: "pos_pipe", 0x84: "cam_pan"}
 # Défauts d'origine relevés à la main (phase 217), par numéro de quête :
 # - REG_HINTS : registre empilé sans leti dans son bloc, posé plusieurs fois ailleurs. 6-4 (429), 0x2641 : r115 est
 #   l'interrupteur 0x73 posé au début (la 5-4, même passage, l'écrit juste avant) ;
@@ -321,7 +335,8 @@ REG_LL = {0x7C: "npc_talk_pl", 0x7F: "npc_crptalk", 0xA8: "pl_walk", 0xC0: "part
 # - LABEL_ADD : étiquette visée mais absente de la table (phase 218). 7-2 (432) : set_qt_success vise 0x14, qui n'existe pas ;
 #   la récompense (switch_call r252 des méseta, comme 0x14 dans 7-1 et 7-3) est à 0x00ED, sans étiquette.
 REG_HINTS = {429: {115: 0x73}}
-LABEL_FIXES = {423: {0x8A9: 0x84F}}
+LABEL_FIXES = {423: {0x8A9: 0x84F},
+               16: {255: 1}}     # phase 341 : « si r253 = 1 », jamais posé ; étiquette 255 absente -> 1 (ret)
 LABEL_ADD = {432: {0x14: 0x00ED}}
 # Clés de la jungle (phase 218). Au GC, le grand bouton (TOKeyJungleMain, param4 k = 0..2) pose le drapeau de quête 0x46 + k ;
 # au DC (phase 163) il pose l'interrupteur KEY_SWITCH + k de son étage, sans rien écrire dans la sauvegarde. KEYS : numéro de
@@ -424,7 +439,7 @@ def decode(q):
     q.data = {}
     try:
         return decode_linear(q, q.code, 0, len(q.code))
-    except Refus:
+    except (Refus, IndexError, struct.error):            # le dernier bloc peut être une donnée (q22 de l'épisode 1)
         pass
     starts = sorted({o for o in q.labels if o != 0xFFFFFFFF} | {0, len(q.code)})
     out = []
@@ -445,15 +460,35 @@ def decode(q):
         out = [x for x in out if not a <= x[0] < ends[a]]
         q.data[a] = bytes(q.code[a:ends[a]])
     # Phase 323 (q222) : textes des répliques (F8DC) et fiches de PNJ (F841) : des données, même décodées par hasard.
+    named = tables                                       # données désignées par une instruction : leur forme n'est pas à prouver
     tables = {q.labels[a[-1]] for _at, op, a in out if op in (0xF8DC, 0xF841) and a[-1] < len(q.labels)}
     for a in sorted(tables & {x for x, _o, _y in out}):
         out = [x for x in out if not a <= x[0] < ends[a]]
         q.data[a] = bytes(q.code[a:ends[a]])
+    for a, b in sorted(q.data.items()):
+        if a not in named | tables and data_kind(b) is None:
+            raise Refus(f"bloc {a:#06x} ({len(b)} octets) : opcode inconnu, et ni du code connu, ni une donnée reconnue")
     starts = {a for a, _o, _x in out} | set(q.data)
     bad = [i for i, o in enumerate(q.labels) if o != 0xFFFFFFFF and o not in starts]
     if bad:
         raise Refus(f"étiquettes hors d'une instruction : {bad[:8]}")
     return out
+
+
+def data_kind(b):
+    """Forme d'un bloc recopié tel quel : « fiche » (PNJ), « texte », « flottants », ou None. Phase 341 (doc 540) : avant, un bloc de
+    code à opcode inconnu passait pour une donnée, sans refus."""
+    name = b.split(b"\0")[0]
+    if len(b) in (80, 84) and 0 < len(name) < 16 and all(0x20 <= c < 0x7F for c in name) and not any(b[len(name):16]):
+        return "fiche"
+    if len(b) < 256 and name and not any(b[len(name):]) and all(0x20 <= c < 0x7F or c == 0x0A for c in name):
+        return "texte"
+    n = len(b) // 4
+    v = struct.unpack_from(f"<{n}f", b)
+    # points de caméra : presque tout est un nombre de taille courante (quelques entiers ou zéros se mêlent aux flottants)
+    if n >= 8 and sum(x == 0 or 1e-3 < abs(x) < 1e5 for x in v) >= 0.9 * n:
+        return "flottants"
+    return None
 
 
 def decode_linear(q, code, pc, end, check_labels=True):
@@ -801,6 +836,9 @@ def translate(q, dc_formats, end_flag=None):
         elif fix and op in (0x28, 0x29) and args[0] in fix:
             args = [fix[args[0]]]
             t.note("remplacés", "étiquette absente réparée")
+        elif fix and 0x2C <= op <= 0x3F and args[2] in fix:
+            args = [args[0], args[1], fix[args[2]]]
+            t.note("remplacés", "étiquette absente réparée")
         w = written(op, args, pend)
         if op == 0x09 and at in floors and args[1] in fmap:
             args = [args[0], fmap[args[1]]]
@@ -1038,6 +1076,18 @@ def translate(q, dc_formats, end_flag=None):
                     block[(args[0] + k) & 0xFF] = new[k]
                     t.note("remplacés", "objet GC -> DC (octet)")
             t.emit(0xB4, *args)
+            t.note("traduits", name)
+        elif op in (0xB6, 0xB7) and ITEMS is not None and None not in [block.get((args[0] + k) & 0xFF) for k in range(3)]:
+            data = [block[(args[0] + k) & 0xFF] & 0xFF for k in range(3)]      # phase 341 : objet cherché ou retiré, GC -> DC
+            new = ITEMS(bytes(data) + bytes(9))
+            if new is None:
+                raise Refus(f"{name} à {at:#06x} : {bytes(data).hex()} absent du DC")
+            for k in range(3):
+                if new[k] != data[k]:
+                    t.emit(0x09, (args[0] + k) & 0xFF, new[k])
+                    block[(args[0] + k) & 0xFF] = new[k]
+                    t.note("remplacés", "objet GC -> DC (octet)")
+            t.emit(op, *args)
             t.note("traduits", name)
         elif op == 0x6A and len(pend) == 2 and pend[0][0] in "BL" and pend[1][0] == "R" and not (
                 pend[1][1] in block or pend[1][1] in glob):

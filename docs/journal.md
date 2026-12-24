@@ -1790,3 +1790,10 @@ Doc : `docs/dc/516-compteurs-east-tower.md`. Spec : `specs/416-compteurs-q223/sp
 - Première quête servie par newserv à la V2.5 : numéro 9223, hors de l'image. Le guichet en ligne du Labo la propose et la lance.
 - Fin de la Tour : le script attend un joueur **qui court** (`get_player_state` = 3) après la mort de l'Epsilon. C'est ainsi au GC.
 - `$qcall` de newserv (commande AB) déconnecte un client Dreamcast : ne pas s'en servir.
+
+## Phase 417 — Gallon's Shop en ligne (2026-12-24)
+
+Doc : `docs/dc/517-boutique-gallon.md`. Spec : `specs/417-boutique-gallon/spec.md`. Test : `tests/test_quest417.py`, `tests/jeu/boutique417.py`.
+- q204 servie par newserv sous le numéro 9204. Six opcodes neufs, F8E3 à F8E7 et F8E9 (`ext/quest417`).
+- Au DC, `item_delete2` (B6) n'agit qu'à l'image suivante : un script qui supprime « jusqu'à -1 » sans pause inonde le serveur et perd la connexion.
+- Le Ver.2 n'a pas d'objet emballé : service d'emballage retiré des menus.

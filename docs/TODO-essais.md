@@ -1037,3 +1037,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : écran de titre. Les cercles tournent, un éclair passe toutes les dix secondes, « DREAMCAST EDITION » est lisible.
 - [ ] Menus d'avant-partie, puis création d'un personnage : tout s'affiche, les touches marchent comme avant.
 - [ ] Écran de la difficulté : le titre « SELECT GAME LEVEL » est bien placé (non vu par l'agent).
+
+## Les trous du deuxième test global (phase 426, doc 536)
+
+- [x] Agent, Flycast : q201 hors ligne jusqu'à la récompense ; conversion de sauvegarde et banque de 200 ; partie en ligne Ep2.
+- [ ] **Console** : « Dream Messenger » hors ligne. Les 15 minutes suffisent-elles en jouant vraiment ?
+- [ ] **Console**, carte copiée d'abord : déposer et retirer un objet à la banque, éteindre, rallumer, tout est là.

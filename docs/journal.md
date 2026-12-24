@@ -1908,3 +1908,10 @@ Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.m
 - `njQuadTextureStart` lit le mélange de couleurs : le régler avant. Fermer chaque série avant d'en ouvrir une autre, sinon seule la dernière se voit.
 - Les filets des menus sont dans un fichier du disque (`AdDrawLineTask.prs`), même moteur au GC. Le jeu 3 du DC ne sert jamais.
 - `game_mode` : écrire l'écran voulu en 8C42D604 et 1 en 8C42D610 y mène directement (2 titre, 0xA carte mémoire, 0xB mode, 0xC épisode, 0xE connexion).
+
+## Phase 426 — Les trous du deuxième test global (2026-12-24)
+
+Doc : `docs/dc/536-trous-test-global.md`. Spec : `specs/426-trous-392/spec.md`. Aucun code de jeu.
+- q201 hors ligne jouée jusqu'aux 1 000 Meseta (`tests/jeu/reve426.py`). Sauvegarde : conversion et banque de 200 objets relues. En ligne Ep2 : bon.
+- Une zone de quête (`TObjQuestCol`) ne se déclenche qu'à l'entrée : un robot immobile dedans attend pour rien.
+- Les positions des déclencheurs se lisent sur les objets vivants, pas dans le `.dat`.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Phase 390 (docs/dc/480-test-global-dc-gc.md) : une quête hors ligne de l'épisode 2, prise au guichet du Labo (Flycast).
 
-  python3 -I tests/jeu/quete390.py --sortie DIR [--gdi DISC.gdi] [--ecran 152] [--liste 8] [--nup N] [--etage F:V] [--duree 30]
+  python3 -I tests/jeu/quete390.py --sortie DIR [--gdi DISC.gdi] [--ecran 152] [--liste] [--quete event201] [--etage F:V] [--duree 30]
 
 Ville de l'épisode 2 (Labo), personnage posé devant le guichet (objet « Cloakroom », comme cameras305.py), A pour parler.
---liste N : N photos de la liste en montant d'une ligne à chaque fois, puis rien d'autre. Sinon : NUP fois UP dans la liste,
+Phase 426 : le guichet ouvre d'abord « Quests / Recruit a partner » (phase 405) ; la quête est choisie par son nom de fichier dans le menu de
+l'image, à son rang parmi les entrées visibles. --liste : photo de la liste, puis rien d'autre. Sinon
 la quête est acceptée, le Labo de la quête se charge, puis l'étage F (variante V) comme un téléporteur (AreaDispatch) ;
 vidéo de --duree secondes à vitesse normale, le joueur marchant (PV gardés), photos, relevés (étage, ennemis, objets, tas).
 Écran :151 à :159 ; console de la phase 390 (scratch/p390/console). Rien n'est écrit sur le disque."""
@@ -34,13 +35,37 @@ def entites(p):
     return [o for o in (p.r32(B.DC_ENTITES + 4 * k) for k in range(min(p.r32(B.DC_NB), 600))) if 0x8C010000 <= o < 0x8D000000]
 
 
+def prendre(p, image, quete, photo, liste=False):
+    """Au guichet du Labo ou de la guilde, hors ligne : ouvre la liste, choisit « quete », l'accepte, attend la ville de la quête."""
+    import quete341 as Q                                      # il importe ce fichier
+    Q.devant(p, Q.cherche(p, "Cloakroom"))
+    photo("q0-guichet")
+    for _ in range(4):                                        # bienvenue, « Quests », conseil, liste
+        p.bouton("A", apres=90)
+    for _ in range([x for x, v in Q.menu(image) if v < 0 or Q.lit(p, v)].index(quete)):
+        p.bouton("DOWN", apres=12)
+    p.images(90)
+    photo("q1-liste")
+    if liste:
+        raise pilote.Panne("liste seulement")
+    for k in range(4):
+        p.bouton("A", apres=90)
+        photo(f"q2-offre-{k}")
+    for _ in range(80):
+        p.images(60)
+        if p.r32(EN_QUETE) and p.r32(visite.MODE + 16) == 0 and p.r32(visite.JOUEUR):
+            p.images(300)
+            return
+    raise pilote.Panne("la quête ne démarre pas")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sortie", required=True)
     ap.add_argument("--gdi", default=str(T.P390 / "gdi/disc.gdi/disc.gdi"))
     ap.add_argument("--ecran", type=int, default=152)
-    ap.add_argument("--liste", type=int, default=0)
-    ap.add_argument("--nup", type=int, default=1)
+    ap.add_argument("--liste", action="store_true")
+    ap.add_argument("--quete", default="event201", help="nom du menu de l'image (QTOFFTITLELIST) : event201, labo421, quest16...")
     ap.add_argument("--etage", default="16:27")
     ap.add_argument("--duree", type=int, default=30)
     a = ap.parse_args()
@@ -61,38 +86,7 @@ def main():
             p.accelerer()
             B.dc_menu(p, visite, 2)
             p.images(120)
-            g = next(o for o in entites(p) if "Cloakroom" in nom(p, o))
-            x, y, z = struct.unpack("<3f", p.lire(g + B.DC["pos"], 12))
-            an = p.r32(g + 0x64)
-            t = an * math.pi / 0x8000
-            j = p.r32(visite.JOUEUR)
-            B.dc_ecrire(p, j + B.DC["pos"], struct.pack("<3f", x + 22 * math.sin(t), y, z + 22 * math.cos(t)))
-            B.dc_ecrire(p, j + B.DC["angle"], struct.pack("<I", (an + 0x8000) & 0xFFFF))
-            p.images(60)
-            photo("q0-guichet")
-            p.bouton("A", apres=90)
-            for _ in range(2):
-                p.bouton("A", apres=60)
-            photo("q1-liste")
-            if a.liste:
-                for k in range(a.liste):
-                    p.bouton("UP", apres=20)
-                    photo(f"q1-liste-{k + 1}")
-                raise pilote.Panne("liste seulement")
-            for _ in range(a.nup):
-                p.bouton("UP", apres=20)
-            photo("q2-choix")
-            p.bouton("A", apres=60)
-            photo("q3-offre")
-            p.bouton("A", apres=60)
-            photo("q4-acceptee")
-            for _ in range(4):
-                p.bouton("A", apres=60)
-            for _ in range(60):
-                p.images(60)
-                if p.r32(visite.MODE + 16) == 0 and p.r32(visite.JOUEUR):
-                    break
-            p.images(300)
+            prendre(p, a.gdi, a.quete, photo, a.liste)
             res["en_quete"] = p.r32(EN_QUETE)
             photo("q5-labo-quete")
             f, v = (int(x) for x in a.etage.split(":"))

@@ -1,12 +1,14 @@
 """Phase 296 : conversion de PSO______SYS en PSO_V25__SYS, dans Flycast (docs/dc/411-sauvegarde-socle.md).
 
-  python3 -I tests/jeu/sauve296.py GDI VMU NOM [--ecran 151] [--carte ext.map] [--pleine --vmu2 A2.bin]
+  python3 -I tests/jeu/sauve296.py GDI VMU NOM [--ecran 151] [--carte ext.map] [--pleine --vmu2 A2.bin] [--banque]
 
 VMU : carte de test (jamais celle de l'utilisateur) avec un ancien PSO______SYS écrit sur la console d'essai.
 1. CONTINUE, jusqu'en ville hors ligne : la conversion a lieu après l'écran d'enregistrement (mot 8C03FA30) ; puis une sauvegarde (tâche de fond,
    état 3, celui de la sauvegarde du jeu). Fin : PSO______SYS identique à l'octet, PSO_V25__SYS de 20 blocs, bloc
    d'extension scellé et marqué « converti ».
 2. Nouvelle partie sur la carte obtenue : même personnage en ville, bloc relu tel quel.
+--banque (phase 426) : 200 armes différentes mises en banque avant la sauvegarde (60 dans la fiche, 140 dans le bloc) ; relues pareilles
+dans les deux fichiers et après le rechargement. Demande --carte.
 --pleine : A1 et A2 n'ont que 19 blocs libres ; rien ne doit être écrit ; photos e0 à e3 (attendu : écran de place,
 TAdVmuSpace). Si A2 a la place, le jeu passe de lui-même au choix de carte (TAdVmuSpace ne s'arrête pas).
 Les cartes produites restent dans le dossier des parties (hors dépôt)."""
@@ -18,11 +20,13 @@ import struct
 import sys
 import zlib
 
-import visite
-from pilote import Panne, Partie
-from vmu import BLOC, FIN, LIBRE, Carte
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import banc_gc_dc  # noqa: E402
+import visite  # noqa: E402
+from pilote import Panne, Partie  # noqa: E402
+from vmu import BLOC, FIN, LIBRE, Carte  # noqa: E402
 
-PART1, TACHE = 0x8C4EC4E0, 0x8C4EC5EC                 # char_file_part1 ; vmu_file_task_state
+PART1, PART2, TACHE = 0x8C4EC4E0, 0x8C4EC4E4, 0x8C4EC5EC                 # char_file_part1 ; vmu_file_task_state
 LU, IMAGE, EXT_T = 0x280, 0x16FC, 0xE84
 ANCIEN, NOUVEAU = "PSO______SYS", "PSO_V25__SYS"
 
@@ -55,7 +59,26 @@ def vivant(p, carte):
     return p.lire(a, EXT_T)
 
 
-def partie(gdi, vmu, nom, ecran, carte, sauver=True, vmu2=None):
+def objets_banque(n=200):
+    """200 armes, toutes différentes : genre, numéro, nombre de coups, pourcentages."""
+    return [struct.pack("<12BI4BHH", 0, 1 + k % 12, k // 12 % 5, k % 4, 0, 0, 1, k % 100, 2, 1 + k // 4, 0, 0, 0x00A00000 + k, 0, 0, 0, 0, 1, 1)
+            for k in range(n)]
+
+
+def banque(p, carte, mettre=None):
+    """[entrées] de la banque en mémoire : 60 dans la fiche (partie 2, +0x244), le reste dans le bloc vivant. mettre : les écrit d'abord."""
+    f = p.r32(PART2) + 0x244
+    v = next(int(x.split()[0], 16) for x in pathlib.Path(carte).read_text().splitlines() if x.split()[1:2] == ["_ext296_vif"])
+    if mettre:
+        banc_gc_dc.dc_ecrire(p, f, struct.pack("<I", len(mettre)))
+        banc_gc_dc.dc_ecrire(p, f + 8, b"".join(mettre[:60]))
+        banc_gc_dc.dc_ecrire(p, v + 0x10, struct.pack("<I", len(mettre)) + b"".join(mettre[60:]))
+    b = p.lire(f + 8, 60 * 0x18) + p.lire(v + 0x14, 140 * 0x18)
+    return [b[i:i + 0x18] for i in range(0, len(b), 0x18) if b[i + 0x16]]
+
+
+def partie(gdi, vmu, nom, ecran, carte, sauver=True, vmu2=None, garder=None):
+    """garder : entrées mises en banque avant la sauvegarde ; r["banque"] : celles qui sont en mémoire à la fin."""
     r = {}
     with Partie(gdi, nom, ecran, "0-3", vmu=vmu, vmu2=vmu2) as p:
         try:
@@ -63,6 +86,10 @@ def partie(gdi, vmu, nom, ecran, carte, sauver=True, vmu2=None):
             r["fiche"] = fiche(p)
             r["vivant"] = (v := vivant(p, carte)) and dict(drapeaux=struct.unpack_from("<I", v, 0xC)[0], materiaux=list(v[0xD34:0xD3C]))
             p.photo("ville")
+            if garder:
+                if banque(p, carte, garder if sauver else None) != garder:
+                    raise Panne("banque : pas les 200 objets attendus")
+                r["banque"] = len(garder)
             if sauver:
                 p.w32(TACHE, 3)                          # sauvegarde par la tâche de fond (char_file_store_local_player, 4, 5, 6)
                 for _ in range(100):
@@ -118,6 +145,7 @@ def main():
     ap.add_argument("--ecran", type=int, default=151)
     ap.add_argument("--carte", help="ext.map de la construction (bloc vivant)")
     ap.add_argument("--pleine", action="store_true")
+    ap.add_argument("--banque", action="store_true")
     ap.add_argument("--vmu2", help="--pleine : carte A2 de départ (sans fichier PSO), remplie à 19 blocs libres")
     a = ap.parse_args()
     if not 151 <= a.ecran <= 159:
@@ -134,7 +162,7 @@ def main():
         out["libres_avant"] = 19
         r1, s1 = ecrans(a.gdi, vmu, vmu2, a.nom + "-1", a.ecran)
     else:
-        r1, s1 = partie(a.gdi, vmu, a.nom + "-1", a.ecran, a.carte)
+        r1, s1 = partie(a.gdi, vmu, a.nom + "-1", a.ecran, a.carte, garder=objets_banque() if a.banque else None)
     apres = Carte(s1.read_bytes())
     out["essai1"] = r1
     out["fichiers"] = {n: v[1] for n, v in apres.fichiers().items()}
@@ -155,7 +183,7 @@ def main():
                                commentaire=f[:16].decode("latin-1"))
             if out["bloc"]["drapeaux"] != 1:
                 fautes.append(f"drapeaux du bloc {out['bloc']['drapeaux']}, attendu 1 (converti)")
-            r2, s2 = partie(a.gdi, s1, a.nom + "-2", a.ecran, a.carte, sauver=False)
+            r2, s2 = partie(a.gdi, s1, a.nom + "-2", a.ecran, a.carte, sauver=False, garder=objets_banque() if a.banque else None)
             out["essai2"] = r2
             fin = Carte(s2.read_bytes())
             out["ancien_intact_2"] = fin.lire(ANCIEN) == ancien

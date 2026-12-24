@@ -1895,3 +1895,8 @@ Doc : `docs/dc/482-test-global-2.md`. Spec : `specs/392-test-global/spec.md`. De
 - TA à quatre : Jungle Est 0,942 (sous 0,961), tout le reste sous 0,9. Tas : 207 Ko au plus bas. Extension : 8CFFA4C0.
 - Rendu des deux émulateurs sur la carte graphique (VirtualGL). Photos et film : `photos/test-global-392/`.
 - Outils de test : `tests/jeu/tour392.py`, `tests/jeu/lancer392.py`.
+
+## Phase 424 — Gallon's Shop : le lot de l'échange (2026-12-24)
+
+Doc : `docs/dc/534-gallon-echange.md`. Le jeu était bon : l'essai de la 392 lisait le sac pendant que les Photon Drops partaient, un par image.
+Trois échanges rejoués : 99 → 0, BLUE BARRIER, Heart Key et Monofluid reçus. `boutique417.py --lot` attend le lot et le contrôle.

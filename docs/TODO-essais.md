@@ -962,6 +962,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, image 23 et quête 9204 ensemble, partie « Ver.2 Episode 2 » seul : guichet du Labo, « Shops », « Gallon's Shop ».
   Entrer par le guichet Transport, acheter un disque, jouer aux deux bornes, voir Hopkins avec des Photon Drops au sac.
 - [ ] Sauvegarder, revenir : points Gallon et record toujours là.
+- [x] Agent, Flycast (phase 424, doc 534) : échange de 99 Photon Drops, lot reçu dans le sac, trois fois.
+- [ ] Échange chez le père de Hopkins : attendre la fin (environ trois secondes), le lot est dans le sac.
 
 ## Fonds marins hauts, carte _02 (phase 339, doc 499)
 

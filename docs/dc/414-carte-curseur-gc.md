@@ -53,7 +53,7 @@ Faits (lecture du DOL et des preuves DC) :
   - curseur principal (8013B7E8) : pour chacune des trois pièces, seulement à pleine opacité (alpha > 0,99999) ;
   - marque des cibles secondaires (8013DA5C) : toujours.
 - Sa texture GC (`f008_white_npr01`, 8 × 8) est blanche et opaque : retirée, avec les UV (bande 65 -> 64).
-- Flèche du lobby : le GC dessine le modèle noir ; pas portée (hors verrouillage, en ligne seulement).
+- Flèche du lobby : le GC dessine ce même modèle, seul et dans la couleur du joueur. Portée à la phase 421 (doc 531).
 
 Portage :
 - Modèle noir converti à la construction (`tools/convert/nj.py`), écrit en C dans le dossier de travail

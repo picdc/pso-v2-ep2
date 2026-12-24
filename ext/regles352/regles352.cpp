@@ -57,8 +57,8 @@ float ext352_distance_loss(void *attacker) {
 // Zones de l'épisode 2 : une seule zone (0x12) ici, 18 sur GC (0x12 à 0x23). Facteur selon la variante de carte.
 static float ext352_trap_ep2(long v) {
     if (v <= 5) return 1.3f;                        // Montagne, Jungle, Côte
-    if (v >= 9 && v <= 12) return 1.0f;             // Temple
-    if (v >= 13 && v <= 16) return 1.15f;           // Vaisseau
+    if (v >= 9 && v <= 12 || v == 23 || v == 24) return 1.0f;       // Temple ; 23, 24 : cartes _02 (quêtes)
+    if (v >= 13 && v <= 16 || v == 25 || v == 26) return 1.15f;     // Vaisseau ; 25, 26 : cartes _02
     if (v == 17 || v >= 19 && v <= 22 || v == 27) return 1.45f;   // Tour, Fonds marins, Côte de nuit
     return 0.0f;                                    // arènes, Labo
 }

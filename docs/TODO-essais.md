@@ -806,6 +806,7 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
 - [ ] Règle 11 : Jellen et Zalure lancés sur un monstre.
 - [ ] Règle 13 : tirs de loin d'un Hunter et d'un Ranger.
 - [ ] Règle 14 : piège posé par un androïde, vraie explosion sur un monstre de l'épisode 2.
+- [ ] La même chose dans les quêtes 5-3 (Temple) et 6-3 (Vaisseau) : les pièges n'y faisaient aucun dégât avant le 2026-12-24.
 
 ## Zone de paramètres du TA (phase 316, doc 436)
 

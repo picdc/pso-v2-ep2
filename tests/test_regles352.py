@@ -2,12 +2,13 @@
 import struct
 import unittest
 
-from common import REPO
+from common import REPO, tool
 from test_code_machine import USER, Script, needs_build
 from test_regles25x import Base, src
 from test_regles28x import machine, s16
 from test_regles350 import DIFF, ONLINE, bits
 
+DOL = REPO / "disc" / "extract" / "files" / "PsoV3.dol"
 BLOC = 0x8C2B7D40
 SEQ, NEXT, AREA, VARIATION = 0x8C01C25C, 0x8C038194, 0x8C032B10, 0x8C45C908
 A, T, STATS, ATK, RES, SPH, VT, CODE = (USER + 0x1000 * k for k in range(1, 9))
@@ -116,6 +117,18 @@ class Combat(unittest.TestCase):
                 self.assertAlmostEqual(self.trap(1, area, var, level), 1400 * zone * (0.1 + 0.01 * level), delta=0.1)
         self.assertEqual(self.trap(0, 1, 0, 199), 1234.0)
         self.assertEqual(self.trap(1, 1, 0, 199, online=1), 1234.0)
+
+    @unittest.skipUnless(DOL.exists(), "disque GC absent")
+    def test_piege_zones_gc(self):
+        """Chaque variante de carte de l'épisode 2 prend le facteur de sa zone dans la table du GC (80441F90)."""
+        d = DOL.read_bytes()
+        h = struct.unpack(">54I", d[:0xD8])
+        at = next(h[i] + 0x80441F90 - h[18 + i] for i in range(18) if h[36 + i] and h[18 + i] <= 0x80441F90 < h[18 + i] + h[36 + i])
+        gc = struct.unpack_from(">36f", d, at)
+        zones = {v: z for (z, _gv), (dz, v) in tool("quest216").GC_AREAS.items() if dz == 0x12}
+        self.assertEqual(set(zones), set(range(max(zones) + 1)))
+        for v, z in sorted(zones.items()):
+            self.assertAlmostEqual(self.trap(1, 0x12, v, 100), 1400 * gc[z] * 1.1, delta=0.1, msg=f"variante {v}, zone {z:#x}")
 
     def test_jellen(self):
         """8C047288 et 8C0473EC : Jellen et Zalure, puissance 29 : -47,7 % (GC) ou -39 % (Ver.2)."""

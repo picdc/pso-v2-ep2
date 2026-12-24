@@ -1832,3 +1832,10 @@ Doc : `docs/dc/518-tour-ouest.md`. Spec : `specs/418-tour-ouest/spec.md`. Test :
 - q224 servie par newserv sous le numéro 9224, sur la carte de la phase 339. Aucun opcode neuf.
 - Hopkins exige The East Tower finie. Les deux tours ouvrent tous les services de son père dans Gallon's Shop.
 - Les objets de carte ne sont pas dans la table des entités : les chercher dans l'arbre des tâches (`tour416.taches`).
+
+## Phase 419 — SEALED J-SWORD se descelle (2026-12-24)
+
+Doc : `docs/dc/519-descellement.md`. Spec : `specs/419-descellement/spec.md`. Test : `tests/test_descelle419.py`, `tests/jeu/descelle419.py`.
+- 23 000 victimes, puis « Use » : TSUMIKIRI J-SWORD. Compteur dans les octets du troisième attribut, comme au GC et dans newserv.
+- La sauvegarde n'était pas l'obstacle : ces octets sont déjà gardés partout. L'ancien avis « non en ligne » (doc 20) tombe.
+- Une épée qui a déjà trois attributs les garde et ne compte pas.

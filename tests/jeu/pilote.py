@@ -1,11 +1,13 @@
 """Flycast piloté sur un écran virtuel (phase 160, lot 9). Rien ne s'affiche sur le bureau.
 
 Chaque Partie a son dossier (réglages, cartes mémoire, états), son écran Xvfb et ses processus ; elle n'arrête que les
-siens. Flycast tourne sans aucun réseau (espace réseau vide) : « Enable = no » ne suffit pas, son modem émulé se
+siens. Écran et dossier sont pris de façon sûre (phase 425) : deux suites en parallèle ne se gênent pas. Flycast tourne sans aucun réseau (espace réseau vide) : « Enable = no » ne suffit pas, son modem émulé se
 connecte par Internet (DCNet) à un vrai serveur. Les ordres passent par le Lua intégré à Flycast (flycast.lua), exécutés entre deux images du jeu."""
+import fcntl
 import os
 import pathlib
 import re
+import select
 import shutil
 import signal
 import struct
@@ -50,12 +52,64 @@ class Panne(Exception):
     """Flycast s'est arrêté ou ne répond plus."""
 
 
+ECRANS = range(100, 140)                             # écrans pris d'office (ecran=None) : ni bureau, ni :93-:99, ni :141-:159
+VERROUS, OUVERTES = {}, set()                        # dossiers de partie tenus par ce processus ; ceux qui servent en ce moment
+
+
+def ouvrir_ecran(ecran=None):
+    """(numéro, processus Xvfb). ecran=None : premier libre d'ECRANS. C'est Xvfb qui prend l'écran, d'un coup, et qui dit quand il est
+    prêt (-displayfd) : regarder /tmp/.X11-unix avant de le lancer laisserait deux essais choisir le même."""
+    for n in ECRANS if ecran is None else [ecran]:
+        r, w = os.pipe()
+        x = subprocess.Popen(["Xvfb", f":{n}", "-displayfd", str(w), "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, pass_fds=[w])
+        os.close(w)
+        pret = bool(select.select([r], [], [], 30)[0]) and os.read(r, 16).strip() == str(n).encode()
+        os.close(r)
+        if pret:
+            return n, x
+        x.terminate()
+        x.wait()
+    raise Panne("aucun écran libre" if ecran is None else f"écran :{ecran} déjà pris")
+
+
+def prendre_dossier(nom, autre=False):
+    """Dossier de partie, verrouillé jusqu'à la fin de ce processus (on relit ses fichiers après la partie). S'il sert déjà :
+    Panne, ou nom~2, nom~3… avec autre=True."""
+    racine = F / "parties"
+    (racine / ".verrous").mkdir(parents=True, exist_ok=True)
+    for k in range(1, 100 if autre else 2):
+        d = racine / (nom if k == 1 else f"{nom}~{k}")
+        if d in OUVERTES:
+            continue
+        if d not in VERROUS:
+            f = open(racine / ".verrous" / d.name, "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.close()
+                continue
+            VERROUS[d] = f
+        OUVERTES.add(d)
+        return d
+    raise Panne(f"partie « {nom} » déjà en cours")
+
+
 class Partie:
-    def __init__(self, gdi, nom, ecran=92, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None, vmu2=None):
-        """chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console.
+    def __init__(self, gdi, nom, ecran=None, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None, vmu2=None):
+        """ecran : numéro voulu (Panne s'il est pris), ou None : un écran libre, et un autre nom si la partie « nom » tourne déjà.
+        chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console.
         vmu, vmu2 : cartes A1 et A2 à la place de celles de la console d'essai."""
         base = BASES[console or (2 if chez else 1)]
-        self.d = F / "parties" / nom
+        self.p = self.x = self.log = None
+        self.d = prendre_dossier(nom, ecran is None)
+        try:
+            self._lancer(gdi, base, ecran, coeurs, vite, serveur, vmu, patch, chez, vmu2)
+        except BaseException:
+            self.fermer()
+            raise
+
+    def _lancer(self, gdi, base, ecran, coeurs, vite, serveur, vmu, patch, chez, vmu2):
         if self.d.exists():
             shutil.rmtree(self.d)
         for s in ("config/flycast", "data/flycast", "cache", "pont"):
@@ -88,12 +142,9 @@ class Partie:
                           capture_output=True).returncode:
             raise Panne("impossible de couper le réseau : Flycast n'est pas lancé")
         self.log = open(self.d / "flycast.log", "wb")
-        self.n, self.ecran, self.p, self.x = 0, f":{ecran}", None, None
-        if pathlib.Path(f"/tmp/.X11-unix/X{ecran}").exists():
-            raise Panne(f"écran :{ecran} déjà pris")
-        self.x = subprocess.Popen(["Xvfb", self.ecran, "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
-                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        time.sleep(1)
+        self.n = 0
+        n, self.x = ouvrir_ecran(ecran)
+        self.ecran = f":{n}"
         env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE")}
         env |= dict(DISPLAY=self.ecran, SDL_VIDEODRIVER="x11", SDL_VIDEO_DRIVER="x11", SDL_AUDIODRIVER="dummy",
                     SDL_AUDIO_DRIVER="dummy", SDL_JOYSTICK_HIDAPI="0", GDK_BACKEND="x11", LD_LIBRARY_PATH=str(F / "lib"),
@@ -160,7 +211,9 @@ class Partie:
                 except subprocess.TimeoutExpired:
                     q.kill()
                     q.wait()
-        self.log.close()
+        if self.log:
+            self.log.close()
+        OUVERTES.discard(self.d)
 
     def lua(self, code, delai=30):
         """Exécute du Lua entre deux images ; si le code rend une fonction, elle est rappelée à chaque image."""

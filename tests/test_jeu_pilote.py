@@ -25,7 +25,7 @@ TOUS = [0x14, 0x16, 0x17, 0x18, 0x20, 0x21, 0x29, 0x2A, 0x30, *range(0x32, 0x38)
                      "Flycast, Xvfb, image ou console d'essai absents")
 class Jeu(unittest.TestCase):
     def test_ruines3_ultimate(self):
-        with pilote.Partie(GDI, "test", 97, "0-3") as p:
+        with pilote.Partie(GDI, "test", None, "0-3") as p:
             p.images(60)
             p.accelerer()
             visite.demarrer(p)
@@ -36,7 +36,7 @@ class Jeu(unittest.TestCase):
 
     def test_boss(self):
         """Les quatre boss, de l'apparition au drapeau de victoire ; Dark Falz avec deux formes, puis trois."""
-        with pilote.Partie(GDI, "test-boss", 97, "0-3") as p:
+        with pilote.Partie(GDI, "test-boss", None, "0-3") as p:
             p.images(60)
             p.accelerer()
             visite.demarrer(p)
@@ -49,7 +49,7 @@ class Jeu(unittest.TestCase):
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_pnj(self):
         """Phase 170 : soins empoisonné, réanimation du meneur, réserve en ville ; patch envoyé par newserv."""
-        r = pnj.jouer(GDI, "test-pnj", 97, "0-3", patch=pnj.CORRECTIF)
+        r = pnj.jouer(GDI, "test-pnj", None, "0-3", patch=pnj.CORRECTIF)
         self.assertNotIn("panne", r)
         self.assertEqual((r["creation"], r["retour"]), ([10, 10, 3], [10, 10, 3]))
         for etat in ("poison", "paralysie"):
@@ -60,14 +60,14 @@ class Jeu(unittest.TestCase):
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_annulation(self):
         """B pendant la numérotation, deux fois : retour aux menus, pas de nouvel appel ; puis connexion normale."""
-        with pilote.Partie(GDI, "test-annuler", 97, "0-3", serveur=True) as p:
+        with pilote.Partie(GDI, "test-annuler", None, "0-3", serveur=True) as p:
             p.images(60)
             self.assertEqual(enligne.annuler(p), [(enligne.ANNULE, 2)] * 2 + [(0, visite.EN_LIGNE)])
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_progression_en_ligne(self):
         """Connexion rapide (157), puis les quatre boss vaincus en ligne et toutes les zones ouvertes hors ligne (156)."""
-        r = enligne.jouer(GDI, "test-enligne", 97, "0-3", tous=True)
+        r = enligne.jouer(GDI, "test-enligne", None, "0-3", tous=True)
         self.assertNotIn("panne", r)
         self.assertEqual((r["avant"], r["foret"]), ([], [0x14]))
         self.assertEqual(r["dragon"], [0x14, 0x16, 0x17, 0x18])
@@ -98,19 +98,19 @@ class Jeu(unittest.TestCase):
 
     def test_sans_fournisseur(self):
         """Flash sans connexion : les écrans normaux du jeu reviennent malgré la connexion rapide (157), et hors ligne marche."""
-        self.assertEqual(fai.jouer(GDI, "test-fai-0", "aucune", 97),
+        self.assertEqual(fai.jouer(GDI, "test-fai-0", "aucune", None),
                          dict(lues=[], ecrans=[fai.FRAIS, fai.ABSENT, fai.MODES], mode=visite.HORS_LIGNE))
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_connexion_2_seule(self):
         """Le disque demande la connexion 1, absente : choix normal, ligne vide refusée, la connexion 2 mène au salon."""
-        self.assertEqual(fai.jouer(GDI, "test-fai-2", "deuxieme", 97),
+        self.assertEqual(fai.jouer(GDI, "test-fai-2", "deuxieme", None),
                          dict(lues=[2], ecrans=[fai.CHOIX], refus=True, choisie=2, mode=visite.EN_LIGNE))
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists() and GDI155.exists(), "newserv ou image 155 absents")
     def test_extension_155(self):
         """L'extension 155, sans la connexion rapide, donne la même fiche que le patch 156."""
-        r = enligne.jouer(GDI155, "test-155", 97, "0-3", sans_157=True, tous=True)
+        r = enligne.jouer(GDI155, "test-155", None, "0-3", sans_157=True, tous=True)
         self.assertNotIn("panne", r)
         self.assertEqual((r["avant"], r["hors_ligne"], r["zones"]), ([], TOUS, [1, 3, 6, 8]))
 

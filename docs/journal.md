@@ -1908,3 +1908,9 @@ Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.m
 - `njQuadTextureStart` lit le mélange de couleurs : le régler avant. Fermer chaque série avant d'en ouvrir une autre, sinon seule la dernière se voit.
 - Les filets des menus sont dans un fichier du disque (`AdDrawLineTask.prs`), même moteur au GC. Le jeu 3 du DC ne sert jamais.
 - `game_mode` : écrire l'écran voulu en 8C42D604 et 1 en 8C42D610 y mène directement (2 titre, 0xA carte mémoire, 0xB mode, 0xC épisode, 0xE connexion).
+
+## Phase 425 — Bancs d'essai plus solides (2026-12-24)
+
+Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-displayfd`), verrou par nom de partie. Aucun code de jeu changé.
+- Deux suites se gênaient par l'écran :97, mais aussi par le dossier de partie : la deuxième effaçait celui de la première.
+- Mutations de Gol Dragon : une seule était lente (combat sans fin). Limite de qemu comptée en temps de processeur.

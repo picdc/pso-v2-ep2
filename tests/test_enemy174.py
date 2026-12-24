@@ -21,9 +21,9 @@ class Essais(unittest.TestCase):
         os.chdir(WORK_B)
         self.addCleanup(os.chdir, old)
 
-    def run_one(self, name, variant="gc", src=SRC, data=None):
+    def run_one(self, name, variant="gc", src=SRC, data=None, cpu=120):
         with quiet():
-            return tool("enemy174").selftest_one(WORK_B / name, variant, src, data)
+            return tool("enemy174").selftest_one(WORK_B / name, variant, src, data, cpu)
 
     def assert_all(self, r):
         self.assertIsInstance(r, tuple, r)
@@ -47,7 +47,7 @@ class Essais(unittest.TestCase):
         self.assert_all(self.run_one("s174r", "real", data=p))
 
     def test_mutations(self):
-        """Une ligne changée dans une copie : au moins un cas échoue (ou l'essai plante)."""
+        """Une ligne changée dans une copie : au moins un cas échoue (ou l'essai plante, ou ne finit plus : un essai sain prend 3 s de processeur)."""
         for k, (name, old, new) in enumerate([
                 ("goldragon.cpp", "    if (b->e.phase != p)\n        TObjEnemy_set_phase(b, p);", "    TObjEnemy_set_phase(b, p);"),
                 ("goldragon.cpp", "quest_flag_set_or_send(0x4F);", ""),
@@ -71,7 +71,7 @@ class Essais(unittest.TestCase):
                 text = (d / name).read_text()
                 self.assertEqual(text.count(old), 1)
                 (d / name).write_text(text.replace(old, new))
-                r = self.run_one(f"s174-{k}", "gc", d)
+                r = self.run_one(f"s174-{k}", "gc", d, cpu=20)
                 if isinstance(r, tuple):
                     self.assertTrue([c for c, ok in r[0] if not ok])
                 else:

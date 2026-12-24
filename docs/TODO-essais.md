@@ -987,3 +987,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : volume à quatre, photos avant et après.
 - [ ] **Console**, à quatre si possible : Côte, Jungle Nord, Jungle Est, Vaisseau, Fonds marins bas. Rien ne doit clignoter ni manquer au loin.
 - [ ] Jungle Est, vers la cascade : dire si les falaises vert menthe au large gênent (déjà là avant).
+
+## Deuxième test global DC/GC (phase 392, doc 482)
+
+- [x] Agent, Flycast et Dolphin : 29 arrêts, classes GC, objets, trois quêtes en ligne. Photos : `test-global-392/` du dossier partagé.
+- [ ] **Console**, Vaisseau Beta, carte _01 : la salle autour du point (18, 80, 458) est-elle noire aussi ? (Flycast : oui, depuis la 339 au moins.)
+- [ ] **Console**, Fonds marins : l'eau au sol laisse-t-elle voir le sol, comme au GC ?
+- [ ] **Console**, Jungle Nord : les balises du pont près de l'arrivée sont-elles allumées ?

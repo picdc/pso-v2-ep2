@@ -1846,3 +1846,14 @@ Doc : `docs/dc/520-mesures-variantes.md`. Spec : `specs/340-mesures-variantes/sp
 - Carte et placements imposés ensemble, chaque jeu mesuré : la Côte montait à 1,004 et la Jungle Est à 1,007.
 - Vue raccourcie : Jungle Nord 460, Jungle Est 520, Côte 650, Vaisseau 1200 et 1300, Fonds marins bas 480. Tout est sous 0,9, sauf la Jungle Est (0,926, exception 0,961).
 - Une vue varie d'environ 0,04 d'un passage à l'autre : viser une marge de cet ordre.
+
+## Phase 392 — Deuxième test global, DC contre GC (2026-12-24)
+
+Doc : `docs/dc/482-test-global-2.md`. Spec : `specs/392-test-global/spec.md`. Demande de l'utilisateur. Aucun code de jeu.
+- Image de master a100582. 29 arrêts des deux côtés (les 23 de la 390, six pires vues de la 340), six arrêts de classes GC. Aucune panne.
+- Les sept écarts de la 390 sont corrigés. Classes GC, TSUMIKIRI J-SWORD, Heart Key, pile de 99 : bons. q204, q223, q224 en ligne : bons.
+- Défaut : une salle du Vaisseau Beta _01 presque noire sur DC (déjà sur l'image de la 339). Écarts mineurs : eau des Fonds marins
+  opaque, brume du CCA, balises d'un pont de la Jungle Nord, lointain vert menthe de la Jungle Est.
+- TA à quatre : Jungle Est 0,942 (sous 0,961), tout le reste sous 0,9. Tas : 207 Ko au plus bas. Extension : 8CFFA4C0.
+- Rendu des deux émulateurs sur la carte graphique (VirtualGL). Photos et film : `photos/test-global-392/`.
+- Outils de test : `tests/jeu/tour392.py`, `tests/jeu/lancer392.py`.

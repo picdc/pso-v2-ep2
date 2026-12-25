@@ -6,7 +6,7 @@
 Le personnage part avec 99 Photon Drops, une Photon Sphere, trois armes et des mésètas ; compteur 2 posé (Paganini connu). --etapes :
 rang choisi dans chaque liste, dans l'ordre (négatif : B ; m : A martelé, mini-jeux) ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
 compteurs sont relus à la fin, et après chaque étape s'ils ont changé.
---lot (phase 424) : échange de tous les Photon Drops. Une pièce part par image, puis le lot arrive : on relit le sac jusqu'à ce qu'il ne
+--lot (phase 424) : échange de tous les Photon Drops. Les pièces partent (en une image depuis la phase 428b), puis le lot arrive : on relit le sac jusqu'à ce qu'il ne
 change plus, et l'essai échoue s'il reste des Photon Drops ou si le sac n'a pas exactement un objet nouveau.
 Exemple : --qui hopkins --etapes 1,0,0,1,1 --lot.
 --touches : par défaut, le guichet du serveur complet (« Shops » en 5e, Gallon's Shop en 2e).

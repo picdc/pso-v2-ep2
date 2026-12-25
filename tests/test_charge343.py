@@ -28,5 +28,12 @@ class Sonde(unittest.TestCase):
         self.assertRegex(s, re.escape("if L[o] and m.read16(o + {d['pv']}) > 0 then"))
 
 
+    def test_trajet_camera(self):
+        """Chaque téléportation du banc est suivie de suivre() : le trajet de la caméra ne compte pas dans ta (doc 548)."""
+        s = (REPO / "tests" / "jeu" / "charge343.py").read_text()
+        for bout in s.split("self.aller_a(")[1:]:
+            self.assertIn("self.suivre(", bout[:200])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -30,6 +30,7 @@ SONDE, ETAT, JOURNAL = 0x8DF40000, 0x8DF41000, 0x8DF41100
 SYMALLOC, TABLE = 0x8C379C6A, 0x8C379CC4                    # l'original ; le mot qui mène à la table des fonctions
 ALLOC, ALLOC_N = 0x8C122AC8, 0x44                           # THeap_heap_alloc (sans adresse relative au PC)
 VAGUE = 0x8C09E638                                          # map_enemy_sets_spawn_wave(salle, vague)
+CAMERA = 0x8C47F984                                         # position de la caméra
 SETS, COMPTES = 0x8C47F754, 0x8C47F7A0                      # map_enemy_sets, map_enemy_set_counts
 CHARGE_EN_COURS = 0xBC4                                     # joueur : requête de modèle en cours
 # technique d'attaque : (création, liste de cibles en 3e argument) ; adresses de puissance302
@@ -91,8 +92,9 @@ class Charge(T.Mesure):
             r["dernier"] = [w[1], hex(w[2])]
         if w[8]:
             r["dernier_objets"] = [w[9], hex(w[10])]
-        r["ta"] = round(p.r32(T.ETAT + 0x268) / T.TA, 3)      # pire volume du TA depuis le dernier relevé (sonde de la phase 316)
-        p.w32(T.ETAT + 0xC, 1)
+        r["ta"], self.pic = max(self.pic, self.volume()), 0          # pire volume du TA depuis le dernier relevé, caméra en place
+        if self.trajet:
+            r["ta_trajet"], self.trajet = self.trajet, 0
         r["monstres"], r["equipe"] = len(self.monstres()), sum(bool(self.joueur(n)) for n in range(4))
         self.noter(**r)
         self.releves.append(r)
@@ -103,6 +105,26 @@ class Charge(T.Mesure):
             self.releves.pop()
             raise self.P.Panne(f"{etape} : le joueur n'est plus à l'étage {self.sur}")
         return r
+
+    pic = trajet = 0
+
+    def volume(self):
+        """Pire volume du TA depuis le dernier appel (sonde de la phase 316), puis remise à zéro."""
+        v = self.p.r32(T.ETAT + 0x268)
+        self.p.w32(T.ETAT + 0xC, 1)
+        self.p.images(2)
+        return round(v / T.TA, 3)
+
+    def suivre(self, bas=None):
+        """Après une téléportation du banc : la caméra met une centaine d'images ou plus à rejoindre le joueur et voit l'étage de loin.
+        Ce trajet est compté à part (ta_trajet, doc 548) ; fini quand la caméra est à moins de 100 du joueur."""
+        for n in range(20):
+            self.tenir_pv(30, bas)
+            if math.dist(struct.unpack("<3f", self.p.lire(CAMERA, 12)), self.pos(self.joueur())) < 100:
+                break
+        else:
+            raise self.P.Panne("la caméra ne rejoint pas le joueur")
+        self.trajet = max(self.trajet, self.volume())
 
     def monstres(self):
         moi = {self.joueur(n) for n in range(4)}
@@ -159,10 +181,11 @@ class Charge(T.Mesure):
         p, n = self.p, 0
         for t in range(tours):
             if t % 5 == 0:
-                q = self.foule()
+                q, self.pic = self.foule(), max(self.pic, self.volume())
                 for k in range(4):
                     if self.joueur(k):
                         self.aller_a(q[0] + 14 * math.cos(k * math.pi / 2), q[1] + 1, q[2] + 14 * math.sin(k * math.pi / 2), k)
+                self.suivre(bas)
             for k in range(4):
                 j = self.joueur(k)
                 if not j:
@@ -200,7 +223,7 @@ class Charge(T.Mesure):
         self.relever("vagues", vagues=len(sv), creees=sum(sv.values()), places=total)
         q = self.foule()
         self.aller_a(q[0], q[1] + 1, q[2] + 12)
-        self.tenir_pv(60)
+        self.suivre()
         self.arrivees()
         self.combat(10)
         self.photo("combat")
@@ -235,7 +258,7 @@ class Charge(T.Mesure):
         mini = lambda c, l: min((r[c] for r in l if c in r), default=None)                  # noqa: E731
         bilan = dict(quoi="bilan", plan=self.plan, variante=p.r32(self.V.VARIANTE), equipe=self.a.equipe, refus=sum(r["refus"] for r in normal),
                      refus_objets=sum(r["refus_objets"] for r in normal), tas=mini("tas", normal), bloc=mini("bloc", normal), objets=mini("objets", normal),
-                     bloc_objets=mini("bloc_objets", normal), demande=max(r.get("demande", 0) for r in normal[1:]) if normal[1:] else None, ta=max((r["ta"] for r in normal[1:]), default=None), monstres=max(r["monstres"] for r in normal), places=total,
+                     bloc_objets=mini("bloc_objets", normal), demande=max(r.get("demande", 0) for r in normal[1:]) if normal[1:] else None, ta=max((r["ta"] for r in normal[1:]), default=None), ta_trajet=max((r.get("ta_trajet", 0) for r in normal[1:]), default=None), monstres=max(r["monstres"] for r in normal), places=total,
                      quatre=max(r["equipe"] for r in normal), complets=all(r.get("charge", True) for r in normal), fini=fini, duree=round(time.time() - t0))
         self.noter(**bilan)
         j = struct.unpack("<I", p.lire(JOURNAL, 4))[0]

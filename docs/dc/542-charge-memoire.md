@@ -83,7 +83,7 @@ En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus ba
 - **Refus sans correctif.** Vu une fois, avec la première version du banc : 24 Ko demandés, plus grand bloc de 19 Ko.
 - **Tas des objets.** L'épisode 1, étage 10, le vide avec ses 170 monstres d'un coup : c'est le banc qui exagère. Avec `--salles 4`, il garde 174 Ko.
   De même, Labo 436 et q494 Montagne passent à 162 et 164 Ko.
-- **Jungle Est et TA.** Au banc, 0,917 au plus. Avec `ta340`, vue par vue : 0,940 pour la 431, 0,913 pour la 432, 0,853 pour la 435. La limite acceptée pour cette carte est 0,961.
+- **Jungle Est et TA.** Au banc, 0,917 au plus. Avec `ta340`, vue par vue : 0,940 pour la 431, 0,913 pour la 432, 0,853 pour la 435. La limite acceptée pour cette carte est 0,961. Depuis la phase 349, le banc compte à part le trajet de la caméra (doc [548](548-pointe-ta.md)).
 
 ## 5. Règle de mémoire
 

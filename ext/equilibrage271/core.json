@@ -1,6 +1,6 @@
 {
  "name": "equilibrage271",
- "comment": "Phases 271 à 273, 326 et 433 (docs/dc/391 à 393, 445, 553) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes, coût en PT, bonus de technique par classe, MST entière d'un joueur dans les dégâts, rayon des techniques de soutien (règles 39 et 42). Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
+ "comment": "Phases 271 à 273, 326, 433 et 434 (docs/dc/391 à 393, 445, 553, 554) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes, coût en PT, bonus de technique par classe, MST entière d'un joueur dans les dégâts, rayon des techniques de soutien (règles 39 et 42), Megid arrêtée par la première cible (règle 41). Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -9,7 +9,8 @@
   "eq272.cpp",
   "eq273.cpp",
   "eq326.cpp",
-  "eq433.cpp"
+  "eq433.cpp",
+  "eq434.cpp"
  ],
  "proof_functions": [
   {
@@ -152,6 +153,13 @@
    "target": "ext433_anti_init",
    "expect": "8C0ACC90",
    "comment": "TTecAnti_ctor : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2715A8",
+   "target": "ext434_megid_hit",
+   "expect": "8C0B59A4",
+   "comment": "table de TTecMegid : cible touchée (règle 41)"
   }
  ]
 }

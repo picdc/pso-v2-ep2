@@ -39,7 +39,7 @@ class Manifeste(unittest.TestCase):
         pf = {p["orig"]: p for p in m["proof_functions"]}
         self.assertEqual(sorted(pf), ["8C0ADF80", "8C0B3C58", "8C16380C", "8C1C85FC"])
         self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {k: p["label"] for k, p in pf.items()})
-        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith("ext433_")],
+        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith(("ext433_", "ext434_"))],
                          [{"kind": "word", "at": "8C047F98", "target": "ext326_set_attacker", "expect": "8C04AE60"}])
         for p in pf.values():
             text = (DECOMP / p["proof"]).read_text()
@@ -361,6 +361,36 @@ class Extension(unittest.TestCase):
         for h in manifest()["hooks"]:
             if h["target"].startswith("ext433_"):
                 self.assertEqual(struct.unpack_from("<I", img, int(h["at"], 16) - 0x8C010000)[0], sym[h["target"]])
+
+    def megid(self, regle, online=0, classe=0, arme=None, owner=0, cible=0x1000, kind=0, deja=0):
+        """Une cible touchée par la vraie TTecMegid_on_hit_target. Rend (Megid détruite, cibles comptées, coups portés)."""
+        from test_code_machine import LOG, log_entries
+        img, seg, sym = built()
+        joueur, tec, p, vt = USER, USER + 0x1A00, USER + 0x2000, USER + 0x2800
+        HIT = 0x8C04AE60                                 # une fonction du jeu, remplacée : le coup reçu par la cible
+        stubs = {0x8C021EF8: (joueur, False), 0x8C02C320: (classe, False), 0x8C034CE4: (online, False), 0x8C05FF54: (0, False), HIT: (0, False)}
+        s = Script()
+        preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+        s.fill(tec, 0, 0x200).fill(p, 0, 0x400).w8(0x8C2B7D40 + 41, regle)
+        s.w32(tec + 0x20, joueur).w32(tec + 0xD0, owner).w32(tec + 0x150, cible if deja else 0xFFFF).w32(tec + 0x190, deja)
+        s.w32(p + 0x18, vt).w32(p + 0x20, cible).w32(p + 0x308, kind).w32(vt + 0x6C, HIT)
+        fn = struct.unpack_from("<I", img, 0x8C2715A8 - 0x8C010000)[0]
+        self.assertEqual(fn, sym["ext434_megid_hit"])
+        flags, n, log = Machine(img, stubs, seg).run(s.call(fn, tec, p, keep=False).dump(tec + 4, 4).dump(tec + 0x190, 4).dump(LOG, 0x100))
+        return flags & 1, n, sum(list(stubs)[e[0]] == HIT for e in log_entries(log))
+
+    def test_megid(self):
+        """Règle 41 : la première cible touchée arrête Megid ; le coup est porté."""
+        self.assertEqual(self.megid(1), (1, 1, 1))
+        self.assertEqual(self.megid(0), (0, 1, 1))
+        self.assertEqual(self.megid(1, online=1), (0, 1, 1))
+        self.assertEqual(self.megid(1, classe=8), (0, 1, 1))                         # FOnewearl
+        for arme in ((0, 0x0B, 0x07, 0, 0), (0, 0x57, 0, 0, 0)):                     # DARK BRIDGE, DEMONIC FORK
+            self.assertEqual(self.megid(1, arme=arme), (0, 1, 1), arme)
+        self.assertEqual(self.megid(1, arme=(0, 0x0C, 0x04, 0, 0)), (1, 1, 1))       # sceptre sans gain de Megid
+        self.assertEqual(self.megid(1, owner=0x1000), (0, 1, 1))                     # Megid d'un monstre
+        self.assertEqual(self.megid(1, cible=2, kind=3), (0, 1, 0))                  # PNJ allié : pas touché, elle continue
+        self.assertEqual(self.megid(1, deja=1), (0, 1, 0))                           # cible déjà touchée
 
     def test_curseur(self):
         """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""

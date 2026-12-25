@@ -102,7 +102,10 @@ class Dossier(unittest.TestCase):
                 for k in range(0, 44, 4):
                     s.w32(block + 16 + 44 * i + k, struct.unpack_from("<I", raw, k)[0])
         m = self.machine(code, block)
-        out = m.run(s.call(sym["ext191_enter_pso"], P).dump(sym["ext191_table"], 4 + 24).dump(LOG, 0x100))
+        out = m.run(s.call(sym["ext191_enter_pso"], P).dump(sym["ext191_table"], 4 + 24).dump(LOG, 0x100)
+                    .dump(block or P, 16 + 44 * len(names)))
+        if block:
+            self.assertEqual(out[3], bytes(16 + 44 * len(names)), "bloc rendu sale")
         return out[0], struct.unpack("<7I", out[1]), [(self.STUBS[x[0]], x[1]) for x in log_entries(out[2])]
 
     def test_entree(self):

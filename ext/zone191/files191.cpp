@@ -59,6 +59,8 @@ long ext191_enter_pso(const char *name) {                // game_system_init : e
                 o->size = d->ent[i].size;
                 ext191_table.num++;
             }
+        for (i = 0; i < (long)sizeof(Dir) / 4; i++)      // rendu à zéro, comme il est au démarrage : le jeu lit plus tard
+            ((long *)d)[i] = 0;                          // un bloc sans l'initialiser, et restait dans le téléporteur (doc 556 §4)
         syFree_wrap(d);
     }
     return r;

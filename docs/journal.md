@@ -2008,3 +2008,10 @@ Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`
 - Défaut du jeu d'origine trouvé : la liste de 512 textures de `pvm_texname_buffer_alloc` n'est jamais mise à zéro. Un reste dans l'entrée 240 et
   l'entrée en ville ne finit pas. Reproduit sur l'image 429. Corrigé.
 - Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 104 576.
+
+## Phase 437 — Ancienne table des gains lue sur le disque (2026-12-25)
+
+Doc : `docs/dc/557-gains-disque.md`. Spec : `specs/437-gains-disque/spec.md`.
+- Place libre dans l'extension : 27 488 octets, soit 8 928 de plus qu'après la 436.
+- Vraie fiche `PSO______SYS` convertie dans Flycast : les six comptes de matériaux sont exacts. Sans le fichier, deux sont faux.
+- Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 83 808. `/PSO/EP2` : 436 fichiers sur 446.

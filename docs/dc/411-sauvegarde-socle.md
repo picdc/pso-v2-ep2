@@ -107,7 +107,7 @@ tomberait souvent à 0.
 - ep : la table du jeu (`ext296_gains` = 0, `class_stats_add_level_gains`).
 - gc : l'image porte les tables du GC. `tools/dc/sauve296.py` copie les gains d'origine (atp, mst, evp, dfp, ata ;
   9 classes × 200 niveaux × 5 = 9 000 octets) depuis le relink A (8C32A148) dans le dossier de travail
-  (`sauve296/gains_dc.cpp`, jamais versionné), et le module les utilise. Test : la copie donne la même estimation que
+  (`sauve296/gains_dc.cpp`, jamais versionné), et le module les utilise. Test : la copie donne la même estimation que Depuis la phase 437 (doc 557), cette copie est un fichier du disque.
   la table chargée.
 
 La limite elle-même (refus d'un matériau) est pour la phase 298. Ici : `ext296_limite(classe)` et les compteurs.

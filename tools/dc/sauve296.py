@@ -12,7 +12,7 @@ Compteurs de matériaux d'un personnage converti : estimés d'après ses stats, 
 d'origine (le personnage vient du disque d'origine). En ep, c'est la table chargée par le jeu (ext/sauve296/gains_ep.cpp :
 pointeur nul). En gc (tables des joueurs du GC, phase 243), le module est repris dans DOSSIER_DE_TRAVAIL/sauve296/ avec
 gains_dc.cpp, qui nomme un fichier du disque : gains atp, mst, evp, dfp, ata (9 classes x 200 niveaux x 5 octets) pris au
-relink A (player_level_deltas 8C32A148). Phase 437 (docs/dc/557) : ce fichier est lu le temps de l'estimation ; avant, ses
+relink A (player_level_deltas 8C32A148). Phase 437 (docs/dc/557-gains-disque.md) : ce fichier est lu le temps de l'estimation ; avant, ses
 9 000 octets restaient dans l'extension. Rien de cette copie n'est versionné.
 """
 import json

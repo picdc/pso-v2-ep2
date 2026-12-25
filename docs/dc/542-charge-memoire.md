@@ -9,7 +9,7 @@ Suite du doc 541 §3. Outils : `tests/jeu/charge343.py` (et `.s`), `tests/jeu/be
   il reste 4672 octets. Mots du jeu modifiés : aucun de plus.
 - Au banc, à quatre et en plein combat : **0 refus de syMalloc** sur tous les étages essayés. Creux le plus bas : **103 Ko** (q494, Jungle Est).
 - Sans le correctif, le même banc descend à **22 Ko**, et un passage a eu un **refus** : le modèle d'un équipier n'est jamais arrivé.
-- Règle proposée au §5 : 0 refus au banc et un plancher de 64 Ko. **L'utilisateur tranche.**
+- Nouvelle règle de mémoire, adoptée le 2026-12-25 : voir le §5.
 
 ## 2. Le correctif
 
@@ -52,7 +52,8 @@ Les chiffres ci-dessous viennent tous de la version corrigée, sauf mention.
 
 ## 4. Résultats
 
-Image posée sur le master 18ea941. Le banc reste à refaire sur l'image du master 7438a76 (phase 422 comprise).
+Tableau : image posée sur le master 18ea941. Refait le 2026-12-25 sur l'image du master 7438a76 (phase 422 comprise), RAcaseal et trois FOmar :
+0 refus, combats complets, creux de 143, 150, 143, 103 et 107 Ko (431, 432, 435, q494, Fonds marins), plus petit bloc 97 Ko, TA 0,911 au plus.
 
 En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus bas, tout le combat compris. Trois chiffres : trois équipes.
 
@@ -84,9 +85,10 @@ En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus ba
   De même, Labo 436 et q494 Montagne passent à 162 et 164 Ko.
 - **Jungle Est et TA.** Au banc, 0,917 au plus. Avec `ta340`, vue par vue : 0,940 pour la 431, 0,913 pour la 432, 0,853 pour la 435. La limite acceptée pour cette carte est 0,961.
 
-## 5. Règle proposée
+## 5. Règle de mémoire
 
-Remplacer « tas > 150 Ko » par :
+**Décision de l'utilisateur, 2026-12-25** (transmise par la coordination). Elle remplace « tas > 150 Ko ». Elle s'applique avec le banc du §3,
+`tests/jeu/charge343.py`, sur l'étage touché et avec l'équipe la plus lourde :
 
 1. **0 refus** de `syMalloc` au banc, équipe la plus lourde ;
 2. **creux du tas ≥ 64 Ko** au banc ;

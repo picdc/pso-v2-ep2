@@ -1919,4 +1919,4 @@ Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-dis
 
 Labo 431, 432 et 435, Jungle Est : environ 121 Ko de tas rendus, extension −32 octets. Banc `tests/jeu/charge343.py` : quatre personnages,
 toutes les vagues, arrivées et techniques ; 0 refus de `syMalloc`, creux le plus bas 103 Ko (q494). Sans le correctif : 22 Ko.
-Règle proposée : 0 refus et creux ≥ 64 Ko ; l'utilisateur tranche. Doc : `docs/dc/542-charge-memoire.md`.
+Règle adoptée le 2026-12-25 : 0 refus, creux ≥ 64 Ko, bloc ≥ 32 Ko. Doc : `docs/dc/542-charge-memoire.md`.

@@ -33,4 +33,6 @@ La fenêtre des techniques montre toujours la technique apprise.
 
 - Foie reste permise. Dix-sept techniques lancées de suite, règles actives : pas d'arrêt.
 - Vérifiées sous qemu seulement, avec les fonctions du jeu : 36, 37, 39, 41 et 42.
-@BANC@
+- Banc de charge 343, quête vr494, zone 7, quatre joueurs, 95 monstres : 0 refus, creux du tas 106 464 octets, plus grand bloc 104 352,
+  TA à 0,972. La règle de mémoire tient.
+- Avec `--equilibrage ep`, les règles 39, 41, 42 et 43 ne sont pas liées. Un test le vérifie.

@@ -28,6 +28,7 @@ void *get_item_by_id(unsigned long id);                                         
 void player_send_unequip_item(Object *p, unsigned long id);                     // 8C022538
 void player_send_delete_inventory_item(Object *p, unsigned long id, long n);    // 8C02330C
 void player_create_inventory_item(Object *p, ItemData *d);                      // 8C023BB4
+void *TItemDropFromPlayer_ctor(void *self, void *parent, char *file, Object *p, float *pos, long place);    // 8C16BD4C
 }
 // @sym 8C1C833C ItemData_clear
 // @sym 8C24B418 sealed_start_equip_effect
@@ -35,6 +36,7 @@ void player_create_inventory_item(Object *p, ItemData *d);                      
 // @sym 8C022538 player_send_unequip_item
 // @sym 8C02330C player_send_delete_inventory_item
 // @sym 8C023BB4 player_create_inventory_item
+// @sym 8C16BD4C TItemDropFromPlayer_ctor
 
 enum { SCELLEE = 0x33, DESCELLEE = 0x32, SEUIL = 23000, PLEIN = 0x7FFF, JOUEURS = 12 };
 
@@ -118,6 +120,16 @@ void ext419_use(Object *p, const ItemData *used) {
     }
     player_send_delete_inventory_item(p, used->id, 1);
     player_create_inventory_item(p, &d);
+}
+
+// Phase 429 (docs/dc/539) : pose au sol, par le menu ou à la mort. Le jeu n'envoie que le numéro de l'objet (6x2A) ; les autres
+// gardent le compteur du début de partie. Sans numéro dans la file, il envoie l'objet entier (6x5D) puis retire l'ancien
+// (6x29) : son chemin pour une partie de pile. L'arme au sol a donc un numéro neuf et le bon compteur.
+void *ext429_pose(void *self, void *parent, char *file, Object *p, float *pos, long place) {
+    ItemData *d = (ItemData *)(file + 0xB0 + place * 0x1C);
+    if (d->type == 0 && d->group == SCELLEE && d->b2 == 0 && d->extra[4] & 0x80)
+        d->id = 0xFFFFFFFF;
+    return TItemDropFromPlayer_ctor(self, parent, file, p, pos, place);
 }
 
 }

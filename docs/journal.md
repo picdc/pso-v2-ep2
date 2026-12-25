@@ -1953,3 +1953,10 @@ Doc : `docs/dc/538-coupure-gallon.md`. Spec : `specs/428-coupure-gallon/spec.md`
 Doc : `docs/dc/538-coupure-gallon.md` §6. Choix de l'utilisateur. La boucle de retrait n'a plus de pause : les 99 pièces et le lot ensemble.
 - Trois échanges normaux : 99 → 0 et un lot. Treize coupures avec START : 99 sans lot, ou 0 avec le lot, jamais entre les deux.
 - Quête 9204 à refaire et à reposer sur le serveur (hors du dépôt).
+
+## Phase 429 — SEALED J-SWORD posée avec son vrai compteur (2026-12-25)
+
+Doc : `docs/dc/539-pose-epee.md`. Spec : `specs/429-pose-epee/spec.md`. Essai : `tests/jeu/pose429.py`.
+- L'épée part au sol comme une partie de pile : objet entier (6x5D), puis retrait de l'original. 112 octets, deux mots changés.
+- Vu à trois consoles : pose par le menu, reprise, repose ; à deux : mort du porteur. Le même compteur partout, serveur compris.
+- L'image commune garde l'arme en main à la mort (lot PNJ, doc 437) : la chute n'est vue qu'avec la règle d'origine rendue par l'outil.

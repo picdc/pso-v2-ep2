@@ -7,10 +7,11 @@ Deux Flycast, serveur local isolé, image de la phase 422. **Aucun code de jeu c
 - **Bon** : pile de Photon Drops, Heart Key, BLUE BARRIER, DARK FLOW. L'autre joueur voit l'objet au sol avec son nom et sa quantité,
   le ramasse et le garde. Le serveur suit. Rien n'est doublé ni perdu.
 - **Défaut** : SEALED J-SWORD change de main avec un **compteur en retard**. Les victimes faites dans la partie en cours sont perdues.
-  Une réparation courte existe, essayée par l'outil (§4). Elle attend une décision.
+  **Corrigé en phase 429** (doc [539](539-pose-epee.md)).
 
 En Ver.2, pas de fenêtre d'échange : on pose au sol, l'autre ramasse. Une partie d'épisode 2 reste fermée au deuxième joueur
-(`V25_EP2_SOLO`, choix déjà connu) ; l'essai est donc en épisode 1, Forêt.
+(`V25_EP2_SOLO`) : c'est voulu, car les monstres de l'épisode 2 ne sont pas synchronisés (doc 22 §4, chemin A). L'essai est donc en
+épisode 1, Forêt.
 
 ## 2. Relevé
 
@@ -35,7 +36,7 @@ Le journal du serveur écrit « !ID:03100000 » pour ces objets : il n'a pas leu
   entier. La perte n'y arrive qu'en posant l'arme au sol.
 - Quitter la partie puis en rejoindre une autre remet les copies à jour : les échanger au début d'une partie ne perd rien.
 
-L'arme équipée est maudite : il faut d'abord la faire retirer. L'essai appelle la fonction du jeu pour cela.
+L'essai retire l'arme avant de la poser. Ce n'est pas nécessaire : « Drop » marche aussi sur l'épée équipée (vu en phase 429).
 
 ## 4. Options
 
@@ -49,7 +50,7 @@ L'option 1 emploie les deux messages de « Use » (doc [519](519-descellement.md
 12 octets à jour, et seulement ensuite poser. **Essayée par l'outil** (`--recreer`), avec un compteur avancé sans combat :
 105 chez A, 105 au sol des deux côtés, 105 dans le sac de B, « K:105 » au serveur, aucune erreur. L'arme prend un nouveau numéro.
 
-À régler si elle est choisie : le chemin de la mort du joueur (objets tombés, 8C023950), et une coupure entre les deux messages.
+**Choisie par l'utilisateur**, faite en phase 429 par un chemin plus court (doc 539).
 
 ## 5. Pas vérifié
 

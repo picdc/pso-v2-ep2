@@ -1074,4 +1074,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 ## Règles GC mineures (phases 431 à 435, docs 551 à 555)
 
+- [x] Agent, Flycast : Resta, Anti contre une paralysie, Shifta d'un HUmar, dix-sept techniques de suite.
 - [ ] **Console**, hors ligne : critiques plus rares en Normal ; Resta plus faible ; Anti niveau 1 soigne le poison, pas la paralysie.
+- [ ] **Console**, hors ligne avec des PNJ : Resta et Shifta ne touchent que les alliés proches (rayon 60).
+- [ ] **Console**, hors ligne : Megid s'arrête au premier monstre ; elle traverse avec DARK BRIDGE ou une FOnewearl.
+- [ ] **Console**, HUmar : Shifta et Deband grisées dans la palette ; elles reviennent sur une image faite avec `--regle-off 43`.
+- [ ] **Console**, en ligne en Ultimate : presque plus d'invincibilité après un coup léger (règle 37).

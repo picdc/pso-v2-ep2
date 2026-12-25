@@ -2015,3 +2015,12 @@ Doc : `docs/dc/557-gains-disque.md`. Spec : `specs/437-gains-disque/spec.md`.
 - Place libre dans l'extension : 27 488 octets, soit 8 928 de plus qu'après la 436.
 - Vraie fiche `PSO______SYS` convertie dans Flycast : les six comptes de matériaux sont exacts. Sans le fichier, deux sont faux.
 - Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 83 808. `/PSO/EP2` : 436 fichiers sur 446.
+
+## Phases 431 à 435 — Règles GC mineures (2026-12-25)
+
+Docs : 551 (étude, 36, 37), 552 (38, 40), 553 (39, 42), 554 (41), 555 (43 et bilan). Spec : `specs/431-regles-mineures/spec.md`.
+- Bloc d'options de 48 octets : numéros 36 à 43. 32 à 35 refusés (EXT298_PORTE).
+- 36 critique sur 500 ; 37 invincibilité en ligne ; 38 Resta à MST / 2 ; 39 rayon 60 ; 40 Anti selon son niveau ; 41 Megid à une cible ;
+  42 portée × 2 des classes ; 43 techniques interdites. Hors ligne, sauf 37. 39, 41, 42 et 43 : `--equilibrage gc` seulement.
+- 1 536 octets en tout. Essai Flycast de 38, 40 et 43 ; les autres sous qemu.
+- Angle de vue de 77° abandonné par l'utilisateur : 1,050 de la zone du TA à quatre personnages.

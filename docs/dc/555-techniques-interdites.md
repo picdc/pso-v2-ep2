@@ -22,7 +22,7 @@ La fenêtre des techniques montre toujours la technique apprise.
 
 ## 2. Bilan des huit règles
 
-- **1 536 octets** en tout, mesurés sur l'image. Il reste 25 952 octets.
+- **1 536 octets** en tout, mesurés sur l'image. Il reste 25 792 octets, avec la phase 347.
 - Essai Flycast (`tests/jeu/regles431.py`), HUmar de MST 594 dans la Forêt :
 
 | Règle | Active | Coupée |

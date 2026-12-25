@@ -1,6 +1,6 @@
 # 538 — Coupure pendant l'échange de Gallon (phase 428)
 
-Étude seule : aucun code changé. Mesures : Flycast, image de la phase 422, serveur local arrêté net pendant l'échange de 99 Photon
+**Suite (phase 428b, choix de l'utilisateur) : option A faite, voir §6.** Les parties 1 à 5 décrivent l'étude, avant correction. Mesures : Flycast, image de la phase 422, serveur local arrêté net pendant l'échange de 99 Photon
 Drops. Suite de [534](534-gallon-echange.md) §5.
 
 ## 1. Réponse
@@ -51,3 +51,22 @@ Les autres services sont mieux placés, lu dans le script : l'arme améliorée e
 - Console, et vraie coupure de modem : le jeu met peut-être plus de temps à voir la ligne tomber. La fenêtre serait alors plus courte
   encore, car START ne ferme la partie qu'après le message.
 - Console éteinte pendant la boucle. Aucune option n'a été essayée.
+
+## 6. Correction (phase 428b, 2026-12-25)
+
+L'utilisateur a choisi l'option A. `tools/dc/quest417.py` n'écrit plus le `sync` de la boucle : les 99 retraits et le lot partent dans
+la même image. Seule la quête servie 9204 change ; elle est à refaire et à reposer sur le serveur, hors du dépôt. Pas d'image neuve.
+
+| Essai (Flycast, serveur local, image de la 429) | Résultat |
+|---|---|
+| Trois échanges normaux | 99 → 0 et un lot, sans valeur intermédiaire ; 99 retraits et une création au serveur, aucune erreur |
+| Serveur arrêté et START répété, treize instants avant, pendant et après le retrait | relecture de la carte : 99 pièces sans lot (3 fois) ou 0 pièce avec le lot (10 fois) ; jamais entre les deux |
+
+Les 99 messages dans la même image passent. L'instant exact entre le retrait et le lot n'est pas visé à l'image près : la preuve est
+le script, qui n'a plus de pause entre les deux.
+
+**Vu en passant, pas corrigé** : un lot empilable est créé avec la quantité 0 (« Monomate x0 » au serveur, 030100 avec 0 dans le sac).
+Ajouté à une pile, il compte pour un (5 → 6). Seul, il reste à 0 dans la sauvegarde. C'était déjà le cas avant cette phase, car la
+création n'a pas changé ; l'effet pour le joueur n'est pas étudié.
+
+Pas vérifié : console et vrai modem.

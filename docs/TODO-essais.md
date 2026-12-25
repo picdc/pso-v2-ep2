@@ -1052,4 +1052,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 ## Coupure pendant l'échange de Gallon (phase 428, doc 538)
 
 - [x] Agent, Flycast : serveur arrêté au milieu de l'échange, avec et sans START.
-- [ ] **Décision** : ôter la pause de la boucle dans la quête 9204 (serveur seulement), ou laisser ?
+- [x] Décision : pause ôtée de la boucle (phase 428b). Agent : trois échanges, treize coupures avec START, jamais d'entre-deux.
+- [ ] **Console** : reposer la quête 9204 sur le serveur, puis un échange de 99 Photon Drops.

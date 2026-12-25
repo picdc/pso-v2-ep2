@@ -1947,3 +1947,9 @@ Doc : `docs/dc/537-echanges-a-deux.md`. Spec : `specs/427-echanges/spec.md`. Ess
 Doc : `docs/dc/538-coupure-gallon.md`. Spec : `specs/428-coupure-gallon/spec.md`. Étude seule.
 - La coupure ne fait rien perdre : le script finit sur la console et le lot est sauvé. START pressé aussitôt : 99 → 65 pièces, sans lot.
 - Conseil : ôter la pause de la boucle dans la quête 9204 (serveur seulement). Décision à prendre.
+
+## Phase 428b — Échange de Gallon en une image (2026-12-25)
+
+Doc : `docs/dc/538-coupure-gallon.md` §6. Choix de l'utilisateur. La boucle de retrait n'a plus de pause : les 99 pièces et le lot ensemble.
+- Trois échanges normaux : 99 → 0 et un lot. Treize coupures avec START : 99 sans lot, ou 0 avec le lot, jamais entre les deux.
+- Quête 9204 à refaire et à reposer sur le serveur (hors du dépôt).

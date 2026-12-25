@@ -4,11 +4,12 @@
       --etapes 1,0,1,0,0,1 [--touches A,A,…] [--compteur 0x60]
 
 Le personnage part avec 99 Photon Drops, une Photon Sphere, trois armes et des mésètas ; compteur 2 posé (Paganini connu). --etapes :
-rang choisi dans chaque liste, dans l'ordre (négatif : B ; m : A martelé, mini-jeux) ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
+rang choisi dans chaque liste, dans l'ordre (négatif : B ; m : A martelé, mini-jeux ; tRANG:TYPE:GROUPE : lot tiré au sort) ; A est appuyé jusqu'à ce qu'une liste s'ouvre. Photo à chaque liste. Le sac et les
 compteurs sont relus à la fin, et après chaque étape s'ils ont changé.
---lot (phase 424) : échange de tous les Photon Drops. Une pièce part par image, puis le lot arrive : on relit le sac jusqu'à ce qu'il ne
+--lot (phase 424) : échange de tous les Photon Drops. Les pièces partent (en une image depuis la phase 428b), puis le lot arrive : on relit le sac jusqu'à ce qu'il ne
 change plus, et l'essai échoue s'il reste des Photon Drops ou si le sac n'a pas exactement un objet nouveau.
-Exemple : --qui hopkins --etapes 1,0,0,1,1 --lot.
+Exemple : --qui hopkins --etapes 1,0,0,1,1 --lot. Monofluid à coup sûr : --etapes 1,0,0,t1:3:1,1,1 --lot --relire.
+--relire (phase 428c) : le sac de la carte mémoire, relu sur une console rallumée, doit être celui de la fin.
 --touches : par défaut, le guichet du serveur complet (« Shops » en 5e, Gallon's Shop en 2e).
 """
 import argparse
@@ -21,6 +22,7 @@ import campagne as C
 import enligne
 import fiche_gc_dc as F
 import tour416 as Q
+import visite
 from ep2_enligne import creer_ep2
 from pilote import BOUTONS, Panne, Partie
 from quete390 import EN_QUETE, entites, nom
@@ -28,6 +30,7 @@ from version import journal
 
 RACINES = [0x8C45C980 + 4 * k for k in range(9)]          # tl_su (quêtes), tl_00 à tl_07
 TACHE, PART2 = 0x8C4EC5EC, 0x8C4EC4E4
+REGISTRES = 0x8C4EBF08                                   # pointeur des registres de quête
 SAC = [((3, 0x10, 0, 0, 0, 99), False), ((3, 0x10, 1, 0, 0, 1), False), ((0x00, 0x70, 0, 0, 0, 0), False),
        ((0x00, 0x8C, 0, 0, 0, 0), False), ((0x00, 0x01, 0, 0, 0, 0, 1, 20, 2, 50), True), ((3, 0, 0, 0, 0, 5), False)]
 # liste ouverte et pas validée : contexte d'un fil (TQuestThread +0x20), fenêtre de liste en +0x10, état +0x80 de la fenêtre
@@ -122,6 +125,32 @@ def attendre_lot(p, avant, tours=60):
     return s, lot_recu(avant, s), suivi
 
 
+def tirer(p, rang, code, images=4000):
+    """Le lot tiré au sort est celui de ce rang : r57, lu une image après le tirage, est tenu pendant le dialogue. A avance le texte,
+    jusqu'à ce que le script ait posé le code du lot (r11, r12) ; la question « No / Yes » reste à choisir."""
+    b, regs = 1 << BOUTONS["A"], p.r32(REGISTRES)
+    vu = p.lua(f"""local m, r = flycast.memory, {regs}
+      return function(k)
+      m.write32(r + 4 * 57, {rang})
+      if m.read32(r + 44) == {code[0]} and m.read32(r + 48) == {code[1]} then flycast.input.releaseButtons(1, {b}) return true, "oui" end
+      if k % 20 == 0 then flycast.input.pressButtons(1, {b}) elseif k % 20 == 4 then flycast.input.releaseButtons(1, {b}) end
+      if k >= {images} then flycast.input.releaseButtons(1, {b}) return true, "non" end
+      return false end""", 300)
+    if vu != "oui":
+        raise Panne(f"lot de rang {rang} pas tiré")
+
+
+def relire(a, carte):
+    """Le sac, relu sur une console rallumée avec la carte écrite pendant l'essai."""
+    with Partie(a.gdi, a.nom + "-relu", a.ecran, a.coeurs, vmu=carte) as p:
+        p.images(60)
+        p.accelerer()
+        visite.demarrer(p)
+        p.images(200)
+        f = C.fiche(p)
+        return [bytes(f[F.OBJETS + F.OBJET * k + 8:][:12]).hex() for k in range(f[0])]
+
+
 def marteler(p, images=1000):
     """A appuyé 3 images sur 8 : mini-jeux."""
     b = 1 << BOUTONS["A"]
@@ -184,7 +213,10 @@ def jouer(a):
             p.photo("devant")
             avant = None
             for k, e in enumerate([e for e in a.etapes.split(",") if e]):
-                if e == "m":
+                if e[0] == "t":                               # t1:3:1 : rang du tirage, puis code du lot attendu
+                    n = [int(x) for x in e[1:].split(":")]
+                    tirer(p, n[0], n[1:])
+                elif e == "m":
                     marteler(p)
                     p.photo(f"e{k:02}-m")
                 else:
@@ -213,8 +245,12 @@ def jouer(a):
                 r["fin"] = sac(p)
                 p.photo("panne")
         r["erreurs"] = journal(p, r"Error (processing|in client)|Ignored error|disconnect")[:6]
-        (p.d / "resultat.json").write_text(json.dumps(r, indent=1))
         print(p.d)
+    if a.relire and "panne" not in r:
+        r["relu"] = relire(a, p.d / "data/flycast/MK-51193_vmu_save_A1.bin")
+        if r["relu"] != r["fin"][0]:
+            r["panne"] = "la carte relue n'a pas le sac de la fin"
+    (p.d / "resultat.json").write_text(json.dumps(r, indent=1))
     return r
 
 
@@ -229,6 +265,7 @@ def main():
     ap.add_argument("--points", type=int, default=0)
     ap.add_argument("--suivre", action="store_true")
     ap.add_argument("--lot", action="store_true", help="échange : attendre et contrôler l'objet reçu")
+    ap.add_argument("--relire", action="store_true", help="relit la carte mémoire à la fin, sur une console rallumée")
     ap.add_argument("--apres", type=int, default=6)
     ap.add_argument("--x", type=int, default=0)
     ap.add_argument("--z", type=int, default=0)

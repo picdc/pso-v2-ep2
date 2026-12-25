@@ -26,7 +26,7 @@ un fil neuf peut hériter d'une fenêtre périmée ; ouvrir écrase ce champ, co
 - **Emballage retiré** des deux menus : le Ver.2 n'a pas d'objet emballé (ni bit, ni texte). Décision à prendre par l'utilisateur.
 - **Échange de tous les Photon Drops** : le GC supprime en boucle jusqu'à -1, sans pause. Au DC, `item_delete2` ne fait qu'envoyer la
   demande (6x29), et l'objet reste dans le sac pendant l'image. La boucle ne finissait pas : un paquet de 9910 octets, client déconnecté.
-  Remplacée par une boucle comptée (r141), une suppression par image. 99 pièces : environ 3 secondes.
+  Remplacée par une boucle comptée (r141), une suppression par image, environ 3 secondes pour 99 pièces. Depuis la phase 428b, tout part en une image ([538](538-coupure-gallon.md) §6).
 - Décor du GC absent au DC : meubles de la boutique (0x2B1 à 0x2B5) et lumières (0x24) retirés, comme aux autres quêtes du Labo.
 
 ## 3. Servir la quête

@@ -1921,6 +1921,52 @@ Labo 431, 432 et 435, Jungle Est : environ 121 Ko de tas rendus, extension −32
 toutes les vagues, arrivées et techniques ; 0 refus de `syMalloc`, creux le plus bas 103 Ko (q494). Sans le correctif : 22 Ko.
 Règle adoptée le 2026-12-25 : 0 refus, creux ≥ 64 Ko, bloc ≥ 32 Ko. Doc : `docs/dc/542-charge-memoire.md`.
 
+## Phase 425b — Deux défauts du choix d'écran (2026-12-24)
+
+Doc : `docs/dc/535-bancs-solides.md`, dernière partie. Test : `tests/test_pilote425.py`.
+- L'outil fermait le tuyau de `-displayfd` avant la fin de ligne : Xvfb mourait juste après avoir dit « prêt », surtout machine chargée.
+- D'un espace réseau à l'autre, Xvfb volait l'écran d'un essai en cours : un `flock` par écran dans `/tmp/.pso-ecrans/`.
+
+## Phase 426 — Les trous du deuxième test global (2026-12-24)
+
+Doc : `docs/dc/536-trous-test-global.md`. Spec : `specs/426-trous-392/spec.md`. Aucun code de jeu.
+- q201 hors ligne jouée jusqu'aux 1 000 Meseta (`tests/jeu/reve426.py`). Sauvegarde : conversion et banque de 200 objets relues. En ligne Ep2 : bon.
+- Une zone de quête (`TObjQuestCol`) ne se déclenche qu'à l'entrée : un robot immobile dedans attend pour rien.
+- Les positions des déclencheurs se lisent sur les objets vivants, pas dans le `.dat`.
+
+## Phase 427 — Échanges à deux en ligne (2026-12-24)
+
+Doc : `docs/dc/537-echanges-a-deux.md`. Spec : `specs/427-echanges/spec.md`. Essai : `tests/jeu/echange427.py`. Aucun code de jeu.
+- Pile, Heart Key, BLUE BARRIER, DARK FLOW : bons chez les deux joueurs et au serveur.
+- SEALED J-SWORD : le compteur arrive en retard (100 au lieu de 104). La pose n'envoie qu'un numéro, et chaque console compte seule.
+  Recréer l'arme avant de la poser suffit (essayé par l'outil). Décision à prendre.
+- `banc_gc_dc.dc_monstres` prenait l'autre joueur pour un monstre.
+
+## Phase 428 — Coupure pendant l'échange de Gallon (2026-12-24)
+
+Doc : `docs/dc/538-coupure-gallon.md`. Spec : `specs/428-coupure-gallon/spec.md`. Étude seule.
+- La coupure ne fait rien perdre : le script finit sur la console et le lot est sauvé. START pressé aussitôt : 99 → 65 pièces, sans lot.
+- Conseil : ôter la pause de la boucle dans la quête 9204 (serveur seulement). Décision à prendre.
+
+## Phase 428b — Échange de Gallon en une image (2026-12-25)
+
+Doc : `docs/dc/538-coupure-gallon.md` §6. Choix de l'utilisateur. La boucle de retrait n'a plus de pause : les 99 pièces et le lot ensemble.
+- Trois échanges normaux : 99 → 0 et un lot. Treize coupures avec START : 99 sans lot, ou 0 avec le lot, jamais entre les deux.
+- Quête 9204 à refaire et à reposer sur le serveur (hors du dépôt).
+
+## Phase 429 — SEALED J-SWORD posée avec son vrai compteur (2026-12-25)
+
+Doc : `docs/dc/539-pose-epee.md`. Spec : `specs/429-pose-epee/spec.md`. Essai : `tests/jeu/pose429.py`.
+- L'épée part au sol comme une partie de pile : objet entier (6x5D), puis retrait de l'original. 112 octets, deux mots changés.
+- Vu à trois consoles : pose par le menu, reprise, repose ; à deux : mort du porteur. Le même compteur partout, serveur compris.
+- L'image commune garde l'arme en main à la mort (lot PNJ, doc 437) : la chute n'est vue qu'avec la règle d'origine rendue par l'outil.
+
+## Phase 428c — Quantité du lot de Gallon (2026-12-25)
+
+Doc : `docs/dc/538-coupure-gallon.md` §7. Un lot empilable arrivait avec la quantité 0, gardée dans la sauvegarde. La quête 9204 pose 1.
+- Essais avant et après, lot seul, carte relue : 0 puis 1. Sur une pile de 5 : 6.
+- q137 et q231 ont le même défaut dans leur script : notées, pas touchées.
+
 ## Phase 344 — Écarts du test global 392 (2026-12-25)
 
 Doc : `docs/dc/543-ecarts-392.md`. Porte à faisceau des Jungles (0x0202) visible : deux faces et texture débloquée, extension 0 octet.

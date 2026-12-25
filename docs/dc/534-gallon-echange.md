@@ -8,7 +8,7 @@ _2026-12-24. Suite de [517](517-boutique-gallon.md) et du constat de [482](482-t
 
 ## 2. Pourquoi 18 Photon Drops
 
-- Le père remercie d'abord, puis le script retire les Photon Drops, **un par image** ([517](517-boutique-gallon.md) §2).
+- Le père remercie d'abord, puis le script retire les Photon Drops, **un par image** ([517](517-boutique-gallon.md) §2) ; en une seule image depuis la phase 428b ([538](538-coupure-gallon.md) §6).
 - Le lot est créé (`item_create2`) après la dernière pièce, pas avant.
 - L'essai appuyait six fois sur A, puis lisait le sac. La boucle n'en était qu'à 81 pièces : 99 − 81 = 18. Sa dernière photo montre
   encore la scène, sans la question « Is there anything else you'd like to exchange? » qui suit le lot.

@@ -722,6 +722,20 @@
     },
     {
       "kind": "word",
+      "at": "8C16C248",
+      "expect": "8C16BD4C",
+      "target": "ext429_pose",
+      "comment": "item_drop_queue_add_many : armes posées à la mort (phase 429)"
+    },
+    {
+      "kind": "word",
+      "at": "8C16C2E0",
+      "expect": "8C16BD4C",
+      "target": "ext429_pose",
+      "comment": "item_drop_queue_add : pose par le menu (phase 429)"
+    },
+    {
+      "kind": "word",
       "at": "8C313A6C",
       "expect": "8C0E74E0",
       "target": "ext179_create",

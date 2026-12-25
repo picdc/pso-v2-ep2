@@ -53,8 +53,18 @@ class Traducteur(unittest.TestCase):
         ins = [leti(0, 11, 3), leti(6, 12, 14), leti(12, 13, 7), leti(18, 11, 3), leti(24, 12, 0x16), (30, 8, [13, 50]), (33, 1, [])]
         out, n = c.lots(ins, items)
         self.assertEqual(n, 2)
-        self.assertEqual([x[2] for x in out], [[11, 3], [12, 14], [13, 0x6A], [11, 3], [12, 14], [13, 50], [13, 0x50], []])
-        self.assertEqual(out[6][1], 0x19)
+        self.assertEqual([x[2] for x in out], [[11, 3], [12, 14], [13, 0x6A], [16, 0], [11, 3], [12, 14], [13, 50], [13, 0x50], []])
+        self.assertEqual(out[7][1], 0x19)
+
+    def test_quantite(self):
+        """Phase 428c : un lot qui s'empile arrive par un, les autres gardent 0 ; règle comparée à celle de l'extension."""
+        c = tool("quest417")
+        for code, n in (("030000", 1), ("030100", 1), ("030602", 1), ("031000", 1), ("030201", 0), ("030a00", 0), ("030e6a", 0),
+                        ("030f00", 0), ("01023a", 0), ("008c00", 0)):
+            d = bytes.fromhex(code)
+            ins = [(6 * k, 9, [11 + k, d[k]]) for k in range(3)]
+            out, _n = c.lots(ins, lambda x: x)
+            self.assertEqual(out[3:], [(13, 9, [16, n])], code)
 
     def test_rang_s(self):
         c = tool("quest417")
@@ -62,12 +72,12 @@ class Traducteur(unittest.TestCase):
         self.assertEqual([x[2][1] for x in c.srank(ins)[0]], [0x8D, 0x89, 0x88, 0xA9])
 
     def test_suppression(self):
-        """Tous les Photon Drops : boucle comptée, une suppression par image (6x29 n'agit qu'à l'image suivante au DC)."""
+        """Tous les Photon Drops : boucle comptée, sans pause : tout part dans la même image (phase 428b, doc 538)."""
         c = tool("quest417")
         ins = [(0, 0xB6, [150, 149]), (3, 0x2F, [149, 0xFFFFFFFF, 0x120]), (11, 0x2F, [149, 0xFFFFFFFF, 0x120])]
         out, n = c.suppression(ins)
         self.assertEqual(n, 1)
-        self.assertEqual([x[1:] for x in out], [(0xB6, [150, 149]), (0x02, []), (0x1B, [141, 1]), (0x33, [141, 0, 0x120]),
+        self.assertEqual([x[1:] for x in out], [(0xB6, [150, 149]), (0x1B, [141, 1]), (0x33, [141, 0, 0x120]),
                                                 (0x2F, [149, 0xFFFFFFFF, 0x120])])
 
     def test_manifeste(self):

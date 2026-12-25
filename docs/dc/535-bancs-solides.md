@@ -44,3 +44,22 @@ La réponse, dans `tests/jeu/pilote.py` :
 - Deux `test_jeu_pilote` réels en même temps : la consigne est d'un seul Flycast à la fois.
 - `dolphin.py` : même faiblesse pour l'écran, mais son verrou n'autorise déjà qu'un Dolphin par dossier. Non touché.
 - Si l'essai est tué (`kill -9`), son Xvfb peut rester ouvert, comme avant. L'écran est alors sauté.
+
+## Suite : deux défauts du choix d'écran (phase 425b)
+
+**1. Xvfb tué au démarrage, par notre outil.** Avec `-displayfd`, Xvfb écrit son numéro, puis la fin de ligne à part. L'outil lisait le
+numéro et fermait le tuyau aussitôt. Si la fin de ligne n'était pas encore écrite, Xvfb s'arrêtait : « Cannot write display number to
+fd ». L'outil croyait l'écran prêt, et Flycast disait « SDL: Initialization failed! ».
+
+- Prouvé : 59 morts sur 60 sur un cœur chargé, avec ce message. Sans charge, presque jamais : d'où des échecs rares en apparence.
+- Correction : lire jusqu'à la fin de ligne. `test_pilote425`, six cœurs de calcul à côté : presque chaque tour échouait ; 0 sur 200 ensuite.
+- Test sans hasard : un faux Xvfb qui attend entre les deux écritures (`test_pret_en_deux_fois`).
+
+**2. Écran volé d'un espace réseau à l'autre.** Avec `-displayfd`, Xvfb ne pose pas `/tmp/.Xn-lock`. Lancé sous `unshare -rn`, il ne voit
+pas l'autre serveur : il remplace son fichier `/tmp/.X11-unix/Xn`, puis l'efface en s'arrêtant. Reproduit avec Xvfb seul.
+
+- Correction : un verrou (`flock`) par écran dans `/tmp/.pso-ecrans/`, commun à toute la machine, gardé jusqu'à l'arrêt de Xvfb. Un
+  écran où un serveur X répond déjà est sauté, même sans notre verrou.
+
+L'échec de `test_a_deux` du 24 décembre a le symptôme du premier défaut, et la machine était chargée. C'est l'explication probable ; elle
+n'est pas prouvée pour ce cas précis. Une première version de cette page l'attribuait au second défaut : ses mesures mêlaient les deux.

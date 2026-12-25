@@ -1037,3 +1037,27 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : écran de titre. Les cercles tournent, un éclair passe toutes les dix secondes, « DREAMCAST EDITION » est lisible.
 - [ ] Menus d'avant-partie, puis création d'un personnage : tout s'affiche, les touches marchent comme avant.
 - [ ] Écran de la difficulté : le titre « SELECT GAME LEVEL » est bien placé (non vu par l'agent).
+
+## Les trous du deuxième test global (phase 426, doc 536)
+
+- [x] Agent, Flycast : q201 hors ligne jusqu'à la récompense ; conversion de sauvegarde et banque de 200 ; partie en ligne Ep2.
+- [ ] **Console** : « Dream Messenger » hors ligne. Les 15 minutes suffisent-elles en jouant vraiment ?
+- [ ] **Console**, carte copiée d'abord : déposer et retirer un objet à la banque, éteindre, rallumer, tout est là.
+
+## Échanges à deux en ligne (phase 427, doc 537)
+
+- [x] Agent, deux Flycast : Photon Drops, Heart Key, BLUE BARRIER, DARK FLOW passent d'un joueur à l'autre.
+- [x] Décision : SEALED J-SWORD perdait à l'échange les victimes de la partie en cours. Corrigé en phase 429.
+
+## Coupure pendant l'échange de Gallon (phase 428, doc 538)
+
+- [x] Agent, Flycast : serveur arrêté au milieu de l'échange, avec et sans START.
+- [x] Décision : pause ôtée de la boucle (phase 428b). Agent : trois échanges, treize coupures avec START, jamais d'entre-deux.
+- [ ] **Console**, quête 9204 refaite (phase 428c) : un Monomate ou un Monofluid reçu sans pile dans le sac affiche x1, et encore après
+  sauvegarde.
+- [ ] **Console** : reposer la quête 9204 sur le serveur, puis un échange de 99 Photon Drops.
+
+## SEALED J-SWORD posée au sol (phase 429, doc 539)
+
+- [x] Agent, Flycast et serveur local : pose par le menu, reprise, repose, mort du porteur ; autres objets inchangés.
+- [ ] **Console**, à deux : tuer quelques monstres avec l'épée, la poser, l'autre la ramasse et la garde après une sauvegarde.

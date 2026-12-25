@@ -153,12 +153,14 @@ arrêt dans `tour/*/dc.json`.
 
 - **Quête hors ligne q201** : `quete390.py` date d'avant le petit menu du guichet (« Quests / Recruit a partner », phase 405) et d'avant les
   nouvelles quêtes ; il a pris « Magnitude of Metal » au lieu de « Dream Messenger ». Liste du guichet photographiée, comptoir bon. Non rejouée.
+  **Fait en phase 426** ([536](536-trous-test-global.md)) : jouée jusqu'à la récompense.
 - **Lot de Gallon** : l'échange a pris 81 Photon Drops et le père a remercié, mais aucun objet nouveau n'est relu dans le sac. La 417 avait
   vu le lot (Monomate) avec un autre rang. À regarder si le lot de ce rang est censé tomber au sol ou arriver plus tard.
   **Réglé en phase 424** ([534](534-gallon-echange.md)) : l'essai lisait le sac trop tôt ; le lot arrive bien.
 - **Boss à quatre** : voir §5.
 - **Sons, cadence console** : comme en 390, aucun son, aucune cadence valable pour une console.
 - **Sauvegarde 296, en ligne Ep2 (`ep2_enligne`)** : non rejoués ici (vus en 390). Le jeu en ligne Ep2 passe par les trois quêtes.
+  **Fait en phase 426** ([536](536-trous-test-global.md)) : bons tous les deux.
 - **q201 côté GC, Tours côté GC** : ce sont des quêtes ; pas de comparaison GC.
 - Les essais en ligne ont été relancés deux fois : les menus du guichet ont changé (catégories du serveur complet, deux quêtes dans
   « Control Tower » et dans « Shops »), et q224 demande `--etages 10,17`. Les échecs du premier passage venaient de l'essai, pas du jeu.

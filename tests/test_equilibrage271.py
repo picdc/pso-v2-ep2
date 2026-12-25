@@ -17,6 +17,7 @@ from test_items176 import preparer
 GC = REPO / "disc" / "extract" / "files"
 EXT = REPO / "ext" / "equilibrage271"
 ITEMS = REPO / "ext" / "items176" / "core.json"
+TERRAIN = 0x8C02A980                                      # TObjPlayer_is_in_field
 DEUX_BONUS = ["002300", "004f00", "005000", "005100", "005300", "005400", "005800"]
 f32 = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
 fl = lambda r: struct.unpack("<f", struct.pack("<I", r))[0]
@@ -39,7 +40,7 @@ class Manifeste(unittest.TestCase):
         pf = {p["orig"]: p for p in m["proof_functions"]}
         self.assertEqual(sorted(pf), ["8C0ADF80", "8C0B3C58", "8C16380C", "8C1C85FC"])
         self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {k: p["label"] for k, p in pf.items()})
-        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith(("ext433_", "ext434_"))],
+        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith(("ext433_", "ext434_", "ext435_"))],
                          [{"kind": "word", "at": "8C047F98", "target": "ext326_set_attacker", "expect": "8C04AE60"}])
         for p in pf.values():
             text = (DECOMP / p["proof"]).read_text()
@@ -391,6 +392,37 @@ class Extension(unittest.TestCase):
         self.assertEqual(self.megid(1, owner=0x1000), (0, 1, 1))                     # Megid d'un monstre
         self.assertEqual(self.megid(1, cible=2, kind=3), (0, 1, 0))                  # PNJ allié : pas touché, elle continue
         self.assertEqual(self.megid(1, deja=1), (0, 1, 0))                           # cible déjà touchée
+
+    def lance(self, classe, tech, regle, online=0, kind=1, niveau=9):
+        """La vraie player_tech_cast_conditions_met (8C1ECE98) : technique apprise au niveau 10, assez de PT, sur le terrain."""
+        img, seg, sym = built()
+        p = USER
+        stubs = {0x8C02C320: (classe, False), 0x8C034CE4: (online, False), TERRAIN: (1, False), 0x8C029430: (1, False)}
+        s = Script().fill(p, 0, 0x900).w8(0x8C2B7D40 + 43, regle).w32(p + 0x308, kind).w32(p + 0x310, 0x11E).w32(p + 0x330, 900 << 16 | 900)
+        s.w8(p + 0x3BC, 29)
+        for t in range(19):
+            s.w8(p + 0x3BC + 0x48 + t, niveau & 0xFF)
+        r = Machine(img, stubs, seg).run(s.call(0x8C1ECE98, p, tech).dump(p + 0x3BC, 0x5C))
+        self.assertEqual(r[1][0x48:0x5B], bytes([niveau & 0xFF]) * 19)               # la fiche ne change pas
+        return r[0]
+
+    def test_techniques_interdites(self):
+        """Règle 43 : la table du GC, pour les douze classes et les dix-neuf techniques."""
+        refus = [[c for c, v in enumerate(r) if v == 255] for r in mods()[1].source_max_tech()]
+        self.assertEqual(refus[13], [0, 2, 4, 5, 9])                                 # Shifta : HUmar et androïdes
+        for tech in range(19):
+            for classe in range(12):
+                self.assertEqual(self.lance(classe, tech, 1), int(classe not in refus[tech]), (tech, classe))
+        for tech in (9, 13, 18):
+            self.assertEqual([self.lance(0, tech, 0), self.lance(0, tech, 1, online=1), self.lance(0, tech, 1, kind=3)], [1, 1, 1])
+        self.assertEqual(self.lance(6, 0, 1, niveau=-1), 0)                          # pas apprise
+
+    def test_unites_intactes(self):
+        """TItemProUnit relit le niveau pour l'écrire dans la fiche : ses deux lectures restent celles du jeu."""
+        img, _seg, sym = built()
+        w = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
+        self.assertEqual([w(a) for a in (0x8C17BAD8, 0x8C17BBB4)], [0x8C252C54] * 2)
+        self.assertEqual([w(a) for a in (0x8C1ACD14, 0x8C0DB200, 0x8C1ECF6C)], [sym["ext435_technique_level"]] * 3)
 
     def test_curseur(self):
         """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""

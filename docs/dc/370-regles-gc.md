@@ -99,6 +99,7 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 et 36 à 
 | 40 | Anti : états soignés selon son niveau, hors ligne | Objets | 432 | 8C0ACA28 TTecAnti_on_hit_target (mot 8C2712E8) | faite (doc 552) |
 | 41 | Megid d'un joueur arrêtée par la première cible, sauf gain de Megid (arme, FOnewearl), hors ligne (`--equilibrage gc`) | Objets | 434 | 8C0B59A4 TTecMegid_on_hit_target (mot 8C2715A8) | faite (doc 554) |
 | 42 | Portée × 2 de classe (FOmarl, FOnewearl, FOmar), avec la règle 39 (`--equilibrage gc`) | Objets | 433 | 8C0B99C0, 8C0B0AC8, 8C0BAEFC, 8C0ACC90, 8C0D98CC | faite (doc 553) |
+| 43 | Techniques interdites à une classe : plus lançables, même apprises, hors ligne (`--equilibrage gc`) | Objets | 435 | 8C1ECE98 player_tech_cast_conditions_met, 8C1ACC6C palette, 8C0DAFF4 curseur | faite (doc 555) |
 
 ## Limites
 

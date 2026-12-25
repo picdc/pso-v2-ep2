@@ -25,10 +25,10 @@ class Forme(Base):
 
 @needs_build
 class Duree(unittest.TestCase):
-    def duree(self, regle, diff, kind=1, battle=0, online=0):
+    def duree(self, regle, diff, kind=1, battle=0, online=0, regle37=0):
         m, sym = machine("regles303", {BATTLE: (battle, False), ONLINE: (online, False)})
         dc = 30 if battle or diff == 3 else 60
-        s = (Script().w8(BLOC + 6, regle).w32(DIFF, diff).fill(USER, 0, 0x700).w8(USER + 0x308, kind)
+        s = (Script().w8(BLOC + 6, regle).w8(BLOC + 37, regle37).w32(DIFF, diff).fill(USER, 0, 0x700).w8(USER + 0x308, kind)
              .call(sym["ext303_invincible"], USER, dc, keep=True))
         return m.run(s)[0]
 
@@ -37,6 +37,15 @@ class Duree(unittest.TestCase):
         for d in range(4):
             self.assertEqual(self.duree(1, d), 60)
             self.assertEqual(self.duree(1, d, kind=3), (120, 150, 180, 210)[d])
+
+    def test_en_ligne(self):
+        """Règle 37 : 60, 60, 30, 1 pas en ligne, règle 6 active ou non ; hors ligne et en bataille, sans effet."""
+        for d in range(4):
+            for six in (0, 1):
+                self.assertEqual(self.duree(six, d, online=1, regle37=1), (60, 60, 30, 1)[d])
+                self.assertEqual(self.duree(six, d, online=1, battle=1, regle37=1), 30)
+            self.assertEqual(self.duree(0, d, regle37=1), 30 if d == 3 else 60)
+            self.assertEqual(self.duree(1, d, regle37=1), 60)
 
     def test_ver2_garde(self):
         """Règle coupée, bataille, en ligne : la durée du Ver.2, PNJ compris."""

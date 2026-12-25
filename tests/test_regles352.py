@@ -72,6 +72,26 @@ class Combat(unittest.TestCase):
         self.assertEqual(self.hit(1, shifta=0.5)[0], 1300)      # GC : 600 x 1,5 + 400
         self.assertEqual(self.hit(1, online=1, shifta=0.5, pct=50), self.hit(0, shifta=0.5, pct=50))
 
+    def critique(self, on, diff, online=0, ident=1, module="regles352"):
+        """Coup de 1000 d'ATP, chance 50, tirage 0,15 : 30 sur 200 (critique), 75 sur 500 (non). Rend (dégâts, coups critiques)."""
+        from test_code_machine import LOG, log_entries
+        CRIT, stubs = 0x8C0A00B0, {SEQ: (1, False), NEXT: (int(0.15 * 65536) << 16, False), ONLINE: (online, False), AREA: (1, False)}
+        stubs.update({a: (0, False) for a in (CRIT, 0x8C0A0980, 0x8C05FF54, 0x8C0A7B4C)})
+        m, _sym = machine(module, stubs)
+        s = self.scene(Script(), 36, on).w32(DIFF, diff).w32(STATS + 0xC, 50)
+        s.w32(A + 0x20, ident).w32(T + 0x34, 0).call(0x8C043D18, A, 0, 0, 0, keep=False)
+        call_f(s, 0x8C0477B8, 1.0, T, A).dump(T + 0x330, 4).dump(LOG, 0x200)
+        hp, log = m.run(s)
+        return 5000 - s16(hp), sum(list(stubs)[e[0]] == CRIT for e in log_entries(log))
+
+    def test_critique(self):
+        """Règle 36 : un joueur tire sur 500 partout ; un monstre toujours sur 200 ; en ligne, le Ver.2."""
+        for d in range(4):
+            self.assertEqual(self.critique(1, d), (200, 0), d)
+            self.assertEqual(self.critique(1, d, ident=0x1000), (300, 1), d)
+            for args in ((0, d), (1, d, 1)):
+                self.assertEqual(self.critique(*args), (200, 0) if d == 3 else (300, 1), args)
+
     def poison(self, on, hp, diff, online=0):
         s = self.scene(Script(), 12, on).w32(DIFF, diff).w32(T + 0x34, 0x2000001).w32(T + 0x330, hp).w32(T + 0x2C0 + 8, 44)
         for off in (0, 4, 8):

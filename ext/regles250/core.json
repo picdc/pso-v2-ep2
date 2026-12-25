@@ -1,6 +1,6 @@
 {
  "name": "regles250",
- "comment": "Phase 250 (docs/dc/370-regles-gc.md) : bloc d'options des règles GC, 32 octets en 8C2B7D40, un par règle, à 1 par défaut. Écrit par le talon au démarrage. Copie de travail par tools/dc/regles250.py (--regle-off N).",
+ "comment": "Phase 250 (docs/dc/370-regles-gc.md) : bloc d'options des règles GC, 48 octets en 8C2B7D40, un par règle, à 1 par défaut, sauf 8C2B7D60 (EXT298_PORTE). Écrit par le talon au démarrage. Copie de travail par tools/dc/regles250.py (--regle-off N).",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -61,6 +61,27 @@
    "expect": "00000000",
    "value": "01010101",
    "comment": "règles GC 28 à 31 (octets de regle(N), 1 = active ; docs/dc/370)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2B7D64",
+   "expect": "00000000",
+   "value": "01010101",
+   "comment": "règles GC 36 à 39 (octets de regle(N), 1 = active ; docs/dc/370)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2B7D68",
+   "expect": "00000000",
+   "value": "01010101",
+   "comment": "règles GC 40 à 43 (octets de regle(N), 1 = active ; docs/dc/370)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2B7D6C",
+   "expect": "00000000",
+   "value": "01010101",
+   "comment": "règles GC 44 à 47 (octets de regle(N), 1 = active ; docs/dc/370)"
   }
  ]
 }

@@ -5,6 +5,8 @@
 // 10 : bonus % sur l'ATP minimale de l'arme seule (GC 80014180), que Shifta et Jellen n'augmentent plus (GC 80018A08).
 // 12 : poison, PV / 150 + 0, 2, 5, 10 selon la difficulté (GC 80017218 ; Ver.2 : PV / 450).
 // 13 : précision à distance, -distance / 300, Rangers exemptés (GC 80015E60 ; Ver.2 : -distance / 500 pour tous).
+// 36 : critique d'un joueur sur 500 dans les quatre difficultés, celui d'un monstre sur 200 (GC 80014180 ; Ver.2 : 500 en
+//      Ultimate seulement ; phase 431, doc 551).
 // 14 : piège d'androïde, dégâts selon le niveau et la zone (GC 8017035C, table 80441F90 ; Ver.2 : selon la difficulté).
 #include "include/regles.h"
 
@@ -33,6 +35,12 @@ float ext352_plain_part(float atk, long atp_lo) {
 short ext352_boosted_atp(long own, long atp_lo) {
     if (offline(regle(10))) return own;
     return own + atp_lo;
+}
+
+// Règle 36. Le tirage du critique porte-t-il sur 500 ? dc : réponse du Ver.2.
+long ext352_critical_500(void *attacker, long dc) {
+    if (!offline(regle(36))) return dc;
+    return FIELD(attacker, unsigned short, 0x20) < 0x1000;
 }
 
 // Règle 12.

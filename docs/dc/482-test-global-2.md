@@ -104,12 +104,15 @@ Photos : `ecarts/` du dossier partagé.
 1. **Défaut — Vaisseau Beta, carte `map_space02_01` (4:16), salle autour de (18, 80, 458).** Sur DC, la salle est presque noire :
    ni sol éclairé, ni plates-formes, ni la planète par la baie. Sur GC, la salle est entière. Vu dans quatre directions par `ta340 --photos`
    (`5-vaisseau-beta-salle-noire-quatre-vues.png`). **Déjà là sur les images de la 339 et de la 390** : pas dû à la vue raccourcie de la 340.
-   Le TA mesuré y est pourtant de 0,85 à quatre. À confier à Lieux.
+   Le TA mesuré y est pourtant de 0,85 à quatre.
+   **Expliqué en phase 344 (doc [543](543-ecarts-392.md)) : pas un défaut.** Le GC est noir aussi, jusqu'à l'interrupteur ; notre banc GC montrait
+   les objets d'une autre carte.
 2. **Eau des Fonds marins opaque.** Le GC laisse voir le sol à travers l'eau ; le DC montre une nappe sombre (bas) ou bleue (haut).
    Les stries blanches de la 390 ont disparu (phase 331). `1-eau-fonds-marins-*.png`.
 3. **Brume du CCA absente sur DC.** Le GC, rendu sur la carte graphique, montre une brume grise épaisse au CCA ; le rendu logiciel de la 390
-   la montrait à peine. À confirmer (effet du GC ou de Dolphin). `2-brume-cca.png`.
-4. **Jungle Nord, balises du pont** : cyan et lumineuses sur GC, grises sur DC (état d'un objet ou matière non éclairée). `3-lampes-pont-jungle-nord.png`.
+   la montrait à peine. `2-brume-cca.png`. Phase 344 : particules du GC, non portées.
+4. **Jungle Nord, balises du pont** : cyan et lumineuses sur GC, grises sur DC. `3-lampes-pont-jungle-nord.png`.
+   **Corrigé en phase 344** : c'était la porte à faisceau, invisible depuis la phase 163.
 5. **Jungle Est, lointain vert menthe.** À la pire vue, le fond de la cascade est une silhouette vert menthe sur DC, une jungle dense sur GC.
    C'est le prix de la vue à 520 (doc 520 §4). `4-lointain-jungle-est.png`.
 
@@ -136,7 +139,7 @@ Différences attendues, comme en 390 : ombre ronde sous le joueur sur DC ; dialo
 
 - **Seule valeur au-dessus de 0,9 : Jungle Est 7:4:0, 0,942** (8 vues sur 349), sous l'exception de 0,961. Équipe mixte (classes GC) :
   0,928 (4 vues). La 340 donnait 0,926 : écart du même ordre que la variation d'un passage à l'autre (environ 0,04).
-- Olga Flow : 0,897, au bord. Point mesuré en (−9982, 0, 18), hors de l'arène jouée ; mesure à reprendre en combat.
+- Olga Flow : 0,897, au bord. Point mesuré en (−9982, 0, 18), hors de l'arène jouée. Phase 344, en combat : 0,665 (doc 543).
 - Gal Gryphon, Barba Ray, Gol Dragon : `ta340` refuse ces cartes (trop peu d'objets pour reconnaître les placements). À un joueur, en
   combat : 0,47, 0,44, 0,48.
 - Équipe mixte : Jungle Nord 0,847, Jungle Est 0,928, Côte 0,832.

@@ -25,7 +25,7 @@ Sorcerer. Tous les objets aussi, sauf la porte 0x01C0.
 - **Archive** `GSL_SPACE.GSL` : celle de la zone de duel 1, sans sept ennemis inutiles, plus les fichiers qui manquent.
 - **Objets ajoutés à la table de création** : pièges 0x0153, brouillard empoisonné 0x0160, portes du décor 0x0191 à 0x0193.
   0x0160 = `TObjFogCollisionPoison` : reconnu à ses paramètres (rayon 130, poison 2, entrée de brouillard 45, interrupteur 109),
-  **supposé** faute de table du GC lisible.
+  confirmé depuis par la table de création du GC (phase 344, doc [543](543-ecarts-392.md)).
 - **Combat** : fiches de l'épisode II, comme au Temple. **Lumière** : entrées GC 0x15 et 0x16.
 - **Musique** : `S_N.adx`. La musique de quête n° 7 change de nom à l'entrée du Vaisseau et reprend celui du Temple à la sortie.
 

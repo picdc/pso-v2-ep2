@@ -4,6 +4,8 @@ _2026-12-22. Suite de la phase 314 (doc 434 §5, proposition 1). Code : `ext/zon
 `tools/dc/quest320.py`. Tests : `tests/test_zone197.py`, `tests/test_quest314.py`, `tests/test_npc313.py`. Scripts d'étude et
 d'essai hors dépôt : `../scratch/p315/` (`scan.py`, `evtpos.py`, `salles2.py`, `fly/quete.py`, `cmp.py`)._
 
+> Depuis la phase 343 (doc 542), Sinow Berill ne garde plus Sinow Beat : le gain vaut pour tous les étages de la jungle.
+
 ## 1. En bref
 
 - `ext197_load` vaut maintenant aussi en quête de l'épisode 2 (`quest_floor_maps_active` 2), avec les mêmes règles qu'en jeu

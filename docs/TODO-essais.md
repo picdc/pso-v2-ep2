@@ -1022,7 +1022,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : volume à quatre, photos avant et après.
 - [ ] **Console** : Côte de nuit (q201 ou q216), rien ne doit clignoter ni manquer au loin.
-- [ ] **Console** : Labo 431, 432 et 435, traverser toute la Jungle Est (environ 126 Ko de tas libre).
+- [ ] **Console** : Labo 431, 432 et 435, traverser toute la Jungle Est, à quatre si possible (tas remonté d'environ 121 Ko en phase 343, doc 542). Tuer le Sinow Berill.
 
 ## Deuxième test global DC/GC (phase 392, doc 482)
 

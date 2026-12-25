@@ -1914,3 +1914,9 @@ Doc : `docs/dc/532-ecrans-titre-creation.md`. Spec : `specs/422-ecrans-gc/spec.m
 Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-displayfd`), verrou par nom de partie. Aucun code de jeu changé.
 - Deux suites se gênaient par l'écran :97, mais aussi par le dossier de partie : la deuxième effaçait celui de la première.
 - Mutations de Gol Dragon : une seule était lente (combat sans fin). Limite de qemu comptée en temps de processeur.
+
+## Phase 343 — Sinow Berill sans Sinow Beat, banc de charge de la mémoire (2026-12-24)
+
+Labo 431, 432 et 435, Jungle Est : environ 121 Ko de tas rendus, extension −32 octets. Banc `tests/jeu/charge343.py` : quatre personnages,
+toutes les vagues, arrivées et techniques ; 0 refus de `syMalloc`, creux le plus bas 103 Ko (q494). Sans le correctif : 22 Ko.
+Règle adoptée le 2026-12-25 : 0 refus, creux ≥ 64 Ko, bloc ≥ 32 Ko. Doc : `docs/dc/542-charge-memoire.md`.

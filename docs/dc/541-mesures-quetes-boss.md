@@ -47,7 +47,7 @@ Les quêtes 431, 432 et 435 laissent 126 à 130 Ko libres à l'étage 7, sous le
 Cause probable : chacune place **un seul Sinow Berill** à cet étage. Il garde en mémoire toutes les ressources de Sinow Beat (doc 435). La q494, sans
 Sinow Berill à cet étage, laisse 213 Ko. Les autres quêtes de l'image n'en placent pas à l'étage 7, sauf l'essai `ZONE154`, non mesuré.
 
-Rien n'est changé ici. Piste : ne charger que ce que Sinow Berill emploie vraiment des ressources de Sinow Beat.
+**Réglé en phase 343 (doc 542).** Rien n'est changé ici. Piste : ne charger que ce que Sinow Berill emploie vraiment des ressources de Sinow Beat.
 
 ## 4. Letter from Lionel, du début à la fin
 

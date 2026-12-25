@@ -57,4 +57,7 @@ q494, Jungle Est, hors ligne, 95 monstres, deux équipes :
 | RAcaseal, FOnewm, RAcaseal, FOmar | 0 | 106 464 | 104 352 | 0,863 |
 | RAcaseal et trois FOmar | 0 | 106 464 | 104 352 | 0,961, une fois, pendant les morts en masse |
 
-Mémoire : même creux qu'à la 436. Le 0,961 est au ras de la limite acceptée pour cette carte. Hors ligne, le code de la 347 ne sert pas.
+Refait deux fois avec les trois FOmar : TA 0,792 et 0,802 au plus, 0 refus, creux 106 048 et 106 304, plus grand bloc 86 144 et 104 416.
+Le 0,961 n'est donc pas revenu ; il dépend du combat.
+
+Mémoire : même creux qu'à la 436, à 416 octets près. Le 0,961 est au ras de la limite acceptée pour cette carte. Hors ligne, le code de la 347 ne sert pas.

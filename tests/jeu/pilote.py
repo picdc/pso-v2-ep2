@@ -10,6 +10,7 @@ import re
 import select
 import shutil
 import signal
+import socket
 import struct
 import subprocess
 import time
@@ -56,20 +57,53 @@ ECRANS = range(100, 140)                             # écrans pris d'office (ec
 VERROUS, OUVERTES = {}, set()                        # dossiers de partie tenus par ce processus ; ceux qui servent en ce moment
 
 
+VERROUS_ECRANS = pathlib.Path("/tmp/.pso-ecrans")      # sans getuid, qui vaut 0 sous unshare ; un écran vaut pour toute la machine, pas pour une copie du dépôt
+
+
+def verrou(d, nom):
+    """Fichier d/nom tenu (flock), ou None s'il l'est déjà. Vaut entre tous les processus, même isolés du réseau."""
+    d.mkdir(parents=True, exist_ok=True)
+    f = open(d / nom, "w")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.close()
+        return None
+    return f
+
+
+def ecran_servi(n):
+    """Un serveur X répond déjà sur :n (lancé par un autre outil, sans notre verrou)."""
+    with socket.socket(socket.AF_UNIX) as s:
+        return s.connect_ex(f"/tmp/.X11-unix/X{n}") == 0
+
+
 def ouvrir_ecran(ecran=None):
-    """(numéro, processus Xvfb). ecran=None : premier libre d'ECRANS. C'est Xvfb qui prend l'écran, d'un coup, et qui dit quand il est
-    prêt (-displayfd) : regarder /tmp/.X11-unix avant de le lancer laisserait deux essais choisir le même."""
+    """(numéro, processus Xvfb, verrou à fermer après lui). ecran=None : premier libre d'ECRANS. Xvfb dit quand il est prêt (-displayfd),
+    mais avec cette option il ne pose pas /tmp/.Xn-lock. Il ne refuse un écran pris que dans le même espace réseau : lancé d'un autre
+    (unshare -rn), il remplacerait le fichier socket, puis l'effacerait en s'arrêtant (phase 425b). D'où notre verrou."""
     for n in ECRANS if ecran is None else [ecran]:
-        r, w = os.pipe()
-        x = subprocess.Popen(["Xvfb", f":{n}", "-displayfd", str(w), "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, pass_fds=[w])
-        os.close(w)
-        pret = bool(select.select([r], [], [], 30)[0]) and os.read(r, 16).strip() == str(n).encode()
-        os.close(r)
-        if pret:
-            return n, x
-        x.terminate()
-        x.wait()
+        v = verrou(VERROUS_ECRANS, str(n))
+        if not v:
+            continue
+        if not ecran_servi(n):
+            r, w = os.pipe()
+            x = subprocess.Popen(["Xvfb", f":{n}", "-displayfd", str(w), "-screen", "0", "640x480x24", "+extension", "GLX", "-nolisten", "tcp"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, pass_fds=[w])
+            os.close(w)
+            dit = b""                                         # « n », puis la fin de ligne à part : fermer entre les deux tuerait Xvfb
+            while not dit.endswith(b"\n") and select.select([r], [], [], 30)[0]:
+                m = os.read(r, 16)
+                if not m:
+                    break
+                dit += m
+            os.close(r)
+            pret = dit == b"%d\n" % n
+            if pret:
+                return n, x, v
+            x.terminate()
+            x.wait()
+        v.close()
     raise Panne("aucun écran libre" if ecran is None else f"écran :{ecran} déjà pris")
 
 
@@ -77,17 +111,13 @@ def prendre_dossier(nom, autre=False):
     """Dossier de partie, verrouillé jusqu'à la fin de ce processus (on relit ses fichiers après la partie). S'il sert déjà :
     Panne, ou nom~2, nom~3… avec autre=True."""
     racine = F / "parties"
-    (racine / ".verrous").mkdir(parents=True, exist_ok=True)
     for k in range(1, 100 if autre else 2):
         d = racine / (nom if k == 1 else f"{nom}~{k}")
         if d in OUVERTES:
             continue
         if d not in VERROUS:
-            f = open(racine / ".verrous" / d.name, "w")
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                f.close()
+            f = verrou(racine / ".verrous", d.name)
+            if not f:
                 continue
             VERROUS[d] = f
         OUVERTES.add(d)
@@ -101,7 +131,7 @@ class Partie:
         chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console.
         vmu, vmu2 : cartes A1 et A2 à la place de celles de la console d'essai."""
         base = BASES[console or (2 if chez else 1)]
-        self.p = self.x = self.log = None
+        self.p = self.x = self.log = self.verrou_ecran = None
         self.d = prendre_dossier(nom, ecran is None)
         try:
             self._lancer(gdi, base, ecran, coeurs, vite, serveur, vmu, patch, chez, vmu2)
@@ -143,7 +173,7 @@ class Partie:
             raise Panne("impossible de couper le réseau : Flycast n'est pas lancé")
         self.log = open(self.d / "flycast.log", "wb")
         self.n = 0
-        n, self.x = ouvrir_ecran(ecran)
+        n, self.x, self.verrou_ecran = ouvrir_ecran(ecran)
         self.ecran = f":{n}"
         env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "XDG_SESSION_TYPE")}
         env |= dict(DISPLAY=self.ecran, SDL_VIDEODRIVER="x11", SDL_VIDEO_DRIVER="x11", SDL_AUDIODRIVER="dummy",
@@ -211,6 +241,8 @@ class Partie:
                 except subprocess.TimeoutExpired:
                     q.kill()
                     q.wait()
+        if self.verrou_ecran:
+            self.verrou_ecran.close()
         if self.log:
             self.log.close()
         OUVERTES.discard(self.d)

@@ -53,8 +53,18 @@ class Traducteur(unittest.TestCase):
         ins = [leti(0, 11, 3), leti(6, 12, 14), leti(12, 13, 7), leti(18, 11, 3), leti(24, 12, 0x16), (30, 8, [13, 50]), (33, 1, [])]
         out, n = c.lots(ins, items)
         self.assertEqual(n, 2)
-        self.assertEqual([x[2] for x in out], [[11, 3], [12, 14], [13, 0x6A], [11, 3], [12, 14], [13, 50], [13, 0x50], []])
-        self.assertEqual(out[6][1], 0x19)
+        self.assertEqual([x[2] for x in out], [[11, 3], [12, 14], [13, 0x6A], [16, 0], [11, 3], [12, 14], [13, 50], [13, 0x50], []])
+        self.assertEqual(out[7][1], 0x19)
+
+    def test_quantite(self):
+        """Phase 428c : un lot qui s'empile arrive par un, les autres gardent 0 ; règle comparée à celle de l'extension."""
+        c = tool("quest417")
+        for code, n in (("030000", 1), ("030100", 1), ("030602", 1), ("031000", 1), ("030201", 0), ("030a00", 0), ("030e6a", 0),
+                        ("030f00", 0), ("01023a", 0), ("008c00", 0)):
+            d = bytes.fromhex(code)
+            ins = [(6 * k, 9, [11 + k, d[k]]) for k in range(3)]
+            out, _n = c.lots(ins, lambda x: x)
+            self.assertEqual(out[3:], [(13, 9, [16, n])], code)
 
     def test_rang_s(self):
         c = tool("quest417")

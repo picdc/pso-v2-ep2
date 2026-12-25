@@ -1953,3 +1953,9 @@ Doc : `docs/dc/538-coupure-gallon.md`. Spec : `specs/428-coupure-gallon/spec.md`
 Doc : `docs/dc/538-coupure-gallon.md` §6. Choix de l'utilisateur. La boucle de retrait n'a plus de pause : les 99 pièces et le lot ensemble.
 - Trois échanges normaux : 99 → 0 et un lot. Treize coupures avec START : 99 sans lot, ou 0 avec le lot, jamais entre les deux.
 - Quête 9204 à refaire et à reposer sur le serveur (hors du dépôt).
+
+## Phase 428c — Quantité du lot de Gallon (2026-12-25)
+
+Doc : `docs/dc/538-coupure-gallon.md` §7. Un lot empilable arrivait avec la quantité 0, gardée dans la sauvegarde. La quête 9204 pose 1.
+- Essais avant et après, lot seul, carte relue : 0 puis 1. Sur une pile de 5 : 6.
+- q137 et q231 ont le même défaut dans leur script : notées, pas touchées.

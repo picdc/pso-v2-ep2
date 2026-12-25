@@ -1053,4 +1053,6 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : serveur arrêté au milieu de l'échange, avec et sans START.
 - [x] Décision : pause ôtée de la boucle (phase 428b). Agent : trois échanges, treize coupures avec START, jamais d'entre-deux.
+- [ ] **Console**, quête 9204 refaite (phase 428c) : un Monomate ou un Monofluid reçu sans pile dans le sac affiche x1, et encore après
+  sauvegarde.
 - [ ] **Console** : reposer la quête 9204 sur le serveur, puis un échange de 99 Photon Drops.

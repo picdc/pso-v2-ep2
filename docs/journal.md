@@ -1972,3 +1972,9 @@ Doc : `docs/dc/538-coupure-gallon.md` §7. Un lot empilable arrivait avec la qua
 Doc : `docs/dc/543-ecarts-392.md`. Porte à faisceau des Jungles (0x0202) visible : deux faces et texture débloquée, extension 0 octet.
 - Salle noire du Vaisseau Beta : pas un défaut, noire aussi sur GC. Le banc GC à variante imposée garde les objets d'une autre carte.
 - Brume du CCA : particules du GC, non portées. Olga Flow en combat : TA 0,665 au plus. Jungle Est : 0,945.
+
+## Phase 345 — Étude : l'épisode 2 à plusieurs humains (2026-12-25)
+
+Doc : `docs/dc/544-ep2-plusieurs-humains.md`. Aucun code de jeu, rien d'essayé à deux.
+- Identifiants des ennemis identiques à ceux du serveur sur 24 jeux sur 28 ; Fonds marins : enfants du Sinow Zoa comptés en trop.
+- Client estimé à 1,7 à 2,8 Ko, pour 4 576 octets libres. Boss en dernier. Premier jalon proposé : The East Tower à deux.

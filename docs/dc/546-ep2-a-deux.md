@@ -62,7 +62,7 @@ messages tels quels.
 
 ## 6. Pas vérifié, et un risque
 
-- **Images de versions différentes** : toutes nos images annoncent 0x2A. Une image d'avant la 347 pourrait rejoindre, sans comprendre la marque :
-  elle jouerait l'épisode 1. Tous les joueurs doivent avoir la même image.
+- **Toutes les images doivent contenir la phase 347.** Le serveur ne le contrôle pas : elles annoncent toutes 0x2A. Une image plus ancienne
+  pourrait rejoindre et jouerait l'épisode 1. Décision de l'utilisateur, 2026-12-25 : on garde 0x2A, car ces images n'ont jamais été diffusées.
 - Trois et quatre consoles, boss, butin partagé, modem réel, console réelle.
 - Le cas des Mines (doc 545 §5) n'est pas revenu.

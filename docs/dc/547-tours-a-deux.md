@@ -35,6 +35,8 @@ Flycast, serveur local, Hard, deux consoles, image de la 347 avant l'arrivée de
 
 ## 5. Refuser les images d'avant la 347 (chiffré, pas fait)
 
+**Abandonné** (utilisateur, 2026-12-25) : ces images n'ont jamais été diffusées. Voir le doc [546](546-ep2-a-deux.md) §6.
+
 Aujourd'hui, une image V2.5 plus ancienne peut rejoindre une partie d'épisode 2, et elle jouerait l'épisode 1.
 
 | Côté | Changement | Coût |

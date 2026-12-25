@@ -31,6 +31,7 @@ Merillia / Meriltas 0xD5, Gee 0xD9, Sinow Berill / Spigell 0xD4) liés ensemble.
   python3 -I tools/dc/zone154.py build --cdi IN_EP.cdi --gc-files GC_FILES_DIR --gdi DIR [--work DIR]
 Les sorties contiennent les deux jeux : hors du dépôt.
 """
+import collections
 import argparse
 from concurrent import futures
 import hashlib
@@ -670,6 +671,14 @@ def check_dirs(files, say):
     return not over
 
 
+def name_hash(name):
+    """Condensé d'un nom dans la table résidente de /PSO/EP2 (hash, ext/zone191/files191.cpp ; phase 436)."""
+    h = 0
+    for c in name.upper().encode("latin-1"):
+        h = (h * 65599 + c) & 0xFFFFFFFF
+    return h
+
+
 def to_ours(add, iso, say):
     """{chemin d'avant: chemin dans OURS} : fichiers ajoutés à /PSO et /PSO/SCENE. Le jeu cherche d'abord ici : noms tous nouveaux."""
     moved = {p: f"{OURS}/{p.rsplit('/', 1)[1]}" for p in add if p.rsplit("/", 1)[0] in ("/PSO", "/PSO/SCENE")} if OURS else {}
@@ -678,6 +687,10 @@ def to_ours(add, iso, say):
     bad = sorted({n for n in names if n in old or names.count(n) > 1})
     if bad:
         raise SystemExit(f"{OURS} : noms déjà pris {bad}")
+    hashes = collections.Counter(map(name_hash, {*names, *(old if names else ())}))
+    twice = sorted(n for n in names if hashes[name_hash(n)] > 1)
+    if twice:
+        raise SystemExit(f"{OURS} : même condensé que celui d'un autre fichier {twice}")
     if moved:
         say(f"{OURS} : {len(moved)} fichiers ajoutés y vont")
     return moved

@@ -2000,3 +2000,11 @@ Doc : `docs/dc/546-ep2-a-deux.md`. Extension +160 octets, aucun mot du jeu, serv
 - Le serveur envoie des nombres au hasard et une marque dans la commande 64 ; chaque console en tire les mêmes cartes. Étages 1 à 11 d'accord.
 - Défaut corrigé : au début d'une quête, chaque console retirait ses cartes avec son propre hasard.
 - Un disque d'origine ne voit pas la partie. Écarts gardés : Mothmants, Recons, Pan Arms, comme le jeu d'origine.
+
+## Phase 436 — Table de /PSO/EP2 réduite en mémoire (2026-12-25)
+
+Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`.
+- 12 octets par fichier au lieu de 44. Place libre dans l'extension : 18 560 octets au lieu de 4 576.
+- Défaut du jeu d'origine trouvé : la liste de 512 textures de `pvm_texname_buffer_alloc` n'est jamais mise à zéro. Un reste dans l'entrée 240 et
+  l'entrée en ville ne finit pas. Reproduit sur l'image 429. Corrigé.
+- Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 104 576.

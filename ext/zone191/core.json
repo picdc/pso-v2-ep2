@@ -35,6 +35,13 @@
       "expect": "8C375EFC",
       "target": "ext191_dir_info",
       "comment": "table gdFs : informations d'un fichier"
+    },
+    {
+      "kind": "word",
+      "at": "8C033C30",
+      "expect": "8C379C56",
+      "target": "ext191_texnames",
+      "comment": "pvm_texname_buffer_alloc : liste mise à zéro (phase 436)"
     }
   ]
 }

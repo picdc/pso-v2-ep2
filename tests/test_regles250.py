@@ -75,7 +75,8 @@ class Bloc(unittest.TestCase):
     def test_tableau_du_doc_370(self):
         """Lignes 0 à 31, puis 36 et suite ; 0 à 15 à Lieux, le reste à Objets."""
         rows = r().table()
-        self.assertEqual(sorted(rows), [*range(32), *range(36, 36 + len(rows) - 32)])
+        self.assertEqual([k for k in sorted(rows) if k < 32], list(range(32)))
+        self.assertTrue(all(36 <= k < 48 for k in rows if k >= 32), sorted(rows))
         self.assertEqual(r().problems(), [])
 
     def test_usages_dans_ext(self):

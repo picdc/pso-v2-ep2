@@ -94,6 +94,8 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 et 36 à 
 | 31 | Monuments (Forêt 2, Grottes 2, Mines 2) actifs sans attendre Vol Opt, hors ligne | Objets | 403 | 8C0F213C TOMonumentAncient02_run_task (mot 8C0F21B0) | faite (doc 503) |
 | 36 | Coup critique d'un joueur : chance sur 500 dans les quatre difficultés, hors ligne | Objets | 431 | 8C0477B8 take_physical_damage | faite (doc 551) |
 | 37 | Invincibilité après un coup léger, en ligne : 60, 60, 30, 1 pas selon la difficulté | Objets | 431 | 8C1EEA7C player_phase_minor_hit_enter | faite (doc 551) |
+| 38 | Resta : puissance + MST / 2 du lanceur, hors ligne | Objets | 432 | 8C0B965C TTecResta_on_hit_target (mot 8C271720) | faite (doc 552) |
+| 40 | Anti : états soignés selon son niveau, hors ligne | Objets | 432 | 8C0ACA28 TTecAnti_on_hit_target (mot 8C2712E8) | faite (doc 552) |
 
 ## Limites
 

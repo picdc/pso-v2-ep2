@@ -1,0 +1,26 @@
+{
+ "name": "regles432",
+ "comment": "Phase 432 (docs/dc/552-soins-gc.md) : règles GC 38 (Resta à MST / 2) et 40 (Anti selon son niveau). Deux mots de tables virtuelles.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "regles432.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C271720",
+   "expect": "8C0B965C",
+   "target": "ext432_resta_hit",
+   "comment": "table de TTecResta : cible touchée (règle 38)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2712E8",
+   "expect": "8C0ACA28",
+   "target": "ext432_anti_hit",
+   "comment": "table de TTecAnti : cible touchée (règle 40)"
+  }
+ ]
+}

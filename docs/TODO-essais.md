@@ -1071,3 +1071,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : conversion d'une vraie fiche, matériaux exacts, rechargement.
 - [ ] **Console** : CONTINUE avec une copie d'un ancien `PSO______SYS` (jamais la seule carte), puis comparer les matériaux.
+
+## Règles GC mineures (phases 431 à 435, docs 551 à 555)
+
+- [ ] **Console**, hors ligne : critiques plus rares en Normal ; Resta plus faible ; Anti niveau 1 soigne le poison, pas la paralysie.

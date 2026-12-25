@@ -39,6 +39,7 @@ sys.path.insert(0, str(ICI))
 sys.path.insert(0, str(ICI.parents[1] / "tools"))
 import dolphin  # noqa: E402
 import fiche_gc_dc  # noqa: E402
+import visite  # noqa: E402
 
 P220 = dolphin.P220
 CIBLES = ("TObjEneGibbles", "TObjEneBm5GibonU")
@@ -433,7 +434,8 @@ def dc_aller(p, visite, etage, variante, diff=0):
 
 def dc_monstres(p, j):
     objs = [o for o in (p.r32(DC_ENTITES + 4 * i) for i in range(min(p.r32(DC_NB), 400))) if 0x8C010000 <= o < 0x8D000000]
-    return [(o, x) for o, x in ((o, dc_fiche_objet(p, o)) for o in objs if o != j) if "bp" in x and x["pvmax"]]
+    joueurs = {j, *(p.r32(visite.JOUEUR + 4 * i) for i in range(4))}            # en ligne, les autres joueurs ont aussi des PV
+    return [(o, x) for o, x in ((o, dc_fiche_objet(p, o)) for o in objs if o not in joueurs) if "bp" in x and x["pvmax"]]
 
 
 def dc_attendre_monstres(p, j, images):

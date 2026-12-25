@@ -257,3 +257,4 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - 2026-12-25, contre-ordre : on garde 0x2A. Les images d'avant la 347 n'ont pas été diffusées ; la 348b est annulée.
 - 2026-12-25 : pointe de TA en Jungle Est (0,961 chez Lieux, 0,972 au banc d'Objets sur q494, pendant des morts en masse), au-dessus du plafond de 0,961 : étude confiée à Lieux, phase 349 (doc 548). Étape 3 de l'Ep2 à plusieurs : attend l'accord de l'utilisateur.
 - 2026-12-25 : l'utilisateur accepte l'étape 3 de l'Ep2 à plusieurs (Temple Alpha en jeu libre à deux, Lieux, après la 349). Les étapes 4 et suivantes attendent un nouvel accord.
+- 2026-12-25 : l'utilisateur accepte l'étape 4 de l'Ep2 à plusieurs, toutes les zones en jeu libre à deux, Fonds marins compris (Lieux). Boss (étape 5) et trois ou quatre joueurs (étape 6) : nouvel accord.

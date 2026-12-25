@@ -1978,3 +1978,9 @@ Doc : `docs/dc/543-ecarts-392.md`. Porte à faisceau des Jungles (0x0202) visibl
 Doc : `docs/dc/544-ep2-plusieurs-humains.md`. Aucun code de jeu, rien d'essayé à deux.
 - Identifiants des ennemis identiques à ceux du serveur sur 24 jeux sur 28 ; Fonds marins : enfants du Sinow Zoa comptés en trop.
 - Client estimé à 1,7 à 2,8 Ko, pour 4 576 octets libres. Boss en dernier. Premier jalon proposé : The East Tower à deux.
+
+## Phase 346 — Banc à deux consoles (2026-12-25)
+
+Doc : `docs/dc/545-banc-a-deux.md`. Outil : `tests/jeu/deux346.py`. Aucun code de jeu.
+- Deux consoles d'épisode 1 s'accordent sur six étages : identifiants, dégâts, PV, interrupteurs. Un état faussé exprès est vu.
+- Le jeu n'envoie pas la place des monstres : jusqu'à 222 unités d'écart, déjà en épisode 1.

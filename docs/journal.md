@@ -1979,6 +1979,15 @@ Doc : `docs/dc/544-ep2-plusieurs-humains.md`. Aucun code de jeu, rien d'essayé 
 - Identifiants des ennemis identiques à ceux du serveur sur 24 jeux sur 28 ; Fonds marins : enfants du Sinow Zoa comptés en trop.
 - Client estimé à 1,7 à 2,8 Ko, pour 4 576 octets libres. Boss en dernier. Premier jalon proposé : The East Tower à deux.
 
+## Phase 430 — Où gagner de la place dans l'extension (2026-12-25)
+
+Doc : `docs/dc/550-place-extension.md`. Spec : `specs/430-place/spec.md`. Étude seule.
+- Environ 43 Ko récupérables sans toucher au tas des zones : table de `/PSO/EP2` compactée (14), noms de textures en condensé (20), ancienne
+  table des gains sur le disque (8,8). Calculé, pas construit.
+- Les modules marchent au titre et en ville (essai Flycast). Titre et création : environ 7,5 Ko de plus.
+- Code mort de l'exécutable : non conseillé. 16 des 40 grands blocs jamais atteints par la lecture du code servent en jeu.
+- `/PSO/EP2` : 435 fichiers sur 446 places.
+
 ## Phase 346 — Banc à deux consoles (2026-12-25)
 
 Doc : `docs/dc/545-banc-a-deux.md`. Outil : `tests/jeu/deux346.py`. Aucun code de jeu.

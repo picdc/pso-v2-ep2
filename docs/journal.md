@@ -2030,3 +2030,9 @@ Docs : 551 (étude, 36, 37), 552 (38, 40), 553 (39, 42), 554 (41), 555 (43 et bi
 Doc : `docs/dc/547-tours-a-deux.md`. Essai : `tests/jeu/tours348.py`. Aucun code de jeu ; condition « un joueur » des quêtes levée.
 - The East Tower et The West Tower finies à deux consoles, 12 comparaisons sur 12 en accord pour chacune.
 - Trois et quatre joueurs, trajet à pied et demande de Hopkins à deux : pas vérifiés.
+
+## Phase 349 — La pointe du TA en Jungle Est (2026-12-25)
+
+Doc : `docs/dc/548-pointe-ta.md`. Aucun code de jeu ; `tests/jeu/charge343.py` corrigé.
+- 0,961 et 0,972 : la caméra rejoint les joueurs que le banc vient de téléporter. Les règles 36 à 43 ne sont pas en cause.
+- Caméra en place : 0,836 au plus (95 monstres), 0,890 avec les 22 monstres réels massés devant elle.

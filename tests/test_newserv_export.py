@@ -140,15 +140,18 @@ class Export(unittest.TestCase):
                 "MAP_A_01_OFFO.DAT": obj(0x0161, 0.0), "MAP_B_00_OFFO.DAT": obj(0x0203, 0.0) + obj(0x0203, 0.0),
                 "MAP_B_01_OFFO.DAT": obj(0x0092, 2.0)}
         rels = {"MAP_A_00N.REL": b"\1" * 64, "MAP_A_01N.REL": b"\2" * 64, "MAP_B_00N.REL": b"\3" * 64}
-        self.files.update({"EP2/SETDATAE2.REL": set_table(floors), **{"SET/" + k: v for k, v in objs.items()},
+        floors[0].append([("map_labo_00", "map_labo_00", "map_labo")])                       # le Labo : sans vagues ni salles
+        enes = {"MAP_LABO_00O.DAT": obj(0x0002, 0.0), "MAP_LABO_00E.DAT": b"\4" * 72,
+                **{f"MAP_{n}_OFF{x}": bytes([k]) * 8 for k, n in enumerate(("A_00", "A_01", "B_00", "B_01"), 5) for x in ("E.DAT", ".EVT")}}
+        self.files.update({"EP2/SETDATAE2.REL": set_table(floors), **{"SET/" + k: v for k, v in {**objs, **enes}.items()},
                            **{"EP2/" + k: v for k, v in rels.items()}})
         gdi = fake_gdi(self.tmp, self.files)
         self.assertEqual(self.m.read_set_table(self.files["EP2/SETDATAE2.REL"]), floors)
         out, maps = self.tmp / "out", self.tmp / "maps"
         man = self.m.export(gdi, out, say=lambda s: None, maps=maps)
-        attendus = {"setdatae2.rel", "v25-ep2-maps.json", *(k.lower() for k in objs), *(k.lower() for k in rels)}
-        self.assertEqual(set(os.listdir(maps)), attendus)                   # étage 0 (ville) non exporté
-        for k, v in {**objs, **rels}.items():
+        attendus = {"setdatae2.rel", "v25-ep2-maps.json", *(k.lower() for k in objs), *(k.lower() for k in rels), *(k.lower() for k in enes)}
+        self.assertEqual(set(os.listdir(maps)), attendus)                   # la ville n'est pas exportée
+        for k, v in {**objs, **rels, **enes}.items():
             self.assertEqual((maps / k.lower()).read_bytes(), v)
         mm = json.loads((maps / "v25-ep2-maps.json").read_text())
         self.assertEqual(mm["caisses_fixes"], 4)

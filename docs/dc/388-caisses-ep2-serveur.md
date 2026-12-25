@@ -70,6 +70,8 @@ Quêtes du Labo et q201 : 168 caisses fixes (dont 4 outils : `param4` 0x0303…,
 
 ## 2. L'export (`tools/dc/newserv_export.py --maps`)
 
+_Depuis la phase 359, l'export contient aussi les ennemis, les vagues et le Labo (doc [549](549-temple-libre-a-deux.md) §2)._
+
 `--maps DOSSIER` écrit, tels quels : `setdatae2.rel`, les 32 `<objets>o.dat` et les 22 `<carte>n.rel` des étages 1 à 17
 (l'étage 0, ville et Labo, n'a pas de butin), et `v25-ep2-maps.json` : source, taille, sha1 de chaque fichier ; par jeu,
 étage, variante, entrées, caisses, caisses fixes. `v25-tables.json` cite le dossier. Mêmes refus que pour les tables

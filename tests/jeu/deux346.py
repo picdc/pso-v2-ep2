@@ -33,11 +33,19 @@ ENNEMIS, FICHES, ETATS_O, ETATS_E, NB_O, NB_E = 0x8C47F754, 0x8C47F7A0, 0x8C47F8
 ID, SALLE_J, DRAPEAUX, PV, ANGLE, MORT = 0x20, 0x32, 0x34, 0x330, 0x64, 0x800
 ETATS = 18
 FICHES_O, OBJETS = 0x8C47F750, 0x8C47F758                 # map_object_sets (0x44 octets), comptes par étage
+COUP = 0xF00000                                            # bits du dernier coup : achevé par les deux à la fois, chacun garde ceux de l'autre (doc 549)
+RAPPY = 0x8C26D564                                         # TObjEneLappy
 MOTHMANT, MUR = 0x8C26D774, 0x01A7                        # TObjEneBm3Fly ; TOVS2Wall01
 # Le nid de Mothmants en refait sans cesse avec les mêmes numéros ; Pan Arms efface ses dégâts partagés quand il est recréé (8C15E12C)
 # Un Recon recréé a tous ses PV, sur GC aussi (8031D8D0) ; le prochain coup (6x0A) remet le total chez tous
 RECOBOX = 0xDF
 FICHES_CONNUES = {0x42: "nid de Mothmants", 0x65: "Pan Arms", RECOBOX: "Recon"}
+
+
+def vaincu(vt, pv, drapeaux):
+    """Un Rappy abattu se relève et s'enfuit : le jeu lui ôte le bit « mort » et lui met 1 PV (8C051850). Le moment et le
+    cap sont propres à chaque console, et il court jusqu'au premier obstacle : il peut rester longtemps chez l'une seulement (doc 549)."""
+    return bool(drapeaux & MORT) or (vt == RAPPY and pv == 1)
 
 
 def releve(p):
@@ -73,7 +81,7 @@ def releve(p):
              objets=mots(eo), interrupteurs=mots(sw), variantes=mots(var), types=mots(to), nb_objets=mots(no), vivants={})
     for x in filter(None, vif.split(";")):
         o, i, salle, vt, pv, d, *xyz = x.split()
-        r["vivants"][int(i, 16)] = dict(o=int(o, 16), salle=int(salle, 16), vt=int(vt, 16), pv=int(pv, 16), mort=bool(int(d, 16) & MORT),
+        r["vivants"][int(i, 16)] = dict(o=int(o, 16), salle=int(salle, 16), vt=int(vt, 16), pv=int(pv, 16), mort=vaincu(int(vt, 16), int(pv, 16), int(d, 16)),
                                         pos=[struct.unpack("<f", struct.pack("<I", int(k, 16)))[0] for k in xyz])
     return r
 
@@ -113,6 +121,8 @@ def comparer(a, b):
                 # 0xFFFF : butin déjà donné. Le bit « mort » de l'état peut manquer : il date du dernier coup reçu (Poison Lily)
                 if {**x, "objet": 0} == {**y, "objet": 0} and (x["drapeaux"] & MORT or 0xFFFF in (x["objet"], y["objet"])):
                     connu("numéro d'objet d'un mort")
+                elif x["drapeaux"] & y["drapeaux"] & MORT and (x["drapeaux"] ^ y["drapeaux"]) & ~COUP == 0 and all(x[q] == y[q] for q in ("degats", "effets")):
+                    connu("coups croisés sur un mort")
                 elif connue(a, i):
                     connu(connue(a, i))
                 else:
@@ -205,11 +215,16 @@ def boutons(p, n, saut=0):
         if compte() - avant >= n:
             break
         aller_sur(p, *struct.unpack("<3f", p.lire(o + POS, 12)))
+        for x in "ik":                                    # un pas : sans marcher, l'autre console le croit ailleurs et relâche une dalle
+            p.touche("keydown", x)
+            p.images(3)
+            p.touche("keyup", x)
+            p.images(20)
         p.bouton("A", apres=60)
     return compte() - avant
 
 
-def preparer(p, fort):
+def preparer(p, fort, atp=None):
     p.images(60)
     p.accelerer()
     enligne.menu_mode(p)
@@ -218,7 +233,7 @@ def preparer(p, fort):
     f = C.fiche(p)
     C.classe(f, "HUmar")
     C.niveau_exp(p, f, 200 if fort else 60)
-    C.niveau(f, 200 if fort else 60, atp=1300 if fort else 330, ata=1900, hp=1500, dfp=500)
+    C.niveau(f, 200 if fort else 60, atp=atp or (1300 if fort else 330), ata=1900, hp=1500, dfp=500)
     C.objets(f, [(objet("000100"), b"", True), objet("030000", 5)])
     C.poser_fiche(p, f)
     enligne.connexion(p, aide=True)

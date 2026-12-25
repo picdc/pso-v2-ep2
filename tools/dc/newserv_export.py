@@ -18,6 +18,7 @@ newserv retrouve une caisse à contenu fixe (system/maps/dc-v25-ep2/ d'un newser
   PSO/EP2/SETDATAE2.REL        -> setdatae2.rel        (table étage, variante, jeu -> noms)
   PSO/SET/<objets>O.DAT        -> <objets>o.dat        (objets de chaque jeu de placements, étages 1 à 17)
   <dossier>/<carte>N.REL       -> <carte>n.rel         (salles de chaque carte : position et angle)
+  PSO/SET/<ennemis>E.DAT, .EVT -> <ennemis>e.dat, .evt (phase 359, docs/dc/549 : ennemis et vagues, étages 0 à 17)
 
 et `v25-ep2-maps.json` : sha1 et taille de chaque fichier, et par jeu : objets, caisses, caisses à contenu fixe.
 
@@ -97,18 +98,31 @@ def boxes(o):
     return n, b, f
 
 
-def _find(iso, name):
+def _find(iso, name, needed=True):
     for d in MAP_DIRS:
         if "/" + d + name.upper() in iso.files:
             return d + name.upper()
-    raise SystemExit(f"{name} : absent de l'image")
+    if needed:
+        raise SystemExit(f"{name} : absent de l'image")
+    return None
 
 
 def map_blobs(iso):
     """{nom pour newserv: (source, octets)} et la liste des jeux (étage, variante, jeu, objets, caisses, fixes)."""
     table = iso.read_file(MAP_TABLE)
     blobs, sets = {MAP_TABLE_NAME: (MAP_TABLE, table)}, []
+
+    def add(name, needed=True):
+        src = _find(iso, name, needed)
+        if src:
+            blobs[name] = (src, iso.read_file(src))
     for floor, vs in enumerate(read_set_table(table)):
+        for v, ranks in enumerate(vs):                  # phase 359 : le serveur numérote les entités comme le jeu
+            if floor or v:                              # étage 0 : le Labo seulement (variante 1), pas la ville
+                for obj, ene, _mp in ranks:
+                    add(obj + "o.dat")
+                    add(ene + "e.dat")
+                    add(ene + ".evt", False)            # le Labo n'en a pas
         if floor == 0:                                  # la ville, le Labo : pas de butin
             continue
         for v, ranks in enumerate(vs):

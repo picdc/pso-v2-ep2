@@ -1,0 +1,173 @@
+"""Phase 359 (docs/dc/549) : une zone du jeu libre de l'épisode 2 vidée à deux, le second arrivant en cours de partie.
+
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/temple359.py IMAGE.gdi NOM [--etage 1] [--seul 0.4] [--ecrans …] [--coeurs 4-5,6-7]
+
+A vide seul une part de l'étage (--seul), B rejoint la partie et vient sur l'étage, puis les deux frappent en même temps, chacun ses
+monstres, jusqu'au dernier. Les coups sont ceux du jeu (deux346.frapper). Relevés comparés à l'arrivée de B, tous les cinq arrêts et à
+la fin. Le serveur, lui, compare sa propre carte à l'état envoyé par A quand B arrive : ses lignes sont gardées."""
+import argparse
+import json
+import pathlib
+import struct
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+ICI = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(ICI), str(ICI.parents[1] / "tools")]
+import deux346 as D  # noqa: E402
+import enligne  # noqa: E402
+import multi  # noqa: E402
+import scenes  # noqa: E402
+from ep2_enligne import creer_ep2  # noqa: E402
+from pilote import Panne, Partie  # noqa: E402
+from tour416 import taches  # noqa: E402
+from version import journal  # noqa: E402
+
+o_detail = False
+VUS = set()                                                # monstres vus vivants par une des deux consoles
+NID = 0x42                                                 # le nid de Mothmants : ses petits (enfants) reviennent tant qu'il vit
+
+
+def arrets(p, pas=80):
+    """Les déclencheurs de vagues (TObjEvtCollision), puis un point par case de « pas » unités où l'étage a un objet."""
+    r = {o: struct.unpack("<3f", p.lire(o + D.POS, 12)) for o in taches(p, "EvtCollision")}
+    for _q, _v, x, y, z in scenes.entites(p):
+        if -1e5 < x < 1e5 and -1e5 < z < 1e5:
+            r.setdefault((round(x / pas), round(z / pas)), (x, y + 2, z))
+    return list(r.values())
+
+
+def restants(r, etage):
+    """[(identifiant, type, vu)] des fiches de l'étage pas encore mortes. Le bit « mort » de l'état peut manquer (Poison Lily : il date de
+    l'avant-dernier coup) : un monstre vu vivant sur l'étage, puis absent, est mort aussi. « vu » faux : sa vague n'est jamais sortie."""
+    n = r["fiches"]
+    f = list(zip(r["ids"][::2], r["ids"][1::2]))[sum(n[:etage]):sum(n[:etage + 1])]
+    viv = {i for i, v in r["vivants"].items() if not v["mort"]} if r["etage"] == etage else set()
+    return [(hex(i), hex(t), i in VUS) for t, i in f
+            if not r["ennemis"][i - 0x1000]["drapeaux"] & D.MORT and (i in viv or i not in VUS)]
+
+
+def bilan(r, etage):
+    """(morts, total) des fiches de l'étage."""
+    n = r["fiches"][etage]
+    return n - len(restants(r, etage)), n
+
+
+def vider_ici(ps, t, tours=60):
+    """Tous les monstres vivants autour des joueurs, vague après vague. Chaque console prend les siens ; rend le nombre de coups."""
+    coups = calme = 0
+    rates = {}                                             # cible -> coups manqués : un monstre hors d'atteinte laisse sa place
+    for _ in range(tours):
+        r = D.releve(ps[0])
+        VUS.update(i for i, v in r["vivants"].items() if not v["mort"])
+        fiches = set(r["ids"][1::2])                       # une fiche (dont le nid) avant les enfants (dont les Mothmants)
+        viv = sorted((rates.get(i, 0), v["vt"] == D.MOTHMANT, i not in fiches, i) for i, v in r["vivants"].items() if not v["mort"])
+        if not viv:
+            calme += 1
+            if calme == 2:                                 # la vague suivante met un moment à sortir
+                break
+            list(t.map(lambda p: p.images(60), ps))
+            continue
+        calme = 0
+        cibles = [viv[k % len(viv)][3] for k in range(len(ps))]
+        x = list(t.map(lambda p, i: D.frapper(p, i, 300), ps, cibles))
+        coups += sum((n or 0) > 0 for n in x)
+        for i, n in zip(cibles, x):
+            rates[i] = rates.get(i, 0) + (n == -1)
+        if viv[0][0] >= 2:                                 # tous manqués deux fois : au point suivant
+            break
+        if o_detail:
+            print("       ", [(hex(i), hex(r["vivants"][i]["vt"]), r["vivants"][i]["pv"]) for i in cibles], x, len(viv), flush=True)
+    return coups
+
+
+def zone(k, ps, t, etage, points, jusque=1.0):
+    faits = 0
+    while points:
+        x, y, z = points.pop(0)
+        list(t.map(lambda p: D.aller_sur(p, x, y, z, 40), ps))
+        n = vider_ici(ps, t)
+        faits += 1
+        m, total = bilan(D.releve(ps[0]), etage)
+        if n or o_detail:
+            print(f"     arrêt {faits}, {len(points)} restent : {n} coups, {m} morts sur {total}", flush=True)
+        if len(ps) == 2 and n and faits % 5 == 0:
+            if not k.accord(f"étage {etage}, {m} morts"):   # un écart qui dure, ou une console en retard ?
+                list(t.map(lambda p: p.images(900), ps))
+                k.accord(f"étage {etage}, {m} morts, 30 s plus tard")
+        if m >= jusque * total:
+            break
+
+
+def jouer(o):
+    e, c = ([int(x) for x in o.ecrans.split(",")] if o.ecrans else [None] * 2), o.coeurs.split(",")
+    r = {}
+    with Partie(o.gdi, o.nom + "-a", e[0], c[0], serveur=True) as a, Partie(o.gdi, o.nom + "-b", e[1], c[1], chez=a, console=2) as b, \
+            ThreadPoolExecutor(2) as t:
+        k = D.Banc(a, b)
+        try:
+            D.preparer(a, True, o.atp)
+            (enligne.creer_partie if o.ep1 else creer_ep2)(a)
+            enligne.aller(a, o.etage)
+            points = arrets(a)
+            print("     arrêts", len(points), flush=True)
+            zone(k, [a], t, o.etage, points, o.seul)
+            r["seul"] = bilan(D.releve(a), o.etage)
+            D.preparer(b, True, o.atp)                            # maintenant seulement : le salon renvoie une console inactive
+            multi.rejoindre(b)
+            k.accord("B arrive en cours de partie")
+            r["import"] = journal(a, r"MapState.*(do not match|does not match)|Ignored error")
+            enligne.aller(b, o.etage)
+            k.accord("B sur l'étage")
+            zone(k, [a, b], t, o.etage, points)
+            for i in range(2):                             # une salle quittée avec un monstre hors d'atteinte : ses vagues suivantes attendent
+                reste = restants(D.releve(a), o.etage)
+                if not reste:
+                    break
+                print(f"     reprise {i + 1} :", reste, flush=True)
+                zone(k, [a, b], t, o.etage, arrets(a))
+            x, y = (D.releve(p) for p in (a, b))
+            VUS.update(i for z in (x, y) for i, v in z["vivants"].items() if not v["mort"])
+            r["fin"], r["restants"] = [bilan(x, o.etage), bilan(y, o.etage)], [restants(x, o.etage), restants(y, o.etage)]
+            print("     fin", r["fin"], r["restants"], flush=True)
+            k.accord("zone vidée")
+            for p, q in ((a, "a"), (b, "b")):
+                p.photo(f"fin-{q}")
+        except Exception as x:  # noqa: BLE001 — l'état des deux consoles est utile
+            r["panne"] = repr(x)
+            print("PANNE", repr(x), flush=True)
+            for p in (a, b):
+                if p.p.poll() is None and p.x.poll() is None:
+                    p.photo("panne")
+        r["pas"] = k.r
+        r["serveur"] = journal(a, r"Error (processing|in client)|Ignored error|not updated|Cannot load Episode 2|do not match|does not match")[:60]
+        print(*r["serveur"], sep="\n")
+        (a.d / "resultat.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+    ok = "panne" not in r and not any(x["ecarts"] for x in k.r) and r["fin"][0] == r["fin"][1] and not any(
+        x[1] != hex(NID) for y in r["restants"] for x in y) and not any("Ignored" in x or "Error" in x for x in r["serveur"])
+    print("RÉUSSI" if ok else "RATÉ", len(k.r), "comparaisons,", r.get("fin"))
+    return not ok
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("gdi")
+    ap.add_argument("nom")
+    ap.add_argument("--etage", type=int, default=1)
+    ap.add_argument("--seul", type=float, default=0.4, help="part des monstres que A tue avant l'arrivée de B")
+    ap.add_argument("--atp", type=int, default=6000, help="attaque : un coup par monstre ; 1300 pour un combat ordinaire (bien plus long)")
+    ap.add_argument("--ep1", action="store_true", help="témoin : partie ordinaire de l'épisode 1")
+    ap.add_argument("--detail", action="store_true", help="une ligne par coup")
+    ap.add_argument("--ecrans")
+    ap.add_argument("--coeurs", default="4-5,6-7")
+    o = ap.parse_args()
+    global o_detail
+    o_detail = o.detail
+    return jouer(o)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Panne as x:
+        sys.exit(f"PANNE {x}")

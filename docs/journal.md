@@ -2036,3 +2036,10 @@ Doc : `docs/dc/547-tours-a-deux.md`. Essai : `tests/jeu/tours348.py`. Aucun code
 Doc : `docs/dc/548-pointe-ta.md`. Aucun code de jeu ; `tests/jeu/charge343.py` corrigé.
 - 0,961 et 0,972 : la caméra rejoint les joueurs que le banc vient de téléporter. Les règles 36 à 43 ne sont pas en cause.
 - Caméra en place : 0,836 au plus (95 monstres), 0,890 avec les 22 monstres réels massés devant elle.
+
+## Phase 359 — Le Temple Alpha en jeu libre, à deux (2026-12-25)
+
+Doc : `docs/dc/549-temple-libre-a-deux.md`. Extension : 0 octet. newserv local `phase359-ep2-maps` (0f793c0a2), jamais poussé.
+- Le serveur lit les cartes, ennemis et vagues de notre disque. Étages 1 et 2 vidés à deux, le second arrivé en cours de partie, sans erreur du serveur.
+- Deux écarts du jeu d'origine : bits d'un monstre achevé par les deux à la fois, et Rappy en fuite chez une seule console.
+- Caméra en vraie partie (question de la 349) : 0,742 de TA au plus dans les cas mesurés.

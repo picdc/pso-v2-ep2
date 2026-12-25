@@ -1920,3 +1920,9 @@ Doc : `docs/dc/535-bancs-solides.md`. `pilote.py` : Xvfb choisit l'écran (`-dis
 Labo 431, 432 et 435, Jungle Est : environ 121 Ko de tas rendus, extension −32 octets. Banc `tests/jeu/charge343.py` : quatre personnages,
 toutes les vagues, arrivées et techniques ; 0 refus de `syMalloc`, creux le plus bas 103 Ko (q494). Sans le correctif : 22 Ko.
 Règle adoptée le 2026-12-25 : 0 refus, creux ≥ 64 Ko, bloc ≥ 32 Ko. Doc : `docs/dc/542-charge-memoire.md`.
+
+## Phase 344 — Écarts du test global 392 (2026-12-25)
+
+Doc : `docs/dc/543-ecarts-392.md`. Porte à faisceau des Jungles (0x0202) visible : deux faces et texture débloquée, extension 0 octet.
+- Salle noire du Vaisseau Beta : pas un défaut, noire aussi sur GC. Le banc GC à variante imposée garde les objets d'une autre carte.
+- Brume du CCA : particules du GC, non portées. Olga Flow en combat : TA 0,665 au plus. Jungle Est : 0,945.

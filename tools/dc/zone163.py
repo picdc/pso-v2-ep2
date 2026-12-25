@@ -51,6 +51,7 @@ EXTRA_SE = [(0x4BC16, "caisse ou piège brisé"), (0x4B71E, "piège suspendu"), 
 NEST_SE = (0x16, 0x4BC1C)                        # TContainerAncient01 joue 0x40016 : entrée absente de la banque du Temple
 # modèles DC libres repris d'une autre zone (chargés par les classes DC 0x13 et 0x167)
 DC_FILES = {"bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_FOREST01.GSL", "bm_fs_obj_o_torabasami.bml": "PSO/GSL_ANCIENT01.GSL"}
+DOOR_BOTH = ("--double-names", "singo")          # lampes et faisceau vus de dos : le GC dessine à deux faces (phase 344)
 DOOR_TEX = {1: "ts032_beamdoa_singo_aka", 2: "ts032_beamdoa_singo_ao", 7: "ts064_beamdoa_aka", 8: "ts064_beamdoa_ao"}
 
 
@@ -126,18 +127,26 @@ def njtl(pvm):
     return b"NJTL" + struct.pack("<I", len(body)) + body + b"POF0" + struct.pack("<I", len(rel)) + rel
 
 
+def free_beam(x):
+    """Faisceau de la porte (texture 7) : sans le blocage au bord (0x3000), sinon il disparaît pendant le défilement."""
+    old = struct.pack("<2H", 0x3408, 0x4007)
+    if x.count(old) != 1:
+        raise SystemExit("porte : texture du faisceau introuvable")
+    return x.replace(old, struct.pack("<2H", 0x0408, 0x4007))
+
+
 def models(gc, iso, work, say):
     from convert import bml, gsl, prs                    # noqa: E402
     src = {e.name: e for e in gsl.read((gc / enemy154b.GSL).read_bytes())}
     out = {}
 
-    def conv(name, dst):
+    def conv(name, dst, *opts):
         (work / name).write_bytes(src[name].payload())
-        zone152.cli("conv", work / name, dst, "--log", str(dst) + ".log.json")
+        zone152.cli("conv", work / name, dst, "--log", str(dst) + ".log.json", *opts)
         return dst.read_bytes()
 
     for name, dc, *tex in bml_list():
-        arc = bml.read(conv(name, work / ("conv_" + dc)), False)
+        arc = bml.read(conv(name, work / ("conv_" + dc), *(DOOR_BOTH if dc == "zone163_door.bml" else ())), False)
         for e in arc.entries:
             if e.name.endswith(".gj"):
                 e.name = e.name[:-3] + ".nj"
@@ -156,6 +165,8 @@ def models(gc, iso, work, say):
             names = [n.decode() for n in re.findall(rb"ts\d{3}_\w+", arc.entries[0].texture()[:1024])]
             if any(names[i] != n for i, n in DOOR_TEX.items()):
                 raise SystemExit(f"{dc} : ordre des textures {names}")
+            x = free_beam(arc.entries[1].payload())
+            arc.entries[1].data, arc.entries[1].dsize = prs.compress(x), len(x)
         data = bml.write(arc, False)
         out["/PSO/" + dc.upper()] = data
         say(f"objet : {name} -> /PSO/{dc.upper()} {len(data)} octets ({len(arc.entries)} entrées)")

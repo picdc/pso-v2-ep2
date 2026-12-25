@@ -11,11 +11,11 @@ défaut (règle GC) ; 0 rend le comportement Ver.2 d'origine.
 
 | Quoi | Valeur | Niveau |
 |---|---|---|
-| Adresse | **8C2B7D40..8C2B7D60**, 32 octets | mesuré |
+| Adresse | **8C2B7D40..8C2B7D70**, 48 octets, sauf le mot 8C2B7D60 (32 octets avant la phase 431) | mesuré |
 | Zone | 8C2B7D34..8C2B7E74, zone libre (`decomp/docs/arch/40-patch-sh4.md` §1.3) : zéros dans l'image | mesuré |
 | Usage par le jeu | aucun mot de l'image ne pointe dedans ; zéros dans les 23 vidages de `decomp/dumps/` (en jeu aussi) | mesuré |
-| Écriture | au démarrage, par le talon de l'extension : huit mots de `ext/regles250/core.json` (`expect` 0) | mesuré (construction) |
-| Numéros | 0 à 15 : Lieux ; 16 à 31 : Objets | décision de la coordination |
+| Écriture | au démarrage, par le talon de l'extension : onze mots de `ext/regles250/core.json` (`expect` 0) | mesuré (construction) |
+| Numéros | 0 à 15 : Lieux ; 16 à 31 et 36 à 47 : Objets ; 32 à 35 : pas des règles | décision de la coordination |
 
 Le bloc est hors de l'extension. Son adresse ne bouge donc pas quand le code change. L'exécutable sur le disque ne
 change pas : le talon écrit les mots comme les autres branchements, et seulement si le paquet est valide.
@@ -23,7 +23,7 @@ change pas : le talon écrit les mots comme les autres branchements, et seulemen
 ## Fichiers
 
 - `ext/regles250/include/regles.h` : `EXT_REGLES`, `EXT_REGLES_N`, `regle(n)`. C'est la seule définition.
-- `ext/regles250/core.json` : les huit mots, tous à `01010101`.
+- `ext/regles250/core.json` : les onze mots, tous à `01010101`.
 - `tools/dc/regles250.py` : copie de travail du manifeste, option `--regle-off N`, contrôle du tableau.
 - `tools/dc/zone216.py` : appelle `regles250.configure`. Toute chaîne de construction qui reprend la 216 a donc le bloc
   (Objets 217 à 219, Lieux 234 et suite).
@@ -56,7 +56,7 @@ dès la lecture suivante.
 ## Tableau des règles
 
 Le test `tests/test_regles250.py` lit ce tableau. Chaque `regle(N)` de `ext/` doit y avoir une ligne remplie, avec une
-fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session Objets.
+fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 et 36 à 47 : session Objets. 44 à 47 : libres.
 
 | N | Règle | Session | Phase | Fonction Ver.2 touchée | État |
 |---|---|---|---|---|---|
@@ -92,12 +92,20 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 : session
 | 29 | Réanimation hors quête, sur le terrain : moitié des PV, PT inchangés, 4 difficultés | Objets | 325 | 8C02C998 player_revive_restore_hp, 8C029A04 player_reset_after_reload | faite (doc 444) |
 | 30 | Choc reçu d'un ennemi : 75 % − ETH, tous les joueurs, 300 images, hors ligne | Lieux (prêtée par Objets) | 353 | 8C047E80 (mot 8C048728), 8C046F74 | faite (doc 463) |
 | 31 | Monuments (Forêt 2, Grottes 2, Mines 2) actifs sans attendre Vol Opt, hors ligne | Objets | 403 | 8C0F213C TOMonumentAncient02_run_task (mot 8C0F21B0) | faite (doc 503) |
+| 36 | Coup critique d'un joueur : chance sur 500 dans les quatre difficultés, hors ligne | Objets | 431 | 8C0477B8 take_physical_damage | faite (doc 551) |
+| 37 | Invincibilité après un coup léger, en ligne : 60, 60, 30, 1 pas selon la difficulté | Objets | 431 | 8C1EEA7C player_phase_minor_hit_enter | faite (doc 551) |
+| 38 | Resta : puissance + MST / 2 du lanceur, hors ligne | Objets | 432 | 8C0B965C TTecResta_on_hit_target (mot 8C271720) | faite (doc 552) |
+| 39 | Rayon de 60 pour Deband, Shifta, Resta et Anti, à tous les niveaux, hors ligne (`--equilibrage gc`) | Objets | 433 | 8C0B99C0, 8C0B0AC8, 8C0BAEFC, 8C0ACC90 (init_params), 8C0D98CC curseur | faite (doc 553) |
+| 40 | Anti : états soignés selon son niveau, hors ligne | Objets | 432 | 8C0ACA28 TTecAnti_on_hit_target (mot 8C2712E8) | faite (doc 552) |
+| 41 | Megid d'un joueur arrêtée par la première cible, sauf gain de Megid (arme, FOnewearl), hors ligne (`--equilibrage gc`) | Objets | 434 | 8C0B59A4 TTecMegid_on_hit_target (mot 8C2715A8) | faite (doc 554) |
+| 42 | Portée × 2 de classe (FOmarl, FOnewearl, FOmar), avec la règle 39 (`--equilibrage gc`) | Objets | 433 | 8C0B99C0, 8C0B0AC8, 8C0BAEFC, 8C0ACC90, 8C0D98CC | faite (doc 553) |
+| 43 | Techniques interdites à une classe : plus lançables, même apprises, hors ligne (`--equilibrage gc`) | Objets | 435 | 8C1ECE98 player_tech_cast_conditions_met, 8C1ACC6C palette, 8C0DAFF4 curseur | faite (doc 555) |
 
 ## Limites
 
 - La zone 8C2B7D34 est classée « hypothèse » au doc 40 de decomp. Les vidages la montrent nulle en jeu ; aucun mot n'y
   pointe. Si un jour une règle se comporte mal sans raison, regarder d'abord si le jeu y écrit.
-- Le mot 8C2B7D60, juste après le bloc, est pris par la règle 28 (doc 413).
+- Le mot 8C2B7D60, au milieu du bloc, est pris par la règle 28 (doc 413) : les numéros 32 à 35 sont refusés.
 - Le bloc n'existe que si l'extension est chargée. Sans elle, aucun code ne le lit.
 
 ## Essai dans Flycast (2026-12-21)

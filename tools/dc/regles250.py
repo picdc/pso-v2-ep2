@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Phase 250 (docs/dc/370-regles-gc.md) : bloc d'options des règles GC, commun à Lieux et Objets.
 
-Le bloc : 32 octets en 8C2B7D40 (ext/regles250/include/regles.h), un par règle, 1 = règle GC (défaut), 0 = Ver.2.
-Il est écrit au démarrage par le talon de l'extension : huit mots de ext/regles250/core.json.
+Le bloc : 48 octets en 8C2B7D40 (ext/regles250/include/regles.h), un par règle, 1 = règle GC (défaut), 0 = Ver.2.
+Les octets 32 à 35 ne sont pas des règles : le mot 8C2B7D60 est EXT298_PORTE (doc 413).
+Il est écrit au démarrage par le talon de l'extension : onze mots de ext/regles250/core.json.
 
 Construction : tools/dc/zone216.py (donc toute chaîne qui le reprend) appelle configure(). Elle retire de la ligne de
-commande les options « --regle-off N » (répétables, N de 0 à 31), écrit la copie de travail regles250.json avec ces
+commande les options « --regle-off N » (répétables, N de 0 à 31 et de 36 à 47), écrit la copie de travail regles250.json avec ces
 octets à 0, et l'ajoute aux manifestes liés. Exemple :
 
   python3 -I tools/dc/zone219.py build ... --regle-off 16 --regle-off 17
@@ -23,9 +24,9 @@ EXT = EP2 / "ext" / "regles250"
 HEADER = EXT / "include" / "regles.h"
 CORE = EXT / "core.json"
 DOC = EP2 / "docs" / "dc" / "370-regles-gc.md"
-LIEUX, OBJETS = range(0, 16), range(16, 32)
+LIEUX, TROU = range(0, 16), range(32, 36)      # le reste : Objets ; TROU : EXT298_PORTE
 # Modules des règles, liés après le bloc (un dossier ext/NOM/core.json chacun).
-MODULES = ["regles251", "regles252", "regles253", "regles255", "regles288", "regles289", "regles290", "regles291", "regles301", "regles303", "regles350", "regles325", "regles352", "regles353", "regles403"]   # regles254 : inclus par ext/items176 (cas 6 de 8C1C93B8)
+MODULES = ["regles251", "regles252", "regles253", "regles255", "regles288", "regles289", "regles290", "regles291", "regles301", "regles303", "regles350", "regles325", "regles352", "regles353", "regles403", "regles432"]   # regles254 : inclus par ext/items176 (cas 6 de 8C1C93B8)
 USE = re.compile(r"\bregle\(\s*([^)\s]*)\s*\)")
 
 
@@ -41,8 +42,8 @@ def values(off=()):
     addr, n = layout()
     b = bytearray([1] * n)
     for k in off:
-        if not 0 <= k < n:
-            raise SystemExit(f"--regle-off {k} : numéro hors du bloc (0 à {n - 1})")
+        if not 0 <= k < n or k in TROU:
+            raise SystemExit(f"--regle-off {k} : numéro hors du bloc (0 à {n - 1}, sauf {TROU[0]} à {TROU[-1]})")
         b[k] = 0
     return bytes(b)
 
@@ -52,7 +53,7 @@ def manifest(work, off=()):
     addr, n = layout()
     man = json.loads(CORE.read_text(encoding="utf-8"))
     b = values(off)
-    words = {addr + 4 * i: int.from_bytes(b[4 * i:4 * i + 4], "little") for i in range(n // 4)}
+    words = {addr + 4 * i: int.from_bytes(b[4 * i:4 * i + 4], "little") for i in range(n // 4) if 4 * i not in TROU}
     if sorted(int(h["at"], 16) for h in man["hooks"]) != sorted(words):
         raise SystemExit(f"{CORE} : mots du bloc différents de l'en-tête ({addr:08X}, {n} octets)")
     for h in man["hooks"]:
@@ -124,14 +125,14 @@ def problems(doc=DOC, root=EP2 / "ext"):
     err = list(bad)
     for k, files in sorted(used.items()):
         r = rows.get(k)
-        if k >= n:
+        if k >= n or k in TROU:
             err.append(f"regle({k}) : hors du bloc de {n} octets ({files[0]})")
         elif not r or not r["nom"] or r["nom"].startswith("("):
             err.append(f"regle({k}) : pas de ligne remplie dans le doc 370 ({files[0]})")
         elif not re.search(r"8C[0-9A-F]{6}", r["fonction"]):
             err.append(f"regle({k}) : fonction Ver.2 absente du doc 370")
     for k, r in rows.items():
-        if k >= n:
+        if k >= n or k in TROU:
             err.append(f"doc 370 : ligne {k} hors du bloc")
         elif (k in LIEUX) != (r["session"] == "Lieux"):
             err.append(f"doc 370 : ligne {k} donnée à {r['session']}")

@@ -170,33 +170,59 @@ class Fonctions(unittest.TestCase):
         struct.pack_into("<i", d, 0x364, lvl)
         return self.run_(lambda s, _y: s.data(A, d).fill(B, 0xEE, 8), "ext296_estimer", A, B, dump=(B, 8))[1]
 
-    def test_gains_copie(self):
-        """Construction en gc : la copie des gains du disque (tools/dc/sauve296.py, 9 000 octets) donne la même estimation
-        que la table du disque chargée ; une copie changée change l'estimation (c'est bien elle qui sert)."""
+    LIRE, RENDRE = 0x8C1A8B10, 0x8C011EC0                # TGStream_load_file_alloc, syFree_wrap
+
+    def estimer_gc(self, cls, lvl, st, table):
+        """Construction en gc : ext296_gains nomme un fichier ; le chargeur rend G (0 : absent). Rend (compteurs, appels)."""
+        from test_code_machine import LOG, log_entries
+        img, seg, sym = built()
+        d = bytearray(0x41C)
+        d[0x3A1] = cls
+        struct.pack_into("<7h", d, 0x34C, *st)
+        struct.pack_into("<i", d, 0x364, lvl)
+        G, NOM = USER + 0x8000, USER + 0x7000
+        s = Script().data(A, d).data(NOM, b"G.BIN\0\0\0").w32(sym["_ext296_gains"], NOM)
+        if table is not None:
+            s.data(G, table)
+        s.call(sym["_ext296_estimer"], A, B).dump(B, 8).dump(LOG, 0x100)
+        stubs = {self.LIRE: (G if table is not None else 0, False), self.RENDRE: (0, False)}
+        _r, m, log = Machine(img, stubs, seg).run(s)
+        return m, [((self.LIRE, self.RENDRE)[x[0]], x[1]) for x in log_entries(log)], NOM, G
+
+    def test_gains_fichier(self):
+        """Phase 437 : la table du disque, lue dans un fichier (9 000 octets), donne la même estimation que la table du disque
+        chargée ; une table changée change l'estimation. Une lecture, et le bloc du tas est rendu."""
         from common import exe
         t = tool("sauve296").gains_dc(exe())
         self.assertEqual(len(t), 9 * 200 * 5)
-        G = USER + 0x8000
-        _img, _seg, sym = built()
-
-        def est(cls, lvl, st, table):
-            d = bytearray(0x41C)
-            d[0x3A1] = cls
-            struct.pack_into("<7h", d, 0x34C, *st)
-            struct.pack_into("<i", d, 0x364, lvl)
-
-            def setup(s, _y):
-                s.data(A, d)
-                if table is not None:
-                    s.data(G, table).w32(sym["_ext296_gains"], G)
-            return self.run_(setup, "ext296_estimer", A, B, dump=(B, 8))[1]
-        for cls, lvl in ((2, 40), (7, 120)):
+        for cls, lvl in ((2, 40), (7, 120), (8, 199)):
             b = self.base(cls, lvl)
             st = (b[0] + 30, b[1] + 10, b[2] + 4, b[3], b[4] + 12, b[5] + 60, b[6] + 6)
-            self.assertEqual(est(cls, lvl, st, t), est(cls, lvl, st, None), (cls, lvl))
+            ref = self.estimer(cls, lvl, st)
+            m, log, nom, g = self.estimer_gc(cls, lvl, st, t)
+            self.assertEqual(m, ref, (cls, lvl))
+            self.assertEqual(log, [(self.LIRE, nom), (self.RENDRE, g)])
             plus = bytearray(t)
             plus[(cls * 200 + 1) * 5] += 10                                                  # +10 ATP au niveau 2
-            self.assertEqual(est(cls, lvl, st, bytes(plus))[0], est(cls, lvl, st, None)[0] - 5)
+            self.assertEqual(self.estimer_gc(cls, lvl, st, bytes(plus))[0][0], ref[0] - 5)
+
+    def test_gains_absent(self):
+        """Fichier absent ou tas plein : la table chargée par le jeu, rien à rendre."""
+        b = self.base(2, 40)
+        st = (b[0] + 30, *b[1:])
+        m, log, nom, _g = self.estimer_gc(2, 40, st, None)
+        self.assertEqual((m, log), (self.estimer(2, 40, st), [(self.LIRE, nom)]))
+
+    def test_fichier_du_disque(self):
+        """L'outil ajoute le fichier et garde ceux d'avant ; le module porte son nom, sans dossier."""
+        import pathlib
+        z = tool("sauve296")
+        out = z.fichiers(lambda *a: {"/PSO/X.BIN": b"x"})(None, None, None, lambda s: None)
+        self.assertEqual({k: len(v) for k, v in out.items()}, {"/PSO/X.BIN": 1, z.FICHIER: 9000})
+        with tempfile.TemporaryDirectory() as d:
+            src = (z.module_dc(d).parent / "gains_dc.cpp").read_text(encoding="utf-8")
+        self.assertIn('ext296_gains = "SAUVE437_GAINS.BIN"', src)
+        self.assertLess(len(pathlib.PurePosixPath(z.FICHIER).name), 32)
 
     def test_estimation(self):
         """Compteurs estimés : (stat - base de la classe à son niveau) / 2 (/ 20 en ATA), au moins 0 ; somme des six

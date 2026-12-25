@@ -49,6 +49,7 @@ Object273 *get_player_by_id(long id);                                   // 8C021
 void ItemData_clear(ItemData273 *it);                                   // 8C1C833C
 float ext183_gain(Object273 *p, long tech);                             // ext/items176/merge183.cpp
 float ext326_class_gain(Object273 *p, long tech);                       // eq326.cpp
+float ext433_range(Object273 *p, long tech, float range, float back, float gain);   // eq433.cpp
 }
 // @sym 8C0D98CC LockOn_configure_entry_for_action
 // @sym 8C021EF8 get_player_by_id
@@ -130,6 +131,6 @@ extern "C" void ext273_lockon_configure(LockOnCursor273 *c, Object273 *p, long k
     LockOn_configure_entry_for_action(c, p, k, type, id);
     if (p && type == 3 && (id == 10 || id == 13 || id == 15 || id == 16)) {
         LockOnEntry273 *e = &c->entries[k];
-        e->range += (e->range - e->back) * gain(p, id);
+        e->range = ext433_range(p, id, e->range, e->back, gain(p, id));   // phase 433 : rayon de 60
     }
 }

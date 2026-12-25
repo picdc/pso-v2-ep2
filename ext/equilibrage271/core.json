@@ -1,6 +1,6 @@
 {
  "name": "equilibrage271",
- "comment": "Phases 271 à 273 et 326 (docs/dc/391 à 393, 445) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes, coût en PT, bonus de technique par classe, MST entière d'un joueur dans les dégâts. Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
+ "comment": "Phases 271 à 273, 326, 433 à 435 (docs/dc/391 à 393, 445, 553 à 555) : MST des armes à deux bonus, niveaux max de technique par classe, bonus de technique des armes, coût en PT, bonus de technique par classe, MST entière d'un joueur dans les dégâts, rayon des techniques de soutien (règles 39 et 42), Megid arrêtée par la première cible (règle 41), techniques interdites par classe (règle 43). Lié seulement avec --equilibrage gc (tools/dc/equilibrage271.py), qui retouche aussi la copie de travail d'ext/items176.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -8,7 +8,10 @@
   "eq271.cpp",
   "eq272.cpp",
   "eq273.cpp",
-  "eq326.cpp"
+  "eq326.cpp",
+  "eq433.cpp",
+  "eq434.cpp",
+  "eq435.cpp"
  ],
  "proof_functions": [
   {
@@ -102,6 +105,83 @@
    "at": "8C047F98",
    "target": "ext326_set_attacker",
    "expect": "8C04AE60"
+  },
+  {
+   "kind": "word",
+   "at": "8C0B92CC",
+   "target": "ext433_resta_init",
+   "expect": "8C0B99C0",
+   "comment": "TTecResta_ctor : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0B94E8",
+   "target": "ext433_resta_init",
+   "expect": "8C0B99C0",
+   "comment": "TTecResta_ctor2 : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0B0370",
+   "target": "ext433_deband_init",
+   "expect": "8C0B0AC8",
+   "comment": "TTecDeband_ctor : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0B0590",
+   "target": "ext433_deband_init",
+   "expect": "8C0B0AC8",
+   "comment": "TTecDeband_ctor2 : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0BA7D0",
+   "target": "ext433_shifta_init",
+   "expect": "8C0BAEFC",
+   "comment": "TTecSifta_ctor : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0BA9F0",
+   "target": "ext433_shifta_init",
+   "expect": "8C0BAEFC",
+   "comment": "TTecSifta_ctor2 : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0AC85C",
+   "target": "ext433_anti_init",
+   "expect": "8C0ACC90",
+   "comment": "TTecAnti_ctor : rayon (règles 39 et 42)"
+  },
+  {
+   "kind": "word",
+   "at": "8C2715A8",
+   "target": "ext434_megid_hit",
+   "expect": "8C0B59A4",
+   "comment": "table de TTecMegid : cible touchée (règle 41)"
+  },
+  {
+   "kind": "word",
+   "at": "8C1ACD14",
+   "target": "ext435_technique_level",
+   "expect": "8C252C54",
+   "comment": "action_palette_entry_is_usable : technique interdite à la classe (règle 43)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0DB200",
+   "target": "ext435_technique_level",
+   "expect": "8C252C54",
+   "comment": "TMainCursor_check_action_usable : technique interdite à la classe (règle 43)"
+  },
+  {
+   "kind": "word",
+   "at": "8C1ECF6C",
+   "target": "ext435_technique_level",
+   "expect": "8C252C54",
+   "comment": "player_tech_cast_conditions_met : technique interdite à la classe (règle 43)"
   }
  ]
 }

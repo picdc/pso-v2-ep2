@@ -49,7 +49,9 @@ class Forme(unittest.TestCase):
             for e in p["edits"]:
                 self.assertEqual(text.count(e["find"]), 1, e["find"])
         a, n = R.layout()
-        self.assertTrue(a + n <= PORTE < 0x8C2B7E74)                             # zone libre, après le bloc des règles
+        self.assertEqual((a, range(PORTE - a, PORTE - a + 4)), (BLOC, R.TROU))       # dans le bloc (phase 431), octets 32 à 35 : aucune règle
+        self.assertTrue(PORTE + 4 <= a + n <= 0x8C2B7E74)                        # zone libre
+        self.assertNotIn(PORTE, [int(h["at"], 16) for h in json.loads((REPO / "ext/regles250/core.json").read_text(encoding="utf-8"))["hooks"]])
         self.assertEqual(exe()[PORTE - 0x8C010000:PORTE - 0x8C010000 + 4], bytes(4))
         for f in ("regles298.cpp", "compte298.cpp"):
             self.assertIn("0x8C2B7D60" if f[0] == "r" else "regle(28)", (REPO / "ext" / NOM / f).read_text(encoding="utf-8"))
@@ -63,7 +65,7 @@ class Forme(unittest.TestCase):
 
     def test_doc_370(self):
         used, _b = R.usages()
-        self.assertEqual(sorted(k for k in used if k >= 28), [28, 29, 30, 31])             # 29 : phase 325 ; 30 : phase 353 ; 31 : phase 403
+        self.assertEqual(sorted(k for k in used if k >= 28), [28, 29, 30, 31, *range(36, 44)])   # 29 : phase 325 ; 30 : 353 ; 31 : 403 ; 36 à 43 : 431 à 435
         self.assertTrue(R.table()[28]["etat"].startswith("faite"))
         self.assertEqual(R.problems(), [])
 

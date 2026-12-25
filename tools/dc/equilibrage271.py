@@ -165,6 +165,13 @@ def check_dol(dol):
     want = [[round(x * 10) for x in r[:ATTACKS]] for r in dol_class_bonus(dol)]
     if gains != want:
         fail(f"{EXT}/eq326.cpp : bonus de classe, attendus {want}")
+    mask = [int(x) for x in re.search(r"class_bonus\[12\] = \{ ([\d, ]+) \}", (EXT / "eq433.cpp").read_text(encoding="utf-8"))[1].split(",")]
+    bits = {10: 1, 13: 1, 15: 2, 16: 2, 18: 4}
+    if any((r[t] == 1.0) != bool(m & b) for m, r in zip(mask, dol_class_bonus(dol)) for t, b in bits.items()):
+        fail(f"{EXT}/eq433.cpp : bonus de portée des classes")
+    T = _load("tec281")
+    if any(struct.unpack_from(">f", T.dol_read(dol, T.GC_ROWS + T.GC_ROW * t, T.GC_ROW), 8)[0] != 60.0 for t in (10, 13, 15, 16)):
+        fail(f"{EXT}/eq433.cpp : rayon de 60")
     return f"phase 326 : coûts en PT ({TECHS} techniques) et bonus de classe ({CLASSES} x {ATTACKS}) conformes à PsoV3.dol"
 
 

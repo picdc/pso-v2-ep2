@@ -17,6 +17,7 @@ from test_items176 import preparer
 GC = REPO / "disc" / "extract" / "files"
 EXT = REPO / "ext" / "equilibrage271"
 ITEMS = REPO / "ext" / "items176" / "core.json"
+TERRAIN = 0x8C02A980                                      # TObjPlayer_is_in_field
 DEUX_BONUS = ["002300", "004f00", "005000", "005100", "005300", "005400", "005800"]
 f32 = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
 fl = lambda r: struct.unpack("<f", struct.pack("<I", r))[0]
@@ -39,7 +40,7 @@ class Manifeste(unittest.TestCase):
         pf = {p["orig"]: p for p in m["proof_functions"]}
         self.assertEqual(sorted(pf), ["8C0ADF80", "8C0B3C58", "8C16380C", "8C1C85FC"])
         self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {k: p["label"] for k, p in pf.items()})
-        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour"],
+        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith(("ext433_", "ext434_", "ext435_"))],
                          [{"kind": "word", "at": "8C047F98", "target": "ext326_set_attacker", "expect": "8C04AE60"}])
         for p in pf.values():
             text = (DECOMP / p["proof"]).read_text()
@@ -321,6 +322,124 @@ class Extension(unittest.TestCase):
         self.assertEqual(self.puissance(agni, 0, 0, pid=4), 100.0)          # un monstre : rien
         for arme, tech, classe, voulu in ((None, 0, 8, 250.0), (None, 9, 6, 350.0), (agni, 0, 8, 350.0), (None, 1, 8, 100.0)):
             self.assertAlmostEqual(self.puissance(arme, 0, tech, classe=classe), voulu, 3, (tech, classe))   # phase 326
+
+    def cas_433(self, s, arme, classe, r39, r42):
+        """Joueur 0 avec cette arme, règles 39 et 42."""
+        preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+        return s.w8(0x8C2B7D40 + 39, r39).w8(0x8C2B7D40 + 42, r42)
+
+    RAYON = (((None, 0, 1, 1), 15, 60.0), ((None, 6, 1, 1), 15, 120.0), ((None, 6, 1, 0), 15, 60.0), ((None, 8, 1, 1), 16, 120.0),
+             ((None, 8, 1, 1), 13, 60.0), ((None, 10, 1, 1), 10, 120.0), ((None, 10, 1, 1), 15, 60.0),
+             (((0, 0x3A, 0, 0, 0), 0, 1, 1), 15, 120.0), (((0, 0x3A, 0, 0, 0), 6, 1, 1), 15, 180.0), (((0, 0x58, 0, 0, 0), 0, 1, 0), 13, 120.0))
+
+    def test_rayon(self):
+        """Règles 39 et 42 : 60 x (1 + arme + classe), à tous les niveaux, dans la technique (+0x80) et dans le curseur."""
+        img, seg, sym = built()
+        joueur, tec, curseur, relais = USER, USER + 0x1A00, USER + 0x1C00, USER + 0x1F00
+        for (arme, classe, r39, r42), tech, voulu in self.RAYON:
+            for online in (0, 1):
+                m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C02C320: (classe, False), 0x8C034CE4: (online, False), 0x8C0D98CC: (0, False)}, seg)
+                fn = sym[{10: "ext433_deband_init", 13: "ext433_shifta_init", 15: "ext433_resta_init", 16: "ext433_anti_init"}[tech]]
+                for level in (0, 29):
+                    s = self.cas_433(Script(), arme, classe, r39, r42)
+                    s.fill(tec, 0, 0x100).w32(tec + 0x20, joueur).w32(tec + 0xBC, level << 16 | level).w32(tec + 0x80, f32(7.0))
+                    r = fl(m.run(s.call(fn, tec, keep=False).dump(tec + 0x80, 4))[0])
+                    if online:
+                        self.assertNotEqual(r, voulu)
+                    else:
+                        self.assertAlmostEqual(r, voulu, 3, (arme, classe, tech, level))
+                s = self.cas_433(Script(), arme, classe, r39, r42)
+                s.w32(curseur + 0x40 + 2 * 0xFC + 0x2C, f32(481.0)).w32(curseur + 0x40 + 2 * 0xFC + 0x40, f32(5.0))
+                for k, (v,) in enumerate(struct.iter_unpack("<I", struct.pack("<10HI", 0x4F22, 0xE000 | tech, 0x2F06, 0xD003, 0x400B,
+                                                                              9, 0x7F04, 0x4F26, 0x000B, 9, sym["ext273_lockon_configure"]))):
+                    s.w32(relais + 4 * k, v)
+                r = fl(m.run(s.call(relais, curseur, joueur, 2, 3, keep=False).dump(curseur + 0x40 + 2 * 0xFC + 0x2C, 4))[0])
+                self.assertAlmostEqual(r, 481.0 * (2 if arme else 1) - (5.0 if arme else 0) if online else 5.0 + voulu, 3, (arme, classe, tech, online))
+
+    def test_branchements_433(self):
+        """Les sept constructeurs des quatre techniques passent par ext433 ; l'exécutable du disque garde les siens."""
+        img, _seg, sym = built()
+        for h in manifest()["hooks"]:
+            if h["target"].startswith("ext433_"):
+                self.assertEqual(struct.unpack_from("<I", img, int(h["at"], 16) - 0x8C010000)[0], sym[h["target"]])
+
+    def megid(self, regle, online=0, classe=0, arme=None, owner=0, cible=0x1000, kind=0, deja=0):
+        """Une cible touchée par la vraie TTecMegid_on_hit_target. Rend (Megid détruite, cibles comptées, coups portés)."""
+        from test_code_machine import LOG, log_entries
+        img, seg, sym = built()
+        joueur, tec, p, vt = USER, USER + 0x1A00, USER + 0x2000, USER + 0x2800
+        HIT = 0x8C04AE60                                 # une fonction du jeu, remplacée : le coup reçu par la cible
+        stubs = {0x8C021EF8: (joueur, False), 0x8C02C320: (classe, False), 0x8C034CE4: (online, False), 0x8C05FF54: (0, False), HIT: (0, False)}
+        s = Script()
+        preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+        s.fill(tec, 0, 0x200).fill(p, 0, 0x400).w8(0x8C2B7D40 + 41, regle)
+        s.w32(tec + 0x20, joueur).w32(tec + 0xD0, owner).w32(tec + 0x150, cible if deja else 0xFFFF).w32(tec + 0x190, deja)
+        s.w32(p + 0x18, vt).w32(p + 0x20, cible).w32(p + 0x308, kind).w32(vt + 0x6C, HIT)
+        fn = struct.unpack_from("<I", img, 0x8C2715A8 - 0x8C010000)[0]
+        self.assertEqual(fn, sym["ext434_megid_hit"])
+        flags, n, log = Machine(img, stubs, seg).run(s.call(fn, tec, p, keep=False).dump(tec + 4, 4).dump(tec + 0x190, 4).dump(LOG, 0x100))
+        return flags & 1, n, sum(list(stubs)[e[0]] == HIT for e in log_entries(log))
+
+    def test_megid(self):
+        """Règle 41 : la première cible touchée arrête Megid ; le coup est porté."""
+        self.assertEqual(self.megid(1), (1, 1, 1))
+        self.assertEqual(self.megid(0), (0, 1, 1))
+        self.assertEqual(self.megid(1, online=1), (0, 1, 1))
+        self.assertEqual(self.megid(1, classe=8), (0, 1, 1))                         # FOnewearl
+        for arme in ((0, 0x0B, 0x07, 0, 0), (0, 0x57, 0, 0, 0)):                     # DARK BRIDGE, DEMONIC FORK
+            self.assertEqual(self.megid(1, arme=arme), (0, 1, 1), arme)
+        self.assertEqual(self.megid(1, arme=(0, 0x0C, 0x04, 0, 0)), (1, 1, 1))       # sceptre sans gain de Megid
+        self.assertEqual(self.megid(1, owner=0x1000), (0, 1, 1))                     # Megid d'un monstre
+        self.assertEqual(self.megid(1, cible=2, kind=3), (0, 1, 0))                  # PNJ allié : pas touché, elle continue
+        self.assertEqual(self.megid(1, deja=1), (0, 1, 0))                           # cible déjà touchée
+
+    def lance(self, classe, tech, regle, online=0, kind=1, niveau=9):
+        """La vraie player_tech_cast_conditions_met (8C1ECE98) : technique apprise au niveau 10, assez de PT, sur le terrain."""
+        img, seg, sym = built()
+        p = USER
+        stubs = {0x8C02C320: (classe, False), 0x8C034CE4: (online, False), TERRAIN: (1, False), 0x8C029430: (1, False)}
+        s = Script().fill(p, 0, 0x900).w8(0x8C2B7D40 + 43, regle).w32(p + 0x308, kind).w32(p + 0x310, 0x11E).w32(p + 0x330, 900 << 16 | 900)
+        s.w8(p + 0x3BC, 29)
+        for t in range(19):
+            s.w8(p + 0x3BC + 0x48 + t, niveau & 0xFF)
+        r = Machine(img, stubs, seg).run(s.call(0x8C1ECE98, p, tech).dump(p + 0x3BC, 0x5C))
+        self.assertEqual(r[1][0x48:0x5B], bytes([niveau & 0xFF]) * 19)               # la fiche ne change pas
+        return r[0]
+
+    def test_techniques_interdites(self):
+        """Règle 43 : la table du GC, pour les douze classes et les dix-neuf techniques."""
+        refus = [[c for c, v in enumerate(r) if v == 255] for r in mods()[1].source_max_tech()]
+        self.assertEqual(refus[13], [0, 2, 4, 5, 9])                                 # Shifta : HUmar et androïdes
+        for tech in range(19):
+            for classe in range(12):
+                self.assertEqual(self.lance(classe, tech, 1), int(classe not in refus[tech]), (tech, classe))
+        for tech in (9, 13, 18):
+            self.assertEqual([self.lance(0, tech, 0), self.lance(0, tech, 1, online=1), self.lance(0, tech, 1, kind=3)], [1, 1, 1])
+        self.assertEqual(self.lance(6, 0, 1, niveau=-1), 0)                          # pas apprise
+
+    def test_absentes_en_ep(self):
+        """Règles 39, 41, 42 et 43 : dans ext/equilibrage271 seulement, que --equilibrage ep ne lie pas (configure rend False)."""
+        used, bad = tool("regles250").usages()
+        self.assertEqual(bad, [])
+        for n in (39, 41, 42, 43):
+            self.assertEqual({str(pathlib.Path(f).parent) for f in used[n]}, {"ext/equilibrage271"}, n)
+        _it, eq, e = mods()
+        z = types.SimpleNamespace(INCLUDES=[], MANIFEST_EDITS=[])
+        avant = e.RAW
+        try:
+            e.set_choice("ep")
+            self.assertFalse(eq.configure(None, z))
+        finally:
+            e.set_choice(avant)
+        self.assertEqual((z.INCLUDES, z.MANIFEST_EDITS), ([], []))
+        self.assertNotIn("equilibrage271", " ".join(tool("regles250").MODULES))
+
+    def test_unites_intactes(self):
+        """TItemProUnit relit le niveau pour l'écrire dans la fiche : ses deux lectures restent celles du jeu."""
+        img, _seg, sym = built()
+        w = lambda a: struct.unpack_from("<I", img, a - 0x8C010000)[0]
+        self.assertEqual([w(a) for a in (0x8C17BAD8, 0x8C17BBB4)], [0x8C252C54] * 2)
+        self.assertEqual([w(a) for a in (0x8C1ACD14, 0x8C0DB200, 0x8C1ECF6C)], [sym["ext435_technique_level"]] * 3)
 
     def test_curseur(self):
         """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""

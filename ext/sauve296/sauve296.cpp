@@ -64,8 +64,13 @@ short s16_add_clamped(short v, short *s, unsigned short max);   // 8C025764
 
 // Gains par niveau de la Ver.2 d'origine (atp mst evp dfp ata, 9 classes x 200 niveaux x 5 octets), pour l'estimation :
 // 0 (gains_ep.cpp, construction en ep) : la table chargée, qui est celle du disque ; en gc, la table chargée est celle du
-// GC (phase 243) et tools/dc/sauve296.py met ici une copie de la table du disque (gains_dc.cpp, dossier de travail).
-extern const unsigned char *ext296_gains;
+// GC (phase 243) et ext296_gains nomme un fichier de /PSO/EP2, copie de la table du disque (tools/dc/sauve296.py). Phase 437 : il
+// est lu dans le tas le temps de l'estimation ; avant, ces 9 000 octets restaient dans l'extension.
+extern const char *ext296_gains;
+void *TGStream_load_file_alloc(const char *name);        // 8C1A8B10 : tas, 0 si absent
+// @sym 8C1A8B10 TGStream_load_file_alloc
+void syFree_wrap(void *p);                               // 8C011EC0
+// @sym 8C011EC0 syFree_wrap
 
 extern unsigned char *char_file_part1;                   // 8C4EC4E0
 // @sym 8C4EC4E0 char_file_part1
@@ -152,14 +157,17 @@ void ext296_estimer(const unsigned char *d, unsigned char *m) {
     const short *st = (const short *)(d + 0x34C);        // atp mst evp hp dfp ata lck
     long cls = (signed char)d[0x3A1], lv = *(const long *)(d + 0x364);
     long n[6], somme, lim, i;
+    unsigned char *lu = 0;
     if (cls < 0 || cls > 11)
         cls = 0;                                         // comme char_class_sanitize 8C02C30C (phase 372 : 12 classes)
     if (lv < 0)
         lv = 0;
     else if (lv > 199)
         lv = 199;
-    if (ext296_gains && cls < 9) {                                  // comme class_stats_add_level_gains 8C025178, autre table
-        const unsigned char *g = ext296_gains + cls * 200 * 5;
+    if (ext296_gains && cls < 9)
+        lu = (unsigned char *)TGStream_load_file_alloc(ext296_gains);
+    if (lu) {                                            // comme class_stats_add_level_gains 8C025178, autre table
+        const unsigned char *g = lu + cls * 200 * 5;
         const struct Stats7 *max = class_get_max_stats(cls);
         s = *player_get_base_stats(cls);
         for (i = 0; i < lv; i++) {
@@ -170,6 +178,7 @@ void ext296_estimer(const unsigned char *d, unsigned char *m) {
             s16_add_clamped(g[3], &s.dfp, max->dfp);
             s16_add_clamped(g[4], &s.ata, max->ata);
         }
+        syFree_wrap(lu);
     } else {
         s = *player_get_base_stats(cls);
         if (lv)

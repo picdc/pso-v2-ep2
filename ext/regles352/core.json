@@ -1,6 +1,6 @@
 {
  "name": "regles352",
- "comment": "Phase 352 (docs/dc/462-regles-combat.md) : règles GC 10 et 12 à 14, combat. Cinq fonctions recompilées de leur preuve.",
+ "comment": "Phase 352 (docs/dc/462-regles-combat.md) : règles GC 10, 12 à 14 et 36, combat. Cinq fonctions recompilées de leur preuve.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -32,7 +32,7 @@
    "edits": [
     {
      "find": "// @addr 8C0477B8 take_physical_damage__10TObjActionFP10TObjActionf\n",
-     "replace": "extern \"C\" float ext352_plain_part(float atk, long atp_lo);   // phase 352\n// @addr 8C0477B8 take_physical_damage__10TObjActionFP10TObjActionf\n"
+     "replace": "extern \"C\" float ext352_plain_part(float atk, long atp_lo);   // phase 352\nextern \"C\" long ext352_critical_500(void *attacker, long dc);   // phase 431\n// @addr 8C0477B8 take_physical_damage__10TObjActionFP10TObjActionf\n"
     },
     {
      "find": "    atk = (src->cur_atp_range * entity_rand_float(this) + src->cur_atp) * 0.2f;\n",
@@ -41,6 +41,10 @@
     {
      "find": "    atk += src->s_1C0 * ((100 - s_1CA) * 0.01f);\n    atk += src->s_1C2",
      "replace": "    atk += plain;\n    atk += src->s_1C0 * ((100 - s_1CA) * 0.01f);\n    atk += src->s_1C2"
+    },
+    {
+     "find": "                    if (ver2_features_enabled && difficulty == 3 && src->entity_id < (unsigned short)0x1000)\n                        r = r * 500.0f;\n",
+     "replace": "                    if (ext352_critical_500(src, ver2_features_enabled && difficulty == 3 && src->entity_id < (unsigned short)0x1000))\n                        r = r * 500.0f;\n"
     }
    ]
   },
@@ -104,7 +108,7 @@
    "kind": "detour",
    "at": "8C0477B8",
    "target": "ext352_physical_damage",
-   "comment": "take_physical_damage (règle 10)"
+   "comment": "take_physical_damage (règles 10 et 36)"
   },
   {
    "kind": "detour",

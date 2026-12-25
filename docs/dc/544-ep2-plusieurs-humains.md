@@ -103,7 +103,7 @@ Recobox et leurs enfants). Un échec y serait dur à lire si la connexion elle-m
 | 0 | Banc : `multi.py` pour l'Ep2, qui compare les deux consoles (identifiants, PV, états, interrupteurs) | deux consoles comparées dans l'épisode 1, sans écart |
 | 1 | S1, S4 (marque), C1 : deux humains au Labo | les deux se voient au Labo, dans la même partie |
 | **2** | **Premier jalon jouable : The East Tower (9223) à deux**, puis The West Tower (9224) | quête finie à deux, mêmes ennemis morts, aucune erreur au serveur |
-| 3 | S2, S3, C2 : jeu libre au Temple Alpha, dont les ennemis sont presque tous ceux de l'épisode 1 | une zone vidée à deux, mêmes états |
+| 3 (faite, doc [549](549-temple-libre-a-deux.md)) | S2, S3, C2 : jeu libre au Temple Alpha, dont les ennemis sont presque tous ceux de l'épisode 1 | une zone vidée à deux, mêmes états |
 | 4 | Les autres zones : Vaisseau, CCA, Jungles, Montagne, Côte, puis Fonds marins (C3) | idem, zone par zone |
 | 5 | Boss, du plus préparé au plus dur : Gol Dragon, Barba Ray, Gal Gryphon, Olga Flow | combat fini à deux, départ du chef essayé |
 | 6 | Trois et quatre joueurs, console, modem | partie longue sans écart |

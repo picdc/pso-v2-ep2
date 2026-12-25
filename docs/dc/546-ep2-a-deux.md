@@ -58,7 +58,7 @@ Flycast, serveur local, Hard, deux consoles.
 | Bancs | `tests/test_zone190.py`, 19 tests ; `tests/test_deux346.py`, 5 tests |
 
 Le serveur écrit « Ignored error » pour 6x6B, 6x6C, 6x6E et 6x76 : il n'a pas les cartes de l'épisode 2 et compare avec les siennes. Il transmet les
-messages tels quels.
+messages tels quels. Corrigé en phase 359 : le serveur a nos cartes (doc [549](549-temple-libre-a-deux.md)).
 
 ## 6. Pas vérifié, et un risque
 

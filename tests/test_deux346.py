@@ -54,6 +54,20 @@ class Comparer(unittest.TestCase):
         self.b.update(etage=0, vivants={})                                       # pas au même étage : monstres vivants non comparés
         self.assertEqual(self.ecarts(), set())
 
+    def test_coups_croises(self):
+        """Achevé par les deux à la fois : seuls les bits du dernier coup peuvent différer, et sur un mort."""
+        m = deux346.MORT
+        for x, y, degats, n in ((m | 0x800000, m | 0xA00000, 0, 0), (0x800000, 0xA00000, 0, 1), (m, m | 0x1000000, 0, 1), (m, 0, 0, 1), (m, m | 0x100000, 1, 1)):
+            self.setUp()
+            self.a["ennemis"][0]["drapeaux"], self.b["ennemis"][0]["drapeaux"] = x, y
+            self.b["ennemis"][0]["degats"] += degats
+            self.assertEqual(len(self.ecarts()), n, (x, y, degats))
+
+    def test_rappy(self):
+        """En fuite (1 PV) : vaincu, même sans le bit « mort ». Un autre monstre à 1 PV est vivant."""
+        for vt, pv, d, want in ((deux346.RAPPY, 1, 0, True), (deux346.RAPPY, 451, 0, False), (deux346.MOTHMANT, 1, 0, False), (deux346.MOTHMANT, 9, deux346.MORT, True)):
+            self.assertEqual(deux346.vaincu(vt, pv, d), want)
+
     def test_butin(self):
         for r in (self.a, self.b):
             r["ennemis"][0]["drapeaux"] = deux346.MORT

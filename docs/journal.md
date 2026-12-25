@@ -2024,3 +2024,9 @@ Docs : 551 (étude, 36, 37), 552 (38, 40), 553 (39, 42), 554 (41), 555 (43 et bi
   42 portée × 2 des classes ; 43 techniques interdites. Hors ligne, sauf 37. 39, 41, 42 et 43 : `--equilibrage gc` seulement.
 - 1 536 octets en tout. Essai Flycast de 38, 40 et 43 ; les autres sous qemu.
 - Angle de vue de 77° abandonné par l'utilisateur : 1,050 de la zone du TA à quatre personnages.
+
+## Phase 348 — Les deux Tours à deux (2026-12-25)
+
+Doc : `docs/dc/547-tours-a-deux.md`. Essai : `tests/jeu/tours348.py`. Aucun code de jeu ; condition « un joueur » des quêtes levée.
+- The East Tower et The West Tower finies à deux consoles, 12 comparaisons sur 12 en accord pour chacune.
+- Trois et quatre joueurs, trajet à pied et demande de Hopkins à deux : pas vérifiés.

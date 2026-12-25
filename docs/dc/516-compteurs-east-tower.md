@@ -33,7 +33,7 @@ Emploi connu : compteur 2, bit 0x20, posé quand Paganini reçoit les données d
     python3 -I tools/dc/quest416.py --gc-files disc/extract/files --map IMAGE/work/map --work TRAVAIL --out newserv/system/quests
 
 - Numéro 9223, car 223 désigne déjà la version GC, d'un autre épisode.
-- `ClientCustomizationOnly` : cachée aux disques d'origine. `AvailableIf: V_NumPlayers == 1` : un seul joueur.
+- `ClientCustomizationOnly` : cachée aux disques d'origine. `AvailableIf: V_NumPlayers == 1` : un seul joueur. Condition levée par la phase 348 ([547](547-tours-a-deux.md)).
 - Au jeu : partie « Ver.2 Episode 2 », guichet du Labo, « Control Tower », « The East Tower ».
 - **Au déploiement** : il faut l'image 21 ou une suivante. Une image plus ancienne n'a pas les deux opcodes : la quête se lance, mais
   parler à Hopkins ferait exécuter un opcode vide.

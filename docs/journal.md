@@ -1960,3 +1960,9 @@ Doc : `docs/dc/539-pose-epee.md`. Spec : `specs/429-pose-epee/spec.md`. Essai : 
 - L'épée part au sol comme une partie de pile : objet entier (6x5D), puis retrait de l'original. 112 octets, deux mots changés.
 - Vu à trois consoles : pose par le menu, reprise, repose ; à deux : mort du porteur. Le même compteur partout, serveur compris.
 - L'image commune garde l'arme en main à la mort (lot PNJ, doc 437) : la chute n'est vue qu'avec la règle d'origine rendue par l'outil.
+
+## Phase 428c — Quantité du lot de Gallon (2026-12-25)
+
+Doc : `docs/dc/538-coupure-gallon.md` §7. Un lot empilable arrivait avec la quantité 0, gardée dans la sauvegarde. La quête 9204 pose 1.
+- Essais avant et après, lot seul, carte relue : 0 puis 1. Sur une pile de 5 : 6.
+- q137 et q231 ont le même défaut dans leur script : notées, pas touchées.

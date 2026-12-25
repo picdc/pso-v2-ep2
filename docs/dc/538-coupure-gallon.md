@@ -65,8 +65,26 @@ la même image. Seule la quête servie 9204 change ; elle est à refaire et à r
 Les 99 messages dans la même image passent. L'instant exact entre le retrait et le lot n'est pas visé à l'image près : la preuve est
 le script, qui n'a plus de pause entre les deux.
 
-**Vu en passant, pas corrigé** : un lot empilable est créé avec la quantité 0 (« Monomate x0 » au serveur, 030100 avec 0 dans le sac).
-Ajouté à une pile, il compte pour un (5 → 6). Seul, il reste à 0 dans la sauvegarde. C'était déjà le cas avant cette phase, car la
-création n'a pas changé ; l'effet pour le joueur n'est pas étudié.
+Vu en passant : un lot empilable était créé avec la quantité 0. Corrigé au §7.
 
 Pas vérifié : console et vrai modem.
+
+## 7. Quantité du lot (phase 428c, 2026-12-25)
+
+Le script GC laisse à 0 l'octet de quantité, et `item_create2` du DC le garde. Un Monofluid reçu seul valait « x0 », jusque dans la
+sauvegarde. `quest417.py` pose maintenant la quantité avec chaque lot fixe : 1 s'il s'empile, 0 sinon. La quête change seule : ni
+extension, ni image. Trois lots de l'échange sont concernés (Monomate, Monofluid et un troisième outil) ; les quinze autres gardent 0.
+
+| Essai (Flycast, serveur local, image de la 429) | Sac à la fin | Carte relue, console rallumée |
+|---|---|---|
+| Ancienne quête, Monofluid seul | quantité 0 | quantité 0 |
+| Quête corrigée, Monofluid seul | quantité 1 | quantité 1 |
+| Quête corrigée, Monomate, pile de 5 | 6 | 6 |
+
+Le lot est tiré au sort : `boutique417.py` tient le rang voulu (étape `t1:3:1`), le reste se joue à la manette. `--relire` relit la carte.
+
+**Autres quêtes, pas touchées** : les scripts GC de q137 (Monomate, Monofluid) et de q231 (trois lots 0305, un 030002) créent aussi des
+lots empilables avec 0. Au serveur, q137 a une version DC ; q231 n'en a pas. Ni jouées, ni corrigées. Recherche limitée aux 63 scripts
+GC que notre lecteur sait lire.
+
+Pas vérifié : console, les deux autres lots empilables reçus seuls.

@@ -3,6 +3,8 @@
 
 Retouches du script GC avant sa traduction (tools/dc/quest216.py, RETOUCHES), cherchées par motif, jamais par adresse :
 - lots et disques de musique : trois leti r11, r12, r13 qui se suivent -> code du DC (tables du projet) ;
+- quantité du lot : le script GC la laisse à 0, et au DC item_create2 la garde (« ×0 » dans le sac). Posée avec chaque lot fixe : 1 s'il
+  s'empile, 0 sinon (phase 428c, doc 538 §7) ;
 - armes de rang S : comparaisons de r111 avec les groupes du GC 0xA5 à 0xA9 -> 0x89 à 0x8D ;
 - échange de tous les Photon Drops : le GC supprime en boucle jusqu'à -1. Au DC item_delete2 (B6) ne fait qu'envoyer 6x29, l'objet
   reste dans le sac pendant l'image : boucle sans fin, client déconnecté. Boucle comptée à la place (r141 = nombre lu par F911),
@@ -28,6 +30,7 @@ def _load(name):
 quest216 = _load("quest216")
 EXT = EP2 / "ext" / "quest417" / "ext.json"
 R = (11, 12, 13)                                          # registres du lot (type, groupe, numéro)
+QUANTITE = 16                                             # registre de l'octet 5 du lot, mis à 0 avant le choix
 DROPS = 141                                               # registre du nombre de Photon Drops
 WEAPON = 111                                              # registre du groupe de l'arme choisie
 # bornes et égalités du GC -> DC. 0x89..0xA4 : groupes hors rang S au GC ; plage vide au DC (0x89 suit 0x88).
@@ -36,6 +39,11 @@ COMPARE = range(0x2D, 0x40)                               # jmpi_*
 WRAP = "Wrap an item\n"
 # 0xFD guichetier -> 0x1D, comme aux autres salles (quest323, zone194) ; 0x0B : même code au DC
 NPCS = {(0x0B, 80): 0x0B, (0xFD, 40): 0x1D}
+
+
+def empilable(d):
+    """Règle du jeu avec la phase 415 (ext415_code_is_stackable) : outils de groupe < 9 sauf les disques, et le groupe 0x10."""
+    return d[0] == 3 and (d[1] < 9 and d[1] != 2 or d[1] == 0x10)
 
 
 def lots(ins, items):
@@ -52,7 +60,7 @@ def lots(ins, items):
                 raise quest216.Refus(f"lot {d[:3].hex()} absent du DC")
             out += [(a[0][0], 0x09, [R[0], new[0]]), (a[1][0], 0x09, [R[1], new[1]])]
             if fixe:
-                out.append((a[2][0], 0x09, [R[2], new[2]]))
+                out += [(a[2][0], 0x09, [R[2], new[2]]), (a[2][0] + 1, 0x09, [QUANTITE, int(empilable(new))])]
             else:
                 out += [a[2], (a[2][0] + 1, 0x19, [R[2], new[2]])]
             k, n = k + 3, n + 1

@@ -255,3 +255,4 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - 2026-12-25 : l'utilisateur abandonne l'angle de vue de 77° (trop coûteux en TA). Il reste huit règles mineures (431-435).
 - 2026-12-25 : l'utilisateur accepte le numéro de version 0x2B (au lieu de 0x2A, doc 478) pour refuser les images d'avant la 347 dans les parties Ep2 à plusieurs (Lieux, 348b). Le serveur passe avant les images.
 - 2026-12-25, contre-ordre : on garde 0x2A. Les images d'avant la 347 n'ont pas été diffusées ; la 348b est annulée.
+- 2026-12-25 : pointe de TA en Jungle Est (0,961 chez Lieux, 0,972 au banc d'Objets sur q494, pendant des morts en masse), au-dessus du plafond de 0,961 : étude confiée à Lieux, phase 349 (doc 548). Étape 3 de l'Ep2 à plusieurs : attend l'accord de l'utilisateur.

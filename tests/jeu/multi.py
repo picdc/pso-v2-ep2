@@ -20,12 +20,12 @@ from visite import JOUEUR
 DEROLLE, MENEUR = 12, 0x8C428D58                               # leader_slot
 
 
-def salon(p):
+def salon(p, aide=False):
     p.images(60)
     p.accelerer()
     enligne.menu_mode(p)
     p.accelerer(False)
-    enligne.connexion(p)
+    enligne.connexion(p, aide)
 
 
 def rejoindre(p):

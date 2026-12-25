@@ -1,4 +1,5 @@
 """Phase 190, choix de l'épisode : étages, placements, quêtes, téléporteur principal, butin, écran, table de placements."""
+import copy
 import functools
 import struct
 import sys
@@ -22,10 +23,11 @@ NET, DIFF, KIND = 0x8C1CCA60, 0x8C1CCA78, 0x8C0E7A38
 OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT = 0x8C186614, 0x8C1866A4, 0x8C1870A8, 0x8C186734, 0x8C1868E8, 0x8C1870E0
 OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR = 0x8C186A9C, 0x8C186B5C, 0x8C1868C4, 0x8C186A78
 MAPS_RESET, CHALLENGE_MODE, BATTLE_MODE = 0x8C1A9EF0, 0x8C527F48, 0x8C42D820    # phase 196 : en ligne
+PACKET, SRAND = 0x8C43B9F0, 0x8C12B3C8                    # phase 347 : variantes de la commande 64 ; graine
 P = USER + 0x1000
 ORDER = [SEQ, RAND, REL, CHALLENGE, LOAD, RELOAD, RANDOMIZE, HANDLERS, STORY, RESOLVE, TITLE, CREATE, PLAY, STOP, ALLOC, CTOR,
          INPUT, CAMERA, SE_AT, CLOSE, LAYOUT, NET, DIFF, KIND,
-         OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT, OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR, MAPS_RESET]
+         OBJ_ALL, ENE_ALL, EVT_ALL, OBJ, ENE, EVT, OBJ_ID, ENE_ID, OBJ_CLEAR, ENE_CLEAR, MAPS_RESET, SRAND]
 
 
 @functools.lru_cache(None)
@@ -93,6 +95,20 @@ class Partie(unittest.TestCase):
         a, m, v = self.begin(ep(1).w32(ACTIVE, 0).w32(CHALLENGE_MODE, 0).w32(BATTLE_MODE, 0), seq=16)
         self.assertEqual((a, m[1][0], m[16][0]), (3, 0x12, 0x12))
 
+    def test_marque_du_serveur(self):
+        """Phase 347 : la case du salon marquée (2) met l'épisode 2 chez l'invité, et les cartes viennent des nombres du serveur."""
+        z = tool("zone190")
+        for r in (0, 0x7FFF):
+            s = ep(0).w32(CHALLENGE_MODE, 0).w32(BATTLE_MODE, 0)
+            for i in range(30):
+                s.w32(PACKET + 4 * i, r)
+            for seq, mark, on in ((16, 2, 1), (16, 0, 0), (15, 2, 0)):
+                a, m, v = self.begin(copy.deepcopy(s).w32(ACTIVE, 0).w32(PACKET + 8 * 15, mark), 0x7FFF - r, seq)   # rand : l'opposé
+                self.assertEqual(a, 3 if on else 0, (r, seq, mark))
+                if on:
+                    first, maps = z.MAPS[1]
+                    self.assertEqual((m[1], v[1][0], v[5][1]), ((0x12, first + (len(maps) - 1 if r else 0), 0), m[1][1], 2 if r else 0))
+
     def test_en_ligne(self):
         """Phase 196 : table de placements rechargée (rang 2 en ligne), puis la nôtre ; retour au salon : épisode 1."""
         sym = built()[2]
@@ -140,7 +156,11 @@ class Partie(unittest.TestCase):
         """Une quête part des étages de l'épisode 1 ; sa fin rétablit l'épisode choisi, même après une quête Ep2 (drapeau 2)."""
         sym = built()[2]
         a, log = machine().run(ep().w32(ACTIVE, 3).call(sym["ext190_quest_begin"], keep=False).dump(ACTIVE, 4).dump(LOG, 0x400))
-        self.assertEqual((a, [x[0] for x in calls(log)]), (0, [RELOAD, RANDOMIZE, HANDLERS]))
+        self.assertEqual((a, [x[0] for x in calls(log)]), (0, [RELOAD, SEQ, RANDOMIZE, HANDLERS]))
+        s = ep().w32(ACTIVE, 3).w32(PACKET, 0x1234).w32(PACKET + 8 * 15, 2).call(sym["ext190_quest_begin"], keep=False).dump(LOG, 0x400)
+        got = calls(machine(16).run(s)[0])                    # phase 347 : partie partagée, même graine chez tous
+        self.assertEqual([x[0] for x in got], [RELOAD, SEQ, SRAND, RANDOMIZE, HANDLERS])
+        self.assertEqual(got[2][1], 0x1234)
         a, log = machine().run(ep(0).w32(ACTIVE, 0).call(sym["ext190_quest_begin"], keep=False).dump(ACTIVE, 4).dump(LOG, 0x400))
         self.assertEqual((a, [x[0] for x in calls(log)]), (0, [HANDLERS]))
         for n in (0, 1):

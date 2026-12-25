@@ -4,6 +4,7 @@ PSO_NEWSERV=../scratch/p181 python3 tests/jeu/version.py V25.gdi ORIGINE.gdi NOM
 
 Sans option : une V2.5 crée une équipe, une autre V2.5 la rejoint, le disque d'origine ne peut pas.
 --inverse : le disque d'origine crée, la V2.5 ne peut pas rejoindre, un deuxième disque d'origine le peut.
+--ep2 : l'équipe est une partie « Ver.2 Episode 2 » (phase 347).
 --refus : newserv sans la branche V2.5 (sans PSO_NEWSERV) ; la V2.5 doit être refusée à la connexion."""
 import argparse
 import json
@@ -33,15 +34,21 @@ def tenter(p):
     return p.r32(ETAGE), [i for i in range(4) if p.r32(JOUEUR + 4 * i)]
 
 
-def jouer(hote, ami, exclu, nom, ecrans):
+def numero(p):
+    """Numéro de version que la console annonce (mov #n,r6 de TLobby_ctor, 8C01534A)."""
+    return p.r32(0x8C015348) >> 16 & 0xFF
+
+
+def jouer(hote, ami, exclu, nom, ecrans, creer=enligne.creer_partie):
     r = {}
     with Partie(hote, nom + "-hote", ecrans[0], "0-3", serveur=True) as a, \
             Partie(ami, nom + "-ami", ecrans[1], "0-3", chez=a, console=2) as b, \
             Partie(exclu, nom + "-exclu", ecrans[2], "0-3", chez=a, console=3) as c, ThreadPoolExecutor(3) as t:
         try:
-            for x in [t.submit(salon, p) for p in (a, b, c)]:
+            for x in [t.submit(salon, p, True) for p in (a, b, c)]:
                 x.result()
-            enligne.creer_partie(a)
+            r["numeros"] = [hex(numero(p)) for p in (a, b, c)]
+            creer(a)
             r["exclu"] = tenter(c)
             r["equipe_avant_ami"] = equipe(a)
             rejoindre(b)
@@ -90,14 +97,16 @@ def main():
     ap.add_argument("nom")
     ap.add_argument("--inverse", action="store_true")
     ap.add_argument("--refus", action="store_true")
-    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[87, 88, 89])
+    ap.add_argument("--ep2", action="store_true")
+    ap.add_argument("--ecrans", type=lambda s: [int(x) for x in s.split(",")], default=[None] * 3)
     a = ap.parse_args()
     if a.refus:
         r = refus(a.v25, a.nom, a.ecrans[0])
     elif a.inverse:
         r = jouer(a.origine, a.origine, a.v25, a.nom, a.ecrans)
     else:
-        r = jouer(a.v25, a.v25, a.origine, a.nom, a.ecrans)
+        import ep2_enligne                                    # ici : ce module importe journal() d'un voisin
+        r = jouer(a.v25, a.v25, a.origine, a.nom, a.ecrans, ep2_enligne.creer_ep2 if a.ep2 else enligne.creer_partie)
     for k, v in r.items():
         print(k, v)
     sys.exit(not r["ok"])

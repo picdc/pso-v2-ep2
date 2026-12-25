@@ -1993,3 +1993,11 @@ Doc : `docs/dc/550-place-extension.md`. Spec : `specs/430-place/spec.md`. Étude
 Doc : `docs/dc/545-banc-a-deux.md`. Outil : `tests/jeu/deux346.py`. Aucun code de jeu.
 - Deux consoles d'épisode 1 s'accordent sur six étages : identifiants, dégâts, PV, interrupteurs. Un état faussé exprès est vu.
 - Le jeu n'envoie pas la place des monstres : jusqu'à 222 unités d'écart, déjà en épisode 1.
+
+## Phase 436 — Table de /PSO/EP2 réduite en mémoire (2026-12-25)
+
+Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`.
+- 12 octets par fichier au lieu de 44. Place libre dans l'extension : 18 560 octets au lieu de 4 576.
+- Défaut du jeu d'origine trouvé : la liste de 512 textures de `pvm_texname_buffer_alloc` n'est jamais mise à zéro. Un reste dans l'entrée 240 et
+  l'entrée en ville ne finit pas. Reproduit sur l'image 429. Corrigé.
+- Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 104 576.

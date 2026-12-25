@@ -1061,3 +1061,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast et serveur local : pose par le menu, reprise, repose, mort du porteur ; autres objets inchangés.
 - [ ] **Console**, à deux : tuer quelques monstres avec l'épée, la poser, l'autre la ramasse et la garde après une sauvegarde.
+
+## Table des fichiers réduite et liste de textures (phase 436, doc 556)
+
+- [x] Agent, Flycast : titre, ville, banc de charge 343.
+- [ ] **Console** : démarrer plusieurs fois, à froid et à chaud, et entrer en ville. Le jeu ne doit jamais rester dans le téléporteur.

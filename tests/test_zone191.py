@@ -57,8 +57,8 @@ class Dossier(unittest.TestCase):
     def test_mots(self):
         img, _seg, sym = built()
         w = lambda a: struct.unpack_from("<I", img, a - BASE)[0]
-        self.assertEqual([w(a) for a in (0x8C01BF28, 0x8C403CA8, 0x8C403CAC, 0x8C403C98)],
-                         [sym["ext191_enter_pso"], sym["ext191_open"], sym["ext191_open"], sym["ext191_dir_info"]])
+        self.assertEqual([w(a) for a in (0x8C01BF28, 0x8C403CA8, 0x8C403CAC, 0x8C403C98, 0x8C033C30)],
+                         [sym["ext191_enter_pso"], sym["ext191_open"], sym["ext191_open"], sym["ext191_dir_info"], sym["ext191_texnames"]])
         self.assertEqual((w(0x8C030844), w(0x8C030848)), (0x8C43BA80, 712))
 
     def test_ouverture(self):
@@ -90,6 +90,14 @@ class Dossier(unittest.TestCase):
         s, sym = self.script(self.NAMES, "player.gsl")
         r, log = self.machine().run(s.call(sym["ext191_dir_info"], P, P + 0x200).dump(LOG, 0x100))
         self.assertEqual((r, [self.STUBS[x[0]] for x in log_entries(log)]), (0x77, [INFO]))
+
+    def test_liste_de_textures(self):
+        """pvm_texname_buffer_alloc (8C033C18) : la liste de 512 textures arrive à zéro, à la place prévue par le jeu."""
+        img, seg, _ = built()
+        b = P + 0x800
+        s = Script().fill(b, 0xA5, 0x1800).call(0x8C033C18).dump(b, 0x1800).dump(0x8C4603E0, 4)
+        _r, data, at = Machine(img, {MALLOC: (b, False)}, seg).run(s)
+        self.assertEqual((data, at), (bytes(0x1800), b))
 
     def lire(self, code, block, names):
         """Entrée dans /PSO, dossier du disque déjà dans le bloc donné par le tas."""

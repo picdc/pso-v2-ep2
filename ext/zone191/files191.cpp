@@ -43,6 +43,21 @@ static unsigned long hash(const char *s) {               // sans égard à la ca
     return h;
 }
 
+static void zero(void *p, unsigned long n) {
+    long *q = (long *)p, i;
+    for (i = 0; i < (long)n / 4; i++)
+        q[i] = 0;
+}
+
+// pvm_texname_buffer_alloc 8C033C18 : liste de 512 textures que le jeu ne met jamais à zéro. load_pvm_into_texlist (8C033C84)
+// n'en efface que la première entrée. Un reste dans l'attribut d'une entrée, et l'entrée en ville ne finit pas (doc 556 §4).
+void *ext191_texnames(unsigned long n) {
+    void *p = syMalloc_wrap(n);
+    if (p)
+        zero(p, n);
+    return p;
+}
+
 long ext191_enter_pso(const char *name) {                // game_system_init : entrée dans /PSO
     long r = gdFsChangeDir(name), i;
     Dir *d = (Dir *)syMalloc_wrap(sizeof(Dir));
@@ -59,8 +74,7 @@ long ext191_enter_pso(const char *name) {                // game_system_init : e
                 o->size = d->ent[i].size;
                 ext191_table.num++;
             }
-        for (i = 0; i < (long)sizeof(Dir) / 4; i++)      // rendu à zéro, comme il est au démarrage : le jeu lit plus tard
-            ((long *)d)[i] = 0;                          // un bloc sans l'initialiser, et restait dans le téléporteur (doc 556 §4)
+        zero(d, sizeof(Dir));                            // rendu à zéro, comme au démarrage (doc 556 §4)
         syFree_wrap(d);
     }
     return r;

@@ -254,3 +254,4 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - 2026-12-25, décisions de l'utilisateur sur l'Ep2 à plusieurs (doc 544 §8) : étapes 0 à 2 lancées (banc, Labo à deux, les deux Tours à deux), tous les boss plus tard. Place : les règles mineures (Objets 431-435) passent avant ; le code client de Lieux (phases 346-349, docs 545-549) n'entre qu'avec la place restante après l'étude 430. q137 et q231 (quêtes de newserv, lot à quantité 0) laissées telles quelles.
 - 2026-12-25 : l'utilisateur abandonne l'angle de vue de 77° (trop coûteux en TA). Il reste huit règles mineures (431-435).
 - 2026-12-25 : l'utilisateur accepte le numéro de version 0x2B (au lieu de 0x2A, doc 478) pour refuser les images d'avant la 347 dans les parties Ep2 à plusieurs (Lieux, 348b). Le serveur passe avant les images.
+- 2026-12-25, contre-ordre : on garde 0x2A. Les images d'avant la 347 n'ont pas été diffusées ; la 348b est annulée.

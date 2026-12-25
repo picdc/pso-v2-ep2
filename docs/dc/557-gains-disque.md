@@ -33,3 +33,21 @@ Carte de test : la vraie fiche de la phase 296, ramenée au niveau 40, avec des 
 - `tests/test_sauve296.py` : même estimation que la table d'origine pour trois classes, une seule lecture, bloc rendu, fichier absent.
 - Banc de charge 343 (quête 494, Jungle Est, quatre personnages) : 0 refus, creux du tas 106 464 octets, plus grand bloc 83 808.
 - Reste à faire : la console.
+
+## 5. Pointe du TA vue pendant les règles mineures (431 à 435)
+
+Banc 343, quête 494, Jungle Est (7), variante 4, équipe RAcaseal, FOnewm, RAcaseal, FOmar. Pire volume du TA par étape, et monstres en vie
+à la fin de l'étape :
+
+| Image | Combat | Morts 1 | Morts 2 |
+|---|---|---|---|
+| 436 | 0,752 (86) | 0,484 (83) | 0,828 (64) |
+| 437 | 0,731 (91) | 0,703 (91) | 0,594 (77) |
+| 431 à 435, avant la 347 | 0,823 (90) | 0,925 (82) | 0,590 (64) |
+| 431 à 435, avec la 347 | 0,718 (78) | **0,972** (78) | 0,594 (59) |
+
+- **Quand** : à l'étape « morts 1 ». Le banc y met les PV des monstres à 1, et lance une technique de niveau 30 toutes les dix images.
+- C'est donc l'étape des morts en masse. Mais 78 monstres vivent avant comme après : peu de morts, ou des morts pas encore comptées.
+- **Pas relevé** : l'image exacte, la position de la caméra et ce qui était dessiné. La sonde ne garde que le pire volume de l'étape.
+- Le chiffre varie beaucoup d'un passage à l'autre. Les deux plus hauts viennent des images avec les règles 36 à 43. Elles n'ajoutent aucun
+  dessin, mais changent le combat (Megid, rayons). Un passage ou deux par image ne suffisent pas pour les mettre hors de cause.

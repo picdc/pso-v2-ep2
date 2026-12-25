@@ -39,7 +39,7 @@ class Manifeste(unittest.TestCase):
         pf = {p["orig"]: p for p in m["proof_functions"]}
         self.assertEqual(sorted(pf), ["8C0ADF80", "8C0B3C58", "8C16380C", "8C1C85FC"])
         self.assertEqual({h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}, {k: p["label"] for k, p in pf.items()})
-        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour"],
+        self.assertEqual([h for h in m["hooks"] if h["kind"] != "detour" and not h["target"].startswith("ext433_")],
                          [{"kind": "word", "at": "8C047F98", "target": "ext326_set_attacker", "expect": "8C04AE60"}])
         for p in pf.values():
             text = (DECOMP / p["proof"]).read_text()
@@ -321,6 +321,46 @@ class Extension(unittest.TestCase):
         self.assertEqual(self.puissance(agni, 0, 0, pid=4), 100.0)          # un monstre : rien
         for arme, tech, classe, voulu in ((None, 0, 8, 250.0), (None, 9, 6, 350.0), (agni, 0, 8, 350.0), (None, 1, 8, 100.0)):
             self.assertAlmostEqual(self.puissance(arme, 0, tech, classe=classe), voulu, 3, (tech, classe))   # phase 326
+
+    def cas_433(self, s, arme, classe, r39, r42):
+        """Joueur 0 avec cette arme, règles 39 et 42."""
+        preparer(s, (3, 0, 0, 0, 0), [(6, arme)] if arme else [], 1)
+        return s.w8(0x8C2B7D40 + 39, r39).w8(0x8C2B7D40 + 42, r42)
+
+    RAYON = (((None, 0, 1, 1), 15, 60.0), ((None, 6, 1, 1), 15, 120.0), ((None, 6, 1, 0), 15, 60.0), ((None, 8, 1, 1), 16, 120.0),
+             ((None, 8, 1, 1), 13, 60.0), ((None, 10, 1, 1), 10, 120.0), ((None, 10, 1, 1), 15, 60.0),
+             (((0, 0x3A, 0, 0, 0), 0, 1, 1), 15, 120.0), (((0, 0x3A, 0, 0, 0), 6, 1, 1), 15, 180.0), (((0, 0x58, 0, 0, 0), 0, 1, 0), 13, 120.0))
+
+    def test_rayon(self):
+        """Règles 39 et 42 : 60 x (1 + arme + classe), à tous les niveaux, dans la technique (+0x80) et dans le curseur."""
+        img, seg, sym = built()
+        joueur, tec, curseur, relais = USER, USER + 0x1A00, USER + 0x1C00, USER + 0x1F00
+        for (arme, classe, r39, r42), tech, voulu in self.RAYON:
+            for online in (0, 1):
+                m = Machine(img, {0x8C021EF8: (joueur, False), 0x8C02C320: (classe, False), 0x8C034CE4: (online, False), 0x8C0D98CC: (0, False)}, seg)
+                fn = sym[{10: "ext433_deband_init", 13: "ext433_shifta_init", 15: "ext433_resta_init", 16: "ext433_anti_init"}[tech]]
+                for level in (0, 29):
+                    s = self.cas_433(Script(), arme, classe, r39, r42)
+                    s.fill(tec, 0, 0x100).w32(tec + 0x20, joueur).w32(tec + 0xBC, level << 16 | level).w32(tec + 0x80, f32(7.0))
+                    r = fl(m.run(s.call(fn, tec, keep=False).dump(tec + 0x80, 4))[0])
+                    if online:
+                        self.assertNotEqual(r, voulu)
+                    else:
+                        self.assertAlmostEqual(r, voulu, 3, (arme, classe, tech, level))
+                s = self.cas_433(Script(), arme, classe, r39, r42)
+                s.w32(curseur + 0x40 + 2 * 0xFC + 0x2C, f32(481.0)).w32(curseur + 0x40 + 2 * 0xFC + 0x40, f32(5.0))
+                for k, (v,) in enumerate(struct.iter_unpack("<I", struct.pack("<10HI", 0x4F22, 0xE000 | tech, 0x2F06, 0xD003, 0x400B,
+                                                                              9, 0x7F04, 0x4F26, 0x000B, 9, sym["ext273_lockon_configure"]))):
+                    s.w32(relais + 4 * k, v)
+                r = fl(m.run(s.call(relais, curseur, joueur, 2, 3, keep=False).dump(curseur + 0x40 + 2 * 0xFC + 0x2C, 4))[0])
+                self.assertAlmostEqual(r, 481.0 * (2 if arme else 1) - (5.0 if arme else 0) if online else 5.0 + voulu, 3, (arme, classe, tech, online))
+
+    def test_branchements_433(self):
+        """Les sept constructeurs des quatre techniques passent par ext433 ; l'exécutable du disque garde les siens."""
+        img, _seg, sym = built()
+        for h in manifest()["hooks"]:
+            if h["target"].startswith("ext433_"):
+                self.assertEqual(struct.unpack_from("<I", img, int(h["at"], 16) - 0x8C010000)[0], sym[h["target"]])
 
     def test_curseur(self):
         """Portée de Resta : 200 + 195 x gain (Madam's Parasol 1,0 ; avec le RESTA MERGE 2,0)."""

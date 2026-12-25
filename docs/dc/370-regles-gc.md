@@ -95,7 +95,9 @@ fonction Ver.2 (`8Cxxxxxx`). Lignes 0 à 15 : session Lieux ; 16 à 31 et 36 à 
 | 36 | Coup critique d'un joueur : chance sur 500 dans les quatre difficultés, hors ligne | Objets | 431 | 8C0477B8 take_physical_damage | faite (doc 551) |
 | 37 | Invincibilité après un coup léger, en ligne : 60, 60, 30, 1 pas selon la difficulté | Objets | 431 | 8C1EEA7C player_phase_minor_hit_enter | faite (doc 551) |
 | 38 | Resta : puissance + MST / 2 du lanceur, hors ligne | Objets | 432 | 8C0B965C TTecResta_on_hit_target (mot 8C271720) | faite (doc 552) |
+| 39 | Rayon de 60 pour Deband, Shifta, Resta et Anti, à tous les niveaux, hors ligne (`--equilibrage gc`) | Objets | 433 | 8C0B99C0, 8C0B0AC8, 8C0BAEFC, 8C0ACC90 (init_params), 8C0D98CC curseur | faite (doc 553) |
 | 40 | Anti : états soignés selon son niveau, hors ligne | Objets | 432 | 8C0ACA28 TTecAnti_on_hit_target (mot 8C2712E8) | faite (doc 552) |
+| 42 | Portée × 2 de classe (FOmarl, FOnewearl, FOmar), avec la règle 39 (`--equilibrage gc`) | Objets | 433 | 8C0B99C0, 8C0B0AC8, 8C0BAEFC, 8C0ACC90, 8C0D98CC | faite (doc 553) |
 
 ## Limites
 

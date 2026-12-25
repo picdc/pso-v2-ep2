@@ -1987,3 +1987,9 @@ Doc : `docs/dc/550-place-extension.md`. Spec : `specs/430-place/spec.md`. Étude
 - Les modules marchent au titre et en ville (essai Flycast). Titre et création : environ 7,5 Ko de plus.
 - Code mort de l'exécutable : non conseillé. 16 des 40 grands blocs jamais atteints par la lecture du code servent en jeu.
 - `/PSO/EP2` : 435 fichiers sur 446 places.
+
+## Phase 346 — Banc à deux consoles (2026-12-25)
+
+Doc : `docs/dc/545-banc-a-deux.md`. Outil : `tests/jeu/deux346.py`. Aucun code de jeu.
+- Deux consoles d'épisode 1 s'accordent sur six étages : identifiants, dégâts, PV, interrupteurs. Un état faussé exprès est vu.
+- Le jeu n'envoie pas la place des monstres : jusqu'à 222 unités d'écart, déjà en épisode 1.

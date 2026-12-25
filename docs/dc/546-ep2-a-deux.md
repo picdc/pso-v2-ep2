@@ -51,7 +51,8 @@ Flycast, serveur local, Hard, deux consoles.
 |---|---|
 | Étages 5 à 8 | 21 comparaisons, accord |
 | Étages 9, 10, 11, 1 et 4 | 26 comparaisons ; seul écart, un Recon (§4) |
-| Étages 2 et 3 | premier passage, banc moins précis : seul écart, le mur du Temple |
+| Étages 2 et 3, image avec la correction du §3 | 11 comparaisons ; seul écart, une fleur morte (§4) |
+| Étage 2, image rebasée sur la 436 | 6 comparaisons, accord |
 | B arrive en cours de partie ; B passe au Labo et revient | accord |
 | Disque d'origine (0x26), `tests/jeu/version.py --ep2` | ne voit pas la partie ; un ami V2.5 la rejoint |
 | Bancs | `tests/test_zone190.py`, 19 tests ; `tests/test_deux346.py`, 5 tests |

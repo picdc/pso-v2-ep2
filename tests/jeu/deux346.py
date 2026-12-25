@@ -32,6 +32,12 @@ GRAINE, INTERRUPTEURS, VARIANTES, ACTIF = 0x8C428B00, 0x8C473540, 0x8C4F23C0, 0x
 ENNEMIS, FICHES, ETATS_O, ETATS_E, NB_O, NB_E = 0x8C47F754, 0x8C47F7A0, 0x8C47F80C, 0x8C47F810, 0x8C47F814, 0x8C47F818
 ID, SALLE_J, DRAPEAUX, PV, ANGLE, MORT = 0x20, 0x32, 0x34, 0x330, 0x64, 0x800
 ETATS = 18
+FICHES_O, OBJETS = 0x8C47F750, 0x8C47F758                 # map_object_sets (0x44 octets), comptes par étage
+MOTHMANT, MUR = 0x8C26D774, 0x01A7                        # TObjEneBm3Fly ; TOVS2Wall01
+# Le nid de Mothmants en refait sans cesse avec les mêmes numéros ; Pan Arms efface ses dégâts partagés quand il est recréé (8C15E12C)
+# Un Recon recréé a tous ses PV, sur GC aussi (8031D8D0) ; le prochain coup (6x0A) remet le total chez tous
+RECOBOX = 0xDF
+FICHES_CONNUES = {0x42: "nid de Mothmants", 0x65: "Pan Arms", RECOBOX: "Recon"}
 
 
 def releve(p):
@@ -56,13 +62,15 @@ def releve(p):
         end
       end
       return table.concat({{bloc({GRAINE}, 1), bloc({visite.ETAGE}, 1), bloc({FICHES}, {ETATS}), table.concat(ids), bloc(m.read32({ETATS_E}), 3 * ne),
-        bloc(m.read32({ETATS_O}), no), bloc({INTERRUPTEURS}, 144), table.concat(vif, ";"), bloc({VARIANTES}, 36) .. bloc({ACTIF}, 1)}}, "|")""")
+        bloc(m.read32({ETATS_O}), no), bloc({INTERRUPTEURS}, 144), table.concat(vif, ";"), bloc({VARIANTES}, 36) .. bloc({ACTIF}, 1),
+        (function() local t, a = {{}}, m.read32({FICHES_O}) for i = 0, no - 1 do t[#t + 1] = string.format("%08x", m.read16(a + 0x44 * i)) end
+          return table.concat(t) end)(), bloc({OBJETS}, {ETATS})}}, "|")""")
     mots = lambda s: [int(s[i:i + 8], 16) for i in range(0, len(s), 8)]
-    g, etage, nf, ids, ee, eo, sw, vif, var = v.split("|")
+    g, etage, nf, ids, ee, eo, sw, vif, var, to, no = v.split("|")
     e = mots(ee)
     r = dict(graine=mots(g)[0], etage=mots(etage)[0], fiches=mots(nf), ids=mots(ids),
              ennemis=[dict(drapeaux=e[i], objet=e[i + 1] & 0xFFFF, degats=e[i + 1] >> 16, effets=e[i + 2]) for i in range(0, len(e), 3)],
-             objets=mots(eo), interrupteurs=mots(sw), variantes=mots(var), vivants={})
+             objets=mots(eo), interrupteurs=mots(sw), variantes=mots(var), types=mots(to), nb_objets=mots(no), vivants={})
     for x in filter(None, vif.split(";")):
         o, i, salle, vt, pv, d, *xyz = x.split()
         r["vivants"][int(i, 16)] = dict(o=int(o, 16), salle=int(salle, 16), vt=int(vt, 16), pv=int(pv, 16), mort=bool(int(d, 16) & MORT),
@@ -70,37 +78,73 @@ def releve(p):
     return r
 
 
+def fiche(r, i):
+    """Type de la fiche qui a réservé l'état i (enfants compris) : la dernière dont l'identifiant ne dépasse pas 0x1000 + i."""
+    t = [(x, n) for n, x in zip(r["ids"][::2], r["ids"][1::2]) if x <= 0x1000 + i]
+    return max(t)[1] if t else None
+
+
+def connue(r, i):
+    """Nom de l'écart d'origine attendu pour l'état i, ou None. Une Recobox compte comme tout monstre ; ses Recons, non."""
+    t = fiche(r, i)
+    return None if t == RECOBOX and 0x1000 + i in r["ids"][1::2] else FICHES_CONNUES.get(t)
+
+
 def comparer(a, b):
-    """{quoi: [écarts]}, vide si les deux consoles s'accordent ; puis, pour information : plus grande distance entre les deux copies d'un
-    monstre, et numéros d'objet différents sur des monstres morts ou des caisses (le jeu d'origine ne les met pas à jour chez un joueur d'un autre étage)."""
-    f, butin = {}, 0
-    if len(a["ennemis"]) == len(b["ennemis"]):
-        for x, y in zip(a["ennemis"], b["ennemis"]):
-            if x["objet"] != y["objet"] and x["drapeaux"] & y["drapeaux"] & MORT:
-                butin += 1
-                y["objet"] = x["objet"]
-    if len(a["objets"]) == len(b["objets"]):                  # caisses : numéro d'objet dans la moitié haute, 0xFFFF une fois donné
-        for i, (x, y) in enumerate(zip(a["objets"], b["objets"])):
-            if x != y and (x ^ y) & 0xFFFF == 0 and 0xFFFF in (x >> 16, y >> 16):
-                butin += 1
-                b["objets"][i] = x
+    """(écarts, info). écarts : {quoi: [...]}, vide si les deux consoles s'accordent. info : « place », plus grande distance entre les deux
+    copies d'un monstre ; « connus », écarts que le code d'origine fait aussi en épisode 1 (doc 545 §4), avec leur nombre."""
+    f, connus = {}, {}
+
+    def connu(quoi):
+        connus[quoi] = connus.get(quoi, 0) + 1
     for k in ("graine", "variantes", "fiches", "ids"):
         if a[k] != b[k]:
             f[k] = [a[k], b[k]] if k == "graine" else [i for i, (x, y) in enumerate(zip(a[k], b[k])) if x != y][:8] or [len(a[k]), len(b[k])]
     for k in ("ennemis", "objets", "interrupteurs"):
         if len(a[k]) != len(b[k]):
             f[k] = [len(a[k]), len(b[k])]
-        elif a[k] != b[k]:
-            f[k] = [(i, x, y) for i, (x, y) in enumerate(zip(a[k], b[k])) if x != y][:8]
+            continue
+        d = []
+        for i, (x, y) in enumerate(zip(a[k], b[k])):
+            if x == y:
+                continue
+            if k == "ennemis":
+                t = fiche(a, i)
+                # 0xFFFF : butin déjà donné. Le bit « mort » de l'état peut manquer : il date du dernier coup reçu (Poison Lily)
+                if {**x, "objet": 0} == {**y, "objet": 0} and (x["drapeaux"] & MORT or 0xFFFF in (x["objet"], y["objet"])):
+                    connu("numéro d'objet d'un mort")
+                elif connue(a, i):
+                    connu(connue(a, i))
+                else:
+                    d.append((i, hex(t or 0), x, y))
+            elif k == "objets":                               # moitié basse : état ; haute : numéro d'objet
+                t = a["types"][i]
+                if (x ^ y) & 0xFFFF == 0 and 0xFFFF in (x >> 16, y >> 16):
+                    connu("numéro d'objet d'une caisse")
+                elif (x ^ y) & 0xFFFF == 0 and t == MUR:
+                    connu("mur à casser")
+                else:
+                    d.append((i, hex(t), hex(x), hex(y), next(e for e in range(ETATS) if i < sum(a["nb_objets"][:e + 1]))))
+            elif i >= 142:                                    # le jeu coupe les 8 derniers octets de 6x6E (étage 17, interrupteurs 0xC0 et plus)
+                connu("fin des interrupteurs")
+            else:
+                d.append((i, x, y))
+        if d:
+            f[k] = d[:8]
     place = 0
     if a["etage"] == b["etage"]:
         va, vb = ({i: x for i, x in r["vivants"].items() if not x["mort"]} for r in (a, b))
-        d = [(hex(i), "A" if i in va else "B") for i in sorted(va.keys() ^ vb.keys())]
-        d += [(hex(i), [va[i][k], vb[i][k]]) for i in sorted(va.keys() & vb.keys()) for k in ("vt", "pv") if va[i][k] != vb[i][k]]
+        d = [(hex(i), "A" if i in va else "B", hex((va.get(i) or vb[i])["vt"])) for i in sorted(va.keys() ^ vb.keys())]
+        d += [(hex(i), k, hex(va[i]["vt"]), [va[i][k], vb[i][k]]) for i in sorted(va.keys() & vb.keys()) for k in ("vt", "pv") if va[i][k] != vb[i][k]]
+        for x in d[:]:
+            t = connue(a, int(x[0], 16) - 0x1000)
+            if t:
+                connu(t)
+                d.remove(x)
         if d:
             f["vivants"] = d[:8]
         place = max((sum((x - y) ** 2 for x, y in zip(va[i]["pos"], vb[i]["pos"])) ** 0.5 for i in va.keys() & vb.keys()), default=0)
-    return f, round(place), butin
+    return f, dict(place=round(place), connus=connus)
 
 
 def frapper(p, cible, images=900):
@@ -181,7 +225,8 @@ def preparer(p, fort):
 
 
 class Banc:
-    def __init__(self, a, b):
+    def __init__(self, a, b, classe=0):
+        self.classe = classe
         self.a, self.b, self.r = a, b, []
 
     def accord(self, quoi, essais=15):
@@ -189,7 +234,7 @@ class Banc:
         for k in range(essais):
             with ThreadPoolExecutor(2) as t:
                 x, y = t.map(releve, (self.a, self.b))
-            f, place, butin = comparer(x, y)
+            f, info = comparer(x, y)
             if not f:
                 break
             self.a.images(20)
@@ -198,7 +243,7 @@ class Banc:
         d = [sum(1 for e in r["ennemis"] if e["degats"]) for r in (x, y)]
         s = [sum(bin(w).count("1") for w in r["interrupteurs"]) for r in (x, y)]
         vif = [sum(not v["mort"] for v in r["vivants"].values()) for r in (x, y)]
-        self.r.append(dict(quoi=quoi, etages=[x["etage"], y["etage"]], attente=k * 20, morts=n, blesses=d, interrupteurs=s, vivants=vif, place=place, butin=butin, ecarts=f))
+        self.r.append(dict(quoi=quoi, etages=[x["etage"], y["etage"]], attente=k * 20, morts=n, blesses=d, interrupteurs=s, vivants=vif, **info, ecarts=f))
         print("FAUTE" if f else "OK   ", {k: v for k, v in self.r[-1].items() if k != "ecarts" or v}, flush=True)
         return not f
 
@@ -210,11 +255,12 @@ class Banc:
                 break
             if not chercher(p):
                 break
-            c = [i for i, v in releve(p)["vivants"].items() if not v["mort"]]
+            viv = {i: v for i, v in releve(p)["vivants"].items() if not v["mort"]}
+            c = [i for i, v in viv.items() if v["vt"] == self.classe] or list(viv)
             if c:
                 d = frapper(p, c[len(t) % len(c)])
                 if d is not None and d >= 0:
-                    t.append((hex(c[len(t) % len(c)]), d))
+                    t.append((hex(c[len(t) % len(c)]), d, "M" if viv[c[len(t) % len(c)]]["vt"] == MOTHMANT else ""))
         print("     coups", "A" if p is self.a else "B", t, flush=True)
         return t
 
@@ -224,7 +270,7 @@ def jouer(o):
     r, loin = {}, []
     with Partie(o.gdi, o.nom + "-a", e[0], c[0], serveur=True) as a, Partie(o.gdi, o.nom + "-b", e[1], c[1], chez=a, console=2) as b, \
             ThreadPoolExecutor(2) as t:
-        k = Banc(a, b)
+        k = Banc(a, b, o.classe)
         try:
             for x in [t.submit(preparer, a, True), t.submit(preparer, b, False)]:
                 x.result()
@@ -292,6 +338,7 @@ def main():
     ap.add_argument("--ecrans", help="par défaut : écrans libres")
     ap.add_argument("--coeurs", default="4-5,6-7")
     ap.add_argument("--temoin", action="store_true")
+    ap.add_argument("--classe", type=lambda x: int(x, 16), default=0, help="vtable des monstres à frapper d'abord, par exemple 8C26D774 (Mothmant)")
     ap.add_argument("--ep2", action="store_true", help="partie « Ver.2 Episode 2 » (phase 347)")
     return jouer(ap.parse_args())
 

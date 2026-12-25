@@ -1994,6 +1994,13 @@ Doc : `docs/dc/545-banc-a-deux.md`. Outil : `tests/jeu/deux346.py`. Aucun code d
 - Deux consoles d'épisode 1 s'accordent sur six étages : identifiants, dégâts, PV, interrupteurs. Un état faussé exprès est vu.
 - Le jeu n'envoie pas la place des monstres : jusqu'à 222 unités d'écart, déjà en épisode 1.
 
+## Phase 347 — Deux humains dans une partie d'épisode 2 (2026-12-25)
+
+Doc : `docs/dc/546-ep2-a-deux.md`. Extension +160 octets, aucun mot du jeu, serveur local `phase347-ep2-multi` (2bd0b495).
+- Le serveur envoie des nombres au hasard et une marque dans la commande 64 ; chaque console en tire les mêmes cartes. Étages 1 à 11 d'accord.
+- Défaut corrigé : au début d'une quête, chaque console retirait ses cartes avec son propre hasard.
+- Un disque d'origine ne voit pas la partie. Écarts gardés : Mothmants, Recons, Pan Arms, comme le jeu d'origine.
+
 ## Phase 436 — Table de /PSO/EP2 réduite en mémoire (2026-12-25)
 
 Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`.

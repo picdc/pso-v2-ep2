@@ -21,6 +21,7 @@ struct SetArea190;
 extern long quest_floor_maps_active;                     // 8C527F44
 extern QuestFloorMap quest_floor_maps[18];               // 8C4F2450
 extern MapVariation map_variations[18];                  // 8C4F23C0
+extern MapVariation floor_change_packet[16];             // 8C43B9F0 : variantes de la dernière commande 64
 extern short next_enemy_entity_id;                       // 8C42D682
 extern short next_object_entity_id;                      // 8C42D684
 extern unsigned long map_object_state_count;             // 8C47F814
@@ -50,6 +51,7 @@ extern void *net_mode_texlist_current;                   // 8C480EA0
 // @sym 8C527F44 quest_floor_maps_active
 // @sym 8C4F2450 quest_floor_maps
 // @sym 8C4F23C0 map_variations
+// @sym 8C43B9F0 floor_change_packet
 // @sym 8C42D682 next_enemy_entity_id
 // @sym 8C42D684 next_object_entity_id
 // @sym 8C47F814 map_object_state_count
@@ -77,6 +79,7 @@ extern void *net_mode_texlist_current;                   // 8C480EA0
 
 long get_current_sequence(void);                         // 8C01C25C
 long rand(void);                                         // 8C12BD28
+void srand(unsigned long seed);                          // 8C12B3C8
 long *load_rel_file_into(const char *name, void *buf);   // 8C105748
 void challenge_mode_area_init(void);                     // 8C242D34
 void set_data_table_load(void);                          // 8C09F2B8
@@ -119,6 +122,7 @@ void map_enemy_sets_clear_flags(void);                       // 8C186A78
 // @sym 8C1870E0 set_events_load_area_file
 // @sym 8C01C25C get_current_sequence
 // @sym 8C12BD28 rand
+// @sym 8C12B3C8 srand
 // @sym 8C105748 load_rel_file_into
 // @sym 8C242D34 challenge_mode_area_init
 // @sym 8C09F2B8 set_data_table_load
@@ -166,15 +170,20 @@ extern const Floor190 ext190_floors[18] = {
 
 long ext190_episode;                                     // 0 : épisode 1 ; 1 : épisode 2
 
-static long pick(long n) { return (rand() * n) >> 15; }
+// Phase 347 (docs/dc/546) : notre serveur marque la partie dans la case du salon (étage 15, jamais joué) et met un nombre au hasard
+// (0 à 0x7FFF, comme rand) dans les autres. Toutes les consoles de la partie en tirent les mêmes cartes.
+#define MARK_EP2 2
+static long shared(void) { return get_current_sequence() == ONLINE && floor_change_packet[15].a == MARK_EP2; }
 
 // Jeu libre de l'épisode 2 : table des étages et tirage des cartes
 static void floors_apply(void) {
+    long same = shared();
     for (long i = 0; i < 18; i++) {
         const Floor190 *f = &ext190_floors[i];
-        long v = f->maps ? f->first + pick(f->maps) : 0;
+        const MapVariation *s = same && i < 15 ? &floor_change_packet[i] : 0;    // 16 et 17 : une seule carte
+        long v = f->maps ? f->first + (((s ? s->a : rand()) * f->maps) >> 15) : 0;
         map_variations[i].a = v;
-        map_variations[i].b = f->maps ? pick(f->sets) : 0;
+        map_variations[i].b = f->maps ? ((s ? s->b : rand()) * f->sets) >> 15 : 0;
         quest_floor_maps[i].area = f->maps && i ? ZONE_EP2 : 0;          // étage 0 : la ville (zone 0), une de ses variantes
         quest_floor_maps[i].a = v;
         quest_floor_maps[i].b = 0;
@@ -198,6 +207,8 @@ static long free_ep2(void) { return quest_floor_maps_active == FREE_EP2; }
 void ext190_game_begin(void) {
     long seq = get_current_sequence();
     challenge_mode_area_init();
+    if (shared())                                        // l'invité n'a rien choisi : la marque le lui dit
+        ext190_episode = 1;
     if (ext190_episode && (seq == OFFLINE || (seq == ONLINE && !challenge_mode && !battle_mode)))
         floors_apply();
 }
@@ -266,6 +277,8 @@ void ext190_quest_begin(void) {                          // une quête retrouve 
     if (free_ep2()) {
         quest_floor_maps_active = 0;
         set_data_table_reload();
+        if (shared())                                    // les étages que la quête ne fixe pas : les mêmes chez tous
+            srand(floor_change_packet[0].a);
         map_variations_randomize();
     }
     quest_floor_handlers_reset();

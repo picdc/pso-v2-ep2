@@ -13,7 +13,7 @@ E = dict(drapeaux=0, objet=5, degats=0, effets=0)
 
 class Comparer(unittest.TestCase):
     def setUp(self):
-        self.a = dict(graine=7, etage=1, fiches=[1], ids=[0x44, 0x1000], ennemis=[dict(E), dict(E)], objets=[0], interrupteurs=[0], variantes=[1, 0],
+        self.a = dict(graine=7, etage=1, fiches=[1], ids=[0x44, 0x1000], ennemis=[dict(E), dict(E)], objets=[0], interrupteurs=[0], variantes=[1, 0], types=[0x92], nb_objets=[1],
                       vivants={0x1000: copy.deepcopy(V)})
         self.b = copy.deepcopy(self.a)
 
@@ -22,7 +22,7 @@ class Comparer(unittest.TestCase):
 
     def test_accord(self):
         self.b["vivants"][0x1000].update(o=9, pos=[3.0, 0.0, 4.0])              # adresse et place : libres
-        self.assertEqual(deux346.comparer(self.a, self.b), ({}, 5, 0))
+        self.assertEqual(deux346.comparer(self.a, self.b), ({}, dict(place=5, connus={})))
 
     def test_ecarts(self):
         for k, change in (("graine", lambda b: b.update(graine=8)), ("variantes", lambda b: b.update(variantes=[2, 0])), ("ids", lambda b: b["ids"].append(1)),
@@ -34,6 +34,22 @@ class Comparer(unittest.TestCase):
             change(self.b)
             self.assertEqual(self.ecarts(), {k})
 
+    def test_connus(self):
+        """Mêmes écarts, mis à part pour un nid ou un Pan Arms ; un mur : moitié haute seulement."""
+        for t in (0x42, 0x65, 0x44, 0xDF):
+            self.setUp()
+            for r in (self.a, self.b):
+                r["ids"] = [t, 0x1000]
+            self.b["ennemis"][1]["degats"] = 9                                   # un enfant
+            self.b["vivants"][0x1000]["pv"] = 9
+            f, info = deux346.comparer(self.a, self.b)
+            want = {0x44: ({"ennemis", "vivants"}, 0), 0xDF: ({"vivants"}, 1)}.get(t, (set(), 2))   # Recobox : l'enfant seul
+            self.assertEqual((set(f), sum(info["connus"].values())), want, t)
+        for t, x, n in ((deux346.MUR, 0x50000, 0), (deux346.MUR, 1, 1), (0x92, 0x50000, 1), (0x92, 0xFFFF0000, 0)):
+            self.setUp()
+            self.a["types"], self.b["objets"] = [t], [x]
+            self.assertEqual(len(self.ecarts()), n, (t, x))
+
     def test_etages(self):
         self.b.update(etage=0, vivants={})                                       # pas au même étage : monstres vivants non comparés
         self.assertEqual(self.ecarts(), set())
@@ -42,7 +58,7 @@ class Comparer(unittest.TestCase):
         for r in (self.a, self.b):
             r["ennemis"][0]["drapeaux"] = deux346.MORT
         self.b["ennemis"][0]["objet"] = 0xFFFF
-        self.assertEqual(deux346.comparer(self.a, self.b), ({}, 0, 1))
+        self.assertEqual(deux346.comparer(self.a, self.b), ({}, dict(place=0, connus={"numéro d'objet d'un mort": 1})))
 
 
 if __name__ == "__main__":

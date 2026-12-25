@@ -417,6 +417,23 @@ class Extension(unittest.TestCase):
             self.assertEqual([self.lance(0, tech, 0), self.lance(0, tech, 1, online=1), self.lance(0, tech, 1, kind=3)], [1, 1, 1])
         self.assertEqual(self.lance(6, 0, 1, niveau=-1), 0)                          # pas apprise
 
+    def test_absentes_en_ep(self):
+        """Règles 39, 41, 42 et 43 : dans ext/equilibrage271 seulement, que --equilibrage ep ne lie pas (configure rend False)."""
+        used, bad = tool("regles250").usages()
+        self.assertEqual(bad, [])
+        for n in (39, 41, 42, 43):
+            self.assertEqual({str(pathlib.Path(f).parent) for f in used[n]}, {"ext/equilibrage271"}, n)
+        _it, eq, e = mods()
+        z = types.SimpleNamespace(INCLUDES=[], MANIFEST_EDITS=[])
+        avant = e.RAW
+        try:
+            e.set_choice("ep")
+            self.assertFalse(eq.configure(None, z))
+        finally:
+            e.set_choice(avant)
+        self.assertEqual((z.INCLUDES, z.MANIFEST_EDITS), ([], []))
+        self.assertNotIn("equilibrage271", " ".join(tool("regles250").MODULES))
+
     def test_unites_intactes(self):
         """TItemProUnit relit le niveau pour l'écrire dans la fiche : ses deux lectures restent celles du jeu."""
         img, _seg, sym = built()

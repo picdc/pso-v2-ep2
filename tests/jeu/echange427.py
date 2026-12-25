@@ -1,6 +1,6 @@
 """Phase 427 (docs/dc/537) : échanger des objets à deux en ligne. En Ver.2, on pose l'objet au sol et l'autre le ramasse.
 
-  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/echange427.py IMAGE.gdi NOM [--ecrans 156,157] [--coeurs 0-1,2-3] [--recreer]
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/echange427.py IMAGE.gdi NOM [--ecrans 156,157] [--coeurs 0-1,2-3] [--recreer | --sans-combat]
 
 Deux Flycast, un newserv local isolé, partie d'épisode 1, Forêt (newserv garde les parties
 d'épisode 2 pour un seul joueur). A : SEALED J-SWORD à 100 victimes (équipée), 99 Photon Drops,
@@ -160,11 +160,11 @@ def jouer(o):
                 p.images(200)
             deux(lambda p: p.photo("depart"))
             noter("départ, épée de A vue par A puis B", [porte_par(a, 0), porte_par(b, 0)])
-            victimes(a, 3, not o.recreer)
+            victimes(a, 3, not (o.recreer or o.sans_combat))
             deux(lambda p: p.images(60))
             noter("trois victimes, B au même étage", [porte_par(a, 0), porte_par(b, 0)])
             enligne.aller(b, 0)
-            victimes(a, 2, not o.recreer)
+            victimes(a, 2, not (o.recreer or o.sans_combat))
             noter("deux de plus, B en ville", [porte_par(a, 0), porte_par(b, 0)])
             enligne.aller(b, 1)
             b.images(200)
@@ -221,6 +221,7 @@ def main():
     ap.add_argument("--ecrans", default="156,157")
     ap.add_argument("--coeurs", default="0-1,2-3")
     ap.add_argument("--recreer", action="store_true", help="recrée l'épée avant de la poser ; victimes comptées sans combat ; s'arrête après l'épée")
+    ap.add_argument("--sans-combat", action="store_true", help="victimes comptées sans combat, puis tous les objets")
     return jouer(ap.parse_args())
 
 

@@ -49,3 +49,8 @@ joueur mis à 1 PV, sans esquive ni défense.
   des piles au Ver.2 ; pas essayé.
 - Le jeu d'origine ne garde qu'une pose à la fois : la suivante est ignorée tant que la première attend. Inchangé.
 - Pas vu : console, quatre joueurs, un joueur sur un disque d'origine, mort à trois consoles.
+
+## 5. Mémoire
+
+Banc de charge de la phase 343 (doc 542), image finale, quatre joueurs, quête 494, Jungle Est : 0 refus de syMalloc, tas au plus bas
+106 304 octets, plus grand bloc libre 89 984. La règle (0 refus, 64 Ko, 32 Ko) est tenue. Il reste 4 576 octets à l'extension.

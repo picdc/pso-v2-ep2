@@ -5,7 +5,8 @@ Retouches du script GC avant sa traduction (tools/dc/quest216.py, RETOUCHES), ch
 - lots et disques de musique : trois leti r11, r12, r13 qui se suivent -> code du DC (tables du projet) ;
 - armes de rang S : comparaisons de r111 avec les groupes du GC 0xA5 à 0xA9 -> 0x89 à 0x8D ;
 - échange de tous les Photon Drops : le GC supprime en boucle jusqu'à -1. Au DC item_delete2 (B6) ne fait qu'envoyer 6x29, l'objet
-  reste dans le sac pendant l'image : boucle sans fin, client déconnecté. Boucle comptée à la place (r141 = nombre lu par F911) ;
+  reste dans le sac pendant l'image : boucle sans fin, client déconnecté. Boucle comptée à la place (r141 = nombre lu par F911),
+  sans pause : toutes les pièces partent dans la même image que le lot, et START n'en laisse pas la moitié (phase 428b, doc 538) ;
 - emballage retiré des deux menus : le Ver.2 n'a pas d'objet emballé.
 """
 import importlib.util
@@ -71,11 +72,11 @@ def srank(ins):
 
 
 def suppression(ins):
-    """« B6 ; si r149 != -1, recommencer » -> « B6 ; sync ; r141 -= 1 ; si r141 > 0, recommencer »."""
+    """« B6 ; si r149 != -1, recommencer » -> « B6 ; r141 -= 1 ; si r141 > 0, recommencer »."""
     out, n = [], 0
     for at, op, a in ins:
         if op == 0x2F and out[-1][1] == 0xB6 and a[0] == out[-1][2][1] and a[1] & 0xFFFFFFFF == 0xFFFFFFFF:
-            out += [(at, 0x02, []), (at + 1, 0x1B, [DROPS, 1]), (at + 2, 0x33, [DROPS, 0, a[2]])]
+            out += [(at, 0x1B, [DROPS, 1]), (at + 1, 0x33, [DROPS, 0, a[2]])]
             n += 1
         else:
             out.append((at, op, a))

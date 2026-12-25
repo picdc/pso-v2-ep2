@@ -62,12 +62,12 @@ class Traducteur(unittest.TestCase):
         self.assertEqual([x[2][1] for x in c.srank(ins)[0]], [0x8D, 0x89, 0x88, 0xA9])
 
     def test_suppression(self):
-        """Tous les Photon Drops : boucle comptée, une suppression par image (6x29 n'agit qu'à l'image suivante au DC)."""
+        """Tous les Photon Drops : boucle comptée, sans pause : tout part dans la même image (phase 428b, doc 538)."""
         c = tool("quest417")
         ins = [(0, 0xB6, [150, 149]), (3, 0x2F, [149, 0xFFFFFFFF, 0x120]), (11, 0x2F, [149, 0xFFFFFFFF, 0x120])]
         out, n = c.suppression(ins)
         self.assertEqual(n, 1)
-        self.assertEqual([x[1:] for x in out], [(0xB6, [150, 149]), (0x02, []), (0x1B, [141, 1]), (0x33, [141, 0, 0x120]),
+        self.assertEqual([x[1:] for x in out], [(0xB6, [150, 149]), (0x1B, [141, 1]), (0x33, [141, 0, 0x120]),
                                                 (0x2F, [149, 0xFFFFFFFF, 0x120])])
 
     def test_manifeste(self):

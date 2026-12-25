@@ -2008,3 +2008,9 @@ Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`
 - Défaut du jeu d'origine trouvé : la liste de 512 textures de `pvm_texname_buffer_alloc` n'est jamais mise à zéro. Un reste dans l'entrée 240 et
   l'entrée en ville ne finit pas. Reproduit sur l'image 429. Corrigé.
 - Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 104 576.
+
+## Phase 348 — Les deux Tours à deux (2026-12-25)
+
+Doc : `docs/dc/547-tours-a-deux.md`. Essai : `tests/jeu/tours348.py`. Aucun code de jeu ; condition « un joueur » des quêtes levée.
+- The East Tower et The West Tower finies à deux consoles, 12 comparaisons sur 12 en accord pour chacune.
+- Trois et quatre joueurs, trajet à pied et demande de Hopkins à deux : pas vérifiés.

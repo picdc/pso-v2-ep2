@@ -1975,3 +1975,11 @@ Doc : `docs/dc/550-place-extension.md`. Spec : `specs/430-place/spec.md`. Étude
 - Les modules marchent au titre et en ville (essai Flycast). Titre et création : environ 7,5 Ko de plus.
 - Code mort de l'exécutable : non conseillé. 16 des 40 grands blocs jamais atteints par la lecture du code servent en jeu.
 - `/PSO/EP2` : 435 fichiers sur 446 places.
+
+## Phase 436 — Table de /PSO/EP2 réduite en mémoire (2026-12-25)
+
+Doc : `docs/dc/556-table-fichiers.md`. Spec : `specs/436-table-fichiers/spec.md`.
+- 12 octets par fichier au lieu de 44. Place libre dans l'extension : 18 560 octets au lieu de 4 576.
+- Défaut du jeu d'origine trouvé : la liste de 512 textures de `pvm_texname_buffer_alloc` n'est jamais mise à zéro. Un reste dans l'entrée 240 et
+  l'entrée en ville ne finit pas. Reproduit sur l'image 429. Corrigé.
+- Banc de charge 343 : 0 refus, creux 106 464, plus grand bloc 104 576.

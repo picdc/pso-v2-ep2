@@ -1966,3 +1966,12 @@ Doc : `docs/dc/539-pose-epee.md`. Spec : `specs/429-pose-epee/spec.md`. Essai : 
 Doc : `docs/dc/538-coupure-gallon.md` §7. Un lot empilable arrivait avec la quantité 0, gardée dans la sauvegarde. La quête 9204 pose 1.
 - Essais avant et après, lot seul, carte relue : 0 puis 1. Sur une pile de 5 : 6.
 - q137 et q231 ont le même défaut dans leur script : notées, pas touchées.
+
+## Phase 430 — Où gagner de la place dans l'extension (2026-12-25)
+
+Doc : `docs/dc/550-place-extension.md`. Spec : `specs/430-place/spec.md`. Étude seule.
+- Environ 43 Ko récupérables sans toucher au tas des zones : table de `/PSO/EP2` compactée (14), noms de textures en condensé (20), ancienne
+  table des gains sur le disque (8,8). Calculé, pas construit.
+- Les modules marchent au titre et en ville (essai Flycast). Titre et création : environ 7,5 Ko de plus.
+- Code mort de l'exécutable : non conseillé. 16 des 40 grands blocs jamais atteints par la lecture du code servent en jeu.
+- `/PSO/EP2` : 435 fichiers sur 446 places.

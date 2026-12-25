@@ -5,8 +5,8 @@
 
 Même chaîne que q494 (tools/dc/quest320.py). L'image ne reçoit que les deux opcodes des compteurs (ext/quest416). La quête est
 écrite pour newserv : <out>/tower/q9223-dc-<langue>.bind, q9223-dc.datd (non comprimés), q9223.json. Numéro à part : celui du GC
-désigne déjà la quête de l'épisode 2 (« different episode »). ClientCustomizationOnly : disques d'origine exclus ; un seul joueur :
-les monstres de l'épisode 2 ne sont pas synchronisés (doc 22). Sorties hors du dépôt, jamais versionnées.
+désigne déjà la quête de l'épisode 2 (« different episode »). ClientCustomizationOnly : disques d'origine exclus. À plusieurs
+depuis la phase 348 (docs/dc/547). Sorties hors du dépôt, jamais versionnées.
 """
 import contextlib
 import importlib.util
@@ -34,7 +34,7 @@ EXT = EP2 / "ext" / "quest416" / "ext.json"
 LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1}),
         224: ("tower", "tower224", {0: 1, 10: 28, 17: 17})}     # phase 418 : carte map_seabed01_02 (phase 339)
 SERVED = 9000
-META = {"ClientCustomizationOnly": True, "AvailableIf": "V_NumPlayers == 1"}
+META = {"ClientCustomizationOnly": True}                 # à plusieurs depuis la phase 348 : image et serveur de la 347
 # Hopkins (0x31 TObjNpcNFM01) : classe et modèle présents au DC (table 8C309C28). Paganini (0xF5) : modèle du GC seul,
 # remplacé par le vieil homme 0x0D.
 NPCS = {(0x31, 10): 0x31, (0x31, 70): 0x31, (0xF5, 70): 0x0D,

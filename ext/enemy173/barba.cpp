@@ -533,6 +533,9 @@ static void net_receive(void *cmd) {
         j->durability = c->durability << 4;
     if ((c->bits & BC_REPEAT) && b->e.phase != PH_INTRO)
         return;
+    if (b->e.phase >= 0x3A && b->e.phase <= 0x3D)   // en retard de quelques images sur le chef : les écrevisses qui restent sortent ici
+        while (b->step < 9)
+            br_craw_spawn(b, b->e.phase - 0x3A, b->step++);
     i = c->who >> 4;
     TObjEneDD_ST_set_target_id(b, i == 15 ? 0xFFFF : i);
     b->lane = b->lane_target = c->who & 15;

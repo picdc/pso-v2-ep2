@@ -26,6 +26,7 @@ from version import journal  # noqa: E402
 ACHETER, VENDRE, PRIX = 0x8C023A44, 0x8C023A9C, 0x8C164128        # player_buy_item, player_sell_item, entity_item_get_price
 LISTES = {"armes": (0x8C18B540, 0x8C4EC8CC, 0x8C4EC784, 0x8C4EC8C8), "armures": (0x8C18F41C, 0x8C4ECA68 + 0x15 * 20, 0x8C4ECA68, 0x8C4ECA60),
           "outils": (0x8C190068, 0x8C4ECD90, 0x8C4ECC20, 0x8C4ECD88)}      # génération, « déjà générée », liste, nombre
+CALCUL, PILES = 0x8C1C8370, (0, 1, 3, 4, 5, 6, 7, 8)          # item_compute_price ; outils qui s'empilent
 FOND = 900000
 
 
@@ -34,8 +35,16 @@ def arrivage(p, nom):
     p.w32(fait, 0)
     L.appeler(p, creer)
     n = p.r32(nombre)
-    b = p.lire(liste, 20 * n)
-    return [(liste + 20 * i, b[20 * i:20 * i + 12].hex(), struct.unpack_from("<I", b, 20 * i + 16)[0]) for i in range(n)]
+    b, r = p.lire(liste, 20 * n), []
+    for i in range(n):                                     # la fenêtre du magasin fait de même : prix calculé, un article à la fois
+        adr, d = liste + 20 * i, bytearray(b[20 * i:20 * i + 20])
+        prix = L.appeler(p, CALCUL, adr)
+        if d[0] == 3 and d[1] in PILES:
+            d[5] = 1
+        struct.pack_into("<I", d, 16, prix)
+        L.ecrire(p, adr, d)
+        r.append((adr, bytes(d[:12]).hex(), prix))
+    return r
 
 
 def main():

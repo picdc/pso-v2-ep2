@@ -65,16 +65,18 @@ def cout(p, moyen):
     return sum(quantite(p, o, vt) for o, _n, e, q, c, vt in B.titems(p) if c == "030700" and e in (1, 2) and q == p.r32(enligne.EMPLACEMENT))
 
 
-def ouvrir(p, moyen):
+def ouvrir(p, moyen, quete=False):
     j = enligne.moi(p)
     t, n = ACTION[moyen]
     G.dc_ecrire(p, j + PALETTE_X, bytes([t, n]))
     p.images(30)
     avant = cout(p, moyen)
-    for _ in range(6):
+    for _ in range(40 if quete else 6):
         p.bouton("X", tenu=6, apres=120)
         if T.garde(p):
             break
+        if quete:                                          # ferme le texte ; X aussitôt après, avant qu'une capsule voisine ne le rouvre
+            p.bouton("A", apres=20)
     T.attendre(p, lambda: T.garde(p), "ouverture du Telepipe", 6)
     p.images(60)
     return avant, cout(p, moyen)
@@ -89,7 +91,9 @@ def essai(o, a, b, e):
         print("   ", r["pas"][-1], flush=True)
     for p in deux:
         B.arriver(p, e)
-    r["cout"] = ouvrir(a, o.moyen)
+        if o.quete:                                        # un texte de la quête peut attendre à l'arrivée : les actions sont bloquées
+            p.images(300)
+    r["cout"] = ouvrir(a, o.moyen, o.quete)
     lieu = struct.unpack("<3f", a.lire(enligne.moi(a) + T.ETAT_PIPE + 8, 12))
     noter("ouvert")
     a.photo(f"pipe-{e}")

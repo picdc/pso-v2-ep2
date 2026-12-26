@@ -264,7 +264,8 @@ def poser(p, code):
         neufs = [n for _o, n, c in au_sol(p) if n not in avant and c == code]
         if neufs:
             return neufs[0]
-    raise Panne(f"{code} pas posé")
+    j = enligne.moi(p)
+    raise Panne(f"{code} pas posé ; joueur {struct.unpack('<3f', p.lire(j + D.POS, 12))}, drapeaux {p.r32(j + 0x34):x} {p.r32(j + 0x350):x}, phase {p.r32(j + 0x574):x}, file {p.lire(p.r32(j + 0xBC8), 0x80).hex()}")
 
 
 def forcer_rares(p):

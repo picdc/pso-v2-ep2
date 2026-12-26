@@ -19,7 +19,7 @@ Brouillon : `../scratch/p352/`._
 - **Défaut du portage corrigé par la règle 14** : le Ver.2 ne connaît pas les zones de l'épisode 2 et y donne 0 dégât. La table du GC
   les couvre (Temple 1 ; Vaisseau 1,15 ; Montagne, Jungle et Côte 1,3 ; Fonds marins, Tour et Côte de nuit 1,45 ; arènes et Labo 0).
   Ici ces zones ont un seul numéro (0x12) : le facteur suit la variante de carte. Corrigé le 2026-12-24 : les variantes 23 à 26 (cartes
-  `_02` du Temple et du Vaisseau, quêtes 5-3 et 6-3) avaient 0 ; elles ont 1 et 1,15, comme leur zone sur GC. Règle coupée ou en ligne : toujours 0.
+  `_02` du Temple et du Vaisseau, quêtes 5-3 et 6-3) avaient 0 ; elles ont 1 et 1,15, comme leur zone sur GC. Règle coupée ou en ligne : 0 en épisode 2 jusqu'à la phase 369, qui donne la formule du Ver.2 avec ces facteurs (doc [567](567-regles-de-zone.md)).
 
 ## 2. Écart au GC, voulu
 

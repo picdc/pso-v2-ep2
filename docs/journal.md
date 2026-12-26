@@ -2115,3 +2115,10 @@ Doc : `docs/dc/566-olga-flow-a-deux.md`. Extension : 32 octets, reste 25 408. Se
 - Qui arrive en plein combat entre directement dans la bonne salle, face à la bonne forme, avec ses points.
 - Douze cas à deux, 0 écart d'action, 0 erreur au serveur. Mémoire quand B rejoint en forme 2 : creux 263 744, 0 refus. Suite : 1343 essais, 0 échec.
 - L'arène d'Olga Flow compte maintenant comme salle de boss. **L'étape 5 du doc 544 est finie** ; l'étape 6 attend l'accord de l'utilisateur.
+
+## Phase 369 — Règles écrites pour les zones de l'épisode 1 (2026-12-26)
+
+Doc : `docs/dc/567-regles-de-zone.md`. Extension : 128 octets, reste 25 280. Serveur et cartes inchangés.
+- En ligne, en épisode 2, un piège de dégâts d'androïde valait 0. Il a maintenant la formule du Ver.2 et le facteur de zone du GC.
+- Chez les boss de l'épisode 2 : pièges, vol d'expérience et changement de caméra refusés, comme au GC. Sons des pièges rendus.
+- Photon blasts : rien à corriger, le paramètre tiré de la zone n'est lu par aucun des deux jeux.

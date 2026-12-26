@@ -88,7 +88,11 @@
    "edits": [
     {
      "find": "// @addr 8C0FE010 __ct__10TOMineTrap\n",
-     "replace": "extern \"C\" float ext352_trap(void *p, float dc);   // phase 352\n// @addr 8C0FE010 __ct__10TOMineTrap\n"
+     "replace": "extern \"C\" float ext352_trap(void *p, float dc);   // phase 352\nextern \"C\" long is_boss_area(void);   // phase 369\n// @sym 8C032B3C is_boss_area\n// @addr 8C0FE010 __ct__10TOMineTrap\n"
+    },
+    {
+     "find": "        && area != 11 && area != 12 && area != 13 && area != 14) {\n",
+     "replace": "        && !is_boss_area()) {\n"
     },
     {
      "find": "                blast.damage = ((float)difficulty * 2.0f + 1.0f) * (m * 700.0f);\n",

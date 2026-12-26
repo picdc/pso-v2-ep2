@@ -229,6 +229,11 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
 
+## Pièges et boss en épisode 2 (phase 369, doc 567)
+
+- [x] Agent, Flycast : dégâts du piège en ligne, refus chez un boss, vol d'expérience refusé sur un boss.
+- [ ] Androïde, épisode 2 : entend-on le piège s'armer et exploser ?
+
 ## Olga Flow à deux en ligne (phase 368, doc 566)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée dans chaque forme, chef qui sort, revient ou s'éteint, joueur tué puis revenu.

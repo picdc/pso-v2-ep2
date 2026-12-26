@@ -75,8 +75,11 @@ static float ext352_trap_ep2(long v) {
 float ext352_trap(void *p, float dc) {
     float zone;
     long area;
-    if (!offline(regle(14))) return dc;
     area = get_current_map_area();
+    if (!offline(regle(14))) {
+        if (area != 0x12) return dc;                // le Ver.2 n'a pas de facteur pour cette zone : dégâts nuls (phase 369)
+        return ((float)difficulty * 2.0f + 1.0f) * (ext352_trap_ep2(current_map_variation) * 700.0f);
+    }
     if (area == 0x12) zone = ext352_trap_ep2(current_map_variation);
     else if (area >= 0 && area <= 10) zone = ext352_trap_zone[area];
     else zone = 0.0f;

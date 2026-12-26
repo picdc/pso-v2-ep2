@@ -133,4 +133,14 @@ long ext168_is_boss_area(void) {
     return (unsigned long)(a - 0xB) < 4;
 }
 
+// Phase 369 (doc 567). Zone vue par quatre fonctions du jeu qui ne connaissent que l'épisode 1 : une arène de la zone 0x12
+// devient la zone 0x0B (pas d'expérience volée, pas de changement de joueur suivi), le reste la zone 0x10 (sons des pièges :
+// les banques de l'épisode 2 viennent des siennes).
+long ext168_area(void) {
+    long a = get_current_map_area();
+    if (a != ZONE_EP2)
+        return a;
+    return ext168_is_boss_area() ? 0xB : 0x10;
+}
+
 }

@@ -67,9 +67,9 @@ La zone est la bonne donnée, mais la liste des boss de l'épisode 2 est absente
 | Fonctions | Ce qui manque | État |
 |---|---|---|
 | `ext168_is_boss_area` (`ext/zone168`) | l'arène d'Olga Flow (variante 18) : le jeu ne la tient pas pour une salle de boss, donc pièges permis et mag muet | **corrigé**, phase 368 |
-| 8C0FE010 `TOMineTrap_ctor` | pièges refusés dans les zones 11 à 14 seulement | à vérifier |
-| 8C048F80 `TObjAction_receive_player_attack` | cas des zones 11 à 14 | à vérifier |
-| 8C0A207C `camera_cycle_target_player` | changement de joueur suivi refusé dans les zones 11 à 14 | à vérifier |
-| 8C14E418, 8C155BCC, 8C1562A8, 8C1643BC, 8C164C08, 8C178D3C | place des photon blasts dans les zones 11 à 14 | à vérifier |
+| 8C0FE010 `TOMineTrap_ctor` | pièges refusés dans les zones 11 à 14 seulement | **corrigé**, phase 369 |
+| 8C048F80 `TObjAction_receive_player_attack` | vol d'expérience permis sur les boss | **corrigé**, phase 369 |
+| 8C0A207C `camera_cycle_target_player` | changement de joueur suivi refusé dans les zones 11 à 14 | **corrigé**, phase 369 |
+| 8C14E418, 8C155BCC, 8C1562A8, 8C1643BC, 8C164C08, 8C178D3C | modèle du ciel des photon blasts | sans effet : paramètre jamais lu |
 
-« À vérifier » : lu dans le code de la Ver.2 seulement, ni comparé au GC ni essayé.
+Comparaison au GC et essais : doc [567](567-regles-de-zone.md).

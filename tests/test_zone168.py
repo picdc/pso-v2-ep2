@@ -5,7 +5,7 @@ import unittest
 from unittest import mock
 
 from common import BASE, REPO, exe, needs, tool, u32
-from test_code_machine import USER, Machine, Script, extension, needs_build, needs_qemu
+from test_code_machine import LOG, USER, Machine, Script, log_entries, extension, needs_build, needs_qemu
 import test_zone164
 
 GC = REPO / "disc" / "extract" / "files"
@@ -144,6 +144,29 @@ class Arene(unittest.TestCase):
                 m = Machine(img, {0x8C032B10: (zone, False)}, seg)
                 got = m.run(Script().w32(sym["ext168_test_variant"], variant).call(0x8C032B3C))
                 self.assertEqual(bool(got[0]), 0xB <= zone <= 0xE or (zone == 0x12 and variant in (6, 7, 8, 18)), (zone, variant))
+
+    def test_zone_des_regles(self):
+        """Phase 369 : zone 0x0B dans une arène de l'épisode 2, 0x10 ailleurs dans la zone 0x12 ; les autres zones telles quelles."""
+        img, seg, sym = built()
+        for zone in (0, 1, 10, 11, 14, 15, 16, 17):
+            m = Machine(img, {0x8C032B10: (zone, False)}, seg)
+            self.assertEqual(m.run(Script().w32(sym["ext168_test_variant"], 6).call(sym["ext168_area"]))[0], zone)
+        m = Machine(img, {0x8C032B10: (0x12, False)}, seg)
+        for variant in range(26):
+            got = m.run(Script().w32(sym["ext168_test_variant"], variant).call(sym["ext168_area"]))[0]
+            self.assertEqual(got, 0x0B if variant in (6, 7, 8, 18) else 0x10, variant)
+
+    def test_sons_des_pieges(self):
+        """Phase 369 : vraies fonctions 8C0FDD24 et 8C0FDE04. Sons 7 et 8 en épisode 2 (GC : 0x4BC07, 0x4B908), l'épisode 1 inchangé."""
+        img, seg, sym = built()
+        for zone, variant, want in ((1, 0, [0x40012, 0x40013]), (4, 0, [0x40011, 0x40012]), (0x12, 0, [0x40007, 0x40008]),
+                                    (0x12, 10, [0x40007, 0x40008]), (0x12, 6, [])):
+            m = Machine(img, {0x8C032B10: (zone, False), 0x8C05FF54: (0, False)}, seg)
+            s = Script().w32(sym["ext168_test_variant"], variant)
+            for fn in (0x8C0FDD24, 0x8C0FDE04):
+                s.call(fn, USER, keep=False)
+            log = m.run(s.dump(LOG, 0x400))[0]
+            self.assertEqual([e[1] for e in log_entries(log) if e[0] == 1], want, (zone, variant))
 
     def test_drapeaux_et_table(self):
         img, seg, sym = built()

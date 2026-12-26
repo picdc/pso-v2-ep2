@@ -6,6 +6,10 @@
   "stub_at": "8C296D00",
   "sources": ["zone168.cpp"],
   "hooks": [
-    {"kind": "detour", "at": "8C032B3C", "target": "ext168_is_boss_area"}
+    {"kind": "detour", "at": "8C032B3C", "target": "ext168_is_boss_area"},
+    {"kind": "word", "at": "8C0498DC", "expect": "8C032B10", "target": "ext168_area", "comment": "8C048F80 receive_player_attack : expérience volée (phase 369)"},
+    {"kind": "word", "at": "8C0A2210", "expect": "8C032B10", "target": "ext168_area", "comment": "8C0A207C camera_cycle_target_player"},
+    {"kind": "word", "at": "8C0FDDEC", "expect": "8C032B10", "target": "ext168_area", "comment": "8C0FDD24 TOMine::play_explosion_se"},
+    {"kind": "word", "at": "8C0FDECC", "expect": "8C032B10", "target": "ext168_area", "comment": "8C0FDE04 TOMine::play_activate_se"}
   ]
 }

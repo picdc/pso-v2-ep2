@@ -48,8 +48,6 @@ void LockOn_offer_object_as_target_wrap(void *e);                     // 8C05A46
 // @sym 8C05A464 LockOn_offer_object_as_target_wrap
 long radar_add_marker_scaled(Vec3f *p, long color, short kind, short flags, float scale);// 8C103200
 // @sym 8C103200 radar_add_marker_scaled
-BrEnemy *get_player_by_id(long id);                                   // 8C021EF8
-// @sym 8C021EF8 get_player_by_id
 void TObjMotion_set_motion(void *e, short m);                         // 8C01C838
 // @sym 8C01C838 TObjMotion_set_motion
 void TObjMotion_advance_motion(void *e);                              // 8C01C5F0
@@ -136,7 +134,7 @@ typedef float (*ReceiveAttack)(void *, void *, BrSphere *, DamageArg);
 // chaque joueur une fois par course ; distance simple (GC : liste de collision), pour ne pas dépendre des masques
 static void craw_hit(Craw *c) {
     for (long i = 0; i < 4; i++) {
-        BrEnemy *p = get_player_by_id(i);
+        BrEnemy *p = br_player(i);
         if (p == 0 || p->spheres == 0 || (c->victims >> i & 1))
             continue;
         float dx = p->pos.x - c->e.pos.x, dy = p->pos.y - c->e.pos.y, dz = p->pos.z - c->e.pos.z;
@@ -336,9 +334,11 @@ void br_craw_spawn(Barba *b, long side, long place) {
         if ((unsigned long)n < BR_CRAW_IDS)
             taken[n] = 1;
     }
-    for (n = BR_CRAW_IDS - 1; n > 0 && taken[n]; n--)
+    // le même identifiant sur chaque console, même s'il reste une écrevisse chez l'une : rang du script, puis place
+    long at = (b->script_index & 3) * 9 + place, k;
+    for (k = 0; k < BR_CRAW_IDS - 1 && taken[n = (at + k) % (BR_CRAW_IDS - 1) + 1]; k++)
         ;
-    if (n == 0)
+    if (k == BR_CRAW_IDS - 1)
         return;
     CrawEntry r;
     for (long i = 0; i < (long)(sizeof r / 4); i++)

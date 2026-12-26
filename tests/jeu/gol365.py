@@ -26,10 +26,11 @@ from pilote import BOUTONS, Panne, Partie  # noqa: E402
 from version import journal  # noqa: E402
 
 ARENE, DRAPEAU = 16, 0x4F
+VARIANTE = 8                                                     # carte de l'arène, hors ligne
 PHASE, OU, RANG, PV_MAX = 0x30A, 0x3E0, 0x65C, 0x198             # Gol (ext/enemy174/include/goldragon.h)
 HORS = (0, 2, 23, 30)                                             # pas des actions : à la construction, en attente, mort, démo d'entrée
 MORT, INTRO = 23, 30
-SECONDE = 50
+SECONDE = 50                                                      # barba366.py reprend ce banc : arène, repères et tranche() changés, cas « meurt »
 
 
 def tranche(p, n, frappe=True):
@@ -161,10 +162,10 @@ def jouer(o):
                 d = [dragons(p) for p in ps]
                 print(f"  {n:3}", d, flush=True)
                 rang = max((y[2] for y in sa if y[1] == 0), default=0)
-                if n in (1, 6, 9, 14) or etape == 0 and o.cas != "ensemble" and rang >= SECONDE + 4:
+                if n in (1, 6, 9, 14) or etape == 0 and o.cas not in ("ensemble", "meurt") and rang >= SECONDE + 4:
                     for p in ps:
                         p.photo(f"tour-{n}")
-                if etape == 0 and rang >= SECONDE + 4 and o.cas != "ensemble":
+                if etape == 0 and rang >= SECONDE + 4 and o.cas not in ("ensemble", "meurt"):
                     etape = 1
                     print("  ", {"tard": "B entre", "rejoint": "B rejoint la partie", "part": "A rentre en ville", "eteint": "A s'éteint"}[o.cas], flush=True)
                     if o.cas == "tard":
@@ -247,7 +248,7 @@ def seul(o):
         D.C.objets(f, [(D.objet("000100"), b"", True)])
         D.C.poser_fiche(p, f)
         piege.poser(p)
-        G.dc_aller(p, visite, ARENE, (8, 0), 3)
+        G.dc_aller(p, visite, ARENE, (VARIANTE, 0), 3)
         s, vide = [], 0
         for n in range(o.tours):
             s += tranche(p, 300)
@@ -267,7 +268,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gdi")
     ap.add_argument("nom")
-    ap.add_argument("--cas", choices=("ensemble", "tard", "part", "eteint", "rejoint", "seul"), default="ensemble")
+    ap.add_argument("--cas", choices=("ensemble", "tard", "part", "eteint", "rejoint", "meurt", "seul"), default="ensemble")
     ap.add_argument("--atp", type=int, default=1300)
     ap.add_argument("--tours", type=int, default=90)
     ap.add_argument("--coeurs", default="4-5,6-7")

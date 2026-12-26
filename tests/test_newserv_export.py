@@ -159,6 +159,18 @@ class Export(unittest.TestCase):
                          [(1, 1, 0, 3, 2, 1), (1, 2, 0, 1, 1, 1), (5, 0, 0, 2, 2, 2), (5, 0, 1, 1, 1, 0)])
         self.assertEqual(man["cartes"]["caisses_fixes"], 4)
         self.assertEqual(mm["fichiers"]["map_a_00_offo.dat"]["source"], "PSO/SET/MAP_A_00_OFFO.DAT")
+        # l'image et les cartes du serveur vont ensemble : un enfant de plus dans une fiche se voit, avec son décalage
+        self.assertEqual(self.m.verifier(gdi, maps), [])
+        e = maps / "map_labo_00e.dat"
+        avant = bytearray(e.read_bytes())
+        self.assertEqual(self.m.reserves(avant), [(0x0404, 0x405)])
+        struct.pack_into("<H", avant, 6, 0x0404 - 28)
+        e.write_bytes(avant)
+        r = self.m.verifier(gdi, maps)
+        self.assertEqual(len(r), 1)
+        self.assertIn("étages suivants décalés de 28", r[0])
+        e.unlink()
+        self.assertEqual(self.m.verifier(gdi, maps), ["map_labo_00e.dat : absent du serveur"])
         with self.assertRaises(SystemExit):                    # cartes dans ce dépôt : refus
             self.m.export(gdi, out, say=lambda s: None, maps=REPO / "x")
 

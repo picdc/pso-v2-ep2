@@ -137,6 +137,27 @@ def map_blobs(iso):
     return blobs, sets
 
 
+def reserves(e):
+    """Identifiants réservés par un fichier d'ennemis (fiches de 0x48 octets), par fiche : (type, 1 + enfants écrits). Le jeu
+    (map_sets_assign_entity_ids) et le serveur prennent ce nombre s'il n'est pas nul, sinon celui de leur table."""
+    return [(struct.unpack_from("<H", e, i)[0], 1 + struct.unpack_from("<H", e, i + 6)[0]) for i in range(0, len(e) - 0x47, 0x48)]
+
+
+def verifier(gdi, maps):
+    """Écarts entre l'image et le dossier de cartes d'un serveur ; [] s'ils vont ensemble (phase 366). Un nombre d'enfants
+    différent décale les identifiants de tous les étages suivants : les coups iraient aux mauvais monstres."""
+    blobs, _ = map_blobs(_gdi_build().GdiIso(str(gdi)))
+    maps, r = pathlib.Path(maps), []
+    for k, (_s, b) in sorted(blobs.items()):
+        s = (maps / k).read_bytes() if (maps / k).is_file() else None
+        if s is None:
+            r.append(f"{k} : absent du serveur")
+        elif s != b:
+            u, v = (sum(n for _t, n in reserves(x)) if k.endswith("e.dat") else 0 for x in (b, s))
+            r.append(f"{k} : différent" + (f", {u} identifiants dans l'image, {v} au serveur : étages suivants décalés de {u - v}" if u != v else ""))
+    return r
+
+
 def export_maps(iso, out, newserv=False, say=print):
     """Cartes d'objets du jeu libre de l'épisode 2 (phase 269), telles quelles, et leur manifeste."""
     blobs, sets = map_blobs(iso)
@@ -234,11 +255,18 @@ def export(gdi, out, work=None, newserv=False, say=print, maps=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gdi", required=True, help="disc.gdi construit (ou son dossier)")
-    ap.add_argument("--out", required=True, help="dossier de sortie, hors dépôt")
+    ap.add_argument("--out", help="dossier de sortie, hors dépôt")
+    ap.add_argument("--verifier", metavar="DOSSIER", help="compare seulement les cartes d'un serveur à celles de l'image")
     ap.add_argument("--work", help="dossier de travail de la construction (equilibrage.json)")
     ap.add_argument("--newserv", action="store_true", help="sortie dans le system/tables d'un newserv local (non suivi)")
     ap.add_argument("--maps", help="dossier des cartes d'objets de l'épisode 2 (system/maps/dc-v25-ep2), hors dépôt")
     a = ap.parse_args()
+    if a.verifier:
+        r = verifier(a.gdi, a.verifier)
+        print("\n".join(r) or "les cartes du serveur sont celles de l'image")
+        return bool(r)
+    if not a.out:
+        ap.error("--out ou --verifier")
     export(a.gdi, a.out, a.work, a.newserv, maps=a.maps)
 
 

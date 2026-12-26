@@ -137,6 +137,8 @@ struct Barba {                      // TObjEneDD_ST, puis champs propres
     float sx, sy, sz;               // sens des trois déplacements
     Vec3f aim, laser_end;
     unsigned char players[4];
+    unsigned long rnd;              // hasard commun aux consoles : graine reçue avec chaque action
+    long resend, joint_sent;        // images depuis le dernier envoi ; articulation du prochain
 };
 
 #define BF_NO_DEATH 4               // pas de mort en cours de phase
@@ -208,6 +210,8 @@ void br_fx_load(void);                                     // après le chargeme
 void br_fx_release(void);
 void *br_new(unsigned long size, void *parent, void **vt, const char *name);
 void br_free(void *o, short del);
+void br_joint_break(BrJoint *j);                           // elle perd ses plaques, sans morceaux ni bruit
+BrEnemy *br_player(long id);                               // joueur présent à cet étage
 float br_rand(void);                                       // 0..1
 void *br_particle(Vec3f *p, const long *ang, long id, long mode, long limit, long own);   // mode 1 une fois, 0 émetteur
 void br_drop(void *pp);                                    // fin demandée d'un objet possédé (void **)

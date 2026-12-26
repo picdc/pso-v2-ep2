@@ -2068,3 +2068,11 @@ Doc : `docs/dc/563-gol-dragon-a-deux.md`. Extension : 32 octets, reste 25 472 ; 
 - Le chef de l'étage envoie chaque action du boss et de ses copies dans le paquet 6x19, que le serveur relaie déjà.
 - Six cas à deux, 0 écart d'action, 0 erreur au serveur : entrée ensemble, arrivée en plein combat, chef qui part ou s'éteint.
 - Défaut trouvé et corrigé : l'arrivant soignait le boss de ses dégâts passés.
+
+## Phase 366 — Barba Ray à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/564-barba-ray-a-deux.md`. Extension : 0 octet, reste 25 472. **Cartes du serveur à refaire avec cette image.**
+- Le chef envoie chaque action dans le paquet 6x19, avec les points du boss ; les écrevisses ont les mêmes identifiants partout.
+- Sept cas à deux, 0 écart, 0 erreur au serveur, dont un joueur tué, ranimé, tué encore et revenu du Labo.
+- La fiche du boss réserve 47 enfants au lieu de 19, comme au GC. Les identifiants du Gol Dragon montent de 28.
+- `newserv_export.py --verifier` contrôle que l'image et les cartes du serveur vont ensemble.

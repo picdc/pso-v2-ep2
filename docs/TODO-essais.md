@@ -229,6 +229,12 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
 
+## Barba Ray à deux en ligne (phase 366, doc 564)
+
+- [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, joueur tué, ranimé, revenu.
+- [ ] **Serveur** : refaire ses cartes de l'épisode 2 depuis la nouvelle image (`newserv_export.py --maps`), puis `--verifier`.
+- [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques et les mêmes écrevisses ?
+
 ## Gol Dragon à deux en ligne (phase 365, doc 563)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, combat seul.

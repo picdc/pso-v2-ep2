@@ -62,7 +62,13 @@ class Essais(unittest.TestCase):
                 ("barba_fx.cpp", "        br_drop(&e->ptcl);\n        br_free(e, del);", "        br_free(e, del);"),
                 ("barba.cpp", "        br_fx_release();                            // gouttes libres\n", ""),
                 ("crawfish.cpp", "        c->victims |= 1 << i;\n", ""),
-                ("crawfish.cpp", "        taken[n] = 1;", "        taken[n] = 0;")]):
+                ("crawfish.cpp", "        taken[n] = 1;", "        taken[n] = 0;"),
+                ("barba.cpp", "static void set_phase(Barba *b, long p) {\n    if (!leads())\n        return;\n", "static void set_phase(Barba *b, long p) {\n"),
+                ("barba.cpp", "    b->body = c->body; ", "    "),
+                ("barba.cpp", "    b->param = script()[c->rank].param;\n", ""),
+                ("barba.cpp", "            br_joint_break(b->joints[i]);\n", "            ;\n"),
+                ("barba.cpp", "#define RESEND 150", "#define RESEND 90000"),
+                ("barba.cpp", " && p == br_player(p->entity_id)", "")]):
             with self.subTest(old):
                 d = WORK_B / f"mut173-{k}"
                 shutil.copytree(SRC, d)

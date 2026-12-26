@@ -1127,3 +1127,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : objets posés, aller en ville et retour, joueur qui rejoint, ramassage ; hors ligne et à deux, deux épisodes.
 - [ ] **Console**, épisode 2 : poser un objet, aller en ville par un Telepipe, revenir, le reprendre.
 - [ ] **Console**, épisode 2, avec un mag qui réagit aux boss : son effet part parfois en entrant dans l'arène.
+
+## Planchers hauts du Vaisseau (phase 441, doc 573)
+
+- [x] Agent, Flycast : caisses et monstres du Vaisseau et de la Jungle, hors ligne et à deux ; contrôle en épisode 1.
+- [ ] **Console**, Vaisseau, étage 4 : casser des caisses sur une passerelle haute ; les objets restent dessus et se ramassent.

@@ -18,7 +18,9 @@ class Liaison(unittest.TestCase):
     def test_mots(self):
         """Sept mots de réserve détournés, chacun vers son symbole ; valeurs d'origine dans le jeu."""
         e = extension("zone194")
-        self.assertEqual(dict(e["hooks"]), {a: e["sym"][s] for a, (_v, s) in WORDS.items()})
+        pipe = {a: v for a, v in dict(e["hooks"]).items() if 0x8C0B415C <= a < 0x8C0B4DC4}      # phase 364 : valeurs, test_telepipe364
+        self.assertEqual(len(pipe), 7)
+        self.assertEqual({a: v for a, v in dict(e["hooks"]).items() if a not in pipe}, {a: e["sym"][s] for a, (_v, s) in WORDS.items()})
         for a, (v, _s) in WORDS.items():
             self.assertEqual(u32(a), v, hex(a))
         for n in ("_ext194_city_pairs", "_ext194_city_pairs_ult"):

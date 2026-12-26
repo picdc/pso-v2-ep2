@@ -292,6 +292,25 @@
       "expect": "00020000",
       "value": "0000E000",
       "comment": "demo_replay_packets : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C19225C",
+      "expect": "8C477C80",
+      "target": "ext364_text",
+      "comment": "TObjLuker_run_task : nom de l'étage du Telepipe (phase 364)"
+    },
+    {
+      "kind": "word",
+      "at": "8C192260",
+      "expect": "8C292C38",
+      "target": "ext364_floors"
+    },
+    {
+      "kind": "word",
+      "at": "8C192264",
+      "expect": "8C15712C",
+      "target": "ext364_add_floor"
     }
   ]
 }

@@ -66,7 +66,7 @@ entrées 0 des deux tables de variantes (4 mots) et la ligne de l'étage 0 de `e
 
 ## Pas encore vu dans Flycast
 
-- Arrivée par télépipe devant les Luker (points posés en mémoire et sol vérifié sous chacun par la collision, pas d'essai).
+- Arrivée par télépipe devant les Luker : vue en phase 364 (doc 562).
 - Banque, boutiques, tekker, infirmerie : même objet 0x40 que la guilde, qui marche ; non ouverts un par un.
 
 ## Reste à faire (autres phases)

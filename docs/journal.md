@@ -2053,3 +2053,11 @@ Docs : 558 (Vaisseau), 559 (CCA, Jungles), 560 (Montagne, Côte), 561 (Fonds mar
 - En ligne, carte 21, en plein combat : creux de 70 816 octets, 0 refus, tampon rempli à 15 176 sur 57 344.
 - Des cartes du GameCube ont 2 à 4 monstres qui ne sortent jamais : liste au doc 561 §6, pas corrigé.
 - À mesurer avant d'ouvrir : q494 en ligne, trois et quatre joueurs.
+
+## Phase 364 — Le Telepipe en épisode 2 (2026-12-26)
+
+Doc : `docs/dc/562-telepipe-ep2.md`. Extension : 288 octets, reste 25 504 ; 10 mots du jeu. Serveur inchangé.
+- Revenir de la ville par un Telepipe plantait en épisode 2, depuis la phase 310 : le jeu gardait la zone (18) au lieu de l'étage.
+- Retour vérifié aux étages 1 à 11, hors ligne et à deux en ligne.
+- L'appareil de la ville affichait un nom de l'épisode 1 (« CAVE 3 » à l'étage 5) : il donne maintenant celui de l'épisode 2.
+- Caméra : Telepipe, retour à la vie et arrivée dans une foule, à quatre : TA 0,746 au plus.

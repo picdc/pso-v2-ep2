@@ -7,9 +7,21 @@
 //        depuis l'image précédente (gardée dans le mag, +0x1DC). Ver.2 8C07E398 : PV max / PV > 10 seulement.
 //        Le mag du Ver.2 n'a pas de champ pour les PV précédents : petite table ici, une case par mag (8 au plus).
 //   Les deux recompilées de leur preuve (tests/mwshc/units/TItemMag.cpp).
+//   Phase 440 (docs/dc/572) : déclencheur « boss » du mag. Tous les étages de l'épisode 2 sont en zone 0x12 : le mag n'y voyait
+//        jamais de changement. Il garde maintenant l'étage quand la zone dépasse 0x11, et demande au jeu si c'est un boss (GC 80112904).
 #include "include/regles.h"
 
 extern "C" {
+
+long get_current_map_area(void);                                                // 8C032B10
+extern unsigned long current_floor;                                             // 8C45C904
+// @sym 8C032B10 get_current_map_area
+// @sym 8C45C904 current_floor
+
+long ext291_mag_area(void) {
+    long a = get_current_map_area();
+    return a > 0x11 ? current_floor : a;
+}
 
 long ext291_frames_cap(void) {
     return regle(26) ? 900 : 0x7FFFFFFF;

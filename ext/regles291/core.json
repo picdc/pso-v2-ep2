@@ -32,11 +32,19 @@
    "edits": [
     {
      "find": "// @addr 8C07E398 _mag_check_activation_triggers\n",
-     "replace": "extern \"C\" long ext291_low_hp(const void *mag, long hp, long max_hp);\n// @addr 8C07E398 _mag_check_activation_triggers\n"
+     "replace": "extern \"C\" long ext291_low_hp(const void *mag, long hp, long max_hp);\nextern \"C\" long ext291_mag_area(void);\nextern \"C\" int is_boss_area(void);\n// @sym 8C032B3C is_boss_area\n// @addr 8C07E398 _mag_check_activation_triggers\n"
     },
     {
      "find": "        if (hp > 0) {\n            if (max_hp / hp > 10) {\n",
      "replace": "        long low = ext291_low_hp(m, hp, max_hp);\n        if (hp > 0) {\n            if (low) {\n"
+    },
+    {
+     "find": "        long area = get_current_map_area();\n",
+     "replace": "        long area = ext291_mag_area();\n"
+    },
+    {
+     "find": "            if (m->equip_area >= 11 && m->equip_area <= 14)\n",
+     "replace": "            if (is_boss_area())\n"
     }
    ]
   }
@@ -53,6 +61,13 @@
    "at": "8C07E398",
    "target": "ext291_check_activation_triggers",
    "comment": "mag_check_activation_triggers (règle 27)"
+  },
+  {
+   "kind": "word",
+   "at": "8C07D670",
+   "expect": "8C032B10",
+   "target": "ext291_mag_area",
+   "comment": "TItemMag_on_equip : étage retenu, comme ci-dessus (phase 440)"
   }
  ]
 }

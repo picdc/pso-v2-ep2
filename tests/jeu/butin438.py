@@ -118,7 +118,7 @@ def sacs(p):
 
 
 def argent(p):
-    return struct.unpack("<I", p.lire(p.r32(C.F.PTR_DC) + C.F.STATS + 0x20, 4))[0]
+    return p.r32(enligne.moi(p) + 0xC20)                      # TObjPlayer.meseta : la fiche, elle, ne suit qu'à la sauvegarde
 
 
 def arriver(p, etage, replacer=False):

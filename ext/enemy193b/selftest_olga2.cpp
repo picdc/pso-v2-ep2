@@ -218,10 +218,13 @@ void entity_free_collision_spheres(void *e) {
     }
     ((ObEnemy *)e)->spheres = 0;
 }
+static long sph_gc;
 void TObjEnemy_setup_collision_spheres(void *e, ObSphere *s, long n) {
     ObSphere *p = (ObSphere *)take(sizeof(ObSphere) * n);
-    for (long i = 0; p && i < n; i++)
+    for (long i = 0; p && i < n; i++) {
         p[i] = s[i];
+        sph_gc += (s[i].flags & 0x18003) != 0x10003;     // drapeaux DC : 0x8000 est la valeur GC, intouchable ici (docs/dc/313b)
+    }
     sph_live++;
     ((ObEnemy *)e)->spheres = p;
     ((ObEnemy *)e)->sphere_count = n;
@@ -873,7 +876,7 @@ long selftest_main(unsigned long *buf) {
          && b->e.angle_y == 0x8000 && b->e.sphere_count == 3 && b->e.current_hp == max_hp0 && b->plot == plot0
          && b->weak == 2 && b->resist_kind == 3 && attr[2] >= 1 && reloads >= 1 && b->possessed == 0xFFFF
          && ext193b_create((OlgaSpawn193 *)0) == 0 && drop_index == 0x4F && map_resets == 3;
-    check(3, ok && sph_live == 3 && ents == 3 && find_mags(mg) == 2 && b->mag[0] && b->mag[1]
+    check(3, ok && sph_gc == 0 && sph_live == 3 && ents == 3 && find_mags(mg) == 2 && b->mag[0] && b->mag[1]
              && b->mag[0]->e.entity_id == 0x11FE && b->mag[1]->e.entity_id == 0x11FD && b->mag[1]->e.set_index == 0x23D && b->mag[0]->e.current_hp == mag_hp0);
 #if defined SELFTEST_REAL
     ok = b->p_stomp > 0 && b->p_dpb_at > 0 && b->p_bsk_at > 0 && b->p_kamae > 0 && b->mag[0]->dead_wait > 0;

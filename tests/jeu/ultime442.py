@@ -95,8 +95,12 @@ def creux(p, quoi):
 
 def ecrire_pv(p):
     """Olga Flow : le joueur est gardé intouchable (doc 574 §3 : l'onde de sabre tue en une fraction de seconde). PV au plus : le banc ne soigne pas entre deux tranches, et les rafales d'Ultimate (350 par coup) vident les 3 398 PV du niveau 200."""
-    j = enligne.moi(p)
-    p.lua(f"flycast.memory.write16({j + PV_MAX}, 30000)" + (f" flycast.memory.write32({j + REPIT}, 3000)" if "olga368" in sys.modules else ""))
+    j, o = enligne.moi(p), sys.modules.get("olga368")
+    repit = ""
+    if o:                                                          # intouchable : non visable aussi, et l'âme entre les deux formes doit le toucher
+        combat = o.dragons(p).get(0, (0,))[0] in (2, 6)
+        repit = f" flycast.memory.write32({j + REPIT}, {3000 if combat else 0})"
+    p.lua(f"flycast.memory.write16({j + PV_MAX}, 30000)" + repit)
 
 
 # --- Butin du boss ------------------------------------------------------------------------------------------------------------------------

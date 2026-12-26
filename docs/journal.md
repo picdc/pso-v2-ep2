@@ -2093,3 +2093,11 @@ Doc : `docs/dc/565-gal-gryphon-a-deux.md`. Extension : 0 octet, reste 25 472. Se
 - Le chef envoie l'entrée du script, la place, la vitesse et la cible dans le paquet 6x19 ; même règle « qui mène » que les deux premiers boss.
 - Neuf cas à deux, 0 écart d'action, 0 erreur au serveur, dont un joueur tué, ranimé, tué encore et revenu du Labo.
 - Mémoire dans l'arène quand B rejoint en plein combat : creux 305 312, 0 refus. Suite : 1337 essais, 0 échec.
+
+## Phase 440 — Objets au sol et mag en épisode 2 (2026-12-26)
+
+Doc : `docs/dc/572-objets-au-sol-ep2.md`. Extension : 32 octets, reste 25 440. Serveur et cartes inchangés.
+- Les objets au sol disparaissaient quand on revenait sur un étage de l'épisode 2 : le jeu passait la zone (18) au lieu de l'étage. Corrigé.
+- Même confusion pour le mag, dont l'effet « salle de boss » ne partait jamais en épisode 2. Corrigé.
+- Hors ligne et à deux, épisodes 1 et 2 : tous les objets sont revus. Banc 343 : 0 refus, creux 106 464 octets.
+- Inventaire des 204 fonctions qui lisent la zone. Reste, hors objets : l'arène d'Olga Flow n'est pas comptée comme salle de boss.

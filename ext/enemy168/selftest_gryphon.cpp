@@ -7,7 +7,7 @@
 // prouvé, arbre d'objets, sol plat d'un rayon de 400) ou notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : le vrai décor, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 40
+// @cases 50
 // @flags -O4
 #include "include/enemy168.h"
 #include "include/gryphon.h"
@@ -58,14 +58,35 @@ extern const unsigned long *const ext168_ptcl_table = particles;
 #define NO_I { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }
 #define NO_F { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } }
 #define STAND(n) { 1, 1000 + n, 0, NO_I, NO_F }                   // script n : repos de 1000 + n images
+#define CENTRE { 0xA, -1, 0, { { 1, 0 }, { 0x60, 0 }, { 0, 0 }, { 0, 0 } }, \
+                 { { 0.8f, 0.0f }, { -80.0f, 160.0f }, { -80.0f, 160.0f }, { 0.0f, 0.0f } } }   // vol vers le milieu
 static const ScriptEntry fake[] = {
     STAND(0), STAND(1), STAND(2), STAND(3), STAND(4), STAND(5), STAND(6), STAND(7), STAND(8), STAND(9), STAND(10),
     STAND(11), STAND(12), STAND(13), STAND(14), STAND(15), STAND(16), STAND(17), STAND(18), STAND(19), STAND(20),
     STAND(21), STAND(22), STAND(23), STAND(24),
+    // 25 : pour l'essai à deux consoles, toutes les phases d'attaque, avec du hasard
+    { 9, 60, 60, { { 0, 0 }, { 0x60, 0x20 }, { 0, 0 }, { 0, 0 } }, { { 0.75f, 0.2f }, { 280.0f, 40.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } } },
+    { 7, -1, 0, NO_I, NO_F },
+    { 8, 30, 30, { { 0, 0 }, { 0x30, 0x20 }, { 0, 0 }, { 0, 0 } }, { { 0.8f, 0.3f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } } },
+    { 0xA, -1, 0, { { 0, 0 }, { 0x60, 0 }, { 0, 0 }, { 0, 0 } }, { { 0.8f, 0.0f }, { 250.0f, 100.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } } },
+    { 0xC, -1, 0, NO_I, NO_F }, { 0xD, 20, 20, NO_I, NO_F },
+    { 0xE, 60, 60, { { 0, 0 }, { 0x70, 0 }, { 0, 0 }, { 0, 0 } }, { { 3.5f, 0.0f }, { 275.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } } },
+    { 0x10, -1, 0, NO_I, NO_F },
+    CENTRE,
+    { 0xC, -1, 0, NO_I, NO_F }, { 0xD, 10, 10, NO_I, NO_F }, { 0xF, -1, 0, NO_I, NO_F }, { 6, -1, 0, NO_I, NO_F }, CENTRE,
+    { 0x11, -1, 0, NO_I, NO_F }, { 0xD, 10, 10, NO_I, NO_F }, { 0x13, -1, 0, NO_I, NO_F }, CENTRE,
+    { 0x11, -1, 0, NO_I, NO_F }, { 0xD, 20, 10, NO_I, NO_F }, { 0x12, -1, 0, NO_I, NO_F },
+    { 2, 60, 60, NO_I, NO_F }, { 0x14, -1, 0, NO_I, NO_F }, { 0x15, 60, 30, NO_I, NO_F }, { 0x16, -1, 0, NO_I, NO_F },
+    { 0x17, -1, 0, NO_I, NO_F }, { 0x18, 20, 20, NO_I, NO_F }, { 0x19, -1, 0, NO_I, NO_F },
+    { 0x1A, -1, 0, NO_I, NO_F }, { 0x1B, 100, 60, NO_I, NO_F }, { 0x1C, -1, 0, NO_I, NO_F }, { 0x1F, -1, 0, NO_I, NO_F },
+    { 6, -1, 0, NO_I, NO_F }, { 0x1D, -1, 0, NO_I, NO_F }, { 0x1E, 120, 60, NO_I, NO_F }, { 0x20, -1, 0, NO_I, NO_F },
+    { 6, -1, 0, NO_I, NO_F }, { 0xB, -1, 0, NO_I, NO_F }, { 6, -1, 0, NO_I, NO_F }, { 0x21, 0, 0, { { 7, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }, NO_F },
     { 6, -1, 0, NO_I, NO_F }, { 5, -1, 0, NO_I, NO_F }, { 0x22, -1, 0, NO_I, NO_F } };
+#define FAKE_DEATH 65
 extern const ScriptEntry *const ext168_scripts = fake;
 extern const unsigned short ext168_script_first[EXT168_SCRIPTS] = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 26, 26 };
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, FAKE_DEATH, FAKE_DEATH + 1, FAKE_DEATH + 1, FAKE_DEATH + 1 };
+#define NET_SCRIPT 25
 #endif
 
 void stub_generic(void) {}
@@ -401,7 +422,9 @@ void enemy_turn_and_move_stop_snap_floor(void *o, long turn, float speed) {
 }
 
 // ---- jeu ---------------------------------------------------------------------------------------
-static GryPlayer player;
+union PlayerRoom { GryPlayer p; char all[0x400]; };                 // l'étage est en +0x37C
+static PlayerRoom player0, player1;
+#define player player0.p
 static long bml_fail, bml_released, hit_lists;
 static const BmlDesc168 *bml_desc, *bml_intro;
 static void *intro_buffer;                         // nj_texture_buffer vu par le chargement de la motion d'entrée
@@ -514,9 +537,32 @@ void entity_spheres_place_from_offsets(void *o, Vec3f *p) {
 void collision_sphere_set_high_mask(GrySphere *s) { s->flags = (s->flags | 4) & ~2; }
 void collision_sphere_set_low_mask(GrySphere *s) { s->flags = (s->flags | 2) & ~4; }
 void entity_update_collision_spheres(void *o) { ((GryColliC *)o)->spheres->world = ((GryColliC *)o)->pos; }
-long TObjEneDD_ST_check_target_or_retarget(void *o, float r) { retarget_calls++; ((Gry *)o)->target_id = 0; return 1; }
+// phase 367 : deux consoles. Le chef enregistre ses paquets, l'autre les reçoit plus tard.
+static long online, floor_leader, sent_n, sent_bad, state_n, both;
+static struct { long at; long w[4]; } sent[1024];
+static long clock_net;
+long local_slot, current_floor;
+void (*ext365_boss_net)(void *cmd);
+long is_online_game(void) { return online; }
+long boss_is_floor_leader(void) { return floor_leader; }
+void send_subcommand_immediate(void *c) {
+    sent_bad += !online || ((unsigned char *)c)[0] != 0x19 || ((unsigned char *)c)[1] != 4 || sent_n >= 1024;
+    if (sent_n < 1024) {
+        sent[sent_n].at = clock_net;
+        for (long i = 0; i < 4; i++)
+            sent[sent_n].w[i] = ((long *)c)[i];
+        sent_n++;
+    }
+}
+void enemy_send_state_6x0A(void *e, void *s) { state_n++; sent_bad += !online || s != 0; }
+void TObjEneDD_ST_set_target_id(void *e, unsigned short id) { ((Gry *)e)->target_id = id; }
+long TObjEneDD_ST_check_target_or_retarget(void *o, float r) {     // en ligne, le joueur visé change toutes les 130 images
+    retarget_calls++;
+    ((Gry *)o)->target_id = (unsigned short)(online ? _l_divs(clock_net, 130) & 1 : 0);
+    return 1;
+}
 long TObjEneDD_ST_check_target_visible(void *o) { return visible; }
-void TObjEneDD_ST_target_point_from_target(void *o) { ((Gry *)o)->target_pos = player.pos; }
+void TObjEneDD_ST_target_point_from_target(void *o) { ((Gry *)o)->target_pos = (((Gry *)o)->target_id == 1 ? player1.p : player).pos; }
 void TObjEneDD_ST_update_target_direction(void *o) {
     Gry *e = (Gry *)o;
     e->target_dir.x = e->target_pos.x - e->pos.x;
@@ -531,7 +577,7 @@ long boss_any_player_in_photon_chain(void) { return chain; }
 void LockOn_offer_object_as_target_wrap(void *e) { lockons++; }
 long radar_add_marker_scaled(Vec3f *p, long c, short k, short f, float s) { radars++; return 0; }
 void vec3_scale_distance_from_camera(Vec3f *p, Vec3f *out, float k) { *out = *p; }
-GryPlayer *get_player_by_id(long id) { return id == 0 ? &player : 0; }
+GryPlayer *get_player_by_id(long id) { return id == 0 ? &player : id == 1 && both ? &player1.p : 0; }
 long entity_is_alive(void *e) { return 1; }
 static void strike(Vec3f *p, AttackDesc168 *d, long kind) {
     if (strikes++ == 0) {
@@ -775,6 +821,97 @@ static long fight(long level, long n, long *dead) {
     return ok;
 }
 
+// Le même combat chez celui qui mène (role 1), puis chez l'autre (role 0). `lag` : retard des paquets ; `from` : image d'arrivée.
+// `slot` : numéro de cette console ; le jeu donne le rôle au numéro 0, même s'il vient d'arriver.
+#define NET_FRAMES 9000
+#define NET_KILL 7000
+static struct { short phase, rank, x, y, z, target, altitude; } track[NET_FRAMES];
+static long leaver;                                 // image où le chef quitte l'étage
+static long net_bad, net_worst, net_target, net_first, net_seen, net_end, net_reward, net_mine;
+static void net_run(long role, long slot, long lag, long from) {
+    long i, k, next = 0, r0 = reward, s0;
+    for (i = 0; i < 0x23; i++)
+        phase_seen[i] = 0;
+    online = both = 1;
+    local_slot = slot;
+    floor_leader = slot == 0;
+    if (role)
+        sent_n = 0;
+    clock_net = from;
+    Gry *e = make(0);
+    if (role && slot)
+        both = 0;                                   // le numéro 0 n'est pas encore là
+    floor_leader |= role;
+    s0 = sent_n;
+    net_bad = net_worst = net_target = net_seen = 0;
+    net_first = net_end = -1;
+    while (!role && next < s0 && sent[next].at < from)
+        next++;
+    for (i = from; i < NET_FRAMES; i++) {
+        long t = i - (role ? 0 : lag);
+        clock_net = i;
+        player.pos.x = 150.0f * njSin(t * 40);
+        player.pos.z = 150.0f * njCos(t * 40);
+        player1.p.pos.x = 200.0f * njCos(t * 25);
+        player1.p.pos.z = -100.0f;
+        *(long *)(player0.all + 0x37C) = leaver && t >= leaver;
+        floor_leader |= leaver && t >= leaver;
+        while (!role && next < s0 && sent[next].at <= t)
+            ext365_boss_net(sent[next++].w);
+        if (t == NET_KILL)
+            e->current_hp = 0;
+#if !defined SELFTEST_REAL && !defined SELFTEST_DC
+        if (role && e->phase == 1 && e->action->frames > 20) {
+            e->action->frames = 20;
+            e->script = ext168_scripts + NET_SCRIPT;
+        }
+#endif
+        if (!frame(e)) {
+            net_end = i;
+            break;
+        }
+        k = e->script ? e->script - ext168_scripts : -1;
+        if (role) {
+            track[i].phase = e->phase;
+            track[i].rank = (short)k;
+            track[i].x = (short)e->pos.x;
+            track[i].y = (short)e->pos.y;
+            track[i].z = (short)e->pos.z;
+            track[i].target = (short)e->target_id;
+            track[i].altitude = (short)e->altitude;
+            continue;
+        }
+        long same = t > from && track[t].phase == e->phase && track[t].rank == k;
+        if (same && k >= 0 && net_first < 0)
+            net_first = t - from;
+        if (net_first < 0 || t >= NET_FRAMES - 2)
+            continue;
+        if (!same) {                                // un changement tombe une image plus tôt ou plus tard ; 0x21 : il attend le paquet
+            net_bad += track[t - 1].phase != e->phase && track[t + 1].phase != e->phase && e->phase != 0x21;
+            continue;
+        }
+        net_seen++;
+        net_target += e->target_id != track[t].target && e->target_id != track[t - 1].target;
+        long dx = track[t].x - (long)e->pos.x, dz = track[t].z - (long)e->pos.z, dy = track[t].y - (long)e->pos.y;
+        k = (dx < 0 ? -dx : dx) + (dz < 0 ? -dz : dz);
+        if (e->phase == track[t - 2].phase && (dy < 0 ? -dy : dy) > 60 && e->altitude != 3)
+            net_bad++;
+        if (e->phase == track[t - 2].phase && e->altitude != track[t].altitude && e->altitude != track[t - 1].altitude && e->altitude != track[t + 1].altitude)
+            net_bad++;
+        if (k > net_worst)
+            net_worst = k;
+    }
+    online = 0;
+    net_reward = reward - r0;
+    net_mine = sent_n - s0;                         // paquets envoyés par celui qui suit
+    if (!role)
+        sent_n = s0;
+    destroy(e);
+    for (i = 0; i < 80; i++)
+        TObject_run_tasks(&root_ptcl);
+    both = 0;
+}
+
 long selftest_main(unsigned long *out) {
     long i, n, ok;
     Vec3f a, b;
@@ -816,7 +953,7 @@ long selftest_main(unsigned long *out) {
     player.pos.x = 0.0f;
     player.pos.y = 0.0f;
     player.pos.z = 150.0f;
-    camera0.player = &player;
+    *(GryPlayer **)((char *)&camera0 + 0xE0) = &player;      // « player » est une macro ici
 
     // 1. chargement manqué : pas de boss
     bml_fail = 1;
@@ -868,7 +1005,7 @@ long selftest_main(unsigned long *out) {
     check(5, ext168_gryphon_get() == e && e->phase == 4 && e->boss_flags == GF_NO_SPHERES && e->sphere_count == 10 && drop_rt == 0x4D
              && e->set_index == 0 && e->wall_margin == 20.0f && hit_lists == 1 && listed == 1 && e->colli
              && !(e->colli->c->spheres->flags & 1) && e->motion_index == 25 && e->demo_active == 1 && interaction == 1
-             && window0.block_flags == 1 && sizeof(Gry) == 0x6F8 && e->o.size == 0x6F8 && e->wing_ptcl[15] == 0 && e->horns[1] == 0);
+             && window0.block_flags == 1 && sizeof(Gry) == 0x700 && e->o.size == 0x700 && e->wing_ptcl[15] == 0 && e->horns[1] == 0);
 
     // 6. démo d'entrée : caméra, particules, pilier, sons ; puis première action du script 0
     clear_counts();
@@ -1247,6 +1384,68 @@ long selftest_main(unsigned long *out) {
     ext168_gryphon_release_assets();
     ext168_gryphon_release_assets();
     check(40, bml_released == 5 && live == 0 && bad_free == 0 && make(0) == 0);
+
+    // deux consoles
+    ext168_gryphon_load_assets();
+    w = gry_power();
+    w->level = 6;
+    net_run(1, 0, 0, 0);
+    for (i = 6, ok = 1; i < 0x21; i++)
+        ok = ok && phase_seen[i];
+#if defined SELFTEST_REAL || defined SELFTEST_DC
+    ok = 1;
+#endif
+    check(41, ok && sent_n > 8 && state_n > 8 && sent_bad == 0 && net_end > NET_KILL && net_reward == 1);
+#define FOLLOWS (net_bad == 0 && net_worst < NET_NEAR && net_target == 0 && net_mine == 0 && net_seen > 1000 && net_end > NET_KILL && net_reward == 1)
+#define NET_NEAR 60                                 // en vol, il avance de 14 par image
+    net_run(0, 1, 0, 0);
+    check(42, FOLLOWS);
+    net_run(0, 1, 9, 0);
+    check(43, FOLLOWS);
+    net_run(0, 1, 5, 3000);                         // arrivé en plein combat
+    check(44, FOLLOWS && net_first < 700);
+    // le numéro 0 revient dans le combat que mène le numéro 1 : il le suit, avec son boss neuf
+    net_run(1, 1, 0, 0);
+    check(45, sent_bad == 0 && net_end > NET_KILL && net_reward == 1);
+    net_run(0, 0, 5, 2500);
+    check(46, FOLLOWS);
+    // celui qui mène sort : l'autre prend la suite et finit le combat
+    net_run(1, 0, 0, 0);
+    for (i = 0; i < sent_n && sent[i].at < 3000; i++)
+        ;
+    sent_n = i;
+    leaver = 3000;
+    net_run(0, 1, 5, 0);
+    leaver = 0;
+    check(47, net_mine > 5 && net_end > NET_KILL && net_reward == 1);
+    // un seul paquet reçu par le numéro 0 qui revient : le rappel du chef (il ne prend pas le rôle), puis une action en vol
+    net_run(1, 1, 0, 0);
+    for (long want = 0; want < 2; want++) {
+        for (i = 0; i < sent_n; i++) {
+            const unsigned char *w = (const unsigned char *)sent[i].w;       // 5 : altitude ; 11 : 0x80, sans action
+            if (want ? !(w[11] & 0x80) && (w[5] >> 4 & 3) && track[sent[i].at].altitude == (w[5] >> 4 & 3) : i > 0 && (w[11] & 0x80) && sent[i].at - sent[i - 1].at == 150)
+                break;
+        }
+        online = both = floor_leader = 1;
+        local_slot = 0;
+        long had = sent_n;
+        e = make(0);
+        frame(e);
+        if (i < had)
+            ext365_boss_net(sent[i].w);
+        if (want)
+            check(49, i < had && e->altitude == track[sent[i].at].altitude);
+        else {
+            for (long n = 0; n < 1200; n++)
+                frame(e);
+            check(48, i < had && sent_n == had);
+        }
+        sent_n = had;
+        online = both = 0;
+        destroy(e);
+    }
+    check(50, ext365_boss_net == 0 && live == 2 && bad_free == 0);     // hors de l'arène, 6x19 reste au jeu
+    ext168_gryphon_release_assets();
     return nres;
 }
 

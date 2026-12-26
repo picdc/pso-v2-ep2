@@ -67,7 +67,7 @@ ne dépasse.
 
 - Sons, musique, fluidité, console. Combat complet sans aide. Ultimate. Aucune partie versus lancée.
 - Décor propre à l'arène : ajouté en phase 172 (`285-decor-arene-gryphon.md`).
-- Objet rare : ligne du Dragon. En ligne : le boss n'est pas synchronisé.
+- Objet rare : ligne du Dragon. En ligne : synchronisé depuis la phase 367 (doc [565](565-gal-gryphon-a-deux.md)).
 
 ## 6. Contrôles
 

@@ -2101,3 +2101,9 @@ Doc : `docs/dc/572-objets-au-sol-ep2.md`. Extension : 32 octets, reste 25 440. S
 - Même confusion pour le mag, dont l'effet « salle de boss » ne partait jamais en épisode 2. Corrigé.
 - Hors ligne et à deux, épisodes 1 et 2 : tous les objets sont revus. Banc 343 : 0 refus, creux 106 464 octets.
 - Inventaire des 204 fonctions qui lisent la zone. Reste, hors objets : l'arène d'Olga Flow n'est pas comptée comme salle de boss.
+
+## Phase 367b — Olga Flow : la forme 2 prend enfin les coups (2026-12-26)
+
+Doc : `docs/dc/313b-olga-forme2.md`, « Correction ». Extension : 0 octet, reste 25 440 avec la phase 440. Serveur et cartes inchangés.
+- Drapeaux de sphère laissés à la valeur GC depuis la phase 193 : forme 2, mags et mines intouchables, boss imbattable même hors ligne.
+- Vaincu hors ligne en Normal et en Ultimate ; l'image d'avant échoue au même essai. `tests/test_spheres.py` contrôle toutes les sphères de `ext/`.

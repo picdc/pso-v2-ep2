@@ -903,8 +903,9 @@ static const signed char mag_anim[6] = { 0, 0, 0, 1, 2, 4 };          // GC 804E
 static const unsigned char mag_hittable[6] = { 1, 0, 1, 1, 0, 0 };    // GC 804EFF08
 static const short mag_emit[4] = { 0x22B, 0x22C, 0x219, 0x21E };      // GC 804770F4
 enum { MG_SHOULDER, MG_RETURN, MG_CHASE, MG_SHOT, MG_DEAD, MG_REVIVE };
-static ObSphere mag_sphere = { { 0.0f, 0.0f, 0.0f }, 30.0f, 0.0f, 0, 0x807B, { 0.0f, 0.0f, 0.0f }, 0.0f };
-static ObSphere mine_sphere = { { 0.0f, 0.0f, 0.0f }, 15.0f, 0.0f, 0, 0x803B, { 0.0f, 0.0f, 0.0f }, 0.0f };
+// drapeaux GC 0x807B et 0x803B, décalés d'un rang pour le DC (docs/dc/332)
+static ObSphere mag_sphere = { { 0.0f, 0.0f, 0.0f }, 30.0f, 0.0f, 0, 0x100F3, { 0.0f, 0.0f, 0.0f }, 0.0f };
+static ObSphere mine_sphere = { { 0.0f, 0.0f, 0.0f }, 15.0f, 0.0f, 0, 0x10073, { 0.0f, 0.0f, 0.0f }, 0.0f };
 
 static long rec_for(Olga2 *o, long *rec, long d_index, long d_id) {   // entrée de set décalée comme la forme
     short *s = (short *)rec;

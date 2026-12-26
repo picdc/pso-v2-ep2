@@ -173,7 +173,8 @@ static const signed char emit_node[OB_EMITTERS] = { 8, 9, 10, 3, 4, 5, -1, -1, 1
 static const unsigned char leg_node[6] = { 3, 4, 5, 8, 9, 10 }, leg_emit[6] = { 3, 4, 5, 0, 1, 2 };
 static const float leg_h[6] = { 11.0f, 9.0f, 5.0f, 11.0f, 9.0f, 5.0f };
 static const unsigned char weak_masks[4] = { 0x41, 0x42, 0x44, 0x48 };      // GC 80470DF4
-#define SPHERE(r) { { 0.0f, 0.0f, 0.0f }, r, 0.0f, 0, 0x801B, { 0.0f, 0.0f, 0.0f }, 0.0f }
+// drapeaux GC 0x801B : au-dessus des bits 0 et 1, le DC est décalé d'un rang (docs/dc/332)
+#define SPHERE(r) { { 0.0f, 0.0f, 0.0f }, r, 0.0f, 0, 0x10033, { 0.0f, 0.0f, 0.0f }, 0.0f }
 static ObSphere ob_spheres[3] = { SPHERE(15.0f), SPHERE(15.0f), SPHERE(15.0f) };
 static const Vec3f ob_centre = { OLGA193_ROOM2_X, 0.0f, 0.0f };
 static const Vec3f ob_zero = { 0.0f, 0.0f, 0.0f };

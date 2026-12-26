@@ -47,4 +47,26 @@ Essais dans le jeu. Chaque objet doit être posé sur le sol que le jeu trouve d
 
 ## 4. Monstres tués sur un plancher haut
 
-GC_ICI
+**Sur le GC, un monstre tué sur un plancher à plus de 100 ne lâche jamais d'objet.** Avant de demander l'objet, le jeu cherche un sol à partir
+de la hauteur 100 (GC 80105728, DC 8C1633A0) ; sans sol, il ne demande rien. Nous faisons pareil, et cette phase n'y touche pas.
+
+Vu en jeu dans Dolphin (`plancher441_gc.py`, Vaisseau, étage 4, Normal, hors ligne). Seuls les loups sont comparés : ils sont présents en haut
+et en bas, et leur mort est certaine. « Chances forcées » : en mémoire, chaque monstre a 100 chances sur 100 de lâcher quelque chose.
+
+| Loups tués | À 160 de haut | À 80 de haut ou moins |
+|---|---|---|
+| Chances du jeu | 5 tués, 0 objet | 6 tués, 1 objet |
+| Chances forcées, premiers réglages | 7 tués, 0 objet | 5 tués, 2 objets |
+| Chances forcées, réglages finaux | 4 tués, 0 objet | 8 tués, **7 objets** |
+
+- En tout, **16 loups tués en haut, aucun objet**. Cinq Chaos Sorcerer tués en haut : aucun objet non plus.
+- Premiers réglages : un tirage sur trois pouvait encore donner « rien », et le banc attendait trop peu dans une partie des essais.
+- Une seule des deux cartes de l'étage a servi : sur l'autre, le banc n'a fait sortir aucun monstre.
+- Étendue : 94 monstres sont placés sur ces planchers, 22 à 37 sur environ 80 par carte. **À trancher par l'utilisateur** : garder la règle du
+  GC, ou donner du butin à ces monstres. Le second choix demande de changer un autre nombre (8C163510, 100 → 300), sans place en plus.
+  L'essai avec ce nombre changé en mémoire donnait des objets en haut.
+
+## 5. Limites
+
+- Hors ligne et en ligne, seul l'étage 4 du Vaisseau a été joué. L'étage 3 est couvert par le calcul.
+- Les quêtes n'ont pas été recomptées ; elles emploient les mêmes cartes, donc les mêmes sols.

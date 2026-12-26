@@ -4,7 +4,8 @@
 
 Épisode 2 hors ligne. Le joueur va de déclencheur en déclencheur ; chaque monstre vivant est mis à 1 PV puis frappé au bouton X. On note sa hauteur,
 et les objets nés dans les secondes qui suivent. Le code du GC (80105728) cherche le sol à partir de 100 avant de demander l'objet : au-dessus,
-rien ne devrait tomber. Les monstres tués plus bas, dans la même partie, servent de témoins. Les Dubchik, qui se relèvent, sont laissés."""
+rien ne devrait tomber. Les monstres tués plus bas, dans la même partie, servent de témoins. Les monstres qui se relèvent ou se
+recollent (EXCLUS) sont laissés : leur disparition n'est pas une mort."""
 import argparse
 import json
 import math
@@ -22,6 +23,7 @@ P441 = ICI.parents[2] / "scratch" / "p441"
 CARTE = ICI.parents[2] / "scratch" / "p220" / "carte-gc"
 CHANCES, SORTES = 0x805D16A0, 0x59                           # tables de butin du GC ; +0x1C : chance de lâcher un objet, un octet par sorte de monstre
 SANS = ("TItemEff", "TItemDrop", "TItemAttacker", "TItemDisconnect", "TItemShoot")     # effets, pas des objets
+EXCLUS = {"TObjEneDubchik", "TObjEnePanarms", "TObjEnePanBARA", "TObjEneRe4Bit"}       # se relève, se sépare et se recolle, accompagne le Chaos Sorcerer
 f3 = lambda b: struct.unpack(">3f", b)
 
 
@@ -36,18 +38,19 @@ def pv(c, o):
 
 def tuer(c, vt, j, o, ecart=22):
     """Rend la hauteur du monstre à sa mort, ou None s'il résiste ou s'en va."""
-    m, debut = c.mem, time.time()
-    while time.time() - debut < 12:
+    m, debut, vu = c.mem, time.time(), None
+    while time.time() - debut < 20:
         if (o, True) not in {(q, n.startswith(("TObjEne", "TBoss"))) for q, n in B.gc_objets(c, vt)}:
-            return None
+            return vu                                      # frappé à 1 PV puis disparu : mort
         x, y, z = f3(m.lire(o + B.GC["pos"], 12))
         m.ecrirev([(j + B.GC["pos"], struct.pack(">3f", x + ecart, y + 1, z)), (j + B.GC["salle_joueur"], m.lire(o + B.GC["salle"], 2)),
                    (j + B.GC["angle"], struct.pack(">I", B.ANGLE_VERS_CIBLE)), (o + B.GC["pv"], struct.pack(">h", 1)),
                    (j + B.GC["pvmax"], struct.pack(">H", 999)), (j + B.GC["pv"], struct.pack(">H", 999))])
         for _ in range(3):
             c.bouton(B.BOUTON_ATTAQUE, tenu=0.1, apres=0.15)
+        vu = x, y, z
         if pv(c, o) <= 0:
-            return x, y, z
+            return vu
     return None
 
 
@@ -60,6 +63,7 @@ def main():
     ap.add_argument("--minutes", type=float, default=25)
     ap.add_argument("--points", default=str(P441 / "points.json"), help="déclencheurs par variante de carte, tirés des placements de l'image (mêmes places qu'au GC)")
     ap.add_argument("--forcer", action="store_true", help="chaque monstre a 100 chances sur 100 de lâcher un objet, en mémoire seulement")
+    ap.add_argument("--bas", action="store_true", help="les planchers bas seulement (témoins)")
     ap.add_argument("--coeurs", default="0-3")
     a = ap.parse_args()
     d = P441 / a.nom
@@ -75,12 +79,15 @@ def main():
         r["chances"] = c.mem.lire(table, SORTES).hex()
         if a.forcer:
             c.mem.ecrire(table, bytes([100]) * SORTES)
+            c.mem.ecrire(c.mem.u32(c.mem.u32(CHANCES) + 0x20), bytes([5]) * SORTES)          # genre propre au monstre : des mésètas, jamais « rien »
             print("chances forcées", set(c.mem.lire(table, SORTES)), flush=True)
         c.photo(d / "arrivee.png")
         dec = json.loads(pathlib.Path(a.points).read_text())[str(r["variante"][0])]["dec"]
         dec = sorted(dec, key=lambda q: -q[1])
         print("variante", r["variante"], "déclencheurs", len(dec), "dont hauts", sum(q[1] > 100 for q in dec), flush=True)
         ordre = [q for k in range(len(dec)) for q in (dec[k], dec[-1 - k])][:len(dec)]          # un haut, un bas
+        if a.bas:
+            ordre = [q for q in dec if q[1] <= 100]
         for q in ordre:
             if time.time() > fin:
                 break
@@ -88,7 +95,7 @@ def main():
             time.sleep(4)
             rates = set()
             while time.time() < fin:
-                mons = [(math.dist(q, f3(c.mem.lire(o + B.GC["pos"], 12))), o, n) for o, n in B.gc_monstres(c, vt) if o not in rates and n != "TObjEneDubchik" and pv(c, o) > 0]
+                mons = [(math.dist(q, f3(c.mem.lire(o + B.GC["pos"], 12))), o, n) for o, n in B.gc_monstres(c, vt) if o not in rates and n not in EXCLUS and pv(c, o) > 0]
                 mons = [x for x in mons if x[0] < 400]
                 if not mons:
                     break

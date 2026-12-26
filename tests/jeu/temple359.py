@@ -10,6 +10,7 @@ import json
 import pathlib
 import struct
 import sys
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 
 ICI = pathlib.Path(__file__).resolve().parent
@@ -17,6 +18,7 @@ sys.path[:0] = [str(ICI), str(ICI.parents[1] / "tools")]
 import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import multi  # noqa: E402
+import piege  # noqa: E402
 import scenes  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
@@ -37,6 +39,50 @@ def arrets(p, pas=80):
     return list(r.values())
 
 
+EVENEMENTS = 0x8C4EC6A0                                    # fichiers d'événements, un par étage
+SANS_VAGUE = set()                                         # identifiants qu'aucun événement joué ne fait sortir ; vu vivant, un monstre compte de nouveau
+
+
+def appeles(evt, declencheurs, autres=()):
+    """Couples (salle, vague) que le jeu peut faire sortir : les événements des déclencheurs (objet 0x0008), puis ceux que leurs actions
+    appellent (0x0C). « autres » : nombres portés par les autres objets de l'étage, comptés comme des appels pour ne rien écarter à tort."""
+    actions, _, n = struct.unpack_from("<3I", evt)
+    tailles = {8: 4, 9: 4, 10: 2, 11: 2, 12: 4, 13: 4}     # vague, porte ouverte ou fermée, événement ; 1 : fin
+    e, suite = {}, {}
+    for k in range(n):
+        i, _d, _t, salle, vague, _a, _r, ou = struct.unpack_from("<I6HI", evt, 0x10 + 20 * k)
+        e.setdefault(i, set()).add((salle, vague))
+        q = actions + ou
+        while evt[q] != 1:
+            if evt[q] not in tailles:
+                raise Panne(f"action {evt[q]:#x} inconnue, événement {i:#x}")
+            if evt[q] == 12:
+                suite.setdefault(i, []).append(struct.unpack_from("<I", evt, q + 1)[0])
+            q += 1 + tailles[evt[q]]
+    vus, file = set(), [i for i in e if i in declencheurs or i in autres]
+    while file:
+        i = file.pop()
+        if i not in vus:
+            vus.add(i)
+            file += suite.get(i, [])
+    return {c for i in vus & e.keys() for c in e[i]}
+
+
+def sans_vague(p, etage):
+    """Monstres qu'aucun événement joué ne fait sortir : vague sans événement, ou événement que rien n'appelle. Vu dans les fichiers
+    GameCube eux-mêmes : map_seabed02_01_00_off (2 monstres), map_jungle01_02_off (3), map_jungle04_01_01_off (4)… (doc 561)."""
+    nb = struct.unpack("<18i", p.lire(D.FICHES, 72))
+    f = p.lire(p.r32(D.ENNEMIS) + 72 * sum(nb[:etage]), 72 * nb[etage])
+    no = struct.unpack("<18i", p.lire(D.OBJETS, 72))
+    o = p.lire(p.r32(D.FICHES_O) + 68 * sum(no[:etage]), 68 * no[etage])
+    objets = [(struct.unpack_from("<H", o, 68 * k)[0], struct.unpack_from("<3I", o, 68 * k + 0x34)) for k in range(no[etage])]
+    t = p.r32(EVENEMENTS + 4 * etage)
+    actions, _, n = struct.unpack("<3I", p.lire(t, 12))
+    sortent = appeles(p.lire(t, (actions + 16 * n + 64) & ~3), {x[0] for c, x in objets if c == 8}, {i for c, x in objets if c != 8 for i in x if i > 0x10})
+    return {struct.unpack_from("<H", f, 72 * k + 10)[0] for k in range(nb[etage])
+            if struct.unpack_from("<H", f, 72 * k + 14)[0] and struct.unpack_from("<2H", f, 72 * k + 12) not in sortent}
+
+
 def restants(r, etage):
     """[(identifiant, type, vu)] des fiches de l'étage pas encore mortes. Le bit « mort » de l'état peut manquer (Poison Lily : il date de
     l'avant-dernier coup) : un monstre vu vivant sur l'étage, puis absent, est mort aussi. « vu » faux : sa vague n'est jamais sortie."""
@@ -44,13 +90,26 @@ def restants(r, etage):
     f = list(zip(r["ids"][::2], r["ids"][1::2]))[sum(n[:etage]):sum(n[:etage + 1])]
     viv = {i for i, v in r["vivants"].items() if not v["mort"]} if r["etage"] == etage else set()
     return [(hex(i), hex(t), i in VUS) for t, i in f
-            if not r["ennemis"][i - 0x1000]["drapeaux"] & D.MORT and (i in viv or i not in VUS)]
+            if i not in SANS_VAGUE - VUS and not r["ennemis"][i - 0x1000]["drapeaux"] & D.MORT and (i in viv or i not in VUS)]
 
 
 def bilan(r, etage):
-    """(morts, total) des fiches de l'étage."""
-    n = r["fiches"][etage]
+    """(morts, total) des fiches de l'étage, sans celles qu'aucune vague ne fait sortir."""
+    n = r["fiches"][etage] - len(SANS_VAGUE - VUS)
     return n - len(restants(r, etage)), n
+
+
+def sans_mort_subite(p):
+    """Le gaz des Mericarol part toujours, mais ne tue plus : sa puissance (390 à 650) dépasse toute résistance, et un joueur mort arrête l'essai.
+    Les réglages sont trouvés par leur forme (Bp167b : +0, +36, +84, +116), rayon du gaz 55. Rend le nombre d'espèces touchées."""
+    debut, n = 0x8CFD0000, 0
+    m = p.lire(debut, 0x2F000)
+    for k in range(0, len(m) - 16, 4):
+        a, b, c, d = struct.unpack_from("<4I", m, k)
+        if (b - a, c - a, d - a) == (36, 84, 116) and 0x8C010000 < a < 0x8D000000 and struct.unpack("<f", p.lire(d + 0x10, 4))[0] == 55:
+            p.w32(d + 4, 0)
+            n += 1
+    return n
 
 
 def vider_ici(ps, t, tours=60):
@@ -83,6 +142,7 @@ def vider_ici(ps, t, tours=60):
 
 def zone(k, ps, t, etage, points, jusque=1.0):
     faits = 0
+    print("     mort subite retirée, espèces :", [sans_mort_subite(p) for p in ps], flush=True)
     while points:
         x, y, z = points.pop(0)
         list(t.map(lambda p: D.aller_sur(p, x, y, z, 40), ps))
@@ -109,6 +169,8 @@ def jouer(o):
             D.preparer(a, True, o.atp)
             (enligne.creer_partie if o.ep1 else creer_ep2)(a)
             enligne.aller(a, o.etage)
+            SANS_VAGUE.update(sans_vague(a, o.etage))
+            print("     sans vague", sorted(map(hex, SANS_VAGUE)), flush=True)
             points = arrets(a)
             print("     arrêts", len(points), flush=True)
             zone(k, [a], t, o.etage, points, o.seul)
@@ -135,10 +197,15 @@ def jouer(o):
                 p.photo(f"fin-{q}")
         except Exception as x:  # noqa: BLE001 — l'état des deux consoles est utile
             r["panne"] = repr(x)
-            print("PANNE", repr(x), flush=True)
+            print("PANNE", repr(x), traceback.format_exc()[-900:], flush=True)
             for p in (a, b):
                 if p.p.poll() is None and p.x.poll() is None:
                     p.photo("panne")
+                    x = piege.lu(p)
+                    if x:
+                        r.setdefault("exception", []).append(x)
+                        print("EXCEPTION", "A" if p is a else "B", x, flush=True)
+                        piege.memoire(p, p.d / "memoire.bin")
         r["pas"] = k.r
         r["serveur"] = journal(a, r"Error (processing|in client)|Ignored error|not updated|Cannot load Episode 2|do not match|does not match")[:60]
         print(*r["serveur"], sep="\n")

@@ -20,6 +20,7 @@ import campagne as C  # noqa: E402
 import enligne  # noqa: E402
 import multi  # noqa: E402
 import scenes  # noqa: E402
+import piege  # noqa: E402
 import visite  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from echange427 import MOV2A, VERSION, objet  # noqa: E402
@@ -30,12 +31,18 @@ from version import journal  # noqa: E402
 
 GRAINE, INTERRUPTEURS, VARIANTES, ACTIF = 0x8C428B00, 0x8C473540, 0x8C4F23C0, 0x8C527F44
 ENNEMIS, FICHES, ETATS_O, ETATS_E, NB_O, NB_E = 0x8C47F754, 0x8C47F7A0, 0x8C47F80C, 0x8C47F810, 0x8C47F814, 0x8C47F818
+SALLE = 0x2C                                               # salle d'une entité : le verrouillage de cible (8C0DA570) exige la même pour le joueur et le monstre
+AVANT = 0x48                                               # position de l'image d'avant, point de départ du balayage des murs
+SPHERES = 0xDC
+EDK, EDK_BONUS = 0x1D0, 0x1A2                              # résistance à la mort subite (100) ; le gaz du Mericarol passe outre : temple359.sans_mort_subite
 ID, SALLE_J, DRAPEAUX, PV, ANGLE, MORT = 0x20, 0x32, 0x34, 0x330, 0x64, 0x800
 ETATS = 18
 FICHES_O, OBJETS = 0x8C47F750, 0x8C47F758                 # map_object_sets (0x44 octets), comptes par étage
-COUP = 0xF00000                                            # bits du dernier coup : achevé par les deux à la fois, chacun garde ceux de l'autre (doc 549)
+COUP = 0xF00400                                            # bits du dernier coup : achevé par les deux à la fois, chacun garde ceux de l'autre (doc 549)
+TAS = range(0x8C5A0000, 0x8CF00000)                       # modules de monstres chargés dans le tas : leur adresse change d'une console à l'autre
 RAPPY = 0x8C26D564                                         # TObjEneLappy
 MOTHMANT, MUR = 0x8C26D774, 0x01A7                        # TObjEneBm3Fly ; TOVS2Wall01
+CIBLE = 0x23                                               # TOAttackableCol, cible à frapper
 # Le nid de Mothmants en refait sans cesse avec les mêmes numéros ; Pan Arms efface ses dégâts partagés quand il est recréé (8C15E12C)
 # Un Recon recréé a tous ses PV, sur GC aussi (8031D8D0) ; le prochain coup (6x0A) remet le total chez tous
 RECOBOX = 0xDF
@@ -48,6 +55,11 @@ def vaincu(vt, pv, drapeaux):
     return bool(drapeaux & MORT) or (vt == RAPPY and pv == 1)
 
 
+def meme_classe(x, y):
+    """Même table de fonctions, ou deux copies d'un module chargé dans le tas (aligné sur 32 octets). Le type vient de la fiche, comparée aussi."""
+    return x == y or (x in TAS and y in TAS and (x - y) % 32 == 0)
+
+
 def releve(p):
     """Tout l'état partagé, lu entre deux images : il ne peut pas changer pendant la lecture."""
     v = p.lua(f"""local m = flycast.memory
@@ -55,7 +67,7 @@ def releve(p):
         return table.concat(t) end
       local ne, no = m.read32({NB_E}), m.read32({NB_O})
       local nf = 0 for i = 0, {ETATS - 1} do nf = nf + m.read32({FICHES} + 4 * i) end
-      local ids = {{}} for i = 0, nf - 1 do ids[#ids + 1] = string.format("%08x%08x", m.read32(m.read32({ENNEMIS}) + 72 * i) & 0xFFFF,
+      local ids = {{}} for i = 0, nf - 1 do ids[#ids + 1] = string.format("%08x%08x", m.read32(m.read32({ENNEMIS}) + 72 * i) & 0xFFFFFFFF,
         m.read32(m.read32({ENNEMIS}) + 72 * i + 8) >> 16 & 0xFFFF) end
       local vif = {{}}
       for i = 0, math.min(m.read32({NB_ENTITES}), 396) - 1 do
@@ -76,7 +88,8 @@ def releve(p):
     mots = lambda s: [int(s[i:i + 8], 16) for i in range(0, len(s), 8)]
     g, etage, nf, ids, ee, eo, sw, vif, var, to, no = v.split("|")
     e = mots(ee)
-    r = dict(graine=mots(g)[0], etage=mots(etage)[0], fiches=mots(nf), ids=mots(ids),
+    ids = mots(ids)                                        # par fiche : type et drapeaux (8 : vaincu), identifiant
+    r = dict(graine=mots(g)[0], etage=mots(etage)[0], fiches=mots(nf), ids=[x & 0xFFFF for x in ids], vaincus=[i for x, i in zip(ids[::2], ids[1::2]) if x >> 16 & 8],
              ennemis=[dict(drapeaux=e[i], objet=e[i + 1] & 0xFFFF, degats=e[i + 1] >> 16, effets=e[i + 2]) for i in range(0, len(e), 3)],
              objets=mots(eo), interrupteurs=mots(sw), variantes=mots(var), types=mots(to), nb_objets=mots(no), vivants={})
     for x in filter(None, vif.split(";")):
@@ -121,10 +134,13 @@ def comparer(a, b):
                 # 0xFFFF : butin déjà donné. Le bit « mort » de l'état peut manquer : il date du dernier coup reçu (Poison Lily)
                 if {**x, "objet": 0} == {**y, "objet": 0} and (x["drapeaux"] & MORT or 0xFFFF in (x["objet"], y["objet"])):
                     connu("numéro d'objet d'un mort")
-                elif x["drapeaux"] & y["drapeaux"] & MORT and (x["drapeaux"] ^ y["drapeaux"]) & ~COUP == 0 and all(x[q] == y[q] for q in ("degats", "effets")):
+                elif x["drapeaux"] & y["drapeaux"] & MORT and (x["objet"] == y["objet"] or 0xFFFF in (x["objet"], y["objet"])) and (x["drapeaux"] ^ y["drapeaux"]) & ~COUP == 0 and all(x[q] == y[q] for q in ("degats", "effets")):
                     connu("coups croisés sur un mort")
                 elif connue(a, i):
                     connu(connue(a, i))
+                elif (x["drapeaux"] ^ y["drapeaux"]) & MORT and all(0x1000 + i in r["vaincus"] and 0x1000 + i not in r["vivants"] for r in (a, b)):
+                    # vaincu et parti chez les deux ; un 6x0A « réveillé, sans dégât » de l'autre console a croisé le coup (doc 558)
+                    connu("état croisé sur un mort")
                 else:
                     d.append((i, hex(t or 0), x, y))
             elif k == "objets":                               # moitié basse : état ; haute : numéro d'objet
@@ -133,6 +149,8 @@ def comparer(a, b):
                     connu("numéro d'objet d'une caisse")
                 elif (x ^ y) & 0xFFFF == 0 and t == MUR:
                     connu("mur à casser")
+                elif (x ^ y) & 0xFFFF == 1 and t == CIBLE:    # cassée chez les deux à la fois : le 6x91 de l'autre porte l'ancien état (8C2630E4) ; l'interrupteur est comparé à part
+                    connu("cible à frapper")
                 else:
                     d.append((i, hex(t), hex(x), hex(y), next(e for e in range(ETATS) if i < sum(a["nb_objets"][:e + 1]))))
             elif i >= 142:                                    # le jeu coupe les 8 derniers octets de 6x6E (étage 17, interrupteurs 0xC0 et plus)
@@ -143,9 +161,13 @@ def comparer(a, b):
             f[k] = d[:8]
     place = 0
     if a["etage"] == b["etage"]:
+        fa, fb = ({i for i, x in r["vivants"].items() if x["vt"] == RAPPY and x["pv"] == 1} for r in (a, b))
+        for _ in fa ^ fb:
+            connu("Rappy en fuite chez un seul")
         va, vb = ({i: x for i, x in r["vivants"].items() if not x["mort"]} for r in (a, b))
         d = [(hex(i), "A" if i in va else "B", hex((va.get(i) or vb[i])["vt"])) for i in sorted(va.keys() ^ vb.keys())]
-        d += [(hex(i), k, hex(va[i]["vt"]), [va[i][k], vb[i][k]]) for i in sorted(va.keys() & vb.keys()) for k in ("vt", "pv") if va[i][k] != vb[i][k]]
+        d += [(hex(i), k, hex(va[i]["vt"]), [va[i][k], vb[i][k]]) for i in sorted(va.keys() & vb.keys()) for k in ("vt", "pv")
+              if not (meme_classe if k == "vt" else int.__eq__)(va[i][k], vb[i][k])]
         for x in d[:]:
             t = connue(a, int(x[0], 16) - 0x1000)
             if t:
@@ -157,6 +179,15 @@ def comparer(a, b):
     return f, dict(place=round(place), connus=connus)
 
 
+def tenir(p, n):
+    """Laisse passer n images, le joueur gardé en vie : PV pleins et résistance à la mort subite, comme pendant les coups."""
+    j = enligne.moi(p)
+    p.lua(f"""local m = flycast.memory return function(k)
+        if m.read32({j + DRAPEAUX}) & {MORT} == 0 then
+          m.write16({j + PV}, m.read16({j + 0x198})) m.write16({j + EDK}, 100) m.write16({j + EDK_BONUS}, 100) end
+        return k >= {n} end""", 60 + n // 10)
+
+
 def frapper(p, cible, images=900):
     """Le joueur de cette console est tenu devant le monstre « cible » (identifiant) et frappe. Rend les dégâts vus sur cette console."""
     j = enligne.moi(p)
@@ -164,6 +195,12 @@ def frapper(p, cible, images=900):
     if not v or v["mort"]:
         return None
     o, a = v["o"], 1 << BOUTONS["A"]
+    s = p.r32(o + SPHERES)
+    rayon = struct.unpack("<f", p.lire(s + 0xC, 4))[0] if 0x8C010000 <= s < 0x8D000000 else 0
+    dz = 12 if not 15 < rayon < 60 else round(rayon) + 8  # dans un gros corps (Mericarol : 25), le jeu repousse le joueur et aucun coup ne porte
+    if v["vt"] == RAPPY:                                   # touché par un joueur à 100 unités ou plus, il fuit (8C051518) : l'autre console doit nous voir près de lui
+        aller_sur(p, v["pos"][0], v["pos"][1], v["pos"][2] + 12, 5)
+        pas(p)
     r = p.lua(f"""local m = flycast.memory
       local function f32(a) return string.unpack('<f', string.pack('<I4', m.read32(a) & 0xFFFFFFFF)) end
       local function w32f(a, x) m.write32(a, string.unpack('<I4', string.pack('<f', x))) end
@@ -173,16 +210,20 @@ def frapper(p, cible, images=900):
         if not la or pv < {v['pv']} or m.read32({o + DRAPEAUX}) & {MORT} ~= 0 or k >= {images} then
           flycast.input.releaseButtons(1, {a}); return true, tostring(k < {images} and {v['pv']} - pv or -1) end
         m.write16({j + PV}, m.read16({j + 0x198}))
-        m.write16({j + SALLE_J}, m.read16({o + 0x2C}))
+        m.write16({j + EDK}, 100) m.write16({j + EDK_BONUS}, 100)
+        m.write16({j + SALLE_J}, m.read16({o + SALLE}))
+        m.write16({j + SALLE}, m.read16({o + SALLE}))
         local x, y, z = f32({o + POS}), f32({o + POS + 4}), f32({o + POS + 8})
-        if (x - f32({j + POS})) ^ 2 + (z + 12 - f32({j + POS + 8})) ^ 2 > 9 then
-          w32f({j + POS}, x); w32f({j + POS + 4}, y); w32f({j + POS + 8}, z + 12)
+        if (x - f32({j + POS})) ^ 2 + (z + {dz} - f32({j + POS + 8})) ^ 2 > 9 then
+          for _, a in ipairs({{{j + POS}, {j + AVANT}}}) do w32f(a, x); w32f(a + 4, y); w32f(a + 8, z + {dz}) end
         end
         m.write32({j + ANGLE}, 0x8000)
         if k % 24 == 0 then flycast.input.pressButtons(1, {a}) elseif k % 24 == 6 then flycast.input.releaseButtons(1, {a}) end
         return false
       end""", 120)
-    p.images(30)
+    tenir(p, 30)
+    if p.r32(j + DRAPEAUX) & MORT:
+        raise Panne(f"joueur mort devant {cible:#x}, classe {v['vt']:#x}")    # il n'a plus de cible : la suite ne vaudrait rien
     return int(r)
 
 
@@ -201,10 +242,37 @@ def chercher(p, visites=60):
 
 
 def aller_sur(p, x, y, z, n=90):
+    """Pose le joueur ; vrai s'il y est. Le jeu balaie le trajet depuis l'ancienne position (+0x48) et bute sur les murs : on l'écrit aussi.
+    Refusé malgré tout (sol absent à cette hauteur) : on repasse par le point d'arrivée sur l'étage, puis on essaie plus bas et plus haut."""
     j = enligne.moi(p)
-    for k, f in enumerate((x, y, z)):
-        p.w32(j + POS + 4 * k, struct.unpack("<I", struct.pack("<f", f))[0])
-    p.images(n)
+    base = p.__dict__.setdefault("arrivees", {}).setdefault(p.r32(visite.ETAGE), struct.unpack("<3f", p.lire(j + POS, 12)))
+    la = lambda: all(abs(u - v) < 15 for u, v in zip(struct.unpack("<3f", p.lire(j + POS, 12))[::2], (x, z)))
+
+    def poser(q, m):
+        for a in (POS, AVANT):
+            for k, f in enumerate(q):
+                p.w32(j + a + 4 * k, struct.unpack("<I", struct.pack("<f", f))[0])
+        tenir(p, m)
+    poser((x, y, z), n)
+    for dy in (0, -8, -16, 10, 25):
+        if la():
+            return True
+        poser(base, 10)
+        poser((x, y + dy, z), max(n, 20))
+    if not la():                                           # salle isolée : tenu en place une seconde, le temps qu'un déclencheur nous voie
+        w = [struct.unpack("<I", struct.pack("<f", f))[0] for f in (x, y, z)]
+        p.lua("local m = flycast.memory return function(k) " + " ".join(f"m.write32({j + a + 4 * k}, {w[k]})" for a in (POS, AVANT) for k in range(3))
+              + " return k >= 30 end", 90)
+    return la()
+
+
+def pas(p):
+    """Un pas et retour : un joueur seulement déplacé en mémoire est cru ailleurs par l'autre console."""
+    for x in "ik":
+        p.touche("keydown", x)
+        p.images(3)
+        p.touche("keyup", x)
+        p.images(20)
 
 
 def boutons(p, n, saut=0):
@@ -215,11 +283,7 @@ def boutons(p, n, saut=0):
         if compte() - avant >= n:
             break
         aller_sur(p, *struct.unpack("<3f", p.lire(o + POS, 12)))
-        for x in "ik":                                    # un pas : sans marcher, l'autre console le croit ailleurs et relâche une dalle
-            p.touche("keydown", x)
-            p.images(3)
-            p.touche("keyup", x)
-            p.images(20)
+        pas(p)
         p.bouton("A", apres=60)
     return compte() - avant
 
@@ -231,12 +295,13 @@ def preparer(p, fort, atp=None):
     p.accelerer(False)
     p.lua(f"flycast.memory.write16({VERSION}, {MOV2A})")
     f = C.fiche(p)
-    C.classe(f, "HUmar")
+    C.classe(f, "HUcast")                                  # androïde : une Poison Lily ne le paralyse pas (doc 549)
     C.niveau_exp(p, f, 200 if fort else 60)
     C.niveau(f, 200 if fort else 60, atp=atp or (1300 if fort else 330), ata=1900, hp=1500, dfp=500)
     C.objets(f, [(objet("000100"), b"", True), objet("030000", 5)])
     C.poser_fiche(p, f)
     enligne.connexion(p, aide=True)
+    piege.poser(p)
 
 
 class Banc:
@@ -258,7 +323,7 @@ class Banc:
         d = [sum(1 for e in r["ennemis"] if e["degats"]) for r in (x, y)]
         s = [sum(bin(w).count("1") for w in r["interrupteurs"]) for r in (x, y)]
         vif = [sum(not v["mort"] for v in r["vivants"].values()) for r in (x, y)]
-        self.r.append(dict(quoi=quoi, etages=[x["etage"], y["etage"]], attente=k * 20, morts=n, blesses=d, interrupteurs=s, vivants=vif, **info, ecarts=f))
+        self.r.append(dict(quoi=quoi, etages=[x["etage"], y["etage"]], attente=k * 20, morts=n, blesses=d, interrupteurs=s, vivants=vif, vaincus=[len(r["vaincus"]) for r in (x, y)], **info, ecarts=f))
         print("FAUTE" if f else "OK   ", {k: v for k, v in self.r[-1].items() if k != "ecarts" or v}, flush=True)
         return not f
 

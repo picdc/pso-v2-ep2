@@ -5,6 +5,7 @@
 #define OLGA1_H
 
 #include "include/olga193.h"
+#include "include/net193.h"
 
 extern "C" {
 

@@ -110,7 +110,7 @@ Le temps compte les images de jeu. L'image de motion avance de 0,7 par image (0,
 | joueur renversé (démo 21) | joueur dont le mot +0x324 vaut 1 | le joueur local (`local_slot`) |
 | vibration | requête 0x1D (0xC0, 0xF) | motif DC 2 |
 | particules du lot | fichier de la zone | table propre (`@part193c`) ; sans disque, entrée DC 0x121 |
-| réseau | — | rien n'est synchronisé |
+| réseau | — | les démos suivent l'état reçu ; âme de la démo 15 placée d'après le minuteur du chef (doc 566) |
 
 ## 5. Sons
 

@@ -5,6 +5,7 @@
 #define OLGA193B_H
 
 #include "include/olga193.h"
+#include "include/net193.h"
 
 extern "C" {
 
@@ -200,6 +201,9 @@ void ext193b_bind(Olga2 *o);                               // forme vivante (cr�
 void *ext193b_new(unsigned long size, void *parent, void **vt, const char *name);
 void ext193b_free(void *o, short del);
 float ext193b_rand(void);                                  // 0..1
+void ext193b_seed(long s);                                 // >= 0 : tirages d'une graine commune ; -1 : ceux du jeu
+void ext193b_net_rocks(Olga2 *o, NetBits *c);
+void ext193b_net_mines(Olga2 *o, NetBits *c);
 void *ext193b_particle(const Vec3f *p, long genre, long once);   // genre GC ; once 1 : bouffée, 0 : émetteur
 void ext193b_emit_on(void **slot, const Vec3f *p, long genre);
 void ext193b_emit_off(void **slot);

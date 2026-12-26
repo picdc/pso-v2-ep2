@@ -88,7 +88,7 @@ class Essais(unittest.TestCase):
         self.assertEqual(e["hooks"], [])
         for n in FUNCS:
             self.assertIn(f"_ext193b_{n}", e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0xE000)
+        self.assertLess(len(e["payload"]) + e["bss"], 0xF000)
 
 
 class Donnees(unittest.TestCase):

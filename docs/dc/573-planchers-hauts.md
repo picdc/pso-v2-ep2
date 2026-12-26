@@ -62,9 +62,8 @@ et en bas, et leur mort est certaine. « Chances forcées » : en mémoire, chaq
 - En tout, **22 loups tués en haut, aucun objet**. Cinq Chaos Sorcerer tués en haut : aucun objet non plus.
 - Premiers réglages : un tirage sur trois pouvait encore donner « rien », et le banc attendait trop peu dans une partie des essais.
 - Une seule des deux cartes de l'étage a servi : sur l'autre, le banc n'a fait sortir aucun monstre.
-- Étendue : 94 monstres sont placés sur ces planchers, 22 à 37 sur environ 80 par carte. **À trancher par l'utilisateur** : garder la règle du
-  GC, ou donner du butin à ces monstres. Le second choix demande de changer un autre nombre (8C163510, 100 → 300), sans place en plus.
-  L'essai avec ce nombre changé en mémoire donnait des objets en haut.
+- Étendue : 94 monstres sont placés sur ces planchers, 22 à 37 sur environ 80 par carte. **Décision de l'utilisateur
+  (2026-12-26) : on garde la règle du GC.** Le nombre qui la changerait (8C163510) reste à 100.
 
 ## 5. Limites
 

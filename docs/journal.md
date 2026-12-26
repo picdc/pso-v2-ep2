@@ -2129,7 +2129,7 @@ Doc : `docs/dc/573-planchers-hauts.md`. Extension : 0 octet. Serveur et cartes i
 - Au Vaisseau, le butin des planchers à plus de 100 de haut tombait sous le sol. Le jeu cherche maintenant le sol de 300 plus haut, comme au GC.
 - Calcul sur toutes les cartes : aucun sol bas n'est sous un plancher haut, donc rien d'autre ne change de place.
 - Vaisseau, Jungle, Forêt et Caves, hors ligne et à deux : chaque objet est sur son sol. L'image d'avant en laisse 17 sur 38 sous le plancher.
-- Vu dans Dolphin : au GC, un monstre tué sur un plancher haut ne lâche rien (16 loups, 0 objet). Règle gardée ; choix à faire par l'utilisateur.
+- Vu dans Dolphin : au GC, un monstre tué sur un plancher haut ne lâche rien (22 loups, 0 objet). Règle gardée ; choix à faire par l'utilisateur.
 
 ## Phase 438 — Le butin de l'épisode 2 à deux en ligne (2026-12-26)
 

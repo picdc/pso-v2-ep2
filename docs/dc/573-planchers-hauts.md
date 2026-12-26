@@ -53,13 +53,13 @@ de la hauteur 100 (GC 80105728, DC 8C1633A0) ; sans sol, il ne demande rien. Nou
 Vu en jeu dans Dolphin (`plancher441_gc.py`, Vaisseau, étage 4, Normal, hors ligne). Seuls les loups sont comparés : ils sont présents en haut
 et en bas, et leur mort est certaine. « Chances forcées » : en mémoire, chaque monstre a 100 chances sur 100 de lâcher quelque chose.
 
-| Loups tués | À 160 de haut | À 80 de haut ou moins |
+| Loups tués | À plus de 100 de haut | À 80 de haut ou moins |
 |---|---|---|
 | Chances du jeu | 5 tués, 0 objet | 6 tués, 1 objet |
 | Chances forcées, premiers réglages | 7 tués, 0 objet | 5 tués, 2 objets |
-| Chances forcées, réglages finaux | 4 tués, 0 objet | 8 tués, **7 objets** |
+| Chances forcées, réglages finaux | 10 tués, 0 objet | 11 tués, **9 objets** |
 
-- En tout, **16 loups tués en haut, aucun objet**. Cinq Chaos Sorcerer tués en haut : aucun objet non plus.
+- En tout, **22 loups tués en haut, aucun objet**. Cinq Chaos Sorcerer tués en haut : aucun objet non plus.
 - Premiers réglages : un tirage sur trois pouvait encore donner « rien », et le banc attendait trop peu dans une partie des essais.
 - Une seule des deux cartes de l'étage a servi : sur l'autre, le banc n'a fait sortir aucun monstre.
 - Étendue : 94 monstres sont placés sur ces planchers, 22 à 37 sur environ 80 par carte. **À trancher par l'utilisateur** : garder la règle du

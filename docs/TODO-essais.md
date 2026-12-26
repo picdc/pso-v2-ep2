@@ -229,12 +229,20 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
 
+## Gol Dragon à deux en ligne (phase 365, doc 563)
+
+- [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, combat seul.
+- [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques et la même copie ?
+- [ ] **Console**, à deux en Ultimate, où il a deux copies.
+
 ## Telepipe en épisode 2 (phase 364, doc 562)
 
 - [x] Agent, Flycast : retour par Telepipe, hors ligne et à deux en ligne.
 - [ ] **Console**, épisode 2 : ouvrir un Telepipe avec l'objet, aller en ville, revenir. Puis avec la technique Ryuker.
   L'appareil de la ville doit nommer la zone de l'épisode 2.
 - [ ] **Console**, à deux en ligne : revenir par le Telepipe de l'autre joueur.
+- [ ] Agent ou console : le Telepipe pris dans le sac, et Ryuker lancée par un personnage (l'essai fait appelait leur fonction commune).
+- [ ] Agent ou console : une quête de l'épisode 2, ouvrir un Telepipe et revenir au bon étage.
 
 ## Labo, étage 0 de l'épisode 2 (phase 194)
 

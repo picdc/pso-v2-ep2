@@ -86,7 +86,7 @@ combat ne la joue pas. Pour l'ajouter : mettre 4 dans un script de `goldragon.cp
 | phases jamais atteintes | 1, 7, 9, 10, 14, 16 à 18, 24 à 29, 36 à 38 : pilotage, ou sans appel | omises |
 | `TBoss8DragonColli`, `_C` | ne servent qu'à la phase 9 (à terre) | omises |
 | dix motions de ces phases | dans le BML | retirées : 315 968 octets de tas en moins |
-| réseau | phases envoyées en 6xA8 | chaque console joue son boss : **pas synchronisé en ligne** |
+| réseau | phases envoyées en 6xA8 | envoyées en 6x19 par le chef depuis la phase 365 (doc [563](563-gol-dragon-a-deux.md)) |
 | points du corps quand il est invisible | dessin à blanc d'un arbre sans polygones | les derniers points suivent sa position |
 | ombre | autre méthode, non reprise | modèle aplati à y = 2, comme le Dragon DC ; aucune pendant un fondu |
 | fondu | un par joueur de l'écran partagé | un seul |
@@ -126,7 +126,7 @@ Les rôles viennent des appels lus dans le code. Les sons n'ont pas été écout
 | Tas du BML | 1 225 364 |
 | VRAM du BML | 119 504 |
 | RAM son | 168 408 |
-| Boss à la création, avec sa queue (`INSTANCE`) | 3 140 |
+| Boss à la création, avec sa queue (`INSTANCE`) | 3 144 (phase 365) |
 | Pic du tas pendant les combats simulés | 13 944 (89 objets vivants) |
 
 Avec le même modèle de calcul, le BML du Dragon d'origine prend 1 313 448 octets de tas et 138 016 de VRAM.

@@ -45,7 +45,7 @@ BP_FILE = "BattleParamEntry_lab.dat"
 BP_SIZES = (0x24, 0x30, 0x20, 0x30)               # stats, attaque, résistances, mouvement (0x60 entrées x 4)
 BP_WORDS = 9 + 5 * 12 + 8 + 3 * 12
 PARTICLES, PART_SIZE, PART_N = "particleentrya33.dat", 0x98, 21     # genres GC de la ligne @part174
-INSTANCE = 0xC44                                  # boss, queue, sphères, listes : vérifié par l'essai
+INSTANCE = 0xC48                                  # boss, queue, sphères, listes : vérifié par l'essai
 SE_SET, SE_BANK, SE_FIRST, SE_PITCH = 21, 3, 0x20, 0x7000   # jeu GC du boss ; ids DC 0x30020.. ; 11 025 Hz
 
 SELFTEST_START = """\t.text

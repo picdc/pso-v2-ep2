@@ -7,7 +7,7 @@
 // notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : la vraie arène, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 41
+// @cases 47
 // @flags -O4
 #include "include/enemy174.h"
 #include "include/goldragon.h"
@@ -664,6 +664,25 @@ void enemy_on_defeated(void *o) { reward++; }
 void entity_send_set_entry_cleared(void *e) { cleared++; }
 void quest_flag_set_or_send(long f) { quest = f; }
 long boss_any_player_in_photon_chain(void) { return chain; }
+// phase 365 : deux consoles. Le chef enregistre ses paquets, l'autre les reçoit plus tard.
+static long online, chief, sent_n, sent_bad;
+static struct { long at; long w[4]; } sent[1024];
+static long clock_net;
+long is_online_game(void) { return online; }
+long boss_is_floor_leader(void) { return chief; }
+void send_subcommand_immediate(void *c) {
+    sent_bad += ((unsigned char *)c)[0] != 0x19 || ((unsigned char *)c)[1] != 4 || !chief || sent_n >= 1024;
+    if (sent_n < 1024) {
+        sent[sent_n].at = clock_net;
+        for (long i = 0; i < 4; i++)
+            sent[sent_n].w[i] = ((long *)c)[i];
+        sent_n++;
+    }
+}
+static long state_n;
+void enemy_send_state_6x0A(void *e, void *s) { state_n++; sent_bad += !online || !chief || s != 0; }
+void TObjEneDD_ST_set_target_id(void *e, unsigned short id) { ((Gol *)e)->target_id = id; }
+extern void (*ext365_boss_net)(void *cmd);
 void LockOn_offer_object_as_target_wrap(void *e) { locks++; }
 long radar_add_marker_scaled(Vec3f *p, long c, short k, short f, float s) { markers++; return 0; }
 void vec3_scale_distance_from_camera(Vec3f *p, Vec3f *out, float k) { *out = *p; }
@@ -967,6 +986,65 @@ static long fight(long d, long half, long kill, long dead_player) {
     return ok && clean();
 }
 
+// Le même combat chez le chef (role 1), puis chez l'autre (role 0) : rend le pire écart. `lag` : retard des paquets ; `from` : image d'arrivée.
+#define NET_FRAMES 9000
+static struct { short phase, copies, x, z, stage; } track[NET_FRAMES];
+static long net_phase_bad, net_copies_bad, net_worst, net_late;
+static void net_run(long role, long lag, long from) {
+    long i, k, next = 0, same = 0;
+    Gol *b = make(0);
+    demo0.flags = 1;
+    online = 1;
+    chief = role;
+    if (role)
+        sent_n = 0;
+    net_phase_bad = net_copies_bad = net_worst = net_late = 0;
+    while (sent_n && !role && next < sent_n && sent[next].at < from)
+        next++;
+    for (i = from; i < NET_FRAMES; i++) {
+        long t = i - (role ? 0 : lag);
+        clock_net = i;
+        clock = i;
+        player.pos.x = 200.0f * njSin(i * 37);
+        player.pos.z = 200.0f * njCos(i * 53);
+        while (!role && next < sent_n && sent[next].at <= t)
+            ext365_boss_net(sent[next++].w);
+        if (t == 1500)
+            b->e.current_hp = b->hp_floor;
+        if (t >= 1500 && t % 700 == 699)            // les coups passent par un autre paquet : les mêmes morts des deux côtés
+            for (k = 1; k < 6; k++)
+                if (by(k))
+                    by(k)->e.current_hp = 0;
+        frame();
+        long n = 0;
+        for (k = 1; k < 6; k++)
+            n += by(k) != 0;
+        if (role) {
+            track[i].phase = b->e.phase;
+            track[i].copies = (short)n;
+            track[i].stage = (short)b->stage;
+            track[i].x = (short)b->e.pos.x;
+            track[i].z = (short)b->e.pos.z;
+        } else if (t < from + 250)
+            net_late |= n;
+        else if (t >= from + 1500) {              // l'arrivant a eu le temps de recevoir une action
+            long d = track[t].x - (long)b->e.pos.x, f = track[t].z - (long)b->e.pos.z;
+            d = (d < 0 ? -d : d) + (f < 0 ? -f : f);
+            same = track[t].phase == b->e.phase;
+            net_phase_bad += !same;
+            net_copies_bad += track[t].copies != n || track[t].stage != b->stage;
+            if (same && b->where != 2 && d > net_worst)
+                net_worst = d;
+        }
+    }
+    online = 0;
+    destroy(b);
+    for (k = 1; k < 6; k++)
+        if (by(k))
+            ((Dtor)by(k)->e.o.vt[2])(by(k), 1);
+    drain();
+}
+
 // copies d'essai : le chemin du jeu, sortie de la phase 43 avec des PV
 static void make_copies_for_test(Gol *b) {
     Vec3f p = b->e.pos;
@@ -1011,7 +1089,7 @@ long selftest_main(unsigned long *buf) {
     ok = b && b->e.phase == 30 && by(0) == b && b->e.sphere_count == 7 && b->hp_floor == (short)(gd_bp.move[MV_COPY]->f[2] * 50.0f)
          && b->tail && b->tail->boss == b && b->tail->spheres[16].r0 == 10.0f && b->demo && b->demo->boss == b && cam_mode == 2
          && demo_fov == 0x3333 && demo_set.kind == 1 && interaction == 1 && b->e.scale.x == 2.0f && stats0[4] == 10.0f;
-    check(4, ok && sph_live == 2 && lists == 2 && fades == 1 && bytes - before == 0xC44 + sizeof(GdDemo));
+    check(4, ok && sph_live == 2 && lists == 2 && fades == 1 && bytes - before == 0xC48 + sizeof(GdDemo));
 
     // démo d'entrée ; rien ne bouge pendant une chaîne de photons
     chain = 1;
@@ -1425,6 +1503,25 @@ long selftest_main(unsigned long *buf) {
     ext174_dragon_release_assets();
     ext174_dragon_release_assets();
     check(41, live == 0 && bad_free == 0 && make(0) == 0);
+    // deux consoles
+    difficulty = 0;
+    ext174_dragon_load_assets();
+    for (i = 0; i < 0x40; i++)
+        phase_seen[i] = 0;
+    net_run(1, 0, 0);
+    check(42, sent_n > 40 && state_n > 20 && sent_bad == 0 && phase_seen[43] > 0 && phase_seen[42] + phase_seen[41] > 0);
+    net_run(0, 0, 0);
+    check(43, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
+    net_run(0, 9, 0);
+    check(44, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
+    net_run(0, 5, 3000);                            // arrivé en plein combat
+    check(45, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
+    for (i = 2000, n = 0; i < NET_FRAMES - 200 && !(track[i].copies && track[i - 40].copies && track[i + 250].copies); i++)
+        ;
+    net_run(0, 5, i);                               // arrivé après la naissance d'une copie : elle est créée
+    check(46, i < NET_FRAMES - 200 && net_late > 0 && net_phase_bad == 0 && net_copies_bad == 0);
+    check(47, ext365_boss_net == 0 && clean());     // hors de l'arène : 6x19 reste au jeu
+    ext174_dragon_release_assets();
     return nres;
 }
 

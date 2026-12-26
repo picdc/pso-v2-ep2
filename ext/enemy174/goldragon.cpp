@@ -132,6 +132,17 @@ void entity_send_set_entry_cleared(void *e);                          // 8C09EA3
 // @sym 8C09EA34 entity_send_set_entry_cleared
 void quest_flag_set_or_send(long flag);                               // 8C177B24
 // @sym 8C177B24 quest_flag_set_or_send
+long is_online_game(void);                                            // 8C05BE44
+// @sym 8C05BE44 is_online_game
+long boss_is_floor_leader(void);                                      // 8C05BE74
+// @sym 8C05BE74 boss_is_floor_leader
+void enemy_send_state_6x0A(void *e, void *state);                     // 8C012E2C
+// @sym 8C012E2C enemy_send_state_6x0A
+void send_subcommand_immediate(void *cmd);                            // 8C036C30
+// @sym 8C036C30 send_subcommand_immediate
+extern void (*ext365_boss_net)(void *cmd);                            // zone190.cpp
+void TObjEneDD_ST_set_target_id(void *e, unsigned short id);          // 8C05C1F4
+// @sym 8C05C1F4 TObjEneDD_ST_set_target_id
 long boss_any_player_in_photon_chain(void);                           // 8C05BE80
 // @sym 8C05BE80 boss_any_player_in_photon_chain
 void LockOn_offer_object_as_target_wrap(void *e);                     // 8C05A464
@@ -363,6 +374,7 @@ static void hud_lock(long on) {                     // fenêtres et radar caché
 void ext174_dragon_load_assets(void) {
     long i;
     gd_boss = 0;
+    ext365_boss_net = 0;
     BinModel *m = gd_model = (BinModel *)syMalloc_wrap(0x440);
     if (m == 0)
         return;
@@ -395,6 +407,7 @@ void ext174_dragon_load_assets(void) {
 }
 
 void ext174_dragon_release_assets(void) {
+    ext365_boss_net = 0;                            // le module va être déchargé
     if (gd_model) {
         TBinModel_release(gd_model, 1);
         gd_model = 0;
@@ -416,6 +429,7 @@ static long to_angle(float x, float z) { return (long)(atan2f(x, z) * TO_ANGLE);
 static long is_copy(Gol *b) { return (b->boss_flags & GF_COPY) != 0; }
 static long first_half(Gol *b) { return b->stage < STAGE_SECOND; }
 static long iabs(long v) { return v < 0 ? -v : v; }
+static float absf(float v) { return v < 0.0f ? -v : v; }
 static void advance(Vec3f *p, const Vec3f *v, float k) { p->x += v->x * k; p->y += v->y * k; p->z += v->z * k; }
 
 enum { SL_INVINCIBLE = 97, SL_VULNERABLE, SL_SPHERES_ON, SL_SPHERES_OFF, SL_HIDE_TARGET, SL_SHOW_TARGET };
@@ -505,17 +519,93 @@ static void action_point(Gol *b, const Vec3f *p) { b->action.x = p->x; b->action
 static void take_point(Gol *b) { b->target_point.x = b->received.x; b->target_point.z = b->received.z; }
 static void take_pos(Gol *b) { b->e.pos.x = b->received.x; b->e.pos.z = b->received.z; }
 
-// GC : paquet 6xA8 (phase, rang du script, cible, point, élément). Le DC ne l'a pas : chaque console joue son boss.
-static void receive(Gol *b, long p) {
-    b->received = b->action;
+// GC : paquet 6xA8 (phase, rang du script, cible, point, élément), envoyé par le chef de l'étage. Phase 365 (docs/dc/563-gol-dragon-a-deux.md) :
+// le DC n'a pas 6xA8 ; 6x19 (Dark Falz, jamais dans la même arène) a 16 octets que le serveur relaie sans les lire. En plus du GC :
+// une graine de hasard (copies, barrage), la position et l'orientation, pour borner l'écart entre consoles.
+struct GolCmd {
+    unsigned char sub, words;
+    unsigned short id;
+    unsigned char phase, element, stage, seed;      // element : bits 0-3, cible : bits 4-7 (15 : aucune)
+    unsigned char point[3], pos[3];                 // x et z sur 12 bits, en quarts : jusqu'à 511, l'arène s'arrête vers 400
+    short angle;
+};
+#define NET_DRIFT 4.0f
+
+static long pack(float v) { return (long)((v < -511.0f ? -511.0f : v > 511.0f ? 511.0f : v) * 4.0f) & 0xFFF; }
+static void pack_xz(unsigned char *p, const Vec3f *v) {
+    long k = pack(v->x) | pack(v->z) << 12;
+    p[0] = (unsigned char)k;
+    p[1] = (unsigned char)(k >> 8);
+    p[2] = (unsigned char)(k >> 16);
+}
+static void unpack_xz(const unsigned char *p, Vec3f *v) {
+    long k = p[0] | p[1] << 8 | p[2] << 16;
+    v->x = (float)(((k & 0xFFF) ^ 0x800) - 0x800) / 4.0f;
+    v->z = (float)(((k >> 12) ^ 0x800) - 0x800) / 4.0f;
+}
+
+static long leads(void) { return !is_online_game() || boss_is_floor_leader(); }
+static float gol_rand(Gol *b) {
+    b->rnd = b->rnd * 1103515245 + 12345;
+    return (float)((b->rnd >> 16) & 0x7FFF) / 32768.0f;
+}
+static void apply(Gol *b, long p, long element, long seed) {
+    b->rnd = seed;
     gol_run_phase(b, p, 7);
-    b->element = &gd_elements[(long)(gd_rand() * 3.0f)];
+    b->element = &gd_elements[element];
     if (b->e.phase != p)
         TObjEnemy_set_phase(b, p);
 }
+static void transmit(Gol *b, long p) {              // chez le chef seulement (étapes 8 et 9)
+    long element = (long)(gd_rand() * 3.0f), seed = (long)(gd_rand() * 256.0f);
+    b->received = b->action;
+    if (is_online_game()) {
+        GolCmd c;
+        c.sub = 0x19;
+        c.words = sizeof(c) / 4;
+        c.id = b->e.entity_id;
+        c.phase = (unsigned char)p;
+        c.element = (unsigned char)(element | (b->target_id < 4 ? b->target_id : 15) << 4);
+        c.stage = (unsigned char)b->stage;
+        c.seed = (unsigned char)seed;
+        pack_xz(c.point, &b->action);
+        pack_xz(c.pos, &b->e.pos);
+        c.angle = (short)b->e.angle_y;
+        send_subcommand_immediate(&c);
+    }
+    apply(b, p, element, seed);
+}
 static void send(Gol *b, long p) {
     gol_run_phase(b, p, 6);
-    receive(b, p);
+    if (is_online_game())                           // le total des dégâts : celui qui arrive a un boss neuf, et son premier coup le soignerait
+        enemy_send_state_6x0A(b, 0);
+    transmit(b, p);
+}
+
+static Gol *copy_new(long i, float x, float z, long angle);
+static void net_receive(void *cmd) {
+    GolCmd *c = (GolCmd *)cmd;
+    if (gd_boss == 0)
+        return;
+    Gol *b = (Gol *)get_enemy_by_id(c->id);
+    long i = c->id - gd_boss->e.entity_id;
+    Vec3f at;
+    unpack_xz(c->pos, &at);
+    if (b == 0 && i > 0 && i <= GD_COPIES && c->phase != PH_VANISH && c->phase != PH_DEAD)
+        b = copy_new(i, at.x, at.z, c->angle);    // arrivé après la naissance de cette copie
+    if (b == 0 || b->e.o.vt != gd_vt || (b->boss_flags & GF_DEFEATED) || (c->element & 15) > 2)
+        return;
+    i = c->element >> 4;
+    TObjEneDD_ST_set_target_id(b, i == 15 ? 0xFFFF : i);
+    b->stage = c->stage;
+    unpack_xz(c->point, &b->action);
+    b->received = b->action;
+    b->e.angle_y = c->angle;
+    if (absf(b->e.pos.x - at.x) + absf(b->e.pos.z - at.z) > NET_DRIFT) {
+        b->e.pos.x = at.x;
+        b->e.pos.z = at.z;
+    }
+    apply(b, c->phase, c->element & 15, c->seed);
 }
 
 static void next_action(Gol *b) {
@@ -680,6 +770,7 @@ static Gol *gol_new(void *rec, long copy) {
     else {
         if (gd_boss == 0) {
             gd_boss = b;
+            ext365_boss_net = net_receive;
             for (i = 0; i < 0x40 / 4; i++)
                 gd_rec[i] = ((long *)rec)[i];
         }
@@ -746,8 +837,10 @@ static void *gol_dtor(Gol *b, short del) {
         gd_tail_delete(b->tail);
         b->tail = 0;
         entity_free_collision_spheres(b);
-        if (gd_boss == b)
+        if (gd_boss == b) {
             gd_boss = 0;
+            ext365_boss_net = 0;
+        }
         TMaterialFadeAlpha_dtor(&b->fade, -1);
         TObject_dtor(&b->child_root, -1);           // souffle et boules
         TObjEneDD_ST_dtor(b, 0);
@@ -757,30 +850,35 @@ static void *gol_dtor(Gol *b, short del) {
     return b;
 }
 
+static Gol *copy_new(long i, float x, float z, long angle) {
+    long rec[0x40 / 4];
+    short *s = (short *)rec;
+    for (long k = 0; k < 0x40 / 4; k++)
+        rec[k] = gd_rec[k];
+    s[0] += (short)i;                               // rang dans l'état de la carte
+    s[1] = 0;                                       // pas d'identifiant gardé
+    s[3] += (short)i;                               // identifiant
+    ((float *)rec)[4] = x;
+    ((float *)rec)[5] = gd_boss->e.pos.y;
+    ((float *)rec)[6] = z;
+    rec[8] = angle & 0xFFFF;
+    return gol_new(rec, 1);
+}
+
 // n copies réparties sur un cercle de 320 avec le boss, tournées vers le centre
 static void make_copies(long n) {
-    long i, a = (long)(gd_rand() * 65535.0f), step;
+    long i, a, step;
     Gol *b = gd_boss;
     if (b == 0 || n > GD_COPIES || n < 0)
         return;
+    a = (long)(gol_rand(b) * 65535.0f);
     step = 0x10000 / (n + 1);
     b->e.pos.x = njSin(a) * 320.0f;
     b->e.pos.z = njCos(a) * 320.0f;
     b->e.angle_y = (a + 0x8000) & 0xFFFF;
     for (i = 1; i <= n; i++) {
-        long rec[0x40 / 4];
-        short *s = (short *)rec;
-        for (long k = 0; k < 0x40 / 4; k++)
-            rec[k] = gd_rec[k];
         a += step;
-        s[0] += (short)i;                           // rang dans l'état de la carte
-        s[1] = 0;                                   // pas d'identifiant gardé
-        s[3] += (short)i;                           // identifiant
-        ((float *)rec)[4] = njSin(a) * 320.0f;
-        ((float *)rec)[5] = b->e.pos.y;
-        ((float *)rec)[6] = njCos(a) * 320.0f;
-        rec[8] = (a + 0x8000) & 0xFFFF;
-        gol_new(rec, 1);
+        copy_new(i, njSin(a) * 320.0f, njCos(a) * 320.0f, a + 0x8000);
     }
 }
 
@@ -855,8 +953,10 @@ static void gol_run_task(Gol *b) {
                 b->e.current_hp = b->hp_floor;      // le premier script ne va pas plus bas
             TObjEnemy_clear_damage_state(b);
         }
-        check(b);
-        gol_run_phase(b, b->e.phase, 8);
+        if (leads()) {
+            check(b);
+            gol_run_phase(b, b->e.phase, 8);
+        }
         gol_run_phase(b, b->e.phase, 0);
     }
     TObjEnemy_save_prev_phase(b);
@@ -915,12 +1015,14 @@ static void walk_aim(Gol *b) {                      // étape 8
     b->count++;
     if (b->count % 20 == 19) {
         aim_at(b, TObjEneDD_ST_check_target_visible(b));
-        receive(b, b->e.phase);
+        transmit(b, b->e.phase);
     }
 }
 static void ph_walk(Gol *b, long step) {
     switch (step) {
     case 0:
+        if (is_copy(b))
+            se_hold(b, SE_COPY);
         walk(b);
         break;
     case 4:
@@ -933,8 +1035,6 @@ static void ph_walk(Gol *b, long step) {
         take_point(b);
         break;
     case 8:
-        if (is_copy(b))
-            se_hold(b, SE_COPY);
         walk_aim(b);
         break;
     case 9: {
@@ -1624,12 +1724,12 @@ static void barrage_shot(Gol *b) {
     GdEnemy *t = b->shots & 1 ? 0 : get_player_by_id((b->shots >> 1) & 3);
     if (t && entity_is_alive(t)) {
         p = t->pos;
-        p.x += (gd_rand() - 0.5f) * 100.0f;
-        p.z += (gd_rand() - 0.5f) * 100.0f;
+        p.x += (gol_rand(b) - 0.5f) * 100.0f;
+        p.z += (gol_rand(b) - 0.5f) * 100.0f;
     } else {
-        p.x = (gd_rand() - 0.5f) * 700.0f;
+        p.x = (gol_rand(b) - 0.5f) * 700.0f;
         p.y = 0.0f;
-        p.z = (gd_rand() - 0.5f) * 700.0f;
+        p.z = (gol_rand(b) - 0.5f) * 700.0f;
     }
     gd_bullet_create(b, &p);
 }

@@ -367,6 +367,10 @@
         {
           "find": "    new TItemLoad(tl_06);\n",
           "replace": "    new TItemLoad(tl_06);\n    ext202_loot_check();\n"
+        },
+        {
+          "find": "    floor_items_respawn_for_area(area);\n",
+          "replace": "    floor_items_respawn_for_area(current_floor);\n"
         }
       ]
     },

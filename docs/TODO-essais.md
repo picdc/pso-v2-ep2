@@ -1109,3 +1109,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, hors ligne : Megid s'arrête au premier monstre ; elle traverse avec DARK BRIDGE ou une FOnewearl.
 - [ ] **Console**, HUmar : Shifta et Deband grisées dans la palette ; elles reviennent sur une image faite avec `--regle-off 43`.
 - [ ] **Console**, en ligne en Ultimate : presque plus d'invincibilité après un coup léger (règle 37).
+
+## Objets au sol et mag en épisode 2 (phase 440, doc 572)
+
+- [x] Agent, Flycast : objets posés, aller en ville et retour, joueur qui rejoint, ramassage ; hors ligne et à deux, deux épisodes.
+- [ ] **Console**, épisode 2 : poser un objet, aller en ville par un Telepipe, revenir, le reprendre.
+- [ ] **Console**, épisode 2, avec un mag qui réagit aux boss : son effet part parfois en entrant dans l'arène.

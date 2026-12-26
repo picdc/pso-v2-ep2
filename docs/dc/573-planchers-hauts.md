@@ -62,6 +62,12 @@ et en bas, et leur mort est certaine. « Chances forcées » : en mémoire, chaq
 - En tout, **22 loups tués en haut, aucun objet**. Cinq Chaos Sorcerer tués en haut : aucun objet non plus.
 - Premiers réglages : un tirage sur trois pouvait encore donner « rien », et le banc attendait trop peu dans une partie des essais.
 - Une seule des deux cartes de l'étage a servi : sur l'autre, le banc n'a fait sortir aucun monstre.
+- **Le test exact** : ce n'est pas « plancher à plus de 100 », mais « aucun sol sous le point (x, 100, z) », hauteur absolue. Un monstre sur une
+  plateforme haute lâche donc quand même quelque chose s'il y a un sol plus bas à sa verticale. Les 94 monstres ci-dessous sont un maximum :
+  aucun n'a de sol plus bas sous sa place de départ (calcul sur les cartes), mais un monstre qui a marché peut en avoir un.
+- **Adresses** : celles de ce doc viennent du DOL PAL (GPOP8P). Pour la version USA, le coordinateur indique : demande de butin 0x80105538,
+  pose sur le sol 0x80101DBC, `csnVecterUnder` 0x8007A544 (pas revérifié ici).
+- Source publique concordante, signalée par le coordinateur : https://github.com/zeroz41/pso-decomp. Faits seulement, aucun code copié.
 - Étendue : 94 monstres sont placés sur ces planchers, 22 à 37 sur environ 80 par carte. **Décision de l'utilisateur
   (2026-12-26) : on garde la règle du GC.** Le nombre qui la changerait (8C163510) reste à 100.
 

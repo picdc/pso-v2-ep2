@@ -3,12 +3,14 @@
 _2026-12-26. Étape 5 du doc [544](544-ep2-plusieurs-humains.md), premier boss. **Extension : 32 octets, il reste 25 472 octets. Un mot du jeu
 changé** (8C2F9160). Le reste est dans le module de l'arène, `ZONE174_CODE`. Aucun fichier de disque en plus, serveur inchangé._
 
+> **Pas d'image des phases 365 ou 366 pour jouer les boss à plusieurs** : le chef qui sort de l'arène et revient soigne le boss. Corrigé en phase 366b (doc [564](564-barba-ray-a-deux.md) §8).
+
 ## 1. Principe
 
 Avant, chaque console jouait son propre boss (doc [288](288-gol-dragon.md)). Maintenant le chef de l'étage choisit chaque action et l'envoie, comme pour
 le Dragon de l'épisode 1. L'autre console la joue. Les coups des joueurs passent déjà par le jeu (6x0A).
 
-- **Chef** : `boss_is_floor_leader`, relu à chaque image. S'il part, un autre joueur de l'arène prend la suite sans rien de spécial : il regarde les mêmes
+- **Chef** : `boss_is_floor_leader`, relu à chaque image (depuis la phase 366b, celui qui mène garde le rôle : doc 564 §8). S'il part, un autre joueur de l'arène prend la suite sans rien de spécial : il regarde les mêmes
   conditions de fin d'action sur son propre boss.
 - **Hors ligne** : la console est toujours chef, rien n'est envoyé.
 
@@ -20,7 +22,7 @@ Le GC utilise 6xA8, absent de la V2. Le paquet 6x12 du Dragon ne va pas : newser
 | Octets | Contenu | Dans le 6xA8 du GC |
 |---|---|---|
 | 4 | phase | oui |
-| 5 | élément (feu, glace, foudre), cible | oui |
+| 5 | élément (feu, glace, foudre), numéro du chef (phase 366b), cible | sauf le chef |
 | 6 | rang dans le script | oui |
 | 7 | graine de hasard : place des copies, tirs du barrage | non |
 | 8 à 10 | point visé, 12 bits par axe | oui |

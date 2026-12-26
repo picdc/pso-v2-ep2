@@ -7,7 +7,7 @@
 // notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : la vraie arène, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 47
+// @cases 50
 // @flags -O4
 #include "include/enemy174.h"
 #include "include/goldragon.h"
@@ -667,7 +667,8 @@ long boss_any_player_in_photon_chain(void) { return chain; }
 // phase 365 : deux consoles. Le chef enregistre ses paquets, l'autre les reçoit plus tard.
 static long online, chief, sent_n, sent_bad;
 static struct { long at; long w[4]; } sent[1024];
-static long clock_net;
+static long clock_net, both;
+long local_slot, current_floor;
 long is_online_game(void) { return online; }
 long boss_is_floor_leader(void) { return chief; }
 void send_subcommand_immediate(void *c) {
@@ -686,7 +687,7 @@ extern void (*ext365_boss_net)(void *cmd);
 void LockOn_offer_object_as_target_wrap(void *e) { locks++; }
 long radar_add_marker_scaled(Vec3f *p, long c, short k, short f, float s) { markers++; return 0; }
 void vec3_scale_distance_from_camera(Vec3f *p, Vec3f *out, float k) { *out = *p; }
-GdEnemy *get_player_by_id(long id) { return id == 0 ? &player : 0; }
+GdEnemy *get_player_by_id(long id) { return id == 0 || (id == 1 && both) ? &player : 0; }
 static void struck(AttackDesc174 *d, Vec3f *p, void *e) {
     strike_type = (float)d->type;
     strike_power = d->power;
@@ -990,16 +991,20 @@ static long fight(long d, long half, long kill, long dead_player) {
 #define NET_FRAMES 9000
 static struct { short phase, copies, x, z, stage; } track[NET_FRAMES];
 static long net_phase_bad, net_copies_bad, net_worst, net_late;
-static void net_run(long role, long lag, long from) {
+static long net_mine;
+static void net_run(long role, long lag, long from, long slot) {
     long i, k, next = 0, same = 0;
     Gol *b = make(0);
     demo0.flags = 1;
     online = 1;
-    chief = role;
+    local_slot = slot;
+    chief = role || slot == 0;                      // le jeu désigne le numéro 0, même s'il vient d'arriver
+    both = !role;
     if (role)
         sent_n = 0;
+    long s0 = sent_n;
     net_phase_bad = net_copies_bad = net_worst = net_late = 0;
-    while (sent_n && !role && next < sent_n && sent[next].at < from)
+    while (!role && next < s0 && sent[next].at < from)
         next++;
     for (i = from; i < NET_FRAMES; i++) {
         long t = i - (role ? 0 : lag);
@@ -1007,9 +1012,9 @@ static void net_run(long role, long lag, long from) {
         clock = i;
         player.pos.x = 200.0f * njSin(i * 37);
         player.pos.z = 200.0f * njCos(i * 53);
-        while (!role && next < sent_n && sent[next].at <= t)
+        while (!role && next < s0 && sent[next].at <= t)
             ext365_boss_net(sent[next++].w);
-        if (t == 1500)
+        if (t == 1500 || (from > 1500 && i == from + 20))     // l'arrivant les reçoit pendant sa démo d'entrée
             b->e.current_hp = b->hp_floor;
         if (t >= 1500 && t % 700 == 699)            // les coups passent par un autre paquet : les mêmes morts des deux côtés
             for (k = 1; k < 6; k++)
@@ -1037,7 +1042,10 @@ static void net_run(long role, long lag, long from) {
                 net_worst = d;
         }
     }
-    online = 0;
+    online = both = 0;
+    net_mine = sent_n - s0;
+    if (!role)
+        sent_n = s0;
     destroy(b);
     for (k = 1; k < 6; k++)
         if (by(k))
@@ -1508,19 +1516,41 @@ long selftest_main(unsigned long *buf) {
     ext174_dragon_load_assets();
     for (i = 0; i < 0x40; i++)
         phase_seen[i] = 0;
-    net_run(1, 0, 0);
+    net_run(1, 0, 0, 0);
     check(42, sent_n > 40 && state_n > 20 && sent_bad == 0 && phase_seen[43] > 0 && phase_seen[42] + phase_seen[41] > 0);
-    net_run(0, 0, 0);
+    net_run(0, 0, 0, 1);
     check(43, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
-    net_run(0, 9, 0);
+    net_run(0, 9, 0, 1);
     check(44, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
-    net_run(0, 5, 3000);                            // arrivé en plein combat
+    net_run(0, 5, 3000, 1);                            // arrivé en plein combat
     check(45, net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6);
     for (i = 2000, n = 0; i < NET_FRAMES - 200 && !(track[i].copies && track[i - 40].copies && track[i + 250].copies); i++)
         ;
-    net_run(0, 5, i);                               // arrivé après la naissance d'une copie : elle est créée
+    net_run(0, 5, i, 1);                               // arrivé après la naissance d'une copie : elle est créée
     check(46, i < NET_FRAMES - 200 && net_late > 0 && net_phase_bad == 0 && net_copies_bad == 0);
     check(47, ext365_boss_net == 0 && clean());     // hors de l'arène : 6x19 reste au jeu
+    // le numéro 0 revient dans le combat que mène le numéro 1 : il le suit, avec son boss neuf (phase 366b)
+    net_run(1, 0, 0, 1);
+    check(48, sent_n > 40 && sent_bad == 0);
+    net_run(0, 5, 3000, 0);
+    check(49, net_mine == 0 && net_phase_bad == 0 && net_copies_bad == 0 && net_worst < 6 && clean());
+    // le chef se signale toutes les 150 images : un seul rappel, et celui qui revient ne commence pas son propre combat
+    for (n = -1, i = 0; i < sent_n; i++)
+        if (((unsigned char *)sent[i].w)[4] == 0xFF)
+            n = i;
+    online = both = chief = 1;
+    local_slot = 0;
+    b = make(0);
+    demo0.flags = 1;
+    if (n >= 0)
+        ext365_boss_net(sent[n].w);
+    long s0 = sent_n;
+    for (i = 0; i < 1500; i++)
+        frame();
+    check(50, n >= 0 && sent_n == s0 && b->e.phase == 30);
+    online = both = 0;
+    destroy(b);
+    drain();
     ext174_dragon_release_assets();
     return nres;
 }

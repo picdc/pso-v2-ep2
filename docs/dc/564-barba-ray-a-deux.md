@@ -7,6 +7,8 @@ le module de l'arène, `ZONE173_CODE`. Un fichier de carte change (§3). Version
 > la nouvelle image, ni l'inverse : les identifiants du Gol Dragon seraient décalés de 28. À refaire avec `newserv_export.py --maps`,
 > à contrôler avec `newserv_export.py --verifier DOSSIER`.
 
+> **Pas d'image des phases 365 ou 366 pour jouer les boss à plusieurs** : le chef qui sort de l'arène et revient soigne le boss. Corrigé en phase 366b (§8).
+
 ## 1. Principe
 
 Comme le Gol Dragon (doc [563](563-gol-dragon-a-deux.md)) : le chef de l'étage choisit chaque action et l'envoie en **6x19**, l'autre la joue. Le relais
@@ -31,7 +33,7 @@ Ce qui change avec ce boss :
 | 7 | graine de hasard : point visé sans joueur vivant | non |
 | 8 à 11 | points du corps, de la carapace | non |
 | 12, 13 | articulations brisées, tentacules rentrées, carapace brisée, rappel, motif des balles | non |
-| 14, 15 | une articulation par envoi : numéro, points en seizièmes | non |
+| 14, 15 | une articulation par envoi : numéro, points en seizièmes ; numéro du chef (phase 366b) | non |
 
 ## 3. La fiche du boss : 47 enfants
 
@@ -103,3 +105,55 @@ Règle du doc [542](542-charge-memoire.md) : creux d'au moins 64 Ko, plus grand 
 - La fluidité et les délais d'un vrai modem ; la console.
 - Ultimate à deux ; la mémoire dans l'arène avec l'équipe la plus lourde ; trois et quatre joueurs (étape 6).
 - Une arrivée pendant la rotation du tunnel : l'arrivant ne voit pas le tunnel tourner avant la charge suivante (lu dans le code).
+
+## 8. Le chef qui revient (phase 366b)
+
+**Défaut des phases 365 et 366.** `boss_is_floor_leader` donne le rôle au chef de la partie dès qu'il est à l'étage. S'il sort en plein combat puis
+revient, son boss est neuf, et c'est lui qui mène. Mesuré avec l'image de la phase 366 :
+
+| Boss | Points avant | Points après son retour |
+|---|---:|---:|
+| Barba Ray (corps) | 2 442 | 3 200, le plein |
+| Gol Dragon | 3 313 | 4 905, et une copie figée chez l'un |
+
+Les essais des deux phases ne faisaient revenir que l'autre joueur.
+
+**Règle** (`include/chief.h`, le même fichier pour chaque boss) :
+
+- Celui qui mène garde le rôle tant qu'il est dans l'arène. Le jeu ne choisit que s'il n'y a personne.
+- Chaque paquet porte le numéro du chef. Si deux consoles se croient chef, le plus petit numéro reste.
+- Pendant la démo d'entrée, une console ne prend pas le rôle.
+
+**Second défaut, trouvé en essayant la règle.** Le Gol Dragon recevait les points du combat pendant sa démo d'entrée. Il se croyait à la moitié, coupait
+sa démo et lançait son propre script, avant tout paquet du chef. Maintenant, ni palier ni mort pendant la démo. Et le chef se signale toutes les
+150 images : une action peut durer plus longtemps que la démo. Barba Ray le faisait déjà.
+
+**Essais en jeu** (attaque 1300 sauf mention ; points du boss et des copies relevés sur les deux consoles toutes les 300 images) :
+
+| Boss | Cas | Actions comparées | Écarts d'action | Points : écart au plus | Écart qui dure |
+|---|---|---:|---|---:|---|
+| Barba Ray | le chef sort et revient | 24 | aucun | 109 | non |
+| Barba Ray | le chef sort sans revenir | 28 | aucun | 0 | non |
+| Barba Ray | les deux sortent et reviennent | 77 | aucun | 109 | non |
+| Barba Ray | B meurt, ranimé, revient du Labo | 22 | aucun | 0 | non |
+| Barba Ray | entrée ensemble (6000) | 26 | aucun | 0 | non |
+| Barba Ray | B entre en plein combat | 23 | aucun | 109 | non |
+| Gol Dragon | le chef sort et revient | 17 | aucun | 222 | non |
+| Gol Dragon | le chef sort sans revenir | 13 | aucun | 33 | non |
+| Gol Dragon | les deux sortent et reviennent | 42 | aucun | 31 | non |
+| Gol Dragon | entrée ensemble | 39 | aucun | 1 | non |
+| Gol Dragon | B entre en plein combat | 10 | aucun | 2 | non |
+| Gol Dragon | le chef s'éteint | 13 | aucun | 123 | non |
+
+- Boss vaincu dans tous les cas. « Error » ou « Ignored error » au serveur : 0. Gol Dragon seul, hors ligne, en Ultimate : vaincu.
+- Le chef qui sort et revient : points rendus au boss chez celui qui est resté, au plus 108 (Barba Ray : la valeur d'un coup, recalée ensuite) et 0 (Gol Dragon).
+- Au retour, le Gol Dragon affiche chez l'arrivant 222 points de trop pendant quelques secondes : il est neuf, donc bloqué à son palier (3 540). L'autre
+  console ne change pas, et la première action reçue recale tout.
+- Quand les deux sortent, l'arène est vide : le combat recommence au plein, comme prévu.
+- Les essais du Barba Ray ont tourné sur l'avant-dernière image ; son module est le même à l'octet près dans la dernière.
+- Pas remesuré : la mémoire (aucun module résident ne change, la marge est la même).
+
+Hors jeu : cas 49 et 50 des deux programmes d'essai, où le numéro 0 revient dans le combat du numéro 1. Remettre l'ancienne règle les fait échouer
+(mutations de `test_enemy173.py` et `test_enemy174.py`). `test_chef` vérifie que les fichiers `chief.h` sont identiques.
+
+Le format des paquets change : deux consoles doivent avoir la même image. Les cartes du serveur de la phase 366 restent valables.

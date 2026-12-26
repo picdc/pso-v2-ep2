@@ -1,9 +1,9 @@
 """Phase 365 (docs/dc/563) : le Gol Dragon à deux consoles en ligne.
 
-  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/gol365.py IMAGE.gdi NOM [--cas ensemble|tard|part|eteint|rejoint|seul] [--atp 1300] [--coeurs 4-5,6-7]
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/gol365.py IMAGE.gdi NOM [--cas ensemble|tard|part|eteint|rejoint|revient|deux|seul] [--atp 1300] [--coeurs 4-5,6-7]
 
 ensemble : A et B entrent en même temps. tard : B entre dans la seconde moitié du combat. part : A, le chef, rentre en ville dans la
-seconde moitié ; B finit seul. eteint : A s'éteint sans prévenir. rejoint : B
+seconde moitié ; B finit seul. revient : il rentre ensuite dans l'arène. deux : les deux sortent, puis reviennent. eteint : A s'éteint sans prévenir. rejoint : B
 n'entre dans la partie elle-même qu'à ce moment. seul : hors ligne, une console. Chaque console frappe le dragon le plus proche du sol et note, image par image, les actions de chaque dragon
 (identifiant, rang du script, phase). Les deux suites doivent être les mêmes ; les places sont comparées au début de chaque action."""
 import argparse
@@ -130,14 +130,33 @@ def comparer(sa, sb):
 
 
 def juger(cas, r, sa, sb):
-    """part, eteint : le début commun. tard, rejoint : la fin commune, pour le boss lui-même."""
+    """part, eteint : le début commun. tard, rejoint, revient : la fin commune, pour le boss lui-même."""
+    if cas == "deux":                                                # les deux boss sont neufs : le combat recommence
+        i, k = ([k for k in range(1, len(s)) if s[k][1] == 0 and s[k][3] == INTRO] for s in (sa, sb))
+        return comparer(sa[i[-1]:], sb[k[-1]:]) if i and k else (0, "pas de nouvelle démo d'entrée", 0, None, [])
+    if cas == "revient":                                             # A, le chef de la partie, a un boss neuf : c'est B qui sait
+        i = [k for k in range(1, len(sa)) if sa[k][1] == 0 and sa[k][3] == INTRO]
+        if not i:
+            return 0, "A n'a pas revu la démo d'entrée", 0, None, []
+        return juger("tard", r, sb, sa[i[-1]:])
     if cas in ("part", "eteint"):
         return comparer(sa, sb[:r.get("avant", [0, 0])[1]])
     if cas in ("tard", "rejoint"):
         u, v = ([x for x in s if x[1] == 0 and x[3] not in HORS] for s in (sa, sb))
-        x = [comparer(u[-k:], v) for k in range(len(v), len(v) + 4)]        # A peut avoir vu quelques actions brèves de plus
+        x = [comparer(u[-k:] if k else [], v) for k in range(len(v), len(v) + 4)]        # A peut avoir vu quelques actions brèves de plus
         return next((y for y in x if y[1] is None), x[0])
     return comparer(sa, sb)
+
+
+def mi_combat(sa):
+    """Le boss a commencé son second script (gryphon367.py : ses points sont passés sous la moitié)."""
+    return max((y[2] for y in sa if y[1] == 0), default=0) >= SECONDE + 4
+
+
+def ecart_pv(a, b):
+    """Plus grand écart de points entre les deux consoles, boss et copies ; -1 si l'une a un dragon de plus."""
+    a, b = ({k: x[1:3] for k, x in y.items() if k != "e"} for y in (a, b))
+    return -1 if set(a) != set(b) else max((abs(max(0, u) - max(0, v)) for k in a for u, v in zip(a[k], b[k])), default=0)
 
 
 def jouer(o):
@@ -154,20 +173,23 @@ def jouer(o):
                 multi.rejoindre(b)
             ps = [a, b] if o.cas not in ("tard", "rejoint") else [a]
             list(t.map(lambda p: enligne.aller(p, ARENE, 0), ps))
-            etape, vide, tas = 0, 0, []
+            etape, vide, ecarts = 0, 0, []
+            r["ecarts_pv"] = ecarts
             for n in range(o.tours):
                 x = list(t.map(lambda p: tranche(p, 300), ps))
                 for p, y in zip(ps, x):
                     (sa if p is a else sb).extend(y)
                 d = [dragons(p) for p in ps]
+                if len(d) == 2:
+                    ecarts.append(ecart_pv(*d))
                 print(f"  {n:3}", d, flush=True)
-                rang = max((y[2] for y in sa if y[1] == 0), default=0)
-                if n in (1, 6, 9, 14) or etape == 0 and o.cas not in ("ensemble", "meurt") and rang >= SECONDE + 4:
+                moitie = mi_combat(sa)
+                if n in (1, 6, 9, 14) or etape == 0 and o.cas not in ("ensemble", "meurt") and moitie:
                     for p in ps:
                         p.photo(f"tour-{n}")
-                if etape == 0 and rang >= SECONDE + 4 and o.cas not in ("ensemble", "meurt"):
+                if etape == 0 and moitie and o.cas not in ("ensemble", "meurt"):
                     etape = 1
-                    print("  ", {"tard": "B entre", "rejoint": "B rejoint la partie", "part": "A rentre en ville", "eteint": "A s'éteint"}[o.cas], flush=True)
+                    print("  ", {"tard": "B entre", "rejoint": "B rejoint la partie", "part": "A rentre en ville", "revient": "A rentre en ville", "deux": "A et B rentrent en ville", "eteint": "A s'éteint"}[o.cas], flush=True)
                     if o.cas == "tard":
                         with ThreadPoolExecutor(1) as u:             # A se bat pendant que B charge
                             f = u.submit(tranche, a, 900)
@@ -192,6 +214,11 @@ def jouer(o):
                                 fin.set()
                             sa.extend(f.result())
                         ps = [a, b]
+                    elif o.cas == "deux":
+                        list(t.map(lambda p: enligne.aller(p, 0, 0), ps))
+                        list(t.map(lambda p: p.images(300), ps))
+                        list(t.map(lambda p: enligne.aller(p, ARENE, 0), ps))
+                        print("   A et B revenus dans l'arène", [dragons(p) for p in ps], flush=True)
                     elif o.cas == "eteint":
                         r["avant"] = [len(sa), len(sb)]
                         a.p.kill()
@@ -199,11 +226,25 @@ def jouer(o):
                         ps = [b]
                     else:
                         r["avant"] = [len(sa), len(sb)]
+                        fin = threading.Event()
+
+                        def seul_un_temps():                         # B note tout pendant le trajet de A
+                            y = tranche(b, 900)
+                            while o.cas == "revient" and not fin.is_set():
+                                y += tranche(b, 120, False)
+                            return y
                         with ThreadPoolExecutor(1) as u:
-                            f = u.submit(tranche, b, 900)
-                            enligne.aller(a, 0, 0)
+                            f = u.submit(seul_un_temps)
+                            try:
+                                enligne.aller(a, 0, 0)
+                                if o.cas == "revient":
+                                    a.images(300)
+                                    enligne.aller(a, ARENE, 0)
+                                    print("   A revenu dans l'arène", flush=True)
+                            finally:
+                                fin.set()
                             sb.extend(f.result())
-                        ps = [b]
+                        ps = [a, b] if o.cas == "revient" else [b]
                 vide = vide + 1 if not any(d) else 0
                 if n > 1 and vide >= 2:
                     break
@@ -228,8 +269,11 @@ def jouer(o):
     r["soins"] = [max((y[4] - x[4] for x, y in zip(u, u[1:])), default=0) for u in ([x for x in s if x[1] == 0 and x[3] != INTRO] for s in (sa, sb))]
     print("comparaison", r.get("comparaison"))
     print("PV rendus au boss, au plus", r["soins"])
+    e = r["ecarts_pv"]                                               # relevés à quelques images près : seul un écart qui dure compte
+    r["pv_faux"] = [k for k in range(2, len(e)) if all(x < 0 or x > 600 for x in e[k - 2:k + 1])]
+    print("écart de PV entre consoles, au plus", max(e, default=0), "; écarts qui durent, aux tours", r["pv_faux"])
     print(*r["serveur"][:10], sep="\n")
-    ok = "panne" not in r and r["fini"] and not r["serveur"] and all(r["drapeau"]) and r["comparaison"][1] is None and max(r["soins"]) < 250
+    ok = "panne" not in r and r["fini"] and not r["serveur"] and all(r["drapeau"]) and r["comparaison"][1] is None and not r["pv_faux"] and (o.cas == "deux" or max(r["soins"]) < 250)
     print("RÉUSSI" if ok else "RATÉ", o.cas, "tours", r.get("tours"), "drapeau", r.get("drapeau"))
     return not ok
 
@@ -268,7 +312,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gdi")
     ap.add_argument("nom")
-    ap.add_argument("--cas", choices=("ensemble", "tard", "part", "eteint", "rejoint", "meurt", "seul"), default="ensemble")
+    ap.add_argument("--cas", choices=("ensemble", "tard", "part", "eteint", "rejoint", "revient", "deux", "meurt", "seul"), default="ensemble")
     ap.add_argument("--atp", type=int, default=1300)
     ap.add_argument("--tours", type=int, default=90)
     ap.add_argument("--coeurs", default="4-5,6-7")

@@ -122,9 +122,7 @@ void TObjEneDD_ST_clear_target(void *e);                              // 8C05C28
 // @sym 8C05C284 TObjEneDD_ST_clear_target
 void TObjEneDD_ST_set_target_id(void *e, unsigned long id);           // 8C05C1F4
 // @sym 8C05C1F4 TObjEneDD_ST_set_target_id
-long is_online_game(void);                                            // 8C05BE44
 // @sym 8C05BE44 is_online_game
-long boss_is_floor_leader(void);                                      // 8C05BE74
 // @sym 8C05BE74 boss_is_floor_leader
 void send_subcommand_immediate(void *cmd);                            // 8C036C30
 // @sym 8C036C30 send_subcommand_immediate
@@ -151,6 +149,9 @@ void vec3_scale_distance_from_camera(Vec3f *p, Vec3f *out, float k);  // 8C05BE8
 // @sym 8C05BE8C vec3_scale_distance_from_camera
 BrEnemy *get_player_by_id(long id);                                   // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
+// @sym 8C428D48 local_slot
+// @sym 8C45C904 current_floor
+#include "include/chief.h"
 void attack_probe_strike_at_point_listed(void *e, Vec3f *p, AttackDesc173 *d, void *list);// 8C05B694
 // @sym 8C05B694 attack_probe_strike_at_point_listed
 void attack_probe_strike2_at_point(void *e, Vec3f *p, AttackDesc173 *d);// 8C05B840
@@ -463,7 +464,7 @@ struct BarbaCmd {                                   // 6x19, 16 octets
     unsigned short id;
     unsigned char phase, rank, who, seed;           // who : couloir | cible << 4 (15 : aucune)
     unsigned short body, shell, bits;               // points restants ; bits 0-9 : articulations brisées
-    unsigned char joint, durability;                // une articulation par envoi, en seizièmes
+    unsigned char joint, durability;                // une articulation par envoi, en seizièmes ; numéro du chef << 4
 };
 #define BC_SHRINK 0x400                             // tentacules rentrées
 #define BC_SHELL 0x800                              // carapace brisée
@@ -471,7 +472,6 @@ struct BarbaCmd {                                   // 6x19, 16 octets
 #define BC_PADS 13                                  // bits 13-14 : pad_variant
 #define RESEND 150
 
-static long leads(void) { return !is_online_game() || boss_is_floor_leader(); }
 static float net_rand(Barba *b) {
     b->rnd = b->rnd * 1103515245 + 12345;
     return (float)((b->rnd >> 16) & 0x7FFF) / 32768.0f;
@@ -502,8 +502,9 @@ static void transmit(Barba *b, long p, long bits) {
     c.bits = (unsigned short)(bits | b->pad_variant << BC_PADS);
     if (++b->joint_sent >= BR_JOINTS)
         b->joint_sent = 0;
-    c.joint = (unsigned char)b->joint_sent;
-    c.durability = (unsigned char)(b->joints[c.joint] ? (b->joints[c.joint]->durability + 15) >> 4 : 0);
+    BrJoint *j = b->joints[b->joint_sent];
+    c.joint = (unsigned char)(b->joint_sent | local_slot << 4);
+    c.durability = (unsigned char)(j ? (j->durability + 15) >> 4 : 0);
     send_subcommand_immediate(&c);
 }
 static void set_phase(Barba *b, long p) {
@@ -518,7 +519,7 @@ static void net_receive(void *cmd) {
     BarbaCmd *c = (BarbaCmd *)cmd;
     Barba *b = br_boss;
     long i;
-    if (b == 0 || c->id != b->e.entity_id || (b->boss_flags & BF_DEFEATED) || c->joint >= BR_JOINTS)
+    if (b == 0 || c->id != b->e.entity_id || (b->boss_flags & BF_DEFEATED) || (c->joint & 15) >= BR_JOINTS || !chief_heard(c->joint >> 4))
         return;
     b->body = c->body;                              // les coups voyagent un par un (6x0A) : les points se recalent ici
     b->shell = c->shell;
@@ -527,7 +528,7 @@ static void net_receive(void *cmd) {
     for (i = 0; i < BR_JOINTS; i++)
         if ((c->bits >> i & 1) && b->joints[i] && !b->joints[i]->broken)
             br_joint_break(b->joints[i]);
-    BrJoint *j = b->joints[c->joint];
+    BrJoint *j = b->joints[c->joint & 15];
     if (j && !j->broken && c->durability)
         j->durability = c->durability << 4;
     if ((c->bits & BC_REPEAT) && b->e.phase != PH_INTRO)
@@ -704,6 +705,7 @@ void *ext173_barba_create(void *rec) {
     e->o.size = sizeof(Barba);
     if (br_boss == 0) {
         br_boss = b;
+        chief_slot = -1;
         ext365_boss_net = net_receive;
     }
     TObjEnemy_call_init_from_enemy_entry(b, rec);
@@ -897,7 +899,7 @@ static void barba_run_task(Barba *b) {
             barba_on_hit(b);
         barba_run_phase(b, b->e.phase, 8);
         barba_run_phase(b, b->e.phase, 0);
-        if (++b->resend >= RESEND && b->e.phase != PH_INTRO && leads())
+        if (b->e.phase != PH_INTRO && leads() && ++b->resend >= RESEND)
             transmit(b, b->e.phase, BC_REPEAT);
         follow_sounds(b);
     }

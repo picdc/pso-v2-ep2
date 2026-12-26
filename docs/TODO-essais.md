@@ -232,12 +232,15 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
 ## Barba Ray à deux en ligne (phase 366, doc 564)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, joueur tué, ranimé, revenu.
+- [x] Agent, phase 366b : le chef sort et revient, les deux sortent et reviennent ; le boss n'est pas soigné.
+- [ ] **Pas d'image des phases 365 ou 366** pour les boss à plusieurs : prendre celle de la phase 366b ou une plus récente.
 - [ ] **Serveur** : refaire ses cartes de l'épisode 2 depuis la nouvelle image (`newserv_export.py --maps`), puis `--verifier`.
 - [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques et les mêmes écrevisses ?
 
 ## Gol Dragon à deux en ligne (phase 365, doc 563)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, combat seul.
+- [x] Agent, phase 366b : le chef sort et revient, les deux sortent et reviennent ; le boss n'est pas soigné.
 - [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques et la même copie ?
 - [ ] **Console**, à deux en Ultimate, où il a deux copies.
 

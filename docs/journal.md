@@ -2068,6 +2068,7 @@ Doc : `docs/dc/563-gol-dragon-a-deux.md`. Extension : 32 octets, reste 25 472 ; 
 - Le chef de l'étage envoie chaque action du boss et de ses copies dans le paquet 6x19, que le serveur relaie déjà.
 - Six cas à deux, 0 écart d'action, 0 erreur au serveur : entrée ensemble, arrivée en plein combat, chef qui part ou s'éteint.
 - Défaut trouvé et corrigé : l'arrivant soignait le boss de ses dégâts passés.
+- **Défaut trouvé en phase 366b** : le chef qui sort et revient soigne le boss. Pas d'image de cette phase pour les boss à plusieurs.
 
 ## Phase 366 — Barba Ray à deux en ligne (2026-12-26)
 
@@ -2076,3 +2077,12 @@ Doc : `docs/dc/564-barba-ray-a-deux.md`. Extension : 0 octet, reste 25 472. **Ca
 - Sept cas à deux, 0 écart, 0 erreur au serveur, dont un joueur tué, ranimé, tué encore et revenu du Labo.
 - La fiche du boss réserve 47 enfants au lieu de 19, comme au GC. Les identifiants du Gol Dragon montent de 28.
 - `newserv_export.py --verifier` contrôle que l'image et les cartes du serveur vont ensemble.
+- **Défaut trouvé en phase 366b** : le chef qui sort et revient soigne le boss. Pas d'image de cette phase pour les boss à plusieurs.
+
+## Phase 366b — Le chef qui revient dans l'arène (2026-12-26)
+
+Doc : `docs/dc/564-barba-ray-a-deux.md` §8. Extension : 0 octet, reste 25 472. Serveur et cartes inchangés.
+- Barba Ray et Gol Dragon : le chef de la partie qui sortait puis revenait soignait le boss chez les deux joueurs.
+- Celui qui mène garde maintenant le rôle tant qu'il est dans l'arène ; chaque paquet porte son numéro.
+- Gol Dragon : l'arrivant ne lance plus son propre combat pendant sa démo d'entrée.
+- Douze cas à deux, 0 écart d'action, 0 erreur au serveur ; points du boss et des copies relevés sur les deux consoles. Suite : 1337 essais, 0 échec.

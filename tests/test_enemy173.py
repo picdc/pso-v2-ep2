@@ -64,6 +64,7 @@ class Essais(unittest.TestCase):
                 ("crawfish.cpp", "        c->victims |= 1 << i;\n", ""),
                 ("crawfish.cpp", "        taken[n] = 1;", "        taken[n] = 0;"),
                 ("barba.cpp", "static void set_phase(Barba *b, long p) {\n    if (!leads())\n        return;\n", "static void set_phase(Barba *b, long p) {\n"),
+                ("include/chief.h", "    if (chief_slot < 0 || !chief_here(chief_slot))\n", ""),       # phase 366b : le chef revient
                 ("barba.cpp", "    b->body = c->body; ", "    "),
                 ("barba.cpp", "    b->param = script()[c->rank].param;\n", ""),
                 ("barba.cpp", "            br_joint_break(b->joints[i]);\n", "            ;\n"),
@@ -87,7 +88,7 @@ class Essais(unittest.TestCase):
         self.assertEqual(e["hooks"], [])
         for n in ("_ext173_barba_create", "_ext173_barba_load_assets", "_ext173_barba_release_assets"):
             self.assertIn(n, e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0xD800)
+        self.assertLess(len(e["payload"]) + e["bss"], 0xDC00)
 
 
 class Donnees(unittest.TestCase):

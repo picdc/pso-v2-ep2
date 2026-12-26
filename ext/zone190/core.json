@@ -182,6 +182,116 @@
       "expect": "8C1A9EF0",
       "target": "ext190_lobby_return",
       "comment": "lobby_enter_from_game : retour au salon (phase 196)"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC58",
+      "expect": "D01FD41E",
+      "value": "400BD021",
+      "comment": "send_item_states_6x6D : instantané des objets au sol dans le bloc d'envoi, plus de second bloc de 32 Ko (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC5C",
+      "expect": "0009400B",
+      "value": "6D0364B3"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC60",
+      "expect": "2AA86A03",
+      "value": "3AD8DA1C"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC64",
+      "expect": "D61B891D",
+      "value": "66D33ABC"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC68",
+      "expect": "D01C64A3",
+      "value": "D01C65B3"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC6C",
+      "expect": "E500400B",
+      "value": "70807080"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC70",
+      "expect": "400BD01B",
+      "value": "400B70FC"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC74",
+      "expect": "6D0364A3",
+      "value": "000964A3"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC84",
+      "expect": "D019890A",
+      "value": "D019891B",
+      "comment": "send_item_states_6x6D : tas plein, rien n'est envoyé au lieu d'une taille au hasard (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C01AC9C",
+      "expect": "400BD015",
+      "value": "00090009",
+      "comment": "send_item_states_6x6D : plus de second bloc à rendre (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C01ACA0",
+      "expect": "E06D64A3",
+      "value": "E06D0009"
+    },
+    {
+      "kind": "word",
+      "at": "8C02F1D8",
+      "expect": "D426893E",
+      "value": "6493893E",
+      "comment": "send_pso_data_long2 : tampon de la taille du message, n + 4, au lieu de 0x8004 (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C02F1E0",
+      "expect": "6D030009",
+      "value": "6D037404"
+    },
+    {
+      "kind": "word",
+      "at": "8C09CE88",
+      "expect": "00020000",
+      "value": "0000E000",
+      "comment": "demo_record_buffer_init : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C09CEDC",
+      "expect": "00020000",
+      "value": "0000E000",
+      "comment": "demo_record_start : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C09CF24",
+      "expect": "00020000",
+      "value": "0000E000",
+      "comment": "demo_record_packet : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+    },
+    {
+      "kind": "word",
+      "at": "8C09CF7C",
+      "expect": "00020000",
+      "value": "0000E000",
+      "comment": "demo_replay_packets : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
     }
   ]
 }

@@ -35,8 +35,9 @@ Comparaison fiche par fiche de l'image 344 et des placements hors ligne du GC, e
 | Temple (4), Vaisseau (4) | identiques | **identiques** |
 | Fonds marins (4) | mêmes ennemis, hauteur de quelques Sinow Zoa changée | **différents** : 228 à 265 sur DC, 184 à 213 au serveur |
 
-- **Fonds marins.** Le type 0xE0 sert à deux monstres : Epsilon (4 enfants) et Sinow Zoa (aucun). La table de création du DC n'a qu'une ligne :
-  elle réserve 4 enfants à chaque Sinow Zoa. Toutes nos consoles font pareil, seul le serveur compte autrement. À corriger d'un côté ou de l'autre.
+- **Fonds marins : corrigé en phase 363** (doc [561](561-fonds-marins-libre-a-deux.md)). Mesuré dans le jeu, étages 10 et 11 : le client ne réserve **aucun**
+  enfant au Sinow Zoa. Avec nos fichiers de placement, serveur et consoles comptent les mêmes identifiants. Rien à corriger ; la ligne du tableau vient
+  d'un calcul fait sur la table de création seule, et il était faux.
 - **Barba Ray.** Notre fiche dit 19 enfants, notre table 47, et le serveur attend 47. À mettre à 47.
 - **Limite** : la partie la plus chargée réserve 1 842 identifiants, sur 2 896 possibles. Le tableau 6x6B tient dans son tampon.
 - **Quêtes** : les placements viennent du fichier envoyé par le serveur. Ils sont les mêmes pour tous ; reste le compte des enfants.
@@ -47,7 +48,7 @@ Comparaison fiche par fiche de l'image 344 et des placements hors ligne du GC, e
 |---|---|---:|
 | C1 | L'invité apprend que la partie est de l'épisode 2 ; aujourd'hui, rejoindre remet l'épisode 1 (`ext196_join_wait`) | 100 à 200 |
 | C2 | Variantes de carte lues dans la commande 64 ; aujourd'hui, chaque console **tire les siennes** (`floors_apply`) | 100 à 150 |
-| C3 | Nombre d'enfants : Sinow Zoa et Barba Ray | 0 à 50 |
+| C3 | Nombre d'enfants : Barba Ray (Sinow Zoa : sans objet, phase 363) | 0 à 50 |
 | C4 | Socle des boss : réception, choix du bon boss, envoi par le chef seulement | 200 à 300 |
 | C5 | Cinq combats : Gal Gryphon, Barba Ray, Gol Dragon, Olga Flow formes 1 et 2, avec le contrôleur d'Olga | 250 à 350 chacun |
 | C6 | Relecture des monstres qui utilisent le hasard global ou le joueur local | 0 à 300 |
@@ -74,7 +75,7 @@ Branche locale `feature/dc-v25`. Rien n'est poussé.
 | S2 | Charger les placements **hors ligne** du GC, ceux que notre image utilise. Le dossier actuel n'a que ceux du jeu en ligne |
 | S3 | Table étage → zone de l'image : 18 étages, Gol Dragon à 0x10, Tour à 0x11. L'ordre du GC est différent |
 | S4 | Variantes tirées par le serveur dans cette table, marque de l'étage 15 dans la commande 64 |
-| S5 | Compte des enfants du Sinow Zoa, si on ne le corrige pas côté jeu |
+| S5 | Sans objet : le Sinow Zoa n'a pas d'enfant, ni chez nous ni au serveur (phase 363) |
 | S6 | Ne plus ignorer les erreurs de sous-commande une fois la carte exacte. Pendant la mise au point, les noter : ce sont nos meilleurs signaux |
 | S7 | Drapeaux d'histoire 6x75 de l'Ep2, à ne pas mêler à ceux de l'Ep1 dans la fiche |
 
@@ -104,9 +105,9 @@ Recobox et leurs enfants). Un échec y serait dur à lire si la connexion elle-m
 | 1 | S1, S4 (marque), C1 : deux humains au Labo | les deux se voient au Labo, dans la même partie |
 | **2** | **Premier jalon jouable : The East Tower (9223) à deux**, puis The West Tower (9224) | quête finie à deux, mêmes ennemis morts, aucune erreur au serveur |
 | 3 (faite, doc [549](549-temple-libre-a-deux.md)) | S2, S3, C2 : jeu libre au Temple Alpha, dont les ennemis sont presque tous ceux de l'épisode 1 | une zone vidée à deux, mêmes états |
-| 4 | Les autres zones : Vaisseau, CCA, Jungles, Montagne, Côte, puis Fonds marins (C3) | idem, zone par zone |
+| 4 | Les autres zones : Vaisseau, CCA, Jungles, Montagne, Côte, puis Fonds marins (docs 558 à 561) | idem, zone par zone |
 | 5 | Boss, du plus préparé au plus dur : Gol Dragon, Barba Ray, Gal Gryphon, Olga Flow | combat fini à deux, départ du chef essayé |
-| 6 | Trois et quatre joueurs, console, modem | partie longue sans écart |
+| 6 | Trois et quatre joueurs, console, modem ; tas et tampon des paquets à remesurer (doc [542](542-charge-memoire.md) §6) | partie longue sans écart |
 
 Pourquoi les Tours avant une zone libre : ce sont des quêtes. Le serveur envoie les placements, personne n'arrive en cours de route, et il n'y a pas de
 boss d'arène. Les lots S2, S3 et C2 peuvent donc attendre. À lever pour l'essai : la condition « un seul joueur » des deux quêtes.

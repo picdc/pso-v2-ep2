@@ -99,3 +99,21 @@ Pourquoi 64 Ko : ce qui peut s'ajouter au creux est la plus grosse demande vue (
 
 L'ancienne règle regardait un tas à un moment variable : au repos, ou à quatre. Ici le creux est pris au pire moment. Avec cette règle, tous les étages mesurés
 passent, et les trois quêtes sans correctif sont refusées. Un plancher de 96 Ko passerait aussi, mais avec 7 Ko de marge seulement (q494).
+
+## 6. En ligne : ce que la règle ne voit pas (phase 363)
+
+Le banc du §3 joue hors ligne. En ligne, deux choses s'ajoutent. Détail : doc [561](561-fonds-marins-libre-a-deux.md).
+
+1. **Le tampon des paquets** (`demo_record_buffer`, 8C09CE50) : hors ligne, la phase 197 ne le réserve plus. En ligne, il est réservé tout le temps : il garde les
+   paquets reçus pendant un chargement. 128 Ko à l'origine, 56 Ko depuis la phase 363. **À retirer des creux du §4** pour estimer un étage en ligne.
+2. **L'arrivée d'un joueur** : la console qui mène la partie envoie son état. Elle réserve jusqu'à 61 Ko de plus (93 Ko avant la phase 363), pendant que le modèle
+   de l'arrivant se charge.
+
+La règle du §5 vaut donc aussi en ligne, mesurée à l'arrivée d'un joueur, sur l'étage touché.
+
+**À mesurer avant d'ouvrir à plusieurs** :
+
+- **q494, Jungle Est** : 103 Ko hors ligne, donc environ 47 Ko en ligne. C'est un calcul, pas une mesure. Sous la règle ;
+- les autres quêtes jouées en ligne par plusieurs humains ;
+- trois et quatre joueurs (étape 6 du doc [544](544-ep2-plusieurs-humains.md)) : le creux, et le remplissage du tampon. Un paquet qui n'y tient pas est perdu, et la partie
+  se désynchronise.

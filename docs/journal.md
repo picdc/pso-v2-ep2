@@ -2043,3 +2043,13 @@ Doc : `docs/dc/549-temple-libre-a-deux.md`. Extension : 0 octet. newserv local `
 - Le serveur lit les cartes, ennemis et vagues de notre disque. Étages 1 et 2 vidés à deux, le second arrivé en cours de partie, sans erreur du serveur.
 - Deux écarts du jeu d'origine : bits d'un monstre achevé par les deux à la fois, et Rappy en fuite chez une seule console.
 - Caméra en vraie partie (question de la 349) : 0,742 de TA au plus dans les cas mesurés.
+
+## Phases 360 à 363 — Toutes les zones de l'épisode 2 en jeu libre, à deux (2026-12-26)
+
+Docs : 558 (Vaisseau), 559 (CCA, Jungles), 560 (Montagne, Côte), 561 (Fonds marins). Étape 4 du doc 544. Extension : 0 octet.
+- Étages 3 à 11 vidés à deux, le second arrivé en cours de partie, sans écart ni erreur du serveur. Au moins un passage à attaque ordinaire par zone.
+- 363 seule change le client : 17 mots du jeu. Un joueur qui arrive ne fait plus planter l'autre console (objets au sol, défaut d'origine).
+  Tampon des paquets reçus pendant un chargement : 56 Ko au lieu de 128.
+- En ligne, carte 21, en plein combat : creux de 70 816 octets, 0 refus, tampon rempli à 15 176 sur 57 344.
+- Des cartes du GameCube ont 2 à 4 monstres qui ne sortent jamais : liste au doc 561 §6, pas corrigé.
+- À mesurer avant d'ouvrir : q494 en ligne, trois et quatre joueurs.

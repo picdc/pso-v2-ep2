@@ -333,6 +333,8 @@ def echanges(k, etage, r):
     for p, q, u in ((k.a, "A", k.b), (k.b, "B", k.a)):
         x, y, z = struct.unpack("<3f", p.lire(enligne.moi(p) + D.POS, 12))
         for code in ("000200", "030000"):
+            if not any(c == code and etat in (1, 2) and q_ == p.r32(enligne.EMPLACEMENT) for _o, _n, etat, q_, c, _v in titems(p)):
+                continue                                   # déjà donné à l'autre à un étage précédent
             n = poser(p, code)
             k.accord(f"étage {etage}, {q} a posé {code}")
             ok = prendre(u, n)
@@ -359,7 +361,7 @@ def preparer(p, objets_sac, atp):
 
 def sac_de_depart():
     """Sabre porté ; assez d'armes différentes et de Monomates pour les échanges."""
-    return [(D.objet("000100"), b"", True)] + [D.objet("000200", 0, "0105020a0000") for _ in range(3)] + [D.objet("030000", 10)]
+    return [(D.objet("000100"), b"", True)] + [D.objet("000200", 0, "0105020a0000") for _ in range(3)] + [D.objet("030000", 3)]
 
 
 def jouer(o):
@@ -415,6 +417,8 @@ def jouer(o):
         r["pas"] = k.r
         r["serveur"] = journal(a, r"Error (processing|in client)|Ignored error|not updated|does not match|too far away|not visible|disconnect")[:60]
         r["crees"] = [x.split("] ", 1)[-1] for x in journal(a, r"created floor item|created item|split stack|dropped item|picked up")][:400]
+        loin, r["serveur"] = [x for x in r["serveur"] if "too far away" in x], [x for x in r["serveur"] if "too far away" not in x]
+        r["trop_loin"] = len(loin)                         # le banc déplace A d'un coup : ramassage refusé, l'objet reste au sol pour tous
         print(*r["serveur"], sep="\n")
         (a.d / "resultat.json").write_text(json.dumps(r, indent=1, ensure_ascii=False, default=str))
     ko = [x["quoi"] for x in k.r if x["ecarts"]]

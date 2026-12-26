@@ -396,6 +396,19 @@ void ext190_open_prompt(void *w) {
     language_text = real;
 }
 
+// Phase 365 (docs/dc/563-gol-dragon-a-deux.md) : actions des boss de l'épisode 2 en ligne. Leur code n'est en mémoire que dans leur arène ; le
+// boss pose ext365_boss_net à sa création et l'ôte à la fin. Sans lui, 6x19 reste au jeu (Dark Falz).
+void (*ext365_boss_net)(void *cmd);
+void sub6x19_handler(void *cmd);                         // 8C1AD904
+// @sym 8C1AD904 sub6x19_handler
+
+void ext365_6x19(void *cmd) {
+    if (ext365_boss_net)
+        ext365_boss_net(cmd);
+    else
+        sub6x19_handler(cmd);
+}
+
 // Phase 364 (docs/dc/562-telepipe-ep2.md) : l'appareil de la ville nomme l'étage du Telepipe. TObjLuker_run_task calcule son texte par
 // language_text[11][luker_menu_text_ids[étage]] ; il lit ici deux tables où ce « texte » est le numéro de l'étage, et la fonction trouve le nom.
 extern const long luker_menu_text_ids[16];               // 8C292C38

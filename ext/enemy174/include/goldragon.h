@@ -127,6 +127,7 @@ struct Gol {                        // TObjEneDD_ST, puis champs propres
     float speed, speed_b, speed_c;
     Vec3f vel;
     void *emitter[3];
+    unsigned long rnd;              // phase 365 : hasard commun aux consoles, reçu avec chaque action
 };
 
 #define GF_ABOVE 1                  // hors du sol

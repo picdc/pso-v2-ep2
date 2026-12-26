@@ -311,6 +311,13 @@
       "at": "8C192264",
       "expect": "8C15712C",
       "target": "ext364_add_floor"
+    },
+    {
+      "kind": "word",
+      "at": "8C2F9160",
+      "expect": "8C1AD904",
+      "target": "ext365_6x19",
+      "comment": "subcommand_handlers, 6x19 : actions des boss de l'épisode 2 (phase 365)"
     }
   ]
 }

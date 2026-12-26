@@ -53,7 +53,7 @@ class Essais(unittest.TestCase):
                 ("goldragon.cpp", "quest_flag_set_or_send(0x4F);", ""),
                 ("goldragon.cpp", "STAGE_SECOND : 0) + 1;", "STAGE_SECOND : 0);"),
                 ("goldragon.cpp", "    if (crowded(b, 1) && crowded(b, 0))\n        b->e.pos = old;\n", ""),
-                ("goldragon.cpp", "        s[3] += (short)i; ", "        s[3] += 1; "),
+                ("goldragon.cpp", "    s[3] += (short)i; ", "    s[3] += 1; "),
                 ("goldragon.cpp", "    advance(&b->mouth, &d, 1.0f);\n    advance(&b->breath_fx, &d, 1.0f);\n    for", "    if (0) for"),
                 ("goldragon.cpp", "    e->phase = b == gd_boss ? PH_INTRO : PH_NEXT;", "    if (b == gd_boss)\n        e->phase = PH_INTRO;"),
                 ("goldragon.cpp", "    b->e.pos.x = njSin(a) * 320.0f;", "    b->e.pos.x = njSin(a) * 300.0f;"),
@@ -62,6 +62,11 @@ class Essais(unittest.TestCase):
                 ("goldragon.cpp", "        if (b->demo)\n            b->demo->boss = 0;\n        gd_list_delete", "        gd_list_delete"),
                 ("goldragon.cpp", "    case PH_FLY_OUT: ph_fly_out(b, step); break;", "    case PH_FLY_OUT: ph_takeoff(b, step); break;"),
                 ("goldragon.cpp", "barrage_shot(b);\n            }", "}"),
+                ("goldragon.cpp", "    b->rnd = seed;\n", ""),                               # phase 365 : deux consoles
+                ("goldragon.cpp", "    b->e.angle_y = c->angle;\n", ""),
+                ("goldragon.cpp", "        if (leads()) {", "        {"),
+                ("goldragon.cpp", "    b->stage = c->stage;\n", ""),
+                ("goldragon.cpp", "        b = copy_new(i, at.x, at.z, c->angle); ", "        ;"),
                 ("goldragon_fx.cpp", "            v = s->length - (s->done - v);\n", ""),
                 ("goldragon_fx.cpp", "    t->vel.z = -njSin(a) * k;", "    t->vel.x = -t->vel.x;"),
                 ("goldragon_fx.cpp", "        bullet_drop(s);\n        gd_free(s, del);", "        gd_free(s, del);")]):

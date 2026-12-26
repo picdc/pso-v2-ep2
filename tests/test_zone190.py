@@ -266,6 +266,16 @@ class Ecrans(unittest.TestCase):
             else:
                 self.assertEqual([x[2] for x in items], [0x1006])
 
+    def test_boss_en_ligne(self):
+        """Phase 365 : 6x19 va au boss de l'arène s'il s'est branché, sinon à Dark Falz."""
+        img, seg, sym = built()
+        FALZ, BOSS = 0x8C1AD904, 0x8C145108
+        self.assertEqual(struct.unpack_from("<I", img, 0x8C2F9160 - BASE)[0], sym["ext365_6x19"])
+        for pose, want in ((0, 0), (BOSS, 1)):
+            m = Machine(img, {FALZ: (0, False), BOSS: (0, False)}, seg)
+            log = m.run(ep().w32(sym["ext365_boss_net"], pose).call(sym["ext365_6x19"], P + 0x400, keep=False).dump(LOG, 0x100))[0]
+            self.assertEqual([x[:2] for x in log_entries(log)], [(want, P + 0x400)])
+
     def test_nom_telepipe(self):
         """Phase 364 : l'appareil de la ville nomme l'étage du Telepipe ; nom du crochet, sinon Ep2, sinon celui du jeu."""
         img, seg, sym = built()

@@ -2061,3 +2061,10 @@ Doc : `docs/dc/562-telepipe-ep2.md`. Extension : 288 octets, reste 25 504 ; 10 m
 - Retour vérifié aux étages 1 à 11, hors ligne et à deux en ligne.
 - L'appareil de la ville affichait un nom de l'épisode 1 (« CAVE 3 » à l'étage 5) : il donne maintenant celui de l'épisode 2.
 - Caméra : Telepipe, retour à la vie et arrivée dans une foule, à quatre : TA 0,746 au plus.
+
+## Phase 365 — Le Gol Dragon à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/563-gol-dragon-a-deux.md`. Extension : 32 octets, reste 25 472 ; un mot du jeu. Serveur inchangé.
+- Le chef de l'étage envoie chaque action du boss et de ses copies dans le paquet 6x19, que le serveur relaie déjà.
+- Six cas à deux, 0 écart d'action, 0 erreur au serveur : entrée ensemble, arrivée en plein combat, chef qui part ou s'éteint.
+- Défaut trouvé et corrigé : l'arrivant soignait le boss de ses dégâts passés.

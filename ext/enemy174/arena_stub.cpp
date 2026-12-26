@@ -14,4 +14,5 @@ void ext174_arena_pillar_hit(Vec3f *pos, float radius, unsigned short id) {
     ext174_arena_last[2] = radius;
 }
 
+void (*ext365_boss_net)(void *cmd);       // zone190.cpp
 }

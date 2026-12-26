@@ -229,6 +229,11 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
 
+## Gal Gryphon à deux en ligne (phase 367, doc 565)
+
+- [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, chef qui sort, revient ou s'éteint, joueur tué puis revenu.
+- [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques, et le vol est-il régulier ?
+
 ## Barba Ray à deux en ligne (phase 366, doc 564)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, départ et extinction du chef, joueur tué, ranimé, revenu.

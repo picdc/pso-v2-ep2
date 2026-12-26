@@ -27,6 +27,7 @@ ECREVISSE = 100                                                  # « phase » n
 ENVOI = 0x8C036BEC                                               # send_subcommand : réseau et console locale
 objet = D.objet
 D.objet = lambda code, *a, **k: objet("000600" if code == "000100" else code, *a, **k)        # pistolet
+MOURANT = [3000, False]                                          # cas « meurt » : images au plus, B frappe-t-il encore ?
 SCENE = {}                                                       # cas « meurt » : où en est B
 
 
@@ -121,10 +122,10 @@ def tranche(p, n, frappe=True):
 def scene_b(p, s):
     out = []
     if s["etat"] in ("debout", "debout, ranimé") and s["tour"][1] >= (3 if s["etat"] == "debout" else s["suite"]):
-        q = images(p, 3000, False, True)                         # plus de soins : le boss le tue
+        q = images(p, *MOURANT, True)                            # plus de soins : le boss le tue
         out += q
         if not mort(p):
-            raise Panne("B n'est pas mort en 3000 images")
+            raise Panne(f"B n'est pas mort en {MOURANT[0]} images")
         print("   B mort,", s["etat"], flush=True)
         p.photo("mort-1" if s["etat"] == "debout" else "mort-2")
         out += images(p, 150, False)
@@ -195,7 +196,7 @@ def rejoindre(p):
 def juger(cas, r, sa, sb):
     if cas == "meurt":                                           # l'arène est vide pour B pendant la ville : la fin commune, et le début jusqu'à la première mort
         cas = "tard"
-        x = [i for i in range(1, len(sb)) if sb[i][3] == 1]      # sa seconde démo d'entrée
+        x = [i for i in range(1, len(sb)) if sb[i][3] == G.INTRO]      # sa seconde démo d'entrée
         if not x:
             return 0, "B n'est jamais revenu", 0, None, []
         u, v = ([y for y in s if y[1] == 0 and y[3] not in G.HORS] for s in (sa, sb[:x[-1]]))

@@ -2086,3 +2086,10 @@ Doc : `docs/dc/564-barba-ray-a-deux.md` §8. Extension : 0 octet, reste 25 472. 
 - Celui qui mène garde maintenant le rôle tant qu'il est dans l'arène ; chaque paquet porte son numéro.
 - Gol Dragon : l'arrivant ne lance plus son propre combat pendant sa démo d'entrée.
 - Douze cas à deux, 0 écart d'action, 0 erreur au serveur ; points du boss et des copies relevés sur les deux consoles. Suite : 1337 essais, 0 échec.
+
+## Phase 367 — Gal Gryphon à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/565-gal-gryphon-a-deux.md`. Extension : 0 octet, reste 25 472. Serveur et cartes inchangés.
+- Le chef envoie l'entrée du script, la place, la vitesse et la cible dans le paquet 6x19 ; même règle « qui mène » que les deux premiers boss.
+- Neuf cas à deux, 0 écart d'action, 0 erreur au serveur, dont un joueur tué, ranimé, tué encore et revenu du Labo.
+- Mémoire dans l'arène quand B rejoint en plein combat : creux 305 312, 0 refus. Suite : 1337 essais, 0 échec.

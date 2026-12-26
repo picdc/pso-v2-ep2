@@ -58,7 +58,15 @@ class Essais(unittest.TestCase):
                 ("gryphon.cpp", "        gry_drop((void **)&e->horns[1]);\n", ""),
                 ("gryphon_fx.cpp", "    if (len < 0.5f)", "    if (len < 0.0f)"),
                 ("gryphon_fx.cpp", "    tornado_create(s->boss, &s->at, s->target_id);\n", ""),
-                ("gryphon_fx.cpp", "    entity_list_remove(c);\n", "")]):
+                ("gryphon_fx.cpp", "    entity_list_remove(c);\n", ""),
+                ("gryphon.cpp", "    e->rnd = c->seed;\n", ""),                             # phase 367 : deux consoles
+                ("gryphon.cpp", "        if (e->target_id != e->net_target)          // en", "        if (0)          // en"),
+                ("gryphon.cpp", "        e->pos.x = x;\n        e->pos.z = z;\n", ""),
+                ("gryphon.cpp", "e->action >= &e->actions[1] && leads())", "e->action >= &e->actions[1])"),
+                ("gryphon.cpp", "            gry_set_intro_end(e);                   // la", "            // la"),
+                ("gryphon.cpp", "        long mine = e->phase != 4 && leads();", "        long mine = leads();"),
+                ("gryphon.cpp", "        if (mine && ++net_beat >= NET_BEAT)\n            gry_send(e, 0, GC_TARGET);\n", ""),
+                ("include/chief.h", "    if (chief_slot < 0 || !chief_here(chief_slot))\n", "")]):
             with self.subTest(old):
                 d = WORK_B / f"mut168-{k}"
                 shutil.copytree(SRC, d)
@@ -78,7 +86,7 @@ class Essais(unittest.TestCase):
         for n in ("_ext168_gryphon_create", "_ext168_gryphon_load_assets", "_ext168_gryphon_release_assets", "_ext168_arena",
                   "_ext168_gryphon_get", "_ext168_gryphon_get_camera_points"):
             self.assertIn(n, e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0xB000)
+        self.assertLess(len(e["payload"]) + e["bss"], 0xB800)
 
 
 class Donnees(unittest.TestCase):

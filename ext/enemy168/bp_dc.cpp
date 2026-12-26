@@ -8,6 +8,7 @@ extern "C" {
 
 extern const unsigned long *const ext168_bp_table = 0;
 extern const unsigned long *const ext168_ptcl_table = 0;
+void (*ext365_boss_net)(void *cmd);                 // zone190.cpp
 
 #define NONE { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }
 #define NONE_F { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } }

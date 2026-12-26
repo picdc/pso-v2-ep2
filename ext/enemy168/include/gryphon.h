@@ -139,7 +139,10 @@ struct Gry {
     void *mouth_ptcl[3];            // +0x6A4 : émetteurs de la bouche et des serres
     void *wing_ptcl[16];            // +0x6B0
     struct GryLightning *horns[2];  // +0x6F0
-};                                  // 0x6F8
+    unsigned long rnd;              // +0x6F8 : tirages de l'action, en ligne les mêmes partout
+    unsigned short net_target;      // +0x6FC : cible choisie par le chef
+    short f_06FE;
+};                                  // 0x700
 
 #define GF_DEFEATED 1               // déjà vaincu à la création
 #define GF_ACTION 2                 // action reçue
@@ -238,6 +241,7 @@ void gry_lightning_hit(Gry *e, Vec3f *at, float radius);
 GryPower *gry_power(void);                                 // gryphon.cpp
 GryFloor *gry_floor(Vec3f *p);                             // sol sous p, seulement s'il est à 6 ou moins
 float gry_rand(void);                                      // 0..1
+GryPlayer *gry_player(long id);                            // nul s'il n'est pas dans l'arène
 
 }
 

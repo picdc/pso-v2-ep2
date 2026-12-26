@@ -182,7 +182,7 @@ def configure(work, gc=None):
     zone154.EXTRA_MAPS, zone154.LIGHT_ZONES = zone154.EXTRA_MAPS + [(MAP, MAP)], zone154.LIGHT_ZONES + [LIGHT]
     if len(zone154.LIGHT_ZONES) != VARIANT + 1:
         raise SystemExit(f"variante {VARIANT} attendue, {len(zone154.LIGHT_ZONES) - 1} trouvée")
-    zone154.TYPES[GRYPHON], zone154.VARIANTS[GRYPHON, 0], zone154.INSTANCE[GRYPHON] = "Gal Gryphon", "Gal Gryphon", 0x6F8
+    zone154.TYPES[GRYPHON], zone154.VARIANTS[GRYPHON, 0], zone154.INSTANCE[GRYPHON] = "Gal Gryphon", "Gal Gryphon", 0x700
     p = work / "zone154_tables.cpp"
     s, n = p.read_text(encoding="utf-8"), 6 + len(zone167.CREATE)
     for a, b in ((f"ext154_enemy_create[ENE_TEMPLE + {n}]", f"ext154_enemy_create[ENE_TEMPLE + {n + 1}]"),

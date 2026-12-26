@@ -98,7 +98,7 @@ joueurs. Les scripts durs arrivent aux niveaux 2, 4 et 6.
 
 | Sujet | GC | Ici |
 |---|---|---|
-| réseau | actions envoyées en 6xA0 et 6x9F | chaque console joue son boss : **pas synchronisé en ligne** |
+| réseau | actions envoyées en 6xA0 et 6x9F | actions envoyées en 6x19 depuis la phase 367 (doc [565](565-gal-gryphon-a-deux.md)) |
 | particules à modèle (roches 0x204, 0x20A, 0x210, 0x21B) | présentes | omises : le contrôle DC n'a pas de modèle |
 | particule 0x223 | effet 0xBFDF7 | effet 0xB71ED : le premier n'existe pas sur le DC |
 | texture des éclairs | `f512_inazuma.GVM` (262 144 octets) | textures de la Zonde DC |
@@ -140,7 +140,7 @@ La mort joue aussi `dradeath.adx`, le fichier que le Dragon DC joue déjà.
 | Tas du BML | 1 591 320 |
 | VRAM du BML | 110 688 |
 | RAM son | 205 600 |
-| Instance | 0x6F8 |
+| Instance | 0x700 (0x6F8 avant la phase 367) |
 | Pic du tas pendant les combats simulés | 45 128 (125 objets vivants) |
 
 Le pic compte le boss, ses objets, les éclairs et les contrôles de particules. Il ne compte pas les particules elles-mêmes.

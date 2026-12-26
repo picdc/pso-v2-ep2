@@ -66,8 +66,6 @@ unsigned short entity_list_remove(void *e);                           // 8C0542B
 // @sym 8C0542B0 entity_list_remove
 void attack_probe_strike_at_point_listed(void *e, Vec3f *p, AttackDesc168 *d, void *list);// 8C05B694
 // @sym 8C05B694 attack_probe_strike_at_point_listed
-GryPlayer *get_player_by_id(long id);                                 // 8C021EF8
-// @sym 8C021EF8 get_player_by_id
 long radar_add_marker_scaled(Vec3f *p, long color, short kind, short flags, float scale);// 8C103200
 // @sym 8C103200 radar_add_marker_scaled
 long snd_play_se_at_pos(long id, Vec3f *pos, long a, long b);         // 8C05FF54
@@ -299,7 +297,7 @@ static void horn_run_task(GryLightning *l) {
         d.y = 0.0f;
         float len = vec3_normalize_safe(&d);
         for (i = 0; i < 4; i++) {
-            GryPlayer *pl = get_player_by_id(i);
+            GryPlayer *pl = gry_player(i);
             if (pl) {
                 float t = (pl->pos.x - l->start.x) * d.x + (pl->pos.z - l->start.z) * d.z;
                 t = t < 0.0f ? 0.0f : t > len ? len : t;
@@ -395,7 +393,7 @@ static void tornado_run_task(GryTornado *t) {
     d.push = 10.0f;
     d.flags = 1;
     attack_probe_strike_at_point_listed(t->boss, &t->at, &d, 0);
-    GryPlayer *p = t->target_id != 0xFFFF ? get_player_by_id(t->target_id) : 0;
+    GryPlayer *p = t->target_id != 0xFFFF ? gry_player(t->target_id) : 0;
     if (p) {                                        // dérive vers le joueur visé
         between(&t->at, &p->pos, &v);
         v.y = 0.0f;

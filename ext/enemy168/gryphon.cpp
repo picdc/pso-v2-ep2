@@ -269,6 +269,20 @@ void njScale(void *m, float x, float y, float z);                     // 8C38B22
 void njCalcPoint(void *m, const Vec3f *v, Vec3f *out);                // 8C3CB1C0
 // @sym 8C3CB1C0 njCalcPoint
 
+// en ligne
+void send_subcommand_immediate(void *cmd);                            // 8C036C30
+// @sym 8C036C30 send_subcommand_immediate
+void enemy_send_state_6x0A(void *e, void *state);                     // 8C012E2C
+// @sym 8C012E2C enemy_send_state_6x0A
+void TObjEneDD_ST_set_target_id(void *e, unsigned short id);          // 8C05C1F4
+// @sym 8C05C1F4 TObjEneDD_ST_set_target_id
+extern void (*ext365_boss_net)(void *cmd);                            // zone190.cpp
+// @sym 8C05BE44 is_online_game
+// @sym 8C05BE74 boss_is_floor_leader
+// @sym 8C428D48 local_slot
+// @sym 8C45C904 current_floor
+#include "include/chief.h"
+
 // ---- données propres ---------------------------------------------------------------------------
 static const char gry_class_name[] = "TBoss5Gryphon";
 // ordre du BML GC ; l'outil retire les deux modèles lo_ (écran partagé)
@@ -348,6 +362,8 @@ enum { P_FLAP = 0x220, P_LANDING = 0x221, P_FOOT = 0x222, P_CHARGE = 0x202, P_SH
 #define GRY_VT 112
 #define TWO_PI 6.283184f
 #define LOW_FLOOR 6.0f
+#define DEATH_SCRIPT 0x19                           // quatre scripts de mort, un par altitude, puis plus rien
+#define GC_TARGET 0x80                              // la cible seule a changé
 
 static BinModel *gry_model, *gry_intro_model;
 static MotionEntry gry_motion_list[27];              // rangs du BML GC
@@ -430,10 +446,12 @@ void ext168_gryphon_load_assets(void) {
     gry_vt[2 + 110] = (void *)gry_nothing;
     gry_vt[2 + 111] = (void *)gry_render_edit_mode;
     gry_fx_load();
+    ext365_boss_net = 0;
     gry_hud_lock(1);                                // jusqu'à la fin de la démo d'entrée, comme le Dragon
 }
 
 void ext168_gryphon_release_assets(void) {
+    ext365_boss_net = 0;                            // le module va être déchargé
     if (gry_model) {
         TBinModel_release(gry_model, 1);
         gry_model = 0;
@@ -477,6 +495,7 @@ void ext168_gryphon_get_camera_points(Vec3f *at, Vec3f *eye) {
 }
 
 // ---- fonctions d'appui -------------------------------------------------------------------------
+GryPlayer *gry_player(long id) { return chief_here(id) ? get_player_by_id(id) : 0; }    // joueur présent dans l'arène
 float gry_rand(void) { return (float)rand() / 32768.0f; }
 static float gry_roll(Gry *e) { return (float)(PSOV2Encryption_next(&e->rng) >> 16) / 65536.0f; }
 static long gry_angle(float x, float z) { return (long)(atan2f(x, z) * 65536.0f / TWO_PI); }
@@ -552,8 +571,16 @@ static void gry_move(Gry *e) {
     }
 }
 
+static void gry_send(Gry *e, long entry, long only);
+#define NET_BEAT 150
+static long net_beat;                               // le chef redit « je mène » : celui qui revient ne prend pas le rôle
 static void gry_aim(Gry *e) {                       // étape 8 : cible, revue toutes les 32 images
-    TObjEneDD_ST_check_target_or_retarget(e, 1000.0f);
+    if (leads()) {
+        TObjEneDD_ST_check_target_or_retarget(e, 1000.0f);
+        if (e->target_id != e->net_target)          // en ligne, une seule console choisit la cible
+            gry_send(e, 0, GC_TARGET);
+    } else if (e->target_id != e->net_target)
+        TObjEneDD_ST_set_target_id(e, e->net_target);
     if ((e->aim_count & 0x1F) == 0) {
         if (TObjEneDD_ST_check_target_visible(e))
             TObjEneDD_ST_target_point_from_target(e);
@@ -778,56 +805,61 @@ static void gry_low_flight_effects(Gry *e) {
 }
 
 // ---- scripts -----------------------------------------------------------------------------------
-static long gry_int(const ScriptEntry *s, long k) { return s->i[k].v + (long)((float)s->i[k].rnd * gry_rand()); }
-static float gry_float(const ScriptEntry *s, long k) { return s->f[k].v + s->f[k].rnd * gry_rand(); }
-static long gry_sign(const ScriptEntry *s, long k) {        // 1, -1, ou au hasard si 0
+static float gry_dice(Gry *e) {                     // tirages d'une action : les mêmes sur toutes les consoles
+    e->rnd = e->rnd * 1103515245 + 12345;
+    return (float)((e->rnd >> 16) & 0x7FFF) / 32768.0f;
+}
+static long gry_int(Gry *e, const ScriptEntry *s, long k) { return s->i[k].v + (long)((float)s->i[k].rnd * gry_dice(e)); }
+static float gry_float(Gry *e, const ScriptEntry *s, long k) { return s->f[k].v + s->f[k].rnd * gry_dice(e); }
+static long gry_sign(Gry *e, const ScriptEntry *s, long k) {        // 1, -1, ou au hasard si 0
     long v = s->i[k].v;
     if (v)
         return v > 0 ? 1 : -1;
-    return gry_rand() < 0.5f ? -1 : 1;
+    return gry_dice(e) < 0.5f ? -1 : 1;
 }
 
 // entrée de script -> action (GC 8005EE7C et ses aides)
 static void gry_make_action(Gry *e, const ScriptEntry *s, GryAction *a) {
     a->phase = (short)s->phase;
-    a->frames = s->frames + (short)((float)s->frames_rnd * gry_rand());
+    a->frames = s->frames + (short)((float)s->frames_rnd * gry_dice(e));
     for (long i = 0; i < 4; i++)
         a->p[i].i = 0;
     switch (s->phase) {
     case 8:                                         // rotation, vitesse
-        a->p[0].i = gry_int(s, 1) * gry_sign(s, 0);
-        a->p[1].f = gry_float(s, 0);
+        a->p[0].i = gry_int(e, s, 1) * gry_sign(e, s, 0);
+        a->p[1].f = gry_float(e, s, 0);
         break;
     case 9:                                         // rotation max, sens, vitesse, rayon
-        a->p[0].i = gry_int(s, 1);
-        a->p[1].i = gry_sign(s, 0);
-        a->p[2].f = gry_float(s, 0);
-        a->p[3].f = gry_float(s, 1);
+        a->p[0].i = gry_int(e, s, 1);
+        a->p[1].i = gry_sign(e, s, 0);
+        a->p[2].f = gry_float(e, s, 0);
+        a->p[3].f = gry_float(e, s, 1);
         break;
     case 0xA: {                                     // but x, but z, vitesse, rotation max
-        long kind = gry_int(s, 0);
+        long kind = gry_int(e, s, 0);
         if (kind == 1) {
-            a->p[0].f = gry_float(s, 1);
-            a->p[1].f = gry_float(s, 2);
+            a->p[0].f = gry_float(e, s, 1);
+            a->p[1].f = gry_float(e, s, 2);
         } else if (kind == 0) {                     // même direction depuis le centre, à un rayon donné
             long ang = gry_angle(e->pos.x, e->pos.z);
-            float r = gry_float(s, 1);
+            float r = gry_float(e, s, 1);
             a->p[0].f = r * njSin(ang);
             a->p[1].f = r * njCos(ang);
         }
-        a->p[2].f = gry_float(s, 0);
-        a->p[3].i = gry_int(s, 1);
+        a->p[2].f = gry_float(e, s, 0);
+        a->p[3].i = gry_int(e, s, 1);
         break;
     }
     case 0xE: {                                     // pas de rotation, vitesse, carré du rayon
-        float r = gry_float(s, 1);
+        float r = gry_float(e, s, 1);
         a->p[2].f = r * r;
-        a->p[1].f = gry_float(s, 0);
-        a->p[0].i = gry_int(s, 1) * gry_sign(s, 0);
+        a->p[1].f = gry_float(e, s, 0);
+        a->p[0].i = gry_int(e, s, 1) * gry_sign(e, s, 0);
         break;
     }
-    case 0x1B: case 0x1E:                           // graine du tirage
-        a->p[0].i = rand() << 17 ^ rand();
+    case 0x1B: case 0x1E:                           // graine des éclairs
+        gry_dice(e);
+        a->p[0].i = e->rnd;
         break;
     }
 }
@@ -898,19 +930,105 @@ static void gry_choose_script(Gry *e) {
     gry_script(e, n);
 }
 
-// action suivante du script, appliquée tout de suite (le GC l'envoie aussi en 6xA0, absent du DC)
+// ---- en ligne (doc 565) : le chef choisit chaque entrée de script et l'envoie avec une graine ; les autres refont les mêmes tirages
+struct GryCmd {                                     // 6x19, 16 octets
+    unsigned char sub, words;
+    unsigned short id;
+    unsigned char entry, who;                       // entrée du script ; cible (15 : aucune) | altitude << 4 | GC_*
+    unsigned short seed;
+    unsigned char xz[3], from;                      // place sur 12 bits : jusqu'à 2047 ; numéro du chef | GC_TARGET
+    short angle;
+    signed char vx, vz;                             // vitesse, en quarts
+};
+#define GC_CLAWS 0x40
+#define GC_SCRIPT 0x80
+#define NET_DRIFT 4.0f
+
+static long gry_pack(float v) { return (long)(v < -2047.0f ? -2047.0f : v > 2047.0f ? 2047.0f : v) & 0xFFF; }
+static signed char gry_pack_speed(float v) { return (signed char)((v < -31.0f ? -31.0f : v > 31.0f ? 31.0f : v) * 4.0f); }
+static float gry_unpack(long v) { return (float)(((v & 0xFFF) ^ 0x800) - 0x800); }
+
+static void gry_send(Gry *e, long entry, long only) {
+    e->net_target = e->target_id;
+    net_beat = 0;
+    if (!is_online_game())
+        return;
+    GryCmd c;
+    long k = gry_pack(e->pos.x) | gry_pack(e->pos.z) << 12;
+    c.sub = 0x19;
+    c.words = sizeof(c) / 4;
+    c.id = e->entity_id;
+    c.entry = (unsigned char)entry;
+    c.who = (unsigned char)((e->target_id < 4 ? e->target_id : 15) | e->altitude << 4);
+    if (e->boss_flags & GF_CLAWS)
+        c.who |= GC_CLAWS;
+    if (e->boss_flags & GF_SCRIPT)
+        c.who |= GC_SCRIPT;
+    c.seed = (unsigned short)e->rnd;
+    c.xz[0] = (unsigned char)k;
+    c.xz[1] = (unsigned char)(k >> 8);
+    c.xz[2] = (unsigned char)(k >> 16);
+    c.from = (unsigned char)(local_slot | only);
+    c.angle = (short)e->angle_y;
+    c.vx = gry_pack_speed(e->velocity.x);
+    c.vz = gry_pack_speed(e->velocity.z);
+    send_subcommand_immediate(&c);
+}
+static void gry_take_entry(Gry *e, const ScriptEntry *s) {
+    gry_make_action(e, s, &e->actions[0]);
+    e->script = s->phase != 0x22 ? s + 1 : s;
+    e->action = &e->actions[0];
+    e->boss_flags |= GF_ACTION;
+    if (is_online_game())
+        e->aim_count = 0;                           // la cible est relue aux mêmes images partout
+}
+static void gry_net_receive(void *cmd) {
+    GryCmd *c = (GryCmd *)cmd;
+    Gry *e = gry_boss;
+    if (e == 0 || c->id != e->entity_id || (e->boss_flags & GF_DEFEATED) || !chief_heard(c->from & 3))
+        return;
+    long k = c->who & 15;
+    e->net_target = (unsigned short)(k == 15 ? 0xFFFF : k);
+    TObjEneDD_ST_set_target_id(e, e->net_target);
+    if (c->from & GC_TARGET)
+        return;
+    const ScriptEntry *s = ext168_scripts + c->entry;
+    TObjEnemy_set_phase(e, 0x21);                   // finit la phase en cours, ou la démo d'entrée de celui qui arrive
+    gry_altitude(e, c->who >> 4 & 3);
+    e->boss_flags &= ~(GF_CLAWS | GF_SCRIPT);
+    if (c->who & GC_CLAWS)
+        e->boss_flags |= GF_CLAWS;
+    if (c->who & GC_SCRIPT)
+        e->boss_flags |= GF_SCRIPT;
+    if (s >= ext168_scripts + ext168_script_first[DEATH_SCRIPT])
+        e->boss_flags |= GF_DYING;
+    k = c->xz[0] | c->xz[1] << 8 | c->xz[2] << 16;
+    float x = gry_unpack(k), z = gry_unpack(k >> 12), dx = x - e->pos.x, dz = z - e->pos.z;
+    if (dx * dx + dz * dz > NET_DRIFT * NET_DRIFT) {
+        e->pos.x = x;
+        e->pos.z = z;
+    }
+    e->velocity.x = (float)c->vx / 4.0f;
+    e->velocity.z = (float)c->vz / 4.0f;
+    e->angle_y = c->angle;
+    e->rnd = c->seed;
+    gry_take_entry(e, s);
+    TObjEnemy_set_phase(e, e->action->phase);
+}
+
+// action suivante du script, appliquée tout de suite
 static void gry_next_action(Gry *e) {
     if (e->script == 0)
         gry_default_script(e);
     while (e->script->phase == 0x21)
         gry_choose_script(e);
-    gry_make_action(e, e->script, &e->actions[0]);
-    if (e->script->phase != 0x22)
-        e->script++;
-    e->action = &e->actions[0];
+    e->rnd = (unsigned long)rand() & 0xFFFF;
+    if (is_online_game())                           // le total des dégâts, pour celui dont le boss est neuf
+        enemy_send_state_6x0A(e, 0);
+    gry_send(e, e->script - ext168_scripts, 0);
+    gry_take_entry(e, e->script);
     if (e->phase != e->action->phase)
         TObjEnemy_set_phase(e, e->action->phase);
-    e->boss_flags |= GF_ACTION;
 }
 static void gry_start_script(Gry *e, long n) {
     gry_script(e, n);
@@ -1054,8 +1172,10 @@ static void gry_intro(Gry *e, long step) {          // 4
             ext168_arena.pillar_demo();
         break;
     case 9:
-        if (e->step == 1)
+        if (e->step == 1 && chief_free()) {
+            gry_set_intro_end(e);                   // la place part avec l'action
             gry_start_script(e, 0);
+        }
         break;
     case 5:
         gry_set_intro_end(e);
@@ -1602,7 +1722,7 @@ static void gry_horn_bolt(Gry *e, long side, long player) {
     if (h == 0)
         return;
     from = h->start;
-    GryPlayer *p = get_player_by_id(player);
+    GryPlayer *p = gry_player(player);
     if (p) {
         float x = p->pos.x - e->pos.x, z = p->pos.z - e->pos.z;
         if (x * x + z * z >= 10000.0f) {
@@ -1731,7 +1851,7 @@ static void gry_dive_target(Gry *e, Vec3f *out) {
     long ang = (long)(gry_roll(e) * 65536.0f), i;
     float r = gry_roll(e);
     if (gry_roll(e) > 0.5f) {
-        GryPlayer *p = get_player_by_id((long)(gry_roll(e) * 4.0f));
+        GryPlayer *p = gry_player((long)(gry_roll(e) * 4.0f));
         if (p && entity_is_alive(p))
             for (i = 0; i < 8; i++, ang += 0x2000) {
                 out->x = r * 50.0f * njSin(ang) + p->pos.x;
@@ -1933,8 +2053,11 @@ void *ext168_gryphon_create(void *rec) {
     PSOV2Encryption_ctor(&e->rng);
     e->o.name = gry_class_name;
     e->o.size = sizeof(Gry);
-    if (gry_boss == 0)
+    if (gry_boss == 0) {
         gry_boss = e;
+        chief_slot = -1;
+        ext365_boss_net = gry_net_receive;
+    }
     TObjEnemy_call_init_from_enemy_entry(e, rec);
     char *c;
     for (c = (char *)&e->velocity; c < (char *)&e->child_root; c++)
@@ -1993,6 +2116,7 @@ void *ext168_gryphon_create(void *rec) {
     e->colli = gry_colli_create(&e->child_root);
     camera_fade_init(&e->camera_fade);
     e->script = 0;
+    e->net_target = 0xFFFF;
     e->phase = 4;
     if (e->boss_flags & GF_DEFEATED)
         gry_hud_lock(0);
@@ -2011,8 +2135,10 @@ static void *gry_dtor(Gry *e, short del) {
             e->hit_list = 0;
         }
         entity_free_collision_spheres(e);
-        if (gry_boss == e)
+        if (gry_boss == e) {
             gry_boss = 0;
+            ext365_boss_net = 0;
+        }
         TMaterialFadeAlpha_dtor(&e->camera_fade, -1);
         TObject_dtor(&e->child_root, -1);           // détruit aussi la collision avant et les attaques en vol
         TObjEneDD_ST_dtor(e, 0);
@@ -2077,13 +2203,16 @@ static void gry_run_task(Gry *e) {
             e->entity_flags &= ~0x800;
         if (((FnL168)e->o.vt[2 + 41])(e))
             TObjEnemy_clear_damage_state(e);
-        if (!(e->boss_flags & (GF_BUSY | GF_DYING)) && e->current_hp < 1) {
-            static const unsigned char death[4] = { 0x19, 0x1A, 0x1C, 0x1B };
+        long mine = e->phase != 4 && leads();       // celui qui arrive ne mène pas pendant sa démo d'entrée
+        if (mine && ++net_beat >= NET_BEAT)
+            gry_send(e, 0, GC_TARGET);
+        if (mine && !(e->boss_flags & (GF_BUSY | GF_DYING)) && e->current_hp < 1) {
+            static const unsigned char death[4] = { DEATH_SCRIPT, 0x1A, 0x1C, 0x1B };
             e->boss_flags |= GF_DYING;
             gry_start_script(e, death[e->altitude]);
         } else
             gry_run_phase(e, e->phase, 9);
-        if ((e->boss_flags & GF_ACTION) && e->action >= &e->actions[1])
+        if ((e->boss_flags & GF_ACTION) && e->action >= &e->actions[1] && leads())
             gry_next_action(e);
         gry_run_phase(e, e->phase, 8);
         gry_run_phase(e, e->phase, 0);

@@ -64,7 +64,10 @@ class Essais(unittest.TestCase):
                 ("goldragon.cpp", "barrage_shot(b);\n            }", "}"),
                 ("goldragon.cpp", "    b->rnd = seed;\n", ""),                               # phase 365 : deux consoles
                 ("goldragon.cpp", "    b->e.angle_y = c->angle;\n", ""),
-                ("goldragon.cpp", "        if (leads()) {", "        {"),
+                ("goldragon.cpp", "        } else if (leads()) {", "        } else {"),
+                ("goldragon.cpp", "                gol_run_phase(b, p, 9);\n", "                check(b);\n"),           # phase 366b : le chef revient
+                ("goldragon.cpp", "                announce(b);\n", "                ;\n"),
+                ("include/chief.h", "    if (chief_slot < 0 || !chief_here(chief_slot))\n", ""),
                 ("goldragon.cpp", "    b->stage = c->stage;\n", ""),
                 ("goldragon.cpp", "        b = copy_new(i, at.x, at.z, c->angle); ", "        ;"),
                 ("goldragon_fx.cpp", "            v = s->length - (s->done - v);\n", ""),
@@ -81,6 +84,12 @@ class Essais(unittest.TestCase):
                     self.assertTrue([c for c, ok in r[0] if not ok])
                 else:
                     self.assertNotIn("sans bouchon", r)
+
+    def test_chef(self):
+        """La règle « qui mène » est la même pour tous les boss en ligne."""
+        texts = [p.read_text() for p in sorted((REPO / "ext").glob("enemy*/include/chief.h"))]
+        self.assertGreater(len(texts), 1)
+        self.assertEqual(len(set(texts)), 1)
 
     def test_liaison(self):
         """Extension seule : elle se lie, sans branchement, avec les fonctions attendues par l'intégration."""

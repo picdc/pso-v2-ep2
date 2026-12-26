@@ -7,7 +7,7 @@
 // arbre d'objets, matrices réduites à leur translation) ou notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : le vrai tunnel, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 48
+// @cases 50
 // @flags -O4
 #include "include/enemy173.h"
 #include "include/barba.h"
@@ -572,7 +572,7 @@ void TObjEneDD_ST_set_target_id(void *e, unsigned long id) {
     ((Barba *)e)->target_entity = id == 0 && num_players ? &player : 0;
 }
 // réseau : ce que le chef envoie est noté, puis rejoué chez l'autre
-long current_floor;
+long current_floor, local_slot;
 extern void (*ext365_boss_net)(void *cmd);
 static long clock, online, chief, sent_n, sent_bad;
 static struct { long at, w[4]; } sent[400];
@@ -598,7 +598,8 @@ void quest_flag_set_or_send(long f) { quest = f; }
 long boss_any_player_in_photon_chain(void) { return chain; }
 void LockOn_offer_object_as_target_wrap(void *e) { locks++; }
 void vec3_scale_distance_from_camera(Vec3f *p, Vec3f *out, float k) { *out = *p; }
-BrEnemy *get_player_by_id(long id) { return id == 0 && num_players ? &player : 0; }
+static long both;                                   // le joueur 1 est là aussi, au même endroit
+BrEnemy *get_player_by_id(long id) { return (id == 0 || (id == 1 && both)) && num_players ? &player : 0; }
 void attack_probe_strike_at_point_listed(void *e, Vec3f *p, AttackDesc173 *d, void *l) {
     strikes++;
     strike_at = *p;
@@ -967,17 +968,21 @@ static long net_craws(Barba *b) {                   // identifiants présents
         s += ((BrEnemy *)o)->entity_id - 0x1000 + 100;
     return s;
 }
-static void net_run(long role, long lag, long from) {
+static long net_mine;
+static void net_run(long role, long lag, long from, long slot) {
     long i, k, next = 0, r0 = reward;
     Barba *b = make(0);
     demo0.flags = 1;
     online = 1;
-    chief = role;
+    local_slot = slot;
+    chief = role || slot == 0;                      // le jeu désigne le numéro 0, même s'il vient d'arriver
+    both = !role;
     if (role)
         sent_n = 0;
+    long s0 = sent_n;
     net_phase_bad = net_points_bad = net_craw_bad = net_worst = net_seen = net_hidden = net_gap = 0;
     net_first = net_end = -1;
-    while (!role && next < sent_n && sent[next].at < from)
+    while (!role && next < s0 && sent[next].at < from)
         next++;
     for (i = from; i < NET_FRAMES; i++) {
         long t = i - (role ? 0 : lag);
@@ -985,7 +990,7 @@ static void net_run(long role, long lag, long from) {
         player.pos.x = 60.0f * njSin(i * 37);
         player.pos.z = 60.0f * njCos(i * 53);
         player.center = player.pos;
-        while (!role && next < sent_n && sent[next].at <= t)
+        while (!role && next < s0 && sent[next].at <= t)
             ext365_boss_net(sent[next++].w);
         if (i == from + 600)
             demo0.flags |= 1;
@@ -1041,7 +1046,10 @@ static void net_run(long role, long lag, long from) {
         if (k > net_gap)
             net_gap = k;
     }
-    online = 0;
+    online = both = 0;
+    net_mine = sent_n - s0;
+    if (!role)
+        sent_n = s0;
     net_seen = reward - r0;
     if (alive())
         destroy(b);
@@ -1489,19 +1497,19 @@ long selftest_main(unsigned long *buf) {
     // deux consoles
     difficulty = 0;
     ext173_barba_load_assets();
-    net_run(1, 0, 0);
+    net_run(1, 0, 0, 0);
     check(41, sent_n > 60 && sent_n < 400 && sent_bad == 0 && net_end > NET_KILL && net_seen == 1);
-    net_run(0, 0, 0);
+    net_run(0, 0, 0, 1);
     check(42, net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_worst < 25);
     check(43, sent_bad == 0 && net_end > NET_KILL && net_seen == 1);
-    net_run(0, 9, 0);
+    net_run(0, 9, 0, 1);
     check(44, net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_worst < 25 && net_end > NET_KILL && net_seen == 1);
     for (i = 7000; i < 12000 && (track[i].rank == track[i - 1].rank || track[i].rank != track[i + 170].rank); i++)
         ;
     k = i;
-    net_run(0, 5, i + 1);                           // arrivé juste après le début d'une longue action : le rappel la lui donne
+    net_run(0, 5, i + 1, 1);                           // arrivé juste après le début d'une longue action : le rappel la lui donne
     check(45, k < 12000 && net_first >= 0 && net_first < 160 && net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_seen == 1);
-    net_run(0, 5, NET_KILL + 200);                  // arrivé pendant la démo de mort
+    net_run(0, 5, NET_KILL + 200, 1);                  // arrivé pendant la démo de mort
     check(46, net_end > 0 && window0.block_flags == 0 && cam_mode == 0);
 
     // joueur visé absent de l'étage ; plus de chef : la phase attend, puis le nouveau chef reprend
@@ -1513,6 +1521,7 @@ long selftest_main(unsigned long *buf) {
     phase(b, 0x13);
     ok = ok && b->target_id == 0;
     online = 1;
+    local_slot = 1;
     chief = 0;
     phase(b, 0x3A);
     for (i = 0; i < 900; i++)
@@ -1525,6 +1534,15 @@ long selftest_main(unsigned long *buf) {
     destroy(b);
     ext173_barba_release_assets();
     check(48, ext365_boss_net == 0 && live == 0 && bad_free == 0);
+
+    // le numéro 0 revient dans le combat que mène le numéro 1 : il le suit, avec son boss neuf (phase 366b)
+    ext173_barba_load_assets();
+    net_run(1, 0, 0, 1);
+    check(49, sent_n > 60 && sent_n < 400 && net_end > NET_KILL && net_seen == 1);
+    net_run(0, 5, 6000, 0);
+    check(50, net_mine == 0 && net_first >= 0 && net_first < 700 && net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30
+              && net_seen == 1);
+    ext173_barba_release_assets();
     return nres;
 }
 

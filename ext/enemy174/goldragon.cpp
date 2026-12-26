@@ -126,15 +126,16 @@ void *get_enemy_by_id(unsigned short id);                             // 8C012A1
 // @sym 8C012A14 get_enemy_by_id
 GdEnemy *get_player_by_id(long id);                                   // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
+// @sym 8C428D48 local_slot
+// @sym 8C45C904 current_floor
+#include "include/chief.h"
 void enemy_on_defeated(void *e);                                      // 8C05A4F0
 // @sym 8C05A4F0 enemy_on_defeated
 void entity_send_set_entry_cleared(void *e);                          // 8C09EA34
 // @sym 8C09EA34 entity_send_set_entry_cleared
 void quest_flag_set_or_send(long flag);                               // 8C177B24
 // @sym 8C177B24 quest_flag_set_or_send
-long is_online_game(void);                                            // 8C05BE44
 // @sym 8C05BE44 is_online_game
-long boss_is_floor_leader(void);                                      // 8C05BE74
 // @sym 8C05BE74 boss_is_floor_leader
 void enemy_send_state_6x0A(void *e, void *state);                     // 8C012E2C
 // @sym 8C012E2C enemy_send_state_6x0A
@@ -525,7 +526,7 @@ static void take_pos(Gol *b) { b->e.pos.x = b->received.x; b->e.pos.z = b->recei
 struct GolCmd {
     unsigned char sub, words;
     unsigned short id;
-    unsigned char phase, element, stage, seed;      // element : bits 0-3, cible : bits 4-7 (15 : aucune)
+    unsigned char phase, element, stage, seed;      // element : bits 0-1, numéro du chef : bits 2-3, cible : bits 4-7 (15 : aucune)
     unsigned char point[3], pos[3];                 // x et z sur 12 bits, en quarts : jusqu'à 511, l'arène s'arrête vers 400
     short angle;
 };
@@ -544,7 +545,6 @@ static void unpack_xz(const unsigned char *p, Vec3f *v) {
     v->z = (float)(((k >> 12) ^ 0x800) - 0x800) / 4.0f;
 }
 
-static long leads(void) { return !is_online_game() || boss_is_floor_leader(); }
 static float gol_rand(Gol *b) {
     b->rnd = b->rnd * 1103515245 + 12345;
     return (float)((b->rnd >> 16) & 0x7FFF) / 32768.0f;
@@ -565,7 +565,7 @@ static void transmit(Gol *b, long p) {              // chez le chef seulement (�
         c.words = sizeof(c) / 4;
         c.id = b->e.entity_id;
         c.phase = (unsigned char)p;
-        c.element = (unsigned char)(element | (b->target_id < 4 ? b->target_id : 15) << 4);
+        c.element = (unsigned char)(element | local_slot << 2 | (b->target_id < 4 ? b->target_id : 15) << 4);
         c.stage = (unsigned char)b->stage;
         c.seed = (unsigned char)seed;
         pack_xz(c.point, &b->action);
@@ -574,6 +574,21 @@ static void transmit(Gol *b, long p) {              // chez le chef seulement (�
         send_subcommand_immediate(&c);
     }
     apply(b, p, element, seed);
+}
+#define PH_BEAT 0xFF                                // paquet sans action : « je mène », pour celui qui revient
+#define BEAT 150
+static long chief_beat;
+static void announce(Gol *b) {
+    GolCmd c;
+    chief_beat = 0;
+    if (!is_online_game())
+        return;
+    c.sub = 0x19;
+    c.words = sizeof(c) / 4;
+    c.id = b->e.entity_id;
+    c.phase = PH_BEAT;
+    c.element = (unsigned char)(local_slot << 2);
+    send_subcommand_immediate(&c);
 }
 static void send(Gol *b, long p) {
     gol_run_phase(b, p, 6);
@@ -585,7 +600,7 @@ static void send(Gol *b, long p) {
 static Gol *copy_new(long i, float x, float z, long angle);
 static void net_receive(void *cmd) {
     GolCmd *c = (GolCmd *)cmd;
-    if (gd_boss == 0)
+    if (gd_boss == 0 || !chief_heard(c->element >> 2 & 3) || c->phase == PH_BEAT)
         return;
     Gol *b = (Gol *)get_enemy_by_id(c->id);
     long i = c->id - gd_boss->e.entity_id;
@@ -593,7 +608,7 @@ static void net_receive(void *cmd) {
     unpack_xz(c->pos, &at);
     if (b == 0 && i > 0 && i <= GD_COPIES && c->phase != PH_VANISH && c->phase != PH_DEAD)
         b = copy_new(i, at.x, at.z, c->angle);    // arrivé après la naissance de cette copie
-    if (b == 0 || b->e.o.vt != gd_vt || (b->boss_flags & GF_DEFEATED) || (c->element & 15) > 2)
+    if (b == 0 || b->e.o.vt != gd_vt || (b->boss_flags & GF_DEFEATED) || (c->element & 3) > 2)
         return;
     i = c->element >> 4;
     TObjEneDD_ST_set_target_id(b, i == 15 ? 0xFFFF : i);
@@ -605,7 +620,7 @@ static void net_receive(void *cmd) {
         b->e.pos.x = at.x;
         b->e.pos.z = at.z;
     }
-    apply(b, c->phase, c->element & 15, c->seed);
+    apply(b, c->phase, c->element & 3, c->seed);
 }
 
 static void next_action(Gol *b) {
@@ -770,6 +785,7 @@ static Gol *gol_new(void *rec, long copy) {
     else {
         if (gd_boss == 0) {
             gd_boss = b;
+            chief_slot = -1;
             ext365_boss_net = net_receive;
             for (i = 0; i < 0x40 / 4; i++)
                 gd_rec[i] = ((long *)rec)[i];
@@ -953,7 +969,12 @@ static void gol_run_task(Gol *b) {
                 b->e.current_hp = b->hp_floor;      // le premier script ne va pas plus bas
             TObjEnemy_clear_damage_state(b);
         }
-        if (leads()) {
+        if (p == PH_INTRO) {                        // ni palier ni mort : ses points peuvent venir d'un combat déjà commencé
+            if (chief_free())
+                gol_run_phase(b, p, 9);
+        } else if (leads()) {
+            if (b == gd_boss && ++chief_beat >= BEAT)
+                announce(b);
             check(b);
             gol_run_phase(b, b->e.phase, 8);
         }

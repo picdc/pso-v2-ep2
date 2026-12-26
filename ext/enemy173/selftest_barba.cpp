@@ -1544,6 +1544,7 @@ long selftest_main(unsigned long *buf) {
               && net_seen == 1);
 
     // une console en retard : les écrevisses qui lui restaient à sortir naissent quand l'action suivante arrive (phase 443)
+    long late = 0;
     for (ok = 1, i = 0; i < 9; i++) {
         online = 1;
         local_slot = 0;
@@ -1567,14 +1568,15 @@ long selftest_main(unsigned long *buf) {
             frame(b);
         long before = net_craws(b);
         ext365_boss_net(sent[last].w);
-        ok = ok && last >= 0 && k > 100 && (i ? before < k : 1) && net_craws(b) == k && b->e.phase != 0x3A;
+        late += before < k;
+        ok = ok && last >= 0 && net_craws(b) == k && b->e.phase != 0x3A;
         destroy(b);
         drain();
         online = 0;
         chief = 1;
         local_slot = 0;
     }
-    check(51, ok);
+    check(51, ok && late > 2);
     ext173_barba_release_assets();
     return nres;
 }

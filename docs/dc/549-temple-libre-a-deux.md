@@ -41,10 +41,13 @@ Aussi : étage 2, B passe en ville et revient, dalles et boutons compris (`deux3
 | Écart | Cause | Ce qui l'établit |
 |---|---|---|
 | Quelques bits d'état d'un monstre mort (masque 0xF00000) | les deux joueurs l'achèvent dans la même seconde ; chacun garde le 6x0A de l'autre | journal du serveur, 4 monstres sur 4 ; vu aussi en épisode 1 |
-| Un Rappy présent chez un seul joueur | abattu, il se relève et s'enfuit quand **cette** console ne voit pas de joueur à 120 unités, ou après 900 images. Le cap est tiré au hasard. Il ne disparaît que contre un obstacle | code d'origine (`TObjEneLappy` : 8C050480, 8C051850, 8C050D10) |
+| Un Rappy présent chez un seul joueur | touché, il fuit tout de suite si **cette** console croit l'attaquant à 100 unités ou plus. Abattu, il se relève et s'enfuit quand elle ne voit pas de joueur à 120 unités, ou après 900 images. Le cap est tiré au hasard. Il ne disparaît que contre un obstacle | code d'origine (`TObjEneLappy` : 8C051518, 8C050480, 8C051850, 8C050D10) et essai (phase 360) |
 
 Le Rappy est déjà compté vaincu : le serveur l'a noté et les vagues suivantes sortent. Un Rappy en fuite (1 PV) a été vu en épisode 1, mais pas
-l'écart entre deux consoles : là, c'est une lecture du code. Le banc compte à part les coups croisés, et tient pour vaincu un Rappy à 1 PV.
+l'écart entre deux consoles. Le banc compte à part les coups croisés, et tient pour vaincu un Rappy à 1 PV.
+
+**Corrigé en phase 360.** Cet écart était surtout fait par le banc : il téléportait B d'un coup, donc A croyait encore B loin quand son attaque arrivait.
+Le joueur du banc fait maintenant un vrai pas près du Rappy avant de frapper. Étage 2 refait à 1300 : 79 monstres sur 79, aucun écart de Rappy.
 
 ## 5. La caméra loin du joueur, en vraie partie
 
@@ -64,11 +67,15 @@ Aucun cas mesuré n'approche 0,9. **Pas mesurés** : Telepipe, réanimation (le 
 - Une Poison Lily tuée n'a pas toujours le bit « mort » : un monstre vu vivant puis absent compte comme mort.
 - Un monstre laissé hors d'atteinte bloque les vagues suivantes de sa salle : le banc y repasse.
 - Une dalle demande un vrai pas. Un joueur seulement déplacé en mémoire est cru ailleurs par l'autre console, et les deux se renvoient « posé » et « relâché ».
+- **Téléportation refusée** (phase 360) : le jeu vérifie le trajet depuis l'ancienne position (+0x48) et s'arrête aux murs. Il faut écrire +0x3C et +0x48. Sans
+  cela, des déclencheurs de vagues n'étaient jamais atteints.
+- **Salle du joueur** : +0x32 aux zones 1 et 2, +0x2C aux autres.
+- **Joueur mort ou paralysé** (Poison Lily) : il n'a plus de cible et l'essai continue pour rien. Le banc joue un androïde et s'arrête si le joueur meurt.
+- **Gros corps** (Mericarol, rayon 25) : un joueur posé à 12 unités est dedans, et aucun coup ne porte.
 
 ## 7. Pas vérifié
 
-- Le Rappy resté chez B : ses PV n'ont pas été relevés à ce moment. La règle « 1 PV = vaincu » du banc a son test, mais le cas ne s'est pas
-  représenté en épisode 2 depuis.
+- Un Rappy en fuite chez un seul joueur dans une vraie partie : possible d'après le code si un joueur est vu à plus de 100 unités, à cause du retard du réseau.
 - Le banc de mémoire 343 n'est pas relancé : aucun octet du client ne change depuis la phase 349.
 - Les étages de boss, et la fiche de Barba Ray en combat à deux. Le filet « Ignored error » du serveur est gardé pour eux.
 - Le butin partagé, trois et quatre consoles, modem et console réels.

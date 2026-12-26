@@ -13,7 +13,7 @@ maintenant nos cartes : il n'écrit plus aucune « Ignored error » dans ces ess
 | Lot | Où | Changement |
 |---|---|---|
 | S2, S3 | serveur | il lit les cartes de l'épisode 2 de notre disque (`system/maps/dc-v25-ep2`) et prend celles des variantes qu'il a tirées |
-| S3 | serveur | en DC v2, une Barba Ray a autant d'enfants que le dit sa fiche (19 chez nous ; le serveur en comptait 47) |
+| S3 | serveur | en DC v2, une Barba Ray a autant d'enfants que le dit sa fiche (19 à cette phase ; 47 depuis la phase 366, doc [564](564-barba-ray-a-deux.md)) |
 | C2 | client | rien : fait en phase 347 |
 | Outil | `tools/dc/newserv_export.py` | exporte aussi les ennemis (`e.dat`), les vagues (`.evt`) et le Labo : 121 fichiers, 138 caisses fixes comme avant |
 

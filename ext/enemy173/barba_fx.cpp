@@ -91,6 +91,8 @@ long is_edit_mode(void);                                              // 8C03D67
 // @sym 8C03D67C is_edit_mode
 BrEnemy *get_player_by_id(long id);                                   // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
+extern long current_floor;                                // 8C45C904
+// @sym 8C45C904 current_floor
 long snd_play_se_at_pos(long id, Vec3f *pos, long a, long b);         // 8C05FF54
 // @sym 8C05FF54 snd_play_se_at_pos
 
@@ -581,7 +583,7 @@ struct DamageArg { long kind; float amount; };
 typedef float (*ReceiveAttack)(void *, void *, BrSphere *, DamageArg);
 static void needle_hit(BrNeedle *e) {
     for (long i = 0; i < 4; i++) {
-        BrEnemy *p = get_player_by_id(i);
+        BrEnemy *p = br_player(i);
         if (p == 0)
             continue;
         float dx = p->pos.x - e->at.x, dz = p->pos.z - e->at.z;
@@ -842,7 +844,7 @@ void br_wave_create(Barba *b, Vec3f *p) {
 static void wave_run_task(BrWave *w) {
     w->radius += 20.0f;
     for (long i = 0; i < 4; i++) {
-        BrEnemy *p = get_player_by_id(i);
+        BrEnemy *p = br_player(i);
         if (p) {
             float dx = p->center.x - w->at.x, dy = p->center.y - w->at.y, dz = p->center.z - w->at.z;
             float r = w->radius + 5.0f;             // rayon du joueur, environ
@@ -1162,16 +1164,23 @@ static void joint_run_task(BrJoint *j) {
         radar_add_marker_scaled(&j->e.pos, -0x5DB4, 1, 1, 1.2f);
     }
 }
+BrEnemy *br_player(long id) {                       // en ligne, un joueur en ville garde sa place dans la liste
+    BrEnemy *p = get_player_by_id(id);
+    return p && *(long *)((char *)p + 0x37C) == current_floor ? p : 0;
+}
+void br_joint_break(BrJoint *j) {
+    j->durability = 0;
+    j->broken = 1;
+    TObjEnemy_reload_battle_params_keep_hp(j, br_bp.stats[BP_BROKEN], br_bp.attack[AT_BODY], br_bp.resist[BP_BROKEN]);
+    j->e.max_hp = 20000;
+}
 static void joint_on_hit(BrJoint *j) {
     long damage = j->e.max_hp - j->e.current_hp;
     if (j->broken) {
         br_spark(&j->e.pos, 15.0f, 12.0f);
         br_joint_hurt(j->boss, damage);
     } else if ((j->durability -= damage) <= 0) {
-        j->durability = 0;
-        j->broken = 1;
-        TObjEnemy_reload_battle_params_keep_hp(j, br_bp.stats[BP_BROKEN], br_bp.attack[AT_BODY], br_bp.resist[BP_BROKEN]);
-        j->e.max_hp = 20000;
+        br_joint_break(j);
         if (j->index < 6)
             br_joint_parts(j->boss, &j->e.pos, j->index);
         snd_play_se_at_pos(SE_SHELL, &j->e.pos, 0, 0);

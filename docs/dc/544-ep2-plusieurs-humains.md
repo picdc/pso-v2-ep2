@@ -38,7 +38,7 @@ Comparaison fiche par fiche de l'image 344 et des placements hors ligne du GC, e
 - **Fonds marins : corrigé en phase 363** (doc [561](561-fonds-marins-libre-a-deux.md)). Mesuré dans le jeu, étages 10 et 11 : le client ne réserve **aucun**
   enfant au Sinow Zoa. Avec nos fichiers de placement, serveur et consoles comptent les mêmes identifiants. Rien à corriger ; la ligne du tableau vient
   d'un calcul fait sur la table de création seule, et il était faux.
-- **Barba Ray.** Notre fiche dit 19 enfants, notre table 47, et le serveur attend 47. À mettre à 47.
+- **Barba Ray.** Notre fiche disait 19 enfants, notre table 47. **Mise à 47 en phase 366** (doc [564](564-barba-ray-a-deux.md)) : cartes du serveur à refaire.
 - **Limite** : la partie la plus chargée réserve 1 842 identifiants, sur 2 896 possibles. Le tableau 6x6B tient dans son tampon.
 - **Quêtes** : les placements viennent du fichier envoyé par le serveur. Ils sont les mêmes pour tous ; reste le compte des enfants.
 
@@ -106,7 +106,7 @@ Recobox et leurs enfants). Un échec y serait dur à lire si la connexion elle-m
 | **2** | **Premier jalon jouable : The East Tower (9223) à deux**, puis The West Tower (9224) | quête finie à deux, mêmes ennemis morts, aucune erreur au serveur |
 | 3 (faite, doc [549](549-temple-libre-a-deux.md)) | S2, S3, C2 : jeu libre au Temple Alpha, dont les ennemis sont presque tous ceux de l'épisode 1 | une zone vidée à deux, mêmes états |
 | 4 | Les autres zones : Vaisseau, CCA, Jungles, Montagne, Côte, puis Fonds marins (docs 558 à 561) | idem, zone par zone |
-| 5 | Boss, du plus préparé au plus dur : Gol Dragon (fait, doc [563](563-gol-dragon-a-deux.md)), Barba Ray, Gal Gryphon, Olga Flow | combat fini à deux, départ du chef essayé |
+| 5 | Boss, du plus préparé au plus dur : Gol Dragon (fait, doc [563](563-gol-dragon-a-deux.md)), Barba Ray (fait, doc [564](564-barba-ray-a-deux.md)), Gal Gryphon, Olga Flow | combat fini à deux, départ du chef essayé |
 | 6 | Trois et quatre joueurs, console, modem ; tas et tampon des paquets à remesurer (doc [542](542-charge-memoire.md) §6) | partie longue sans écart |
 
 Pourquoi les Tours avant une zone libre : ce sont des quêtes. Le serveur envoie les placements, personne n'arrive en cours de route, et il n'y a pas de

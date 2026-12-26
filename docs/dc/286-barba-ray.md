@@ -89,7 +89,7 @@ Les écrevisses ne donnent ni expérience ni objet : la classe GC n'appelle rien
 
 | Sujet | GC | Ici |
 |---|---|---|
-| réseau | phases envoyées en 6xA9 et 6xAA | chaque console joue son boss : **pas synchronisé en ligne** |
+| réseau | phases envoyées en 6xA9 et 6xAA | envoyées en 6x19 par le chef depuis la phase 366 (doc [564](564-barba-ray-a-deux.md)) |
 | rayon | un point de particules toutes les 8 unités | toutes les 20, comme De Rol Le DC |
 | carapace d'une articulation | toujours les morceaux du groupe 0 | les morceaux de la bonne articulation |
 | sphères pendant les démos | rallumées à chaque image | éteintes tant que le boss est caché |

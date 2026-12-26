@@ -120,6 +120,15 @@ void TObjEneDD_ST_set_target_player(void *e, void *p);                // 8C05C23
 // @sym 8C05C234 TObjEneDD_ST_set_target_player
 void TObjEneDD_ST_clear_target(void *e);                              // 8C05C284
 // @sym 8C05C284 TObjEneDD_ST_clear_target
+void TObjEneDD_ST_set_target_id(void *e, unsigned long id);           // 8C05C1F4
+// @sym 8C05C1F4 TObjEneDD_ST_set_target_id
+long is_online_game(void);                                            // 8C05BE44
+// @sym 8C05BE44 is_online_game
+long boss_is_floor_leader(void);                                      // 8C05BE74
+// @sym 8C05BE74 boss_is_floor_leader
+void send_subcommand_immediate(void *cmd);                            // 8C036C30
+// @sym 8C036C30 send_subcommand_immediate
+extern void (*ext365_boss_net)(void *cmd);                            // zone190.cpp
 long entity_is_alive(void *e);                                        // 8C05B638
 // @sym 8C05B638 entity_is_alive
 long entity_is_active_target(void *e);                                // 8C05B5B4
@@ -336,6 +345,7 @@ static void hud_lock(long on) {                     // fenêtres et radar caché
 void ext173_barba_load_assets(void) {
     long i;
     br_boss = 0;
+    ext365_boss_net = 0;
     BinModel *m = br_model = (BinModel *)syMalloc_wrap(0x440);
     if (m == 0)
         return;
@@ -447,18 +457,107 @@ static void clear_vars(Barba *b) {
     b->side = b->vx = b->vy = b->vz = b->dvy = b->dvz = b->spin = b->sink = b->drift = 0.0f;
 }
 
-static void set_phase(Barba *b, long p) {           // pas de paquet : 6xA9 et 6xAA n'existent pas sur DC
+// ---- en ligne (doc 564) : le chef de l'étage choisit chaque action et l'envoie ; les autres la jouent
+struct BarbaCmd {                                   // 6x19, 16 octets
+    unsigned char sub, words;
+    unsigned short id;
+    unsigned char phase, rank, who, seed;           // who : couloir | cible << 4 (15 : aucune)
+    unsigned short body, shell, bits;               // points restants ; bits 0-9 : articulations brisées
+    unsigned char joint, durability;                // une articulation par envoi, en seizièmes
+};
+#define BC_SHRINK 0x400                             // tentacules rentrées
+#define BC_SHELL 0x800                              // carapace brisée
+#define BC_REPEAT 0x1000                            // rappel de l'action en cours, pour celui qui arrive
+#define BC_PADS 13                                  // bits 13-14 : pad_variant
+#define RESEND 150
+
+static long leads(void) { return !is_online_game() || boss_is_floor_leader(); }
+static float net_rand(Barba *b) {
+    b->rnd = b->rnd * 1103515245 + 12345;
+    return (float)((b->rnd >> 16) & 0x7FFF) / 32768.0f;
+}
+static const Script173 *script(void) { return ext173_scripts + ext173_script_first[difficulty > 3 ? 0 : difficulty]; }
+
+static void transmit(Barba *b, long p, long bits) {
+    BarbaCmd c;
+    b->resend = 0;
+    if (!is_online_game())
+        return;
+    for (long i = 0; i < BR_JOINTS; i++)
+        if (b->joints[i] && b->joints[i]->broken)
+            bits |= 1 << i;
+    if (b->tentacles[0] && b->tentacles[0]->shrink)
+        bits |= BC_SHRINK;
+    if (b->boss_flags & BF_SHELL_BROKEN)
+        bits |= BC_SHELL;
+    c.sub = 0x19;
+    c.words = sizeof(c) / 4;
+    c.id = b->e.entity_id;
+    c.phase = (unsigned char)p;
+    c.rank = (unsigned char)b->script_index;
+    c.who = (unsigned char)(b->lane_target | (b->target_id < 4 ? b->target_id : 15) << 4);
+    c.seed = (unsigned char)b->rnd;
+    c.body = (unsigned short)(b->body < 0 ? 0 : b->body);
+    c.shell = (unsigned short)b->shell;
+    c.bits = (unsigned short)(bits | b->pad_variant << BC_PADS);
+    if (++b->joint_sent >= BR_JOINTS)
+        b->joint_sent = 0;
+    c.joint = (unsigned char)b->joint_sent;
+    c.durability = (unsigned char)(b->joints[c.joint] ? (b->joints[c.joint]->durability + 15) >> 4 : 0);
+    send_subcommand_immediate(&c);
+}
+static void set_phase(Barba *b, long p) {
+    if (!leads())
+        return;
     barba_run_phase(b, p, 6);
+    b->rnd = (unsigned long)(rnd(b) * 256.0f);
+    transmit(b, p, 0);
     TObjEnemy_set_phase(b, p);
+}
+static void net_receive(void *cmd) {
+    BarbaCmd *c = (BarbaCmd *)cmd;
+    Barba *b = br_boss;
+    long i;
+    if (b == 0 || c->id != b->e.entity_id || (b->boss_flags & BF_DEFEATED) || c->joint >= BR_JOINTS)
+        return;
+    b->body = c->body;                              // les coups voyagent un par un (6x0A) : les points se recalent ici
+    b->shell = c->shell;
+    if ((c->bits & BC_SHELL) && !(b->boss_flags & BF_SHELL_BROKEN))
+        flags(b, BF_SHELL_BROKEN | (b->e.phase == PH_INTRO ? BF_SHELL_HIDDEN : BF_SHELL_PARTS), 0);
+    for (i = 0; i < BR_JOINTS; i++)
+        if ((c->bits >> i & 1) && b->joints[i] && !b->joints[i]->broken)
+            br_joint_break(b->joints[i]);
+    BrJoint *j = b->joints[c->joint];
+    if (j && !j->broken && c->durability)
+        j->durability = c->durability << 4;
+    if ((c->bits & BC_REPEAT) && b->e.phase != PH_INTRO)
+        return;
+    i = c->who >> 4;
+    TObjEneDD_ST_set_target_id(b, i == 15 ? 0xFFFF : i);
+    b->lane = b->lane_target = c->who & 15;
+    b->script_index = c->rank;
+    b->param = script()[c->rank].param;
+    b->pad_variant = c->bits >> BC_PADS & 3;
+    b->rnd = c->seed;
+    tentacles_shrink(b, (c->bits & BC_SHRINK) != 0);
+    if (b->e.phase == PH_INTRO) {                   // arrivé en plein combat : il le montre où il est
+        show(b);
+        place(b, b->lane);
+        b->e.motion_index = M_SWIM;
+        flags(b, b->lane < 5 ? 0 : BF_UNDER, 0);
+    }
+    TObjEnemy_set_phase(b, c->phase);
 }
 
 // entrée suivante du script ; les codes de 0x1E à 0x27 choisissent selon le couloir ou au hasard
 static void next_action(Barba *b) {
+    if (!leads())
+        return;
     static const unsigned char by_lane[10][2] = { { 0, 0 }, { 5, 9 }, { 0, 0 }, { 3, 0xB }, { 0, 0 }, { 4, 0xA },
                                                   { 0xF, 0x10 }, { 0x11, 0x12 }, { 0x13, 0x14 }, { 0x15, 0x16 } };
     long d = difficulty > 3 ? 0 : difficulty, a;
     long n = ext173_script_first[4] - ext173_script_first[d];
-    const Script173 *s = ext173_scripts + ext173_script_first[d];
+    const Script173 *s = script();
     b->script_index++;
     if (b->script_index >= n || s[b->script_index].action == 0x45)
         b->script_index = 1;
@@ -485,7 +584,7 @@ static void random_target(Barba *b) {
         if (k >= n)
             k = 0;
         BrEnemy *p = entity_list[k];
-        if (entity_is_alive(p)) {
+        if (entity_is_alive(p) && p == br_player(p->entity_id)) {
             TObjEneDD_ST_set_target_player(b, p);
             return;
         }
@@ -603,8 +702,10 @@ void *ext173_barba_create(void *rec) {
     e->o.vt = br_vt;
     e->o.name = br_class_name;
     e->o.size = sizeof(Barba);
-    if (br_boss == 0)
+    if (br_boss == 0) {
         br_boss = b;
+        ext365_boss_net = net_receive;
+    }
     TObjEnemy_call_init_from_enemy_entry(b, rec);
     i = e->set_index;
     if (i >= 0 && i <= 0xB4F && (map_enemy_states[i].flags & 0x12008) == 0x12008)
@@ -675,8 +776,10 @@ static void *barba_dtor(Barba *b, short del) {
         entity_free_collision_spheres(b);
         if (shell_node)
             shell_node->child = shell_child;        // le modèle retrouve sa coque avant TBinModel_release
-        if (br_boss == b)
+        if (br_boss == b) {
             br_boss = 0;
+            ext365_boss_net = 0;
+        }
         TObject_dtor(&b->child_root, -1);           // tentacules, pads, balles, pointes, lumière
         TObjEneDD_ST_dtor(b, 0);                    // puis les enfants du boss : articulations, écrevisses, rayon
         if (del > 0)
@@ -794,6 +897,8 @@ static void barba_run_task(Barba *b) {
             barba_on_hit(b);
         barba_run_phase(b, b->e.phase, 8);
         barba_run_phase(b, b->e.phase, 0);
+        if (++b->resend >= RESEND && b->e.phase != PH_INTRO && leads())
+            transmit(b, b->e.phase, BC_REPEAT);
         follow_sounds(b);
     }
     TObjEnemy_save_prev_phase(b);
@@ -1427,8 +1532,8 @@ static void aim_point(Barba *b, Vec3f *v) {         // le joueur visé, ou un po
         *v = b->target_entity->pos;
         return;
     }
-    float r = rnd(b) * 120.0f;
-    long a = (long)(rnd(b) * 65535.0f);
+    float r = net_rand(b) * 120.0f;
+    long a = (long)(net_rand(b) * 65535.0f);
     v->x = r * njSin(a);
     v->y = -1.85f;
     v->z = r * njCos(a);
@@ -1877,7 +1982,7 @@ static void ph_needles(Barba *b, long step) {       // douze pointes sous les jo
         b->step = 12;
         b->count = 20;
         for (i = 0; i < 4; i++)
-            if (get_player_by_id(i))
+            if (br_player(i))
                 b->players[n++] = (unsigned char)i;
         if (n == 0)
             b->players[n++] = 0;
@@ -1892,7 +1997,7 @@ static void ph_needles(Barba *b, long step) {       // douze pointes sous les jo
         if (b->count == 0) {
             b->count = 20;
             b->step--;
-            BrEnemy *p = get_player_by_id(b->players[b->step & 3]);
+            BrEnemy *p = br_player(b->players[b->step & 3]);
             if (p)
                 br_needle_create(b, &p->pos);
         } else

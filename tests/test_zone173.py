@@ -161,7 +161,7 @@ class Fichiers(unittest.TestCase):
         rows = [o[i:i + 0x44] for i in range(0, len(o), 0x44)]
         self.assertEqual([struct.unpack_from("<H", x)[0] for x in rows], [0, 0, 0, 0, 8])
         self.assertEqual([struct.unpack_from("<f", x, 0x14)[0] for x in rows[:4]], [12.0] * 4)
-        self.assertEqual((struct.unpack_from("<H", e)[0], len(e)), (0xCB, 0x48))
+        self.assertEqual((struct.unpack_from("<H", e)[0], struct.unpack_from("<H", e, 6)[0], len(e)), (0xCB, 47, 0x48))
 
     def test_rangs_reserves(self):
         """Les enfants du boss ont leurs rangs d'ennemis : sinon ils marquent l'état des monstres suivants de la quête."""

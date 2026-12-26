@@ -77,6 +77,7 @@ def placements(o, e, floor_y):
         raise SystemExit(f"{SET} : placements inattendus")
     b = bytearray(e)
     struct.pack_into("<H", b, 0, BARBA)
+    struct.pack_into("<H", b, 6, CHILDREN)             # le jeu et le serveur prennent ce nombre-ci (doc 564) ; De Rol Le : 19
     return b"".join(objs), bytes(b)
 
 
@@ -173,7 +174,8 @@ def quest_files(base, gc):
 def check_quest(base):
     def run(iso, rom, S, say):
         e = bytearray(S[SET + "e.dat"])
-        struct.pack_into("<H", e, 0, BARBA)              # la relecture compare au type posé
+        struct.pack_into("<H", e, 0, BARBA)              # la relecture compare au type et aux enfants posés
+        struct.pack_into("<H", e, 6, CHILDREN)
         S[SET + "e.dat"] = bytes(e)
         return base(iso, rom, S, say)
     return run

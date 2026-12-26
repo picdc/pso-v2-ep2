@@ -49,7 +49,7 @@ PARTICLES, PART_SIZE, PART_N = "particleentrya32.dat", 0x98, 22     # genres GC 
 SCRIPTS_AT = 0x804E4B34                           # quatre pointeurs ; puis quatre vers les places des écrevisses
 SCRIPTS_END = 0x8047357C                          # fin des scripts = formations : 10 lignes de 9 mots
 ACTIONS = {1, *range(3, 0xF), *range(0xF, 0x1B), 0x1E, 0x20, 0x21, *range(0x23, 0x2A), *range(0x2A, 0x46)}
-INSTANCE = 0x3878                                 # boss, articulations, tentacules, sphères : vérifié par l'essai (cas 4)
+INSTANCE = 0x3884                                 # boss, articulations, tentacules, sphères : vérifié par l'essai (cas 4)
 SE_SET, SE_BANK, SE_FIRST, SE_PITCH = 18, 3, 0x20, 0x7000   # jeu GC du boss ; ids DC 0x30020.. ; 11 025 Hz
 
 SELFTEST_START = """\t.text

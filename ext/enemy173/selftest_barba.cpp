@@ -7,7 +7,7 @@
 // arbre d'objets, matrices réduites à leur translation) ou notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : le vrai tunnel, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 40
+// @cases 48
 // @flags -O4
 #include "include/enemy173.h"
 #include "include/barba.h"
@@ -565,8 +565,30 @@ void entity_update_collision_spheres_matrix(void *e) { ((BrEnemy *)e)->spheres->
 void entity_update_collision_spheres(void *e) { ((BrEnemy *)e)->spheres->world = ((BrEnemy *)e)->pos; }
 void collision_sphere_set_high_mask(BrSphere *s) { s->flags = (s->flags & ~2) | 4; }
 void collision_sphere_set_low_mask(BrSphere *s) { s->flags = (s->flags & ~4) | 2; }
-void TObjEneDD_ST_set_target_player(void *e, void *p) { ((Barba *)e)->target_entity = (BrEnemy *)p; }
-void TObjEneDD_ST_clear_target(void *e) { ((Barba *)e)->target_entity = 0; }
+void TObjEneDD_ST_set_target_player(void *e, void *p) { ((Barba *)e)->target_entity = (BrEnemy *)p; ((Barba *)e)->target_id = ((BrEnemy *)p)->entity_id; }
+void TObjEneDD_ST_clear_target(void *e) { ((Barba *)e)->target_entity = 0; ((Barba *)e)->target_id = 0xFFFF; }
+void TObjEneDD_ST_set_target_id(void *e, unsigned long id) {
+    ((Barba *)e)->target_id = (unsigned short)id;
+    ((Barba *)e)->target_entity = id == 0 && num_players ? &player : 0;
+}
+// réseau : ce que le chef envoie est noté, puis rejoué chez l'autre
+long current_floor;
+extern void (*ext365_boss_net)(void *cmd);
+static long clock, online, chief, sent_n, sent_bad;
+static struct { long at, w[4]; } sent[400];
+long is_online_game(void) { return online; }
+long boss_is_floor_leader(void) { return chief; }
+void send_subcommand_immediate(void *cmd) {
+    long *w = (long *)cmd;
+    unsigned char *c = (unsigned char *)cmd;
+    sent_bad += !online || !chief || c[0] != 0x19 || c[1] != 4 || *(unsigned short *)(c + 2) != 0x1000;
+    if (chief && sent_n < 400) {
+        sent[sent_n].at = clock;
+        for (long i = 0; i < 4; i++)
+            sent[sent_n].w[i] = w[i];
+        sent_n++;
+    }
+}
 long entity_is_alive(void *e) { return e != 0; }
 long entity_is_active_target(void *e) { return e != 0; }
 float entity_rand_float(void *e) { return (float)rand() / 32768.0f; }
@@ -684,7 +706,7 @@ void TParticleCtrl_suppress_emission(void *c) { ((Ptcl *)c)->quiet = 1; }
 
 // ---- dessin : le corps ondule ; il suit la position du boss ----------------------------------------------
 static void (*node_cb)(void);
-static long clock, eval_bad, plates_seen, shell_seen;
+static long eval_bad, plates_seen, shell_seen;
 void set_object_node_callback(void (*cb)(void)) { node_cb = cb; }
 static void draw_body(void) {
     Vec3f base = mstack[mp];
@@ -933,6 +955,99 @@ static long fight(long d, long frames) {
     return ok && i < 6000 && reward == r0 + 1;
 }
 
+// Le même combat chez le chef (role 1), puis chez l'autre. `lag` : retard des paquets ; `from` : image d'arrivée. Chaque coup n'est donné que
+// chez le chef : l'autre n'en sait que ce que les actions lui disent.
+#define NET_FRAMES 16000
+#define NET_KILL 14000
+static struct { short phase, rank, body, shell, craws, broken, x, y; } track[NET_FRAMES];
+static long net_phase_bad, net_points_bad, net_craw_bad, net_worst, net_first, net_seen, net_end, net_hidden, net_gap;
+static long net_craws(Barba *b) {                   // identifiants présents
+    long s = 0;
+    for (BrObj *o = b->craw_root->child; o; o = o->next)
+        s += ((BrEnemy *)o)->entity_id - 0x1000 + 100;
+    return s;
+}
+static void net_run(long role, long lag, long from) {
+    long i, k, next = 0, r0 = reward;
+    Barba *b = make(0);
+    demo0.flags = 1;
+    online = 1;
+    chief = role;
+    if (role)
+        sent_n = 0;
+    net_phase_bad = net_points_bad = net_craw_bad = net_worst = net_seen = net_hidden = net_gap = 0;
+    net_first = net_end = -1;
+    while (!role && next < sent_n && sent[next].at < from)
+        next++;
+    for (i = from; i < NET_FRAMES; i++) {
+        long t = i - (role ? 0 : lag);
+        clock = i - 1;
+        player.pos.x = 60.0f * njSin(i * 37);
+        player.pos.z = 60.0f * njCos(i * 53);
+        player.center = player.pos;
+        while (!role && next < sent_n && sent[next].at <= t)
+            ext365_boss_net(sent[next++].w);
+        if (i == from + 600)
+            demo0.flags |= 1;
+        if (role && i > 700 && i % 50 == 0 && b->e.phase != 0x1B)
+        {
+            BrJoint *j = b->joints[i / 100 % 3];
+            if (i % 100)
+                hit(b, 15);
+            else if (!j->broken)
+                hit(j, 60);
+        }
+        if (i == NET_KILL && role)
+            b->body = 0;
+        if (b->e.phase == 0x1C && ++net_seen == 300)
+            demo0.flags |= 1;
+        if (!frame(b)) {
+            net_end = i;
+            break;
+        }
+        long broken = 0;
+        for (k = 0; k < 10; k++)
+            broken |= b->joints[k]->broken << k;
+        if (role) {
+            track[i].phase = b->e.phase;
+            track[i].rank = (short)b->script_index;
+            track[i].body = (short)b->body;
+            track[i].shell = (short)b->shell;
+            track[i].craws = (short)net_craws(b);
+            track[i].broken = (short)broken;
+            track[i].x = (short)b->e.pos.x;
+            track[i].y = (short)b->e.pos.y;
+            continue;
+        }
+        long same = t > from && track[t].phase == b->e.phase && track[t].rank == b->script_index;
+        if (same && net_first < 0)
+            net_first = t - from;
+        if (net_first < 0 || t >= NET_KILL || b->e.phase == 1)
+            continue;
+        if (!same) {                                // un changement tombe une image plus tôt ou plus tard
+            net_phase_bad += track[t - 1].phase != b->e.phase && track[t + 1].phase != b->e.phase;
+            continue;
+        }
+        k = track[t].x - (long)b->e.pos.x;
+        long d = track[t].y - (long)b->e.pos.y;
+        k = (k < 0 ? -k : k) + (d < 0 ? -d : d);
+        if (k > net_worst && b->offset_y > -125.0f)   // sous l'eau, il change de place à une image près
+            net_worst = k;
+        if (track[t - 20].phase == b->e.phase && track[t - 20].rank == b->script_index && t > from + net_first + 1500)
+            net_craw_bad += track[t].craws != net_craws(b) && track[t - 1].craws != net_craws(b) && track[t + 1].craws != net_craws(b);
+        k = b->body + b->shell - track[t].body - track[t].shell;
+        net_points_bad += k < 0 || k > 60 * 3 || (track[t - 200].broken & ~broken) != 0;
+        net_hidden += (b->e.entity_flags & EF_HIDDEN) != 0 || window0.block_flags != 0;
+        if (k > net_gap)
+            net_gap = k;
+    }
+    online = 0;
+    net_seen = reward - r0;
+    if (alive())
+        destroy(b);
+    drain();
+}
+
 long selftest_main(unsigned long *buf) {
     selftest_buf = buf;
     Barba *b;
@@ -968,7 +1083,7 @@ long selftest_main(unsigned long *buf) {
     for (i = 0; i < 4; i++)
         ok = ok && b->tentacles[i] && b->tentacles[i]->index == i;
     check(4, ok && b->light && b->craw_root && ents == 11 && sph_live == 11 && lists == 1 && lights == 1
-              && bytes - before == 0x3878);                           // INSTANCE de tools/dc/enemy173.py
+              && bytes - before == 0x3884);                           // INSTANCE de tools/dc/enemy173.py
 
     // démo d'entrée : caméra, sons, puis script
     demo0.flags = 1;
@@ -1370,6 +1485,46 @@ long selftest_main(unsigned long *buf) {
     ext173_barba_release_assets();
     ext173_barba_release_assets();
     check(40, live == 0 && bad_free == 0 && make(0) == 0);
+
+    // deux consoles
+    difficulty = 0;
+    ext173_barba_load_assets();
+    net_run(1, 0, 0);
+    check(41, sent_n > 60 && sent_n < 400 && sent_bad == 0 && net_end > NET_KILL && net_seen == 1);
+    net_run(0, 0, 0);
+    check(42, net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_worst < 25);
+    check(43, sent_bad == 0 && net_end > NET_KILL && net_seen == 1);
+    net_run(0, 9, 0);
+    check(44, net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_worst < 25 && net_end > NET_KILL && net_seen == 1);
+    for (i = 7000; i < 12000 && (track[i].rank == track[i - 1].rank || track[i].rank != track[i + 170].rank); i++)
+        ;
+    k = i;
+    net_run(0, 5, i + 1);                           // arrivé juste après le début d'une longue action : le rappel la lui donne
+    check(45, k < 12000 && net_first >= 0 && net_first < 160 && net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30 && net_seen == 1);
+    net_run(0, 5, NET_KILL + 200);                  // arrivé pendant la démo de mort
+    check(46, net_end > 0 && window0.block_flags == 0 && cam_mode == 0);
+
+    // joueur visé absent de l'étage ; plus de chef : la phase attend, puis le nouveau chef reprend
+    b = fresh();
+    current_floor = 2;
+    phase(b, 0x13);
+    ok = b->target_id == 0xFFFF;
+    current_floor = 0;
+    phase(b, 0x13);
+    ok = ok && b->target_id == 0;
+    online = 1;
+    chief = 0;
+    phase(b, 0x3A);
+    for (i = 0; i < 900; i++)
+        frame(b);
+    ok = ok && b->e.phase == 0x3A;
+    chief = 1;
+    frame(b);
+    check(47, ok && b->e.phase != 0x3A);
+    online = 0;
+    destroy(b);
+    ext173_barba_release_assets();
+    check(48, ext365_boss_net == 0 && live == 0 && bad_free == 0);
     return nres;
 }
 

@@ -267,8 +267,8 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
 - [ ] **Console**, épisode 2 : ouvrir un Telepipe avec l'objet, aller en ville, revenir. Puis avec la technique Ryuker.
   L'appareil de la ville doit nommer la zone de l'épisode 2.
 - [ ] **Console**, à deux en ligne : revenir par le Telepipe de l'autre joueur.
-- [ ] Agent ou console : le Telepipe pris dans le sac, et Ryuker lancée par un personnage (l'essai fait appelait leur fonction commune).
-- [ ] Agent ou console : une quête de l'épisode 2, ouvrir un Telepipe et revenir au bon étage.
+- [x] Agent, Flycast : le Telepipe pris dans le sac, et Ryuker lancée par un personnage, hors ligne et à deux (phase 439, doc 571).
+- [x] Agent, Flycast : quête de l'épisode 2, ouvrir un Telepipe et revenir au bon étage, hors ligne et à deux (phase 439).
 
 ## Labo, étage 0 de l'épisode 2 (phase 194)
 
@@ -1127,3 +1127,13 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : objets posés, aller en ville et retour, joueur qui rejoint, ramassage ; hors ligne et à deux, deux épisodes.
 - [ ] **Console**, épisode 2 : poser un objet, aller en ville par un Telepipe, revenir, le reprendre.
 - [ ] **Console**, épisode 2, avec un mag qui réagit aux boss : son effet part parfois en entrant dans l'arène.
+
+## Planchers hauts du Vaisseau (phase 441, doc 573)
+
+- [x] Agent, Flycast : caisses et monstres du Vaisseau et de la Jungle, hors ligne et à deux ; contrôle en épisode 1.
+- [ ] **Console**, Vaisseau, étage 4 : casser des caisses sur une passerelle haute ; les objets restent dessus et se ramassent.
+
+## Butin et magasins de l'épisode 2 à deux (phase 438, doc 570)
+
+- [x] Agent, Flycast : étages 1 à 11, monstres, caisses, rares, objets jetés, magasins ; B rejoint en cours de partie.
+- [ ] **Console**, à deux en ligne, épisode 2 : l'un pose un objet, l'autre le ramasse ; rejoindre une partie où des objets sont déjà au sol.

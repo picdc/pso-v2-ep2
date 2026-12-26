@@ -927,6 +927,13 @@
       "kind": "detour",
       "at": "8C0E7714",
       "target": "ext415_add_count"
+    },
+    {
+      "kind": "word",
+      "at": "8C0741A0",
+      "expect": "42C80000",
+      "value": "43960000",
+      "comment": "item_object_drop_to_floor : le sol est cherché de 300 plus haut, comme au GC, au lieu de 100 (planchers hauts du Vaisseau, phase 441)"
     }
   ]
 }

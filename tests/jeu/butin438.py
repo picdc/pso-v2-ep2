@@ -248,7 +248,16 @@ def prendre(p, numero, essais=10):
         D.pas(p)                                           # le serveur refuse un ramassage à plus de 30 unités de la place qu'il connaît
         D.aller_sur(p, x + k % 3, y, z, 10)
         p.bouton("A", apres=60)
-    return numero not in [n for _o, n, _c in au_sol(p)]
+    reste = [(o, c) for o, n, c in au_sol(p) if n == numero]
+    if reste:                                              # de quoi comprendre un ramassage manqué
+        o, code = reste[0]
+        j = enligne.moi(p)
+        pos = lambda q: [round(v, 1) for v in struct.unpack("<3f", p.lire(q + D.POS, 12))]
+        print(f"      pas pris : {code} {numero:#x} en {pos(o)}, joueur en {pos(j)}, PV {struct.unpack('<h', p.lire(j + D.PV, 2))[0]},",
+              f"phase {p.r32(j + 0x348) & 0xFFFF:x}, sac {sum(q == p.r32(enligne.EMPLACEMENT) and e in (1, 2) for _o, _n, e, q, _c, _v in titems(p))},",
+              "autres objets", [(c, pos(q)) for q, n, c in au_sol(p) if n != numero and sum((u - v) ** 2 for u, v in zip(pos(q), pos(o))) < 2500], flush=True)
+        p.photo(f"pas-pris-{numero:x}")
+    return not reste
 
 
 def poser(p, code):
@@ -264,7 +273,8 @@ def poser(p, code):
         neufs = [n for _o, n, c in au_sol(p) if n not in avant and c == code]
         if neufs:
             return neufs[0]
-    raise Panne(f"{code} pas posé")
+    j = enligne.moi(p)
+    raise Panne(f"{code} pas posé ; joueur {struct.unpack('<3f', p.lire(j + D.POS, 12))}, drapeaux {p.r32(j + 0x34):x} {p.r32(j + 0x350):x}, phase {p.r32(j + 0x574):x}, file {p.lire(p.r32(j + 0xBC8), 0x80).hex()}")
 
 
 def forcer_rares(p):
@@ -333,6 +343,8 @@ def echanges(k, etage, r):
     for p, q, u in ((k.a, "A", k.b), (k.b, "B", k.a)):
         x, y, z = struct.unpack("<3f", p.lire(enligne.moi(p) + D.POS, 12))
         for code in ("000200", "030000"):
+            if not any(c == code and etat in (1, 2) and q_ == p.r32(enligne.EMPLACEMENT) for _o, _n, etat, q_, c, _v in titems(p)):
+                continue                                   # déjà donné à l'autre à un étage précédent
             n = poser(p, code)
             k.accord(f"étage {etage}, {q} a posé {code}")
             ok = prendre(u, n)
@@ -359,7 +371,7 @@ def preparer(p, objets_sac, atp):
 
 def sac_de_depart():
     """Sabre porté ; assez d'armes différentes et de Monomates pour les échanges."""
-    return [(D.objet("000100"), b"", True)] + [D.objet("000200", 0, "0105020a0000") for _ in range(3)] + [D.objet("030000", 10)]
+    return [(D.objet("000100"), b"", True)] + [D.objet("000200", 0, "0105020a0000") for _ in range(3)] + [D.objet("030000", 3)]
 
 
 def jouer(o):
@@ -415,6 +427,8 @@ def jouer(o):
         r["pas"] = k.r
         r["serveur"] = journal(a, r"Error (processing|in client)|Ignored error|not updated|does not match|too far away|not visible|disconnect")[:60]
         r["crees"] = [x.split("] ", 1)[-1] for x in journal(a, r"created floor item|created item|split stack|dropped item|picked up")][:400]
+        loin, r["serveur"] = [x for x in r["serveur"] if "too far away" in x], [x for x in r["serveur"] if "too far away" not in x]
+        r["trop_loin"] = len(loin)                         # le banc déplace A d'un coup : ramassage refusé, l'objet reste au sol pour tous
         print(*r["serveur"], sep="\n")
         (a.d / "resultat.json").write_text(json.dumps(r, indent=1, ensure_ascii=False, default=str))
     ko = [x["quoi"] for x in k.r if x["ecarts"]]

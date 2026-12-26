@@ -396,6 +396,25 @@ void ext190_open_prompt(void *w) {
     language_text = real;
 }
 
+// Phase 364 (docs/dc/562-telepipe-ep2.md) : l'appareil de la ville nomme l'étage du Telepipe. TObjLuker_run_task calcule son texte par
+// language_text[11][luker_menu_text_ids[étage]] ; il lit ici deux tables où ce « texte » est le numéro de l'étage, et la fonction trouve le nom.
+extern const long luker_menu_text_ids[16];               // 8C292C38
+void TWindowMenu_add_item_color(void *menu, const char *text, long a, long b, unsigned long color);   // 8C15712C
+// @sym 8C292C38 luker_menu_text_ids
+// @sym 8C15712C TWindowMenu_add_item_color
+extern const long ext364_floors[18] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
+static const long *const luker_tables[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ext364_floors };
+extern const long *const *const ext364_text = luker_tables;
+
+void ext364_add_floor(void *menu, long floor, long a, long b, unsigned long color) {
+    const char *n = ext190_prompt_name_hook ? ext190_prompt_name_hook(floor) : 0;
+    if (n == 0 && free_ep2())
+        n = ext175_area_name(floor);
+    if (n == 0)
+        n = language_text[11][luker_menu_text_ids[floor & 15]];
+    TWindowMenu_add_item_color(menu, n, a, b, color);
+}
+
 // ---- écran « Episode Select » ---------------------------------------------------------------------------------
 struct QuadTex { float x1, y1, x2, y2, u1, v1, u2, v2; };
 struct Window190 { char _pad_0000[0x5C]; float height; };

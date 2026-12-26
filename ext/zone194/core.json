@@ -56,6 +56,51 @@
       "expect": "8C290628",
       "target": "ext337_talk_views",
       "comment": "TCameraTalkView_run_task : vues des comptoirs (phase 337)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B41A0",
+      "expect": "410BD060",
+      "value": "0346D060",
+      "comment": "TTecLuker_ctor : le Telepipe retient l'étage (current_floor), plus la zone : à l'étage 18, le retour plantait (phase 364)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B41A4",
+      "expect": "64030346",
+      "value": "64036012"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4314",
+      "expect": "8C032B10",
+      "value": "8C45C904"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B47CC",
+      "expect": "0009400B",
+      "value": "00096002",
+      "comment": "TTecLuker_open_telepipe : idem, état envoyé par 6x68 (phase 364)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4840",
+      "expect": "8C032B10",
+      "value": "8C45C904"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4D34",
+      "expect": "0009400B",
+      "value": "00096002",
+      "comment": "area_restore_player_telepipes : idem, Telepipe reposé au retour (phase 364)"
+    },
+    {
+      "kind": "word",
+      "at": "8C0B4DA4",
+      "expect": "8C032B10",
+      "value": "8C45C904"
     }
   ]
 }

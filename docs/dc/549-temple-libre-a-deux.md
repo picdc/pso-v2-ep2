@@ -59,7 +59,7 @@ Jungle Est, quatre joueurs, 38 ou 39 monstres.
 | Arrivée sur l'étage | 2 | 0,001 pendant, 0,476 ensuite |
 | Téléporteur interne de la zone | 1 | 0,614 pendant, 0,742 ensuite |
 
-Aucun cas mesuré n'approche 0,9. **Pas mesurés** : Telepipe, réanimation (le joueur ne bouge pas : déduit), arrivée en cours de partie au milieu d'une foule.
+Aucun cas mesuré n'approche 0,9. Telepipe, retour à la vie et arrivée dans une foule : mesurés en phase 364 (doc [562](562-telepipe-ep2.md) §5), 0,746 au plus.
 
 ## 6. Pièges du banc
 

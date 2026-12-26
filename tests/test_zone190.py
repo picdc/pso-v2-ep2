@@ -266,6 +266,27 @@ class Ecrans(unittest.TestCase):
             else:
                 self.assertEqual([x[2] for x in items], [0x1006])
 
+    def test_nom_telepipe(self):
+        """Phase 364 : l'appareil de la ville nomme l'étage du Telepipe ; nom du crochet, sinon Ep2, sinon celui du jeu."""
+        img, seg, sym = built()
+        code, base = next((b, a) for a, b in seg.items())
+        mot = lambda a: struct.unpack_from("<I", code, a - base)[0]
+        lus = [struct.unpack_from("<I", img, a - BASE)[0] for a in (0x8C19225C, 0x8C192260, 0x8C192264)]
+        self.assertEqual(lus, [sym["ext364_text"], sym["ext364_floors"], sym["ext364_add_floor"]])
+        textes = mot(mot(lus[0]) + 4 * 11)                   # ce que lit TObjLuker_run_task : textes[11][ids[étage]]
+        self.assertEqual([mot(textes + 4 * mot(lus[1] + 4 * k)) for k in range(18)], list(range(18)))
+        ADD, name = 0x8C15712C, P + 0x300
+        for hook, active, floor, want in ((None, 3, 1, b"A1"), (None, 3, 7, b"A7"), (None, 0, 5, 0x100A), (name, 0, 5, name), (0, 0, 2, 0x1007)):
+            m = Machine(img, {ADD: (0, False), CREATE: (hook or 0, False)}, seg)
+            s = ep().w32(ACTIVE, active).w32(TEXT, P + 0x600).w32(P + 0x600 + 44, P + 0x700)
+            s.w32(sym["ext190_prompt_name_hook"], 0 if hook is None else CREATE)
+            for k in range(64):
+                s.w32(P + 0x700 + 4 * k, 0x1000 + k)
+            log = m.run(s.call(lus[2], P + 0x400, floor, 5, 6, keep=False).dump(LOG, 0x400))[0]
+            x, = [x for x in log_entries(log) if x[0] == 0]
+            self.assertEqual((x[1], *x[3:5]), (P + 0x400, 5, 6))
+            self.assertEqual(code[x[2] - base:].split(b"\0")[0] if isinstance(want, bytes) else x[2], want)
+
     def test_creation(self):
         """L'écran 24 est le nôtre ; les autres restent au jeu ; la musique du menu n'est pas relancée."""
         sym, m = built()[2], machine()

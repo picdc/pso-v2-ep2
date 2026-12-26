@@ -2130,3 +2130,16 @@ Doc : `docs/dc/573-planchers-hauts.md`. Extension : 0 octet. Serveur et cartes i
 - Calcul sur toutes les cartes : aucun sol bas n'est sous un plancher haut, donc rien d'autre ne change de place.
 - Vaisseau, Jungle, Forêt et Caves, hors ligne et à deux : chaque objet est sur son sol. L'image d'avant en laisse 17 sur 38 sous le plancher.
 - Vu dans Dolphin : au GC, un monstre tué sur un plancher haut ne lâche rien (16 loups, 0 objet). Règle gardée ; choix à faire par l'utilisateur.
+
+## Phase 438 — Le butin de l'épisode 2 à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/570-butin-a-deux.md`. Aucun changement du client, du serveur ni des cartes.
+- Étages 1 à 11, B qui rejoint en cours de partie : même objet sur les deux consoles et au serveur, mésètas égaux, 0 « Ignored error ».
+- Magasins du vaisseau : 117 achats et ventes, 42 sortes, mêmes sacs partout.
+- Deux défauts trouvés et corrigés à part (phases 440 et 441). Deux limites de newserv notées, sans effet sur les objets.
+
+## Phase 439 — Telepipe et Ryuker, les cas restants (2026-12-26)
+
+Doc : `docs/dc/571-telepipe-restes.md`. Aucun changement.
+- Ryuker au bouton, Telepipe du sac, Telepipe en quête : tout marche, hors ligne et à deux.
+- `vr494` interdit le Telepipe par son propre script, comme au GC.

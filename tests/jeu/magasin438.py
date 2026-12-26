@@ -4,7 +4,7 @@
 
 En ville, épisode 2 : à chaque arrivage, A achète chaque article des trois listes par la fonction du magasin (player_buy_item, prix de la liste),
 puis revend aussitôt l'article au prix que le jeu calcule. Après chaque achat et chaque vente : sac et mésètas de A chez A et au serveur, sac de A chez B.
-B achète aussi un article par liste. Le serveur déconnecte un client dont le prix n'est pas le sien : la partie doit tenir."""
+B achète aussi un article par liste. Les mésètas de la console doivent bouger du prix affiché."""
 import argparse
 import json
 import pathlib
@@ -96,9 +96,11 @@ def main():
         r.update(panne=panne, pas=k.r, serveur=journal(a, r"Error (processing|in client)|Ignored error|[Dd]isconnect|price")[:40])
         print(*r["serveur"][:10], sep="\n")
         (a.d / "resultat.json").write_text(json.dumps(r, indent=1, ensure_ascii=False, default=str))
-    ko = [x["quoi"] for x in k.r if x["ecarts"]]
+    # le compteur de mésètas de newserv ignore les ventes et a son propre prix des armes rares : noté, pas compté comme une faute (doc 570 §4)
+    compteur = sum(any("console et serveur" in e for e in x["ecarts"]) for x in k.r)
+    ko = [x["quoi"] for x in k.r if any(not ("mésètas" in e and "console et serveur" in e) for e in x["ecarts"])]
     ok = not panne and not ko and not r["refus"] and r["achats"]
-    print("RÉUSSI" if ok else "RATÉ", len(r["achats"]), "achats et ventes,", len({x[2][:6] for x in r["achats"]}), "sortes, écarts", ko[:8])
+    print("RÉUSSI" if ok else "RATÉ", len(r["achats"]), "achats et ventes,", len({x[2][:6] for x in r["achats"]}), "sortes, écarts", ko[:8], "; compteur du serveur différent", compteur, "fois")
     return not ok
 
 

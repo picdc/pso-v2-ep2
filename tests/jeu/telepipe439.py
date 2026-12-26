@@ -19,6 +19,7 @@ sys.path[:0] = [str(ICI), str(ICI.parents[1] / "tools")]
 import appel_local as L  # noqa: E402
 import banc_gc_dc as G  # noqa: E402
 import butin438 as B  # noqa: E402
+import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import multi  # noqa: E402
 import piege  # noqa: E402
@@ -26,6 +27,7 @@ import quete341  # noqa: E402
 import quete390  # noqa: E402
 import telepipe364 as T  # noqa: E402
 import tour416  # noqa: E402
+import tours348  # noqa: E402
 import visite  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
@@ -33,7 +35,7 @@ from version import journal  # noqa: E402
 
 PALETTE_X, PT = 0x4CC, 0x332                               # palette d'actions, bouton X (type, numéro) ; points de technique
 ACTION = dict(ryuker=(3, 14), objet=(4, 11))                # technique ; objet de soin ou de voyage
-TOUCHES = "A,A,A,A,UP,A,A,A,A"                             # guichet du Labo : catégorie de la Tour, quête, départ
+TOUCHES = "A,A,UP,A,A,A,A"                                 # guichet du Labo : catégorie de la Tour, quête, départ
 C = B.C
 
 
@@ -71,12 +73,17 @@ def ouvrir(p, moyen, quete=False):
     G.dc_ecrire(p, j + PALETTE_X, bytes([t, n]))
     p.images(30)
     avant = cout(p, moyen)
-    for _ in range(40 if quete else 6):
+    depart = T.pos(p, j)
+    for k in range(9 if quete else 6):
+        if quete and k:                                    # un texte ouvert bloque la palette ; la capsule qui parle est au point d'arrivée : s'en écarter
+            dx, dz = ((40, 0), (-40, 0), (0, 40), (0, -40))[(k - 1) % 4]
+            D.aller_sur(p, depart[0] + dx, depart[1] + 1, depart[2] + dz, 30)
+            for _ in range(4):
+                p.bouton("A", apres=45)
+            p.photo(f"ecart-{k}")
         p.bouton("X", tenu=6, apres=120)
         if T.garde(p):
             break
-        if quete:                                          # ferme le texte ; X aussitôt après, avant qu'une capsule voisine ne le rouvre
-            p.bouton("A", apres=20)
     T.attendre(p, lambda: T.garde(p), "ouverture du Telepipe", 6)
     p.images(60)
     return avant, cout(p, moyen)
@@ -127,7 +134,12 @@ def en_ligne(o, a, b, t):
     (enligne.creer_partie if o.ep1 else creer_ep2)(a)
     multi.rejoindre(b)
     if o.quete:
-        tour416.guichet(a, TOUCHES.split(","))
+        tours348.au_guichet(a, b)                          # le guichet attend que toute l'équipe soit devant
+        tour416.guichet(a, ["A", "A"])
+        a.images(200)
+        for k, x in enumerate(TOUCHES.split(",")):
+            a.photo(f"q{k}")
+            a.bouton(x, apres=90 if x in "AB" else 20)
         for p in (a, b):
             enligne.attendre(p, lambda: p.r32(quete390.EN_QUETE) and enligne.moi(p), "départ de la quête")
             p.images(400)
@@ -144,8 +156,11 @@ def hors_ligne(o, a):
     G.dc_aller(a, visite, 0, (0, 0))
     a.images(120)
     if o.quete:
+        for nom, v in quete341.menu(o.gdi):                # une quête du Labo attend la fin de la précédente : la rendre visible
+            if nom == o.quete and v >= 0:
+                quete341.pose(a, v)
         quete390.prendre(a, o.gdi, o.quete, a.photo)
-        quete341.dialogues(a, 30)
+        quete341.dialogues(a, 120)                         # la quête bloque les actions tant que son texte d'ouverture n'est pas lu
 
 
 def main():

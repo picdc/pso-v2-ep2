@@ -248,7 +248,16 @@ def prendre(p, numero, essais=10):
         D.pas(p)                                           # le serveur refuse un ramassage à plus de 30 unités de la place qu'il connaît
         D.aller_sur(p, x + k % 3, y, z, 10)
         p.bouton("A", apres=60)
-    return numero not in [n for _o, n, _c in au_sol(p)]
+    reste = [(o, c) for o, n, c in au_sol(p) if n == numero]
+    if reste:                                              # de quoi comprendre un ramassage manqué
+        o, code = reste[0]
+        j = enligne.moi(p)
+        pos = lambda q: [round(v, 1) for v in struct.unpack("<3f", p.lire(q + D.POS, 12))]
+        print(f"      pas pris : {code} {numero:#x} en {pos(o)}, joueur en {pos(j)}, PV {struct.unpack('<h', p.lire(j + D.PV, 2))[0]},",
+              f"phase {p.r32(j + 0x348) & 0xFFFF:x}, sac {sum(q == p.r32(enligne.EMPLACEMENT) and e in (1, 2) for _o, _n, e, q, _c, _v in titems(p))},",
+              "autres objets", [(c, pos(q)) for q, n, c in au_sol(p) if n != numero and sum((u - v) ** 2 for u, v in zip(pos(q), pos(o))) < 2500], flush=True)
+        p.photo(f"pas-pris-{numero:x}")
+    return not reste
 
 
 def poser(p, code):

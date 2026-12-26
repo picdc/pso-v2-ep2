@@ -7,7 +7,7 @@
 // arbre d'objets, matrices réduites à leur translation) ou notent leurs arguments ; les autres ne font rien.
 // Ce qui n'est pas essayé : le vrai tunnel, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 50
+// @cases 51
 // @flags -O4
 #include "include/enemy173.h"
 #include "include/barba.h"
@@ -1542,6 +1542,39 @@ long selftest_main(unsigned long *buf) {
     net_run(0, 5, 6000, 0);
     check(50, net_mine == 0 && net_first >= 0 && net_first < 700 && net_phase_bad == 0 && net_hidden == 0 && net_points_bad == 0 && net_craw_bad < 30
               && net_seen == 1);
+
+    // une console en retard : les écrevisses qui lui restaient à sortir naissent quand l'action suivante arrive (phase 443)
+    for (ok = 1, i = 0; i < 9; i++) {
+        online = 1;
+        local_slot = 0;
+        chief = 1;
+        sent_n = 0;
+        b = fresh();
+        phase(b, 0x3A);
+        b->param = 0;
+        for (n = 0; n < 200 && b->e.phase == 0x3A; n++)
+            frame(b);
+        k = net_craws(b);
+        long last = sent_n - 1;
+        destroy(b);
+        drain();
+        local_slot = 1;
+        chief = 0;
+        b = fresh();
+        phase(b, 0x3A);
+        b->param = 0;
+        for (long f = 0; f < n - i * 6 - 1; f++)
+            frame(b);
+        long before = net_craws(b);
+        ext365_boss_net(sent[last].w);
+        ok = ok && last >= 0 && k > 100 && (i ? before < k : 1) && net_craws(b) == k && b->e.phase != 0x3A;
+        destroy(b);
+        drain();
+        online = 0;
+        chief = 1;
+        local_slot = 0;
+    }
+    check(51, ok);
     ext173_barba_release_assets();
     return nres;
 }

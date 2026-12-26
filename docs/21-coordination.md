@@ -262,3 +262,5 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - 2026-12-26 : phases 360 à 363 fusionnées (étape 4). Étape 5 du doc 544 (tous les boss de l'Ep2, à deux en ligne) acceptée par l'utilisateur. Étape 6 (3 et 4 joueurs) attend son accord.
 
 - 2026-12-26 : Objets, en parallèle des boss de Lieux. Phase 438 (doc 570) : butin de l'Ep2 à deux en ligne. Phase 439 (doc 571) : cas du Telepipe non essayés après la 364. Réservés à Objets : phase 440 et doc 572. Cœurs : Objets 0-3, Lieux 4-7.
+
+- 2026-12-26 : phase 368 fusionnée, étape 5 finie. Étape 6 du doc 544 (3 et 4 joueurs, remesure du tampon de 56 Ko) acceptée par l'utilisateur, confiée à Lieux après la 369.

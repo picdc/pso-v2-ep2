@@ -18,6 +18,8 @@ ROCK = GC / "boss06_rock_dat.bml"
 FUNCS = ("create", "finished", "position", "rewards", "load_assets", "release_assets")
 
 MUTATIONS = [
+    ("olga2.cpp", "r, 0.0f, 0, 0x10033,", "r, 0.0f, 0, 0x801B,"),       # phase 367b : drapeau GC, forme intouchable
+    ("olga2_fx.cpp", "30.0f, 0.0f, 0, 0x100F3,", "30.0f, 0.0f, 0, 0x807B,"),
     ("olga2.cpp", "    if (boss_any_player_in_photon_chain())\n        return;\n", ""),
     ("olga2_fx.cpp", "    s.params[0] = 2;\n", ""),
     ("olga2_fx.cpp", "    if (!mag_hittable[m->phase] && h.kind != 0x14)\n        return 0.0f;\n", ""),
@@ -86,7 +88,7 @@ class Essais(unittest.TestCase):
         self.assertEqual(e["hooks"], [])
         for n in FUNCS:
             self.assertIn(f"_ext193b_{n}", e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0xE000)
+        self.assertLess(len(e["payload"]) + e["bss"], 0xF000)
 
 
 class Donnees(unittest.TestCase):

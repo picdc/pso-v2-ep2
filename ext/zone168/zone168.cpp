@@ -63,6 +63,7 @@ long ext166_variant(void);
 extern const unsigned long *const ext152_light;
 
 #define VAR_BOSS 6
+#define VAR_OLGA 18
 #define ZONE_EP2 0x12
 
 static const AE168 boss_assets[5] = {
@@ -125,9 +126,21 @@ void ext168_area_release(void) {
 // is_boss_area (8C032B3C) : zones 0x0B à 0x0E, plus les arènes de boss de la zone 0x12 (télépipe et pièges interdits, butin de boss)
 long ext168_is_boss_area(void) {
     long a = get_current_map_area();
-    if (a == ZONE_EP2)
-        return (unsigned long)(ext166_variant() - VAR_BOSS) < 3;   // 7 : Barba Ray (173), 8 : Gol Dragon (174) ; 9 à 12 : Temple
+    if (a == ZONE_EP2) {
+        long v = ext166_variant();
+        return (unsigned long)(v - VAR_BOSS) < 3 || v == VAR_OLGA; // 7 : Barba Ray (173), 8 : Gol Dragon (174) ; 18 : Olga Flow (193)
+    }
     return (unsigned long)(a - 0xB) < 4;
+}
+
+// Phase 369 (doc 567). Zone vue par quatre fonctions du jeu qui ne connaissent que l'épisode 1 : une arène de la zone 0x12
+// devient la zone 0x0B (pas d'expérience volée, pas de changement de joueur suivi), le reste la zone 0x10 (sons des pièges :
+// les banques de l'épisode 2 viennent des siennes).
+long ext168_area(void) {
+    long a = get_current_map_area();
+    if (a != ZONE_EP2)
+        return a;
+    return ext168_is_boss_area() ? 0xB : 0x10;
 }
 
 }

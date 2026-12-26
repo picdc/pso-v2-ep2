@@ -401,14 +401,85 @@ static void aim_grid(Olga1 *b) {                                                
 static void aim_at(Olga1 *b, float x, float y, float z) { set3(&b->target, x, y, z); }
 
 // ---- choix (GC : maître seulement, puis envoi 6xA4 ; ici sur place) ------------------------------
+#define NET_AGAIN 79                                                            // place du dernier bit du paquet
 // octets du paquet : angle (<< 8), distance et hauteur (x 10)
-static void send(Olga1 *b, long p, const signed char *pk) {                     // GC 802B890C, 802B8998, 802B8190
+static void aim_packet(Olga1 *b, long angle, long dist, long y) {
+    float d = (float)(dist * 10);
+    angle = angle << 8;
+    set3(&b->target, d * njSin(angle), (float)(y * 10), d * njCos(angle));
+}
+static struct { long p, has; signed char pk[3]; } said;                         // dernière action envoyée
+static long heard;                                                              // une action a été reçue
+static void transmit(Olga1 *b, long p, const signed char *pk, long again) {     // docs/dc/566 : l'autre console joue la même action
+    NetBits c;
+    net_clear(&c);
+    net_put(&c, p, 6);
+    net_put(&c, b->rnd, 7);
+    net_put(&c, pk != 0, 1);
     if (pk) {
-        long a = (long)pk[0] << 8;
-        float d = (float)(pk[1] * 10);
-        set3(&b->target, d * njSin(a), (float)(pk[2] * 10), d * njCos(a));
+        net_put(&c, pk[0], 8);
+        net_put(&c, pk[1], 8);
+        net_put(&c, pk[2], 8);
+    } else
+        net_put(&c, ext193_child_at(b->plot, 0), 24);       // mines (0x25) : premier identifiant
+    if (!again) {                                           // les deux consoles partent du même angle et de la même place
+        b->e.angle_y &= 0xFF00;
+        set3(&b->e.pos, net_round(b->e.pos.x), net_round(b->e.pos.y), net_round(b->e.pos.z));
     }
+    net_put(&c, b->e.angle_y >> 8 & 0xFF, 8);
+    net_put(&c, b->mode, 1);
+    net_put(&c, b->flipped, 1);
+    net_put(&c, b->weak, 1);
+    net_put(&c, net_clamp(b->e.pos.x, 511), 10);
+    net_put(&c, net_clamp(b->e.pos.y, 511), 10);
+    net_put(&c, net_clamp(b->e.pos.z, 511), 10);
+    net_put(&c, again, 1);
+    ext193_net_send(NET_FORM1, again ? 0 : b, &c);
+}
+void ext193a_repeat(void *form) {                           // sauf les mines : leurs identifiants sont déjà pris
+    if (said.p >= 0 && said.p != 0x25)
+        transmit((Olga1 *)form, said.p, said.has ? said.pk : 0, 1);
+}
+void ext193a_net(void *form, NetBits *c) {
+    Olga1 *b = (Olga1 *)form;
+    long p = net_get(c, 6), rnd = net_get(c, 7), has = net_get(c, 1), k[3];
+    if (b->phase == PH_FINISHED || p > PH_FINISHED)
+        return;
+    NetBits e = *c;
+    e.at = NET_AGAIN;
+    if (net_get(&e, 1) && heard)
+        return;
+    heard = 1;
+    said.p = -1;                                            // s'il prend la suite, il redira sa propre action
+    if (has) {
+        k[0] = net_signed(c, 8);
+        k[1] = net_signed(c, 8);
+        k[2] = net_signed(c, 8);
+        aim_packet(b, k[0], k[1], k[2]);
+    } else
+        ext193_child_at(b->plot, net_get(c, 24));
+    b->rnd = rnd;
+    b->e.angle_y = net_get(c, 8) << 8;
+    b->mode = net_get(c, 1);
+    b->flipped = net_get(c, 1);
+    b->weak = net_get(c, 1);
+    b->e.pos.x = (float)net_signed(c, 10);
+    b->e.pos.y = (float)net_signed(c, 10);
+    b->e.pos.z = (float)net_signed(c, 10);
+    ol_set_phase(b, p);
+}
+void ext193a_joined(void *form) { mark((Olga1 *)form); }
+static void send(Olga1 *b, long p, const signed char *pk) {                     // GC 802B890C, 802B8998, 802B8190
+    if (pk)
+        aim_packet(b, pk[0], pk[1], pk[2]);
     b->rnd = (long)(r01() * 127.0f);
+    if (ext193_online()) {
+        transmit(b, p, pk, 0);
+        said.p = p;
+        said.has = pk != 0;
+        for (long i = 0; pk && i < 3; i++)
+            said.pk[i] = pk[i];
+    }
     if (p >= 0 && p <= PH_FINISHED)
         ol_set_phase(b, p);
 }
@@ -1205,6 +1276,8 @@ static void update(Olga1 *b) {
 // ---- phases : décision (GC : console maîtresse) ------------------------------------------------------
 static void decide(Olga1 *b) {
     long l = b->left;
+    if (!ext193_leads())                                                        // en ligne : l'action vient de celui qui mène
+        return;
     switch (b->phase) {
     case 1:                                                                     // GC 802B3188
         if (l != 0)
@@ -1236,7 +1309,7 @@ static void decide(Olga1 *b) {
             send(b, b->e.pos.y > 100.0f ? 0x1A : 0x22, 0);
         break;
     case 0x1C:
-        if (l == 0 && ext193_normal())
+        if (l <= 0 && ext193_normal())                                          // < 0 : celui qui menait est parti
             go_back(b);
         break;
     case 0x1E:
@@ -1572,6 +1645,8 @@ void *ext193a_create(const OlgaSpawn193 *s) {                                   
     e->o.name = ol_class_name;
     e->o.size = sizeof(Olga1);
     b->plot = s->plot;
+    said.p = -1;
+    heard = 0;
     for (i = 0; i < 0x40 / 4; i++)
         b->rec[i] = ((long *)s->rec)[i];
     TObjEnemy_call_init_from_enemy_entry(b, s->rec);

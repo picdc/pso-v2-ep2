@@ -11,7 +11,7 @@ lot 193 (`ext/enemy193`, docs/dc/313), la forme 2 au lot 193b, les démos au lot
 - **Mesuré** : 24/24 cas sous qemu-sh4 avec de fausses tables, 24/24 sans table (repli), 24/24 avec les données du
   disque. L'essai simule un combat par difficulté, jusqu'à la mort (phase 0x28). Liaison seule : OK.
 - Pas essayé dans Flycast ni sur console. Aucun son écouté.
-- Pas de réseau : chaque console joue sa forme. Les envois 6xA4 du GC deviennent des appels sur place.
+- Réseau : à deux depuis la phase 368, en 6x19 au lieu de 6xA4 (doc [566](566-olga-flow-a-deux.md)).
 - Rien de l'épisode 1 n'est touché : aucun branchement, aucun mot du jeu écrit.
 
 ## 2. Intégration
@@ -59,7 +59,7 @@ mort repéré. Les démos d'entrée et de mort sont au lot 193c.
 
 ## 4. Écarts au GC
 
-- **Réseau** : pas de 6xA4. L'octet tiré (`rnd`) et la cible viennent de la console locale.
+- **Réseau** : 6x19 au lieu de 6xA4 (doc [566](566-olga-flow-a-deux.md)).
 - **Coups aux joueurs** : le GC ôte les PV par la fonction du joueur (genre 0 ou 1). Ici, sonde de coup DC posée sur le
   joueur (`attack_probe_strike_at_point_listed`, puissance = quantité GC), comme le Gol. Une liste par phase : un
   joueur touché une fois par attaque ; le rayon touche à chaque image.

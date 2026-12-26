@@ -2101,3 +2101,32 @@ Doc : `docs/dc/572-objets-au-sol-ep2.md`. Extension : 32 octets, reste 25 440. S
 - Même confusion pour le mag, dont l'effet « salle de boss » ne partait jamais en épisode 2. Corrigé.
 - Hors ligne et à deux, épisodes 1 et 2 : tous les objets sont revus. Banc 343 : 0 refus, creux 106 464 octets.
 - Inventaire des 204 fonctions qui lisent la zone. Reste, hors objets : l'arène d'Olga Flow n'est pas comptée comme salle de boss.
+
+## Phase 367b — Olga Flow : la forme 2 prend enfin les coups (2026-12-26)
+
+Doc : `docs/dc/313b-olga-forme2.md`, « Correction ». Extension : 0 octet, reste 25 440 avec la phase 440. Serveur et cartes inchangés.
+- Drapeaux de sphère laissés à la valeur GC depuis la phase 193 : forme 2, mags et mines intouchables, boss imbattable même hors ligne.
+- Vaincu hors ligne en Normal et en Ultimate ; l'image d'avant échoue au même essai. `tests/test_spheres.py` contrôle toutes les sphères de `ext/`.
+
+## Phase 368 — Olga Flow à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/566-olga-flow-a-deux.md`. Extension : 32 octets, reste 25 408. Serveur et cartes inchangés.
+- Celui qui mène envoie l'état du combat, chaque action des deux formes, les chutes de rochers et les mines ; même règle « qui mène » que les autres boss.
+- Qui arrive en plein combat entre directement dans la bonne salle, face à la bonne forme, avec ses points.
+- Douze cas à deux, 0 écart d'action, 0 erreur au serveur. Mémoire quand B rejoint en forme 2 : creux 263 744, 0 refus. Suite : 1343 essais, 0 échec.
+- L'arène d'Olga Flow compte maintenant comme salle de boss. **L'étape 5 du doc 544 est finie** ; l'étape 6 attend l'accord de l'utilisateur.
+
+## Phase 369 — Règles écrites pour les zones de l'épisode 1 (2026-12-26)
+
+Doc : `docs/dc/567-regles-de-zone.md`. Extension : 128 octets, reste 25 280. Serveur et cartes inchangés.
+- En ligne, en épisode 2, un piège de dégâts d'androïde valait 0. Il a maintenant la formule du Ver.2 et le facteur de zone du GC.
+- Chez les boss de l'épisode 2 : pièges, vol d'expérience et changement de caméra refusés, comme au GC. Sons des pièges rendus.
+- Photon blasts : rien à corriger, le paramètre tiré de la zone n'est lu par aucun des deux jeux.
+
+## Phase 441 — Objets tombés sur les planchers hauts (2026-12-26)
+
+Doc : `docs/dc/573-planchers-hauts.md`. Extension : 0 octet. Serveur et cartes inchangés.
+- Au Vaisseau, le butin des planchers à plus de 100 de haut tombait sous le sol. Le jeu cherche maintenant le sol de 300 plus haut, comme au GC.
+- Calcul sur toutes les cartes : aucun sol bas n'est sous un plancher haut, donc rien d'autre ne change de place.
+- Vaisseau, Jungle, Forêt et Caves, hors ligne et à deux : chaque objet est sur son sol. L'image d'avant en laisse 17 sur 38 sous le plancher.
+- Vu dans Dolphin : au GC, un monstre tué sur un plancher haut ne lâche rien (16 loups, 0 objet). Règle gardée ; choix à faire par l'utilisateur.

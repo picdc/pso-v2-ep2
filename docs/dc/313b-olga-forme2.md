@@ -10,8 +10,8 @@ Le contrôleur est au lot 193 (`ext/enemy193`, docs/dc/313), la forme 1 au lot 1
   Aucun code GC ni donnée de disque dans git.
 - **Mesuré** : 25/25 cas sous qemu-sh4 avec de fausses tables, 25/25 sans table (repli), 25/25 avec les données du
   disque. L'essai simule un combat par difficulté, jusqu'à la mort (phase 0x23). Aucun objet ne fuit. Liaison seule : OK.
-- Pas essayé dans Flycast ni sur console. Aucun son écouté.
-- Pas de réseau : chaque console joue sa forme. Les paquets 6xA5 et 6xAD du GC deviennent des appels sur place.
+- Pas essayé sur console. Aucun son écouté. Flycast : combat complet depuis la phase 367b (voir « Correction »).
+- Réseau : à deux depuis la phase 368, en 6x19 au lieu de 6xA5 et 6xAD (doc [566](566-olga-flow-a-deux.md)).
 - Rien de l'épisode 1 n'est touché : aucun branchement, aucun mot du jeu écrit.
 
 ## 2. Intégration
@@ -70,7 +70,7 @@ la phase, puis décision (sur GC, console maîtresse seulement), motions, sphèr
 
 ## 4. Écarts au GC
 
-- **Réseau** : pas de 6xA5 ni 6xAD. Chute de rochers et mines décidées sur place.
+- **Réseau** : 6x19 au lieu de 6xA5 et 6xAD, chutes de rochers et mines comprises (doc [566](566-olga-flow-a-deux.md)).
 - **Furie** : les coups physiques ne sont pas filtrés par l'arme.
 - **Corps** : les deux modèles (normal, furie) sont échangés à mi-fondu, pas mêlés.
 - **Possédé** : son modèle n'est pas changé.
@@ -146,3 +146,28 @@ kirai, 220–222 pf2_sibuki1–3, 223 pf2_eyelight, 224 pf2_zhn, 225 pf2_tamasii
 - `python3 -I tools/dc/enemy193b.py convert --gc-files disc/extract/files --out DIR --sounds SE.MLT` : données, rochers,
   combat avec les vrais paramètres, MLT de mesure.
 - Ce qui n'est pas essayé : le vrai contrôleur, les collisions et le dessin réels, le son.
+
+## Correction (phase 367b, 2026-12-26) : la forme 2 ne prenait aucun dégât
+
+- **Défaut.** Les drapeaux des sphères de la forme, de ses mags et de leurs mines étaient restés à la valeur GC. Sur DC, tout est décalé d'un
+  rang au-dessus des bits 0 et 1 (doc [332](332-deldepth.md)). Rien ne touchait la forme 2 : **Olga Flow était imbattable, hors ligne aussi.**
+- **Depuis** la phase 193 (2026-12-21). Pas vu : l'essai d'alors mettait les PV à 0 à la main (doc [313](313-olga-flow.md) §7), et l'essai hors
+  jeu appelle la fonction de coup directement, sans passer par les sphères.
+
+| Sphère | GC, laissé par erreur | DC |
+|---|---:|---:|
+| Forme 2 (3) | 0x801B | 0x10033 |
+| Mag | 0x807B | 0x100F3 |
+| Mine du mag | 0x803B | 0x10073 |
+
+Hors ligne, `tests/jeu/olga368.py --cas seul`, Flycast, tir au pistolet du début à la fin :
+
+| Image | Difficulté | Résultat |
+|---|---|---|
+| Avant (phase 367) | Normal | forme 2 à 6 500 / 6 500 PV pendant 35 tours de 300 images : jamais touchée |
+| Après | Normal | vaincu, drapeau 0x57 posé |
+| Après | Ultimate | vaincu, drapeau 0x57 posé |
+
+- **Autres monstres et boss** : toutes les tables de sphères de `ext/` relues (forme 1 comprise), aucun autre oubli. `tests/test_spheres.py` le vérifie
+  désormais. Il ne voit que le bit 0x8000 ; un 0x10003 GC non converti a la même écriture qu'une valeur DC juste.
+- Les cas à deux du même banc demandent la phase 368.

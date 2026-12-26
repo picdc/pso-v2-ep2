@@ -54,6 +54,7 @@ void ext193b_release_assets(void);
 void ext193c_demo10(void *plot);            // GC 8033C0B0 : apparition de la forme 1
 void ext193c_demo11(void *plot, Vec3f *pos);// GC 8033C704 : mort de la forme 1
 void *ext193c_demo15(void *plot);           // GC 8033F7E0 : attente dans la salle 2
+void ext193c_demo15_at(void *d, long t);     // en ligne : l'âme t images après son départ (docs/dc/566)
 long ext193c_demo15_done(void *d);          // GC 8033F258
 void ext193c_demo20(void *plot);            // GC 8033D090 : apparition de la forme 2
 void ext193c_demo21(void *plot, Vec3f *pos);// GC 8033DCF0 : mort de la forme 2

@@ -124,9 +124,9 @@ class Combat(unittest.TestCase):
         for args in ((0, 1, 0x40), (1, 1, 0x40, 1)):
             self.assertAlmostEqual(loss(*args), 0.002, 7)
 
-    def trap(self, on, area, variation, level, online=0):
+    def trap(self, on, area, variation, level, online=0, diff=0):
         m, sym = machine("regles352", {ONLINE: (online, False), AREA: (area, False)})
-        s = self.scene(Script(), 14, on).w32(VARIATION, variation).w32(STATS + 0x18, level)
+        s = self.scene(Script(), 14, on).w32(VARIATION, variation).w32(STATS + 0x18, level).w32(DIFF, diff)
         r = m.run(call_f(s, sym["ext352_trap"], 1234.0, A).dump(CODE + 0x50, 4))[0]
         return struct.unpack("<f", struct.pack("<I", r))[0]
 
@@ -137,6 +137,10 @@ class Combat(unittest.TestCase):
                 self.assertAlmostEqual(self.trap(1, area, var, level), 1400 * zone * (0.1 + 0.01 * level), delta=0.1)
         self.assertEqual(self.trap(0, 1, 0, 199), 1234.0)
         self.assertEqual(self.trap(1, 1, 0, 199, online=1), 1234.0)
+        for on, online in ((1, 1), (0, 0)):                     # phase 369 : règle du Ver.2, facteur de l'épisode 2
+            for var, zone in ((0, 1.3), (10, 1.0), (14, 1.15), (17, 1.45), (20, 1.45), (7, 0.0), (18, 0.0)):
+                for d in range(4):
+                    self.assertAlmostEqual(self.trap(on, 0x12, var, 199, online, d), 700 * zone * (1 + 2 * d), delta=0.1)
 
     @unittest.skipUnless(DOL.exists(), "disque GC absent")
     def test_piege_zones_gc(self):

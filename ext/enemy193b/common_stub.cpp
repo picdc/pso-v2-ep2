@@ -2,6 +2,7 @@
 // se sert la forme 2, pour lier le lot seul. Pas dans core.json : l'intégration prend les vraies.
 // @flags -O4
 #include "include/olga193.h"
+#include "include/net193.h"
 
 extern "C" {
 
@@ -20,5 +21,11 @@ void ext193_vibrate(float radius, Vec3f *pos, short power, long freq) {}
 long ext193_jitter(float k, long n) { return n; }
 float ext193_room2_distance(Vec3f *p) { return 0.0f; }
 float ext193_ease(float t) { return t; }
+
+// en ligne (docs/dc/566) : seul
+long ext193_online(void) { return 0; }
+long ext193_leads(void) { return 1; }
+long ext193_child_at(void *plot, long n) { return 0; }
+void ext193_net_send(long kind, void *form, const NetBits *c) {}
 
 }

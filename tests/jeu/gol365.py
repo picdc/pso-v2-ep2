@@ -279,7 +279,7 @@ def jouer(o):
 
 
 def seul(o):
-    """Hors ligne, en Ultimate : le même combat avec un seul joueur. Rien ne part sur le réseau."""
+    """Hors ligne, en Ultimate (--diff 3) : le même combat avec un seul joueur. Rien ne part sur le réseau."""
     import banc_gc_dc as G
     import visite
     with Partie(o.gdi, o.nom, None, o.coeurs.split(",")[0]) as p:
@@ -292,7 +292,7 @@ def seul(o):
         D.C.objets(f, [(D.objet("000100"), b"", True)])
         D.C.poser_fiche(p, f)
         piege.poser(p)
-        G.dc_aller(p, visite, ARENE, (VARIANTE, 0), 3)
+        G.dc_aller(p, visite, ARENE, (VARIANTE, 0), o.diff)
         s, vide = [], 0
         for n in range(o.tours):
             s += tranche(p, 300)
@@ -315,6 +315,7 @@ def main():
     ap.add_argument("--cas", choices=("ensemble", "tard", "part", "eteint", "rejoint", "revient", "deux", "meurt", "seul"), default="ensemble")
     ap.add_argument("--atp", type=int, default=1300)
     ap.add_argument("--tours", type=int, default=90)
+    ap.add_argument("--diff", type=int, default=3, help="cas seul : 0 Normal, 3 Ultimate")
     ap.add_argument("--coeurs", default="4-5,6-7")
     o = ap.parse_args()
     return (seul if o.cas == "seul" else jouer)(o)

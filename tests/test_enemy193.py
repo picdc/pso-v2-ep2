@@ -17,7 +17,7 @@ class Liaison(unittest.TestCase):
         self.assertEqual(e["hooks"], [])
         for n in ("_ext193_plot_create", "_ext193_load_assets", "_ext193_release_assets", "_ext193_tube_create", "_ext338_effects_load", "_ext338_effects_release"):
             self.assertIn(n, e["sym"])
-        self.assertLess(len(e["payload"]) + e["bss"], 0x4000)
+        self.assertLess(len(e["payload"]) + e["bss"], 0x4800)
 
 
 class Outil(unittest.TestCase):

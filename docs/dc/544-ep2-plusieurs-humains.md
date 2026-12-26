@@ -106,7 +106,7 @@ Recobox et leurs enfants). Un échec y serait dur à lire si la connexion elle-m
 | **2** | **Premier jalon jouable : The East Tower (9223) à deux**, puis The West Tower (9224) | quête finie à deux, mêmes ennemis morts, aucune erreur au serveur |
 | 3 (faite, doc [549](549-temple-libre-a-deux.md)) | S2, S3, C2 : jeu libre au Temple Alpha, dont les ennemis sont presque tous ceux de l'épisode 1 | une zone vidée à deux, mêmes états |
 | 4 | Les autres zones : Vaisseau, CCA, Jungles, Montagne, Côte, puis Fonds marins (docs 558 à 561) | idem, zone par zone |
-| 5 | Boss, du plus préparé au plus dur : Gol Dragon (fait, doc [563](563-gol-dragon-a-deux.md)), Barba Ray (fait, doc [564](564-barba-ray-a-deux.md)), Gal Gryphon (fait, doc [565](565-gal-gryphon-a-deux.md)), Olga Flow | combat fini à deux, départ du chef essayé |
+| 5 | Boss, du plus préparé au plus dur : Gol Dragon (fait, doc [563](563-gol-dragon-a-deux.md)), Barba Ray (fait, doc [564](564-barba-ray-a-deux.md)), Gal Gryphon (fait, doc [565](565-gal-gryphon-a-deux.md)), Olga Flow (fait, doc [566](566-olga-flow-a-deux.md)) | combat fini à deux, départ du chef essayé |
 | 6 | Trois et quatre joueurs, console, modem ; tas et tampon des paquets à remesurer (doc [542](542-charge-memoire.md) §6) | partie longue sans écart |
 
 Pourquoi les Tours avant une zone libre : ce sont des quêtes. Le serveur envoie les placements, personne n'arrive en cours de route, et il n'y a pas de

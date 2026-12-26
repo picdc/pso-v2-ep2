@@ -194,7 +194,18 @@ void ext193b_free(void *o, short del) {
     if (del > 0)
         THeap_heap_free(obj_heap, o);
 }
-float ext193b_rand(void) { return (float)(rand() & 0x7FFF) / 32768.0f; }
+static unsigned long seed;
+static long seeded;
+void ext193b_seed(long s) {
+    seeded = s >= 0;
+    seed = (unsigned long)s * 0x9E37UL + 1;
+}
+float ext193b_rand(void) {
+    if (!seeded)
+        return (float)(rand() & 0x7FFF) / 32768.0f;
+    seed = seed * 0x41C64E6DUL + 0x3039UL;
+    return (float)(seed >> 16 & 0x7FFF) / 32768.0f;
+}
 static float sgn_rand(void) { return ext193b_rand() - 0.5f; }
 
 static const unsigned long *ptcl_entry(long id) {
@@ -434,7 +445,36 @@ void ext193b_rocks_render(void) {
     }
 }
 // GC 802BA780 : (4 - difficulté) + 1 rochers (+ 4 en mode histoire), doublés sur demande, sur des places libres
-void ext193b_rocks_fall(Olga2 *o, long param) {
+static void rocks_drop(Olga2 *o, long param);
+void ext193b_rocks_fall(Olga2 *o, long param) {           // en ligne : places prises, puis la même graine
+    if (!ext193_online()) {
+        rocks_drop(o, param);
+        return;
+    }
+    NetBits c;
+    long s = rand() & 0xFF;
+    net_clear(&c);
+    net_put(&c, param != 0, 1);
+    net_put(&c, s, 8);
+    for (long i = 0; i < ROCKS; i++)
+        net_put(&c, rocks[i].want == 2, 1);
+    ext193_net_send(NET_ROCKS, 0, &c);
+    ext193b_seed(s);
+    rocks_drop(o, param);
+    ext193b_seed(-1);
+}
+void ext193b_net_rocks(Olga2 *o, NetBits *c) {
+    long param = net_get(c, 1), s = net_get(c, 8);
+    for (long i = 0; i < ROCKS; i++)
+        if (net_get(c, 1))
+            rocks[i].want = 2;
+        else if (rocks[i].want == 2)
+            rocks[i].want = 0;
+    ext193b_seed(s);
+    rocks_drop(o, param);
+    ext193b_seed(-1);
+}
+static void rocks_drop(Olga2 *o, long param) {
     long n = (4 - (long)difficulty) + (ext193_story_mode() ? 4 : 1), freeslots = 0, i, at = 0;
     char free_[ROCKS];
     if (param)
@@ -903,8 +943,9 @@ static const signed char mag_anim[6] = { 0, 0, 0, 1, 2, 4 };          // GC 804E
 static const unsigned char mag_hittable[6] = { 1, 0, 1, 1, 0, 0 };    // GC 804EFF08
 static const short mag_emit[4] = { 0x22B, 0x22C, 0x219, 0x21E };      // GC 804770F4
 enum { MG_SHOULDER, MG_RETURN, MG_CHASE, MG_SHOT, MG_DEAD, MG_REVIVE };
-static ObSphere mag_sphere = { { 0.0f, 0.0f, 0.0f }, 30.0f, 0.0f, 0, 0x807B, { 0.0f, 0.0f, 0.0f }, 0.0f };
-static ObSphere mine_sphere = { { 0.0f, 0.0f, 0.0f }, 15.0f, 0.0f, 0, 0x803B, { 0.0f, 0.0f, 0.0f }, 0.0f };
+// drapeaux GC 0x807B et 0x803B, décalés d'un rang pour le DC (docs/dc/332)
+static ObSphere mag_sphere = { { 0.0f, 0.0f, 0.0f }, 30.0f, 0.0f, 0, 0x100F3, { 0.0f, 0.0f, 0.0f }, 0.0f };
+static ObSphere mine_sphere = { { 0.0f, 0.0f, 0.0f }, 15.0f, 0.0f, 0, 0x10073, { 0.0f, 0.0f, 0.0f }, 0.0f };
 
 static long rec_for(Olga2 *o, long *rec, long d_index, long d_id) {   // entrée de set décalée comme la forme
     short *s = (short *)rec;
@@ -1091,6 +1132,44 @@ static void mag_fire(ObMag *m) {                          // GC 8032E824 : trois
         ext193b_mine_create(m, &t);
     }
 }
+static void mag_shoot(ObMag *m) {                         // en ligne : place, cap, graine et identifiants de celui qui mène
+    if (ext193_online()) {
+        NetBits c;
+        long s = rand() & 0xFF;
+        net_clear(&c);
+        net_put(&c, m->side, 1);
+        net_put(&c, s, 8);
+        net_put(&c, ext193_child_at(m->olga->plot, 0), 10);
+        m->e.angle_y &= 0xFF00;
+        net_put(&c, m->e.angle_y >> 8, 8);
+        net_put(&c, net_clamp(m->e.pos.x - OLGA193_ROOM2_X, 511), 10);
+        net_put(&c, net_clamp(m->e.pos.y, 511), 10);
+        net_put(&c, net_clamp(m->e.pos.z, 511), 10);
+        ext193_net_send(NET_MINES, 0, &c);
+        ext193b_seed(s);
+    }
+    mag_fire(m);
+    ext193b_seed(-1);
+    mag_set_phase(m, MG_SHOT);
+}
+void ext193b_net_mines(Olga2 *o, NetBits *c) {
+    ObMag *m = o->mag[net_get(c, 1)];
+    long s = net_get(c, 8);
+    ext193_child_at(o->plot, net_get(c, 10));
+    if (m == 0)
+        return;
+    m->e.angle_y = net_get(c, 8) << 8;
+    m->e.pos.x = OLGA193_ROOM2_X + (float)net_signed(c, 10);
+    m->e.pos.y = (float)net_signed(c, 10);
+    m->e.pos.z = (float)net_signed(c, 10);
+    ext193b_seed(s);
+    mag_fire(m);
+    ext193b_seed(-1);
+    if (ext193b_mag_alive(m)) {
+        m->charge = m->charge2 = 0.0f;
+        mag_set_phase(m, MG_SHOT);
+    }
+}
 static void mag_charge(ObMag *m) {                        // GC 8032E5BC
     if (!mag_shot_ok(m)) {
         m->charge -= 0.06666667f;
@@ -1108,11 +1187,13 @@ static void mag_charge(ObMag *m) {                        // GC 8032E5BC
     m->charge2 += 0.033333335f;
     if (m->charge2 < 1.0f)
         return;
-    m->charge = m->charge2 = 0.0f;
-    if (!berserk()) {
-        mag_fire(m);
-        mag_set_phase(m, MG_SHOT);
+    if (!ext193_leads()) {                                // le tir vient de celui qui mène
+        m->charge2 = 1.0f;
+        return;
     }
+    m->charge = m->charge2 = 0.0f;
+    if (!berserk())
+        mag_shoot(m);
 }
 static void mag_phase(ObMag *m) {
     switch (m->phase) {

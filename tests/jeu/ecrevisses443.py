@@ -37,11 +37,11 @@ def charger(retard):
 
 
 def vagues(suite):
-    """Les sorties d'écrevisses, groupées : une vague finit quand 60 images passent sans sortie."""
+    """Les sorties d'écrevisses, groupées : une vague finit quand 150 images passent sans sortie."""
     r, fin = [], -1000
     for x in suite:
         if x[1] > 10:
-            if x[0] - fin > 60:
+            if x[0] - fin > 150:
                 r.append([])
             r[-1].append(x[1])
             fin = x[0]

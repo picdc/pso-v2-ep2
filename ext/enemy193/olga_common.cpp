@@ -10,6 +10,7 @@ extern unsigned long difficulty;                          // 8C480EC0
 extern unsigned long local_slot;                          // 8C428D48
 // @sym 8C480EC0 difficulty
 // @sym 8C428D48 local_slot
+long ext193_online(void);                                 // plot193.cpp
 
 OlgaEnemy *get_player_by_id(long id);                                 // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
@@ -161,7 +162,7 @@ unsigned short ext193_random_player(void) {
 
 void ext193_place_player(void *player, Vec3f *pos) {
     OlgaEnemy *p = (OlgaEnemy *)player;
-    if (p && pos) {
+    if (p && pos && (!ext193_online() || p->entity_id == local_slot)) {     // en ligne, chacun ne déplace que le sien
         p->pos = *pos;
         entity_update_collision_spheres(p);
     }

@@ -229,6 +229,13 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
       au bras le modèle de l'anneau DC de même couleur.
       _Agent, Flycast, 2026-12-21 : sept anneaux équipés (TItemProShieldModel), modèles vus ; gardés après redémarrage._
 
+## Olga Flow à deux en ligne (phase 368, doc 566)
+
+- [x] Agent, Flycast et serveur local : entrée ensemble, arrivée dans chaque forme, chef qui sort, revient ou s'éteint, joueur tué puis revenu.
+- [ ] **Pas d'image d'avant la phase 367b** pour Olga Flow : sa seconde forme n'y prend aucun dégât, même hors ligne.
+- [ ] **Console**, à deux : le vaincre ; les deux écrans montrent-ils les mêmes attaques, l'âme de la salle 2 au même endroit, les mêmes rochers ?
+- [ ] Arène d'Olga Flow : Telepipe et pièges refusés, comme dans les autres arènes (le mag peut y réagir au boss).
+
 ## Gal Gryphon à deux en ligne (phase 367, doc 565)
 
 - [x] Agent, Flycast et serveur local : entrée ensemble, arrivée en plein combat, chef qui sort, revient ou s'éteint, joueur tué puis revenu.

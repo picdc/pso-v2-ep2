@@ -2107,3 +2107,11 @@ Doc : `docs/dc/572-objets-au-sol-ep2.md`. Extension : 32 octets, reste 25 440. S
 Doc : `docs/dc/313b-olga-forme2.md`, « Correction ». Extension : 0 octet, reste 25 440 avec la phase 440. Serveur et cartes inchangés.
 - Drapeaux de sphère laissés à la valeur GC depuis la phase 193 : forme 2, mags et mines intouchables, boss imbattable même hors ligne.
 - Vaincu hors ligne en Normal et en Ultimate ; l'image d'avant échoue au même essai. `tests/test_spheres.py` contrôle toutes les sphères de `ext/`.
+
+## Phase 368 — Olga Flow à deux en ligne (2026-12-26)
+
+Doc : `docs/dc/566-olga-flow-a-deux.md`. Extension : 32 octets, reste 25 408. Serveur et cartes inchangés.
+- Celui qui mène envoie l'état du combat, chaque action des deux formes, les chutes de rochers et les mines ; même règle « qui mène » que les autres boss.
+- Qui arrive en plein combat entre directement dans la bonne salle, face à la bonne forme, avec ses points.
+- Douze cas à deux, 0 écart d'action, 0 erreur au serveur. Mémoire quand B rejoint en forme 2 : creux 263 744, 0 refus. Suite : 1343 essais, 0 échec.
+- L'arène d'Olga Flow compte maintenant comme salle de boss. **L'étape 5 du doc 544 est finie** ; l'étape 6 attend l'accord de l'utilisateur.

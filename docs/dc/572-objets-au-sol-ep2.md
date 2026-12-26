@@ -66,7 +66,7 @@ La zone est la bonne donnée, mais la liste des boss de l'épisode 2 est absente
 
 | Fonctions | Ce qui manque | État |
 |---|---|---|
-| `ext168_is_boss_area` (`ext/zone168`) | l'arène d'Olga Flow (variante 18) : le jeu ne la tient pas pour une salle de boss, donc pièges permis et mag muet | **à corriger** |
+| `ext168_is_boss_area` (`ext/zone168`) | l'arène d'Olga Flow (variante 18) : le jeu ne la tient pas pour une salle de boss, donc pièges permis et mag muet | **corrigé**, phase 368 |
 | 8C0FE010 `TOMineTrap_ctor` | pièges refusés dans les zones 11 à 14 seulement | à vérifier |
 | 8C048F80 `TObjAction_receive_player_attack` | cas des zones 11 à 14 | à vérifier |
 | 8C0A207C `camera_cycle_target_player` | changement de joueur suivi refusé dans les zones 11 à 14 | à vérifier |

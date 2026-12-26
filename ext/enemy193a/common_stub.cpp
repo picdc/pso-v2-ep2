@@ -2,6 +2,7 @@
 // se sert la forme 1, pour lier le lot seul. Pas dans core.json : l'intégration prend les vraies.
 // @flags -O4
 #include "include/olga193.h"
+#include "include/net193.h"
 
 extern "C" {
 
@@ -26,5 +27,11 @@ void ext193_tint_off(void) {}
 void ext193_uv_build(UvScroll193 *s, const UvDesc193 *d, long n) { s->count = 0; s->tables = 0; }
 void ext193_uv_scroll(UvScroll193 *s, long du, long dv) {}
 void ext193_uv_free(UvScroll193 *s) {}
+
+// en ligne (docs/dc/566) : seul
+long ext193_online(void) { return 0; }
+long ext193_leads(void) { return 1; }
+long ext193_child_at(void *plot, long n) { return 0; }
+void ext193_net_send(long kind, void *form, const NetBits *c) {}
 
 }

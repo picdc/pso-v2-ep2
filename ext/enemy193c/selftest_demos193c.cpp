@@ -424,14 +424,26 @@ long selftest_main(unsigned long *buf) {
     targetable[1] = 0;
     players[1].pos.z -= 30.0f;                          // dessus mais pas visé
     step(d);
-    check(12, ok && ext193c_demo15_done(d) == 0);
+    ok &= ext193c_demo15_done(d) == 0;
+    // en ligne : la même place, remise d'un coup (docs/dc/566) ; le joueur est où l'âme sera à l'image 300
+    ext193c_demo15_at(d, 299);
+    targetable[1] = 1;
+    {
+        float r = njSin(873 * 300) * 40.0f + 230.0f;
+        players[1].pos.x = OLGA193_ROOM2_X + njSin(0x6000 + 54 * 300) * r;
+        players[1].pos.z = njCos(0x6000 + 54 * 300) * r + 20.0f;
+    }
+    step(d);
+    ok &= ext193c_demo15_done(d) == 1;
+    targetable[1] = 0;
+    check(12, ok);
 
     // 13 : Demo15 : forme 1 à l'image 0 au centre de la salle 2 ; son entretenu à chaque image ; figée pendant une chaîne
     n = hold_count[7];
     photon = 1;
     step(d);
     photon = 0;
-    check(13, n == 4 && hold_count[7] == 4 && near_eq(last_frame[3], 0.0f) && draws_obj[6] == 5 && !se_bad);
+    check(13, n == 5 && hold_count[7] == 5 && near_eq(last_frame[3], 0.0f) && draws_obj[6] == 6 && !se_bad);
 
     // 14 : Demo15 ne finit pas seule ; elle part quand l'état change ; destruction : âme et boîtes rendues
     n = play(d, 3000);

@@ -365,6 +365,8 @@ static void olga_on_hit(Olga2 *o) {                 // GC vt60
     o->e.entity_flags &= ~0x200;
     o->tint = 1.0f;
     ext193b_add_damage(o, o->hp_prev - o->e.current_hp);
+    if (ext193_online())
+        o->hp_prev = o->e.current_hp;               // le reste (coups des autres) est compté à la fin de l'image
     if (o->berserk)
         se(o, SE_BSK_HIT);
 }
@@ -420,7 +422,8 @@ static void release_check(Olga2 *o) {
     }
     if (lost) {
         o->possessed = o->candidate = 0xFFFF;
-        set_elements(o, next_weak(o), next_kind(o));
+        if (ext193_leads())
+            set_elements(o, next_weak(o), next_kind(o));
     }
     if (o->phase == PH_CHG_CMN)
         o->possessed = o->candidate = 0xFFFF;
@@ -542,6 +545,92 @@ static void walk_point(Olga2 *o) {
     o->walk_to = t;
 }
 // décision envoyée (GC 802BD58C, 802BD500, 802BD6E4) et reçue (GC 802BD5E8) : ici, appliquée sur place
+static long who(unsigned short id) { return id < 4 ? id : 7; }
+static unsigned short who_id(long k) { return (unsigned short)(k < 4 ? k : 0xFFFF); }
+static void move_to(Olga2 *o, float x, float z) {   // les pieds suivent, sinon root_motion compterait le saut
+    float dx = x - o->e.pos.x, dz = z - o->e.pos.z;
+    o->nodes[N_FOOT_A].x += dx;
+    o->nodes[N_FOOT_A].z += dz;
+    o->nodes[N_FOOT_B].x += dx;
+    o->nodes[N_FOOT_B].z += dz;
+    o->e.pos.x = x;
+    o->e.pos.z = z;
+}
+static void transmit(Olga2 *o, long phase) {        // docs/dc/566 : 85 bits sur 88
+    NetBits c;
+    net_clear(&c);
+    net_put(&c, phase, 6);
+    net_put(&c, o->rnd, 3);                         // seuls ses trois premiers bits servent
+    net_put(&c, o->iai, 5);
+    net_put(&c, o->weak, 2);
+    net_put(&c, o->resist_kind, 3);
+    net_put(&c, who(o->target), 3);
+    net_put(&c, who(o->candidate), 3);
+    net_put(&c, who(o->possessed), 3);
+    for (long i = 0; i < 2; i++)
+        net_put(&c, who(o->mag[i] ? o->mag[i]->target : 0xFFFF), 3);
+    net_put(&c, o->berserk, 1);
+    net_put(&c, o->third, 1);
+    net_put(&c, o->defend, 1);
+    o->walk_to.x = OLGA193_ROOM2_X + net_round(o->walk_to.x - OLGA193_ROOM2_X);
+    o->walk_to.z = net_round(o->walk_to.z);
+    move_to(o, OLGA193_ROOM2_X + net_round(o->e.pos.x - OLGA193_ROOM2_X), net_round(o->e.pos.z));
+    net_put(&c, net_clamp(o->walk_to.x - OLGA193_ROOM2_X, 511), 10);
+    net_put(&c, net_clamp(o->walk_to.z, 511), 10);
+    net_put(&c, net_clamp(o->e.pos.x - OLGA193_ROOM2_X, 511), 10);
+    net_put(&c, net_clamp(o->e.pos.z, 511), 10);
+    o->e.angle_y &= 0xFF00;                         // les deux consoles partent du même angle
+    net_put(&c, o->e.angle_y >> 8 & 0xFF, 8);
+    ext193_net_send(NET_FORM2, o, &c);
+}
+static void set_third(Olga2 *o);
+void ext193b_net(void *form, long kind, NetBits *c) {
+    Olga2 *o = (Olga2 *)form;
+    if (o->phase == PH_DEAD)
+        return;
+    if (kind == NET_ROCKS) {
+        ext193b_net_rocks(o, c);
+        return;
+    }
+    if (kind == NET_MINES) {
+        ext193b_net_mines(o, c);
+        return;
+    }
+    long p = net_get(c, 6);
+    o->rnd = net_get(c, 3);
+    o->iai = net_get(c, 5);
+    o->weak_next = net_get(c, 2);
+    o->kind_next = net_get(c, 3);
+    set_elements(o, o->weak_next, o->kind_next);
+    o->target = who_id(net_get(c, 3));
+    o->candidate = who_id(net_get(c, 3));
+    o->possessed = who_id(net_get(c, 3));
+    for (long i = 0; i < 2; i++) {
+        long k = net_get(c, 3);
+        if (o->mag[i])
+            o->mag[i]->target = who_id(k);
+    }
+    long furious = net_get(c, 1);
+    if (furious != o->berserk) {                    // il vient d'arriver
+        o->berserk = furious;
+        o->blend = furious ? 1.0f : 0.0f;
+    }
+    if (net_get(c, 1) && !o->third)
+        set_third(o);
+    o->defend = net_get(c, 1);
+    o->walk_to.x = OLGA193_ROOM2_X + (float)net_signed(c, 10);
+    o->walk_to.y = 0.0f;
+    o->walk_to.z = (float)net_signed(c, 10);
+    float x = OLGA193_ROOM2_X + (float)net_signed(c, 10), z = (float)net_signed(c, 10);
+    move_to(o, x, z);
+    o->e.angle_y = net_get(c, 8) << 8;
+    if (p <= 0x22)
+        set_phase(o, p);
+}
+void ext193b_joined(void *form) {
+    Olga2 *o = (Olga2 *)form;
+    o->hp_prev = o->hp_snap = o->e.current_hp;
+}
 static void send(Olga2 *o, long phase, long walk) {
     o->rnd = frand(127.0f);
     o->iai = iai_choice(o);
@@ -549,6 +638,8 @@ static void send(Olga2 *o, long phase, long walk) {
     mag_targets(o);
     if (walk)
         walk_point(o);
+    if (ext193_online())
+        transmit(o, phase);
     set_phase(o, phase);
 }
 static void walk_cmn(Olga2 *o) { send(o, o->defend ? PH_WALK_CMN : PH_WALK_DEF, 1); }    // GC 802BD4B0
@@ -662,11 +753,13 @@ static void walk_frame(Olga2 *o) {
     walk_step(o);
 }
 static void hp_third(Olga2 *o) {                    // GC 802BA1C4 et 802BBE98
-    if (!o->third && o->e.max_hp > 0 && (float)o->e.current_hp / (float)o->e.max_hp < 0.33333334f) {
-        o->third = 1;
-        o->motions[2].speed = o->motions[3].speed = o->p_walk3[0] * 0.28f;
-        o->motions[14].speed = o->p_walk3[1] * 0.28f;
-    }
+    if (!o->third && o->e.max_hp > 0 && (float)o->e.current_hp / (float)o->e.max_hp < 0.33333334f)
+        set_third(o);
+}
+static void set_third(Olga2 *o) {
+    o->third = 1;
+    o->motions[2].speed = o->motions[3].speed = o->p_walk3[0] * 0.28f;
+    o->motions[14].speed = o->p_walk3[1] * 0.28f;
 }
 
 // ---- phases : entrée ---------------------------------------------------------------------------------------------------
@@ -971,8 +1064,20 @@ static void frame_fn(Olga2 *o) {
     }
 }
 
+static void chase_fn(Olga2 *o) {                    // en ligne, chaque console les tire de la même graine
+    long d = o->timer0 - o->timer;
+    if (o->phase == PH_B_BJ_WAIT && o->timer > 29 && d % 30 == 0) {
+        ext193b_seed(ext193_online() ? (o->rnd & 7) * 0x101 + d : -1);
+        ext193b_rock_chase(o);
+        ext193b_seed(-1);
+        camera_quake(1);
+    }
+}
 static void master_fn(Olga2 *o) {
     long p = o->phase;
+    chase_fn(o);
+    if (!ext193_leads())                            // en ligne : l'action vient de celui qui mène
+        return;
     switch (p) {
     case PH_WAIT:                                   // GC 802BF288
         if (o->timer != 0)
@@ -1028,15 +1133,9 @@ static void master_fn(Olga2 *o) {
     case PH_B_WAIT:
         bsk_decide(o);
         break;
-    case PH_B_BJ_WAIT: {
-        long d = o->timer0 - o->timer;
-        if (o->timer > 29 && d % 30 == 0) {
-            ext193b_rock_chase(o);
-            camera_quake(1);
-        }
+    case PH_B_BJ_WAIT:
         bsk_decide(o);
         break;
-    }
     case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21:
         if (o->timer == 0) {
             if (p == PH_B_WALK)
@@ -1203,6 +1302,8 @@ static void olga_run_task(Olga2 *o) {               // GC vt1 (802BC85C)
     emit_follow(o);
     ext193b_rocks_run(o);
     TObject_run_tasks(&o->child_root);
+    if (ext193_online())
+        ext193b_add_damage(o, o->hp_prev - o->e.current_hp);
     o->hp_prev = o->e.current_hp;
     TObjEnemy_save_prev_phase(o);
 }

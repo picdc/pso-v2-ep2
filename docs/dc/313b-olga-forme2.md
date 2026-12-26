@@ -11,7 +11,7 @@ Le contrôleur est au lot 193 (`ext/enemy193`, docs/dc/313), la forme 1 au lot 1
 - **Mesuré** : 25/25 cas sous qemu-sh4 avec de fausses tables, 25/25 sans table (repli), 25/25 avec les données du
   disque. L'essai simule un combat par difficulté, jusqu'à la mort (phase 0x23). Aucun objet ne fuit. Liaison seule : OK.
 - Pas essayé sur console. Aucun son écouté. Flycast : combat complet depuis la phase 367b (voir « Correction »).
-- Pas de réseau : chaque console joue sa forme. Les paquets 6xA5 et 6xAD du GC deviennent des appels sur place.
+- Réseau : à deux depuis la phase 368, en 6x19 au lieu de 6xA5 et 6xAD (doc [566](566-olga-flow-a-deux.md)).
 - Rien de l'épisode 1 n'est touché : aucun branchement, aucun mot du jeu écrit.
 
 ## 2. Intégration
@@ -70,7 +70,7 @@ la phase, puis décision (sur GC, console maîtresse seulement), motions, sphèr
 
 ## 4. Écarts au GC
 
-- **Réseau** : pas de 6xA5 ni 6xAD. Chute de rochers et mines décidées sur place.
+- **Réseau** : 6x19 au lieu de 6xA5 et 6xAD, chutes de rochers et mines comprises (doc [566](566-olga-flow-a-deux.md)).
 - **Furie** : les coups physiques ne sont pas filtrés par l'arme.
 - **Corps** : les deux modèles (normal, furie) sont échangés à mi-fondu, pas mêlés.
 - **Possédé** : son modèle n'est pas changé.

@@ -458,6 +458,15 @@ void *ext193c_demo15(void *plot) {
     d->soul = ptcl(&d->pos, 0x225, 0);
     return d;
 }
+void ext193c_demo15_at(void *v, long t) {
+    Demo15 *d = (Demo15 *)v;
+    if (d == 0)
+        return;
+    d->turn = 0x6000 + t * 54;                      // run15 avance par pas entiers
+    d->wave = t * 873;
+    place15(d);
+    d->prev = d->pos;
+}
 long ext193c_demo15_done(void *d) { return d ? ((Demo15 *)d)->touched : 0; }
 static void run15(Demo15 *d) {
     if (boss_any_player_in_photon_chain())

@@ -7,7 +7,7 @@
 // arguments ; les autres ne font rien. Les aides ext193_* du contrôleur sont imitées ici.
 // Ce qui n'est pas essayé : le vrai contrôleur, les vraies collisions, le vrai dessin, le son, la mémoire du jeu.
 // Pas dans le manifeste : ce n'est pas une source de l'extension.
-// @cases 25
+// @cases 31
 // @flags -O4
 #include "include/olga193.h"
 #include "include/olga193b.h"
@@ -616,6 +616,27 @@ unsigned short ext193_random_player(void) {
     long n = ext193_sort_players();
     return n ? sorted[rand() % n] : 0xFFFF;
 }
+// en ligne (docs/dc/566) : les paquets de la console qui mène sont notés, puis rejoués à l'autre
+static struct { long at, kind; NetBits c; } sent[1200];
+static long sent_n, sent_bad, online, lead, net_now;
+long ext193_online(void) { return online; }
+long ext193_leads(void) { return !online || lead; }
+long ext193_child_at(void *plot, long n) {
+    if (n > 0)
+        child_next = n;
+    return child_next;
+}
+void ext193_net_send(long kind, void *form, const NetBits *c) {
+    if (!online)
+        return;
+    sent_bad += !lead || c->at > NET_BODY * 8;
+    if (sent_n < 1200) {
+        sent[sent_n].at = net_now;
+        sent[sent_n].kind = kind;
+        sent[sent_n++].c = *c;
+    }
+}
+
 void ext193_place_player(void *p, Vec3f *pos) { places++; ((ObEnemy *)p)->pos = *pos; }
 void ext193_vibrate(float radius, Vec3f *pos, short power, long freq) { vib++; }
 long ext193_jitter(float k, long n) { return n < 1 ? 1 : n; }
@@ -850,6 +871,112 @@ static long fight(long d, long kill, long variant) {
     return i;
 }
 
+
+#define NET_N 9000
+#define NET_KILL 8000
+static struct { short phase, x, y, z, hp, mines, how, ids, wanted; } track[NET_N];
+static long net_bad, net_worst, net_first, net_end, net_seen, net_mines, net_mines_top, net_fell;
+// le même combat chez celui qui mène (role 1), puis chez l'autre : paquets en retard de lag images, arrivée à l'image from ;
+// takeover : à cette image, celui qui menait est parti
+static void net_run(long role, long lag, long from, long takeover) {
+    long i, next = 0, s0;
+    ext193b_release_assets();
+    ext193b_load_assets();
+    online = 1;
+    lead = role;
+    if (role)
+        sent_n = 0;
+    s0 = sent_n;
+    clock = from;
+    Olga2 *b = make(1);
+    if (from) {
+        child_next = 0x101;                         // ses identifiants viennent des paquets
+        b->e.current_hp = track[from].hp;
+        ext193b_joined(b);
+    }
+    net_bad = net_worst = net_fell = net_seen = net_mines = net_mines_top = 0;
+    net_first = net_end = -1;
+    while (!role && next < s0 && sent[next].at < from)
+        next++;
+    for (i = from; i < NET_N; i++) {
+        long t = i - (role ? 0 : lag);
+        net_now = i;
+        clock = t;
+        if (takeover && t >= takeover)
+            lead = 1;
+        while (!lead && next < s0 && sent[next].at <= t) {
+            NetBits c = sent[next].c;
+            c.at = 0;
+            ext193b_net(b, sent[next].kind, &c);
+            net_fell += sent[next].kind == NET_ROCKS;
+            next++;
+        }
+        if (role) {
+            if ((i & 15) == 15 && _l_mods(_l_divs(i, 600), 3) != 2 && b->e.current_hp > 41)
+                b->e.current_hp -= 40;
+            if (i == NET_KILL)
+                b->e.current_hp = 0;
+        } else if (t >= from)
+            b->e.current_hp = takeover && t >= takeover ? (short)(t < NET_KILL ? 500 : 0) : track[t].hp;
+        frame();
+        long m = find_mines();
+        if (m > net_mines_top)
+            net_mines_top = m;
+        if (role) {
+            track[i].phase = (short)b->phase;
+            track[i].x = (short)b->e.pos.x;
+            track[i].y = (short)b->e.pos.y;
+            track[i].z = (short)b->e.pos.z;
+            track[i].hp = b->e.current_hp;
+            track[i].mines = (short)m;
+            track[i].how = (short)(b->weak | b->resist_kind << 2 | b->third << 5 | b->berserk << 6 | b->defend << 7 | (b->target & 3) << 8 | b->iai << 10);
+            track[i].wanted = (short)ext193b_rocks_wanted();
+            track[i].ids = (short)child_next;
+        }
+        if (ext193b_finished(b)) {
+            net_end = i;
+            break;
+        }
+        if (role || t < 1 || t >= NET_KILL - 1 || takeover)     // la mort cache la dernière image
+            continue;
+        if (net_first < 0) {
+            if (next == 0 || sent[next - 1].at < from || track[t].phase != b->phase)
+                continue;
+            net_first = t - from;
+        }
+        if (track[t].phase != b->phase) {           // un changement tombe une image plus tôt ou plus tard ; 0x22 : il attend le paquet
+            net_bad += track[t - 1].phase != b->phase && track[t + 1].phase != b->phase && b->phase != 0x22;
+            continue;
+        }
+        net_seen++;
+        short how = (short)(b->weak | b->resist_kind << 2 | b->third << 5 | b->berserk << 6 | b->defend << 7 | (b->target & 3) << 8 | b->iai << 10), wanted = (short)ext193b_rocks_wanted();
+        if (net_fell) {                             // juste après une chute : les mêmes places, à une près (un mag peut en casser une)
+            short w = (short)(track[t].wanted - wanted);
+            net_bad += w > 1 || w < -1;
+            net_fell = 0;
+        }
+        net_bad += (track[t].how != how && track[t - 1].how != how && track[t + 1].how != how)
+                   || (net_mines_top && track[t].ids != child_next && track[t - 1].ids != child_next && track[t + 1].ids != child_next);
+        net_mines += track[t].mines != m && track[t - 1].mines != m && track[t + 1].mines != m;
+        long dx = 0x7FFF;                           // place la plus proche, à une image près (les vols sont rapides)
+        for (long k = t - 1; k <= t + 1; k++) {
+            long u = track[k].x - (long)b->e.pos.x, v = track[k].y - (long)b->e.pos.y, w = track[k].z - (long)b->e.pos.z;
+            u = (u < 0 ? -u : u) + (v < 0 ? -v : v) + (w < 0 ? -w : w);
+            if (u < dx)
+                dx = u;
+        }
+        if (track[t - 1].phase != track[t].phase || track[t + 1].phase != track[t].phase)
+            continue;                               // au changement, une image d'avance ou de retard
+        if (dx > net_worst)
+            net_worst = dx;
+    }
+    online = 0;
+    if (!role && !takeover)
+        sent_bad += sent_n != s0;                   // celui qui suit n'envoie rien
+    sent_n = role ? sent_n : s0;
+    kill_form();
+}
+
 long selftest_main(unsigned long *buf) {
     selftest_buf = buf;
     Olga2 *b;
@@ -1058,6 +1185,22 @@ long selftest_main(unsigned long *buf) {
     // tas : la forme et ses mags (grandes cases), petits objets ; plus rien après
     ext193b_release_assets();
     check(25, clean() && live == 0 && bytes == 0 && live_max < 400 && bytes_max < 0x10000);
+    // en ligne : 26 celui qui mène, 27 l'autre, 28 avec retard, 29 arrivé en plein combat, 30 il prend la suite
+    difficulty = 2;
+    net_run(1, 0, 0, 0);
+    check(26, sent_n > 15 && sent_bad == 0 && net_end >= NET_KILL && net_mines_top >= 3);
+    // les mags volent librement de chaque côté : une mine peut éclater plus tôt d'un côté (5 % des images au plus)
+#define FOLLOWS (net_bad == 0 && net_worst < 30 && net_mines * 20 < net_seen && net_seen > 1500 && sent_bad == 0 && net_end >= NET_KILL)
+    net_run(0, 0, 0, 0);
+    check(27, FOLLOWS && net_mines_top >= 3);
+    net_run(0, 9, 0, 0);
+    check(28, FOLLOWS);
+    net_run(0, 5, 3000, 0);
+    check(29, FOLLOWS && net_first < 700);
+    net_run(0, 5, 0, 3000);
+    check(30, sent_bad == 0 && net_end >= NET_KILL);
+    check(31, clean());
+    ext193b_release_assets();
     return nres;
 }
 

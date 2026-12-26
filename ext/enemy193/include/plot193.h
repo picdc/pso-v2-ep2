@@ -59,6 +59,8 @@ struct OlgaPlot {
     void *ending;                   // GC +0x380 : fin de l'épisode (TObjDFEnding)
     long defeated;                  // déjà vaincu à la création
     long rec[0x40 / 4];             // sa fiche, pour créer les formes
+    long child_state;               // child_next à l'entrée de l'état, pour celui qui arrive
+    long net_beat;                  // images depuis le dernier paquet d'état
 };
 
 // Sons du contrôleur et du tube : ligne « @se193 » de plot193.cpp, dans l'ordre (ids DC 0x30020 à 0x30027).

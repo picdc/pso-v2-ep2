@@ -6,11 +6,12 @@
 // Le contrôleur est invisible. Il enchaîne neuf états (olga193.h) ; chaque état a une entrée, une tâche du meneur
 // d'étage (toujours la console hors ligne) et une tâche commune, comme la table GC 804DF5C0.
 // Écarts : pas de fin de l'épisode (état 8), pas d'événement « Thanks » (TBoss6Thanks), les objets laissés au sol
-// dans la salle 1 n'y sont pas déplacés vers la salle 2 (GC 802ABB7C), rien n'est envoyé en ligne (6xA3).
+// dans la salle 1 n'y sont pas déplacés vers la salle 2 (GC 802ABB7C). En ligne : 6x19 au lieu de 6xA3 à 6xAD (docs/dc/566).
 // @flags -O4
 // @se193 0x4003351F 0x40033520 0x40030F00
 #include "include/olga193.h"
 #include "include/plot193.h"
+#include "include/net193.h"
 
 extern "C" {
 
@@ -27,7 +28,6 @@ extern void *TObjEneDD_ST_vtable[];                       // 8C26DB1C (2 + 110 m
 extern void *TObject_vtable[];                            // 8C26CAA4 (2 + 5 mots)
 extern void *entity_list[];                               // 8C477D40
 extern long num_players;                                  // 8C478374
-extern unsigned long local_slot;                          // 8C428D48
 extern char darkfalz_fade_points[];                       // 8C330C88
 // @sym 8C4EA2E0 obj_heap
 // @sym 8C45C994 tl_04
@@ -83,6 +83,13 @@ long TObjPlayer_is_in_current_area(void *p);                          // 8C02C14
 // @sym 8C02C148 TObjPlayer_is_in_current_area
 OlgaEnemy *get_player_by_id(long id);                                 // 8C021EF8
 // @sym 8C021EF8 get_player_by_id
+#include "include/chief.h"
+// @sym 8C45C904 current_floor
+// @sym 8C05BE44 is_online_game
+// @sym 8C05BE74 boss_is_floor_leader
+void send_subcommand_immediate(void *cmd);                            // 8C036C30
+// @sym 8C036C30 send_subcommand_immediate
+extern void (*ext365_boss_net)(void *cmd);                            // zone190.cpp
 void enemy_award_exp_and_request_drop(void *e);                       // 8C0129F4 : expérience, puis demande de butin (6x60)
 // @sym 8C0129F4 enemy_award_exp_and_request_drop
 void TObjEnemy_set_drop_rt_index(void *e, long i);                    // 8C05BC88
@@ -266,10 +273,12 @@ static void to_room2(void) {                       // GC 802ABCCC : cercle de 35
             continue;
         Vec3f v = { OLGA193_ROOM2_X + njSin(a) * 350.0f, 10.0f, njCos(a) * 350.0f };
         ext193_place_player(p, &v);
-        *(Vec3f *)((char *)p + 0x48) = v;           // position précédente
-        p->angle_y = (a + 0x8000) & 0xFFFF;
+        if (i == local_slot || !is_online_game()) {
+            *(Vec3f *)((char *)p + 0x48) = v;       // position précédente
+            p->angle_y = (a + 0x8000) & 0xFFFF;
+        }
         player_mag_reequip(p);
-        if (i == (long)local_slot)
+        if (i == local_slot)
             camera_set_target_player(p);
         a += step;
     }
@@ -305,6 +314,13 @@ static void form_spawn(OlgaPlot *p, long second) {   // GC 802AB470 et 802AB3F8
 }
 
 // ---- états -------------------------------------------------------------------------------------------------------------
+static void room2(OlgaPlot *p) {                    // sous le voile noir : la forme 1 ne sert plus
+    to_room2();
+    if (p->tube)
+        p->tube->o.flags |= 1;
+    p->tube = 0;
+    model_use(2);
+}
 static void enter(OlgaPlot *p, long s) {
     Vec3f pos;
     p->timer = 0;
@@ -333,11 +349,7 @@ static void enter(OlgaPlot *p, long s) {
         ext193c_demo11(p, &pos);
         break;
     case 4:
-        to_room2();
-        if (p->tube)
-            p->tube->o.flags |= 1;
-        p->tube = 0;
-        model_use(2);                               // sous le voile noir : la forme 1 ne sert plus
+        room2(p);
         snd_play_bgm("HALL.adx");
         mags();
         p->demo15 = ext193c_demo15(p);
@@ -412,6 +424,124 @@ static void finish(OlgaPlot *p) {                   // GC 802AAC24 : expérience
     p->e.o.flags |= 1;
 }
 
+// ---- en ligne (docs/dc/566) -----------------------------------------------------------------------------------------
+// Une console mène : elle seule change d'état, et elle redit le sien toutes les 150 images. Un paquet d'état est appliqué par
+// la tâche (il peut charger un modèle) ; ceux des formes le sont tout de suite.
+struct OlgaCmd {
+    unsigned char sub, words;
+    unsigned short id;
+    unsigned char kind;                             // sorte, numéro de celui qui mène << 4
+    unsigned char b[NET_BODY];
+};
+#define NET_BEAT 150
+#define MAX_HP(e) (*(short *)((char *)(e) + 0x198))
+static long net_state;                              // état reçu, pas encore appliqué ; -1 : aucun
+static long net_timer, net_child, net_damage;
+
+long ext193_online(void) { return is_online_game(); }
+long ext193_leads(void) { return leads(); }
+long ext193_child_at(void *plot, long n) {
+    OlgaPlot *p = (OlgaPlot *)plot;
+    if (n > 0)
+        p->child_next = n;
+    return p->child_next;
+}
+void ext193_net_send(long kind, void *form, const NetBits *c) {
+    OlgaCmd k;
+    if (!is_online_game() || ext193_plot_obj == 0)
+        return;
+    if (form)
+        enemy_send_state_6x0A(form, 0);
+    k.sub = 0x19;
+    k.words = sizeof(k) / 4;
+    k.id = ext193_plot_obj->e.entity_id;
+    k.kind = (unsigned char)(kind | local_slot << 4);
+    for (long i = 0; i < NET_BODY; i++)
+        k.b[i] = c->b[i];
+    send_subcommand_immediate(&k);
+}
+static OlgaEnemy *form_now(void) { return (OlgaEnemy *)(ext193_form2 ? ext193_form2 : ext193_form1); }
+static void send_state(OlgaPlot *p) {
+    NetBits c;
+    OlgaEnemy *f = form_now();
+    p->net_beat = 0;
+    net_clear(&c);
+    net_put(&c, p->state, 4);
+    net_put(&c, p->timer > 0x3FFF ? 0x3FFF : p->timer, 14);
+    net_put(&c, p->child_state, 10);
+    net_put(&c, f ? MAX_HP(f) - f->current_hp : 0, 16);
+    ext193_net_send(NET_STATE, 0, &c);
+}
+static void net_receive(void *cmd) {
+    OlgaCmd *k = (OlgaCmd *)cmd;
+    OlgaPlot *p = ext193_plot_obj;
+    NetBits c;
+    if (p == 0 || p->defeated || k->id != p->e.entity_id || !chief_heard(k->kind >> 4 & 3))
+        return;
+    for (long i = 0; i < NET_BODY; i++)
+        c.b[i] = k->b[i];
+    c.at = 0;
+    switch (k->kind & 15) {
+    case NET_STATE:
+        net_state = net_get(&c, 4);
+        net_timer = net_get(&c, 14);
+        net_child = net_get(&c, 10);
+        net_damage = net_get(&c, 16);
+        break;
+    case NET_FORM1:
+        if (ext193_form1)
+            ext193a_net(ext193_form1, &c);
+        break;
+    default:
+        if (ext193_form2)
+            ext193b_net(ext193_form2, k->kind & 15, &c);
+        break;
+    }
+}
+static void apply_state(OlgaPlot *p) {
+    long s = net_state, late = s > p->state + 1;
+    net_state = -1;
+    if (s <= p->state || s > 7)
+        return;
+    if (late) {                                     // il arrive, ou il a manqué un état : ce que les états sautés auraient fait
+        if (s > 2)
+            form_kill(&ext193_form1);
+        if (p->state < 4 && s > 4)
+            room2(p);
+        if (p->demo15 && s > 5) {
+            ((OlgaObj *)p->demo15)->flags |= 1;
+            p->demo15 = 0;
+        }
+        if (s == 2)
+            snd_play_bgm("proto1.adx");
+        if (s == 6)
+            snd_play_bgm("proto2.adx");
+    }
+    p->child_next = net_child;
+    ext193_set_state(p, s);
+    if (s == 4)
+        ext193c_demo15_at(p->demo15, net_timer);
+    if (!late || s == 4)
+        return;
+    p->timer = net_timer;
+    OlgaEnemy *f = form_now();
+    if (f == 0 || (s != 2 && s != 6))
+        return;
+    f->current_hp = (short)(MAX_HP(f) - net_damage);    // la forme est neuve : elle prend les points du combat
+    if (f->set_index >= 0 && f->set_index <= 0xB4F)
+        map_enemy_states[f->set_index].f_06 = (short)net_damage;
+    if (s == 2)
+        ext193a_joined(f);
+    else
+        ext193b_joined(f);
+}
+static void go(OlgaPlot *p, long s) {               // changement d'état : celui qui mène seulement
+    if (p->state == 0 ? !chief_free() : !leads())   // état 0 : un autre mène peut-être déjà
+        return;
+    ext193_set_state(p, s);
+    send_state(p);
+}
+
 static void update(OlgaPlot *p) {                  // tâches du meneur puis tâches communes (GC 802AA95C, 802AA8E0)
     long t;
     switch (p->state) {
@@ -419,28 +549,29 @@ static void update(OlgaPlot *p) {                  // tâches du meneur puis tâ
         if (p->timer == 0x69)
             snd_play_se_at_pos(EXT193_SE + SE_ARRIVE, 0, 0, 0);
         if (++p->timer > 300)
-            ext193_set_state(p, 1);
+            go(p, 1);
         break;
     case 1:
         mags();
         if (++p->timer > 500)
-            ext193_set_state(p, 2);
+            go(p, 2);
         break;
     case 2:
         if (!ext193_form1_alive())
-            ext193_set_state(p, 3);
+            go(p, 3);
         break;
     case 3:
         mags();
         if (p->timer > 0xF7)
             fade((float)(p->timer - 0xF7) * 0.125f);
         if (++p->timer > 0x101)
-            ext193_set_state(p, 4);
+            go(p, 4);
         break;
     case 4:
         if (p->demo15 && ext193c_demo15_done(p->demo15)) {
-            ext193_set_state(p, 5);
-            break;
+            go(p, 5);
+            if (p->state != 4)
+                break;
         }
         t = p->timer;
         if (t < 0x2E)
@@ -454,11 +585,11 @@ static void update(OlgaPlot *p) {                  // tâches du meneur puis tâ
     case 5:
         mags();
         if (++p->timer > 0x198)
-            ext193_set_state(p, 6);
+            go(p, 6);
         break;
     case 6:
         if (!ext193_form2_alive())
-            ext193_set_state(p, 7);
+            go(p, 7);
         break;
     case 7:
         mags();
@@ -478,6 +609,7 @@ void ext193_set_state(OlgaPlot *p, long s) {
     if (s < 0 || s > 8 || s == p->state)
         return;
     p->state = s;
+    p->child_state = p->child_next;
     enter(p, s);
 }
 
@@ -491,6 +623,13 @@ static void plot_run_task(OlgaPlot *p) {
         return;
     }
     fade_set = 0;
+    if (net_state >= 0)
+        apply_state(p);
+    if (p->state > 0 && leads() && ++p->net_beat >= NET_BEAT) {
+        send_state(p);
+        if (p->state == 2 && ext193_form1)
+            ext193a_repeat(ext193_form1);
+    }
     update(p);
     if (!fade_set)
         fade_a = 0.0f;
@@ -527,8 +666,11 @@ static void *plot_dtor(OlgaPlot *p, short del) {
         ext193_tint_off();
         ext193_darken_off();
         fade_a = 0.0f;
-        if (ext193_plot_obj == p)
+        if (ext193_plot_obj == p) {
             ext193_plot_obj = 0;
+            if (ext365_boss_net == net_receive)
+                ext365_boss_net = 0;
+        }
         TObjEneDD_ST_dtor(p, 0);
         if (del > 0)
             THeap_heap_free(obj_heap, p);
@@ -566,6 +708,8 @@ void *ext193_plot_create(void *rec) {
     p->variant = 0;
     if (p->defeated)
         return p;
+    chief_slot = net_state = -1;
+    ext365_boss_net = net_receive;
     model_use(1);
     p->tube = ext193_tube_create(p);
     ext193_tint_off();

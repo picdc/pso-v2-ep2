@@ -42,7 +42,7 @@ Des quatre parties à 2 acceptées, deux ont le numéro de disque 0x26, une est 
 - **Jeu (fait)** : `shared()` (`ext/zone190/zone190.cpp`) exige aussi que le deuxième nombre de la case soit 1. Notre serveur l'envoie déjà avec la marque, et newserv
   met toujours 0 en épisode 1. 20 octets de code, 32 dans l'image : il reste **24 896 octets** dans l'extension. Test : `test_marque_du_serveur`.
 
-Les deux sont utiles : le premier répare les images déjà gravées sur notre serveur, le second répare le jeu partout.
+Les deux sont utiles : le premier répare les images déjà gravées sur notre serveur, le second devrait protéger aussi sur les autres serveurs.
 
 ## 4. Essais de l'image corrigée
 
@@ -51,7 +51,12 @@ Les deux sont utiles : le premier répare les images déjà gravées sur notre s
 | Épisode 1, case forcée à 2 | `312b02db9`, sans correctif | A joue l'épisode 1, B entre, 0 écart |
 | Épisode 1, case forcée à 2 | corrigé (la case devient 0) | A joue l'épisode 1, B entre, 0 écart |
 | Épisode 2 libre | corrigé | épisode 2 chez les deux, 0 écart |
-@@QUETES@@
+| q220 (épisode 1) | corrigé | réussie, récompense reçue |
+| q431 (épisode 2, servie) | corrigé | réussie, étages 5, 6 et 7, récompense reçue |
+| q141 (épisode 1) | corrigé | B entre, étage 3, fin du chrono et rapport du Principal chez les deux ; guichet muet ensuite |
+
+q141 : chasse aux capsules de 15 minutes, sans mésètas. `quete453.py` la note « ratée », car il attend une récompense. Rejouée avec l'échéance du chrono (r49)
+avancée. Après le rapport, le guichet ne répond pas, alors que le script y prévoit un texte puis la sortie : **cause non cherchée**.
 
 Hors ligne, image de la 462 et image corrigée : épisode 2 puis 1, étages 1, 3, 5, 10 et 11. Même épisode partout, et mêmes nombres de fiches et d'objets quand la
 carte tirée est la même.
@@ -59,4 +64,4 @@ carte tirée est la même.
 ## 5. Limites
 
 - Autres serveurs : pas essayés. Leur deuxième nombre pour le salon n'est pas vérifié.
-- Batailles et défis : pas essayés.
+- Batailles et défis : pas essayés. Vraie console : pas essayée.

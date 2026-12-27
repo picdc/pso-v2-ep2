@@ -16,11 +16,12 @@ import make_test_character as m  # noqa: E402
 
 CONSOLES = {"base-essai": (0x00160160, "16016016"), "base-essai2": (0x00160161, "16016017"),
             "base-essai3": (0x00160162, "16016018")}
+QUATRIEME = ("base-essai4", 0x00160163, "16016019", "base-essai3")     # tirée d'une console inventée : --quatrieme ne lit pas base/ (phase 370)
 DEFAUTS = (b"flycast1", b"password")                  # identifiants par défaut de Flycast
 
 
-def inventer(nom, serie, cle_inventee):
-    src, dst = F / "base", F / nom
+def inventer(nom, serie, cle_inventee, source="base"):
+    src, dst = F / source, F / nom
     textes = {0x15A8: f"{serie:08X}", 0x15B8: cle_inventee, 0x16D4: f"{serie:08X}", 0x16E4: cle_inventee}
     dst.mkdir(exist_ok=True)
     flash = bytearray((src / "dc_nvmem.bin").read_bytes())
@@ -66,5 +67,8 @@ def inventer(nom, serie, cle_inventee):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--quatrieme"]:
+        inventer(*QUATRIEME)
+        sys.exit()
     for console, ident in CONSOLES.items():
         inventer(console, *ident)

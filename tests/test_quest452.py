@@ -38,8 +38,9 @@ LABELS = [0, 22]
 class Liste(unittest.TestCase):
     def test_vingt_quatre(self):
         m = k()
-        self.assertEqual(len(m.LIST), 24)
-        self.assertEqual(sorted(m.LIST), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
+        lot2 = [n for n in m.LIST if n not in m.LOT5]           # phase 456 : lot 5 à part (test_quest456)
+        self.assertEqual(len(lot2), 24)
+        self.assertEqual(sorted(lot2), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
         self.assertEqual({m.LIST[n][0] for n in range(421, 439)}, {"government-console-ep2"})
         self.assertEqual(m.LIST[124], ("events", m.SOURCE_GC))
         self.assertEqual(m.LIST[494], ("vr", "vr494"))
@@ -103,11 +104,14 @@ class Meta(unittest.TestCase):
             (d / "government-console-ep2" / "q421.json").write_text('{\n  "Joinable": true,\n}\n')
             (d / "government-console-ep2" / "q437.json").write_text('{"Joinable": true}')
             (d / "government-console-ep2" / "q424.json").write_text('{"Joinable": false}')
+            (d / "events").mkdir()
+            (d / "events" / "q201.json").write_text('{"Joinable": true}')    # non mesurée : reste fermée
             (d / "vr").mkdir()
             (d / "vr" / "q222.json").write_text('{\n  // un commentaire\n  "AvailableIf": "V_NumPlayers == 1",\n}\n')
             m = k()
             self.assertEqual(m.meta(421, d), {"ClientCustomizationOnly": True, "Joinable": True})
-            for n in (424, 437):
+            self.assertEqual(len(m.JOINABLE), 14)
+            for n in (201, 424, 437):
                 self.assertEqual(m.meta(n, d), {"ClientCustomizationOnly": True, "Joinable": False})
             self.assertEqual(m.meta(222, d), {"ClientCustomizationOnly": True, "Joinable": False,
                                               "AvailableIf": "V_NumPlayers == 1"})
@@ -139,3 +143,50 @@ class Sortie(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Episode454(unittest.TestCase):
+    """Phase 454 (docs/dc/594) : épisode et zones GC des étages dans le JSON servi."""
+
+    def test_inverse(self):
+        """Une variante DC de la zone 0x12 par carte GC : l'inverse de GC_AREAS ne perd rien."""
+        m = k()
+        ep2 = [(a, v) for (a, _g), (z, v) in m.quest216.GC_AREAS.items() if z == 0x12]
+        self.assertEqual(len({v for _a, v in ep2}), len(ep2))
+        self.assertEqual(m.DC_TO_GC_AREA[7], 0x20)
+        self.assertEqual(len(m.EP2_FLOOR_AREAS), 18)
+
+    def test_episode2(self):
+        ep, zones = k().v25_fields(quete(CODE, LABELS), FMTS)
+        self.assertEqual(ep, 2)
+        self.assertEqual(zones[3], 0x20)
+        self.assertEqual([z for f, z in enumerate(zones) if f != 3], [z for f, z in enumerate(k().EP2_FLOOR_AREAS) if f != 3])
+
+    def test_episode1(self):
+        """Sans étage en zone 0x12 : épisode 1, pas de zones."""
+        code = CODE.replace(L(0x12), L(0x03)) + bytes(-len(CODE) % 4)
+        self.assertEqual(k().v25_fields(quete(code, LABELS), FMTS), (1, None))
+
+    def test_variante_inconnue(self):
+        code = CODE.replace(L(7), L(99))
+        with self.assertRaises(SystemExit):
+            k().v25_fields(quete(code, LABELS), FMTS)
+
+    def test_meta(self):
+        with tempfile.TemporaryDirectory() as d:
+            j = k().meta(201, d, quete(CODE, LABELS), FMTS)
+        self.assertEqual((j["V25Episode"], j["V25FloorAreas"][3], j["ClientCustomizationOnly"]), (2, 0x20, True))
+
+
+class Zones445(unittest.TestCase):
+    """Zones par défaut de l'épisode 2 (phase 454) contre celles des drops du jeu libre de newserv (phase 445 : étages 0A, 0B, 0D)."""
+
+    def test_fonds_marins_olga(self):
+        z = k().EP2_FLOOR_AREAS
+        self.assertEqual((z[0x0A], z[0x0B], z[0x0D]), (0x1C, 0x1D, 0x1F))
+
+    def test_meme_table(self):
+        """Étages 1 à 0x10 : mêmes zones que la table des drops du jeu libre (faits de newserv : 0 = pas de drop, au 0 et au 0x11)."""
+        libre = [0x00, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x00, 0x21, 0x00]
+        z = k().EP2_FLOOR_AREAS
+        self.assertEqual([z[f] for f in range(1, 0x11) if f != 0xF], [libre[f] for f in range(1, 0x11) if f != 0xF])

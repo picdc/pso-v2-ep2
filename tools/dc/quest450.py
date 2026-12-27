@@ -164,10 +164,10 @@ def ep1_areas():
         quest216.GC_AREAS.update(old)
 
 
-def translate(raw, fmts):
-    """(Translation ou None, message)."""
+def translate(raw, fmts, name=None):
+    """(Translation ou None, message). name : fichier newserv (« q219 », clés de quest216.FILE_KEYS)."""
     try:
-        q = quest216.gc_quest(raw)
+        q = quest216.gc_quest(raw, name)
         t = quest216.translate(q, fmts)
         k = quest216.check(bytes(t.code), t.labels, fmts, t.data)
         return t, f"oui ({k} instructions)"
@@ -250,21 +250,27 @@ class Ep2:
         self.S = {e.name: e.payload() for g in ("gsl_set_object.gsl", "gsl_set_enemy.gsl", "gsl_set_event.gsl")
                   for e in gsl.read((pathlib.Path(gc) / g).read_bytes())}
 
-    def run(self, n, raw, dat, fmts, say):
-        """Message : « oui (… octets) » ou la raison de l'arrêt."""
+    def build(self, n, raw, dat, fmts, say, name=None):
+        """(Quest GC, Translation, .dat DC) par la chaîne de l'image ; SystemExit si elle s'arrête. Phase 456 : quest452 sert ainsi
+        les quêtes de l'épisode 2 absentes de l'image."""
         z217, q320 = self.zone217, self.quest320
+        q = quest216.gc_quest(raw, name)
+        blocks = {}
+        for kind, floor, data in dat_blocks(dat):
+            if kind in (1, 2, 3):
+                blocks[(kind, floor)] = data
+        with q320.patched():
+            t, floors = z217.script(n, q, fmts, say)
+        kept = {f: v for f, v in floors.items() if not f or (1, f) in blocks}
+        blocks = q320.with_starts(n, blocks, kept, self.S, say)
+        with q320.patched():
+            d = z217.quest_dat(n, blocks, kept, self.mapdir, t.labels, say)
+        return q, t, d
+
+    def run(self, n, raw, dat, fmts, say, name=None):
+        """Message : « oui (… octets) » ou la raison de l'arrêt."""
         try:
-            q = quest216.gc_quest(raw)
-            blocks = {}
-            for kind, floor, data in dat_blocks(dat):
-                if kind in (1, 2, 3):
-                    blocks[(kind, floor)] = data
-            with q320.patched():
-                t, floors = z217.script(n, q, fmts, say)
-            kept = {f: v for f, v in floors.items() if not f or (1, f) in blocks}
-            blocks = q320.with_starts(n, blocks, kept, self.S, say)
-            with q320.patched():
-                d = z217.quest_dat(n, blocks, kept, self.mapdir, t.labels, say)
+            _q, _t, d = self.build(n, raw, dat, fmts, say, name)
             return f"oui (.dat {len(d)} octets)"
         except SystemExit as e:
             return f"arrêt : {e}"
@@ -310,10 +316,10 @@ def inventory(quests, rom, say=print, newserv=None, work=None, ep2=None):
             r["titre"] = f"illisible : {x}"
         same = [f"{c}/{b}" for c, b in titles.get(r["titre"], []) if (c, b) != (cat, base)]
         r["dc_même_titre"] = ",".join(same)
-        t, r["tel_quel"] = translate(raw, fmts)
+        t, r["tel_quel"] = translate(raw, fmts, base)
         if t is None:
             with ep1_areas():
-                t, r["zones_ep1"] = translate(raw, fmts)
+                t, r["zones_ep1"] = translate(raw, fmts, base)
         else:
             r["zones_ep1"] = "(inutile)"
         blocks = dat_blocks(e["gc_dat"].read_bytes()) if e["gc_dat"] else []
@@ -328,7 +334,7 @@ def inventory(quests, rom, say=print, newserv=None, work=None, ep2=None):
                     r["placements"] = "épisode 2 : chaîne non lancée (--map, --gc-files)"
                 else:
                     with (ep1_areas() if r["tel_quel"].startswith("refus") else contextlib.nullcontext()):
-                        r["placements"] = ep2.run(r["numéro"] or 0, raw, e["gc_dat"].read_bytes(), fmts, lambda s: None)
+                        r["placements"] = ep2.run(r["numéro"] or 0, raw, e["gc_dat"].read_bytes(), fmts, lambda s: None, base)
             else:
                 bad = missing_classes(blocks, rom, area_of)
                 r["classes_absentes"] = " ".join(f"{'oe'[k - 1]}{f:X}:{t_:X}" for k, f, t_ in sorted(bad))

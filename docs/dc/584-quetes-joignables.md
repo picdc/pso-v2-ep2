@@ -6,7 +6,7 @@ _2026-12-27. Lot 7 du doc [590](590-quetes-gc-en-ligne-etude.md). **Aucun change
 
 - Un joueur peut rejoindre une quête en cours. Il suffit de `"Joinable": true` dans la fiche de la quête.
 - Au GC, 15 de nos 24 quêtes servies le sont : q421 à q423, q425, q426, q428, q430 à q438. `quest452.py` reprend maintenant ce choix.
-- **q437 reste non joignable** (décision de l'utilisateur, 2026-12-27) : à quatre, étage 11, une arrivée ne laisse que 52 000 octets libres, la règle en demande 65 536 (§4). Liste `NOT_JOINABLE` de l'outil.
+- **q437 reste non joignable** (décision de l'utilisateur, 2026-12-27) : à quatre, étage 11, une arrivée ne laisse que 52 000 octets libres, la règle en demande 65 536 (§4). L'outil nomme les 14 quêtes mesurées (`JOINABLE`) ; une quête nouvelle n'y entre qu'après mesure.
 - q201 n'est pas joignable au GC ; elle a servi d'essai seulement.
 
 ## 2. Ce qui se passe à l'arrivée
@@ -49,7 +49,7 @@ Sans arrivée, à quatre sur l'étage, il en reste plus de 131 000.
 
 ## 5. Écarts vus entre consoles, sans rapport avec la quête
 
-- **Coups croisés.** Deux joueurs frappent le même monstre au même instant : chacun garde le total de l'autre (6x0A, le dernier message l'emporte). Prouvé dans les
+- **Coups croisés.** Deux joueurs frappent le même monstre au même instant : chacun garde le total de l'autre (6x0A, le dernier message l'emporte). Défaut d'origine, gardé (doc [603](603-degats-croises.md)). Prouvé dans les
   paquets sur un Bulclaw de q061 (573 contre 188). Trois écarts de q421 et un de q432 (un point de dégât) y ressemblent ; tous avaient disparu au contrôle suivant.
 - **Griffes de Bulclaw.** Une griffe tuée pendant qu'un joueur est hors de l'étage renaît chez lui avec tous ses PV : `TObjEneBalClawClaw_init` (8C127B00) met les PV au
   maximum sans relire l'état partagé. Code d'origine. Vu dans q061, griffe morte alors que D avait déjà fini de charger la quête. Une autre fois, quatre griffes vues par

@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 ICI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[1] / "tools")]
 import campagne as C  # noqa: E402
+import croises463  # noqa: E402
 import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import multi  # noqa: E402
@@ -94,11 +95,34 @@ def vues_ta(p, x, y, z, rang):
     return r
 
 
+def sans_croises(ecarts, releves, journal_serveur):
+    """Ôte les coups croisés (doc 603) : même monstre, seuls les dégâts et les PV diffèrent, et les derniers 6x0A du serveur donnent
+    exactement ces totaux. Rend les écarts qui restent et {identifiant: totaux} de ceux ôtés."""
+    idx = {x[0] for e in ecarts.values() for x in e.get("ennemis", []) if isinstance(x, tuple) and {**x[2], "degats": 0} == {**x[3], "degats": 0}}
+    env, vus = croises463.messages(journal_serveur, 0)[0] if idx else [], {}
+    for i in idx:
+        v = [r["ennemis"][i]["degats"] for r in releves]
+        if croises463.croises(v, [(c, d) for c, e, d in env if e == 0x1000 + i]):
+            vus[hex(0x1000 + i)] = v
+    reste = {}
+    for paire, e in ecarts.items():
+        e = dict(e)
+        if "ennemis" in e:
+            e["ennemis"] = [x for x in e["ennemis"] if not (isinstance(x, tuple) and hex(0x1000 + x[0]) in vus)]
+        if "vivants" in e:
+            e["vivants"] = [x for x in e["vivants"] if not (x[1] == "pv" and x[0] in vus)]
+        e = {k: v for k, v in e.items() if v}
+        if e:
+            reste[paire] = e
+    return reste, vus
+
+
 class Banc:
     def __init__(self, etage, atp):
         self.atp = atp
         self.ps, self.noms, self.etage = [], {}, etage     # consoles dans la partie
         self.pas, self.memoire, self.ta, self.nb = [], [], [], 0
+        self.serveur = None                                # dossier de la console qui porte le serveur
 
     def releves(self, quoi):
         for p in self.ps:
@@ -118,7 +142,8 @@ class Banc:
             if not f:
                 break
             list(map(lambda p: p.images(20), self.ps))
-        x = dict(quoi=quoi, consoles=len(self.ps), attente=20 * k, bilans=[T.bilan(y, self.etage) for y in r], ecarts=f)
+        f, vus = sans_croises(f, r, self.serveur / "serveur/newserv.log") if f and self.serveur else (f, {})
+        x = dict(quoi=quoi, consoles=len(self.ps), attente=20 * k, bilans=[T.bilan(y, self.etage) for y in r], ecarts=f, **(dict(croises=vus) if vus else {}))
         self.pas.append(x)
         print("FAUTE" if f else "OK   ", {a: b for a, b in x.items() if a != "ecarts" or b}, flush=True)
         for i in {int(v[0], 16) for e in f.values() for v in e.get("vivants", [])}:
@@ -216,6 +241,7 @@ def jouer(o):
         a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], chez=b, console=2))
         autres = [b] + [pile.enter_context(Partie(o.gdi, f"{o.nom}-{n}", None, c[i], chez=b, console=i + 1)) for i, n in ((2, "c"), (3, "d"))[:o.nb - 2]]
         k.noms = dict(zip([a, *autres], "ABCD"))
+        k.serveur = b.d
         try:
             preparer(a, classes[0], o.atp)
             (enligne.creer_partie if o.ep1 else creer_ep2)(a)

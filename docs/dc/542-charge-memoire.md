@@ -95,8 +95,9 @@ En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus ba
 3. **plus grand bloc ≥ 32 Ko** au banc.
 
 **Exception connue** (décision de l'utilisateur, 2026-12-27, transmise par la coordination) : Fonds marins, étage 11, carte 21, **à quatre joueurs en ligne**. Le plus
-grand bloc peut y passer sous 32 768 octets, tant que rien n'est refusé. Mesuré : 26 272 au plus bas, 0 refus (docs [568](568-ep2-a-quatre.md) et
-[577](577-tampon-40-ko.md)). Les points 1 et 2 valent toujours.
+grand bloc peut y passer sous 32 768 octets, tant que rien n'est refusé. Mesuré : 26 240 au plus bas, 0 refus (phase 462, doc
+[602](602-plusieurs-rares-etude.md) ; avant, 26 272, docs [568](568-ep2-a-quatre.md) et [577](577-tampon-40-ko.md)). Pas de plancher, seulement 0 refus.
+Les points 1 et 2 valent toujours.
 
 Pourquoi 64 Ko : ce qui peut s'ajouter au creux est la plus grosse demande vue (28 Ko) et les modèles des armes de quatre joueurs (7,5 Ko au plus chacun, soit
 30 Ko). Total : 58 Ko, arrondi à 64. Pourquoi 32 Ko : la plus grosse demande, arrondie.

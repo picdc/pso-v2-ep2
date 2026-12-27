@@ -2251,6 +2251,42 @@ Doc : `docs/dc/583-suites-377.md`.
 - q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
 - Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
 - Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.
+## Phase 454 — Épisode des quêtes servies et zones GC du serveur (2026-12-27)
+
+Doc : `docs/dc/594-episode-quetes-servies.md`. Banc : `menu454.py`. Aucun changement du jeu. newserv local seulement, rien poussé.
+- newserv `phase451-reunion` + `phase376-mericarand` (57e29f36d) ; puis `phase454-episode` (d60ba7885) : clés `V25Episode` et `V25FloorAreas`.
+- Menu : partie épisode 2, les 23 quêtes de l'épisode 2 seulement ; partie épisode 1, q9124 seule. Banc 453 : q201, q437, q124 réussies.
+- quest452 écrit l'épisode et les zones GC (inverse de `GC_AREAS`). Numéro 459 : sans effet, newserv range par numéro de fichier.
+- Suite : 1378 tests, 0 échec.
+- Puis fusions newserv 445 et 462 (819e295c1). Image 377 : cartes égales, tables réexportées. Butin serveur à deux, étage 10 : réussi.
+
+## Phase 455 — Les trois quêtes ratées au banc 453 (2026-12-27)
+
+Doc : `docs/dc/595-quetes-ratees.md`. Bancs : `quete453.py` étendu, `drapeau455.py`. Aucun changement du jeu, des outils ni du serveur.
+- q222 : drapeau 0x52 posé par la fonction du jeu (`quest_flag_set_or_send`) ; réussie, +10 000 mésètas, drapeau 0x111.
+- q216 : écran noir = caméra après téléportation, pareil au GC ; pas de fin au guichet (GC aussi) ; réussie, fin « sans objet ».
+- q239 : étages 5 à 8 = une scène qui renvoie à 16 (GC aussi) ; le banc la mène à son terme ; réussie, fin « sans objet ».
+- Comparé au GC dans Dolphin (sous Xvfb, réseau vide). Aucun défaut des quêtes GC d'origine.
+- Suite : 1380 tests, 0 échec.
+
+## Phase 463 — Dégâts croisés entre consoles (2026-12-27)
+
+Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du serveur.
+- L'écart de 1 ou 2 points vient du jeu d'origine : 6x0A porte le total des dégâts, et deux coups simultanés se croisent. Le coup suivant répare.
+- Disque d'origine : 5 écarts sur 12 coups ensemble, 0 sur 10 à tour de rôle. Un des deux coups croisés est perdu.
+- `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
+- Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.
+
+## Phase 456 — Les 22 quêtes D (2026-12-27)
+
+Doc : `docs/dc/596-quetes-d.md`. Outils : `quest216.py`, `quest417.py`, `quest450.py`, `quest452.py` ; banc `quete453.py`. Aucun changement du jeu ni du serveur.
+- Traducteur : zones de l'épisode 1, clé par fichier (q210, q219), opcodes communs (E7, E8, EC, F855, F856, F873 ; F8EF retiré), registres
+  connus à l'exécution (F82B/F82C → EC, opcodes d'un octet → F8D8/F8D9), étiquettes vides → ret ajouté, donnée orpheline finale.
+- 9 quêtes servies (q073, q082, q125, q141, q147, q220, q237, q219, q295). Aucune traduction déjà faite ne change ; q124 : 6 `leti 0`.
+- Banc à un joueur : 7 réussies. q141 et q220 veulent deux joueurs. Suite : 1398 tests, 0 échec. À deux : aucune ; partie de l'épisode 1 à deux impossible (serveur,
+  « more enemies than the client has »), q295 sans fin, q219 pose le drapeau 0x213.
+- Restent : PNJ du Labo (q000, q210, q233, q234, q501, q502, q504 ; tables seules, coût au coordinateur), q497 à q500 (carte
+  `map_seabed02_02`), q087 (objet 0x152), q999 (quête d'amateur).
 
 ## Phase 378 — Quêtes joignables (2026-12-27)
 

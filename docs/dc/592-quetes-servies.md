@@ -28,7 +28,7 @@ _2026-12-27. Lot 2 du doc [590](590-quetes-gc-en-ligne-etude.md). Outil : `tools
 - **q124** « St. Valentine's Day » (épisode 1) : script traduit par `quest216` depuis chacune de ses langues GC (anglais, japonais),
   placements du GC décomprimés et pris à l'octet (comme `quest341`). Classes contrôlées contre les tables de création du DC, par la zone
   de chaque étage désigné : aucune absente. Un seul étage : la ville (étage 0).
-- JSON : `ClientCustomizationOnly` (cachée aux disques d'origine), `Joinable` faux (doc 590 §6 : arrivée en cours non mesurée),
+- JSON : `ClientCustomizationOnly` (cachée aux disques d'origine), `Joinable` faux à cette phase (depuis la 378, vrai pour 14 quêtes, doc 584),
   `AvailableIf` du GC repris : q222 `V_NumPlayers == 1`, q124 `V_Event == 3 && V_NumPlayers == 1`. Le `Joinable` vrai des quêtes du Labo
   au GC n'est pas repris.
 - Numéro 9000 + n, comme `quest416` : le numéro GC désigne déjà la version GC (doc 590 §4).

@@ -1197,6 +1197,13 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : terminaux muets essayés après correction, les deux quêtes finies.
 - [ ] Console réelle : q429, étage 4, les terminaux ne font rien.
+- [x] Agent, Flycast : menu des quêtes servies selon l'épisode de la partie (phase 454, doc 594).
+- [ ] **Console** : partie épisode 1 puis épisode 2 au guichet ; les quêtes du Labo seulement dans la seconde ?
+- [x] Agent, Flycast et Dolphin : q222, q216, q239 réussies au banc ; causes au banc, pas au jeu (phase 455, doc 595).
+- [ ] **Console** : q239 jouée : la scène de la Montagne mène-t-elle d'elle-même à la Côte de nuit ?
+- [x] Agent, Flycast : 7 quêtes D servies réussies à un joueur (phase 456, doc 596).
+- [ ] **Console** : partie de l'épisode 1 en ligne à deux ; B rejoint-il sans couper A (doc 596 §6) ?
+- [ ] **Console** : q219 « Gallon's Shop » servie, à deux ; le drapeau 0x213 (fin de 5-1) est-il posé ?
 
 ## Quêtes joignables (phase 378, doc 584)
 

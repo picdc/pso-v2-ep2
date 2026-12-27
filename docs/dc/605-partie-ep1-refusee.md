@@ -1,6 +1,6 @@
 # 605 — Partie de l'épisode 1 refusée quand B rejoint (phase 464)
 
-_2026-12-27. Jeu inchangé. newserv : un correctif sur une branche locale, non poussé._
+_2026-12-27. Corrigé dans le jeu et dans newserv (branche locale, non poussée), décision de l'utilisateur transmise par la coordination._
 
 ## 1. Résultat
 
@@ -39,13 +39,24 @@ Des quatre parties à 2 acceptées, deux ont le numéro de disque 0x26, une est 
 
 - **newserv (fait)** : branche `phase464-ep1-mark`, 6 lignes dans `create_game_generic`. Pour nos disques, une case du salon à 2 devient 0. Cet étage n'est jamais joué
   dans une partie. Les parties d'épisode 2 reçoivent leur marque ensuite, comme avant. Les autres disques ne changent pas.
-- **Jeu (proposé, non posé)** : exiger aussi que le deuxième nombre de la case soit 1. Notre serveur l'envoie déjà avec la marque, et newserv met toujours 0 en épisode 1.
-  **20 octets** (compilé, pas essayé). Il protège aussi sur les autres serveurs, qu'on ne corrige pas.
+- **Jeu (fait)** : `shared()` (`ext/zone190/zone190.cpp`) exige aussi que le deuxième nombre de la case soit 1. Notre serveur l'envoie déjà avec la marque, et newserv
+  met toujours 0 en épisode 1. 20 octets de code, 32 dans l'image : il reste **24 896 octets** dans l'extension. Test : `test_marque_du_serveur`.
 
 Les deux sont utiles : le premier répare les images déjà gravées sur notre serveur, le second répare le jeu partout.
 
-## 4. Limites
+## 4. Essais de l'image corrigée
+
+| Essai, deux consoles | Serveur | Résultat |
+|---|---|---|
+| Épisode 1, case forcée à 2 | `312b02db9`, sans correctif | A joue l'épisode 1, B entre, 0 écart |
+| Épisode 1, case forcée à 2 | corrigé (la case devient 0) | A joue l'épisode 1, B entre, 0 écart |
+| Épisode 2 libre | corrigé | épisode 2 chez les deux, 0 écart |
+@@QUETES@@
+
+Hors ligne, image de la 462 et image corrigée : épisode 2 puis 1, étages 1, 3, 5, 10 et 11. Même épisode partout, et mêmes nombres de fiches et d'objets quand la
+carte tirée est la même.
+
+## 5. Limites
 
 - Autres serveurs : pas essayés. Leur deuxième nombre pour le salon n'est pas vérifié.
 - Batailles et défis : pas essayés.
-- q141 et q220 à deux restent à rejouer avec le correctif.

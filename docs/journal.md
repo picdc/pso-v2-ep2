@@ -2303,3 +2303,10 @@ Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py 
 - `quest452.py` reprend le `Joinable` du GC : 14 quêtes joignables. q437 ne l'est pas : 52 000 octets libres à l'arrivée du quatrième, étage 11.
 - Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
 - q421 finie pour de vrai avec un joueur arrivé en cours.
+
+## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
+
+Doc : `docs/dc/605-partie-ep1-refusee.md`. Banc : `marque464.py`.
+- La case du salon vaut 2 pour « épisode 2 » (phase 347), et newserv la tire de 0 à 9 en épisode 1. Une fois sur dix, la console joue l'épisode 2. Aucune fusion en cause.
+- newserv : 6 lignes, branche locale `phase464-ep1-mark`. Jeu : la marque demande aussi 1 à côté du 2 (`zone190.cpp`) ;
+  l'un ou l'autre suffit en épisode 1. Reste 24 896 octets d'extension.

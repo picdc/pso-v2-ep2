@@ -1,0 +1,17 @@
+{
+ "name": "rares462",
+ "comment": "Phase 462 (docs/dc/602) : entrées d'ITEMRT.AFS de 0x1000 octets au lieu de 0x280 (listes de rares). Lié avec --butin-sections classe seulement (tools/dc/sections460.py).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C218FAC",
+   "expect": "00000280",
+   "value": "00001000",
+   "comment": "TItemDrop_ctor (8C218E2C) : taille d'une entrée donnée au lecteur d'ITEMRT.AFS, tampon de 4 Ko au lieu de 2"
+  }
+ ]
+}

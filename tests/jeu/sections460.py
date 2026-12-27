@@ -1,12 +1,14 @@
-"""Phase 460 (docs/dc/600) : rares de l'épisode 2 rangés par classe, vus en jeu, en Ultimate, une section par classe.
+"""Phases 460 et 462 (docs/dc/600, 602) : rares rangés par classe, plusieurs par monstre, vus en jeu en Ultimate, une section par classe.
 
-  python3 -I tests/jeu/sections460.py client IMAGE.gdi NOM [--ecran 157] [--coeurs 12-13]
+  python3 -I tests/jeu/sections460.py client IMAGE.gdi NOM [--ecran 157] [--coeurs 12-13] [--tirages 200] [--episode 2]
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/sections460.py serveur IMAGE.gdi NOM [--sections Skyly]
 
-L'attendu vient de l'ITEMRT.AFS de l'image. Monstre essayé : le premier dont le rare est une arme de la classe de la section et n'est
-pas celui du GC. client : la table chargée par le jeu est celle de l'image, puis son vrai tirage, chance au plus haut, donne ce rare.
-serveur : partie « Ver.2 Episode 2 » en Ultimate, $dropmode shared, $allrare : une demande 6x60 pour ce monstre donne ce rare."""
+L'attendu vient de l'ITEMRT.AFS de l'image. Monstre essayé : la plus grande liste parmi ceux qui lâchent le plus de rares.
+client : la table chargée par le jeu est celle de l'image ; puis son vrai tirage, taux de la table inchangés (lâcher à 100 %), donne
+chaque rare à la fréquence écrite. serveur : partie « Ver.2 Episode 2 » en Ultimate, $dropmode shared : pour ce monstre, il compare un
+nombre à la même liste, mêmes chances, même ordre ; avec $allrare, il crée le premier. Marche aussi sur une image --butin-sections gc."""
 import argparse
+import collections
 import importlib.util
 import pathlib
 import re
@@ -25,7 +27,7 @@ from appel_local import ecrire, installer  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from version import journal  # noqa: E402
 
-PERSOS = {"Skyly": "HUmar", "Purplenum": "RAmar", "Pinkal": "FOmarl"}
+PERSOS = {"Skyly": "HUmar", "Purplenum": "RAmar", "Pinkal": "FOmarl", "Whitill": "HUmar"}
 SECTION = 0x3A0
 MONSTRES_TEMPLE = (0x34, 0x35, 0x0D, 0x0C, 0x01, 0x05, 0x03, 0x29, 0x2A, 0x2B, 0x25, 0x49, 0x18, 0x19, 0x1E, 0x1F, 0x36, 0x37)
 fautes = []
@@ -45,20 +47,22 @@ def attendu(quoi, vu, prevu):
         fautes.append(quoi)
 
 
-def choisir(gdi):
-    """{section: (rt, 4 octets de la case, table des monstres)} d'après l'image ; en Ultimate."""
+def choisir(gdi, episode):
+    """{section: (monstre, sa liste, {monstre: liste}, lignes de caisse)} d'après l'image ; en Ultimate."""
     T, conv = outil("sections460"), outil("weapon146").converters(REPO)
     iso = outil("gdi_build").GdiIso(str(gdi))
-    armes = T.Armes(conv["itempmt"], conv["prs"].decompress(iso.read_file("PSO/ITEMPMT.PRS")))
     rt, pt = (conv["afs"].read(iso.read_file(f"PSO/{n}.AFS")).files for n in ("ITEMRT", "ITEMPT"))
-    dix = [T.lire_rt(f)[0] for f in rt[70:80]]
+    debut = 40 * (episode - 1) + 30
     out = {}
     for nom in PERSOS:
         s = T.SECTIONS.index(nom)
-        lacher = T.taux_monstres(pt[70 + s])
-        k = next(k for k in MONSTRES_TEMPLE if k in dix[s] and lacher[k] and armes.classe(dix[s][k][1:]) == T.CLASSES[s]
-                 and sum(d.get(k) == dix[s][k] for d in dix) <= 6)
-        out[nom] = (k, dix[s][k], dix[s])
+        cases, lignes = T.lire_rt(rt[debut + s])
+        listes = {k: [c] + [x for z, x in lignes if z == 0x80 + k] for k, c in cases.items()}
+        lacher = T.taux_monstres(pt[debut + s])
+        bons = [k for k in listes if 0 < k < 0x64 and lacher[k] and (episode == 1 or k in MONSTRES_TEMPLE)]
+        bons.sort(key=lambda k: -sum(T.chance(c[0]) for c in listes[k]))
+        k = max(bons[:6], key=lambda k: len(listes[k]))
+        out[nom] = (k, listes[k], listes, lignes)
     return out
 
 
@@ -71,29 +75,39 @@ def fiche(p, section):
 
 
 def client(o, cas):
+    T = outil("sections460")
     for section in o.sections:
-        k, case, table = cas[section]
+        k, liste, listes, lignes = cas[section]
         with Partie(o.gdi, f"{o.nom}-{section}", o.ecran, o.coeurs) as p:
             try:
-                C.demarrer(p, 2)
+                C.demarrer(p, o.episode)
                 fiche(p, section)
                 C.aller(p, 1, 3, (0, 0))
                 p.images(150)
                 installer(p)
                 d, pt, rt = (p.r32(a) for a in (B.ITEM_DROP, B.PT, B.RT))
-                monstres = p.r32(rt)
-                vue = p.lire(monstres, 0x64 * 4)
-                attendu(f"{section} : table chargée", {i: vue[4 * i:4 * i + 4] for i in range(0x64) if vue[4 * i]} ==
-                        {i: c for i, c in table.items() if i < 0x64}, True)
+                m, n, za, zi = struct.unpack("<4I", p.lire(rt, 16))
+                haut = 0x33 if o.episode == 1 else 0x64
+                vue, z, it = p.lire(m, 0x64 * 4), p.lire(za & ~3, (n + 7) & ~3)[za & 3:], p.lire(zi & ~3, 4 * n + 4)[zi & 3:]
+                attendu(f"{section} : table chargée", ({i: vue[4 * i:4 * i + 4] for i in range(haut) if vue[4 * i]},
+                                                       [(z[i], bytes(it[4 * i:4 * i + 4])) for i in range(n) if it[4 * i]]) ==
+                        ({i: v[0] for i, v in listes.items() if i < haut}, lignes), True)
                 taux = p.r32(pt + 0x1C)
-                m = (taux + k) & ~3
-                b = bytearray(p.lire(m, 4))
-                b[taux + k - m] = 100
-                ecrire(p, m, b)
-                ecrire(p, monstres + 4 * k, bytes([0xFF]) + case[1:])
-                vus = [B.appeler_monstre(p, d, k) for _ in range(12)]
-                print("     ", section, f"monstre {k:#x}, tirages", [bytes(v).hex() for v in vus], flush=True)
-                attendu(f"{section} : rare du monstre {k:#x} tiré", tuple(case[1:]) in vus, True)
+                x = (taux + k) & ~3
+                b = bytearray(p.lire(x, 4))
+                b[taux + k - x] = 100
+                ecrire(p, x, b)
+                vus = collections.Counter(bytes(B.appeler_monstre(p, d, k)).hex() for _ in range(o.tirages))
+                reste, chi, n = 1.0, 0.0, o.tirages
+                for c in liste:
+                    q = T.chance(c[0]) / 2 ** 32
+                    reste -= q
+                    chi += (vus[c[1:].hex()] - n * q) ** 2 / (n * q)
+                    print(f"      {section} monstre {k:#x} : {c[1:].hex()} voulu {n * q:.1f}, vu {vus[c[1:].hex()]}", flush=True)
+                autres = n - sum(vus[c[1:].hex()] for c in liste)
+                chi += (autres - n * reste) ** 2 / (n * reste)
+                print(f"      sans rare : voulu {n * reste:.1f}, vu {autres} ; khi2 {chi:.1f} pour {len(liste)} degrés", flush=True)
+                attendu(f"{section} : fréquences", chi < len(liste) + 4 * (2 * len(liste)) ** 0.5, True)
             except Panne as e:
                 attendu(f"{section} : panne", str(e), "")
 
@@ -107,7 +121,7 @@ def serveur(o, cas):
             p.vu = True
     ep2_enligne.boutons = ultimate
     for section in o.sections:
-        k, case, _table = cas[section]
+        k, liste, _listes, _lignes = cas[section]
         with Partie(o.gdi, f"{o.nom}-{section}", o.ecran, o.coeurs, serveur=True, patch=S.APPEL) as p:
             try:
                 p.images(60)
@@ -125,15 +139,26 @@ def serveur(o, cas):
                 p.accelerer()
                 enligne.aller(p, 1, 400)
                 p.ordre("cc $dropmode shared", 20)
-                p.ordre("cc $allrare", 20)
-                for i in range(12):
+                for i in range(16):
+                    if i == 12:
+                        p.images(150)
+                        normaux = journal(p, r"specs to check|Checking spec")
+                        p.ordre("cc $allrare", 20)
                     S.envoyer(p, S.drop60(S.ident(p), 1, k, i), n=30, fn=S.AU_CHEF)
                 p.images(150)
                 p.photo("butin")
-                specs = journal(p, r"Checking spec")
-                codes = {m[1].lower() for x in specs if (m := re.search(r"=> ([0-9A-Fa-f]{6})", x))}
-                print("     ", section, f"monstre {k:#x}", *specs[:3], sep="\n        ", flush=True)
-                attendu(f"{section} : rare tiré par le serveur", codes, {case[1:].hex()})
+                T, vues = outil("sections460"), []
+                for x in normaux:                            # un tirage par demande qui lâche ; liste entière si rien n'est sorti
+                    if "specs to check" in x:
+                        vues.append([])
+                    elif m := re.search(r"spec ([0-9A-F]{8}) => ([0-9A-Fa-f]{6})", x):
+                        vues[-1].append((int(m[1], 16), m[2].lower()))
+                voulu = [(T.chance(c[0]), c[1:].hex()) for c in liste]
+                print("     ", section, f"monstre {k:#x}, {len(vues)} tirages, listes lues :", [len(v) for v in vues], flush=True)
+                attendu(f"{section} : même liste au serveur ({len(voulu)} rares)", max(vues, key=len, default=[]) == voulu, True)
+                attendu(f"{section} : mêmes débuts", all(v == voulu[:len(v)] for v in vues), True)
+                premiers = {m[1].lower() for x in journal(p, r"Checking spec")[-2:] if (m := re.search(r"=> ([0-9A-Fa-f]{6})", x))}
+                attendu(f"{section} : $allrare", premiers, {voulu[0][1]})
                 attendu(f"{section} : créé", bool(journal(p, r"(?i)creat.*item")), True)
                 attendu(f"{section} : erreurs", journal(p, r"Ignored error in subcommand|disconnect")[:3], [])
             except Panne as e:
@@ -149,9 +174,11 @@ def main():
     ap.add_argument("--sections", type=lambda v: v.split(","), default=list(PERSOS))
     ap.add_argument("--ecran", type=int, default=157)
     ap.add_argument("--coeurs", default="12-13")
+    ap.add_argument("--tirages", type=int, default=200)
+    ap.add_argument("--episode", type=int, choices=(1, 2), default=2)
     o = ap.parse_args()
-    cas = choisir(o.gdi)
-    print({s: (hex(k), c.hex()) for s, (k, c, _t) in cas.items()}, flush=True)
+    cas = choisir(o.gdi, o.episode)
+    print({s: (hex(k), [c.hex() for c in v]) for s, (k, v, _t, _l) in cas.items()}, flush=True)
     (client if o.mode == "client" else serveur)(o, cas)
     return bool(fautes)
 

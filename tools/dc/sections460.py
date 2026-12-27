@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Phase 460 (docs/dc/600-butin-par-classe-etude.md) : rares de l'épisode 2 rangés par classe selon la Section ID.
+"""Phases 460 et 462 (docs/dc/600, 602) : rares rangés par classe selon la Section ID, plusieurs par monstre.
 
-  --butin-sections classe  défaut : trois sections HU, trois RA, trois FO, une mixte
-  --butin-sections gc      les sections du GC, comme avant la phase 460
+  --butin-sections classe  défaut : trois sections HU, trois RA, trois FO (une table par classe), une mixte qui a tout
+  --butin-sections gc      tables du GC, un rare par monstre et par section, à l'octet
 
-Échange strict : pour chaque difficulté et chaque monstre, les dix cases du GC (objet et taux) changent de section, rien d'autre.
-Même chose pour les caisses, zone par zone, à nombre de rares constant par section. Seule ITEMRT.AFS change (entrées 40 à 79).
-Le taux de lâcher par monstre (ItemPT) doit être le même dans les dix sections : contrôlé, refus sinon.
+Par difficulté et par monstre, la table d'une classe réunit les objets des dix sections du GC qui lui servent : ses armes et les objets
+neutres, chacun au taux de sa meilleure section du GC. Whitill a tous les rares, qui se partagent la chance moyenne du GC. Règles, facteurs
+et plafond : ext/rares462/taux.json. Même chose pour les caisses, zone par zone. Un monstre sans rien pour la classe garde une arme d'une autre. Seule ITEMRT.AFS change ; les rares en plus vont dans la liste des caisses (zone 0x80 + monstre),
+lue par ext/items176/loot462.cpp et par newserv.
 
-tools/dc/zone216.py appelle configure() : option retirée de la ligne de commande, choix écrit dans WORK/sections.json.
-"""
+tools/dc/zone216.py appelle configure() : option retirée de la ligne de commande, choix écrit dans WORK/sections.json."""
 import collections
 import json
 import pathlib
@@ -20,7 +20,10 @@ OPTION, CHOIX, DEFAUT = "--butin-sections", ("classe", "gc"), "classe"
 RAW = DEFAUT
 SECTIONS = ("Viridia", "Greennill", "Skyly", "Bluefull", "Purplenum", "Pinkal", "Redria", "Oran", "Yellowboze", "Whitill")
 CLASSES = "RRHHRFFHFM"                                  # M : mixte (Whitill)
-MONSTRES, CAISSES, TOURS = 0x65, 30, 40
+MONSTRES, EN_PLUS = 0x65, 0x80
+TAILLE = 0x1000                                         # une entrée : le jeu cherche le pied à une taille fixe (ext/rares462)
+EXT = pathlib.Path(__file__).resolve().parents[2] / "ext" / "rares462" / "core.json"
+TAUX = EXT.with_name("taux.json")                       # règle, facteur et plafond des taux
 BITS = {"H": 1, "R": 2, "F": 4}
 # type d'arme -> classe, pour les armes que plusieurs classes peuvent porter (règle de l'épisode 1, dépôt solo)
 TYPES = {1: "sabre", 6: "pistolet", **{t: "H" for t in (2, 3, 4, 5, 0x0D, 0x0E, 0x0F, 0x10, 0x11)},
@@ -62,12 +65,14 @@ def take(argv):
     return found[0] if found else None
 
 
-def configure(work, argv=None):
+def configure(work, zone154, argv=None):
     v = take(sys.argv if argv is None else argv)
     set_choice(DEFAUT if v is None else v)
     d = {"option": RAW, "sections": dict(zip(SECTIONS, CLASSES)) if RAW == "classe" else None}
     (pathlib.Path(work) / "sections.json").write_text(json.dumps(d, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"phase 460 : rares de l'épisode 2 par section : {RAW}")
+    if RAW == "classe" and EXT not in zone154.INCLUDES:
+        zone154.INCLUDES.append(EXT)
+    print(f"phases 460 et 462 : rares par section : {RAW}")
     return d
 
 
@@ -77,24 +82,10 @@ def _racine(f):
 
 
 def lire_rt(f):
-    """({monstre: 4 octets (taux, code)}, [(zone, 4 octets)]) d'une entrée ItemRT au format V2."""
+    """({monstre: 4 octets (taux, code)}, [(zone ou 0x80 + monstre, 4 octets)]) d'une entrée ItemRT au format V2."""
     m, n, a, b = struct.unpack_from("<4I", f, _racine(f))
     cases = {k: f[m + 4 * k:m + 4 * k + 4] for k in range(MONSTRES) if f[m + 4 * k]}
     return cases, [(f[a + k], f[b + 4 * k:b + 4 * k + 4]) for k in range(n) if f[b + 4 * k]]
-
-
-def ecrire_rt(f, cases, caisses):
-    m, n, a, b = struct.unpack_from("<4I", f, _racine(f))
-    if len(caisses) > n:
-        fail(f"{len(caisses)} rares de caisse, {n} places")
-    out = bytearray(f)
-    for k in range(MONSTRES):
-        out[m + 4 * k:m + 4 * k + 4] = cases.get(k, bytes(4))
-    for k in range(n):
-        zone, c = caisses[k] if k < len(caisses) else (0xFF, bytes(4))
-        out[a + k] = zone
-        out[b + 4 * k:b + 4 * k + 4] = c
-    return bytes(out)
 
 
 def taux_monstres(f):
@@ -126,10 +117,8 @@ class Armes:
         return self.memo[c]
 
     def cout(self, c, s):
-        """0 : arme de la classe s ; plus haut : moins utile. Cent fois le rang, pour départager."""
+        """0 : arme de la classe s ; plus haut : moins utile."""
         k = self.classe(c)
-        if s == "M":
-            return 100 if k == "N" else 200
         if k == s:
             return 0
         if k == "N":
@@ -138,130 +127,145 @@ class Armes:
             return 100 if (k, s) in (("sabre", "H"), ("pistolet", "R")) and s in self.permises(c) else 300
         return 600 if s in self.permises(c) else 1000
 
-
-def affecter(couts):
-    """Affectation de coût minimal (méthode hongroise), entiers : colonne de chaque ligne. Déterministe."""
-    n, inf = len(couts), 1 << 60
-    u, v, p, way = [0] * (n + 1), [0] * (n + 1), [0] * (n + 1), [0] * (n + 1)
-    for i in range(1, n + 1):
-        p[0], j0, minv, used = i, 0, [inf] * (n + 1), [False] * (n + 1)
-        while True:
-            used[j0] = True
-            i0, delta, j1, ligne = p[j0], inf, 0, couts[p[j0] - 1]
-            for j in range(1, n + 1):
-                if not used[j]:
-                    cur = ligne[j - 1] - u[i0] - v[j]
-                    if cur < minv[j]:
-                        minv[j], way[j] = cur, j0
-                    if minv[j] < delta:
-                        delta, j1 = minv[j], j
-            for j in range(n + 1):
-                if used[j]:
-                    u[p[j]] += delta
-                    v[j] -= delta
-                else:
-                    minv[j] -= delta
-            j0 = j1
-            if not p[j0]:
-                break
-        while j0:
-            j1 = way[j0]
-            p[j0] = p[j1]
-            j0 = j1
-    out = [0] * n
-    for j in range(1, n + 1):
-        out[p[j] - 1] = j - 1
-    return out
+    def convient(self, c, s):
+        """Arme de la classe, sabre ou pistolet pour elle, ou objet neutre."""
+        return self.cout(c, s) <= 200
 
 
-def armes_de(armes, dix, taux, sections):
-    """Codes des armes de classe joignables (taux non nul) dans ces sections, pour une difficulté."""
-    out = set()
-    for s in sections:
-        cases, caisses = dix[s]
-        out |= {c[1:] for k, c in cases.items() if k < len(taux) and taux[k]} | {c[1:] for _z, c in caisses}
-    return {c for c in out if armes.classe(c) in BITS}
+# --- listes (phase 462) -------------------------------------------------------------------------------------------------------
+def chance(code):
+    """Octet de taux -> chance sur 2^32 (item_drop_create_rare_item, 8C219200)."""
+    return (2 << max(0, (code >> 3) - 4)) * ((code & 7) + 7) if code else 0
 
 
-def echanger(armes, dix, prime):
-    """Une difficulté : dix (cases, caisses) -> dix (cases, caisses), les mêmes objets rangés par classe."""
-    def cout(c, s, reste):
-        k = CLASSES[s]
-        return armes.cout(c, k) - (prime[c, k] if armes.classe(c) == k else 0) + (0 if reste else 1)
-    cases = [dict() for _ in dix]
-    for k in range(MONSTRES):
-        ligne = [d[0].get(k) for d in dix]
-        if any(ligne):
-            for i, j in enumerate(affecter([[401 if c is None else cout(c[1:], s, i == s) for s in range(10)]
-                                            for i, c in enumerate(ligne)])):
-                if ligne[i]:
-                    cases[j][k] = ligne[i]
-    caisses = [[] for _ in dix]
-    for z in sorted({z for d in dix for z, _c in d[1]}):
-        lot = [(s, c) for s, d in enumerate(dix) for y, c in d[1] if y == z]
-        places = [s for s, _c in lot]                    # chaque section garde son nombre de rares par zone
-        for i, j in enumerate(affecter([[cout(c[1:], s, s == o) for s in places] for o, c in lot])):
-            caisses[places[j]].append((z, lot[i][1]))
-    return list(zip(cases, caisses))
+CODES = sorted({chance(c): c for c in range(0xFF, 0x20, -1)}.items())            # du plus rare au plus sûr, sans doublon
 
 
-def verifier(avant, apres):
-    """Preuve de l'échange strict : mêmes cases (objet et taux) par monstre et par zone de caisse. Rend la liste des écarts."""
-    out = []
-    for k in range(MONSTRES):
-        if sorted(d[0].get(k, b"") for d in avant) != sorted(d[0].get(k, b"") for d in apres):
-            out.append(f"monstre {k:#x}")
-    if sorted(x for d in avant for x in d[1]) != sorted(x for d in apres for x in d[1]):
-        out.append("caisses")
-    for s in range(10):
-        if collections.Counter(z for z, _c in avant[s][1]) != collections.Counter(z for z, _c in apres[s][1]):
-            out.append(f"caisses de {SECTIONS[s]} : nombre par zone")
-    return out
+def coder(voulues):
+    """Octets de taux dont chacun est voisin de la chance voulue et dont la somme est la plus proche de la somme voulue."""
+    total, rangs = sum(voulues), []
+    for v in voulues:
+        rangs.append(min(range(len(CODES)), key=lambda i: (abs(CODES[i][0] - v), i)))
+    depart = list(rangs)
+    while True:
+        ecart = sum(CODES[r][0] for r in rangs) - total
+        essais = [(abs(ecart + CODES[r + d][0] - CODES[r][0]), i, r + d) for i, r in enumerate(rangs) for d in (-1, 1)
+                  if 0 <= r + d < len(CODES) and abs(r + d - depart[i]) <= 1]
+        if not essais or min(essais)[0] >= abs(ecart):
+            return [CODES[r][1] for r in rangs]
+        _e, i, r = min(essais)
+        rangs[i] = r
 
 
-def classer(armes, dix, taux):
-    """Échange, puis prime aux armes de classe encore absentes des trois sections de leur classe. Rend (dix, absentes)."""
-    prime, meilleur = collections.Counter(), None
-    toutes = armes_de(armes, dix, taux, range(10))
-    for _ in range(TOURS):
-        neuf = echanger(armes, dix, prime)
-        absentes = sorted((c, k) for k in BITS for c in toutes - armes_de(
-            armes, neuf, taux, [s for s in range(10) if CLASSES[s] == k]) if armes.classe(c) == k)
-        if meilleur is None or len(absentes) < len(meilleur[1]):
-            meilleur = neuf, absentes
-        if not absentes:
-            break
-        for x in absentes:
-            prime[x] += 100
-    ecarts = verifier(dix, meilleur[0])
-    if ecarts:
-        fail(f"échange non strict : {ecarts}")
-    return meilleur
+def lire_taux(chemin=None):
+    """{classe: (base, facteur)}, plafond (part de 1) d'après taux.json."""
+    d = json.loads(pathlib.Path(chemin or TAUX).read_text(encoding="utf-8"))
+    out = {k: (d[n]["base"], float(d[n]["facteur"])) for n, ks in (("sections de classe", "HRF"), ("Whitill", "M")) for k in ks}
+    if any(b not in ("meilleur", "partage") or f <= 0 for b, f in out.values()) or not 0 < d["plafond"] <= 0.875:
+        fail(f"{chemin or TAUX} : base « meilleur » ou « partage », facteur positif, plafond de 0,875 au plus")
+    return out, float(d["plafond"])
 
 
-def repartir(C, rt, pt, pmt, say, debut=40):
-    """ITEMRT.AFS (octets) dont les 40 entrées à partir de debut sont rangées par classe ; même taille de fichier."""
+def liste(armes, sections, k, taux):
+    """Cases (4 octets) d'un monstre ou d'une zone dans chaque section du GC -> liste de la classe k, le plus probable d'abord.
+    « meilleur » : chaque rare a le taux de sa meilleure section ; « partage » : la somme est la moyenne des dix sections, chaque rare
+    y pèse sa fréquence. Le tout fois le facteur, et plafonné : au-delà, les parts gardent leurs proportions."""
+    regles, plafond = taux
+    base, facteur = regles[k]
+    par_section = []
+    for cases in sections:
+        x = collections.Counter()
+        for c in cases:
+            x[c[1:]] += chance(c[0])
+        par_section.append(x)
+    somme = collections.Counter()
+    for x in par_section:
+        somme.update(x)
+    if not somme:
+        return []
+    pris = [c for c in somme if k == "M" or armes.convient(c, k)]
+    if not pris:                                         # rien pour la classe : l'arme d'une autre classe la moins inutile
+        pris = [min(somme, key=lambda c: (armes.cout(c, k), -somme[c], c))]
+    if base == "meilleur":
+        voulu = {c: max(x[c] for x in par_section) * facteur for c in pris}
+    else:
+        voulu = {c: somme[c] / 10 * facteur * sum(somme.values()) / sum(somme[q] for q in pris) for c in pris}
+    haut = plafond * 2 ** 32
+    pris.sort(key=lambda c: (-voulu[c], c))
+    total = sum(voulu.values())
+    if base == "meilleur" and total <= haut:             # jamais moins que voulu ; exact quand le taux est celui d'une case du GC
+        codes = [next(o for v, o in CODES if v >= voulu[c]) for c in pris]
+        if sum(map(chance, codes)) <= haut:
+            return [bytes([o]) + c for o, c in zip(codes, pris)]
+    part = min(1, haut / total)
+    codes = coder([voulu[c] * part for c in pris])
+    while sum(map(chance, codes)) > haut:                # l'arrondi ne passe pas le plafond : un cran de moins au plus probable
+        i = max(range(len(codes)), key=lambda i: (chance(codes[i]), -i))
+        codes[i] -= 1
+    return [bytes([o]) + c for o, c in zip(codes, pris)]
+
+
+def table(armes, dix, k, taux):
+    """Table (cases, lignes) de la classe k pour une difficulté ; lignes : caisses, puis rares en plus des monstres."""
+    cases, plus = {}, []
+    for m in range(MONSTRES):
+        rares = liste(armes, [[d[0][m]] if m in d[0] else [] for d in dix], k, taux)
+        if rares:
+            cases[m] = rares[0]
+            plus += [(EN_PLUS + m, c) for c in rares[1:]]
+    caisses = [(z, c) for z in sorted({z for d in dix for z, _c in d[1]})
+               for c in liste(armes, [[c for y, c in d[1] if y == z] for d in dix], k, taux)]
+    return cases, caisses + plus
+
+
+def ecrire_rt(cases, lignes, taille=TAILLE):
+    """Entrée ItemRT au format V2 (même disposition que celles du jeu), de taille fixe, pied à la fin."""
+    out = bytearray(b"".join(cases.get(k, bytes(4)) for k in range(MONSTRES)))
+    a = len(out)
+    out += bytes(z for z, _c in lignes)
+    b = len(out)
+    out += b"".join(c for _z, c in lignes)
+    out += bytes(-len(out) % 4)
+    racine = len(out)
+    out += struct.pack("<4I", 0, len(lignes), a, b)
+    out += bytes(-len(out) % 32)
+    r = len(out)
+    out += struct.pack("<3H", racine >> 2, 2, 1)         # trois pointeurs : racine + 0, + 8, + 12
+    out += bytes(-len(out) % 32)
+    if len(out) > taille - 32:
+        fail(f"entrée de {len(out) + 32} octets, {taille} au plus")
+    out += bytes(taille - 32 - len(out))
+    return bytes(out + struct.pack("<8I", r, 3, 1, 0, racine, 0, 0, 0))
+
+
+def repartir(C, rt, pt, pmt, say):
+    """ITEMRT.AFS (octets) : une table par classe, pour les deux épisodes ; même taille de fichier."""
     if RAW == "gc":
-        say("rares Ep2 par section : celles du GC (--butin-sections gc)")
+        say("rares par section : ceux du GC (--butin-sections gc)")
         return rt
     armes = Armes(C["itempmt"], pmt)
     f, g = list(C["afs"].read(rt).files), C["afs"].read(pt).files
-    changees, absentes = 0, []
-    for d in range(4):
-        e = range(debut + 10 * d, debut + 10 * d + 10)
-        taux = {bytes(taux_monstres(g[k])) for k in e}
-        if len(taux) != 1:
-            fail(f"difficulté {d} : taux de lâcher différents selon la section, un échange changerait les chances")
-        avant = [lire_rt(f[k]) for k in e]
-        apres, manque = classer(armes, avant, taux.pop())
-        absentes += [(d, k, c.hex()) for c, k in manque]
-        changees += sum(a[0].get(k) != b[0].get(k) for a, b in zip(avant, apres) for k in range(MONSTRES))
-        for k, (cases, caisses) in zip(e, apres):
-            f[k] = ecrire_rt(f[k], cases, caisses)
+    taux, plus, haut, plafonnes = lire_taux(), 0, 0.0, set()
+    for debut in range(0, len(f), 10):
+        if len({bytes(taux_monstres(x)) for x in g[debut:debut + 10]}) != 1:
+            fail(f"entrées {debut} à {debut + 9} : taux de lâcher différents selon la section")
+        dix = [lire_rt(x) for x in f[debut:debut + 10]]
+        tables = {k: table(armes, dix, k, taux) for k in "HRFM"}
+        for k, (cases, lignes) in tables.items():
+            for m, c in cases.items():
+                x = [c] + [q for z, q in lignes if z == EN_PLUS + m]
+                haut = max(haut, sum(chance(q[0]) for q in x) / 2 ** 32)
+                if taux[0][k][0] == "meilleur" and sum(max(chance(d[0][m][0]) for d in dix if d[0].get(m, b"")[1:] == q[1:])
+                                                       for q in x) * taux[0][k][1] > taux[1] * 2 ** 32:
+                    plafonnes.add((debut, m))
+        for s in range(10):
+            f[debut + s] = ecrire_rt(*tables[CLASSES[s]])
+            plus = max(plus, len(tables[CLASSES[s]][1]))
     data = C["afs"].write(C["afs"].AfsArchive(f, "auto"))
     if len(data) > len(rt):
         fail(f"ITEMRT.AFS : {len(data)} octets, {len(rt)} avant")
-    say(f"rares Ep2 par classe (phase 460) : {changees} cases de monstre changées ; armes absentes de leur classe : {absentes}")
+    say(f"rares par classe (phase 462) : {len(f)} entrées de {TAILLE} octets, {plus} lignes au plus ; "
+        f"chance d'un rare par monstre {100 * haut:.1f} % au plus ; {len(plafonnes)} monstres plafonnés")
     return data + bytes(len(rt) - len(data))
 
 

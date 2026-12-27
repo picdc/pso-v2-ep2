@@ -2228,3 +2228,12 @@ Doc : `docs/dc/593-banc-quetes-servies.md`. Banc : `quete453.py`. Aucun changeme
 - 21 quêtes sur 24 passent à un joueur : menu, prise, tous les étages, mémoire dans la règle (creux 132 896 au plus bas), 0 refus, 0 erreur serveur, fin.
 - À deux : q201, q421, q436 passent.
 - Ratées : q222 (refusée par son script, drapeau 0x52 absent de la fiche), q216 (guichet sans effet à la fin), q239 (le script repart au retour). Rien corrigé.
+
+## Phase 462 — Plusieurs rares par monstre, une table par classe (2026-12-27)
+
+Doc : `docs/dc/602-plusieurs-rares-etude.md`. Remplace l'échange de la phase 460 ; mêmes options, les deux épisodes.
+- Un monstre a une liste de rares. Trois sections HU, trois RA, trois FO, une table par classe : toutes ses armes et tous les objets neutres.
+- Taux : meilleur taux du GC pour les classes, plafonné à 87,5 % par monstre (37 cas) ; Whitill a tout, au total du GC. Réglage : `ext/rares462/taux.json`.
+- `ext/items176/loot462.cpp` : 384 octets, reste 24 928. Entrées d'`ITEMRT.AFS` de 4 Ko, un mot du jeu, 2 Ko de tas en plus. `gc` : tables d'avant, à l'octet.
+- newserv : 8 lignes (`RareItemSet`), branche `phase462-multi-rares`. Nouveau binaire et tables réexportées, ensemble.
+- En jeu : tirages du client et du serveur, à deux dans les deux modes, 0 écart.

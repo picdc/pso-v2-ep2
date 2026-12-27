@@ -1137,3 +1137,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : étages 1 à 11, monstres, caisses, rares, objets jetés, magasins ; B rejoint en cours de partie.
 - [ ] **Console**, à deux en ligne, épisode 2 : l'un pose un objet, l'autre le ramasse ; rejoindre une partie où des objets sont déjà au sol.
+
+## Épisode 2 en Ultimate à deux (phases 442 et 443, docs 574 et 575)
+
+- [x] Agent, Flycast : quatre boss, ensemble et avec B qui arrive ; étages 4, 7, 10 et 11 ; butin et mémoire ; écrevisses de Barba Ray.
+- [ ] **Console**, à deux, Ultimate, Barba Ray : les deux joueurs voient les mêmes écrevisses.
+- [ ] **Console**, à deux, Ultimate, Olga Flow, forme 1 : l'onde de sabre tue-t-elle trop vite ? (doc 574 §4)

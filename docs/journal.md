@@ -2143,3 +2143,16 @@ Doc : `docs/dc/570-butin-a-deux.md`. Aucun changement du client, du serveur ni d
 Doc : `docs/dc/571-telepipe-restes.md`. Aucun changement.
 - Ryuker au bouton, Telepipe du sac, Telepipe en quête : tout marche, hors ligne et à deux.
 - `vr494` interdit le Telepipe par son propre script, comme au GC.
+
+## Phase 442 — L'Ultimate de l'épisode 2 à deux en ligne (2026-12-27)
+
+Doc : `docs/dc/574-ultimate-a-deux.md`. Aucun changement du client, du serveur ni des cartes.
+- Quatre boss vaincus à deux, ensemble et avec B qui arrive ; étages 4, 7, 10 et 11. 0 écart, butin identique, 0 refus de mémoire.
+- Un défaut trouvé chez Barba Ray, corrigé en phase 443.
+- À trancher : en Ultimate en ligne, l'onde de sabre d'Olga Flow tue en une fraction de seconde (règle 37, fidèle au GC).
+
+## Phase 443 — Barba Ray : les écrevisses d'une console en retard (2026-12-27)
+
+Doc : `docs/dc/575-ecrevisses-en-retard.md`. Extension : 0 octet, reste 25 280 ; module de zone : +96 octets. Serveur et cartes inchangés.
+- La console en retard sort ses dernières écrevisses avant de changer d'action.
+- B retardé exprès : l'ancienne image perd 47 écrevisses sur 110, la nouvelle aucune, en Ultimate et en Hard.

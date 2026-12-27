@@ -2251,3 +2251,20 @@ Doc : `docs/dc/583-suites-377.md`.
 - q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
 - Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
 - Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.
+## Phase 454 — Épisode des quêtes servies et zones GC du serveur (2026-12-27)
+
+Doc : `docs/dc/594-episode-quetes-servies.md`. Banc : `menu454.py`. Aucun changement du jeu. newserv local seulement, rien poussé.
+- newserv `phase451-reunion` + `phase376-mericarand` (57e29f36d) ; puis `phase454-episode` (d60ba7885) : clés `V25Episode` et `V25FloorAreas`.
+- Menu : partie épisode 2, les 23 quêtes de l'épisode 2 seulement ; partie épisode 1, q9124 seule. Banc 453 : q201, q437, q124 réussies.
+- quest452 écrit l'épisode et les zones GC (inverse de `GC_AREAS`). Numéro 459 : sans effet, newserv range par numéro de fichier.
+- Suite : 1378 tests, 0 échec.
+- Puis fusions newserv 445 et 462 (819e295c1). Image 377 : cartes égales, tables réexportées. Butin serveur à deux, étage 10 : réussi.
+
+## Phase 455 — Les trois quêtes ratées au banc 453 (2026-12-27)
+
+Doc : `docs/dc/595-quetes-ratees.md`. Bancs : `quete453.py` étendu, `drapeau455.py`. Aucun changement du jeu, des outils ni du serveur.
+- q222 : drapeau 0x52 posé par la fonction du jeu (`quest_flag_set_or_send`) ; réussie, +10 000 mésètas, drapeau 0x111.
+- q216 : écran noir = caméra après téléportation, pareil au GC ; pas de fin au guichet (GC aussi) ; réussie, fin « sans objet ».
+- q239 : étages 5 à 8 = une scène qui renvoie à 16 (GC aussi) ; le banc la mène à son terme ; réussie, fin « sans objet ».
+- Comparé au GC dans Dolphin (sous Xvfb, réseau vide). Aucun défaut des quêtes GC d'origine.
+- Suite : 1380 tests, 0 échec.

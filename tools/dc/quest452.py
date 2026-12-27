@@ -134,10 +134,44 @@ def check_served(files, fmts):
 # Fichiers servis
 # ---------------------------------------------------------------------------------------------
 
-def meta(n, quests):
-    """JSON servi : META, plus l'AvailableIf du GC s'il en a un."""
+# Phase 454 (doc 594) : épisode et zones GC des étages, pour newserv (clés V25Episode et V25FloorAreas, lues pour une quête
+# réservée à la V2.5 seulement). Zones par défaut de l'épisode 2 : la table du jeu libre V2.5 de newserv (Labo à l'étage 0,
+# Gol Dragon à 0x10, Tour à 0x11 ; étage 0xF = salon), un fait.
+EP2_FLOOR_AREAS = [0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x0F, 0x21, 0x23]
+EP2_ZONE, LAB = 0x12, (0x00, 1)
+# variante DC de la zone 0x12 -> zone GC (inverse de quest216.GC_AREAS : une variante DC par carte GC)
+DC_TO_GC_AREA = {v: a for (a, _gv), (z, v) in quest216.GC_AREAS.items() if z == EP2_ZONE}
+
+
+def v25_fields(bin_, fmts):
+    """(épisode, zones GC des 18 étages ou None) d'un script DC servi : épisode 2 si un étage est en zone 0x12."""
+    q = quest216.Quest(bin_)
+    code = bytes(q.code)
+    des = designated(code, q.labels, fmts, data_spans(code, q.labels, fmts))
+    if not any(z == EP2_ZONE for z, _v in des.values()):
+        return 1, None
+    areas = list(EP2_FLOOR_AREAS)
+    for f, (z, v) in sorted(des.items()):
+        if f >= len(areas):
+            raise SystemExit(f"étage {f:#x} hors des 18 étages")
+        if z == EP2_ZONE and v in DC_TO_GC_AREA:
+            areas[f] = DC_TO_GC_AREA[v]
+        elif (z, v) == LAB:
+            areas[f] = EP2_FLOOR_AREAS[0]
+        else:
+            raise SystemExit(f"étage {f:#x} : zone DC {z:#x} variante {v} sans zone GC")
+    return 2, areas
+
+
+def meta(n, quests, bin_=None, fmts=None):
+    """JSON servi : META, l'AvailableIf du GC s'il en a un ; avec le script servi, épisode et zones GC des étages (phase 454)."""
     folder, _nm = LIST[n]
     out = dict(META)
+    if bin_ is not None:
+        ep, areas = v25_fields(bin_, fmts)
+        out["V25Episode"] = ep
+        if areas:
+            out["V25FloorAreas"] = areas
     p = pathlib.Path(quests) / folder / f"q{n:03}.json"
     if p.is_file():
         gc = json.loads(re.sub(r",(\s*[}\]])", r"\1", re.sub(r"//[^\n]*", "", p.read_text())))     # virgules finales (newserv)
@@ -205,7 +239,8 @@ def from_gc(n, quests, rom, fmts):
 
 def served(n, iso, quests, rom, fmts):
     files = from_gc(n, quests, rom, fmts) if LIST[n][1] == SOURCE_GC else from_image(n, iso)
-    files[f"{LIST[n][0]}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests)) + "\n").encode()
+    e = next(b for p, b in sorted(files.items()) if p.endswith("-dc-e.bind") or p.endswith(".bind"))
+    files[f"{LIST[n][0]}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests, e, fmts)) + "\n").encode()
     return files
 
 

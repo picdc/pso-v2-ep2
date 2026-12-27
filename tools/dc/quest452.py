@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Phase 452 (docs/dc/592-quetes-servies.md) : les quêtes GC déjà traduites, servies par newserv à la V2.5 (disque 0x2A).
+
+  python3 -I tools/dc/quest452.py --gdi IMAGE --quests NEWSERV/system/quests --out SERVEUR_ESSAI/system/quests
+        [--newserv BINAIRE] [--rom decomp/build/baserom.bin] [--seulement 421,494]
+
+Généralise quest416.served (doc 516) à 24 quêtes (doc 590, lot 2) :
+- les 23 de l'image (q201, q216, q239, q222, q494, q421 à q438) : script et placements **lus dans l'image construite**, à l'octet.
+  Le contrôle de la construction (QUEST_CHECK de zone249, quest320, quest323, zone219) les a déjà relus égaux à la traduction ;
+  servir les octets de l'image garantit que le serveur et le disque ont la même quête ;
+- q124 « St. Valentine's Day » (épisode 1, verdict C) : script traduit par quest216 depuis chaque langue du GC, placements du GC
+  à l'octet (comme quest341), classes vérifiées contre les tables de création du DC.
+
+Sortie : <out>/<dossier GC>/q<9000+n>-dc-<l>.bind et q<9000+n>-dc.datd (non comprimés), q<9000+n>.json. Même dossier que la quête
+GC : même catégorie au menu. JSON : ClientCustomizationOnly (disques d'origine exclus), Joinable faux (mémoire non mesurée en
+arrivée tardive, doc 590 §6), AvailableIf du GC repris. Numéro 9000 + n : celui du GC désigne déjà la version GC (doc 590 §4).
+
+Données du disque et fichiers de quête : jamais dans un dépôt. --out est refusé dans ce dépôt, dans pso-v2-decomp, et dans
+tout dossier suivi par git.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import pathlib
+import re
+import struct
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+EP2 = HERE.parents[1]
+SERVED = 9000
+SOURCE_GC = "gc"                                          # quête traduite ici, pas dans l'image
+# numéro GC -> (dossier newserv, nom dans l'image ou SOURCE_GC)
+LIST = {201: ("events", "event201"), 216: ("events", "event216"), 239: ("events", "event239"),
+        222: ("vr", "vr222"), 494: ("vr", "vr494"),
+        **{n: ("government-console-ep2", f"labo{n}") for n in range(421, 439)},
+        124: ("events", SOURCE_GC)}
+META = {"ClientCustomizationOnly": True, "Joinable": False}
+NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
+DAT_DIRS = ("/PSO/EP2/", "/PSO/")
+
+
+def _load(name):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+        sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[name])
+    return sys.modules[name]
+
+
+quest216 = _load("quest216")
+zone144 = _load("zone144")
+
+
+# ---------------------------------------------------------------------------------------------
+# Relecture
+# ---------------------------------------------------------------------------------------------
+
+def full_formats(fmts):
+    full = dict(fmts)
+    for op, (_n, f, _h, _d) in quest216.NEW_OPS.items():
+        full.setdefault(quest216.dc_index(op), (f, None))
+    return full
+
+
+def data_spans(code, labels, fmts):
+    """[(offset, longueur)] des blocs de données d'un code DC sans sa traduction. Un bloc va d'une étiquette à la suivante (une
+    étiquette est toujours un début d'instruction ou de donnée) : il est du code s'il se lit seul jusqu'à sa fin, sinon une donnée."""
+    full = full_formats(fmts)
+    starts = sorted({0} | {o for o in labels if o != 0xFFFFFFFF and o < len(code)}) + [len(code)]
+    data = []
+    for s, e in zip(starts, starts[1:]):
+        try:
+            quest216.disasm(code[s:e], labels, full)
+        except (SystemExit, quest216.Refus, struct.error, IndexError):
+            data.append((s, e - s))
+    return data
+
+
+def designated(code, labels, fmts, data):
+    """{étage: (zone DC, variante DC)} des map_designate_ex (F80D) du code DC, registres posés par leti (09)."""
+    full = full_formats(fmts)
+    regs, out = {}, {}
+    for _at, op, args in quest216.disasm(code, labels, full, data):
+        if op == 0x09:
+            regs[args[0]] = args[1]
+        elif op == 0xF80D and all(args[0] + k in regs for k in (0, 1, 3)):
+            out[regs[args[0]]] = (regs[args[0] + 1], regs[args[0] + 3])
+    return out
+
+
+def reread(bin_, dat, fmts):
+    """Relecture d'une quête servie : dict(numéro, titre, instructions, données, étages du .dat, étages désignés, étiquettes)."""
+    q = quest216.Quest(bin_)
+    code = bytes(q.code)
+    data = data_spans(code, q.labels, fmts)
+    k = quest216.check(code, q.labels, fmts, data)
+    floors = sorted({f for _k, f, _b in zone144.parse_dat(dat)})
+    des = designated(code, q.labels, fmts, data)
+    defined = {i for i, o in enumerate(q.labels) if o != 0xFFFFFFFF}
+    return dict(numero=q.number, titre=q.title.strip(), instructions=k, donnees=len(data), etages_dat=floors,
+                etages_designes=sorted(des), zones={f: list(v) for f, v in sorted(des.items())}, fin_250=250 in defined,
+                langue=q.lang)
+
+
+def check_served(files, fmts):
+    """Relit chaque paire .bind/.datd servie ; [(base, relecture ou None, erreurs)]."""
+    out = []
+    for p in sorted(x for x in files if x.endswith("-dc.datd")):
+        base = p[:-len("-dc.datd")]
+        errs, r = [], None
+        bins = sorted(x for x in files if x.startswith(base + "-dc-") and x.endswith(".bind"))
+        if not bins:
+            errs.append("aucun .bind")
+        for b in bins:
+            try:
+                x = reread(files[b], files[p], fmts)
+            except (SystemExit, quest216.Refus, struct.error, ValueError) as e:
+                errs.append(f"{b} : {e}")
+                continue
+            if NEWSERV_LANGS[x["langue"]] != b[-6]:
+                errs.append(f"{b} : octet de langue {x['langue']}")
+            extra = sorted(set(x["etages_dat"]) - set(x["etages_designes"]) - {0})
+            if extra:
+                errs.append(f"{b} : étages du .dat sans désignation {extra}")
+            r = r or x
+        out.append((base, r, errs))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Fichiers servis
+# ---------------------------------------------------------------------------------------------
+
+def meta(n, quests):
+    """JSON servi : META, plus l'AvailableIf du GC s'il en a un."""
+    folder, _nm = LIST[n]
+    out = dict(META)
+    p = pathlib.Path(quests) / folder / f"q{n:03}.json"
+    if p.is_file():
+        gc = json.loads(re.sub(r",(\s*[}\]])", r"\1", re.sub(r"//[^\n]*", "", p.read_text())))     # virgules finales (newserv)
+        if "AvailableIf" in gc:
+            out["AvailableIf"] = gc["AvailableIf"]
+    return out
+
+
+def find_dat(iso, nm):
+    for d in DAT_DIRS:
+        p = f"{d}{nm.upper()}_J.DAT"
+        if p in iso.files:
+            return p
+    raise SystemExit(f"{nm} : .dat absent de l'image")
+
+
+def from_image(n, iso):
+    """{chemin: octets} d'une quête de l'image (anglais : l'image écrit l'anglais dans ses cinq fichiers, quest320.quest)."""
+    folder, nm = LIST[n]
+    base = f"{folder}/q{SERVED + n}"
+    b = f"/PSO/QUEST/{nm.upper()}_E.BIN"
+    if b not in iso.files:
+        raise SystemExit(f"{nm} : script absent de l'image")
+    return {f"{base}-dc-e.bind": iso.read_file(b),
+            f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}
+
+
+def gc_classes(dat, des, rom):
+    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes)."""
+    q450 = _load("quest450")
+    blocks = q450.dat_blocks(dat)
+    return q450.missing_classes(blocks, rom, {f: z for f, (z, _v) in des.items()})
+
+
+def from_gc(n, quests, rom, fmts):
+    """{chemin: octets} d'une quête traduite ici : une langue par fichier GC, placements du GC décomprimés."""
+    folder, _nm = LIST[n]
+    src = pathlib.Path(quests) / folder
+    base = f"{folder}/q{SERVED + n}"
+    q450 = _load("quest450")
+    out = {}
+    raw = (src / f"q{n:03}-gc.dat").read_bytes()
+    try:
+        dat = q450.unprs(raw)
+    except Exception:                                     # noqa: BLE001 : .dat non comprimé (données non fiables)
+        dat = raw
+    zone144.parse_dat(dat)
+    for lang in NEWSERV_LANGS:
+        f = src / f"q{n:03}-gc-{lang}.bin"
+        if not f.is_file():
+            continue
+        q = quest216.gc_quest(f.read_bytes())
+        t = quest216.translate(q, fmts)
+        quest216.check(bytes(t.code), t.labels, fmts, t.data)
+        out[f"{base}-dc-{lang}.bind"] = quest216.dc_bin(bytes(t.code), t.labels, NEWSERV_LANGS.index(lang), q)
+        des = designated(bytes(t.code) + bytes(-len(t.code) % 4), t.labels, fmts, t.data)
+        bad = gc_classes(dat, des, rom)
+        if bad:
+            raise SystemExit(f"q{n} : classes sans équivalent au DC {sorted(bad)}")
+    if not out:
+        raise SystemExit(f"q{n} : aucun script GC")
+    out[f"{base}-dc.datd"] = dat
+    return out
+
+
+def served(n, iso, quests, rom, fmts):
+    files = from_gc(n, quests, rom, fmts) if LIST[n][1] == SOURCE_GC else from_image(n, iso)
+    files[f"{LIST[n][0]}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests)) + "\n").encode()
+    return files
+
+
+# ---------------------------------------------------------------------------------------------
+# Sortie
+# ---------------------------------------------------------------------------------------------
+
+def tracked(p):
+    """Vrai si p est dans un dépôt git (sous un dossier qui a .git)."""
+    p = pathlib.Path(p).resolve()
+    return any((d / ".git").exists() for d in (p, *p.parents))
+
+
+def check_out(out):
+    out = pathlib.Path(out).resolve()
+    for root in (EP2, (EP2 / "decomp").resolve()):
+        if out == root or root in out.parents:
+            raise SystemExit(f"--out : dans {root.name}, refusé (fichiers de quête)")
+    if tracked(out):
+        raise SystemExit("--out : dans un dépôt git, refusé (fichiers de quête jamais suivis)")
+    return out
+
+
+def newserv_reads(newserv, path):
+    """newserv relit le .bind (désassemblage --dc-v2) : message vide si oui."""
+    r = subprocess.run([str(newserv), "disassemble-quest-script", "--dc-v2", "--decompressed", str(path), "-"], capture_output=True, timeout=120)
+    return "" if r.returncode == 0 else (r.stderr.decode(errors="replace").strip().splitlines() or ["?"])[-1]
+
+
+def write(files, out, say=print):
+    for p, b in sorted(files.items()):
+        f = out / p
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if f.is_symlink():
+            f.unlink()
+        f.write_bytes(b)
+        say(f"  {p} : {len(b)} octets, sha1 {hashlib.sha1(b).hexdigest()[:12]}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--gdi", required=True, help="disc.gdi construit")
+    ap.add_argument("--quests", required=True, help="system/quests de newserv (sources GC, lues seulement)")
+    ap.add_argument("--out", required=True, help="system/quests du serveur d'essai, hors dépôt")
+    ap.add_argument("--newserv", help="binaire newserv : relit chaque .bind")
+    ap.add_argument("--rom", default=str(EP2 / "decomp" / "build" / "baserom.bin"))
+    ap.add_argument("--seulement", help="numéros GC, séparés par des virgules")
+    a = ap.parse_args()
+    out = check_out(a.out)
+    rom = pathlib.Path(a.rom).read_bytes()
+    fmts = zone144.op_formats(rom)
+    iso = _load("gdi_build").GdiIso(str(a.gdi))
+    todo = [int(x) for x in a.seulement.split(",")] if a.seulement else list(LIST)
+    bad = 0
+    for n in todo:
+        files = served(n, iso, a.quests, rom, fmts)
+        write(files, out)
+        for base, r, errs in check_served(files, fmts):
+            if a.newserv:
+                errs += [f"newserv : {m}" for p in files if p.startswith(base + "-dc-") and (m := newserv_reads(a.newserv, out / p))]
+            bad += bool(errs)
+            print(f"q{n} -> {base} : " + (f"« {r['titre']} », {r['instructions']} instructions, étages {r['etages_dat']}, "
+                                         f"fin 250 {'oui' if r['fin_250'] else 'non'}" if r else "illisible")
+                  + (" ; ERREURS " + " ; ".join(errs) if errs else " ; relue"))
+    print(f"{len(todo)} quêtes servies dans {out}, {bad} en erreur")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.modules["quest452"] = sys.modules[__name__]
+    sys.exit(main())

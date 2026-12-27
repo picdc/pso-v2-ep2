@@ -2189,3 +2189,16 @@ Doc : `docs/dc/590-quetes-gc-en-ligne-etude.md`. Outil : `quest450.py` (inventai
   10 avec un opcode neuf, 14 bloquées (défi Ep2, GBA, emballage, carte).
 - En ligne aujourd'hui : 70. Premier gain : servir les 23 quêtes de l'image et q124, après la fusion des branches Ep2 de newserv.
 - Sept lots proposés, avec leurs critères.
+
+## Phase 451 — Réunion des branches newserv (2026-12-27)
+
+Doc : `docs/dc/591-newserv-reunion.md`. Aucun changement du jeu. newserv local seulement, rien poussé, `feature/dc-v25` inchangée.
+- Branche `phase451-reunion` (129215cda) : `feature/dc-v25` + `phase347-ep2-multi` + `phase359-ep2-maps`. Aucun conflit ; arbre égal à 0f793c0a2.
+- `phase419-unseal` y est déjà. `phase376-ep2-maps` laissée : son seul commit en plus est le correctif Mericarol de la phase 376, en cours.
+- ctest : 17 sur 19 ; les deux échecs (outil `bindiff` absent, 15 rejeux) sont les mêmes avec le binaire de base. Cartes : égales à l'image.
+
+## Phase 452 — Les quêtes traduites servies par newserv (2026-12-27)
+
+Doc : `docs/dc/592-quetes-servies.md`. Outil : `quest452.py`, tests `test_quest452.py`. Aucun changement du jeu ni du serveur.
+- 24 quêtes servies à la V2.5 (q9000 + n) : les 23 de l'image, lues à l'octet dans l'image, et q124 traduite ici.
+- 24 relues sans erreur (script, données, étages, langue) et par newserv ; index du serveur d'essai sans erreur.

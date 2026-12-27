@@ -13,6 +13,7 @@
     "combi189.cpp",
     "descelle419.cpp",
     "loot202.cpp",
+    "loot462.cpp",
     "ring203.cpp",
     "keep206.cpp",
     "pile415.cpp",
@@ -351,6 +352,14 @@
         {
           "find": "type > 0 && type < 51)",
           "replace": "type > 0 && type < 0x64)"
+        },
+        {
+          "find": "        return item_drop_create_rare_item(d, item_drop_rare_table->enemy_items + type * 4, item);\n",
+          "replace": "        return ext462_rare(d, type, item);\n"
+        },
+        {
+          "find": "static inline long item_drop_try_rare_enemy(TItemDrop *d, long type, unsigned char *item) {\n",
+          "replace": "extern \"C\" long ext462_rare(TItemDrop *d, long type, unsigned char *item);\nstatic inline long item_drop_try_rare_enemy(TItemDrop *d, long type, unsigned char *item) {\n"
         }
       ]
     },

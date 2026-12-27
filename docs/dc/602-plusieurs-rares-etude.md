@@ -1,7 +1,7 @@
-# 602 — Plusieurs rares par monstre : proposition (phase 462)
+# 602 — Plusieurs rares par monstre (phase 462)
 
-_2026-12-27. Étude seulement : aucun code, rien essayé en jeu. Demande de l'utilisateur : plusieurs rares par monstre, pour mieux répartir
-le butin et ne plus avoir de manque. Le client et le serveur changeraient : accord de l'utilisateur nécessaire._
+_2026-12-27. Étude (§1 à §7), choix de l'utilisateur (§8), réalisation et mesures (§9). Demande : plusieurs rares par monstre, pour mieux
+répartir le butin et ne plus avoir de manque._
 
 ## 1. Ce que fait le jeu
 
@@ -16,9 +16,8 @@ le butin et ne plus avoir de manque. Le client et le serveur changeraient : acco
 Chaque ligne de caisse porte un octet de zone (1 et plus). On ajoute à la même liste des lignes dont l'octet vaut **0x80 + monstre**.
 
 - Une zone n'atteint jamais 0x80 : le code des caisses les ignore, sans changement.
-- 5 octets par ligne. L'entrée fait 640 octets dans un secteur de 2 048 : **280 lignes de plus sans grossir le disque**.
-  Il en faut 194 au plus pour une classe, 317 pour Whitill si elle porte tout (un secteur de plus ; le fichier a la place).
-- Chargées par la même lecture, avec la même table. Mémoire : environ 1 Ko de plus dans le tas, 1,6 Ko pour Whitill.
+- 5 octets par ligne : 194 lignes en plus pour une classe, 317 pour Whitill si elle porte tout. Le fichier a la place sans grossir.
+- Chargées par la même lecture, avec la même table. Mémoire : 2 Ko de plus dans le tas (§9).
 - 0x80 + monstre tient dans un octet : numéros 0 à 0x64.
 
 ## 3. Client
@@ -99,17 +98,114 @@ il faut la plafonner, donc partager quand même pour eux. Le facteur réel sera 
 Aucune ligne ajoutée : même fichier qu'aujourd'hui, à l'octet. Une liste vide ne change ni le tirage ni le nombre de nombres au sort. À
 prouver par un test sous qemu, ancien et nouveau code côte à côte.
 
-## 8. À trancher par l'utilisateur
+## 8. Choix de l'utilisateur (2026-12-27)
 
-1. Changer le client et le serveur pour cela ?
-2. Taux : (b) partagés (conseillé), (a) gardés avec plafond, ou (b) avec un multiplicateur ?
-3. Une seule table par classe (conseillé), ou trois différentes ?
-4. Whitill : tous les rares (conseillé), ou ses cases de la phase 460 ?
-5. Monstres sans rare pour une classe : leur laisser une arme d'une autre classe (conseillé), ou rien ?
-6. Pour les deux épisodes à la fois (conseillé) ?
+1. Changer le client et le serveur : oui.
+2. Taux : (b), partagés ; puis, le même jour, le meilleur taux du GC pour les sections de classe, Whitill restant partagée (§9).
+3. Une seule table par classe.
+4. Whitill : tous les rares.
+5. Monstre sans rare pour une classe : il garde une arme d'une autre classe.
+6. Les deux épisodes à la fois.
 
-## 9. Limites
+## 9. Réalisation
 
-- Taille du code estimée, non mesurée. Rien n'est compilé ni essayé.
-- Doublons d'un même objet chez un monstre : le taux le plus haut est pris dans le calcul (a).
-- Un client V2.5 plus ancien ne lira pas les listes : tous les joueurs doivent avoir la même image, comme aujourd'hui.
+- **Tables** : `tools/dc/sections460.py`. Règle des taux plus bas. Même règle pour les caisses, zone par zone.
+- **Client** : `ext/items176/loot462.cpp`, **384 octets** (l'estimation du §3 était trop basse). Un monstre sans liste garde l'appel du jeu.
+- **Serveur** : `RareItemSet::ParsedRELData::as_collection`, 8 lignes, branche newserv `phase462-multi-rares`.
+- **Le serveur et l'image vont ensemble** : nouveau binaire et tables réexportées.
+- Tests : `tests/test_sections460.py`, `test_plusieurs_rares` dans `tests/test_items176.py`. Banc : `tests/jeu/sections460.py`.
+
+### Tables obtenues
+
+Rares accessibles, avant et après : 76, 77, 128, 152 (épisode 1) ; 69, 80, 113, 162 (épisode 2). Mêmes ensembles.
+Chaque classe a **toutes** ses armes et **tous** les objets neutres, dans chacune de ses trois sections.
+
+| Ultimate, objets différents (monstres et caisses) | Ép. 1 | Ép. 2 |
+|---|---|---|
+| HU : trois sections du GC → une table | 82 → 107 | 99 → 117 |
+| dont neutres | 29 → 67 / 67 | 32 → 63 / 63 |
+| RA | 86 → 93 | 101 → 88 |
+| dont neutres | 33 → 67 / 67 | 36 → 63 / 63 |
+| FO | 101 → 89 | 115 → 87 |
+| dont neutres | 49 → 67 / 67 | 47 → 63 / 63 |
+
+Les totaux qui baissent sont des armes d'une autre classe.
+
+### Taux : la règle finale
+
+Décision de l'utilisateur, 2026-12-27, après les chiffres du partage (une arme précise environ cinq fois plus longue à trouver en Ultimate) :
+
+- **Sections de classe** : chaque rare a exactement le taux de sa **meilleure section du GC**, pour le même monstre. Rien n'est plus long à
+  trouver qu'au GC, et le total des rares monte.
+- **Whitill** : taux **partagés**. Total de chaque monstre égal à la moyenne des dix sections du GC, partagé entre tous ses rares.
+  Sinon, Whitill serait toujours au moins aussi bonne que les autres.
+- **Plafond** : 87,5 % par monstre, le taux le plus haut du GC. Au-delà, la règle est impossible à tenir : les rares se partagent ces 87,5 %, en
+  proportion.
+
+Chance totale d'un rare par monstre, contre la moyenne du GC (médiane, avant plafond) :
+
+| | Normal | Hard | Very Hard | Ultimate |
+|---|---|---|---|---|
+| Ép. 1, HU / RA / FO | 2,2 / 2,2 / 2,2 | 2,0 / 1,0 / 1,0 | 3,4 / 2,2 / 2,0 | 4,5 / 3,1 / 2,4 |
+| Ép. 2, HU / RA / FO | 4,2 / 3,9 / 3,9 | 4,0 / 3,0 / 1,0 | 5,0 / 3,1 / 2,0 | 4,9 / 2,4 / 1,9 |
+| Whitill | 1 | 1 | 1 | 1 |
+
+Whitill : l'octet de taux impose un arrondi, 5 % au plus par monstre, moins de 1 % en moyenne. Sections de classe : aucun arrondi hors plafond.
+
+**Réglage** : `ext/rares462/taux.json` donne la base (`meilleur` ou `partage`), le facteur des sections de classe et de Whitill, et le plafond.
+Lu à la construction ; aucun code à changer. `gc` ne le lit pas. Disque et serveur ont aujourd'hui le même fichier ; un autre facteur pour
+le serveur demanderait un second passage de l'outil, à écrire le jour venu.
+
+### Les 37 cas plafonnés
+
+Somme des meilleurs taux du GC, en %, HU / RA / FO. Un cas est un monstre, dans un épisode et une difficulté ; il est plafonné pour les classes
+au-dessus de 87,5. Un monstre peut partager sa ligne avec d'autres. Deux autres cas ne concernaient que Whitill, qui n'y est plus soumise.
+
+| Ép. | Monstre | N° | Normal | Hard | Very Hard | Ultimate |
+|---|---|---|---|---|---|---|
+| 1 | Hildeblue | 0x2 | 525 / 525 / 525 | 438 / 350 / 88 | 350 / 350 / 350 | 109 / 110 / 59 |
+| 1 | Al Rappy | 0x6 | 350 / 350 / 350 | 175 / 175 / 175 | 175 / 175 / 175 | 305 / 355 / 250 |
+| 1 | Nar Lily | 0xe | 350 / 350 / 350 | 350 / 262 / 88 | 700 / 700 / 700 | 292 / 100 / 150 |
+| 1 | Nano Dragon | 0xf | 112 / 112 / 112 | — | — | — |
+| 1 | Guil Shark | 0x12 | 113 / 113 / 113 | — | — | — |
+| 1 | Pouilly Slime | 0x14 | 438 / 438 / 438 | 525 / 88 / 175 | 788 / 788 / 788 | 255 / 200 / 200 |
+| 1 | Sinow Gold | 0x1b | 134 / 134 / 134 | — | — | — |
+| 1 | Canane | 0x1d | 113 / 113 / 113 | — | — | — |
+| 1 | Chaos Sorcerer | 0x1f | 256 / 256 / 256 | — | — | — |
+| 1 | Chaos Bringer | 0x24 | 112 / 112 / 112 | — | — | — |
+| 1 | Dark Belra | 0x25 | 169 / 169 / 169 | — | — | — |
+| 2 | Hildeblue | 0x2 | 612 / 612 / 612 | 350 / 262 / 175 | 262 / 262 / 175 | 338 / 50 / 100 |
+| 2 | Nar Lily | 0xe | 612 / 612 / 612 | 350 / 262 / 175 | 525 / 525 / 438 | 475 / 338 / 338 |
+| 2 | Garanz | 0x19 | 113 / 113 / 113 | — | — | — |
+| 2 | Love Rappy | 0x33 | — | 175 / 262 / 175 | 438 / 612 / 350 | 238 / 138 / 238 |
+| 2 | Morfos | 0x42 | 112 / 112 / 112 | — | — | — |
+| 2 | Barba Ray Joint, Barba Ray | 0x49 | — | — | — | 104 / 61 / 20 |
+
+### Mémoire et disque
+
+- Le jeu lit une table dans un tampon fixe, et cherche son pied à une taille fixe : 0x280 octets, écrits dans `TItemDrop_ctor` (mot
+  8C218FAC). Une entrée plus longue fait planter le jeu : vu à la première image. Toutes les entrées font donc **0x1000 octets**, et ce
+  mot passe à 0x1000 (`ext/rares462`). Le tampon passe de 2 à 4 Ko : **2 Ko de plus dans le tas**.
+- La plus longue liste (Whitill, Ultimate, épisode 2) en remplit 2 784.
+- `ITEMRT.AFS` garde sa taille.
+- En `gc`, ce mot n'est pas changé et le fichier est celui d'avant, à l'octet.
+
+### Essais en jeu (Flycast, image finale)
+
+- **Client, vrai tirage, taux de la table inchangés** (lâcher forcé à 100 %), 250 tirages, Ultimate. Épisode 2 : HUmar Skyly, RAmar Purplenum,
+  FOmarl Pinkal, HUmar Whitill. Épisode 1 : Skyly et Whitill. La table en mémoire est celle de l'image ; chaque rare sort à la fréquence écrite.
+  Al Rappy, cas plafonné : 1 500 tirages, khi2 de 11,2 pour 7 degrés de liberté.
+- **Serveur** (`$dropmode shared`), épisode 2 : pour les quatre sections, même liste, mêmes chances, même ordre que l'image.
+  Hors jeu, `newserv convert-rare-item-set` relit les 3 780 listes de monstres telles quelles.
+- **À deux**, étages 1 et 2, tirages rares forcés, butin du client puis du serveur : mêmes objets au sol et dans les sacs chez A, chez B et au
+  serveur, à chaque pas. Il faut un newserv qui ouvre l'épisode 2 à plusieurs (branche `phase451-reunion`) avec le commit de la 462 en plus.
+- **`gc`** : `ITEMRT.AFS` identique à l'octet à celui de l'image de la phase 443. En jeu, un seul rare par monstre, au taux du GC, chez le client
+  et au serveur.
+- **Mémoire** : extension +384 octets, reste **24 928**. Tas : +2 048 octets, calculés et non mesurés ; le creux le plus bas connu, 80 832 octets
+  (carte 21 à quatre, doc 577), resterait au-dessus de la règle de 65 536.
+
+## 10. Limites
+
+- Un client V2.5 plus ancien ne lit pas les listes : tous les joueurs doivent avoir la même image, comme aujourd'hui.
+- Les caisses gardent un tirage par ligne chez le client et un seul au serveur, comme avant. Leur chance totale ne dépasse pas 5 % par
+  zone : l'écart est de l'ordre du millième.

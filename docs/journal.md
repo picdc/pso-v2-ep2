@@ -2229,6 +2229,21 @@ Doc : `docs/dc/593-banc-quetes-servies.md`. Banc : `quete453.py`. Aucun changeme
 - À deux : q201, q421, q436 passent.
 - Ratées : q222 (refusée par son script, drapeau 0x52 absent de la fiche), q216 (guichet sans effet à la fin), q239 (le script repart au retour). Rien corrigé.
 
+## Phase 462 — Plusieurs rares par monstre, une table par classe (2026-12-27)
+
+Doc : `docs/dc/602-plusieurs-rares-etude.md`. Remplace l'échange de la phase 460 ; mêmes options, les deux épisodes.
+- Un monstre a une liste de rares. Trois sections HU, trois RA, trois FO, une table par classe : toutes ses armes et tous les objets neutres.
+- Taux : meilleur taux du GC pour les classes, plafonné à 87,5 % par monstre (37 cas) ; Whitill a tout, au total du GC. Réglage : `ext/rares462/taux.json`.
+- `ext/items176/loot462.cpp` : 384 octets, reste 24 928. Entrées d'`ITEMRT.AFS` de 4 Ko, un mot du jeu, 2 Ko de tas en plus. `gc` : tables d'avant, à l'octet.
+- newserv : 8 lignes (`RareItemSet`), branche `phase462-multi-rares`. Nouveau binaire et tables réexportées, ensemble.
+- En jeu : tirages du client et du serveur, à deux dans les deux modes, 0 écart.
+
+## Phase 445 — Butin tiré par le serveur : Fonds marins et Olga Flow (2026-12-27)
+
+Doc : `docs/dc/579-butin-serveur-fonds-marins.md`. Client et cartes inchangés. newserv : branche `phase445-ep2-seabed-drops`, `5f9fddf0b`.
+- Étages 10, 11 et 13 : aucun butin en mode serveur. Trois octets corrigés ; du butin tombe en `shared` et en `duplicate`, à deux.
+- Erreur de la phase 438 : ses essais « serveur » tiraient en fait chez le client. Refaits, 0 écart ; doc 570 corrigé.
+
 ## Phase 377 — q224 à la Tour, terminaux de q424 et q429, Gi Gue, Olga Flow (2026-12-27)
 
 Doc : `docs/dc/583-suites-377.md`.

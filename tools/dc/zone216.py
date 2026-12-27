@@ -347,8 +347,8 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EXT / "core.json")
     regles250.configure(work, zone154)               # phase 250 : bloc des règles GC (--regle-off N)
     equilibrage.configure(work)                      # phase 257 : --equilibrage ep|gc|gc:LISTE
-    sections460.configure(work)                      # phase 460 : --butin-sections classe|gc
     equilibrage271.configure(work, zone154)          # phases 271 à 273 : en gc seulement
+    sections460.configure(work)                      # phase 460 : --butin-sections classe|gc
     srank275.configure(work, zone154)                # phase 275 : groupes d'arme 0x89..0x8D (ep et gc)
     with232 = HOOK232
     if with232 is None:

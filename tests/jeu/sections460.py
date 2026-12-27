@@ -131,7 +131,7 @@ def serveur(o, cas):
                 p.images(150)
                 p.photo("butin")
                 specs = journal(p, r"Checking spec")
-                codes = {m[1].replace(" ", "").lower()[:6] for x in specs if (m := re.search(r"=> ([0-9A-Fa-f ]+) with", x))}
+                codes = {m[1].lower() for x in specs if (m := re.search(r"=> ([0-9A-Fa-f]{6})", x))}
                 print("     ", section, f"monstre {k:#x}", *specs[:3], sep="\n        ", flush=True)
                 attendu(f"{section} : rare tiré par le serveur", codes, {case[1:].hex()})
                 attendu(f"{section} : créé", bool(journal(p, r"(?i)creat.*item")), True)

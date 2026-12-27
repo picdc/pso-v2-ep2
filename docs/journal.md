@@ -2181,3 +2181,10 @@ Doc : `docs/dc/577-tampon-40-ko.md`. Quatre mots du jeu ; extension, serveur et 
 Doc : `docs/dc/578-q494-en-ligne.md`. Banc : `quete373.py`. Aucun changement du jeu.
 - À deux et à quatre : étage vidé, 0 écart, 0 refus, creux de 152 896 octets au moins. Dans la règle ; les 47 Ko estimés étaient faux.
 - Un Merikle ou un Mericus tiré au sort peut différer entre le jeu et le serveur : le butin suit le type du serveur. Non corrigé.
+
+## Phase 460 — Rares de l'épisode 2 par classe (2026-12-27)
+
+Doc : `docs/dc/600-butin-par-classe-etude.md`. Outil : `tools/dc/sections460.py`, option `--butin-sections classe|gc`, « classe » par défaut.
+- Seule `ITEMRT.AFS` change. Mêmes rares accessibles à chaque difficulté, mêmes objets et mêmes taux par monstre. Extension : 0 octet.
+- En jeu, Ultimate, Temple : HUmar Skyly, RAmar Purplenum, FOmarl Pinkal ; le tirage du jeu et celui du serveur donnent le rare attendu.
+- `newserv_export.py --verifier-tables` compare les tables d'un serveur à celles de l'image. Serveur : tables à réexporter, code inchangé.

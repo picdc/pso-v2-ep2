@@ -55,6 +55,9 @@ EP2_CHAIN = None                                          # quest450.Ep2, si --g
 META = {"ClientCustomizationOnly": True, "Joinable": False}
 # Joignables au GC et mesurées en arrivée tardive (phase 378, doc 584). q437 l'est au GC, pas ici : à quatre, étage 11, une arrivée ne
 # laisse que 52 000 octets libres, règle 65 536 (décision de l'utilisateur). Une quête nouvelle n'entre ici qu'après mesure.
+# Seules (phase 458), comme q073 au GC (« V_NumPlayers == 1 ») : q082 crée un PNJ (npc_crp) dans la place 1, et à deux newserv
+# refuse le 6x69 de B et le déconnecte ; q295 dit « un joueur seulement » et sort (qexit) dès l'étage 0 à deux ou plus.
+SOLO = {82, 295}
 JOINABLE = {421, 422, 423, 425, 426, 428, 430, 431, 432, 433, 434, 435, 436, 438}
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
 DAT_DIRS = ("/PSO/EP2/", "/PSO/")
@@ -208,6 +211,8 @@ def meta(n, quests, bin_=None, fmts=None):
         out["Joinable"] = gc.get("Joinable") is True and n in JOINABLE
         if "AvailableIf" in gc:
             out["AvailableIf"] = gc["AvailableIf"]
+    if n in SOLO:
+        out["AvailableIf"] = f"({out['AvailableIf']}) && V_NumPlayers == 1" if "AvailableIf" in out else "V_NumPlayers == 1"
     return out
 
 

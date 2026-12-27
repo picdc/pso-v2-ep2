@@ -96,15 +96,17 @@ class Partie(unittest.TestCase):
         self.assertEqual((a, m[1][0], m[16][0]), (3, 0x12, 0x12))
 
     def test_marque_du_serveur(self):
-        """Phase 347 : la case du salon marquée (2) met l'épisode 2 chez l'invité, et les cartes viennent des nombres du serveur."""
+        """Phase 347 : la case du salon marquée (2, 1) met l'épisode 2 chez l'invité, et les cartes viennent des nombres du serveur."""
         z = tool("zone190")
         for r in (0, 0x7FFF):
             s = ep(0).w32(CHALLENGE_MODE, 0).w32(BATTLE_MODE, 0)
             for i in range(30):
                 s.w32(PACKET + 4 * i, r)
-            for seq, mark, on in ((16, 2, 1), (16, 0, 0), (15, 2, 0)):
-                a, m, v = self.begin(copy.deepcopy(s).w32(ACTIVE, 0).w32(PACKET + 8 * 15, mark), 0x7FFF - r, seq)   # rand : l'opposé
-                self.assertEqual(a, 3 if on else 0, (r, seq, mark))
+            # phase 464 : 2 et 0 est un décor de salon tiré par le serveur en épisode 1, pas la marque
+            for seq, mark, fmt, on in ((16, 2, 1, 1), (16, 2, 0, 0), (16, 0, 0, 0), (16, 1, 1, 0), (15, 2, 1, 0)):
+                t = copy.deepcopy(s).w32(ACTIVE, 0).w32(PACKET + 8 * 15, mark).w32(PACKET + 8 * 15 + 4, fmt)
+                a, m, v = self.begin(t, 0x7FFF - r, seq)                # rand : l'opposé
+                self.assertEqual(a, 3 if on else 0, (r, seq, mark, fmt))
                 if on:
                     first, maps = z.MAPS[1]
                     self.assertEqual((m[1], v[1][0], v[5][1]), ((0x12, first + (len(maps) - 1 if r else 0), 0), m[1][1], 2 if r else 0))
@@ -157,7 +159,7 @@ class Partie(unittest.TestCase):
         sym = built()[2]
         a, log = machine().run(ep().w32(ACTIVE, 3).call(sym["ext190_quest_begin"], keep=False).dump(ACTIVE, 4).dump(LOG, 0x400))
         self.assertEqual((a, [x[0] for x in calls(log)]), (0, [RELOAD, SEQ, RANDOMIZE, HANDLERS]))
-        s = ep().w32(ACTIVE, 3).w32(PACKET, 0x1234).w32(PACKET + 8 * 15, 2).call(sym["ext190_quest_begin"], keep=False).dump(LOG, 0x400)
+        s = ep().w32(ACTIVE, 3).w32(PACKET, 0x1234).w32(PACKET + 8 * 15, 2).w32(PACKET + 8 * 15 + 4, 1).call(sym["ext190_quest_begin"], keep=False).dump(LOG, 0x400)
         got = calls(machine(16).run(s)[0])                    # phase 347 : partie partagée, même graine chez tous
         self.assertEqual([x[0] for x in got], [RELOAD, SEQ, SRAND, RANDOMIZE, HANDLERS])
         self.assertEqual(got[2][1], 0x1234)

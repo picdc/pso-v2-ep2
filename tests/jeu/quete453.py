@@ -239,12 +239,14 @@ def jouer(o):
         try:
             for p in ps:
                 Q.preparer(p, "RAcaseal" if p is a else "FOnewm", o.atp)
-            if libre:
-                lu = lambda: re.search(r"Login: Account:([0-9A-F]{8})", (a.d / "serveur/newserv.log").read_text(errors="replace"))  # noqa: E731
-                enligne.attendre(a, lu, "compte au journal du serveur")
-                compte = lu()[1]
-                a.ordre(f"update-account {compte} flags=DISABLE_QUEST_REQUIREMENTS")
-                r["compte_sans_conditions"] = True
+            if libre and not o.conditions:
+                # phase 458 : tous les comptes (à deux, B sans cela : « not been unlocked for all players », et A
+                # reprenait le menu jusqu'à la première quête de la première catégorie)
+                lu = lambda: sorted(set(re.findall(r"Login: Account:([0-9A-F]{8})", (a.d / "serveur/newserv.log").read_text(errors="replace"))))  # noqa: E731
+                enligne.attendre(a, lambda: len(lu()) >= len(ps), "comptes au journal du serveur")
+                for compte in lu():
+                    a.ordre(f"update-account {compte} flags=DISABLE_QUEST_REQUIREMENTS")
+                r["compte_sans_conditions"] = len(lu())
             (enligne.creer_partie if ep1 else creer_ep2)(a)
             if o.avant == "drapeau52":                     # phase 455 : drapeau 0x52 posé par la fonction du jeu (q222)
                 import drapeau455
@@ -263,6 +265,10 @@ def jouer(o):
             menu(a, srv, n, cat, r)
             r["etapes"]["menu"] = True
             prendre(a, ps, t)
+            envoyees = re.findall(r"Sending quest file chunk quest(\d+)\.bin:0", (a.d / "serveur/newserv.log").read_text(errors="replace"))
+            r["quete_envoyee"] = envoyees[-1:] and int(envoyees[-1])
+            if r["quete_envoyee"] != SERVI + n:            # phase 458 : une autre quête prise (refus, menu repris)
+                raise Panne(f"quête envoyée {r['quete_envoyee']}, pas {SERVI + n}")
             r["etapes"]["prise"] = True
             for p in ps:
                 releve(p, noms[p], "quête commencée", r)
@@ -302,8 +308,8 @@ def jouer(o):
                 print("     étage", f, x, flush=True)
             r["etapes"]["etages"] = all(v["etage"] == (scenes[f] if f in scenes else f) for f, x in r["par_etage"].items()
                                         for v in (x["scene"].values() if f in scenes else x.values()))
-            for p in ps:                                   # doc 540 : quête réussie, retour, guichet
-                p.w32(p.r32(REGISTRES) + 4 * 255, 1)
+            for p in ps if not o.r255_script else []:      # doc 540 : quête réussie, retour, guichet
+                p.w32(p.r32(REGISTRES) + 4 * 255, 1)       # (--r255-script, phase 458 : r255 laissé au script)
             for p in ps:
                 aller(p, 0, 600)
             r["pnj_fin"] = sorted({nom(a, o) for o in entites(a) if "Npc" in nom(a, o) or "Cloak" in nom(a, o)})
@@ -360,6 +366,8 @@ def main():
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--coeurs", default="12,13")
     ap.add_argument("--sortie", type=pathlib.Path)
+    ap.add_argument("--conditions", action="store_true", help="garder les conditions du JSON servi (phase 458 : une quête seule doit manquer au menu à deux)")
+    ap.add_argument("--r255-script", action="store_true", help="ne pas poser r255 = 1 avant le retour : la réussite vient du script (phase 458, q141)")
     ap.add_argument("--avant", choices=("drapeau52",), help="avant le menu : drapeau 0x52 posé par la fonction du jeu (phase 455, q222)")
     o = ap.parse_args()
     if o.arrivee and o.nb != 2:

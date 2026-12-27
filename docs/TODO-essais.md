@@ -1212,6 +1212,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : 15 quêtes rejointes en cours à deux ; q201, q421, q061, q435 et q432 à quatre.
 - [ ] **Console**, serveur à jour : rejoindre q421 en cours, puis la finir à deux.
 
+## Quêtes à deux (phase 458, doc 606)
+
+- [x] Agent, Flycast : q125, q147, q237, q000, q502 et q219 réussies à deux ; q082 et q295 absentes du menu à deux.
+- [ ] **Console**, serveur à jour : q141 à deux, parler au guichetier après le rapport du Principal (atteint-on la guichetière ?).
+
 ## Terminaux des quêtes du Labo (phase 379, doc 585)
 
 - [x] Agent, Flycast : 57 terminaux ouverts dans 15 quêtes ; « Disconnect VR link » dans 8.

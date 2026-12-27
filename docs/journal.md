@@ -2304,6 +2304,22 @@ Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py 
 - Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
 - q421 finie pour de vrai avec un joueur arrivé en cours.
 
+## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
+
+Doc : `docs/dc/605-partie-ep1-refusee.md`. Banc : `marque464.py`.
+- La case du salon vaut 2 pour « épisode 2 » (phase 347), et newserv la tire de 0 à 9 en épisode 1. Une fois sur dix, la console joue l'épisode 2. Aucune fusion en cause.
+- newserv : 6 lignes, branche locale `phase464-ep1-mark`. Jeu : la marque demande aussi 1 à côté du 2 (`zone190.cpp`) ;
+  l'un ou l'autre suffit en épisode 1. Reste 24 896 octets d'extension.
+
+## Phase 458 — Quêtes servies à deux (2026-12-27)
+
+Doc : `docs/dc/606-quetes-a-deux.md`. Aucun changement du jeu. newserv : fusion locale de la 464 (`phase458-reunion`).
+- Réussies à deux : q125, q147, q237, q000, q502, q219. Creux du tas au pire 274 304 ; 0 refus.
+- q073, q082 et q295 sont pour un joueur seul : `quest452.SOLO` ajoute `V_NumPlayers == 1` à q082 et q295 (q073 l'avait déjà).
+- Drapeau 0x213 de q219 : faute du banc. B gardait les conditions, alors A prenait 5-1. Le banc vérifie maintenant la quête envoyée.
+- q141 : script et conversion bons (parole forcée : « Great job »). Deux restes : guichetier non atteint par le bouton A,
+  `qexit` (77) qui ne ramène pas au salon en ligne.
+
 ## Phase 379 — Terminaux complets des quêtes du Labo (2026-12-27)
 
 Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; banc `tests/jeu/terminaux379.py`.

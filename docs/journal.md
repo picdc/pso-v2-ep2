@@ -2290,6 +2290,6 @@ Doc : `docs/dc/596-quetes-d.md`. Outils : `quest216.py`, `quest417.py`, `quest45
 
 ## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
 
-Doc : `docs/dc/604-partie-ep1-refusee.md`. Banc : `marque464.py`. Aucun changement du jeu.
+Doc : `docs/dc/605-partie-ep1-refusee.md`. Banc : `marque464.py`. Aucun changement du jeu.
 - La case du salon vaut 2 pour « épisode 2 » (phase 347), et newserv la tire de 0 à 9 en épisode 1. Une fois sur dix, la console joue l'épisode 2. Aucune fusion en cause.
 - newserv : 6 lignes, branche locale `phase464-ep1-mark`. Essai à deux : épisodes 1 et 2 bons. Correctif du jeu proposé, 20 octets, non posé.

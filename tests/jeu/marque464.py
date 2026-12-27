@@ -1,4 +1,4 @@
-"""Phase 464 (docs/dc/604) : partie de l'épisode 1 dont le serveur donne une valeur choisie à la case du salon (variations, étage 15).
+"""Phase 464 (docs/dc/605) : partie de l'épisode 1 dont le serveur donne une valeur choisie à la case du salon (variations, étage 15).
 
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/marque464.py IMAGE.gdi NOM --case 2 [--ep2] [--coeurs 12-13,14-15]
 

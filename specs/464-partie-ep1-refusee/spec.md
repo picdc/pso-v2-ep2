@@ -8,4 +8,4 @@ Demande : trouver la branche ou le commit en cause, la cause, et proposer un cor
 - [x] Correctif newserv essayé à deux, épisodes 1 et 2.
 - [x] Correctif du jeu chiffré, non posé.
 
-Résultat : `docs/dc/604-partie-ep1-refusee.md`.
+Résultat : `docs/dc/605-partie-ep1-refusee.md`.

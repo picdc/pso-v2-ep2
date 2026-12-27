@@ -1,4 +1,4 @@
-# 604 — Partie de l'épisode 1 refusée quand B rejoint (phase 464)
+# 605 — Partie de l'épisode 1 refusée quand B rejoint (phase 464)
 
 _2026-12-27. Jeu inchangé. newserv : un correctif sur une branche locale, non poussé._
 

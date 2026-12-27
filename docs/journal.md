@@ -2277,6 +2277,17 @@ Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du se
 - `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
 - Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.
 
+## Phase 456 — Les 22 quêtes D (2026-12-27)
+
+Doc : `docs/dc/596-quetes-d.md`. Outils : `quest216.py`, `quest417.py`, `quest450.py`, `quest452.py` ; banc `quete453.py`. Aucun changement du jeu ni du serveur.
+- Traducteur : zones de l'épisode 1, clé par fichier (q210, q219), opcodes communs (E7, E8, EC, F855, F856, F873 ; F8EF retiré), registres
+  connus à l'exécution (F82B/F82C → EC, opcodes d'un octet → F8D8/F8D9), étiquettes vides → ret ajouté, donnée orpheline finale.
+- 9 quêtes servies (q073, q082, q125, q141, q147, q220, q237, q219, q295). Aucune traduction déjà faite ne change ; q124 : 6 `leti 0`.
+- Banc à un joueur : 7 réussies. q141 et q220 veulent deux joueurs. Suite : 1398 tests, 0 échec. À deux : aucune ; partie de l'épisode 1 à deux impossible (serveur,
+  « more enemies than the client has »), q295 sans fin, q219 pose le drapeau 0x213.
+- Restent : PNJ du Labo (q000, q210, q233, q234, q501, q502, q504 ; tables seules, coût au coordinateur), q497 à q500 (carte
+  `map_seabed02_02`), q087 (objet 0x152), q999 (quête d'amateur).
+
 ## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
 
 Doc : `docs/dc/604-partie-ep1-refusee.md`. Banc : `marque464.py`. Aucun changement du jeu.

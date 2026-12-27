@@ -51,3 +51,16 @@ au même numéro d'en-tête restent donc trois quêtes, chacune avec sa carte. A
 - `tests/test_quest452.py` : 5 tests de plus (inverse de GC_AREAS, épisode 2, épisode 1, variante inconnue, JSON servi).
 - `menu454.py` : deux parties, chaque catégorie ouverte, listes lues dans le journal du serveur. Réussi aux deux épisodes.
 - Suite complète (`tests/run.py --slow -j 4`) : 1378 tests, 0 échec.
+
+## 5. Fusions des phases 445 et 462 (newserv)
+
+- `phase451-reunion` reçoit `phase445-ep2-seabed-drops` (5f9fddf0b, 2c25186ac) et `phase462-multi-rares` (183e3164e, 765fcfc7d), sans
+  conflit ; `phase454-episode` les reprend (819e295c1).
+- La fonction de la phase 445 (`v25_ep2_area_for_floor`, butin du jeu libre) reste : `V25FloorAreas` ne sert qu'aux quêtes. Les zones par
+  défaut de quest452 (étages non désignés) donnent les mêmes 0x1C, 0x1D, 0x1F aux étages 0A, 0B, 0D ; test `Zones445` (2 tests).
+- Image la plus récente (phase 377) : `newserv_export.py --verifier` « les cartes du serveur sont celles de l'image ». `--verifier-tables` :
+  ItemRT différente de celle du serveur d'essai (exportée de l'image 372) ; tables réexportées de l'image 377, puis « les tables du serveur
+  sont celles de l'image ».
+- Butin tiré par le serveur à deux, étage 10, mode partagé (`serveur445.py` de master, sur l'image 377) : réussi. 13 morts et 1 caisse,
+  8 objets au sol, mêmes listes chez A, chez B et au serveur, 35 envois identiques ; tirages « enemy 1C » 13, « box 1C » 48, aucun sans zone.
+  Le serveur d'essai a maintenant l'API HTTP (port 5099), que ce banc lit.

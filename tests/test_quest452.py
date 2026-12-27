@@ -168,3 +168,17 @@ class Episode454(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             j = k().meta(201, d, quete(CODE, LABELS), FMTS)
         self.assertEqual((j["V25Episode"], j["V25FloorAreas"][3], j["ClientCustomizationOnly"]), (2, 0x20, True))
+
+
+class Zones445(unittest.TestCase):
+    """Zones par défaut de l'épisode 2 (phase 454) contre celles des drops du jeu libre de newserv (phase 445 : étages 0A, 0B, 0D)."""
+
+    def test_fonds_marins_olga(self):
+        z = k().EP2_FLOOR_AREAS
+        self.assertEqual((z[0x0A], z[0x0B], z[0x0D]), (0x1C, 0x1D, 0x1F))
+
+    def test_meme_table(self):
+        """Étages 1 à 0x10 : mêmes zones que la table des drops du jeu libre (faits de newserv : 0 = pas de drop, au 0 et au 0x11)."""
+        libre = [0x00, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x00, 0x21, 0x00]
+        z = k().EP2_FLOOR_AREAS
+        self.assertEqual([z[f] for f in range(1, 0x11) if f != 0xF], [libre[f] for f in range(1, 0x11) if f != 0xF])

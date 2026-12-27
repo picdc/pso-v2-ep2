@@ -2236,3 +2236,4 @@ Doc : `docs/dc/594-episode-quetes-servies.md`. Banc : `menu454.py`. Aucun change
 - Menu : partie épisode 2, les 23 quêtes de l'épisode 2 seulement ; partie épisode 1, q9124 seule. Banc 453 : q201, q437, q124 réussies.
 - quest452 écrit l'épisode et les zones GC (inverse de `GC_AREAS`). Numéro 459 : sans effet, newserv range par numéro de fichier.
 - Suite : 1378 tests, 0 échec.
+- Puis fusions newserv 445 et 462 (819e295c1). Image 377 : cartes égales, tables réexportées. Butin serveur à deux, étage 10 : réussi.

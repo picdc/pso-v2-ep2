@@ -117,7 +117,7 @@ La règle du §5 vaut donc aussi en ligne, mesurée à l'arrivée d'un joueur, s
 
 **À mesurer avant d'ouvrir à plusieurs** :
 
-- **q494, Jungle Est** : 103 Ko hors ligne, donc environ 47 Ko en ligne. C'est un calcul, pas une mesure. Sous la règle ;
+- **q494, Jungle Est** : mesurée en phase 373, dans la règle (152 896 octets au plus bas, à deux et à quatre). L'estimation de 47 Ko était fausse (doc [578](578-q494-en-ligne.md)) ;
 - les autres quêtes jouées en ligne par plusieurs humains ;
 - trois et quatre joueurs : zones mesurées (doc [568](568-ep2-a-quatre.md) §5 ; carte 21 à quatre : creux dans la règle depuis la phase 372, bloc en exception, §5) et boss (doc [569](569-boss-a-quatre.md), dans la règle). Le remplissage du tampon compte aussi : Un paquet qui n'y tient pas est perdu, et la partie
   se désynchronise.

@@ -2175,3 +2175,9 @@ Doc : `docs/dc/569-boss-a-quatre.md`. Banc : `boss371.py`. Aucun changement du j
 Doc : `docs/dc/577-tampon-40-ko.md`. Quatre mots du jeu ; extension, serveur et cartes inchangés.
 - Carte 21 à quatre : creux de 80 832 octets au moins (62 464 avant), 0 refus. À deux : 88 064.
 - Plus grand bloc à quatre : 28 384. Exception acceptée par l'utilisateur, pour cette carte à quatre seulement.
+
+## Phase 373 — q494 en ligne, Jungle Est (2026-12-27)
+
+Doc : `docs/dc/578-q494-en-ligne.md`. Banc : `quete373.py`. Aucun changement du jeu.
+- À deux et à quatre : étage vidé, 0 écart, 0 refus, creux de 152 896 octets au moins. Dans la règle ; les 47 Ko estimés étaient faux.
+- Un Merikle ou un Mericus tiré au sort peut différer entre le jeu et le serveur : le butin suit le type du serveur. Non corrigé.

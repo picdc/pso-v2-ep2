@@ -42,9 +42,15 @@ LIST = {201: ("events", "event201"), 216: ("events", "event216"), 239: ("events"
 LOT5 = {**{n: ("events", SOURCE_GC) for n in (73, 125, 147, 220)}, 82: ("download", SOURCE_GC), 141: ("vr", SOURCE_GC), 237: ("vr", SOURCE_GC),
         295: ("events", SOURCE_GC2), 219: ("shops", SOURCE_GC2)}
 LIST.update(LOT5)
+# Phase 457 (doc 604) : PNJ du Labo sans équivalent -> PNJ du DC (type GC, salle) -> type DC ; tables seules, comme Paganini (quest416).
+# Silhouettes : le rôle vient du script (talk, étiquette). 0x25 TObjNpcARM00 et 0x19 soldat existent au DC ; 0xF7 Nol -> 0x01 (comme
+# quest323), 0xF8 Elly -> 0x07 (comme zone216), 0xF5 Paganini -> 0x0D (comme quest416), 0xF6 -> 0x19.
+NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07}
+LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
+LIST.update(LOT6)
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
-SERVED_DIRS = {82: "retrieval"}
+SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
 EP2_CHAIN = None                                          # quest450.Ep2, si --gc-files, --map et --work (main)
 META = {"ClientCustomizationOnly": True, "Joinable": False}
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
@@ -66,6 +72,13 @@ zone144 = _load("zone144")
 # ---------------------------------------------------------------------------------------------
 # Relecture
 # ---------------------------------------------------------------------------------------------
+
+def configure_npcs():
+    """Phase 457 : PNJ du Labo de remplacement, après la configuration de l'image (les entrées déjà connues restent)."""
+    z216 = sys.modules.get("zone216") or _load("zone216")
+    for k, v in NPCS_457.items():
+        z216.NPC_TYPES.setdefault(k, v)
+
 
 def served_dir(n):
     """Dossier (catégorie au menu) de la quête servie."""
@@ -162,7 +175,7 @@ def v25_fields(bin_, fmts):
     q = quest216.Quest(bin_)
     code = bytes(q.code)
     des = designated(code, q.labels, fmts, data_spans(code, q.labels, fmts))
-    if not any(z == EP2_ZONE for z, _v in des.values()):
+    if not any(z == EP2_ZONE or (z, v) == LAB for z, v in des.values()):    # phase 457 : le Labo seul (q210, q295) est de l'épisode 2
         return 1, None
     areas = list(EP2_FLOOR_AREAS)
     for f, (z, v) in sorted(des.items()):
@@ -340,6 +353,7 @@ def main():
         global EP2_CHAIN
         work = check_out(a.work)
         EP2_CHAIN = _load("quest450").Ep2(pathlib.Path(a.gc_files), pathlib.Path(a.map), work)
+        configure_npcs()
     fmts = zone144.op_formats(rom)
     iso = _load("gdi_build").GdiIso(str(a.gdi))
     todo = [int(x) for x in a.seulement.split(",")] if a.seulement else list(LIST)

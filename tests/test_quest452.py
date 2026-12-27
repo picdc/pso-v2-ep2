@@ -38,7 +38,7 @@ LABELS = [0, 22]
 class Liste(unittest.TestCase):
     def test_vingt_quatre(self):
         m = k()
-        lot2 = [n for n in m.LIST if n not in m.LOT5]           # phase 456 : lot 5 à part (test_quest456)
+        lot2 = [n for n in m.LIST if n not in m.LOT5 and n not in m.LOT6]     # phases 456, 457 à part (test_quest456, 457)
         self.assertEqual(len(lot2), 24)
         self.assertEqual(sorted(lot2), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
         self.assertEqual({m.LIST[n][0] for n in range(421, 439)}, {"government-console-ep2"})

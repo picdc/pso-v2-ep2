@@ -1204,3 +1204,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : 7 quêtes D servies réussies à un joueur (phase 456, doc 596).
 - [ ] **Console** : partie de l'épisode 1 en ligne à deux ; B rejoint-il sans couper A (doc 596 §6) ?
 - [ ] **Console** : q219 « Gallon's Shop » servie, à deux ; le drapeau 0x213 (fin de 5-1) est-il posé ?
+- [x] Agent, Flycast : q000 et q502 servies réussies à un joueur, PNJ du Labo remplacés (phase 457, doc 604).
+- [ ] **Console** : q210 servie ; le PNJ de la salle 70 donne-t-il son cadeau ?

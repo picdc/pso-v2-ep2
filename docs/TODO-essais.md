@@ -1187,3 +1187,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Serveur** : nouveau binaire de newserv **et** tables de la nouvelle image (`newserv_export.py`, puis `--verifier-tables`) avant de jouer en ligne.
 - [ ] **Console**, Ultimate : jouer un HUmar Skyly, un RAmar Purplenum ou un FOmarl Pinkal ; les armes trouvées servent-elles à la classe ?
 - [ ] **Console** : le butin rare tombe-t-il trop, assez, ou pas assez ? Réglage : `ext/rares462/taux.json`.
+
+## Butin tiré par le serveur, épisode 2 (phase 445, doc 579)
+
+- [x] Agent, Flycast, à deux : étages 3, 4, 7, 8, 10, 11 et Olga Flow en `shared` ; 7, 10, 11 et Olga Flow en `duplicate`.
+- [ ] **Console**, serveur corrigé, `$dropmode shared`, Fonds marins et Olga Flow : du butin tombe et se ramasse.

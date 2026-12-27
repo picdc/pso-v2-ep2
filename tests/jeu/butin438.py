@@ -14,6 +14,7 @@ import argparse
 import collections
 import json
 import pathlib
+import re
 import struct
 import subprocess
 import sys
@@ -64,7 +65,13 @@ def contenu(d1, d2):
 
 def du_serveur(hexa):
     m = hexa.replace("(", "").replace(")", "").split()     # « XXXXXXXX » : octets dans l'ordre de la mémoire (mots gros-boutistes)
-    return contenu(bytes.fromhex("".join(m[:3])), bytes.fromhex(m[4]))
+    d1, d2 = bytes.fromhex("".join(m[:3])), bytes.fromhex(m[4])
+    if d1[0] == 2:                                         # Mag : le serveur garde synchro, QI, attaques et couleur à part ; la Ver.2 les range ailleurs
+        w, (synchro, qi, pb, couleur) = struct.unpack("<4H", d1[4:]), d2
+        haut = (pb >> 1 & 1, pb >> 2 & 1, 0, 0)
+        w = [(x & (0x7FFE if k < 2 else 0xFFFE)) | haut[k] << 15 | couleur >> k & 1 for k, x in enumerate(w)]
+        d1, d2 = d1[:4] + struct.pack("<4H", *w), struct.pack("<2H", qi, synchro | (pb & 1) << 15)
+    return contenu(d1, d2)
 
 
 def sol(p):
@@ -374,6 +381,42 @@ def sac_de_depart():
     return [(D.objet("000100"), b"", True)] + [D.objet("000200", 0, "0105020a0000") for _ in range(3)] + [D.objet("030000", 3)]
 
 
+def journal_octets(p, debut):
+    """Les octets des paquets écrits au journal du serveur depuis la position debut."""
+    with open(p.d / "serveur/newserv.log", "rb") as f:
+        f.seek(debut)
+        t = f.read().decode("latin-1")
+    return bytes(int(h, 16) for l in re.findall(r"^[0-9A-F]{4,8} \| ((?:[0-9A-F]{2} )+)", t, re.M) for h in l.split())
+
+
+def ordre_joueurs(p, texte, attendu, tous=False):
+    """Une commande de discussion au nom des joueurs, un par un, jusqu'à la réponse attendue du serveur (tous : chacun son tour).
+
+    « cc … » seul est refusé dès que deux joueurs sont connectés (« multiple clients on game server »), sans autre signe : c'est arrivé aux
+    phases 438 et 445 (doc 579). Ici, l'absence de réponse arrête l'essai. Rend les noms qui ont répondu."""
+    log, ok = p.d / "serveur/newserv.log", []
+    for nom in dict.fromkeys(re.findall(r"\[(C-[0-9A-F]+)\] Created", log.read_text(errors="replace"))):
+        debut = log.stat().st_size
+        p.ordre(f"on {nom} cc {texte}", 40)
+        if attendu.encode() in journal_octets(p, debut):
+            ok.append(nom)
+            if not tous:
+                break
+    if not ok:
+        raise Panne(f"le serveur n'a pas confirmé « {texte} »")
+    print("SERVEUR", texte, "confirmé pour", ok, flush=True)
+    return ok
+
+
+MODES = {"shared": "server shared", "duplicate": "server duplicate"}
+
+
+def mode_serveur(p, mode, rares=False):
+    ordre_joueurs(p, f"$dropmode {mode}", MODES[mode])
+    if rares:
+        ordre_joueurs(p, "$allrare", "All-rares enabled", tous=True)
+
+
 def jouer(o):
     c, r, etages = o.coeurs.split(","), {"etages": {}}, [int(x) for x in o.etages.split(",")]
     with Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True) as a, Partie(o.gdi, o.nom + "-b", None, c[1], chez=a, console=2) as b, \
@@ -385,9 +428,7 @@ def jouer(o):
             creer_ep2(a)
             L.installer(a)
             if o.mode == "shared":
-                a.ordre("cc $dropmode shared", 40)
-                if o.rares:
-                    a.ordre("cc $allrare", 40)
+                mode_serveur(a, "shared", o.rares)
             for i, e in enumerate(etages):
                 re = r["etages"][e] = {}
                 arriver(a, e, o.replacer)

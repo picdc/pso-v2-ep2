@@ -2201,3 +2201,10 @@ Doc : `docs/dc/580-boss-a-quatre-restes.md`. Banc : `boss371.py --forme 2 --meur
 Doc : `docs/dc/581-merikle-mericus-tirage.md`. Le jeu ne change pas : l'erreur était dans newserv, qui inversait les deux espèces tirées au sort.
 - newserv, branches locales : `phase376-mericarand` (182274856) et `phase376-ep2-maps` (da66c6c6e). Pas poussé.
 - Vérifié sur un vrai client GameCube en ligne (Dolphin) et sur la V2.5 à deux : les trois espèces concordent.
+
+## Phase 460 — Rares de l'épisode 2 par classe (2026-12-27)
+
+Doc : `docs/dc/600-butin-par-classe-etude.md`. Outil : `tools/dc/sections460.py`, option `--butin-sections classe|gc`, « classe » par défaut.
+- Seule `ITEMRT.AFS` change. Mêmes rares accessibles à chaque difficulté, mêmes objets et mêmes taux par monstre. Extension : 0 octet.
+- En jeu, Ultimate, Temple : HUmar Skyly, RAmar Purplenum, FOmarl Pinkal ; le tirage du jeu et celui du serveur donnent le rare attendu.
+- `newserv_export.py --verifier-tables` compare les tables d'un serveur à celles de l'image. Serveur : tables à réexporter, code inchangé.

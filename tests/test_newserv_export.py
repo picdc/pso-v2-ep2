@@ -131,6 +131,12 @@ class Export(unittest.TestCase):
         self.assertEqual(man["fichiers"]["ItemRT-dc-v25.afs"]["entrees"], 80)
         self.assertEqual(man["equilibrage"], {"option": "gc"})
         self.assertEqual(json.loads((out / "v25-tables.json").read_text()), man)
+        # phase 460 : les tables du serveur et l'image vont ensemble, ou l'écart se voit
+        self.assertEqual(self.m.verifier_tables(self.gdi, out), [])
+        (out / "ItemRT-dc-v25.afs").write_bytes(self.files["ITEMRT.AFS"][:-1] + b"\xEE")
+        (out / "ItemPMT-dc-v25.prs").unlink()
+        self.assertEqual(self.m.verifier_tables(self.gdi, out),
+                         ["ItemRT-dc-v25.afs : différent", "ItemPMT-dc-v25.prs : absent du serveur"])
 
     def test_cartes(self):
         floors = [[[("map_city00_00", "map_city00_00", "map_city00_00")]]] + [[] for _ in range(17)]

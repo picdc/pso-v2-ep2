@@ -68,11 +68,15 @@ def fichiers():
     it = tool("items176")
     eq = it._load("equilibrage")
     keep = eq.RAW
+    sections = it._load("sections460")                                        # phase 460 : sections du GC, comparées une à une
+    keep460 = sections.RAW
+    sections.set_choice("gc")
     eq.set_choice("ep")                                                       # phase 287 : le défaut est gc, ces tests lisent ep
     try:
         d = it.generate(lambda n: disque().lire(n.rsplit("/", 1)[1]), GC, notes.append)
     finally:
         eq.set_choice(keep)
+        sections.set_choice(keep460)
     return {k.rsplit("/", 1)[1]: v for k, v in d.items()}, notes
 
 

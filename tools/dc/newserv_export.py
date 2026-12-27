@@ -158,6 +158,17 @@ def verifier(gdi, maps):
     return r
 
 
+def verifier_tables(gdi, tables):
+    """Écarts entre l'image et le dossier des tables d'un serveur ; [] s'ils vont ensemble (phase 460)."""
+    iso, tables, r = _gdi_build().GdiIso(str(gdi)), pathlib.Path(tables), []
+    for src, dst, _n in FILES:
+        if not (tables / dst).is_file():
+            r.append(f"{dst} : absent du serveur")
+        elif (tables / dst).read_bytes() != iso.read_file(src):
+            r.append(f"{dst} : différent")
+    return r
+
+
 def export_maps(iso, out, newserv=False, say=print):
     """Cartes d'objets du jeu libre de l'épisode 2 (phase 269), telles quelles, et leur manifeste."""
     blobs, sets = map_blobs(iso)
@@ -257,16 +268,21 @@ def main():
     ap.add_argument("--gdi", required=True, help="disc.gdi construit (ou son dossier)")
     ap.add_argument("--out", help="dossier de sortie, hors dépôt")
     ap.add_argument("--verifier", metavar="DOSSIER", help="compare seulement les cartes d'un serveur à celles de l'image")
+    ap.add_argument("--verifier-tables", metavar="DOSSIER", help="compare seulement les tables d'un serveur (system/tables) à celles de l'image")
     ap.add_argument("--work", help="dossier de travail de la construction (equilibrage.json)")
     ap.add_argument("--newserv", action="store_true", help="sortie dans le system/tables d'un newserv local (non suivi)")
     ap.add_argument("--maps", help="dossier des cartes d'objets de l'épisode 2 (system/maps/dc-v25-ep2), hors dépôt")
     a = ap.parse_args()
-    if a.verifier:
-        r = verifier(a.gdi, a.verifier)
-        print("\n".join(r) or "les cartes du serveur sont celles de l'image")
-        return bool(r)
+    if a.verifier or a.verifier_tables:
+        faux = False
+        for quoi, f, d in (("cartes", verifier, a.verifier), ("tables", verifier_tables, a.verifier_tables)):
+            if d:
+                r = f(a.gdi, d)
+                print("\n".join(r) or f"les {quoi} du serveur sont celles de l'image")
+                faux |= bool(r)
+        return faux
     if not a.out:
-        ap.error("--out ou --verifier")
+        ap.error("--out, --verifier ou --verifier-tables")
     export(a.gdi, a.out, a.work, a.newserv, maps=a.maps)
 
 

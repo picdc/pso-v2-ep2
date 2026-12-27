@@ -37,6 +37,7 @@ def _load(name):
 zone234 = _load("zone234")                 # chaîne : 216 -> 234 (Lieux, module ZONE215_CODE) -> 217
 zone216 = zone234.zone216
 quest216, zone194, zone233 = zone216.quest216, zone216.zone194, zone216.zone233
+terminaux379 = _load("terminaux379")
 zone154, zone161, zone184, zone190 = zone216.zone154, zone216.zone161, zone216.zone184, zone216.zone190
 zone175, zone152, zone144 = zone216.zone175, zone216.zone152, zone216.zone144
 zone182, zone164 = zone190.zone182, zone190.zone164
@@ -369,10 +370,11 @@ def menu(rep, quests, say):
 def quest_files(base):
     def run(S, iso, rom, mapdir, say):
         add, rep = base(S, iso, rom, mapdir, say)
-        fmts, done = zone144.op_formats(rom), []
+        fmts, done, zones = zone144.op_formats(rom), [], {}
         for n in QUESTS:
             q, blocks = zone216.source(n)
             t, floors = script(n, q, fmts, say)
+            blocks = terminaux379.attach(n, t, blocks, floors, fmts, gc_floor, say, zones)     # phase 379 : terminaux du GC
             dat = quest_dat(n, blocks, floors, mapdir, t.labels, say)
             more = files(n, q, t, dat)
             if set(more) & (set(add) | set(iso.files)):
@@ -396,7 +398,7 @@ def objects(o):
     return [o[i:i + 0x44] for i in range(0, len(o) - 0x43, 0x44)]
 
 
-def check_one(iso, rom, fmts, n, say):
+def check_one(iso, rom, fmts, n, say, zones=None):
     q, blocks = zone216.source(n)
     nm = name(n).upper()
     be = iso.read_file(f"PSO/QUEST/{nm}_E.BIN")
@@ -409,8 +411,9 @@ def check_one(iso, rom, fmts, n, say):
         k, good = 0, False
         say(f"  {e}")
     t = quest216.translate(q, fmts, quest216.end_flag(n))
-    same = bytes(t.code) + bytes(-len(t.code) % 4) == dq.code and t.labels == dq.labels
     floors = {f: v for f, _z, v in zone216.designated(t, fmts)}
+    blocks = terminaux379.attach(n, t, blocks, floors, fmts, gc_floor, lambda *_a: None, zones)
+    same = bytes(t.code) + bytes(-len(t.code) % 4) == dq.code and t.labels == dq.labels
     blk = {(a, f): d for a, f, d in zone144.parse_dat(iso.read_file(f"{zone154.OURS or '/PSO'}/{nm}_J.DAT"))}
     # Section d'ennemis absente si le GC n'en place aucun à l'étage ; jamais de section vide (voir quest_dat).
     want_blk = sorted([(1, 0), (2, 0)] + [(a, f) for f in floors if f for a in (1, 2, 3)
@@ -449,7 +452,8 @@ def check_one(iso, rom, fmts, n, say):
 def check_files(iso, rom, say):
     """Relu dans l'image : chaque quête (5 .bin, script, .dat), puis le menu (ordre et drapeaux)."""
     fmts = zone144.op_formats(rom)
-    ok = all([check_one(iso, rom, fmts, n, say) for n in QUESTS])
+    zones = {}
+    ok = all([check_one(iso, rom, fmts, n, say, zones) for n in QUESTS])
     rel = iso.read_file("PSO/QTOFFTITLELIST_E.REL")
     names = [rel[i * 0x1D8 + 0x1C0:i * 0x1D8 + 0x1D0].split(b"\0")[0].decode() for i in range(len(rel) // 0x1D8)]
     want = [zone184.QUEST.name] + [name(n) for n in QUESTS]

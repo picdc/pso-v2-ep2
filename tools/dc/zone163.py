@@ -50,7 +50,9 @@ EXTRA_SE = [(0x4BC16, "caisse ou piège brisé"), (0x4B71E, "piège suspendu"), 
             (0x4C122, "alarme de la barrière"), (0x4BC21, "ronron de la barrière")]
 NEST_SE = (0x16, 0x4BC1C)                        # TContainerAncient01 joue 0x40016 : entrée absente de la banque du Temple
 # modèles DC libres repris d'une autre zone (chargés par les classes DC 0x13 et 0x167)
-DC_FILES = {"bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_FOREST01.GSL", "bm_fs_obj_o_torabasami.bml": "PSO/GSL_ANCIENT01.GSL"}
+DC_FILES = {"bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_FOREST01.GSL", "bm_fs_obj_o_torabasami.bml": "PSO/GSL_ANCIENT01.GSL",
+            # phase 379 : terminal des arènes, dont l'archive ne l'a pas (docs/dc/585)
+            "fe_obj_tanmatu02.bml": "PSO/GSL_FOREST01.GSL", "fe_obj_computer.pvm": "PSO/GSL_FOREST01.GSL"}
 DOOR_BOTH = ("--double-names", "singo")          # lampes et faisceau vus de dos : le GC dessine à deux faces (phase 344)
 DOOR_TEX = {1: "ts032_beamdoa_singo_aka", 2: "ts032_beamdoa_singo_ao", 7: "ts064_beamdoa_aka", 8: "ts064_beamdoa_ao"}
 

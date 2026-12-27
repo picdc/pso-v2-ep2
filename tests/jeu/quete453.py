@@ -8,6 +8,7 @@ Le newserv d'essai a les 24 quêtes de quest452 (q9000+n), chacune dans le dossi
    est choisie à son rang, puis la quête 9000+n à son rang dans la liste suivante. Visible = présente dans la liste envoyée.
 3. Prise : départ de la quête sur toutes les consoles, introduction passée.
 4. Chaque étage du .dat servi (sauf 0) : toutes les consoles y vont, marchent ; mémoire relevée (sonde370) à chaque étage.
+   --avant drapeau52 (phase 455) : drapeau 0x52 (Gal Gryphon vaincu) posé d'abord par la fonction du jeu ; q222 le demande.
 5. Fin comme au doc 540 : registre 255 posé, retour à l'étage 0, guichet ; récompense = mésètas en plus, ou quête finie.
 Règle mémoire (doc 542) : creux du tas >= 65 536, plus grand bloc >= 32 768, 0 refus. Serveur : 0 « Ignored error ».
 Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai)."""
@@ -45,6 +46,15 @@ MESETA = 0xC20                                             # TObjPlayer.meseta (
 VARIANTE = 0x8C45C908                                      # variante de l'étage chargé (quete341)
 EP1 = {124}
 LIBRE = {124}                                              # AvailableIf du GC (événement 3) : compte sans conditions de quête
+# Phase 455 (doc 595) : étages de scène. q239 : les étages 5 à 8 sont une même scène (Rappies), qui envoie d'office à l'étage 16 à sa fin
+# (go_floor). Comme au GC (Dolphin) : on n'y va qu'une fois, A jusqu'au départ vers 16. Les visiter tous laisse des scènes en attente,
+# qui renvoient à 16 au retour au Labo (vu aussi au GC).
+SCENES = {239: {5: 16}}                                    # {quête: {étage de la scène: étage d'arrivée}}
+MEMES = {239: {6, 7, 8}}                                   # étages de la même scène, laissés
+# Quêtes sans fin au guichet (phase 455, comparé au GC) : leur gestionnaire de succès (set_qt_success) ne donne ni mésètas ni drapeau
+# (q216 : r128 = 4 ; q239 : un message du PNJ 0xE2), et leur PNJ du guichet se tait quand le registre 255 vaut 1. La fin de q216 est
+# un questionnaire après l'événement des couples. Le banc passe au guichet, mais n'y attend rien : « fin » vaut « sans objet ».
+SANS_FIN = {216, 239}
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
@@ -216,6 +226,12 @@ def jouer(o):
                 a.ordre(f"update-account {compte} flags=DISABLE_QUEST_REQUIREMENTS")
                 r["compte_sans_conditions"] = True
             (enligne.creer_partie if n in EP1 else creer_ep2)(a)
+            if o.avant == "drapeau52":                     # phase 455 : drapeau 0x52 posé par la fonction du jeu (q222)
+                import drapeau455
+                r["drapeau52"] = drapeau455.poser(a)
+                print("     drapeau 0x52 (avant, après)", r["drapeau52"], flush=True)
+                if not r["drapeau52"][1]:
+                    raise Panne("drapeau 0x52 non posé")
             for p in ps[1:]:
                 multi.rejoindre(p)
             for p in ps:
@@ -229,8 +245,25 @@ def jouer(o):
             for p in ps:
                 releve(p, noms[p], "quête commencée", r)
             r["par_etage"] = {}
-            for f in etages:
+            scenes = SCENES.get(n, {})
+            for f in [e for e in etages if e not in MEMES.get(n, set())]:
                 x = r["par_etage"][f] = {}
+                if f in scenes:                            # scène : A jusqu'au départ d'office vers l'étage suivant
+                    for p in ps:
+                        aller(p, f, 60)
+                    x["scene"] = {}
+                    for p in ps:
+                        for k in range(200):                # scène longue : vagues à 960, 1260, 1710 images
+                            if p.r32(enligne.ETAGE) == scenes[f] and enligne.moi(p):
+                                break
+                            p.bouton("A", apres=60)
+                        p.images(300)
+                        x["scene"][noms[p]] = dict(appuis=k, etage=p.r32(enligne.ETAGE))
+                        p.photo(f"scene{f:02}")
+                    print("     scène", f, x, flush=True)
+                    if any(v["etage"] != scenes[f] for v in x["scene"].values()):
+                        raise Panne(f"scène de l'étage {f} : pas d'arrivée d'office à l'étage {scenes[f]}")
+                    continue
                 for p in ps:
                     rep = aller(p, f)
                     x[noms[p]] = dict(reprises=rep, etage=p.r32(enligne.ETAGE), variante=p.r32(VARIANTE), objets=p.r32(T.DC_OBJETS),
@@ -241,7 +274,8 @@ def jouer(o):
                 for p in ps:
                     releve(p, noms[p], f"étage {f}", r)
                 print("     étage", f, x, flush=True)
-            r["etapes"]["etages"] = all(v["etage"] == f for f, x in r["par_etage"].items() for v in x.values())
+            r["etapes"]["etages"] = all(v["etage"] == (scenes[f] if f in scenes else f) for f, x in r["par_etage"].items()
+                                        for v in (x["scene"].values() if f in scenes else x.values()))
             for p in ps:                                   # doc 540 : quête réussie, retour, guichet
                 p.w32(p.r32(REGISTRES) + 4 * 255, 1)
             for p in ps:
@@ -253,6 +287,9 @@ def jouer(o):
             r["r255"] = a.r32(a.r32(REGISTRES) + 4 * 255)
             r["en_quete_fin"] = [p.r32(EN_QUETE) for p in ps]
             r["etapes"]["fin"] = bool(r["drapeaux_fin"] or r["recompense"] or not r["en_quete_fin"][0])
+            if n in SANS_FIN:
+                r["fin_sans_objet"] = True                 # rien à attendre au guichet (voir SANS_FIN)
+                r["etapes"]["fin"] = not r["drapeaux_fin"] and not r["recompense"]
             for p in ps:
                 releve(p, noms[p], "fin", r)
             a.photo("fin")
@@ -294,6 +331,7 @@ def main():
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--coeurs", default="12,13")
     ap.add_argument("--sortie", type=pathlib.Path)
+    ap.add_argument("--avant", choices=("drapeau52",), help="avant le menu : drapeau 0x52 posé par la fonction du jeu (phase 455, q222)")
     return jouer(ap.parse_args())
 
 

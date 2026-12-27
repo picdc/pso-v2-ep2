@@ -2228,3 +2228,11 @@ Doc : `docs/dc/593-banc-quetes-servies.md`. Banc : `quete453.py`. Aucun changeme
 - 21 quêtes sur 24 passent à un joueur : menu, prise, tous les étages, mémoire dans la règle (creux 132 896 au plus bas), 0 refus, 0 erreur serveur, fin.
 - À deux : q201, q421, q436 passent.
 - Ratées : q222 (refusée par son script, drapeau 0x52 absent de la fiche), q216 (guichet sans effet à la fin), q239 (le script repart au retour). Rien corrigé.
+
+## Phase 454 — Épisode des quêtes servies et zones GC du serveur (2026-12-27)
+
+Doc : `docs/dc/594-episode-quetes-servies.md`. Banc : `menu454.py`. Aucun changement du jeu. newserv local seulement, rien poussé.
+- newserv `phase451-reunion` + `phase376-mericarand` (57e29f36d) ; puis `phase454-episode` (d60ba7885) : clés `V25Episode` et `V25FloorAreas`.
+- Menu : partie épisode 2, les 23 quêtes de l'épisode 2 seulement ; partie épisode 1, q9124 seule. Banc 453 : q201, q437, q124 réussies.
+- quest452 écrit l'épisode et les zones GC (inverse de `GC_AREAS`). Numéro 459 : sans effet, newserv range par numéro de fichier.
+- Suite : 1378 tests, 0 échec.

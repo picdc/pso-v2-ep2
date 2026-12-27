@@ -135,3 +135,36 @@ class Sortie(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Episode454(unittest.TestCase):
+    """Phase 454 (docs/dc/594) : épisode et zones GC des étages dans le JSON servi."""
+
+    def test_inverse(self):
+        """Une variante DC de la zone 0x12 par carte GC : l'inverse de GC_AREAS ne perd rien."""
+        m = k()
+        ep2 = [(a, v) for (a, _g), (z, v) in m.quest216.GC_AREAS.items() if z == 0x12]
+        self.assertEqual(len({v for _a, v in ep2}), len(ep2))
+        self.assertEqual(m.DC_TO_GC_AREA[7], 0x20)
+        self.assertEqual(len(m.EP2_FLOOR_AREAS), 18)
+
+    def test_episode2(self):
+        ep, zones = k().v25_fields(quete(CODE, LABELS), FMTS)
+        self.assertEqual(ep, 2)
+        self.assertEqual(zones[3], 0x20)
+        self.assertEqual([z for f, z in enumerate(zones) if f != 3], [z for f, z in enumerate(k().EP2_FLOOR_AREAS) if f != 3])
+
+    def test_episode1(self):
+        """Sans étage en zone 0x12 : épisode 1, pas de zones."""
+        code = CODE.replace(L(0x12), L(0x03)) + bytes(-len(CODE) % 4)
+        self.assertEqual(k().v25_fields(quete(code, LABELS), FMTS), (1, None))
+
+    def test_variante_inconnue(self):
+        code = CODE.replace(L(7), L(99))
+        with self.assertRaises(SystemExit):
+            k().v25_fields(quete(code, LABELS), FMTS)
+
+    def test_meta(self):
+        with tempfile.TemporaryDirectory() as d:
+            j = k().meta(201, d, quete(CODE, LABELS), FMTS)
+        self.assertEqual((j["V25Episode"], j["V25FloorAreas"][3], j["ClientCustomizationOnly"]), (2, 0x20, True))

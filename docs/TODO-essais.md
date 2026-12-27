@@ -1186,3 +1186,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : une quête du Labo servie en ligne (ex. q431) jouée jusqu'au bout : drapeau de fin et mésètas au guichet.
 - [ ] **Console** : q222 avec une sauvegarde qui a avancé dans l'épisode 2 (drapeau 0x52) ; la quête démarre-t-elle ?
 - [ ] **Console** : q216 et q239 finies à la loyale ; la fin se passe-t-elle sans écran noir ?
+- [x] Agent, Flycast : menu des quêtes servies selon l'épisode de la partie (phase 454, doc 594).
+- [ ] **Console** : partie épisode 1 puis épisode 2 au guichet ; les quêtes du Labo seulement dans la seconde ?

@@ -1,6 +1,6 @@
 """Phase 453 (docs/dc/593) : banc en ligne d'une quête servie par newserv à la V2.5 (tools/dc/quest452.py), à une ou deux consoles.
 
-  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete453.py IMAGE.gdi NOM --quete 421 [--nb 1|2] [--coeurs 12,13] [--sortie DIR]
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete453.py IMAGE.gdi NOM --quete 421 [--nb 1|2] [--arrivee] [--coeurs 12,13] [--sortie DIR]
 
 Le newserv d'essai a les 24 quêtes de quest452 (q9000+n), chacune dans le dossier de sa quête GC. Pour une quête :
 1. A crée la partie (épisode 2, ligne « Ver.2 Episode 2 » ; q124 : épisode 1). B la rejoint (--nb 2).
@@ -10,6 +10,7 @@ Le newserv d'essai a les 24 quêtes de quest452 (q9000+n), chacune dans le dossi
 4. Chaque étage du .dat servi (sauf 0) : toutes les consoles y vont, marchent ; mémoire relevée (sonde370) à chaque étage.
    --avant drapeau52 (phase 455) : drapeau 0x52 (Gal Gryphon vaincu) posé d'abord par la fonction du jeu ; q222 le demande.
 5. Fin comme au doc 540 : registre 255 posé, retour à l'étage 0, guichet ; récompense = mésètas en plus, ou quête finie.
+--arrivee (doc 584, quêtes « Joinable ») : B ne rejoint qu'après la première moitié des étages, quête en cours ; il doit la recevoir.
 Règle mémoire (doc 542) : creux du tas >= 65 536, plus grand bloc >= 32 768, 0 refus. Serveur : 0 « Ignored error ».
 Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai)."""
 import argparse
@@ -205,6 +206,16 @@ def aller(p, f, n=240, essais=3):
     return essais
 
 
+def arriver(b, r):
+    """B rejoint la quête en cours : le serveur la lui envoie à l'arrivée ; introduction passée, comme les autres."""
+    multi.rejoindre(b)
+    enligne.attendre(b, lambda: b.r32(EN_QUETE) and enligne.moi(b), "quête reçue à l'arrivée")
+    b.images(400)
+    tour416.avancer(b, 14, "intro", une_sur=7)
+    r["etapes"]["arrivee"] = bool(b.r32(EN_QUETE))
+    releve(b, "B", "arrivée", r)
+
+
 def releve(p, nom, quoi, r):
     x = S.creux(p)
     r["memoire"].append(dict(quoi=quoi, qui=nom, **x))
@@ -241,6 +252,8 @@ def jouer(o):
                 print("     drapeau 0x52 (avant, après)", r["drapeau52"], flush=True)
                 if not r["drapeau52"][1]:
                     raise Panne("drapeau 0x52 non posé")
+            if o.arrivee:
+                ps = [a]
             for p in ps[1:]:
                 multi.rejoindre(p)
             for p in ps:
@@ -255,7 +268,11 @@ def jouer(o):
                 releve(p, noms[p], "quête commencée", r)
             r["par_etage"] = {}
             scenes = SCENES.get(n, {})
-            for f in [e for e in etages if e not in MEMES.get(n, set())]:
+            suite = [e for e in etages if e not in MEMES.get(n, set())]
+            for i, f in enumerate(suite):
+                if o.arrivee and i == len(suite) // 2:
+                    arriver(b, r)
+                    ps.append(b)
                 x = r["par_etage"][f] = {}
                 if f in scenes:                            # scène : A jusqu'au départ d'office vers l'étage suivant
                     for p in ps:
@@ -294,6 +311,7 @@ def jouer(o):
                 tour416.avancer(p, 8, "retour", une_sur=4)     # textes de fin dits d'office par le script, s'il y en a
             finir(a, srv, r)
             r["r255"] = a.r32(a.r32(REGISTRES) + 4 * 255)
+            r["r255_b"] = b.r32(b.r32(REGISTRES) + 4 * 255) if o.nb == 2 else None
             r["en_quete_fin"] = [p.r32(EN_QUETE) for p in ps]
             r["etapes"]["fin"] = bool(r["drapeaux_fin"] or r["recompense"] or not r["en_quete_fin"][0])
             if n in SANS_FIN:
@@ -320,10 +338,11 @@ def jouer(o):
     r["serveur_ok"] = not any("Ignored" in x or "Error" in x or "Failed" in x for x in r["serveur"])
     r.setdefault("recompense", False)
     r["ok"] = ("panne" not in r and all(r["etapes"].get(k) for k in ("menu", "prise", "etages", "fin")) and r["memoire_ok"]
+               and (not o.arrivee or r["etapes"].get("arrivee"))
                and r["serveur_ok"])
     if o.sortie:
         o.sortie.mkdir(parents=True, exist_ok=True)
-        (o.sortie / f"q{n}-{o.nb}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+        (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
     print(*r["serveur"][:12], sep="\n")
     print("mémoire au pire", r["pire"])
     print("RÉUSSI" if r["ok"] else "RATÉ", f"q{n} ({SERVI + n}), {o.nb} console(s), étages {etages}, récompense {r.get('recompense')}, fin {r['etapes'].get('fin')},",
@@ -337,11 +356,15 @@ def main():
     ap.add_argument("nom")
     ap.add_argument("--quete", type=int, required=True)
     ap.add_argument("--nb", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--arrivee", action="store_true", help="B rejoint la quête en cours")
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--coeurs", default="12,13")
     ap.add_argument("--sortie", type=pathlib.Path)
     ap.add_argument("--avant", choices=("drapeau52",), help="avant le menu : drapeau 0x52 posé par la fonction du jeu (phase 455, q222)")
-    return jouer(ap.parse_args())
+    o = ap.parse_args()
+    if o.arrivee and o.nb != 2:
+        ap.error("--arrivee demande --nb 2")
+    return jouer(o)
 
 
 if __name__ == "__main__":

@@ -12,8 +12,8 @@ Généralise quest416.served (doc 516) à 24 quêtes (doc 590, lot 2) :
   à l'octet (comme quest341), classes vérifiées contre les tables de création du DC.
 
 Sortie : <out>/<dossier GC>/q<9000+n>-dc-<l>.bind et q<9000+n>-dc.datd (non comprimés), q<9000+n>.json. Même dossier que la quête
-GC : même catégorie au menu. JSON : ClientCustomizationOnly (disques d'origine exclus), Joinable faux (mémoire non mesurée en
-arrivée tardive, doc 590 §6), AvailableIf du GC repris. Numéro 9000 + n : celui du GC désigne déjà la version GC (doc 590 §4).
+GC : même catégorie au menu. JSON : ClientCustomizationOnly (disques d'origine exclus), Joinable et AvailableIf du GC
+repris, Joinable seulement pour les quêtes mesurées (JOINABLE, doc 584). Numéro 9000 + n : celui du GC désigne déjà la version GC (doc 590 §4).
 
 Données du disque et fichiers de quête : jamais dans un dépôt. --out est refusé dans ce dépôt, dans pso-v2-decomp, et dans
 tout dossier suivi par git.
@@ -53,6 +53,9 @@ LANGS = {219: "e"}                                        # q219 : « Wrap an it
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
 EP2_CHAIN = None                                          # quest450.Ep2, si --gc-files, --map et --work (main)
 META = {"ClientCustomizationOnly": True, "Joinable": False}
+# Joignables au GC et mesurées en arrivée tardive (phase 378, doc 584). q437 l'est au GC, pas ici : à quatre, étage 11, une arrivée ne
+# laisse que 52 000 octets libres, règle 65 536 (décision de l'utilisateur). Une quête nouvelle n'entre ici qu'après mesure.
+JOINABLE = {421, 422, 423, 425, 426, 428, 430, 431, 432, 433, 434, 435, 436, 438}
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
 DAT_DIRS = ("/PSO/EP2/", "/PSO/")
 
@@ -191,7 +194,7 @@ def v25_fields(bin_, fmts):
 
 
 def meta(n, quests, bin_=None, fmts=None):
-    """JSON servi : META, l'AvailableIf du GC s'il en a un ; avec le script servi, épisode et zones GC des étages (phase 454)."""
+    """JSON servi : META, le Joinable du GC pour les quêtes mesurées (JOINABLE), l'AvailableIf du GC s'il en a un ; avec le script servi, épisode et zones GC des étages (phase 454)."""
     folder, _nm = LIST[n]
     out = dict(META)
     if bin_ is not None:
@@ -202,6 +205,7 @@ def meta(n, quests, bin_=None, fmts=None):
     p = pathlib.Path(quests) / folder / f"q{n:03}.json"
     if p.is_file():
         gc = json.loads(re.sub(r",(\s*[}\]])", r"\1", re.sub(r"//[^\n]*", "", p.read_text())))     # virgules finales (newserv)
+        out["Joinable"] = gc.get("Joinable") is True and n in JOINABLE
         if "AvailableIf" in gc:
             out["AvailableIf"] = gc["AvailableIf"]
     return out

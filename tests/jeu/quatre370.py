@@ -39,6 +39,7 @@ C.DRAPEAUX.setdefault("FOmar", 0x85)
 TAMPON_KO, TAMPON_MOTS = 0, (0x8C09CE88, 0x8C09CEDC, 0x8C09CF24, 0x8C09CF7C)
 CODE_TA = None                                             # (code, entrée) de la sonde du TA avec --ta
 CREUX, BLOC = 0x10000, 0x8000                              # règle du doc 542
+BLOC_PERMIS = (11, 21)                                     # Fonds marins à quatre : bloc plus petit accepté, sans refus (doc 542 §5)
 
 
 def preparer(p, classe, atp):
@@ -293,10 +294,11 @@ def jouer(o):
     pire = dict(refus=sum(x["refus"] for x in k.memoire), tas=min((x["tas"] for x in m), default=None), bloc=min((x["bloc"] for x in m), default=None),
                 tampon=max((x["tampon"] for x in k.memoire), default=None))
     print("mémoire au pire", pire)
+    permis = o.nb == 4 and (o.etage, r.get("carte")) == BLOC_PERMIS
     ok = ("panne" not in r and not any(x["ecarts"] for x in k.pas) and len(set(map(tuple, r["fin"]))) == 1
           and not any(x[1] != hex(T.NID) for x in r["restants"]) and not any("Ignored" in x or "Error" in x for x in r["serveur"])
           and (not o.ta or k.ta and max(x["pire"] for x in k.ta)[0] <= (0.961 if o.etage == 7 else 0.9))
-          and not pire["refus"] and pire["tas"] >= CREUX and pire["bloc"] >= BLOC and pire["tampon"] < (o.tampon << 10 or S.TAILLE_TAMPON))
+          and not pire["refus"] and pire["tas"] >= CREUX and (pire["bloc"] >= BLOC or permis) and pire["tampon"] < (o.tampon << 10 or S.TAILLE_TAMPON))
     print("RÉUSSI" if ok else "RATÉ", f"étage {o.etage}, {o.nb} consoles, chef : {o.chef},", len(k.pas), "comparaisons,", r.get("fin"))
     return not ok
 

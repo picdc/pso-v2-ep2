@@ -8,7 +8,7 @@ import tempfile
 ICI = pathlib.Path(__file__).resolve().parent
 CODE, ETAT, JOURNAL = 0x8C003000, 0x8C003800, 0x8C003900
 OBJETS, MALLOC, TABLE = 0x8C122AC8, 0x8C379C6A, 0x8C379CC4  # THeap_heap_alloc, syMalloc d'origine, sa table
-TAMPON, TAILLE_TAMPON = 0x8C47F724, 0xE000                  # octets rejoués après le dernier chargement ; 56 Ko
+TAMPON, TAILLE_TAMPON = 0x8C47F724, 0xA000                  # octets rejoués après le dernier chargement ; 40 Ko (phase 372)
 VIDE = struct.pack("<8I", 0, 0, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF, 0, 0) * 2 + bytes(0x40)
 
 

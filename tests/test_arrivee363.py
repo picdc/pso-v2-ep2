@@ -70,9 +70,9 @@ class Arrivee(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<4H", b, 0x8C02F1DA - BASE), (0x6493, 0xD026, 0x400B, 0x7404))
 
     def test_tampon_de_chargement(self):
-        """Paquets gardés pendant un chargement : 56 Ko, rien au-delà ; ce qui ne tient pas est laissé, le reste est rejoué dans l'ordre."""
+        """Paquets gardés pendant un chargement : 40 Ko (phase 372), rien au-delà ; ce qui ne tient pas est laissé, le reste est rejoué dans l'ordre."""
         init, start, record, replay, handle, buf = 0x8C09CE50, 0x8C09CEAC, 0x8C09CEE8, 0x8C09CF30, 0x8C02D368, 0x8C47F720
-        size, order = 0xE000, [NEW, handle]
+        size, order = 0xA000, [NEW, handle]
         m = Machine(image(True), {NEW: (OUT, False), handle: (0, True)})
         s = Script().fill(OUT, 0x5A, size + GUARD).call(init, keep=False).dump(OUT, size + GUARD).call(start, keep=False)
         n = size // 0x700 + 3                                                 # trois paquets de trop
@@ -81,7 +81,7 @@ class Arrivee(unittest.TestCase):
         s.dump(OUT, size + GUARD).dump(buf + 4, 4).call(replay, keep=False).dump(LOG, 0x800)
         zero, full, used, log = m.run(s)
         self.assertEqual(zero, bytes(size) + b"\x5A" * GUARD)
-        self.assertEqual((full[size:], used), (b"\x5A" * GUARD, size))
+        self.assertEqual((full[size:], used), (b"\x5A" * GUARD, size // 0x700 * 0x700))
         log = [(order[x[0]], *x[1:]) for x in log_entries(log)]
         self.assertEqual(log[0][:2], (NEW, size))
         self.assertEqual([x[5] >> 8 & 0xFF for x in log[1:]], list(range(size // 0x700)))

@@ -94,6 +94,10 @@ En Ko. « Creux » et « bloc » : tas libre et plus grand bloc libre au plus ba
 2. **creux du tas ≥ 64 Ko** au banc ;
 3. **plus grand bloc ≥ 32 Ko** au banc.
 
+**Exception connue** (décision de l'utilisateur, 2026-12-27, transmise par la coordination) : Fonds marins, étage 11, carte 21, **à quatre joueurs en ligne**. Le plus
+grand bloc peut y passer sous 32 768 octets, tant que rien n'est refusé. Mesuré : 26 272 au plus bas, 0 refus (docs [568](568-ep2-a-quatre.md) et
+[577](577-tampon-40-ko.md)). Les points 1 et 2 valent toujours.
+
 Pourquoi 64 Ko : ce qui peut s'ajouter au creux est la plus grosse demande vue (28 Ko) et les modèles des armes de quatre joueurs (7,5 Ko au plus chacun, soit
 30 Ko). Total : 58 Ko, arrondi à 64. Pourquoi 32 Ko : la plus grosse demande, arrondie.
 
@@ -105,7 +109,7 @@ passent, et les trois quêtes sans correctif sont refusées. Un plancher de 96 K
 Le banc du §3 joue hors ligne. En ligne, deux choses s'ajoutent. Détail : doc [561](561-fonds-marins-libre-a-deux.md).
 
 1. **Le tampon des paquets** (`demo_record_buffer`, 8C09CE50) : hors ligne, la phase 197 ne le réserve plus. En ligne, il est réservé tout le temps : il garde les
-   paquets reçus pendant un chargement. 128 Ko à l'origine, 56 Ko depuis la phase 363. **À retirer des creux du §4** pour estimer un étage en ligne.
+   paquets reçus pendant un chargement. 128 Ko à l'origine, 56 Ko depuis la phase 363, 40 Ko depuis la phase 372 (doc [577](577-tampon-40-ko.md)). **À retirer des creux du §4** pour estimer un étage en ligne.
 2. **L'arrivée d'un joueur** : la console qui mène la partie envoie son état. Elle réserve jusqu'à 61 Ko de plus (93 Ko avant la phase 363), pendant que le modèle
    de l'arrivant se charge.
 
@@ -115,5 +119,5 @@ La règle du §5 vaut donc aussi en ligne, mesurée à l'arrivée d'un joueur, s
 
 - **q494, Jungle Est** : 103 Ko hors ligne, donc environ 47 Ko en ligne. C'est un calcul, pas une mesure. Sous la règle ;
 - les autres quêtes jouées en ligne par plusieurs humains ;
-- trois et quatre joueurs : zones mesurées (doc [568](568-ep2-a-quatre.md) §5 ; la carte 21 passe sous la règle à quatre) et boss (doc [569](569-boss-a-quatre.md), dans la règle). Le remplissage du tampon compte aussi : Un paquet qui n'y tient pas est perdu, et la partie
+- trois et quatre joueurs : zones mesurées (doc [568](568-ep2-a-quatre.md) §5 ; carte 21 à quatre : creux dans la règle depuis la phase 372, bloc en exception, §5) et boss (doc [569](569-boss-a-quatre.md), dans la règle). Le remplissage du tampon compte aussi : Un paquet qui n'y tient pas est perdu, et la partie
   se désynchronise.

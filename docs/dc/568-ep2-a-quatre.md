@@ -73,7 +73,7 @@ Un ou deux monstres blessés, de 3 à 184 points d'écart, juste après une arri
 | 2 | 80 928 | 28 672 | 18 036 |
 
 Le creux revient dans la règle, avec 15 200 octets de marge. **Le plus grand bloc reste dessous** : la mémoire est morcelée, et le tampon n'y change rien. 0 refus dans
-les six passages. Décision à prendre : garder 56 Ko, ou passer à 40 Ko pour le creux seul.
+les six passages. **Suite** : 40 Ko depuis la phase 372, et le bloc accepté pour ce cas (doc [577](577-tampon-40-ko.md)).
 
 ## 6. Volume du TA
 

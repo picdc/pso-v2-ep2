@@ -2169,3 +2169,9 @@ Doc : `docs/dc/568-ep2-a-quatre.md`. Bancs : `quatre370.py`, `dubwitch370.py`, `
 Doc : `docs/dc/569-boss-a-quatre.md`. Banc : `boss371.py`. Aucun changement du jeu.
 - Les quatre boss vaincus : B, C et D arrivent en plein combat, le chef s'éteint, mêmes suites d'actions partout. Un passage par boss.
 - Creux le plus bas : 263 552 octets (Olga Flow). Dans la règle.
+
+## Phase 372 — Tampon des paquets à 40 Ko (2026-12-27)
+
+Doc : `docs/dc/577-tampon-40-ko.md`. Quatre mots du jeu ; extension, serveur et cartes inchangés.
+- Carte 21 à quatre : creux de 80 832 octets au moins (62 464 avant), 0 refus. À deux : 88 064.
+- Plus grand bloc à quatre : 28 384. Exception acceptée par l'utilisateur, pour cette carte à quatre seulement.

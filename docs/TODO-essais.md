@@ -1165,3 +1165,12 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : Jungle Est vidée à deux et à quatre, mémoire dans la règle.
 - [ ] La quête jouée en entier à plusieurs : minuterie, points, récompense, fin ; un joueur qui quitte en route.
+
+## Boss à quatre, restes (phase 374, doc 580)
+
+- [x] Agent, Flycast : joueur ou chef tué puis revenu, arrivées en forme 2 d'Olga Flow, volume du TA.
+- [ ] **Consoles** : mourir chez un boss à plusieurs, rentrer en ville, revenir ; le combat reprend-il au bon point ?
+
+## Merikle et Mericus (phase 376, doc 581)
+
+- [x] Agent : trois espèces d'accord entre le jeu et le serveur, client GameCube et V2.5.

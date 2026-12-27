@@ -2189,3 +2189,15 @@ Doc : `docs/dc/590-quetes-gc-en-ligne-etude.md`. Outil : `quest450.py` (inventai
   10 avec un opcode neuf, 14 bloquées (défi Ep2, GBA, emballage, carte).
 - En ligne aujourd'hui : 70. Premier gain : servir les 23 quêtes de l'image et q124, après la fusion des branches Ep2 de newserv.
 - Sept lots proposés, avec leurs critères.
+
+## Phase 374 — Boss à quatre : restes (2026-12-27)
+
+Doc : `docs/dc/580-boss-a-quatre-restes.md`. Banc : `boss371.py --forme 2 --meurt C|A --ta`. Aucun changement du jeu.
+- Un joueur, puis le chef, tué, ranimé, tué encore, rentré en ville, revenu ; arrivées pendant la forme 2 d'Olga Flow ; TA à quatre dans les arènes.
+- 0 refus de mémoire, TA de 0,847 au plus. Mêmes actions sur toutes les consoles, sauf une manquée une fois par B chez Olga Flow, non revue au passage suivant.
+
+## Phases 375 et 376 — Merikle et Mericus (2026-12-27)
+
+Doc : `docs/dc/581-merikle-mericus-tirage.md`. Le jeu ne change pas : l'erreur était dans newserv, qui inversait les deux espèces tirées au sort.
+- newserv, branches locales : `phase376-mericarand` (182274856) et `phase376-ep2-maps` (da66c6c6e). Pas poussé.
+- Vérifié sur un vrai client GameCube en ligne (Dolphin) et sur la V2.5 à deux : les trois espèces concordent.

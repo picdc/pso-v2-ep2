@@ -1,6 +1,6 @@
 """Phase 373 (docs/dc/578) : la quête q494 « MAXIMUM ATTACK 2 Ver2 » en ligne, à deux ou quatre consoles ; mémoire à la Jungle Est.
 
-  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete373.py IMAGE.gdi NOM [--nb 2] [--etage 7] [--atp 3000] [--classes …] [--coeurs 4,5,6,7]
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete373.py IMAGE.gdi NOM [--nb 2] [--graine 1031] [--etage 7] [--atp 3000] [--classes …] [--coeurs 4,5,6,7]
 
 Le newserv d'essai a la quête 9494, seule de la catégorie de la Tour (dernière du menu) : fichiers faits par quest416.served, hors du
 dépôt. Toute l'équipe est au Labo : on ne rejoint pas une partie dont la quête est commencée. A la prend au guichet. Puis A passe à
@@ -9,7 +9,9 @@ import argparse
 import contextlib
 import json
 import pathlib
+import re
 import sys
+import threading
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 
@@ -29,6 +31,8 @@ from pilote import Panne, Partie  # noqa: E402
 from quete390 import EN_QUETE  # noqa: E402
 from version import journal  # noqa: E402
 
+TIRAGE = 0x128E, 0x128F, 0x1293                            # étage 7 : Mericarol à l'espèce tirée au sort (doc 581)
+VARIANTE, ESPECES = 0x430, ("MERICAROL", "MERIKLE", "MERICUS")
 TOUCHES = "A,A,UP,A,A,A,A"                                 # guichet du Labo : dernière catégorie, première quête, départ
 
 
@@ -50,8 +54,24 @@ def prendre(k, a, autres, t):
     k.releves("quête commencée")
 
 
+def suivre_variantes(k, vu):
+    """Note la variante des Mericarol au tirage, sur chaque console, dès qu'ils sortent."""
+    releve = D.releve
+
+    def lire(p):
+        r = releve(p)
+        if threading.current_thread() is threading.main_thread() and any(i in r["vivants"] and i not in vu for i in TIRAGE):
+            for q in k.ps:                                 # les autres fils attendent : une seule lecture par console
+                for i, v in (r if q is p else releve(q))["vivants"].items():
+                    if i in TIRAGE:
+                        vu.setdefault(i, {})[k.noms[q]] = q.r32(v["o"] + VARIANTE)
+            print("     variantes", {hex(i): v for i, v in vu.items()}, flush=True)
+        return r
+    D.releve = lire
+
+
 def jouer(o):
-    c, k, r = o.coeurs.split(","), Q.Banc(o.etage, o.atp), dict(etage=o.etage, nb=o.nb, atp=o.atp, classes=o.classes)
+    c, k, r = o.coeurs.split(","), Q.Banc(o.etage, o.atp), dict(etage=o.etage, nb=o.nb, atp=o.atp, classes=o.classes, variantes={})
     classes, k.nb = o.classes.split(","), o.nb
     with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
         b = pile.enter_context(Partie(o.gdi, o.nom + "-b", None, c[1], serveur=True, console=1))
@@ -60,7 +80,14 @@ def jouer(o):
         k.noms = dict(zip([a, *autres], "ABCD"))
         try:
             Q.preparer(a, classes[0], o.atp)
+            if o.graine:                                   # refusé en partie, et sans client : quand A est au comptoir du salon
+                comptoir = enligne.au_comptoir
+                enligne.au_comptoir = lambda p: (comptoir(p), b.ordre(f"cc $rand {o.graine}"))
             creer_ep2(a)
+            if o.graine:
+                enligne.au_comptoir = comptoir
+                if not journal(b, f"random seed {int(o.graine, 16):08X} from client override"):      # une commande refusée ne se voit qu'au journal
+                    raise Panne("graine refusée par le serveur")
             for i, p in enumerate(autres, 1):
                 Q.preparer(p, classes[i], o.atp)
                 multi.rejoindre(p)
@@ -80,6 +107,7 @@ def jouer(o):
                     break
                 points.remove(x)
             print("     vague de", len(v), flush=True)
+            suivre_variantes(k, r["variantes"])
             for i, p in enumerate(autres, 1):
                 n = k.noms[p]
                 with k.combat(f"{n} vient sur l'étage"):
@@ -113,13 +141,18 @@ def jouer(o):
                             piege.memoire(p, p.d / "memoire.bin")
         r["pas"], r["memoire"] = k.pas, k.memoire
         r["serveur"] = journal(b, r"Error (processing|in client)|Ignored error|not updated|Cannot load Episode 2|do not match|does not match")[:60]
+        r["especes"] = {int(i, 16) + 0x1000: e for i, e in re.findall(r"target E-(\w+), type (\w+)", (b.d / "serveur/newserv.log").read_text(errors="replace"))}
         (b.d / "resultat.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
     print(*r["serveur"][:12], sep="\n")
     m = [x for x in k.memoire if x["tas"] is not None]
     pire = dict(refus=sum(x["refus"] for x in k.memoire), tas=min((x["tas"] for x in m), default=0), bloc=min((x["bloc"] for x in m), default=0),
                 tampon=max((x["tampon"] for x in k.memoire), default=0))
     print("mémoire au pire", pire)
-    ok = ("panne" not in r and not any(x["ecarts"] for x in k.pas) and len(set(map(tuple, r["fin"]))) == 1
+    for i, v in r["variantes"].items():
+        print("tirage", hex(i), v, "serveur", r["especes"].get(i))
+    accord = o.etage != 7 or (len(r["variantes"]) == len(TIRAGE) and all(
+        len(v) == o.nb and len(set(v.values())) == 1 and ESPECES[v["A"]] == r["especes"].get(i) for i, v in r["variantes"].items()))
+    ok = (accord and not any("rt_index" in x for x in r["serveur"]) and "panne" not in r and not any(x["ecarts"] for x in k.pas) and len(set(map(tuple, r["fin"]))) == 1
           and not any(x[1] != hex(T.NID) for x in r["restants"]) and all(r["en_quete"])
           and not any("Ignored" in x or "Error" in x for x in r["serveur"])
           and not pire["refus"] and pire["tas"] >= Q.CREUX and pire["bloc"] >= Q.BLOC and pire["tampon"] < S.TAILLE_TAMPON)
@@ -135,6 +168,7 @@ def main():
     ap.add_argument("--etage", type=int, default=7)
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--classes", default="RAcaseal,FOnewm,RAcaseal,FOmar")
+    ap.add_argument("--graine", help="graine de la partie, en hexadécimal : 1031 donne les trois espèces")
     ap.add_argument("--coeurs", default="4,5,6,7")
     return jouer(ap.parse_args())
 

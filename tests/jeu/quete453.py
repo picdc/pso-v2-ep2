@@ -1,0 +1,301 @@
+"""Phase 453 (docs/dc/593) : banc en ligne d'une quête servie par newserv à la V2.5 (tools/dc/quest452.py), à une ou deux consoles.
+
+  PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete453.py IMAGE.gdi NOM --quete 421 [--nb 1|2] [--coeurs 12,13] [--sortie DIR]
+
+Le newserv d'essai a les 24 quêtes de quest452 (q9000+n), chacune dans le dossier de sa quête GC. Pour une quête :
+1. A crée la partie (épisode 2, ligne « Ver.2 Episode 2 » ; q124 : épisode 1). B la rejoint (--nb 2).
+2. Menu : au guichet, A jusqu'à la liste des catégories (A2 envoyé par le serveur, lu dans son journal) ; la catégorie du dossier
+   est choisie à son rang, puis la quête 9000+n à son rang dans la liste suivante. Visible = présente dans la liste envoyée.
+3. Prise : départ de la quête sur toutes les consoles, introduction passée.
+4. Chaque étage du .dat servi (sauf 0) : toutes les consoles y vont, marchent ; mémoire relevée (sonde370) à chaque étage.
+5. Fin comme au doc 540 : registre 255 posé, retour à l'étage 0, guichet ; récompense = mésètas en plus, ou quête finie.
+Règle mémoire (doc 542) : creux du tas >= 65 536, plus grand bloc >= 32 768, 0 refus. Serveur : 0 « Ignored error ».
+Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai)."""
+import argparse
+import contextlib
+import json
+import pathlib
+import re
+import struct
+import sys
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+
+ICI = pathlib.Path(__file__).resolve().parent
+REPO = ICI.parents[1]
+sys.path[:0] = [str(ICI), str(REPO / "tools")]
+import banc_gc_dc as B  # noqa: E402
+import enligne  # noqa: E402
+import multi  # noqa: E402
+import piege  # noqa: E402
+import quatre370 as Q  # noqa: E402
+import sonde370 as S  # noqa: E402
+import tour390 as T  # noqa: E402
+import tour416  # noqa: E402
+import tours348  # noqa: E402
+from ep2_enligne import creer_ep2  # noqa: E402
+from pilote import Panne, Partie  # noqa: E402
+from quete390 import EN_QUETE, entites, nom  # noqa: E402
+from quetes_v25 import envois, liste  # noqa: E402
+from version import journal  # noqa: E402
+
+SERVI = 9000
+REGISTRES = tour416.REGISTRES
+MESETA = 0xC20                                             # TObjPlayer.meseta (butin438)
+VARIANTE = 0x8C45C908                                      # variante de l'étage chargé (quete341)
+EP1 = {124}
+LIBRE = {124}                                              # AvailableIf du GC (événement 3) : compte sans conditions de quête
+ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
+
+
+def quests():
+    """{numéro GC: (dossier, catégorie au menu, étages)} : liste de quest452, catégories de config.example.json, étages du .dat."""
+    sys.path.insert(0, str(REPO / "tools" / "dc"))
+    import quest452 as K
+    import pilote
+    cfg = (pilote.NEWSERV / "newserv/system/config.example.json").read_text()
+    noms = dict(re.findall(r'\[0x[0-9a-fA-F]+, "([^"]+)", "([^"]+)"', cfg))
+    out = {}
+    for n, (d, _nm) in K.LIST.items():
+        dat = (pilote.NEWSERV / f"newserv/system/quests/{d}/q{SERVI + n}-dc.datd").read_bytes()
+        out[n] = (d, noms[d], sorted({f for _k, f, _b in K.zone144.parse_dat(dat)} - {0}))
+    return out
+
+
+def nouveaux(srv, deja, cmd):
+    return liste(envois(srv, deja), cmd)
+
+
+def menu(a, srv, n, cat, r):
+    """Guichet de A : catégorie, puis quête, chacune à son rang dans la liste envoyée par le serveur."""
+    g = tour416.cherche(a, "Cloakroom")
+    r["guichet"] = list(struct.unpack("<3f", a.lire(g + tour416.POS, 12)))
+    tour416.devant(a, g)
+    a.photo("g0")
+    deja = len(envois(srv))
+    for k in range(10):                                    # bienvenue, « Quests »… jusqu'à la liste des catégories
+        a.bouton("A", apres=90)
+        cats = nouveaux(srv, deja, 0xA2)
+        if cats:
+            break
+    else:
+        raise Panne("guichet : aucune liste de catégories")
+    a.images(60)
+    a.photo("g1-texte")
+    a.bouton("A", apres=120)                               # la liste arrive avec le texte « We can assist… » : un appui de plus
+    a.photo("g1-categories")
+    r["categories"] = [x[1] for x in cats.values()]
+    ids = [i for i, (_m, nm) in cats.items() if nm == cat]
+    if not ids:
+        raise Panne(f"catégorie « {cat} » absente : {r['categories']}")
+    rang = list(cats).index(ids[0])
+    for _ in range(rang):
+        a.bouton("DOWN", apres=20)
+    deja = len(envois(srv))
+    a.bouton("A", apres=120)
+    for _ in range(10):
+        qs = nouveaux(srv, deja, 0xA2)
+        if qs:
+            break
+        a.images(60)
+    else:
+        raise Panne(f"catégorie « {cat} » : aucune liste de quêtes")
+    a.images(90)
+    a.photo("g2-quetes")
+    r["liste"] = {i: x[1] for i, x in qs.items()}
+    r["visible"] = SERVI + n in qs
+    if not r["visible"]:
+        raise Panne(f"q{SERVI + n} absente de « {cat} » : {r['liste']}")
+    for _ in range(list(qs).index(SERVI + n)):
+        a.bouton("DOWN", apres=20)
+    a.images(30)
+    a.photo("g3-choix")
+
+
+def meseta(a):
+    j = enligne.moi(a)
+    return a.r32(j + MESETA) if j else None
+
+
+def finir(a, srv, r):
+    """Après le registre 255 et le retour à l'étage 0 : chaque guichet « Cloakroom », le plus proche de celui du menu d'abord, A jusqu'à
+    une récompense (mésètas en plus), un drapeau de quête posé (journal du serveur) ou la fin de la quête ; B pour sortir sinon."""
+    a.w32(enligne.moi(a) + MESETA, 1000)                   # fiche au plafond (999 999) : la récompense ne se verrait pas
+    r["meseta_avant"] = 1000
+    deja = len(journal(srv, r"Setting quest flag"))
+    gs = sorted((o for o in entites(a) if "Cloakroom" in nom(a, o)),
+                key=lambda o: sum((x - y) ** 2 for x, y in zip(struct.unpack("<3f", a.lire(o + tour416.POS, 12)), r["guichet"])))
+    r["essais_fin"], r["recompense"], r["drapeaux_fin"] = [], False, []
+    for i, g in enumerate(gs[:3]):
+        tour416.devant(a, g)
+        for k in range(14):
+            a.bouton("A", apres=80)
+            if k % 4 == 0:
+                a.photo(f"fin{i}-{k:02}")
+            m = meseta(a)
+            if not a.r32(EN_QUETE) or (m or 0) > 1000:
+                break
+        a.images(300)
+        r["meseta_apres"] = meseta(a)
+        r["drapeaux_fin"] = [x.split(" - ")[-1] for x in journal(srv, r"Setting quest flag")[deja:]]
+        r["recompense"] = (r["meseta_apres"] or 0) > 1000
+        r["essais_fin"].append(dict(guichet=i, pos=[round(v) for v in struct.unpack("<3f", a.lire(g + tour416.POS, 12))], meseta=r["meseta_apres"], en_quete=a.r32(EN_QUETE), drapeaux=len(r["drapeaux_fin"])))
+        print("     fin", r["essais_fin"][-1], flush=True)
+        if r["recompense"] or r["drapeaux_fin"] or not a.r32(EN_QUETE):
+            return
+        for _ in range(5):
+            a.bouton("B", apres=40)
+
+
+def prendre(a, ps, t):
+    """A sur la quête choisie : A jusqu'au départ, sur toutes les consoles ; introduction passée."""
+    for k in range(12):
+        a.bouton("A", apres=90)
+        if k < 4:
+            a.photo(f"g4-offre-{k}")
+        if a.r32(EN_QUETE):
+            break
+    list(t.map(lambda p: enligne.attendre(p, lambda: p.r32(EN_QUETE) and enligne.moi(p), "départ de la quête"), ps))
+    list(t.map(lambda p: p.images(400), ps))
+    list(t.map(lambda p: tour416.avancer(p, 14, "intro", une_sur=7), ps))
+    if not all(p.r32(EN_QUETE) for p in ps):
+        raise Panne("pas en quête")
+
+
+def marche(p, n=6):
+    """Avance et tourne, PV tenus ; rend le plus d'ennemis vus."""
+    ennemis = 0
+    for _ in range(n):
+        j = enligne.moi(p)
+        p.lua(f"""local m=flycast.memory; return function(k) m.write16({j + B.DC['pv']}, 999)
+          flycast.input.setAxis(1, 2, k < 150 and -32000 or 0); flycast.input.setAxis(1, 1, k >= 100 and k < 130 and 32000 or 0)
+          return k >= 160 end""", 60)
+        ennemis = max(ennemis, p.r32(T.DC_ENNEMIS))
+    return ennemis
+
+
+def aller(p, f, n=240, essais=3):
+    """enligne.aller ; si l'étage ne vient pas (dialogue du script encore ouvert, choix), A une vingtaine de fois et on redemande."""
+    for k in range(essais):
+        try:
+            enligne.aller(p, f, n)
+            return k
+        except Panne:
+            if k == essais - 1:
+                raise
+            p.photo(f"bloque-{f:02}-{k}")
+            tour416.avancer(p, 20, f"bloque-{f:02}-{k}", 60, 10)
+    return essais
+
+
+def releve(p, nom, quoi, r):
+    x = S.creux(p)
+    r["memoire"].append(dict(quoi=quoi, qui=nom, **x))
+    print("     mémoire", r["memoire"][-1], flush=True)
+
+
+def jouer(o):
+    c = o.coeurs.split(",")
+    n = o.quete
+    dossier, cat, etages = quests()[n]
+    r = dict(quete=n, servie=SERVI + n, nb=o.nb, dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
+    with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
+        srv = a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True, console=1))
+        ps, noms = [a], {a: "A"}
+        if o.nb == 2:
+            b = pile.enter_context(Partie(o.gdi, o.nom + "-b", None, c[1 % len(c)], chez=a, console=2))
+            ps.append(b)
+            noms[b] = "B"
+        try:
+            for p in ps:
+                Q.preparer(p, "RAcaseal" if p is a else "FOnewm", o.atp)
+            if n in LIBRE:
+                lu = lambda: re.search(r"Login: Account:([0-9A-F]{8})", (a.d / "serveur/newserv.log").read_text(errors="replace"))  # noqa: E731
+                enligne.attendre(a, lu, "compte au journal du serveur")
+                compte = lu()[1]
+                a.ordre(f"update-account {compte} flags=DISABLE_QUEST_REQUIREMENTS")
+                r["compte_sans_conditions"] = True
+            (enligne.creer_partie if n in EP1 else creer_ep2)(a)
+            for p in ps[1:]:
+                multi.rejoindre(p)
+            for p in ps:
+                releve(p, noms[p], "partie", r)
+            for p in ps[1:]:
+                tours348.au_guichet(a, p)
+            menu(a, srv, n, cat, r)
+            r["etapes"]["menu"] = True
+            prendre(a, ps, t)
+            r["etapes"]["prise"] = True
+            for p in ps:
+                releve(p, noms[p], "quête commencée", r)
+            r["par_etage"] = {}
+            for f in etages:
+                x = r["par_etage"][f] = {}
+                for p in ps:
+                    rep = aller(p, f)
+                    x[noms[p]] = dict(reprises=rep, etage=p.r32(enligne.ETAGE), variante=p.r32(VARIANTE), objets=p.r32(T.DC_OBJETS),
+                                      ennemis=p.r32(T.DC_ENNEMIS), en_quete=p.r32(EN_QUETE))
+                    p.photo(f"etage{f:02}")
+                for p in ps:
+                    x[noms[p]]["ennemis_vus"] = marche(p)
+                for p in ps:
+                    releve(p, noms[p], f"étage {f}", r)
+                print("     étage", f, x, flush=True)
+            r["etapes"]["etages"] = all(v["etage"] == f for f, x in r["par_etage"].items() for v in x.values())
+            for p in ps:                                   # doc 540 : quête réussie, retour, guichet
+                p.w32(p.r32(REGISTRES) + 4 * 255, 1)
+            for p in ps:
+                aller(p, 0, 600)
+            r["pnj_fin"] = sorted({nom(a, o) for o in entites(a) if "Npc" in nom(a, o) or "Cloak" in nom(a, o)})
+            for p in ps:
+                tour416.avancer(p, 8, "retour", une_sur=4)     # textes de fin dits d'office par le script, s'il y en a
+            finir(a, srv, r)
+            r["r255"] = a.r32(a.r32(REGISTRES) + 4 * 255)
+            r["en_quete_fin"] = [p.r32(EN_QUETE) for p in ps]
+            r["etapes"]["fin"] = bool(r["drapeaux_fin"] or r["recompense"] or not r["en_quete_fin"][0])
+            for p in ps:
+                releve(p, noms[p], "fin", r)
+            a.photo("fin")
+        except Exception as x:  # noqa: BLE001 — l'état des consoles est utile
+            r["panne"] = repr(x)
+            print("PANNE", repr(x), traceback.format_exc()[-900:], flush=True)
+            for p in ps:
+                if p.p.poll() is None and p.x.poll() is None:
+                    with contextlib.suppress(Exception):
+                        p.photo("panne")
+                        if (piege.lu(p) or {}).get("spc", "ffffffff") != "ffffffff":
+                            r.setdefault("exceptions", {})[noms[p]] = piege.lu(p)
+        r["serveur"] = journal(srv, ERREURS)[:60]
+        r["dossier_partie"] = srv.d.name
+    m = [x for x in r["memoire"] if x["tas"] is not None]
+    r["pire"] = dict(refus=sum(x["refus"] for x in r["memoire"]), tas=min((x["tas"] for x in m), default=0),
+                     bloc=min((x["bloc"] for x in m), default=0))
+    r["memoire_ok"] = not r["pire"]["refus"] and r["pire"]["tas"] >= Q.CREUX and r["pire"]["bloc"] >= Q.BLOC
+    r["serveur_ok"] = not any("Ignored" in x or "Error" in x or "Failed" in x for x in r["serveur"])
+    r.setdefault("recompense", False)
+    r["ok"] = ("panne" not in r and all(r["etapes"].get(k) for k in ("menu", "prise", "etages", "fin")) and r["memoire_ok"]
+               and r["serveur_ok"])
+    if o.sortie:
+        o.sortie.mkdir(parents=True, exist_ok=True)
+        (o.sortie / f"q{n}-{o.nb}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+    print(*r["serveur"][:12], sep="\n")
+    print("mémoire au pire", r["pire"])
+    print("RÉUSSI" if r["ok"] else "RATÉ", f"q{n} ({SERVI + n}), {o.nb} console(s), étages {etages}, récompense {r.get('recompense')}, fin {r['etapes'].get('fin')},",
+          r.get("panne", ""))
+    return 0 if r["ok"] else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("gdi")
+    ap.add_argument("nom")
+    ap.add_argument("--quete", type=int, required=True)
+    ap.add_argument("--nb", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--atp", type=int, default=3000)
+    ap.add_argument("--coeurs", default="12,13")
+    ap.add_argument("--sortie", type=pathlib.Path)
+    return jouer(ap.parse_args())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

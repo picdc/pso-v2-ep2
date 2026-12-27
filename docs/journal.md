@@ -2181,3 +2181,11 @@ Doc : `docs/dc/577-tampon-40-ko.md`. Quatre mots du jeu ; extension, serveur et 
 Doc : `docs/dc/578-q494-en-ligne.md`. Banc : `quete373.py`. Aucun changement du jeu.
 - À deux et à quatre : étage vidé, 0 écart, 0 refus, creux de 152 896 octets au moins. Dans la règle ; les 47 Ko estimés étaient faux.
 - Un Merikle ou un Mericus tiré au sort peut différer entre le jeu et le serveur : le butin suit le type du serveur. Non corrigé.
+
+## Phase 450 — Les quêtes GC en ligne pour la V2.5 : étude (2026-12-27)
+
+Doc : `docs/dc/590-quetes-gc-en-ligne-etude.md`. Outil : `quest450.py` (inventaire). Aucun changement du jeu ni du serveur.
+- 140 quêtes GC passées par nos outils : 67 déjà au DC, 26 déjà faites (23 hors ligne seulement), 1 telle quelle, 22 avec un manque de l'outil,
+  10 avec un opcode neuf, 14 bloquées (défi Ep2, GBA, emballage, carte).
+- En ligne aujourd'hui : 70. Premier gain : servir les 23 quêtes de l'image et q124, après la fusion des branches Ep2 de newserv.
+- Sept lots proposés, avec leurs critères.

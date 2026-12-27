@@ -201,8 +201,18 @@ au-dessus de 87,5. Un monstre peut partager sa ligne avec d'autres. Deux autres 
   serveur, à chaque pas. Il faut un newserv qui ouvre l'épisode 2 à plusieurs (branche `phase451-reunion`) avec le commit de la 462 en plus.
 - **`gc`** : `ITEMRT.AFS` identique à l'octet à celui de l'image de la phase 443. En jeu, un seul rare par monstre, au taux du GC, chez le client
   et au serveur.
-- **Mémoire** : extension +384 octets, reste **24 928**. Tas : +2 048 octets, calculés et non mesurés ; le creux le plus bas connu, 80 832 octets
-  (carte 21 à quatre, doc 577), resterait au-dessus de la règle de 65 536.
+- **Mémoire** : extension +384 octets, reste **24 928**. Tas : 2 048 octets de plus en mode classe, mesurés à quatre (Fonds marins, étage 11, carte 21,
+  `quatre370.py`, chef éteint), 0 refus partout :
+
+| Image | Creux du tas | Plus grand bloc |
+|---|---:|---:|
+| classe | 78 496 ; 78 784 ; 78 880 | 26 592 ; 31 328 ; 26 240 |
+| `gc`, même code | 80 448 ; 80 928 | 28 576 ; 32 448 |
+| phase 443 (tampon de 56 Ko, avant la phase 372) | 63 968 ; 64 448 | 26 016 ; 32 064 |
+
+  Creux : 1 968 octets de moins en moyenne, encore 12 960 au-dessus de la règle. Plus grand bloc : deux niveaux selon le passage, sur toutes les images ;
+  environ 2 Ko de moins au niveau bas. L'exception du doc [542](542-charge-memoire.md) §5 s'applique.
+  Écart vu sur les témoins (`gc` et 443), pas dans les trois passages classe : 1 ou 2 points de dégâts sur un monstre entre consoles. Cause non cherchée.
 
 ## 10. Limites
 

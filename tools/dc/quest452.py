@@ -12,8 +12,8 @@ Généralise quest416.served (doc 516) à 24 quêtes (doc 590, lot 2) :
   à l'octet (comme quest341), classes vérifiées contre les tables de création du DC.
 
 Sortie : <out>/<dossier GC>/q<9000+n>-dc-<l>.bind et q<9000+n>-dc.datd (non comprimés), q<9000+n>.json. Même dossier que la quête
-GC : même catégorie au menu. JSON : ClientCustomizationOnly (disques d'origine exclus), Joinable faux (mémoire non mesurée en
-arrivée tardive, doc 590 §6), AvailableIf du GC repris. Numéro 9000 + n : celui du GC désigne déjà la version GC (doc 590 §4).
+GC : même catégorie au menu. JSON : ClientCustomizationOnly (disques d'origine exclus), Joinable et AvailableIf du GC
+repris ; Joinable reste faux pour NOT_JOINABLE (mémoire en arrivée tardive, doc 584). Numéro 9000 + n : celui du GC désigne déjà la version GC (doc 590 §4).
 
 Données du disque et fichiers de quête : jamais dans un dépôt. --out est refusé dans ce dépôt, dans pso-v2-decomp, et dans
 tout dossier suivi par git.
@@ -38,6 +38,7 @@ LIST = {201: ("events", "event201"), 216: ("events", "event216"), 239: ("events"
         **{n: ("government-console-ep2", f"labo{n}") for n in range(421, 439)},
         124: ("events", SOURCE_GC)}
 META = {"ClientCustomizationOnly": True, "Joinable": False}
+NOT_JOINABLE = {437}                                     # étage 11 à quatre : 52 000 octets libres à une arrivée, règle 65 536 (doc 584 §4)
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
 DAT_DIRS = ("/PSO/EP2/", "/PSO/")
 
@@ -135,12 +136,13 @@ def check_served(files, fmts):
 # ---------------------------------------------------------------------------------------------
 
 def meta(n, quests):
-    """JSON servi : META, plus l'AvailableIf du GC s'il en a un."""
+    """JSON servi : META, plus le Joinable (sauf NOT_JOINABLE) et l'AvailableIf du GC."""
     folder, _nm = LIST[n]
     out = dict(META)
     p = pathlib.Path(quests) / folder / f"q{n:03}.json"
     if p.is_file():
         gc = json.loads(re.sub(r",(\s*[}\]])", r"\1", re.sub(r"//[^\n]*", "", p.read_text())))     # virgules finales (newserv)
+        out["Joinable"] = gc.get("Joinable") is True and n not in NOT_JOINABLE
         if "AvailableIf" in gc:
             out["AvailableIf"] = gc["AvailableIf"]
     return out

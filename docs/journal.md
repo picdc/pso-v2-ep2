@@ -2251,3 +2251,10 @@ Doc : `docs/dc/583-suites-377.md`.
 - q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
 - Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
 - Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.
+
+## Phase 378 — Quêtes joignables (2026-12-27)
+
+Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py --arrivee`. Aucun changement du jeu ni du code de newserv.
+- `quest452.py` reprend le `Joinable` du GC : 14 quêtes joignables. q437 ne l'est pas : 52 000 octets libres à l'arrivée du quatrième, étage 11.
+- Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
+- q421 finie pour de vrai avec un joueur arrivé en cours.

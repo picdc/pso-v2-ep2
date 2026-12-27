@@ -1197,3 +1197,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : terminaux muets essayés après correction, les deux quêtes finies.
 - [ ] Console réelle : q429, étage 4, les terminaux ne font rien.
+
+## Quêtes joignables (phase 378, doc 584)
+
+- [x] Agent, Flycast : 15 quêtes rejointes en cours à deux ; q201, q421, q061, q435 et q432 à quatre.
+- [ ] **Console**, serveur à jour : rejoindre q421 en cours, puis la finir à deux.

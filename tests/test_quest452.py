@@ -96,15 +96,19 @@ class Image(unittest.TestCase):
 
 class Meta(unittest.TestCase):
     def test_json(self):
-        """AvailableIf du GC repris ; Joinable toujours faux ; réservée à la V2.5."""
+        """AvailableIf du GC repris ; Joinable du GC repris, sauf q437 (doc 584) ; réservée à la V2.5."""
         with tempfile.TemporaryDirectory() as d:
             d = pathlib.Path(d)
             (d / "government-console-ep2").mkdir()
             (d / "government-console-ep2" / "q421.json").write_text('{\n  "Joinable": true,\n}\n')
+            (d / "government-console-ep2" / "q437.json").write_text('{"Joinable": true}')
+            (d / "government-console-ep2" / "q424.json").write_text('{"Joinable": false}')
             (d / "vr").mkdir()
             (d / "vr" / "q222.json").write_text('{\n  // un commentaire\n  "AvailableIf": "V_NumPlayers == 1",\n}\n')
             m = k()
-            self.assertEqual(m.meta(421, d), {"ClientCustomizationOnly": True, "Joinable": False})
+            self.assertEqual(m.meta(421, d), {"ClientCustomizationOnly": True, "Joinable": True})
+            for n in (424, 437):
+                self.assertEqual(m.meta(n, d), {"ClientCustomizationOnly": True, "Joinable": False})
             self.assertEqual(m.meta(222, d), {"ClientCustomizationOnly": True, "Joinable": False,
                                               "AvailableIf": "V_NumPlayers == 1"})
             self.assertEqual(m.meta(494, d), {"ClientCustomizationOnly": True, "Joinable": False})

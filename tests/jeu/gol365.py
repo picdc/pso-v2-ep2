@@ -33,8 +33,8 @@ MORT, INTRO = 23, 30
 SECONDE = 50                                                      # barba366.py reprend ce banc : arène, repères et tranche() changés, cas « meurt »
 
 
-def tranche(p, n, frappe=True):
-    """n images de combat ; rend [(image, identifiant, rang, phase, pv, x, z)], une ligne par changement d'action."""
+def tranche(p, n, frappe=True, vulnerable=False):
+    """n images de combat (vulnerable : le joueur n'a qu'un point de vie, arrêt à sa mort) ; rend [(image, identifiant, rang, phase, pv, x, z)], une ligne par changement d'action."""
     j, a = enligne.moi(p), 1 << BOUTONS["A"]
     r = p.lua(f"""local m = flycast.memory
       local function f32(a) return string.unpack('<f', string.pack('<I4', m.read32(a) & 0xFFFFFFFF)) end
@@ -62,8 +62,8 @@ def tranche(p, n, frappe=True):
         end
         for id in pairs(GOL.vu) do if not la[id] then GOL.vu[id] = nil end end
         if m.read32({j + D.DRAPEAUX}) & {D.MORT} == 0 then
-          m.write16({j + D.PV}, m.read16({j + PV_MAX})) m.write16({j + D.EDK}, 100) m.write16({j + D.EDK_BONUS}, 100)
-        end
+          m.write16({j + D.PV}, {1 if vulnerable else f"m.read16({j + PV_MAX})"}) m.write16({j + D.EDK}, 100) m.write16({j + D.EDK_BONUS}, 100)
+        elseif {str(vulnerable).lower()} then return true, table.concat(out, ";") end
         if {str(frappe).lower()} and cible then
           local o = la[cible]
           local x, z = f32(o + {D.POS}), f32(o + {D.POS + 8}) + 14
@@ -143,7 +143,8 @@ def juger(cas, r, sa, sb):
         return comparer(sa, sb[:r.get("avant", [0, 0])[1]])
     if cas in ("tard", "rejoint"):
         u, v = ([x for x in s if x[1] == 0 and x[3] not in HORS] for s in (sa, sb))
-        x = [comparer(u[-k:] if k else [], v) for k in range(len(v), len(v) + 4)]        # A peut avoir vu quelques actions brèves de plus
+        n = [len(v) + k for k in (0, 1, 2, 3, -1, -2) if len(v) + k > 0]                 # A peut avoir vu quelques actions brèves de plus, ou de moins
+        x = [comparer(u[-k:], v) for k in n] or [comparer([], v)]
         return next((y for y in x if y[1] is None), x[0])
     return comparer(sa, sb)
 

@@ -2181,3 +2181,15 @@ Doc : `docs/dc/577-tampon-40-ko.md`. Quatre mots du jeu ; extension, serveur et 
 Doc : `docs/dc/578-q494-en-ligne.md`. Banc : `quete373.py`. Aucun changement du jeu.
 - À deux et à quatre : étage vidé, 0 écart, 0 refus, creux de 152 896 octets au moins. Dans la règle ; les 47 Ko estimés étaient faux.
 - Un Merikle ou un Mericus tiré au sort peut différer entre le jeu et le serveur : le butin suit le type du serveur. Non corrigé.
+
+## Phase 374 — Boss à quatre : restes (2026-12-27)
+
+Doc : `docs/dc/580-boss-a-quatre-restes.md`. Banc : `boss371.py --forme 2 --meurt C|A --ta`. Aucun changement du jeu.
+- Un joueur, puis le chef, tué, ranimé, tué encore, rentré en ville, revenu ; arrivées pendant la forme 2 d'Olga Flow ; TA à quatre dans les arènes.
+- 0 refus de mémoire, TA de 0,847 au plus. Mêmes actions sur toutes les consoles, sauf une manquée une fois par B chez Olga Flow, non revue au passage suivant.
+
+## Phases 375 et 376 — Merikle et Mericus (2026-12-27)
+
+Doc : `docs/dc/581-merikle-mericus-tirage.md`. Le jeu ne change pas : l'erreur était dans newserv, qui inversait les deux espèces tirées au sort.
+- newserv, branches locales : `phase376-mericarand` (182274856) et `phase376-ep2-maps` (da66c6c6e). Pas poussé.
+- Vérifié sur un vrai client GameCube en ligne (Dolphin) et sur la V2.5 à deux : les trois espèces concordent.

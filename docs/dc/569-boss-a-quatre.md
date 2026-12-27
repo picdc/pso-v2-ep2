@@ -22,6 +22,5 @@ autres frappent**. A, le chef, s'éteint sans prévenir. Les trois autres finiss
 
 ## 2. Pas vérifié
 
-- Olga Flow : personne n'arrive pendant la seconde forme à quatre. À deux, c'est mesuré (creux 263 744, doc 566).
-- Un joueur tué puis revenu, et le chef qui sort puis revient : essayés à deux seulement.
-- Volume du TA à quatre humains dans les arènes. Trois consoles. Vraie console et modem.
+- Arrivées pendant la seconde forme d'Olga Flow, joueur ou chef tué puis revenu, volume du TA à quatre : faits en phase 374, doc [580](580-boss-a-quatre-restes.md).
+- Trois consoles. Vraie console et modem.

@@ -2228,3 +2228,11 @@ Doc : `docs/dc/593-banc-quetes-servies.md`. Banc : `quete453.py`. Aucun changeme
 - 21 quêtes sur 24 passent à un joueur : menu, prise, tous les étages, mémoire dans la règle (creux 132 896 au plus bas), 0 refus, 0 erreur serveur, fin.
 - À deux : q201, q421, q436 passent.
 - Ratées : q222 (refusée par son script, drapeau 0x52 absent de la fiche), q216 (guichet sans effet à la fin), q239 (le script repart au retour). Rien corrigé.
+
+## Phase 377 — q224 à la Tour, terminaux de q424 et q429, Gi Gue, Olga Flow (2026-12-27)
+
+Doc : `docs/dc/583-suites-377.md`.
+- q224 à deux : Merikle, Mericus et Mericarol d'accord entre le jeu et le serveur. Del Lily à la Tour : réglé par la phase 454.
+- q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
+- Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
+- Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.

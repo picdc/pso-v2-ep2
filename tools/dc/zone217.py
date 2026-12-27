@@ -74,10 +74,11 @@ def menu_flags(n):
 # ---------------------------------------------------------------------------------------------
 
 def capsule_rule(labels):
-    """Capsule -> TObjComputer : étiquette (param6 du GC) en param4 si le script DC la définit, variante 0."""
+    """Capsule -> TObjComputer, variante 0. Son étiquette (param6 du GC) passe en param4 si elle vise le script de la quête : param5 de 100
+    à 999, et étiquette définie. Sinon le GC lance celle du script de zone, absent au DC : terminal muet (q429 figeait, doc 583)."""
     def rule(x):
-        lab = struct.unpack_from("<i", x, 0x3C)[0]
-        keep = lab if 0 < lab < len(labels) and labels[lab] != 0xFFFFFFFF else 0
+        message, lab = struct.unpack_from("<2i", x, 0x38)
+        keep = lab if 100 <= message <= 999 and defined(labels, lab) else 0
         struct.pack_into("<3f3i", x, 0x28, 1.0, 1.0, 1.0, keep, 0, 0)
     return rule
 

@@ -38,6 +38,7 @@ quelques cas ont été rejoués (§2).
 - Quand A meurt, c'est lui qui connaît le combat depuis le début : la comparaison d'avant la ville se recoupe dans l'autre sens.
 - Gol Dragon : une console peut ne pas voir une action de 2 à 6 images, quand deux ordres sont lus à la même image. C'était admis, mais l'alignement ne prévoyait
   pas qu'elle manque du côté de B. Les suites enregistrées, rejugées, concordent toutes.
+  Suite : doc [583](583-suites-377.md) §4 (cause lue dans le code, rien à changer).
 - Au Barba Ray, la nouvelle démo d'entrée peut passer entre deux relevés : on part alors du premier relevé après le retour.
 - Olga Flow, chef tué : deux essais arrêtés avant la mort de A. Le banc baissait l'attaque de l'équipe à 100, ce qui ne fait aucun dégât à ce boss : ses points restaient
   figés et ses grandes attaques ne venaient pas. Avec 300 (`--faible-scene 300`), le combat avance.

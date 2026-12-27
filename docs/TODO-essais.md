@@ -1186,3 +1186,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : une quête du Labo servie en ligne (ex. q431) jouée jusqu'au bout : drapeau de fin et mésètas au guichet.
 - [ ] **Console** : q222 avec une sauvegarde qui a avancé dans l'épisode 2 (drapeau 0x52) ; la quête démarre-t-elle ?
 - [ ] **Console** : q216 et q239 finies à la loyale ; la fin se passe-t-elle sans écran noir ?
+
+## Terminaux de q424 et q429, Gi Gue (phase 377, doc 583)
+
+- [x] Agent, Flycast : terminaux muets essayés après correction, les deux quêtes finies.
+- [ ] Console réelle : q429, étage 4, les terminaux ne font rien.

@@ -11,7 +11,9 @@ soigné, le boss le tue ; un autre le ranime (6x33) ; tué encore, il rentre en 
 plus par tour, sur chaque console, caméra laissée au jeu."""
 import argparse
 import contextlib
+import difflib
 import importlib
+import itertools
 import json
 import pathlib
 import struct
@@ -103,6 +105,19 @@ class Scene:
         print("   revenu dans l'arène", flush=True)
 
 
+def manques(sa, sb):
+    """Actions vues d'un seul côté au milieu des actions communes : (côté, durée en images, action), de la plus ancienne à la plus récente."""
+    u, v = ([x for x in s if x[1] == 0 and x[3] not in G.HORS] for s in (sa, sb))
+    k = [[tuple(x[2:4]) for x in s] for s in (u, v)]
+    ops = difflib.SequenceMatcher(None, *k, False).get_opcodes()
+    communs = [i for i, y in enumerate(ops) if y[0] == "equal"]
+    out = []
+    for quoi, i1, i2, j1, j2 in ops[communs[0]:communs[-1]] if communs else ():
+        for cote, s, m, n in (("premier", u, i1, i2), ("second", v, j1, j2)) if quoi != "equal" else ():
+            out += [(cote, s[i + 1][0] - s[i][0], s[i][2], hex(s[i][3]), s[i][0]) for i in range(m, n)]
+    return out
+
+
 def juger_mort(r, sx, sb, cx, cb, ancien=False):
     """Le mort contre un autre : avant sa ville, puis depuis sa dernière démo d'entrée. Les fils ne s'arrêtent pas à la même image : on laisse
     quelques actions de plus d'un côté ou de l'autre à la coupure. ancien : le mort était dans l'arène avant l'autre."""
@@ -182,6 +197,7 @@ def jouer(o):
                     for f in fils:
                         f.result()
                 memoire(f"{noms[p]} arrive", ps)
+                r.setdefault("arrivees", {})[noms[p]] = {noms[q]: (len(s[q]), s[q][-1][0]) for q in ps if s[q]}      # où en était chaque suite
                 ps.append(p)
                 if not any(tour(i, f"{noms[p]} arrivé")):
                     raise Panne("boss vaincu avant que tous soient là : baisser --faible")
@@ -204,9 +220,9 @@ def jouer(o):
                 ta("scène")
                 x.photo("revenu")
             for p in ps:
-                Q.force(p, o.atp)
+                Q.force(p, o.faible if o.court else o.atp)
             vide = 0
-            for n in range(o.tours):
+            for n in range(o.court or o.tours):
                 d = tour(n, "ensemble")
                 if o.chef == "eteint" and coupe is None and (G.mi_combat(s[b]) or n >= o.avant):
                     coupe = {p: len(s[p]) for p in ps}
@@ -218,8 +234,8 @@ def jouer(o):
                 vide = vide + 1 if not any(d) else 0
                 if n > 1 and vide >= 2:
                     break
-            r["fini"], r["tours"] = vide >= 2, n
-            r["drapeau"] = [G.DRAPEAU in G.drapeaux(p) for p in ps]
+            r["fini"], r["tours"] = vide >= 2 or bool(o.court), n
+            r["drapeau"] = [bool(o.court) or G.DRAPEAU in G.drapeaux(p) for p in ps]
             for p in ps:
                 p.photo("fin")
             memoire("fin", ps)
@@ -250,6 +266,9 @@ def jouer(o):
             for k, y in zip(("avant la ville", "au retour"), juger_mort(r, s[x], s[q], scene.coupe[x], scene.coupe[q], o.meurt == "A")):
                 r["comparaison"][f"{noms[q]}{o.meurt}, {k}"] = y
     print("comparaison", *r["comparaison"].items(), sep="\n   ")
+    for u, v in itertools.combinations(r["suites"], 2):
+        for x in manques(r["suites"][u], r["suites"][v]):
+            print(f"   manque entre {u} et {v} :", *x)
     m, e = [x for x in r["memoire"] if x["tas"] is not None], r["ecarts"]
     pire = dict(refus=sum(x["refus"] for x in r["memoire"]), tas=min((x["tas"] for x in m), default=None), bloc=min((x["bloc"] for x in m), default=None),
                 tampon=max((x["tampon"] for x in r["memoire"]), default=None))
@@ -279,6 +298,7 @@ def main():
     ap.add_argument("--chef", choices=("eteint", "reste"), default="eteint")
     ap.add_argument("--forme", type=int, default=1, choices=(1, 2), help="Olga Flow : forme pendant laquelle les autres arrivent")
     ap.add_argument("--meurt", choices=tuple("ACD"), help="ce joueur est tué, ranimé, tué, puis revient de la ville")
+    ap.add_argument("--court", type=int, default=0, help="les arrivées, puis tant de tours seulement : pour répéter un essai")
     ap.add_argument("--faible-scene", type=int, default=100, help="attaque pendant cette scène")
     ap.add_argument("--ta", action="store_true")
     ap.add_argument("--classes", default="RAcaseal,FOnewm,RAcaseal,FOmar")

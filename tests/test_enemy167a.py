@@ -37,6 +37,7 @@ class Essais(unittest.TestCase):
         for k, (old, new) in enumerate([
                 ("if (++e->shot_count < 3) {", "if (++e->shot_count < 4) {"),
                 ("e->timer = e->attack_frames < 41 ? 40", "e->timer = e->attack_frames < 41 ? 30"),
+                ("    e->phase = 0;                                         // le parent", "    // le parent"),
                 ("a <= (e->view_angle >> 1)", "a <= e->view_angle"),
                 ("e->prev_hp - e->hp > (e->prev_hp >> 2)", "e->prev_hp - e->hp > (e->prev_hp >> 1)")]):
             with self.subTest(old):

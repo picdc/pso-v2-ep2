@@ -3,13 +3,14 @@
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/quete373.py IMAGE.gdi NOM [--nb 2] [--graine 1031] [--etage 7] [--atp 3000] [--classes …] [--coeurs 4,5,6,7]
 
 Le newserv d'essai a la quête 9494, seule de la catégorie de la Tour (dernière du menu) : fichiers faits par quest416.served, hors du
-dépôt. Toute l'équipe est au Labo : on ne rejoint pas une partie dont la quête est commencée. A la prend au guichet. Puis A passe à
+dépôt. Une autre quête seule dans la catégorie marche aussi : q224 à l'étage 17 (phase 377). Toute l'équipe est au Labo : on ne rejoint pas une partie dont la quête est commencée. A la prend au guichet. Puis A passe à
 l'étage et se bat ; les autres y arrivent un par un pendant le combat ; l'étage est vidé, consoles comparées. Mémoire : sonde370."""
 import argparse
 import contextlib
 import json
 import pathlib
 import re
+import struct
 import sys
 import threading
 import traceback
@@ -31,7 +32,7 @@ from pilote import Panne, Partie  # noqa: E402
 from quete390 import EN_QUETE  # noqa: E402
 from version import journal  # noqa: E402
 
-TIRAGE = 0x128E, 0x128F, 0x1293                            # étage 7 : Mericarol à l'espèce tirée au sort (doc 581)
+MERICAROL, EPSILON, EPSILON_X = 0xD6, 0xE0, 15000
 VARIANTE, ESPECES = 0x430, ("MERICAROL", "MERIKLE", "MERICUS")
 TOUCHES = "A,A,UP,A,A,A,A"                                 # guichet du Labo : dernière catégorie, première quête, départ
 
@@ -54,16 +55,32 @@ def prendre(k, a, autres, t):
     k.releves("quête commencée")
 
 
-def suivre_variantes(k, vu):
+def tirages(p, etage):
+    """Mericarol de l'étage à l'espèce tirée au sort (param6 hors de 0 à 2, doc 581), d'après les fiches de placement."""
+    n, t = sum(struct.unpack(f"<{D.ETATS}I", p.lire(D.FICHES, 4 * D.ETATS))), p.r32(D.ENNEMIS)
+    fiches = [struct.unpack_from("<H6x2H52xh", p.lire(t, 72 * n), 72 * i) for i in range(n)]
+    return {i for genre, e, i, p6 in fiches if genre == MERICAROL and e == etage and not 0 <= p6 <= 2}
+
+
+def arrets(p, etage):
+    """Ceux de temple359, sans la salle d'Epsilon à la Tour (x 20000) : combat de fin de q223 et q224, déjà vu au doc 518."""
+    return [x for x in T.arrets(p) if etage != 17 or x[0] < EPSILON_X]
+
+
+def restants(p, etage):
+    return [x for x in T.restants(D.releve(p), etage) if etage != 17 or x[1] != hex(EPSILON)]
+
+
+def suivre_variantes(k, vu, tires):
     """Note la variante des Mericarol au tirage, sur chaque console, dès qu'ils sortent."""
     releve = D.releve
 
     def lire(p):
         r = releve(p)
-        if threading.current_thread() is threading.main_thread() and any(i in r["vivants"] and i not in vu for i in TIRAGE):
+        if threading.current_thread() is threading.main_thread() and any(i in r["vivants"] and i not in vu for i in tires):
             for q in k.ps:                                 # les autres fils attendent : une seule lecture par console
                 for i, v in (r if q is p else releve(q))["vivants"].items():
-                    if i in TIRAGE:
+                    if i in tires:
                         vu.setdefault(i, {})[k.noms[q]] = q.r32(v["o"] + VARIANTE)
             print("     variantes", {hex(i): v for i, v in vu.items()}, flush=True)
         return r
@@ -97,7 +114,7 @@ def jouer(o):
             k.ps = [a]
             k.releves("A sur l'étage")
             T.SANS_VAGUE.update(T.sans_vague(a, o.etage))
-            points = T.arrets(a)
+            points = arrets(a, o.etage)
             print("     carte", r["carte"], "arrêts", len(points), "sans vague", len(T.SANS_VAGUE), flush=True)
             for x in list(points):                         # jusqu'à une vague, laissée vivante : les autres arrivent en plein combat
                 D.aller_sur(a, *x, 40)
@@ -107,24 +124,30 @@ def jouer(o):
                     break
                 points.remove(x)
             print("     vague de", len(v), flush=True)
-            suivre_variantes(k, r["variantes"])
+            r["tirages"] = sorted(tirages(a, o.etage))
+            print("     Mericarol au tirage", [hex(i) for i in r["tirages"]], flush=True)
+            T.sans_mort_subite(a)                          # le gaz d'un Mericarol tuerait A pendant l'arrivée des autres
+            suivre_variantes(k, r["variantes"], r["tirages"])
             for i, p in enumerate(autres, 1):
                 n = k.noms[p]
                 with k.combat(f"{n} vient sur l'étage"):
                     enligne.aller(p, o.etage)
+                T.sans_mort_subite(p)
                 k.ps.append(p)
                 k.releves(f"{n} arrive")
                 D.aller_sur(p, *T.struct.unpack("<3f", a.lire(enligne.moi(a) + D.POS, 12)), 200)
                 k.accord(f"{n} sur l'étage")
             for p in k.ps:
                 p.photo("ensemble")
+            total = T.bilan(D.releve(k.ps[0]), o.etage)[1]     # sans Epsilon : au-delà, la tournée passe par le téléporteur de sortie
+            eps = len(T.restants(D.releve(k.ps[0]), o.etage)) - len(restants(k.ps[0], o.etage))
             for _ in range(4):
-                k.vider(t, points, 1.0)
-                if not T.restants(D.releve(k.ps[0]), o.etage):
+                k.vider(t, points, (total - eps) / total)
+                if not restants(k.ps[0], o.etage):
                     break
-                points = T.arrets(k.ps[0])
+                points = arrets(k.ps[0], o.etage)
             k.accord("étage vidé")
-            r["fin"], r["restants"] = k.pas[-1]["bilans"], T.restants(D.releve(k.ps[0]), o.etage)
+            r["fin"], r["restants"] = k.pas[-1]["bilans"], restants(k.ps[0], o.etage)
             r["en_quete"] = [p.r32(EN_QUETE) for p in k.ps]
             print("     fin", r["fin"], r["restants"], r["en_quete"], flush=True)
             for p in k.ps:
@@ -150,13 +173,13 @@ def jouer(o):
     print("mémoire au pire", pire)
     for i, v in r["variantes"].items():
         print("tirage", hex(i), v, "serveur", r["especes"].get(i))
-    accord = o.etage != 7 or (len(r["variantes"]) == len(TIRAGE) and all(
+    accord = "tirages" in r and (set(r["variantes"]) == set(r["tirages"]) and all(
         len(v) == o.nb and len(set(v.values())) == 1 and ESPECES[v["A"]] == r["especes"].get(i) for i, v in r["variantes"].items()))
     ok = (accord and not any("rt_index" in x for x in r["serveur"]) and "panne" not in r and not any(x["ecarts"] for x in k.pas) and len(set(map(tuple, r["fin"]))) == 1
           and not any(x[1] != hex(T.NID) for x in r["restants"]) and all(r["en_quete"])
           and not any("Ignored" in x or "Error" in x for x in r["serveur"])
           and not pire["refus"] and pire["tas"] >= Q.CREUX and pire["bloc"] >= Q.BLOC and pire["tampon"] < S.TAILLE_TAMPON)
-    print("RÉUSSI" if ok else "RATÉ", f"q494, étage {o.etage}, {o.nb} consoles,", len(k.pas), "comparaisons,", r.get("fin"))
+    print("RÉUSSI" if ok else "RATÉ", f"étage {o.etage}, {o.nb} consoles,", len(k.pas), "comparaisons,", r.get("fin"))
     return not ok
 
 

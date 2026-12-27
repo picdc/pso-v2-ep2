@@ -2251,3 +2251,11 @@ Doc : `docs/dc/583-suites-377.md`.
 - q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
 - Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
 - Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.
+
+## Phase 463 — Dégâts croisés entre consoles (2026-12-27)
+
+Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du serveur.
+- L'écart de 1 ou 2 points vient du jeu d'origine : 6x0A porte le total des dégâts, et deux coups simultanés se croisent. Le coup suivant répare.
+- Disque d'origine : 5 écarts sur 12 coups ensemble, 0 sur 10 à tour de rôle. Un des deux coups croisés est perdu.
+- `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
+- Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.

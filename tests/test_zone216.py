@@ -79,13 +79,15 @@ class Traducteur(unittest.TestCase):
         self.assertEqual(rep["registres résolus"], {"script": 1})
 
     def test_registre_du_bloc(self):
-        """leti juste avant, dans le même bloc : sa valeur ; posé deux fois dans le script, hors du bloc : refus."""
+        """leti juste avant, dans le même bloc : sa valeur ; posé deux fois dans le script, hors du bloc : lu à l'exécution
+        (phase 456 : F8D8 call1 0x72, r ; avant : refus)."""
         g = GC().label(0).raw(0x09, 0x8C, L(0xC9), 0x48, 0x8C, 0x72, 0x01)
         self.assertEqual(translate(g)[0][-6:], bytes([0x72]) + L(0xC9) + bytes([0x01]))
         g = (GC().label(0).raw(0x09, 0x8C, L(1), 0x01).label(1).raw(0x09, 0x8C, L(2), 0x01)
              .label(2).raw(0x48, 0x8C, 0x72, 0x01))
-        with self.assertRaises(SystemExit):
-            translate(g)
+        code, labels, rep = translate(g)
+        self.assertEqual(code[labels[2]:labels[2] + 5], bytes([0xF8, 0xD8, 0x72, 0x8C, 0x01]))
+        self.assertEqual(rep["neufs"], {"disable_movement1 (registre)": 1})
 
     def test_opcode_inconnu(self):
         """Un opcode absent de la table du GC : refus propre (SystemExit), rien d'écrit."""

@@ -111,16 +111,25 @@ def coupe(s):
     return s[len(WRAP):]
 
 
-def retoucher(ins):
+def retoucher(ins, menus=2, nom="q204"):
     ins, a = lots(ins, quest216.ITEMS)
     ins, b = srank(ins)
     ins, c = sans_emballage(ins)
     ins, d = suppression(ins)
-    if (b, c, d) != (5, 2, 1) or not a:
-        raise quest216.Refus(f"q204 : retouches inattendues ({a} lots, {b} comparaisons, {c} menus, {d} boucles)")
+    if (b, c, d) != (5, menus, 1) or not a:
+        raise quest216.Refus(f"{nom} : retouches inattendues ({a} lots, {b} comparaisons, {c} menus, {d} boucles)")
     return ins
+
+
+# Phase 456 (doc 596) : q219, autre « Gallon's Shop » au même numéro 459 (clé par fichier, quest216.FILE_KEYS) : mêmes retouches,
+# « Wrap an item » dans trois menus.
+Q219 = quest216.FILE_KEYS[("q219", quest216.Q204)]
 
 
 def configure(zone154):
     zone154.INCLUDES.append(EXT)
     quest216.RETOUCHES[quest216.Q204] = retoucher
+    quest216.RETOUCHES[Q219] = lambda ins: retoucher(ins, 3, "q219")
+    quest216.COUNTERS.add(Q219)
+    quest216.FORCE_323.add(Q219)
+    quest216.SHOPS.add(Q219)

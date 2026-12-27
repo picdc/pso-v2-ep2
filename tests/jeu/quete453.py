@@ -44,8 +44,9 @@ SERVI = 9000
 REGISTRES = tour416.REGISTRES
 MESETA = 0xC20                                             # TObjPlayer.meseta (butin438)
 VARIANTE = 0x8C45C908                                      # variante de l'étage chargé (quete341)
-EP1 = {124}
-LIBRE = {124}                                              # AvailableIf du GC (événement 3) : compte sans conditions de quête
+EP1 = {124}                                                # phase 456 : et toute quête servie en V25Episode 1 (json_servi)
+LIBRE = {124}                                              # AvailableIf du GC (événement 3) : compte sans conditions de quête ;
+#                                                            phase 456 : toute quête servie avec un AvailableIf
 # Phase 455 (doc 595) : étages de scène. q239 : les étages 5 à 8 sont une même scène (Rappies), qui envoie d'office à l'étage 16 à sa fin
 # (go_floor). Comme au GC (Dolphin) : on n'y va qu'une fois, A jusqu'au départ vers 16. Les visiter tous laisse des scènes en attente,
 # qui renvoient à 16 au retour au Labo (vu aussi au GC).
@@ -54,7 +55,7 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 # Quêtes sans fin au guichet (phase 455, comparé au GC) : leur gestionnaire de succès (set_qt_success) ne donne ni mésètas ni drapeau
 # (q216 : r128 = 4 ; q239 : un message du PNJ 0xE2), et leur PNJ du guichet se tait quand le registre 255 vaut 1. La fin de q216 est
 # un questionnaire après l'événement des couples. Le banc passe au guichet, mais n'y attend rien : « fin » vaut « sans objet ».
-SANS_FIN = {216, 239}
+SANS_FIN = {216, 239, 219}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
@@ -66,10 +67,16 @@ def quests():
     cfg = (pilote.NEWSERV / "newserv/system/config.example.json").read_text()
     noms = dict(re.findall(r'\[0x[0-9a-fA-F]+, "([^"]+)", "([^"]+)"', cfg))
     out = {}
-    for n, (d, _nm) in K.LIST.items():
+    for n in K.LIST:
+        d = K.served_dir(n)
         dat = (pilote.NEWSERV / f"newserv/system/quests/{d}/q{SERVI + n}-dc.datd").read_bytes()
         out[n] = (d, noms[d], sorted({f for _k, f, _b in K.zone144.parse_dat(dat)} - {0}))
     return out
+
+
+def json_servi(dossier, n):
+    import pilote
+    return json.loads((pilote.NEWSERV / f"newserv/system/quests/{dossier}/q{SERVI + n}.json").read_text())
 
 
 def nouveaux(srv, deja, cmd):
@@ -208,6 +215,8 @@ def jouer(o):
     c = o.coeurs.split(",")
     n = o.quete
     dossier, cat, etages = quests()[n]
+    meta = json_servi(dossier, n)
+    ep1, libre = n in EP1 or meta.get("V25Episode") == 1, n in LIBRE or "AvailableIf" in meta
     r = dict(quete=n, servie=SERVI + n, nb=o.nb, dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
     with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
         srv = a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True, console=1))
@@ -219,13 +228,13 @@ def jouer(o):
         try:
             for p in ps:
                 Q.preparer(p, "RAcaseal" if p is a else "FOnewm", o.atp)
-            if n in LIBRE:
+            if libre:
                 lu = lambda: re.search(r"Login: Account:([0-9A-F]{8})", (a.d / "serveur/newserv.log").read_text(errors="replace"))  # noqa: E731
                 enligne.attendre(a, lu, "compte au journal du serveur")
                 compte = lu()[1]
                 a.ordre(f"update-account {compte} flags=DISABLE_QUEST_REQUIREMENTS")
                 r["compte_sans_conditions"] = True
-            (enligne.creer_partie if n in EP1 else creer_ep2)(a)
+            (enligne.creer_partie if ep1 else creer_ep2)(a)
             if o.avant == "drapeau52":                     # phase 455 : drapeau 0x52 posé par la fonction du jeu (q222)
                 import drapeau455
                 r["drapeau52"] = drapeau455.poser(a)

@@ -269,29 +269,29 @@
       "kind": "word",
       "at": "8C09CE88",
       "expect": "00020000",
-      "value": "0000E000",
-      "comment": "demo_record_buffer_init : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+      "value": "0000A000",
+      "comment": "demo_record_buffer_init : 40 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363, 56 Ko ; phase 372)"
     },
     {
       "kind": "word",
       "at": "8C09CEDC",
       "expect": "00020000",
-      "value": "0000E000",
-      "comment": "demo_record_start : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+      "value": "0000A000",
+      "comment": "demo_record_start : 40 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363, 56 Ko ; phase 372)"
     },
     {
       "kind": "word",
       "at": "8C09CF24",
       "expect": "00020000",
-      "value": "0000E000",
-      "comment": "demo_record_packet : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+      "value": "0000A000",
+      "comment": "demo_record_packet : 40 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363, 56 Ko ; phase 372)"
     },
     {
       "kind": "word",
       "at": "8C09CF7C",
       "expect": "00020000",
-      "value": "0000E000",
-      "comment": "demo_replay_packets : 56 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363)"
+      "value": "0000A000",
+      "comment": "demo_replay_packets : 40 Ko au lieu de 128 pour les paquets reçus pendant un chargement en ligne (phase 363, 56 Ko ; phase 372)"
     },
     {
       "kind": "word",

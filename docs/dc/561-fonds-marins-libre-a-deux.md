@@ -39,6 +39,7 @@ La carte 21 laisse 125 Ko hors ligne, mais le tas tombait à 24 Ko en ligne, et 
 - Il sert en ligne : il garde les paquets reçus pendant un chargement, puis les rejoue. On ne peut pas l'enlever.
 
 **Correction (4 mots)** : 56 Ko au lieu de 128 (8C09CE88, 8C09CEDC, 8C09CF24, 8C09CF7C). Le réserver à la demande est écarté : sur un tas morcelé, il pourrait être refusé.
+Depuis la phase 372 : 40 Ko (doc [577](577-tampon-40-ko.md)).
 
 ## 5. Mesures sur l'image finale
 

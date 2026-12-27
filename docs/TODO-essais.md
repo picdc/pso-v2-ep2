@@ -1155,3 +1155,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : les quatre boss, arrivées en plein combat, chef éteint.
 - [ ] **Consoles**, à trois ou quatre : vaincre chaque boss ; l'image ralentit-elle quand tous frappent ?
+
+## Tampon des paquets à 40 Ko (phase 372, doc 577)
+
+- [x] Agent, Flycast : carte 21 à quatre et à deux, arrivées en plein combat.
+- [ ] **Consoles, avec un vrai modem** : rejoindre une partie en plein combat ; l'arrivant voit-il les mêmes monstres et les mêmes objets que les autres ?

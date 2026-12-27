@@ -1192,3 +1192,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast, à deux : étages 3, 4, 7, 8, 10, 11 et Olga Flow en `shared` ; 7, 10, 11 et Olga Flow en `duplicate`.
 - [ ] **Console**, serveur corrigé, `$dropmode shared`, Fonds marins et Olga Flow : du butin tombe et se ramasse.
+
+## Terminaux de q424 et q429, Gi Gue (phase 377, doc 583)
+
+- [x] Agent, Flycast : terminaux muets essayés après correction, les deux quêtes finies.
+- [ ] Console réelle : q429, étage 4, les terminaux ne font rien.

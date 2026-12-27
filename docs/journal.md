@@ -2243,3 +2243,11 @@ Doc : `docs/dc/602-plusieurs-rares-etude.md`. Remplace l'échange de la phase 46
 Doc : `docs/dc/579-butin-serveur-fonds-marins.md`. Client et cartes inchangés. newserv : branche `phase445-ep2-seabed-drops`, `5f9fddf0b`.
 - Étages 10, 11 et 13 : aucun butin en mode serveur. Trois octets corrigés ; du butin tombe en `shared` et en `duplicate`, à deux.
 - Erreur de la phase 438 : ses essais « serveur » tiraient en fait chez le client. Refaits, 0 écart ; doc 570 corrigé.
+
+## Phase 377 — q224 à la Tour, terminaux de q424 et q429, Gi Gue, Olga Flow (2026-12-27)
+
+Doc : `docs/dc/583-suites-377.md`.
+- q224 à deux : Merikle, Mericus et Mericarol d'accord entre le jeu et le serveur. Del Lily à la Tour : réglé par la phase 454.
+- q424 et q429 : terminaux venus des capsules rendus muets (un figeait le joueur, un donnait du temps sans limite). Les deux quêtes se finissent. Version complète : phase 379.
+- Gi Gue : sa phase n'était pas posée à la création ; dans la mémoire d'un Gi Gue mort, il mourait en naissant sur une seule console. Une ligne.
+- Olga Flow : le dernier ordre est rejoué par l'arrivant, ou coupé chez une console en retard. Sans effet durable, rien à changer.

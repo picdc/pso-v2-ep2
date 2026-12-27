@@ -594,6 +594,7 @@ static void gg_init(Gigue *e, void *rec) {
     e->move_from = e->pos;
     e->motion_list = gg_model->motion;
     e->param6 = 0;
+    e->phase = 0;                                         // le parent ne la pose pas : reste d'un Gi Gue mort (5), il mourait en naissant
     e->attribute |= 1;                                    // natif (GC : bits 0x11)
     e->param7 = ((GigueRec *)rec)->param7;
     e->model = gg_model->entry[0].object;

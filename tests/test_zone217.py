@@ -1,5 +1,6 @@
 """Phase 217 : séries 5 et 6 des quêtes du Labo (tools/dc/zone217.py, traducteur tools/dc/quest216.py étendu, docs/dc/335)."""
 import functools
+import pathlib
 import struct
 import unittest
 from unittest import mock
@@ -132,14 +133,39 @@ class Outil(unittest.TestCase):
         self.assertEqual(z().QUESTS, list(range(421, 431)))
 
     def test_capsule(self):
-        """Capsule -> TObjComputer : étiquette du script gardée en param4 ; étiquette absente du script : 0."""
+        """Capsule -> TObjComputer. L'étiquette ne vise le script de la quête que si param5 est entre 100 et 999 ; sinon c'est celle
+        du script de zone, absent au DC : 0 (q429 figeait, doc 583). Étiquette absente du script : 0."""
         labels = [0] * 0xD0 + [0xFFFFFFFF] * 0x10
         rule = z().capsule_rule(labels)
-        for lab, want in ((0xC9, 0xC9), (0xD5, 0), (0, 0), (0x7D0, 0)):
+        for message, lab, want in ((100, 0xC9, 0xC9), (999, 0xC9, 0xC9), (0, 0xC9, 0), (99, 0xC9, 0), (1000, 0xC9, 0), (-1, 0xC9, 0),
+                                   (100, 0xD5, 0), (100, 0, 0), (100, 0x7D0, 0)):
             x = bytearray(0x44)
-            struct.pack_into("<3f3i", x, 0x28, 1.0, 1.0, 1.0, -1, 0, lab)
+            struct.pack_into("<3f3i", x, 0x28, 1.0, 1.0, 1.0, -1, message, lab)
             rule(x)
-            self.assertEqual(struct.unpack_from("<3i", x, 0x34), (want, 0, 0), hex(lab))
+            self.assertEqual(struct.unpack_from("<3i", x, 0x34), (want, 0, 0), (message, hex(lab)))
+
+    def test_capsules_des_quetes(self):
+        """Quêtes du GC : la règle de param5 ne change un terminal que dans q424 et q429 (LABO424_J.DAT, LABO429_J.DAT)."""
+        zz, changed, seen = z(), set(), set()
+        root = pathlib.Path(zz.zone216.SETS).parent
+        for n in (*range(421, 439), 201, 216, 222, 239, 494):
+            at = next(iter(root.glob(f"*/q{n}-gc.dat")), None)
+            try:
+                q_, blocks = zz.zone216.source(n, at and at.parent)
+            except (OSError, SystemExit) as e:
+                self.skipTest(f"quêtes du GC absentes : {e}")
+            q().add_labels(q_)
+            for (a, _f), b in blocks.items():
+                for x in zz.objects(b) if a == 1 else ():
+                    if struct.unpack_from("<H", x)[0] != zz.CAPSULE:
+                        continue
+                    seen.add(n)
+                    lab, new = struct.unpack_from("<i", x, 0x3C)[0], bytearray(x)
+                    zz.capsule_rule(q_.labels)(new)
+                    if struct.unpack_from("<i", new, 0x34)[0] != (lab if zz.defined(q_.labels, lab) else 0):
+                        changed.add(n)
+        self.assertGreater(len(seen), 15)
+        self.assertEqual(changed, {424, 429})
 
     def test_brouillard_et_arene(self):
         o = bytearray(0x44 * 3)

@@ -136,6 +136,11 @@ float atan2f(float y, float x) {                 // par dichotomie sur le cercle
 
 void *THeap_heap_alloc(THeap *h, unsigned long n) { return bump(n); }
 void THeap_heap_free(THeap *h, void *p) { freed++; }
+// le vrai constructeur laisse la phase telle que le tas l'a gardée : ici celle d'un Gi Gue mort (doc 583)
+void *TObjEnemyCustom_ctor(void *o, void *parent, unsigned short a, long b) {
+    ((Gigue *)o)->phase = 5;
+    return o;
+}
 void *syMalloc_wrap(unsigned long n) { return bump(n); }
 void TBinModel_load_bml(void *m, long flags, const void *desc, long a, long b, long c) {
     BinModel *bm = (BinModel *)m;

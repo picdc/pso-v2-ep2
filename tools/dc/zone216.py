@@ -47,6 +47,7 @@ zone175, zone152, zone144 = zone215.zone175, zone199.zone152, zone199.zone152.zo
 zone194 = _load("zone194")
 regles250 = _load("regles250")
 equilibrage = _load("equilibrage")
+sections460 = _load("sections460")
 equilibrage271 = _load("equilibrage271")
 srank275 = _load("srank275")
 
@@ -346,6 +347,7 @@ def configure(work, gc=None):
     zone154.INCLUDES.append(EXT / "core.json")
     regles250.configure(work, zone154)               # phase 250 : bloc des règles GC (--regle-off N)
     equilibrage.configure(work)                      # phase 257 : --equilibrage ep|gc|gc:LISTE
+    sections460.configure(work)                      # phase 460 : --butin-sections classe|gc
     equilibrage271.configure(work, zone154)          # phases 271 à 273 : en gc seulement
     srank275.configure(work, zone154)                # phase 275 : groupes d'arme 0x89..0x8D (ep et gc)
     with232 = HOOK232

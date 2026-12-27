@@ -1165,3 +1165,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : Jungle Est vidée à deux et à quatre, mémoire dans la règle.
 - [ ] La quête jouée en entier à plusieurs : minuterie, points, récompense, fin ; un joueur qui quitte en route.
+
+## Butin de l'épisode 2 par classe (phase 460, doc 600)
+
+- [ ] **Console**, épisode 2, Ultimate : jouer un HUmar Skyly, un RAmar Purplenum ou un FOmarl Pinkal ; les armes trouvées servent-elles à la classe ?
+- [ ] En ligne : exporter les tables de la nouvelle image sur le serveur avant de jouer (`newserv_export.py`, puis `--verifier-tables`).

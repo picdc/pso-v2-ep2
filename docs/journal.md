@@ -2276,3 +2276,9 @@ Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du se
 - Disque d'origine : 5 écarts sur 12 coups ensemble, 0 sur 10 à tour de rôle. Un des deux coups croisés est perdu.
 - `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
 - Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.
+
+## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
+
+Doc : `docs/dc/604-partie-ep1-refusee.md`. Banc : `marque464.py`. Aucun changement du jeu.
+- La case du salon vaut 2 pour « épisode 2 » (phase 347), et newserv la tire de 0 à 9 en épisode 1. Une fois sur dix, la console joue l'épisode 2. Aucune fusion en cause.
+- newserv : 6 lignes, branche locale `phase464-ep1-mark`. Essai à deux : épisodes 1 et 2 bons. Correctif du jeu proposé, 20 octets, non posé.

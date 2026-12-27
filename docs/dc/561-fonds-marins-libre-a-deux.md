@@ -79,6 +79,6 @@ un monstre vu vivant y revient. `map_jungle05_00_off` est lue dans le fichier se
 
 ## 7. Pas vérifié
 
-- **q494 en ligne** : environ 47 Ko de creux, par calcul. À mesurer avant de l'ouvrir à plusieurs (doc 542 §6).
+- **q494 en ligne** : mesurée en phase 373, dans la règle (doc [578](578-q494-en-ligne.md)).
 - **Trois et quatre joueurs** : creux et tampon à remesurer. La règle hors ligne ne voit pas ce tampon. Un paquet qui n'y tient pas est perdu.
 - L'étage 10 à attaque 1300 ; modem et console réels ; un chargement très long (lecteur de disque lent), qui remplirait plus le tampon.

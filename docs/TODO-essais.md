@@ -1160,3 +1160,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : carte 21 à quatre et à deux, arrivées en plein combat.
 - [ ] **Consoles, avec un vrai modem** : rejoindre une partie en plein combat ; l'arrivant voit-il les mêmes monstres et les mêmes objets que les autres ?
+
+## q494 en ligne (phase 373, doc 578)
+
+- [x] Agent, Flycast : Jungle Est vidée à deux et à quatre, mémoire dans la règle.
+- [ ] La quête jouée en entier à plusieurs : minuterie, points, récompense, fin ; un joueur qui quitte en route.

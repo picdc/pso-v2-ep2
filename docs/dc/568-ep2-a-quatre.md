@@ -89,5 +89,5 @@ Deux endroits par étage seulement : les pires vues restent celles des docs [520
 ## 7. Pas vérifié
 
 - Les boss à quatre sont dans le doc [569](569-boss-a-quatre.md).
-- Autres étages à trois consoles ; TA à quatre humains ailleurs qu'aux étages 7 et 11 ; q494 en ligne.
+- Autres étages à trois consoles ; TA à quatre humains ailleurs qu'aux étages 7 et 11. q494 en ligne : doc [578](578-q494-en-ligne.md).
 - Une vraie console et un vrai modem.

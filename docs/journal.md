@@ -2202,3 +2202,10 @@ Doc : `docs/dc/591-newserv-reunion.md`. Aucun changement du jeu. newserv local s
 Doc : `docs/dc/592-quetes-servies.md`. Outil : `quest452.py`, tests `test_quest452.py`. Aucun changement du jeu ni du serveur.
 - 24 quêtes servies à la V2.5 (q9000 + n) : les 23 de l'image, lues à l'octet dans l'image, et q124 traduite ici.
 - 24 relues sans erreur (script, données, étages, langue) et par newserv ; index du serveur d'essai sans erreur.
+
+## Phase 453 — Banc en ligne des quêtes servies (2026-12-27)
+
+Doc : `docs/dc/593-banc-quetes-servies.md`. Banc : `quete453.py`. Aucun changement du jeu ni du serveur.
+- 21 quêtes sur 24 passent à un joueur : menu, prise, tous les étages, mémoire dans la règle (creux 132 896 au plus bas), 0 refus, 0 erreur serveur, fin.
+- À deux : q201, q421, q436 passent.
+- Ratées : q222 (refusée par son script, drapeau 0x52 absent de la fiche), q216 (guichet sans effet à la fin), q239 (le script repart au retour). Rien corrigé.

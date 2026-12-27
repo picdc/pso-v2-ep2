@@ -1165,3 +1165,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : Jungle Est vidée à deux et à quatre, mémoire dans la règle.
 - [ ] La quête jouée en entier à plusieurs : minuterie, points, récompense, fin ; un joueur qui quitte en route.
+
+## Quêtes GC servies en ligne (phases 451 à 453, docs 591 à 593)
+
+- [x] Agent, Flycast : 24 quêtes servies (q9000 + n), 21 passent le banc à un joueur, q201, q421 et q436 à deux (doc 593).
+- [ ] **Console** : une quête du Labo servie en ligne (ex. q431) jouée jusqu'au bout : drapeau de fin et mésètas au guichet.
+- [ ] **Console** : q222 avec une sauvegarde qui a avancé dans l'épisode 2 (drapeau 0x52) ; la quête démarre-t-elle ?
+- [ ] **Console** : q216 et q239 finies à la loyale ; la fin se passe-t-elle sans écran noir ?

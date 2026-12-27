@@ -2287,3 +2287,13 @@ Doc : `docs/dc/596-quetes-d.md`. Outils : `quest216.py`, `quest417.py`, `quest45
   « more enemies than the client has »), q295 sans fin, q219 pose le drapeau 0x213.
 - Restent : PNJ du Labo (q000, q210, q233, q234, q501, q502, q504 ; tables seules, coût au coordinateur), q497 à q500 (carte
   `map_seabed02_02`), q087 (objet 0x152), q999 (quête d'amateur).
+
+## Phase 457 — PNJ du Labo de remplacement (2026-12-27)
+
+Doc : `docs/dc/604-pnj-labo.md`. Outil : `quest452.py`. Aucun changement du jeu ni du serveur.
+- Six entrées (type GC, salle) → type DC, comme Paganini. q000, q210, q502 servies.
+- Banc à un joueur : q000 et q502 réussies ; q210 sans fin mesurable (cadeau d'objets par un PNJ, pas de guichet).
+- Correction : une quête qui ne désigne que le Labo est de l'épisode 2 (q295 servie en épisode 1 à la phase 456 ; rejouée, réussie).
+- Restent : q501 (téléporteur de boss au Temple), q233 et q234 (objets), q504 (PNJ 0x26).
+- Les 33 quêtes déjà servies identiques à l'octet, sauf le JSON de q295.
+- Suite : 1407 tests ; 5 échecs de `test_image_reconstruction` (dossier `p158/work` partagé avec une autre suite en même temps), repassés seuls avec `PSO_WORK` à part : 6 sur 6.

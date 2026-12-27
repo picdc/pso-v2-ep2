@@ -2297,6 +2297,12 @@ Doc : `docs/dc/604-pnj-labo.md`. Outil : `quest452.py`. Aucun changement du jeu 
 - Restent : q501 (téléporteur de boss au Temple), q233 et q234 (objets), q504 (PNJ 0x26).
 - Les 33 quêtes déjà servies identiques à l'octet, sauf le JSON de q295.
 - Suite : 1407 tests ; 5 échecs de `test_image_reconstruction` (dossier `p158/work` partagé avec une autre suite en même temps), repassés seuls avec `PSO_WORK` à part : 6 sur 6.
+## Phase 378 — Quêtes joignables (2026-12-27)
+
+Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py --arrivee`. Aucun changement du jeu ni du code de newserv.
+- `quest452.py` reprend le `Joinable` du GC : 14 quêtes joignables. q437 ne l'est pas : 52 000 octets libres à l'arrivée du quatrième, étage 11.
+- Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
+- q421 finie pour de vrai avec un joueur arrivé en cours.
 
 ## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
 

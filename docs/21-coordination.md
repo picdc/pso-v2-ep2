@@ -268,3 +268,5 @@ Commentaires « à revoir » sur le bilan du portage. Ce sont des demandes d'imp
 - 2026-12-26 : phases 438, 439 et 441 fusionnées. Décision de l'utilisateur : un monstre tué sur un plancher haut (Vaisseau) ne lâche rien, comme au GC ; on garde. Objets : phase 442 (doc 574), Ultimate à deux en ligne (quatre boss, étages, butin des boss).
 
 - 2026-12-27 : phases 442, 443, 370 et 371 fusionnées. Décisions de l'utilisateur : l'onde de sabre d'Olga Flow en Ultimate en ligne reste comme au GC ; tampon des paquets de 56 à 40 Ko ; plus grand bloc sous 32 768 à quatre sur la carte 21, sans refus, accepté. Lieux : phase 372 (doc 577, tampon à 40 Ko), puis 373 (doc 578, q494 en ligne). Objets : phase 444 (doc 576), Ultimate à quatre ; réservés ensuite 445 et doc 579.
+
+- 2026-12-27 : chantier ouvert par l'utilisateur : les quêtes en ligne du GC sur newserv pour notre version. Phase 450 (doc 590) : étude et inventaire, par la session de coordination ; l'exécution sera répartie ensuite. Accord de l'utilisateur aussi pour corriger dans newserv l'inversion Merikle / Mericus (Lieux, phase 376). Réservés à Lieux : 374 à 376, docs 580 à 582.

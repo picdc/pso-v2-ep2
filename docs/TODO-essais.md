@@ -233,6 +233,7 @@ Image : `../scratch/p212/gdi197/disc.gdi/disc.gdi` (choix de l'épisode compris,
 
 - [x] Agent, Flycast : dégâts du piège en ligne, refus chez un boss, vol d'expérience refusé sur un boss.
 - [ ] Androïde, épisode 2 : entend-on le piège s'armer et exploser ?
+- [ ] Chez un boss de l'épisode 2, à plusieurs : la caméra refuse-t-elle de suivre un autre joueur ?
 
 ## Olga Flow à deux en ligne (phase 368, doc 566)
 
@@ -1137,3 +1138,14 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : étages 1 à 11, monstres, caisses, rares, objets jetés, magasins ; B rejoint en cours de partie.
 - [ ] **Console**, à deux en ligne, épisode 2 : l'un pose un objet, l'autre le ramasse ; rejoindre une partie où des objets sont déjà au sol.
+
+## Épisode 2 à trois et quatre (phase 370, doc 568)
+
+- [x] Agent, Flycast : onze étages à quatre, étages 2, 7 et 10 à trois.
+- [ ] **Consoles**, à trois ou quatre, Fonds marins (dernier étage) : un joueur rejoint pendant un combat ; son personnage s'affiche-t-il bien partout ?
+- [ ] **Modem ou réseau lent**, à quatre : rejoindre une partie avancée ; monstres et objets sont-ils les mêmes pour tous ?
+
+## Boss de l'épisode 2 à quatre (phase 371, doc 569)
+
+- [x] Agent, Flycast : les quatre boss, arrivées en plein combat, chef éteint.
+- [ ] **Consoles**, à trois ou quatre : vaincre chaque boss ; l'image ralentit-elle quand tous frappent ?

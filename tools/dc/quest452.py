@@ -32,11 +32,20 @@ HERE = pathlib.Path(__file__).resolve().parent
 EP2 = HERE.parents[1]
 SERVED = 9000
 SOURCE_GC = "gc"                                          # quête traduite ici, pas dans l'image
+SOURCE_GC2 = "gc2"                                        # phase 456 : épisode 2 traduit ici par la chaîne de l'image (quest450.Ep2)
 # numéro GC -> (dossier newserv, nom dans l'image ou SOURCE_GC)
 LIST = {201: ("events", "event201"), 216: ("events", "event216"), 239: ("events", "event239"),
         222: ("vr", "vr222"), 494: ("vr", "vr494"),
         **{n: ("government-console-ep2", f"labo{n}") for n in range(421, 439)},
         124: ("events", SOURCE_GC)}
+# Phase 456 (doc 596, lot 5) : quêtes D que les outils seuls rendent traduisibles.
+LOT5 = {**{n: ("events", SOURCE_GC) for n in (73, 125, 147, 220)}, 82: ("download", SOURCE_GC), 141: ("vr", SOURCE_GC), 237: ("vr", SOURCE_GC),
+        295: ("events", SOURCE_GC2), 219: ("shops", SOURCE_GC2)}
+LIST.update(LOT5)
+LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
+# Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
+SERVED_DIRS = {82: "retrieval"}
+EP2_CHAIN = None                                          # quest450.Ep2, si --gc-files, --map et --work (main)
 META = {"ClientCustomizationOnly": True, "Joinable": False}
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
 DAT_DIRS = ("/PSO/EP2/", "/PSO/")
@@ -57,6 +66,11 @@ zone144 = _load("zone144")
 # ---------------------------------------------------------------------------------------------
 # Relecture
 # ---------------------------------------------------------------------------------------------
+
+def served_dir(n):
+    """Dossier (catégorie au menu) de la quête servie."""
+    return SERVED_DIRS.get(n, LIST[n][0])
+
 
 def full_formats(fmts):
     full = dict(fmts)
@@ -123,7 +137,7 @@ def check_served(files, fmts):
             if NEWSERV_LANGS[x["langue"]] != b[-6]:
                 errs.append(f"{b} : octet de langue {x['langue']}")
             extra = sorted(set(x["etages_dat"]) - set(x["etages_designes"]) - {0})
-            if extra:
+            if extra and any(z == EP2_ZONE for z, _v in x["zones"].values()):     # épisode 1 : zone par défaut de l'étage
                 errs.append(f"{b} : étages du .dat sans désignation {extra}")
             r = r or x
         out.append((base, r, errs))
@@ -191,7 +205,7 @@ def find_dat(iso, nm):
 def from_image(n, iso):
     """{chemin: octets} d'une quête de l'image (anglais : l'image écrit l'anglais dans ses cinq fichiers, quest320.quest)."""
     folder, nm = LIST[n]
-    base = f"{folder}/q{SERVED + n}"
+    base = f"{served_dir(n)}/q{SERVED + n}"
     b = f"/PSO/QUEST/{nm.upper()}_E.BIN"
     if b not in iso.files:
         raise SystemExit(f"{nm} : script absent de l'image")
@@ -210,7 +224,7 @@ def from_gc(n, quests, rom, fmts):
     """{chemin: octets} d'une quête traduite ici : une langue par fichier GC, placements du GC décomprimés."""
     folder, _nm = LIST[n]
     src = pathlib.Path(quests) / folder
-    base = f"{folder}/q{SERVED + n}"
+    base = f"{served_dir(n)}/q{SERVED + n}"
     q450 = _load("quest450")
     out = {}
     raw = (src / f"q{n:03}-gc.dat").read_bytes()
@@ -223,7 +237,7 @@ def from_gc(n, quests, rom, fmts):
         f = src / f"q{n:03}-gc-{lang}.bin"
         if not f.is_file():
             continue
-        q = quest216.gc_quest(f.read_bytes())
+        q = quest216.gc_quest(f.read_bytes(), f"q{n:03}")
         t = quest216.translate(q, fmts)
         quest216.check(bytes(t.code), t.labels, fmts, t.data)
         out[f"{base}-dc-{lang}.bind"] = quest216.dc_bin(bytes(t.code), t.labels, NEWSERV_LANGS.index(lang), q)
@@ -237,10 +251,38 @@ def from_gc(n, quests, rom, fmts):
     return out
 
 
+def from_gc2(n, quests, fmts):
+    """{chemin: octets} d'une quête de l'épisode 2 traduite par la chaîne de l'image : une langue par fichier GC ; .dat de la
+    première langue, les autres doivent donner le même."""
+    if EP2_CHAIN is None:
+        raise SystemExit(f"q{n} : épisode 2 hors de l'image, --gc-files, --map et --work requis")
+    folder, _nm = LIST[n]
+    src = pathlib.Path(quests) / folder
+    base = f"{served_dir(n)}/q{SERVED + n}"
+    raw_dat = (src / f"q{n:03}-gc.dat").read_bytes()
+    out, dat = {}, None
+    for lang in LANGS.get(n, NEWSERV_LANGS):
+        f = src / f"q{n:03}-gc-{lang}.bin"
+        if not f.is_file():
+            continue
+        q, t, d = EP2_CHAIN.build(quest216.gc_quest(f.read_bytes()).number, f.read_bytes(), raw_dat, fmts, lambda m: None,
+                                  f"q{n:03}")
+        if dat is not None and d != dat:
+            raise SystemExit(f"q{n} : .dat différent selon la langue ({lang})")
+        dat = d
+        out[f"{base}-dc-{lang}.bind"] = quest216.dc_bin(bytes(t.code), t.labels, NEWSERV_LANGS.index(lang), q)
+    if not out:
+        raise SystemExit(f"q{n} : aucun script GC")
+    out[f"{base}-dc.datd"] = dat
+    return out
+
+
 def served(n, iso, quests, rom, fmts):
-    files = from_gc(n, quests, rom, fmts) if LIST[n][1] == SOURCE_GC else from_image(n, iso)
+    src = LIST[n][1]
+    files = (from_gc(n, quests, rom, fmts) if src == SOURCE_GC else from_gc2(n, quests, fmts) if src == SOURCE_GC2
+             else from_image(n, iso))
     e = next(b for p, b in sorted(files.items()) if p.endswith("-dc-e.bind") or p.endswith(".bind"))
-    files[f"{LIST[n][0]}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests, e, fmts)) + "\n").encode()
+    files[f"{served_dir(n)}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests, e, fmts)) + "\n").encode()
     return files
 
 
@@ -288,9 +330,16 @@ def main():
     ap.add_argument("--newserv", help="binaire newserv : relit chaque .bind")
     ap.add_argument("--rom", default=str(EP2 / "decomp" / "build" / "baserom.bin"))
     ap.add_argument("--seulement", help="numéros GC, séparés par des virgules")
+    ap.add_argument("--gc-files", help="fichiers du disque GC (phase 456 : chaîne de l'épisode 2, récompenses)")
+    ap.add_argument("--map", help="IMAGE/work/map (phase 456)")
+    ap.add_argument("--work", help="dossier de travail hors dépôt (phase 456)")
     a = ap.parse_args()
     out = check_out(a.out)
     rom = pathlib.Path(a.rom).read_bytes()
+    if a.gc_files and a.map and a.work:                   # phase 456 : configuration de l'image (objets GC -> DC, chaîne)
+        global EP2_CHAIN
+        work = check_out(a.work)
+        EP2_CHAIN = _load("quest450").Ep2(pathlib.Path(a.gc_files), pathlib.Path(a.map), work)
     fmts = zone144.op_formats(rom)
     iso = _load("gdi_build").GdiIso(str(a.gdi))
     todo = [int(x) for x in a.seulement.split(",")] if a.seulement else list(LIST)

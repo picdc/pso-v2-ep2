@@ -38,8 +38,9 @@ LABELS = [0, 22]
 class Liste(unittest.TestCase):
     def test_vingt_quatre(self):
         m = k()
-        self.assertEqual(len(m.LIST), 24)
-        self.assertEqual(sorted(m.LIST), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
+        lot2 = [n for n in m.LIST if n not in m.LOT5]           # phase 456 : lot 5 à part (test_quest456)
+        self.assertEqual(len(lot2), 24)
+        self.assertEqual(sorted(lot2), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
         self.assertEqual({m.LIST[n][0] for n in range(421, 439)}, {"government-console-ep2"})
         self.assertEqual(m.LIST[124], ("events", m.SOURCE_GC))
         self.assertEqual(m.LIST[494], ("vr", "vr494"))

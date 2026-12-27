@@ -111,7 +111,8 @@ class Epreuves(unittest.TestCase):
         self.assertEqual(ops(code, labels)[0], (0xC0, [0x3C, 0]))
 
     def test_defauts_d_origine(self):
-        """5-3 : étiquette 0x8A9 du menu des fiches -> 0x84F ; 6-4 : r115 empilé sans leti -> 0x73. Ailleurs : refus."""
+        """5-3 : étiquette 0x8A9 du menu des fiches -> 0x84F ; 6-4 : r115 empilé sans leti -> 0x73. Ailleurs : lu à l'exécution
+        (phase 456 : update_switch_flag ; avant : refus)."""
         g = GC().label(0).raw(0x40, 0x32, 2, W(1), W(0x8A9), 0x01).label(1).raw(0x01)
         g.labels[0x84F] = g.labels[1]
         code, labels, _r = translate(g, 423)
@@ -120,8 +121,8 @@ class Epreuves(unittest.TestCase):
         code, labels, rep = translate(g, 429)
         self.assertEqual(ops(code, labels)[0], (0xF82B, [0, 0x73]))
         self.assertEqual(rep["registres résolus"], {"relevé": 1})
-        with self.assertRaisesRegex(SystemExit, "r115"):
-            translate(g, 424)
+        t = q().translate(q().gc_quest(g.bin(424)), {**FMTS, 0x08: ("BB", 0), 0xEC: ("B", 0)})
+        self.assertEqual(t.report["remplacés"], {"set_switch_flag_sync (registre) -> update_switch_flag": 1})
 
 
 class Outil(unittest.TestCase):

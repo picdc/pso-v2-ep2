@@ -2268,3 +2268,11 @@ Doc : `docs/dc/595-quetes-ratees.md`. Bancs : `quete453.py` étendu, `drapeau455
 - q239 : étages 5 à 8 = une scène qui renvoie à 16 (GC aussi) ; le banc la mène à son terme ; réussie, fin « sans objet ».
 - Comparé au GC dans Dolphin (sous Xvfb, réseau vide). Aucun défaut des quêtes GC d'origine.
 - Suite : 1380 tests, 0 échec.
+
+## Phase 463 — Dégâts croisés entre consoles (2026-12-27)
+
+Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du serveur.
+- L'écart de 1 ou 2 points vient du jeu d'origine : 6x0A porte le total des dégâts, et deux coups simultanés se croisent. Le coup suivant répare.
+- Disque d'origine : 5 écarts sur 12 coups ensemble, 0 sur 10 à tour de rôle. Un des deux coups croisés est perdu.
+- `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
+- Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.

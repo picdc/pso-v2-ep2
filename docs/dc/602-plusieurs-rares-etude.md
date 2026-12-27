@@ -213,12 +213,12 @@ au-dessus de 87,5. Un monstre peut partager sa ligne avec d'autres. Deux autres 
   Creux : 1 968 octets de moins en moyenne, encore 12 960 au-dessus de la règle. Plus grand bloc : deux niveaux selon le passage, sur toutes les images ;
   environ 2 Ko de moins au niveau bas. L'exception du doc [542](542-charge-memoire.md) §5 s'applique.
 
-Deux faits vus pendant ces mesures, sans cause trouvée :
+Deux faits vus pendant ces mesures, étudiés ensuite par la phase 463 (doc [603](603-degats-croises.md)) :
 
 - **1 ou 2 points de dégâts d'écart entre consoles** sur un monstre (classes 0xdc et 0xde) : deux passages `gc` et un passage 443, aucun des trois
-  passages classe. Déjà présent sur la 443, donc pas dû à la 462. Tous les monstres sont morts sur toutes les consoles.
-- **Un passage `gc` sans mesure** : le banc est resté 45 minutes sur un monstre, console A seule, jusqu'à sa limite de temps. Le jeu répondait encore au
-  serveur.
+  passages classe. Cause : deux coups croisés sur le réseau, comme sur le disque d'origine. Tous les monstres sont morts sur toutes les consoles.
+- **Un passage `gc` sans mesure** : la console A n'a porté aucune attaque pendant 45 minutes, jusqu'à la limite de temps. Le jeu répondait encore au
+  serveur. Cause pas établie, étudiée par la phase 444.
 
 ## 10. Limites
 

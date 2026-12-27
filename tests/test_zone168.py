@@ -112,7 +112,7 @@ class Arene(unittest.TestCase):
     STUBS = {"snd_load_se_bank_file": 0x8C05FBD8, "area_load_shared_assets": 0x8C122EC8, "area_create_common_objects": 0x8C122F68,
              "area_release_shared_assets": 0x8C122F18, "versus2_release": 0x8C256A78, "snd_play_bgm": 0x8C100798,
              "snd_stop_bgm": 0x8C100894, "snd_stop_se_streams": 0x8C100998, "light": 0x8C013FC8, "warp": 0x8C0888CC,
-             "warp_r": 0x8C08892C, "common": 0x8C1083A0, "common_r": 0x8C1083EC, "probe": 0x8C059EB8, "probe_r": 0x8C059EF8,
+             "warp_r": 0x8C08892C, "terminal": 0x8C086184, "terminal_r": 0x8C0861E0, "common": 0x8C1083A0, "common_r": 0x8C1083EC, "probe": 0x8C059EB8, "probe_r": 0x8C059EF8,
              "look": 0x8C0871E0, "look_r": 0x8C087448, "bml": 0x8C03D954}
 
     def machine(self):

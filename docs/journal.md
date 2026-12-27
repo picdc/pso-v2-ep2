@@ -2303,3 +2303,12 @@ Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py 
 - `quest452.py` reprend le `Joinable` du GC : 14 quêtes joignables. q437 ne l'est pas : 52 000 octets libres à l'arrivée du quatrième, étage 11.
 - Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
 - q421 finie pour de vrai avec un joueur arrivé en cours.
+
+## Phase 379 — Terminaux complets des quêtes du Labo (2026-12-27)
+
+Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; banc `tests/jeu/terminaux379.py`.
+- Le code des terminaux vient des scripts de zone du GC, lus sur le disque et ajoutés à 15 quêtes. Étiquettes et registres neufs, drapeaux 0x191 à 0x1D6. Autres quêtes identiques à l'octet.
+- 57 terminaux sur 57 en jeu ; « Disconnect VR link » 8 sur 8.
+- Terminal des arènes de l'épisode 2 : modèle jamais chargé, puis invisible faute de fichier. Corrigé : 24 octets d'extension, 2 fichiers.
+- Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
+- Ultime : noms et textes de la version normale au Temple et au Vaisseau.

@@ -1211,3 +1211,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : 15 quêtes rejointes en cours à deux ; q201, q421, q061, q435 et q432 à quatre.
 - [ ] **Console**, serveur à jour : rejoindre q421 en cours, puis la finir à deux.
+
+## Terminaux des quêtes du Labo (phase 379, doc 585)
+
+- [x] Agent, Flycast : 57 terminaux ouverts dans 15 quêtes ; « Disconnect VR link » dans 8.
+- [ ] **Console** : q421 (5-1), lire le terminal du départ deux fois, puis « Disconnect VR link » après quelques monstres vaincus, et finir la quête.
+- [ ] **Console** : q425 (5-5), battre Barba Ray, puis lire le terminal de l'arène.

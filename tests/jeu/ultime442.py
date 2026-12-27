@@ -165,7 +165,12 @@ def installer(boss, avec_butin):
         sonder(p)
     (D if boss else B).preparer = preparer
     niveau = D.C.niveau
-    D.C.niveau = lambda f, n, **k: niveau(f, n, **dict(k, dfp=DFP))          # la fiche des bancs (500) est faite pour le Hard
+
+    def fiche(f, n, **k):
+        niveau(f, n, **dict(k, dfp=DFP))                              # la fiche des bancs (500) est faite pour le Hard
+        print("BOURSE", struct.unpack_from("<I", f, D.C.F.STATS + 0x20)[0], "-> 5000", flush=True)
+        D.C.meseta(f, 5000)                                        # les bancs des boss gardent la bourse de la carte mémoire
+    D.C.niveau = fiche
     aller = enligne.aller
 
     def aller_mesure(p, e, n=240):

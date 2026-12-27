@@ -172,8 +172,12 @@ long ext190_episode;                                     // 0 : épisode 1 ; 1 :
 
 // Phase 347 (docs/dc/546) : notre serveur marque la partie dans la case du salon (étage 15, jamais joué) et met un nombre au hasard
 // (0 à 0x7FFF, comme rand) dans les autres. Toutes les consoles de la partie en tirent les mêmes cartes.
+// Le 2 seul ne suffit pas : en épisode 1, un serveur tire le décor du salon de 0 à 9, et met 0 à côté (phase 464, docs/dc/605).
 #define MARK_EP2 2
-static long shared(void) { return get_current_sequence() == ONLINE && floor_change_packet[15].a == MARK_EP2; }
+#define MARK_FORMAT 1
+static long shared(void) {
+    return get_current_sequence() == ONLINE && floor_change_packet[15].a == MARK_EP2 && floor_change_packet[15].b == MARK_FORMAT;
+}
 
 // Jeu libre de l'épisode 2 : table des étages et tirage des cartes
 static void floors_apply(void) {

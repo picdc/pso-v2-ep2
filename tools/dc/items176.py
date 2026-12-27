@@ -1042,7 +1042,7 @@ def generate(read, gc_dir, say):
     out[FILES[-1]], msg = build_mag_edit(C, read(FILES[-1]), gcd.read("ItemMagEdit.prs"))
     say(msg)
     out.update(build_loot(C, read, gcd, gc, old, pr, say))
-    out["PSO/ITEMRT.AFS"] = _load("sections460").repartir(C, out["PSO/ITEMRT.AFS"], out["PSO/ITEMPT.AFS"], body, say)   # phase 460
+    out["PSO/ITEMRT.AFS"] = _load("sections460").repartir(C, out["PSO/ITEMRT.AFS"], out["PSO/ITEMPT.AFS"], body, say)   # phases 460 et 462
     return out
 
 

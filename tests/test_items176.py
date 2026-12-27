@@ -559,6 +559,42 @@ class Extension(unittest.TestCase):
             r, = m.run(s.call(0x8C219B04, USER + 0x1C00, rt, 1, objet, keep=False).dump(objet, 4))
             self.assertEqual(r & 0xFF, voulu, (hex(rt), taux))
 
+    def test_plusieurs_rares(self):
+        """Phase 462 : liste d'un monstre, un seul nombre au sort, bornes exactes ; sans liste, le tirage du jeu, mêmes appels qu'avant."""
+        img, seg, sym = built()
+        ALEA, SUITE = 0x8C219CC8, (0x8C21943C, 0x8C219488, 0x8C219594, 0x8C219680, 0x8C219718, 0x8C21976C, 0x8C21974C)
+        chance = lambda c: (2 << max(0, (c >> 3) - 4)) * ((c & 7) + 7)
+        t, objet = USER + 0x1000, USER + 0x1800
+        cases = {5: bytes([0xE1, 1, 2, 9]), 6: bytes([0x90, 3, 0, 1]), 0x63: bytes([0xD0, 0, 1, 2])}
+        lignes = [(3, bytes([0xF8, 1, 1, 1])), (0x85, bytes([0xE7, 0, 5, 6])), (0x86 + 0x40, bytes([0xF8, 1, 1, 3])),
+                  (0x85, bytes([0x60, 2, 4, 0])), (0xE3, bytes([0xE0, 3, 0xD, 4])), (0x85, bytes([0xE8, 3, 0xE, 0x42]))]
+
+        def tirer(monstre, r):
+            m = Machine(img, {ALEA: (r, False), **{f: (0, False) for f in SUITE}}, seg)
+            s = Script().fill(t, 0, 0x300).w32(0x8C516410, t).w32(t, t + 0x40).w32(t + 4, len(lignes)).w32(t + 8, t + 0x10).w32(t + 12, t + 0x200)
+            for k, c in cases.items():
+                s.w32(t + 0x40 + 4 * k, struct.unpack("<I", c)[0])
+            for k, (z, c) in enumerate(lignes):
+                s.w8(t + 0x10 + k, z).w32(t + 0x200 + 4 * k, struct.unpack("<I", c)[0])
+            s.fill(objet, 0, 0x14)
+            rendu = m.run(s.call(sym["ext462_rare"], USER + 0x1C00, monstre, objet).dump(objet, 4).dump(LOG, 1024))
+            appels = [m.stubs[e[0]][0] for e in log_entries(rendu[2])]
+            return rendu[0], struct.pack("<I", rendu[1])[:3], appels
+        for monstre in (5, 0x63, 6, 7):
+            liste = [cases[monstre]] if monstre in cases else []
+            liste += [c for z, c in lignes if z == 0x80 + monstre]
+            bas = 0
+            for c in liste:
+                for r in (bas, bas + chance(c[0]) - 1):
+                    ok, vu, appels = tirer(monstre, r)
+                    self.assertEqual((ok, vu), (1, c[1:]), (monstre, hex(r)))
+                    self.assertEqual(appels.count(ALEA), 3 if c[1] == 0 else 1)                # une arme tire aussi ses bonus
+                    self.assertTrue(set(appels) - {ALEA})
+                bas += chance(c[0])
+            for r in (bas, 0xFFFFFFFE):
+                ok, vu, appels = tirer(monstre, r)
+                self.assertEqual((ok, vu, appels), (0, bytes(3), [ALEA] if liste else []), (monstre, hex(r)))
+
     def test_anneaux(self):
         """Anneau de couleur (variante DC 0x4F + 8 × couleur + k) : le modèle de l'anneau DC de même couleur ; le reste inchangé."""
         img, seg, sym = built()

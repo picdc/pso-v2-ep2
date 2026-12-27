@@ -1,5 +1,7 @@
 # 600 — Butin de l'épisode 2 par classe (phase 460)
 
+> Remplacé par la phase 462 (doc 602) : une table par classe, plusieurs rares par monstre, deux épisodes. L'option reste la même.
+
 _2026-12-27. Étude acceptée par l'utilisateur, puis réalisée (§9). Demande de l'utilisateur : dédier chaque Section ID à une
 classe (HU, RA, FO) en épisode 2, tous les rares restant accessibles, armes ajoutées comprises. Tables lues :
 sortie de `items176.py data` sur master 21af0c0, équilibrage gc. Chiffres : sortie de l'outil du dépôt._

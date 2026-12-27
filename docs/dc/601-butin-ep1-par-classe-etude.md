@@ -1,5 +1,7 @@
 # 601 — Butin de l'épisode 1 par classe : chiffres (phase 461)
 
+> Étude gardée pour mémoire : la phase 462 (doc 602) la remplace.
+
 _2026-12-27. Étude seulement : aucune table de l'épisode 1 changée, rien essayé en jeu. Même outil et mêmes règles que le doc 600,
 appliqués aux entrées 0 à 39 d'`ITEMRT.AFS` (équilibrage gc)._
 

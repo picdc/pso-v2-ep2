@@ -1175,14 +1175,15 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent : trois espèces d'accord entre le jeu et le serveur, client GameCube et V2.5.
 
-## Butin de l'épisode 2 par classe (phase 460, doc 600)
-
-- [ ] **Console**, épisode 2, Ultimate : jouer un HUmar Skyly, un RAmar Purplenum ou un FOmarl Pinkal ; les armes trouvées servent-elles à la classe ?
-- [ ] En ligne : exporter les tables de la nouvelle image sur le serveur avant de jouer (`newserv_export.py`, puis `--verifier-tables`).
-
 ## Quêtes GC servies en ligne (phases 451 à 453, docs 591 à 593)
 
 - [x] Agent, Flycast : 24 quêtes servies (q9000 + n), 21 passent le banc à un joueur, q201, q421 et q436 à deux (doc 593).
 - [ ] **Console** : une quête du Labo servie en ligne (ex. q431) jouée jusqu'au bout : drapeau de fin et mésètas au guichet.
 - [ ] **Console** : q222 avec une sauvegarde qui a avancé dans l'épisode 2 (drapeau 0x52) ; la quête démarre-t-elle ?
 - [ ] **Console** : q216 et q239 finies à la loyale ; la fin se passe-t-elle sans écran noir ?
+
+## Rares par classe, plusieurs par monstre (phases 460 et 462, docs 600 et 602)
+
+- [ ] **Serveur** : nouveau binaire de newserv **et** tables de la nouvelle image (`newserv_export.py`, puis `--verifier-tables`) avant de jouer en ligne.
+- [ ] **Console**, Ultimate : jouer un HUmar Skyly, un RAmar Purplenum ou un FOmarl Pinkal ; les armes trouvées servent-elles à la classe ?
+- [ ] **Console** : le butin rare tombe-t-il trop, assez, ou pas assez ? Réglage : `ext/rares462/taux.json`.

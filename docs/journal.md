@@ -2156,3 +2156,16 @@ Doc : `docs/dc/574-ultimate-a-deux.md`. Aucun changement du client, du serveur n
 Doc : `docs/dc/575-ecrevisses-en-retard.md`. Extension : 0 octet, reste 25 280 ; module de zone : +96 octets. Serveur et cartes inchangés.
 - La console en retard sort ses dernières écrevisses avant de changer d'action.
 - B retardé exprès : l'ancienne image perd 47 écrevisses sur 110, la nouvelle aucune, en Ultimate et en Hard.
+
+## Phase 370 — Les zones de l'épisode 2 à trois et quatre en ligne (2026-12-27)
+
+Doc : `docs/dc/568-ep2-a-quatre.md`. Bancs : `quatre370.py`, `dubwitch370.py`, `sonde370.py`. Aucun changement du jeu.
+- Onze étages vidés à quatre consoles, arrivées en plein combat, chef éteint en route ; trois étages à trois consoles.
+- Carte 21 (Fonds marins, 11) à quatre : creux et bloc un peu sous la règle du doc 542, sans refus. Tampon : 18 436 octets au plus sur 57 344.
+- Dubwitch détruit en l'absence d'un joueur : debout chez lui à son arrivée. Défaut du jeu d'origine, vu aussi en épisode 1. Non corrigé.
+
+## Phase 371 — Les boss de l'épisode 2 à quatre en ligne (2026-12-27)
+
+Doc : `docs/dc/569-boss-a-quatre.md`. Banc : `boss371.py`. Aucun changement du jeu.
+- Les quatre boss vaincus : B, C et D arrivent en plein combat, le chef s'éteint, mêmes suites d'actions partout. Un passage par boss.
+- Creux le plus bas : 263 552 octets (Olga Flow). Dans la règle.

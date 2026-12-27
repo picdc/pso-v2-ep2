@@ -2,6 +2,10 @@
 
 2026-12-26. Bancs : `tests/jeu/butin438.py`, `tests/jeu/magasin438.py`. Aucun changement du client, du serveur ni des cartes dans cette phase.
 
+> **Corrigé le 2026-12-27 (phase 445, doc [579](579-butin-serveur-fonds-marins.md)).** Les essais « le serveur » de cette phase tiraient en
+> fait le butin chez le client : l'ordre `$dropmode shared` était refusé par newserv, et le banc ne le voyait pas. Ils ont été refaits avec
+> un mode confirmé par le serveur : étages 3, 4, 7 et 8, 0 écart. Le tableau donne les nouveaux essais.
+
 ## 1. Résultat
 
 - **Étages 1 à 11 : les deux consoles et le serveur ont toujours le même objet**, avec le même identifiant et les mêmes valeurs. Les mésètas
@@ -21,10 +25,9 @@ ville et revient. Après chaque étape, le banc compare objets au sol, sacs et m
 | Étages | Butin tiré par | Comparaisons | Écarts |
 |---|---|---|---|
 | 1 et 2 (Temple) | le client | 29 | 0 |
-| 3 | le serveur | 15 | 0 |
-| 4 (Vaisseau), image 441 | le serveur | 15 | 0 |
+| 3 et 4 (Vaisseau), refaits en phase 445 | le serveur | 29 | 0 |
 | 5 et 6, rares forcés | le client | 29 | 0 |
-| 7 et 8, rares forcés | le serveur | 29 | 0 |
+| 7 et 8, rares forcés, refaits en phase 445 | le serveur | 29 | 0 |
 | 9 et 10 | le client | 29 | 0 |
 | 11 | le client | 15 | 0 |
 

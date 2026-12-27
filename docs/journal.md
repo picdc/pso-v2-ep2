@@ -2237,3 +2237,9 @@ Doc : `docs/dc/602-plusieurs-rares-etude.md`. Remplace l'échange de la phase 46
 - `ext/items176/loot462.cpp` : 384 octets, reste 24 928. Entrées d'`ITEMRT.AFS` de 4 Ko, un mot du jeu, 2 Ko de tas en plus. `gc` : tables d'avant, à l'octet.
 - newserv : 8 lignes (`RareItemSet`), branche `phase462-multi-rares`. Nouveau binaire et tables réexportées, ensemble.
 - En jeu : tirages du client et du serveur, à deux dans les deux modes, 0 écart.
+
+## Phase 445 — Butin tiré par le serveur : Fonds marins et Olga Flow (2026-12-27)
+
+Doc : `docs/dc/579-butin-serveur-fonds-marins.md`. Client et cartes inchangés. newserv : branche `phase445-ep2-seabed-drops`, `5f9fddf0b`.
+- Étages 10, 11 et 13 : aucun butin en mode serveur. Trois octets corrigés ; du butin tombe en `shared` et en `duplicate`, à deux.
+- Erreur de la phase 438 : ses essais « serveur » tiraient en fait chez le client. Refaits, 0 écart ; doc 570 corrigé.

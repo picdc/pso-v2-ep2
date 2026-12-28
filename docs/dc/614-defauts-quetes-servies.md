@@ -83,11 +83,33 @@ donne la même place à tous ; q237, étage 6, n'a aucune place de départ dans 
 | q502, 10 | 85 sur 121, arrêt voulu | 216 896 | 0 | 0,615 |
 | q494, 10 | 108 sur 143, essai interrompu | 139 840 | 0 | 0,582, essai coupé par l'arrêt |
 | q438, 11 | 89 sur 97, essai interrompu | 221 856 | 0 | à faire |
-| q494, 6 (image i447a) | 56 sur 62 | 125 888 | 0 | à faire |
-| q211, 6 | 59 sur 62 (i447a) ; 55, essai coupé (i447b) | 131 264 | 0 | à faire |
+| q494, 6 | 56 sur 62 (i447a) ; 46, part voulue (i447b) | 125 888 | 0 | 0,645 |
+| q211, 6 | 59 sur 62 (i447a) ; 49, part voulue (i447b) | 131 264 | 0 | 0,649 |
 
-q494 (étage 10) et q438 : interrompus tous deux à 19 h 53, à 13 secondes d'écart, après 94 minutes : le banc ne trouvait plus les états des
-monstres (`IndexError`). Cause inconnue, à chercher (banc, serveur ou jeu).
+q494 (étage 10) et q438 : premiers essais coupés après 91 minutes de jeu, cause au §6.
 q502 : le creux vient de l'essai du TA ; à q235 et q087, il est le même que celui de la mesure de mémoire, à 32 octets près.
 q211 : le premier Gi Gue retrouvé sort et meurt ; la vague 4, avec le second, n'a pas été vue.
 **Aucun essai sur console.**
+
+## 6. Coupure après 91 minutes de jeu (défaut du jeu d'origine)
+
+Le serveur coupait la console (« Idle timeout ») environ 91 minutes après son démarrage, quel que soit l'étage. Vu quatre fois : deux en
+phase 444, deux ici. Le banc lisait alors des listes de monstres vides.
+
+- La minuterie 0 de la SH4 compte à 781 250 Hz sur 32 bits. Elle fait un tour en 5 497,6 s, soit 91 min 37 s.
+- La bibliothèque modem en tire une horloge à 10 ms (`_osifGet10msCount`, 8C3EDC74). À chaque tour, elle ajoute la constante de `8C3EDD24` :
+  515 396, alors qu'un tour vaut 549 756. L'horloge recule de 343 s, les délais du réseau se bloquent et la console se tait.
+- La constante est celle du disque d'origine. Ni l'extension, ni les quêtes ne sont en cause.
+
+Preuve en cinq minutes (`scratch/p447/minuterie2.py`) : la minuterie est avancée dès le chargement, avant le réseau, et fait son tour en pleine
+partie, joueur immobile. Les deux essais ne diffèrent que par la constante.
+
+| Constante | Horloge avant, après le tour | Réponses au serveur après le tour |
+|---|---|---|
+| 515 396 (disque) | 549 226, 515 670 | aucune ; coupée après une minute |
+| 549 756 | 549 614, 550 418 | une toutes les 30 s ; pas de coupure en deux minutes |
+
+Un premier essai avançait la minuterie en pleine connexion : le saut coupait la console dans les deux cas. Écarté.
+
+Le calcul est le même sur console : la coupure y est probable aussi, **pas vérifié**. Rien n'est changé dans l'image : la correction (un mot de
+4 octets) attend une décision. Les bancs de la 447 l'écrivent en mémoire pour les essais longs.

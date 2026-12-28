@@ -2328,3 +2328,4 @@ Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; 
 - Terminal des arènes de l'épisode 2 : modèle jamais chargé, puis invisible faute de fichier. Corrigé : 24 octets d'extension, 2 fichiers.
 - Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
 - Ultime : noms et textes de la version normale au Temple et au Vaisseau.
+- Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).

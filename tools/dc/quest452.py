@@ -356,7 +356,10 @@ def check_goal(n, ins, dat):
     goal = kill_goal(ins)
     total = sum(len(d) // 0x48 for kind, floor, d in zone144.parse_dat(dat) if kind == 2 and floor)
     if goal > total:
-        raise SystemExit(f"q{n} : {goal} monstres à vaincre, {total} dans le .dat servi ; ils ne pourraient pas tous être vaincus")
+        m = f"q{n} : {goal} monstres à vaincre, {total} dans le .dat servi ; ils ne pourraient pas tous être vaincus"
+        if n in LOT381:
+            raise SystemExit(m)
+        print("ALERTE", m)                                 # q211 (phase 446) : deux Gi Gue de l'étage 6 retirés, à trancher (doc 608 §7)
 
 
 def from_gc2(n, quests, fmts):

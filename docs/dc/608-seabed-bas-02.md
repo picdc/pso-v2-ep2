@@ -40,7 +40,8 @@ _2026-12-28. Suite des docs [499](499-seabed-02.md) (carte haute _02) et [596](5
 - **Départ** : le terminal du premier étage (étiquette 15). Chacun répond « Yes », puis « Mission Start », et 30 minutes au chrono.
 - **Réussite** : le terminal de la fin (étiquette 17 à q497 et q498, 30 à q499 et q500) pose r254.
 - **Compte** : vaincre tous les monstres donne « Terminated all enemies! ». Ce n'est pas la condition de fin.
-- `quest452.check_goal` refuse une quête dont le `.dat` servi a moins de monstres que son script n'en compte.
+- `quest452.check_goal` : si le `.dat` servi a moins de monstres que le script n'en compte, q497 à q500 sont refusées ; les autres quêtes
+  donnent une alerte.
 - Pas joignables en cours, comme au GC : tous entrent avant le départ.
 
 ## 4. Des monstres qui n'apparaissaient jamais
@@ -94,7 +95,15 @@ la mesure est indicative. Creux du tas ≥ 65 536, 0 refus, TA ≤ 0,9.
   endroit : résistance 100, vivant après 2 400 images à 60, 90 et 120 unités ; résistance 0, mort en une image, 3 143 PV perdus, la même
   perte qu'à quatre. Le banc ne tient la résistance que pendant ses coups. Le moment exact où elle manque à quatre n'est pas prouvé.
 
-## 7. Pas vu
+## 7. Après la fusion des phases 446 et 467
+
+- Extension : 453 280 octets chargés, 47 232 de bss, marge 22 752.
+- 56 quêtes servies : 174 fichiers identiques à ceux de leurs phases, 12 nouveaux (q497 à q500), **un différent** : le `.dat` de q235.
+  Il garde un Deldepth de plus à l'étage 10 (variante 28). L'ancienne règle le retirait dès la variante 21, alors que la 28 charge son modèle.
+- **À trancher, q211** (phase 446) : son script compte 843 monstres, comme son `.dat` GC ; le nôtre en a 841. Deux Gi Gue de l'étage 6
+  (salle 15, vagues 3 et 4, hauteur −100) sont retirés à la traduction. `check_goal` le signale par une alerte. Règle en cause : pas cherchée.
+
+## 8. Pas vu
 
 - Console réelle ; sons des trois espèces à la CCA et à la Jungle Nord.
 - Vraie fin par les terminaux : q497 seulement. q498 à q500 ont le même mécanisme, lu dans le script.

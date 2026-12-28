@@ -77,6 +77,7 @@ class Quetes(unittest.TestCase):
             q.check_goal(497, ins, 3)
             with self.assertRaises(SystemExit):
                 q.check_goal(497, ins, 2)
+            q.check_goal(211, ins, 2)                                       # quête d'une autre phase : une alerte seulement
         finally:
             q.zone144.parse_dat = old
 

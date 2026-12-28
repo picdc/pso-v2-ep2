@@ -38,7 +38,7 @@ LABELS = [0, 22]
 class Liste(unittest.TestCase):
     def test_vingt_quatre(self):
         m = k()
-        lot2 = [n for n in m.LIST if n not in m.LOT5 and n not in m.LOT6]     # phases 456, 457 à part (test_quest456, 457)
+        lot2 = [n for n in m.LIST if n not in {*m.LOT5, *m.LOT6, *m.LOT446, *m.LOT7}]     # phases 456, 457, 446, 467 à part
         self.assertEqual(len(lot2), 24)
         self.assertEqual(sorted(lot2), sorted([201, 216, 239, 222, 494, 124, *range(421, 439)]))
         self.assertEqual({m.LIST[n][0] for n in range(421, 439)}, {"government-console-ep2"})
@@ -149,10 +149,11 @@ class Episode454(unittest.TestCase):
     """Phase 454 (docs/dc/594) : épisode et zones GC des étages dans le JSON servi."""
 
     def test_inverse(self):
-        """Une variante DC de la zone 0x12 par carte GC : l'inverse de GC_AREAS ne perd rien."""
+        """Une seule zone GC par variante DC de la zone 0x12 : l'inverse de GC_AREAS ne perd rien (la Tour y est deux fois, phase 446)."""
         m = k()
         ep2 = [(a, v) for (a, _g), (z, v) in m.quest216.GC_AREAS.items() if z == 0x12]
-        self.assertEqual(len({v for _a, v in ep2}), len(ep2))
+        self.assertEqual(len({v for _a, v in ep2}), len(set(ep2)))
+        self.assertEqual(m.DC_TO_GC_AREA[17], 0x23)
         self.assertEqual(m.DC_TO_GC_AREA[7], 0x20)
         self.assertEqual(len(m.EP2_FLOOR_AREAS), 18)
 

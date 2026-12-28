@@ -11,8 +11,8 @@ Le newserv d'essai a les 24 quêtes de quest452 (q9000+n), chacune dans le dossi
    --avant drapeau52 (phase 455) : drapeau 0x52 (Gal Gryphon vaincu) posé d'abord par la fonction du jeu ; q222 le demande.
 5. Fin comme au doc 540 : registre 255 posé, retour à l'étage 0, guichet ; récompense = mésètas en plus, ou quête finie.
 --arrivee (doc 584, quêtes « Joinable ») : B ne rejoint qu'après la première moitié des étages, quête en cours ; il doit la recevoir.
---pnj N (phase 466, doc 610) : un joueur et N PNJ ($npc), la mesure qui juge une quête ; à chaque étage, combats jusqu'à --part des
-monstres. --ta : volume du TA (seuil 0,9), PNJ ramenés près du joueur ; la console a alors 32 Mo, la mémoire n'est pas jugée.
+--pnj N (phase 466, doc 610) : un joueur et N PNJ ($npc) ; à chaque étage, combats jusqu'à --part des monstres.
+--ta : volume du TA (seuil 0,9). Seul : tous les étages parcourus sans combattre (phase 446). Avec --pnj : en combat, PNJ tenus à côté.
 Règle mémoire (doc 542) : creux du tas >= 65 536, plus grand bloc >= 32 768, 0 refus. Serveur : 0 « Ignored error ».
 Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai)."""
 import argparse
@@ -64,7 +64,14 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 # Quêtes sans fin au guichet (phase 455, comparé au GC) : leur gestionnaire de succès (set_qt_success) ne donne ni mésètas ni drapeau
 # (q216 : r128 = 4 ; q239 : un message du PNJ 0xE2), et leur PNJ du guichet se tait quand le registre 255 vaut 1. La fin de q216 est
 # un questionnaire après l'événement des couples. Le banc passe au guichet, mais n'y attend rien : « fin » vaut « sans objet ».
-SANS_FIN = {216, 239, 219}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
+# Phase 446 : q229 et q232 (plage), set_qt_success vide au GC ; q488 (boutique du Labo), pas de set_qt_success du tout.
+# q211 : pas de comptoir de la Guilde (rôle 4) au Labo de la quête, au GC non plus ; le score se donne à un PNJ.
+SANS_FIN = {216, 239, 219, 229, 232, 488, 211}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
+# Phase 446 : quête à compagnons. Les scènes du Labo se jouent avant de changer d'étage : registre du script, puis (bit posé, où aller pour
+# lancer la scène, appuis après le bit). Sans elles, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
+QUEST_DATA = 0x8C4EC020                                    # TQuestData ; +0xAC : script chargé
+SCENE_DEPART = {230: (120, ((1, None, 10), (2, (-40.0, 0.0, 160.0), 120), (4, (-2020.0, 0.0, 0.0), 200)))}
+RETOUR = {235: 70, 236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
@@ -188,6 +195,41 @@ def prendre(a, ps, t):
         raise Panne("pas en quête")
 
 
+def scene_depart(ps, n, r):
+    """Scènes du départ d'une quête de SCENE_DEPART : le joueur va au rendez-vous, puis A jusqu'à la fin de la scène."""
+    num, pas = SCENE_DEPART[n]
+    for p in ps:
+        lu = lambda: p.r32(p.r32(REGISTRES) + 4 * num)                      # noqa: B023, E731
+        for bit, ou, apres in pas:
+            if ou:
+                w = " ".join(f"m.write32({enligne.moi(p) + tour416.POS + 4 * i},{struct.unpack('<I', struct.pack('<f', v))[0]});" for i, v in enumerate(ou))
+                p.lua(f"local m = flycast.memory; return function(k) {w} return k >= 20 end", 30)     # tenu : le décor repousse sinon
+            for k in range(150):
+                if lu() & bit:
+                    break
+                p.bouton("A", apres=50)
+            for m in range(apres):
+                p.bouton("A", apres=50)
+                if m % 40 == 0:
+                    p.photo(f"scene-{bit}-{m:03}")
+            r.setdefault("scene_depart", []).append(dict(bit=bit, appuis=k, registre=hex(lu()), etage=p.r32(enligne.ETAGE)))
+            print("     scène du départ", r["scene_depart"][-1], flush=True)
+        p.images(200)
+        p.photo("scene-depart-fin")
+
+
+def sans_surveillance(p, r):
+    """q230 : le fil qui déclare la mission perdue quand un compagnon manque tourne tant que r145 vaut 1. Le banc change d'étage sans les
+    compagnons (le script les emmène par ses téléporteurs) : le test devient « tant que r145 vaut 0 », en mémoire seulement."""
+    d, motif = p.r32(p.r32(QUEST_DATA) + 0xAC), bytes([0x02, 0x2D, 0x91, 1, 0, 0, 0])
+    b = b"".join(p.lire(d + i, 0x1000) for i in range(0, 0x20000, 0x1000))
+    if b.count(motif) != 1:
+        raise Panne(f"q230 : {b.count(motif)} fils de surveillance dans le script")
+    a = d + b.index(motif) + 3
+    p.lua(f"flycast.memory.write8({a}, 0)")
+    r["surveillance_suspendue"] = hex(a)
+
+
 def marche(p, n=6):
     """Avance et tourne, PV tenus ; rend le plus d'ennemis vus."""
     ennemis = 0
@@ -270,21 +312,53 @@ def seul(p, t, o, f, r):
     points = temple359.arrets(p)
     if points and temple359.bilan(D.releve(p), f)[1]:     # total de l'étage : à l'arrivée, il peut n'y avoir encore aucun monstre
         k.vider(t, points, o.part)
-    r.setdefault("ta", {})[f] = [x["pire"] for x in k.ta]
+    r.setdefault("ta_pnj", {})[f] = [x["pire"] for x in k.ta]
     r.setdefault("vaincus", {})[f] = temple359.bilan(D.releve(p), f)
     return len(k.pnj())
+def volume_ta(p, img, placements, f):
+    """Volume du TA à un joueur (et les PNJ du script) : déclencheurs, monstres, objets, centres des salles ; huit directions par point.
+    Les monstres des vagues passées restent en vie : le compte est celui d'un joueur qui ne tue rien."""
+    v = p.r32(VARIANTE)
+    carte = (TA.CARTES_QUETE.get(v) if f else "map_labo00_00") or next(m for l in range(1, len(img.table)) for w, _r, _n, _e, m in img.jeux(l) if w == v)
+    salles, tris = TA.carte(img, carte)
+    objets, ennemis = TA.placements_quete(placements, f)
+    pos = lambda o: struct.unpack("<3f", p.lire(o + tour416.POS, 12))[::2]                   # noqa: E731
+    note = round(TA.accord([TA.monde(salles[x[1]], *x[2:])[::2] for x in objets if x[1] in salles], [pos(o) for o in entites(p)]), 3)
+    pts, vues, retours = TA.points(salles, tris, objets, ennemis), [], 0
+    if v == 18:                                            # Olga Flow : la salle 2 (x = -10000) n'est vue qu'après la forme 1, tube détruit
+        pts = [q for q in pts if q[0] > -5000]             # (doc 313) ; mesurée en combat, à quatre : 0,665 (doc 543)
+    for q in pts:
+        if p.r32(enligne.ETAGE) != f:                      # un déclencheur du script a changé d'étage
+            retours += 1
+            aller(p, f)
+        ta, k, images = max(Q.vues_ta(p, q[0] + 13, q[1] + 1, q[2], 0))
+        vues.append(dict(ta=ta, pt=q, dir=k, images=images, ennemis=p.r32(T.DC_ENNEMIS)))
+    pire = max(vues, key=lambda x: x["ta"], default=None)
+    if pire:
+        x, y, z = pire["pt"]
+        Q.vues_ta(p, x + 13, y + 1, z, 0)                  # revient au point, puis tient la pire direction pour la photo
+        j, cam, ang = enligne.moi(p), p.r32(TA.CAMERA_OBJ), pire["dir"] * 0x2000
+        w = " ".join(f"m.write32({j + tour416.POS + 4 * i},{struct.unpack('<I', struct.pack('<f', c))[0]})" for i, c in enumerate((x, y + 1, z)))
+        p.lua(f"local m = flycast.memory; return function(k) {w} m.write32({j + Q.D.ANGLE},{ang}) "
+              f"m.write32({cam + 0x34},{ang + 0x8000 & 0xFFFF}) return k >= 60 end", 60)
+        p.photo(f"ta{f:02}")
+    return dict(carte=carte, accord=note, points=len(pts), retours=retours, au_dela=[x for x in vues if x["ta"] >= 0.9], pire=pire,
+                images_min=min((x["images"] for x in vues), default=0))
 
 
 def jouer(o):
     c = o.coeurs.split(",")
+    n = o.quete
+    dossier, cat, etages = quests()[n]
+    if o.etages:
+        etages = [f for f in etages if f in o.etages]
+    meta = json_servi(dossier, n)
+    ep1, libre = n in EP1 or meta.get("V25Episode") == 1, n in LIBRE or "AvailableIf" in meta
     if o.ta:
         with tempfile.TemporaryDirectory() as d:
             Q.CODE_TA = TA.construire(pathlib.Path(d))
         pilote.CFG = pilote.CFG.replace("[config]\n", "[config]\nDreamcast.RamMod32MB = yes\n")
-    n = o.quete
-    dossier, cat, etages = quests()[n]
-    meta = json_servi(dossier, n)
-    ep1, libre = n in EP1 or meta.get("V25Episode") == 1, n in LIBRE or "AvailableIf" in meta
+        img, placements = TA.Image(o.gdi), (pilote.NEWSERV / f"newserv/system/quests/{dossier}/q{SERVI + n}-dc.datd").read_bytes()
     r = dict(quete=n, servie=SERVI + n, nb=o.nb, dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
     with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
         srv = a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True, console=1))
@@ -322,6 +396,9 @@ def jouer(o):
             menu(a, srv, n, cat, r)
             r["etapes"]["menu"] = True
             prendre(a, ps, t)
+            if n in SCENE_DEPART:
+                scene_depart(ps, n, r)
+                sans_surveillance(a, r)
             envoyees = re.findall(r"Sending quest file chunk quest(\d+)\.bin:0", (a.d / "serveur/newserv.log").read_text(errors="replace"))
             r["quete_envoyee"] = envoyees[-1:] and int(envoyees[-1])
             if r["quete_envoyee"] != SERVI + n:            # phase 458 : une autre quête prise (refus, menu repris)
@@ -333,6 +410,10 @@ def jouer(o):
                 a.images(120)
             for p in ps:
                 releve(p, noms[p], "quête commencée", r)
+            if o.ta and not o.pnj:
+                tour416.avancer(a, 120, "avant-ta", une_sur=30)       # la scène du départ doit être finie : bandes noires, volume faux
+                r["ta"] = {0: volume_ta(a, img, placements, 0)}      # le Labo et les PNJ de la quête
+                print("     TA", 0, r["ta"][0], flush=True)
             r["par_etage"] = {}
             scenes = SCENES.get(n, {})
             suite = [e for e in etages if e not in MEMES.get(n, set())]
@@ -364,6 +445,9 @@ def jouer(o):
                     p.photo(f"etage{f:02}")
                 for p in ps:
                     x[noms[p]]["ennemis_vus"] = marche(p)
+                if o.ta and not o.pnj:
+                    r["ta"][f] = volume_ta(a, img, placements, f)
+                    print("     TA", f, r["ta"][f], flush=True)
                 for p in ps:
                     releve(p, noms[p], f"étage {f}", r)
                 if o.pnj:
@@ -379,7 +463,7 @@ def jouer(o):
                 aller(p, 0, 600)
             r["pnj_fin"] = sorted({nom(a, o) for o in entites(a) if "Npc" in nom(a, o) or "Cloak" in nom(a, o)})
             for p in ps:
-                tour416.avancer(p, 8, "retour", une_sur=4)     # textes de fin dits d'office par le script, s'il y en a
+                tour416.avancer(p, RETOUR.get(n, 8), "retour", une_sur=4 if n not in RETOUR else 20)     # textes de fin dits d'office par le script, s'il y en a
             finir(a, srv, r)
             r["r255"] = a.r32(a.r32(REGISTRES) + 4 * 255)
             r["r255_b"] = b.r32(b.r32(REGISTRES) + 4 * 255) if o.nb == 2 else None
@@ -405,23 +489,25 @@ def jouer(o):
     m = [x for x in r["memoire"] if x["tas"] is not None]
     r["pire"] = dict(refus=sum(x["refus"] for x in r["memoire"]), tas=min((x["tas"] for x in m), default=0),
                      bloc=min((x["bloc"] for x in m), default=0))
-    r["ta_pire"] = max((x[0] for v in r.get("ta", {}).values() for x in v), default=None)
-    r["memoire_ok"] = o.ta or not r["pire"]["refus"] and r["pire"]["tas"] >= Q.CREUX and r["pire"]["bloc"] >= Q.BLOC
+    r["ta_pire"] = max((x[0] for v in r.get("ta_pnj", {}).values() for x in v), default=None)
+    r["memoire_ok"] = not r["pire"]["refus"] and r["pire"]["tas"] >= Q.CREUX and r["pire"]["bloc"] >= Q.BLOC
     r["serveur_ok"] = not any("Ignored" in x or "Error" in x or "Failed" in x for x in r["serveur"])
     r.setdefault("recompense", False)
     r["ok"] = ("panne" not in r and all(r["etapes"].get(k) for k in ("menu", "prise", "etages", "fin")) and r["memoire_ok"]
                and (not o.arrivee or r["etapes"].get("arrivee"))
                and (not o.pnj or all(x["A"].get("pnj") == o.pnj for x in r.get("par_etage", {}).values() if "A" in x))
-               and (not o.ta or r["ta_pire"] is not None and r["ta_pire"] < 0.9) and r["serveur_ok"])
+               and (not (o.pnj and o.ta) or r["ta_pire"] is not None and r["ta_pire"] < 0.9)
+               and r["serveur_ok"] and all(x["pire"] and x["pire"]["ta"] < 0.9 for x in r.get("ta", {}).values()))
+               and r["serveur_ok"] and all(x["pire"] and x["pire"]["ta"] < 0.9 for x in r.get("ta", {}).values()))
     if o.sortie:
         o.sortie.mkdir(parents=True, exist_ok=True)
-        (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+        (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}{f'p{o.pnj}' if o.pnj else ''}{'t' if o.ta else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
     print(*r["serveur"][:12], sep="\n")
     if o.pnj:
         print("vaincus par étage", r.get("vaincus"))
-    print("mémoire au pire", r["pire"], "non jugée" if o.ta else "")
-    if o.ta:
-        print("TA au plus", r["ta_pire"], {f: max(x[0] for x in v) for f, v in r.get("ta", {}).items() if v})
+    print("mémoire au pire", r["pire"])
+    if o.pnj and o.ta:
+        print("TA au plus", r["ta_pire"], {f: max(x[0] for x in v) for f, v in r["ta_pnj"].items() if v})
     print("RÉUSSI" if r["ok"] else "RATÉ", f"q{n} ({SERVI + n}), {o.nb} console(s), étages {etages}, récompense {r.get('recompense')}, fin {r['etapes'].get('fin')},",
           r.get("panne", ""))
     return 0 if r["ok"] else 1
@@ -439,13 +525,14 @@ def main():
     ap.add_argument("--sortie", type=pathlib.Path)
     ap.add_argument("--conditions", action="store_true", help="garder les conditions du JSON servi (phase 458 : une quête seule doit manquer au menu à deux)")
     ap.add_argument("--r255-script", action="store_true", help="ne pas poser r255 = 1 avant le retour : la réussite vient du script (phase 458, q141)")
+    ap.add_argument("--etages", type=lambda x: [int(y) for y in x.split(",")], help="seulement ces étages de la quête")
+    ap.add_argument("--ta", action="store_true", help="volume du TA à chaque étage, à un joueur (moins de 0,9) ; avec --pnj, en combat et PNJ autour")
     ap.add_argument("--avant", choices=("drapeau52",), help="avant le menu : drapeau 0x52 posé par la fonction du jeu (phase 455, q222)")
     ap.add_argument("--pnj", type=int, default=0, choices=(0, 1, 2, 3))
     ap.add_argument("--part", type=float, default=0.6, help="--pnj : part des monstres de l'étage à vaincre")
-    ap.add_argument("--ta", action="store_true")
     o = ap.parse_args()
-    if o.pnj and o.nb != 1 or o.ta and not o.pnj:
-        ap.error("--pnj demande --nb 1, et --ta demande --pnj")
+    if o.pnj and o.nb != 1:
+        ap.error("--pnj demande --nb 1")
     if o.arrivee and o.nb != 2:
         ap.error("--arrivee demande --nb 2")
     return jouer(o)

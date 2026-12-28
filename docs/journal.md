@@ -2338,6 +2338,7 @@ Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changemen
 - Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
 - Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
 - Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).
+
 ## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
 
 Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
@@ -2352,3 +2353,43 @@ Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
 Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.
 - `get_client_id` avant `go_floor` dans 8 quêtes : deux octets chacune, rien d'autre ne change.
 - À deux, q421 et q425 (arène) : A et B partent et reviennent, consoles d'accord.
+
+## Phase 465 — Sortie de quête : opcode F8EA (2026-12-28)
+
+Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisateur.
+- Jeu : deux mots de table (F8EA → 8C2087E0, décodeur 8C16C6F0), 0 octet d'extension ; manifeste `ext/quest465`.
+- Outil : `qexit` → F8EA dans les quêtes servies, `77` gardé dans l'image (refaite seulement si égale à l'octet).
+  22 scripts servis changent, aux seuls sites de `qexit`.
+- En ligne : q141 finie à deux par le script, q222 et q220 refusent proprement, q295 et q438 finissent hors quête, drapeaux gardés.
+  L'autre joueur reste dans la quête. Hors ligne : Labo inchangé.
+- q141 : la guichetière n'était pas visée car les bancs se posaient à 22 ; la visée va jusqu'à 20 (15 + 5). Rien à corriger.
+
+## Phase 467 — Gouvernement de l'épisode 1 en ligne (2026-12-28)
+
+Doc : `docs/dc/611-gouvernement-ep1.md`. Outils seuls (`quest452`, `quest216`) ; rien au jeu ni au serveur.
+- Tri de la liste du doc 596 §5 : 20 quêtes ont un fichier DC d'origine, déjà en ligne (verdict A du doc 590), non servies en double.
+  q105 à q107 n'existent pas.
+- Servies : q181 à q186 et q188 (Gouvernement 2-2 à 4-4). Règles : classes absentes tolérées quand le GC ne les crée pas non plus
+  (0x57 à la ville, 0xA2/0xA3 aux Ruines 1), `get_player_room` en registre par F8D6, récompense de q185 rattachée à l'étiquette absente 0x14 (comme 7-2).
+  Les 36 quêtes déjà servies identiques à l'octet.
+- Banc : 7 sur 7 finies à un joueur ; q183 et q186 réussies à deux. 0 refus de mémoire.
+- Reste q180 : bloc abîmé lu comme du code ; outil seul, environ 15 lignes.
+
+## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
+
+Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
+- Débloquées (essais : doc 612 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
+- « palettex » est une action de quête sur le bouton X, pas un effet de couleur.
+- Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
+- En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.
+- `quatre370` reprend les deux règles d'écart de `quatre444`.
+- F8EA est à la phase 465 : `sincos` passe en F8F2 à la fusion. Prochain opcode libre : F8F3.
+- Nouvelle règle des quêtes (mémoire et TA à un joueur et ses PNJ) : `quete453.py --ta`. Pire TA 0,813 (Labo de q211), pire tas 136 032, 0 refus.
+
+## Phase 466 — Textes Ultimate des terminaux, écran du choix de l'épisode (2026-12-28)
+
+Doc : `docs/dc/610-ultimate-terminaux-ecran-episode.md`. Outils : `terminaux379.py`, `episode466.py`. Bancs : `terminaux2_379.py`, `quete453.py --pnj 3`.
+- Terminaux du Temple et du Vaisseau : noms et textes d'Ultimate comme au GC, dans 8 quêtes ; 7 à 9 Ko par quête, 0 octet d'extension.
+- Choix de l'épisode : « SELECT EPISODE », sous-titre et textes du GC, cinq langues ; 704 octets d'extension, 0 octet de VRAM.
+- « Disconnect VR link » : C et D partent et reviennent à quatre (q421 en Ultimate, arène de Gol Dragon).
+- TA à quatre : Gol Dragon 0,85, Gal Gryphon 0,64. Avec un joueur et 3 PNJ : q421 0,437, q430 0,772 au plus ; creux 680 928 et 395 584.

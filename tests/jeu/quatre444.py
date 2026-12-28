@@ -13,7 +13,6 @@ Les bancs ne sont pas modifiés. Ajouts :
   sacs sont comparés. Boss : chaque monstre lâche toujours quelque chose, comme dans ultime442.py."""
 import json
 import pathlib
-import re
 import struct
 import sys
 import time
@@ -23,7 +22,6 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(ICI), str(ICI.parents[1] / "tools")]
 import butin438 as B  # noqa: E402
 import campagne as C  # noqa: E402
-import croises463  # noqa: E402
 import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import ep2_enligne  # noqa: E402
@@ -232,56 +230,6 @@ def comparer_ultimate(comparer):
     return f
 
 
-def coups_serveur(f):
-    """{identifiant: [(total, drapeaux)]} des 6x0A reçus par le serveur, dans l'ordre. Le 6x0A porte aussi les drapeaux du monstre (+8)."""
-    vus = {}
-    for t in re.split(r"(?m)^(?=[A-Z] \d+ 20)", pathlib.Path(f).read_text(errors="replace")):
-        if not re.match(r".*\[Commands\] Received from C-\d+.*command=(?:60|62|6C|6D|C9|CB) ", t):
-            continue
-        b = b"".join(bytes.fromhex(x.replace(" ", "")) for x in re.findall(r"(?m)^[0-9A-F]{4,8} \| ((?:[0-9A-F]{2} ){1,16})", t))
-        i = 4
-        while i + 4 <= len(b) and b[i + 1]:
-            if b[i] == 0x0A and i + 12 <= len(b):
-                e, _n, d, dr = struct.unpack_from("<HHHI", b, i + 2)
-                vus.setdefault(e, []).append((d, dr))
-            i += 4 * b[i + 1]
-    return vus
-
-
-def memes_drapeaux(ecarts, journal_serveur):
-    """Coups croisés dont les drapeaux diffèrent aussi : si chaque côté a exactement le total et les drapeaux d'un des deux derniers 6x0A, seul
-    le total reste à juger par la règle de quatre370."""
-    lire, vus = lambda x: isinstance(x, tuple) and x[2]["degats"] != x[3]["degats"] and x[2]["drapeaux"] != x[3]["drapeaux"], None
-    r = {}
-    for paire, e in ecarts.items():
-        l = []
-        for x in e.get("ennemis", []):
-            if lire(x):
-                vus = coups_serveur(journal_serveur) if vus is None else vus
-                if {(y["degats"], y["drapeaux"]) for y in x[2:4]} == set(vus.get(0x1000 + x[0], [])[-2:]):
-                    x = (*x[:3], {**x[3], "drapeaux": x[2]["drapeaux"]}, *x[4:])
-            l.append(x)
-        r[paire] = {**e, "ennemis": l} if "ennemis" in e else e
-    return r
-
-
-def croises_arrivant(sans_croises):
-    """La règle de quatre370 compte une seule console avec l'avant-dernier total. Un arrivant copie l'état du chef : si c'est lui qui l'a, ils sont
-    deux. Même règle sans l'arrivant (le dernier de la liste), s'il a le total du chef et n'a encore jamais frappé ce monstre."""
-    def f(ecarts, releves, journal_serveur):
-        reste, vus = sans_croises(memes_drapeaux(ecarts, journal_serveur), releves, journal_serveur)
-        if not reste or len(releves) < 3:
-            return reste, vus
-        r2, v2 = sans_croises(reste, releves[:-1], journal_serveur)
-        env = croises463.messages(journal_serveur, 0)[0]
-        for i in v2:
-            n = int(i, 16)
-            if releves[-1]["ennemis"][n - 0x1000]["degats"] != releves[0]["ennemis"][n - 0x1000]["degats"] or (len(releves), n) in {(c, e) for c, e, _d in env}:
-                return reste, vus
-        return r2, {**vus, **{i: [*x, "copié du chef"] for i, x in v2.items()}}
-    return f
-
-
 # --- Pose -------------------------------------------------------------------------------------------------------------------------------
 
 def installer(banc, module, mode, boss):
@@ -381,7 +329,6 @@ def installer(banc, module, mode, boss):
         Partie.photo = photo_panne
         Q.T.sans_mort_subite = sans_bombe(Q.T.sans_mort_subite)
         garde_coups()
-        Q.sans_croises = croises_arrivant(Q.sans_croises)
         accord_banc = Q.Banc.accord
 
         def accord_et_butin(k, quoi, *a):

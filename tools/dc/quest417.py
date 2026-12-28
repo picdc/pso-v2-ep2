@@ -128,6 +128,7 @@ Q219 = quest216.FILE_KEYS[("q219", quest216.Q204)]
 
 def configure(zone154):
     zone154.INCLUDES.append(EXT)
+    zone154.INCLUDES.append(EXT.parents[1] / "quest465" / "ext.json")   # phase 465 : F8EA quest_exit (doc 608)
     quest216.RETOUCHES[quest216.Q204] = retoucher
     quest216.RETOUCHES[Q219] = lambda ins: retoucher(ins, 3, "q219")
     quest216.COUNTERS.add(Q219)

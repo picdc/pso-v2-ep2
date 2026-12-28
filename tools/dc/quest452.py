@@ -19,6 +19,7 @@ Données du disque et fichiers de quête : jamais dans un dépôt. --out est ref
 tout dossier suivi par git.
 """
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -48,6 +49,17 @@ LIST.update(LOT5)
 NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07}
 LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
 LIST.update(LOT6)
+# Phase 446 (doc 612) : opcodes F8EB à F8F2 ; règles des quêtes dans tools/dc/quest446.py.
+LOT446 = {87: ("retrieval", SOURCE_GC2), 203: ("vr", SOURCE_GC2), 211: ("events", SOURCE_GC2), 229: ("events", SOURCE_GC2),
+          230: ("vr", SOURCE_GC2), 232: ("events", SOURCE_GC2), 235: ("extermination", SOURCE_GC2), 236: ("extermination", SOURCE_GC2),
+          488: ("shops", SOURCE_GC2)}
+LIST.update(LOT446)
+# Phase 467 (doc 611) : quêtes du Gouvernement de l'épisode 1 sans fichier DC d'origine, rendues traduisibles par TOLERATED (classes),
+# get_player_room en registre (quest216.REG_ALWAYS) et set_qt_success vers une étiquette absente (q185). q180 reste bloquée.
+# Les autres de la liste du doc 596 §5 (q059 à q061, q101 à q104, q108 à q111, q119, q144 à q146, q151 à q153, q165, q238) ont un
+# fichier -dc d'origine dans newserv : la V2.5 les a déjà en ligne (doc 590, verdict A). Elles ne sont pas servies en double.
+LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (181, 182, 183, 184, 185, 186, 188)}
+LIST.update(LOT7)
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
@@ -224,22 +236,78 @@ def find_dat(iso, nm):
     raise SystemExit(f"{nm} : .dat absent de l'image")
 
 
-def from_image(n, iso):
+# Phase 465 (doc 608) : qexit du GC -> F8EA quest_exit (fin de quête, comme au guichet) dans les quêtes servies. L'image garde 77
+# (retour au Labo, hors ligne). Servies depuis l'image avec un qexit au GC : leur script est refait par la chaîne de l'image.
+IMAGE_EXIT = {201, 216, 222, 239, 438, 494}
+
+
+@contextlib.contextmanager
+def served_exit(op=None):
+    """Le temps d'une traduction : qexit -> op (F8EA par défaut)."""
+    old = quest216.QEXIT
+    quest216.QEXIT = quest216.QUEST_EXIT if op is None else op
+    try:
+        yield
+    finally:
+        quest216.QEXIT = old
+
+
+def image_script(n, raw, fmts, op):
+    """(code aligné, table des étiquettes) du script de l'image, refait par sa chaîne (q222 : quest323), qexit -> op."""
+    say = lambda m: None  # noqa: E731
+    with served_exit(op):
+        if n == 222:
+            t = sys.modules["quest323"].script(fmts, say)[2]
+        else:
+            q = quest216.gc_quest(raw, f"q{n:03}")
+            with EP2_CHAIN.quest320.patched():
+                t, _floors = EP2_CHAIN.zone217.script(q.number, q, fmts, say)
+    code = bytes(t.code) + bytes(-len(t.code) % 4)
+    return code, b"".join(struct.pack("<I", o) for o in t.labels)
+
+
+def exit_from_image(n, img, quests, fmts):
+    """Script de l'image avec F8EA. Refus si, avec 77, la chaîne ne redonne pas le script de l'image à l'octet ; en-tête de l'image
+    gardé (textes), positions mises à jour."""
+    if EP2_CHAIN is None:
+        raise SystemExit(f"q{n} : sortie de quête, --gc-files, --map et --work requis")
+    o1, o2, o3 = struct.unpack_from("<3I", img, 0)
+    folder, _nm = LIST[n]
+    raw = (pathlib.Path(quests) / folder / f"q{n:03}-gc-e.bin").read_bytes()
+    if o3 != len(img) or image_script(n, raw, fmts, 0x77) != (img[o1:o2], img[o2:o3]):
+        raise SystemExit(f"q{n} : la chaîne ne redonne pas le script de l'image, sortie de quête refusée")
+    code, tab = image_script(n, raw, fmts, None)
+    return struct.pack("<3I", o1, o1 + len(code), o1 + len(code) + len(tab)) + img[12:o1] + code + tab
+
+
+def from_image(n, iso, quests=None, fmts=None):
     """{chemin: octets} d'une quête de l'image (anglais : l'image écrit l'anglais dans ses cinq fichiers, quest320.quest)."""
     folder, nm = LIST[n]
     base = f"{served_dir(n)}/q{SERVED + n}"
     b = f"/PSO/QUEST/{nm.upper()}_E.BIN"
     if b not in iso.files:
         raise SystemExit(f"{nm} : script absent de l'image")
-    return {f"{base}-dc-e.bind": iso.read_file(b),
+    img = iso.read_file(b)
+    if n in IMAGE_EXIT and quests is not None:
+        img = exit_from_image(n, img, quests, fmts)
+    return {f"{base}-dc-e.bind": img,
             f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}
 
 
+# Phase 467 (doc 611) : classes absentes du DC qu'on laisse dans le .dat. Le DC saute une classe absente de la table de sa zone
+# (object_create_table_find / enemy_create_table_find rendent -1, rien n'est créé), comme le GC.
+# - 0x57 TObjTradeCollision à la ville (genre 1, zone 0) : zone d'échange du GC, fonction absente de la Ver.2 ;
+# - 0xA2 et 0xA3, Dark Gunner et son centre, aux Ruines 1 (genre 2, zone 8) : absents de cette zone au GC aussi (zones 9 et 10).
+TOLERATED = {(1, 0, 0x57), (2, 8, 0xA2), (2, 8, 0xA3)}
+
+
 def gc_classes(dat, des, rom):
-    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes)."""
+    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes),
+    sans celles de TOLERATED (genre, zone, type)."""
     q450 = _load("quest450")
     blocks = q450.dat_blocks(dat)
-    return q450.missing_classes(blocks, rom, {f: z for f, (z, _v) in des.items()})
+    area = {f: z for f, (z, _v) in des.items()}
+    return {(k, f, t) for k, f, t in q450.missing_classes(blocks, rom, area) if (k, area.get(f, f), t) not in TOLERATED}
 
 
 def from_gc(n, quests, rom, fmts):
@@ -301,8 +369,9 @@ def from_gc2(n, quests, fmts):
 
 def served(n, iso, quests, rom, fmts):
     src = LIST[n][1]
-    files = (from_gc(n, quests, rom, fmts) if src == SOURCE_GC else from_gc2(n, quests, fmts) if src == SOURCE_GC2
-             else from_image(n, iso))
+    with served_exit():
+        files = (from_gc(n, quests, rom, fmts) if src == SOURCE_GC else from_gc2(n, quests, fmts) if src == SOURCE_GC2
+                 else from_image(n, iso, quests, fmts))
     e = next(b for p, b in sorted(files.items()) if p.endswith("-dc-e.bind") or p.endswith(".bind"))
     files[f"{served_dir(n)}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests, e, fmts)) + "\n").encode()
     return files

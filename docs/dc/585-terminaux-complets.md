@@ -66,7 +66,7 @@ Banc `tests/jeu/terminaux379.py`, une console en ligne, quête servie par newser
 - **57 terminaux sur 57** ouvrent leur texte ou leur menu, finissent, et laissent le joueur libre.
 - Les 25 capsules à interrupteur restent muettes tant qu'il n'est pas mis.
 - **« Disconnect VR link »** : 8 quêtes sur 8 (Temple, Vaisseau et leurs arènes). Le joueur arrive au Labo, la quête continue. De retour à l'étage, les monstres à vaincre et les registres de
-  réussite et d'échec sont les mêmes, et le terminal répond encore. Aucun monstre n'avait été vaincu avant : ce cas-là n'est pas essayé. La Jungle et les Fonds marins n'ont pas ce choix, comme au GC.
+  réussite et d'échec sont les mêmes, et le terminal répond encore. Ces essais sont faits par le premier joueur, seul (la suite : §5 bis). La Jungle et les Fonds marins n'ont pas ce choix, comme au GC.
 - q431, étage 7 : deux passes sur quatre, le banc n'a pas trouvé de place debout près du terminal ; aux deux autres il a répondu. C'est le placement du banc, pas le terminal.
 - q424 et q429, dont la capsule faisait un blocage avant la 377 : aucun blocage.
 
@@ -74,6 +74,17 @@ L'interrupteur est mis en mémoire par le banc, et le boss marqué vaincu avant 
 
 Leçon : trois versions du banc ont accusé à tort des terminaux qui marchaient (objet recréé par le jeu, joueur renvoyé faute de sol). La photo a tranché, et a aussi montré le terminal invisible que
 le banc disait bon.
+
+## 5 bis. À deux, après de vrais combats
+
+2026-12-28. Banc `tests/jeu/terminaux2_379.py`, image refaite depuis master 42b4caa (phases 458 et 464 comprises), serveur de réunion.
+- **q421, étage 1** : 44 monstres vaincus à deux, le terminal ouvert par les deux en même temps, puis A choisit « Disconnect ». Pendant qu'il est au Labo, B continue (74).
+  A revient : mêmes monstres vaincus sur les deux consoles. Étage vidé (118 sur 118), vraie fin de la quête sur les deux.
+- **q425, étage 14** : Barba Ray battu à deux pour de vrai, terminal, « Disconnect » de A et retour.
+- **Seul le premier joueur peut partir.** B confirme, lit « The VR link will be disconnected », et reste sur place. Cause : le script du GC appelle `go_floor` (F828) avec le joueur 0 en dur, et l'opcode
+  n'agit que si ce numéro est celui du joueur local. Le gestionnaire du GC (PsoV3.dol, 801EDAA4) fait le même contrôle : **défaut d'origine**, lu dans le code, pas joué au GC. Gardé tel quel.
+  B marche ensuite, le terminal répond encore, les consoles restent d'accord.
+- **TA**, q425 à quatre, équipe lourde : 0,466 au plus pendant le combat, 0,401 devant le terminal (huit directions, quatre joueurs). Règle : 0,9. Gol Dragon et Gal Gryphon ne sont pas remesurés avec le terminal.
 
 ## 6. Mémoire
 

@@ -12,11 +12,10 @@ def k():
 
 class Lot(unittest.TestCase):
     def test_lot7(self):
-        """Seules les quêtes sans fichier DC d'origine ; q180 reste dehors."""
+        """Seules les quêtes sans fichier DC d'origine."""
         m = k()
-        self.assertEqual(set(m.LOT7), {181, 182, 183, 184, 185, 186, 188})
+        self.assertEqual(set(m.LOT7), {180, 181, 182, 183, 184, 185, 186, 188})       # q180 : phase 468
         self.assertTrue(all(v == ("government-console-ep1", m.SOURCE_GC) for v in m.LOT7.values()))
-        self.assertNotIn(180, m.LIST)
         for n in (59, 60, 61, 101, 104, 119, 144, 151, 153, 165, 238):
             self.assertNotIn(n, m.LIST)
 

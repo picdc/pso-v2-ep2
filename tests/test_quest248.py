@@ -23,7 +23,8 @@ LABO = {
     435: "607effe32240067aa327a0900a7aa302ae398fe4", 436: "c0424fefccc2baf3f97f3e4a438f8999f26fc171",
     437: "55c560ca344301b9b3ce77f0798017884c0b4cd5", 438: "fa89e2aa30437e83da9c91368d7079aa100c9211"}
 # q201 : somme changée par la phase 305 (doc 425 : quatre caméras en flottants, trajet F8E8) ; avant : fab7f696467cd58aa9f8335aada34aa67604508a.
-Q201 = "7219d6fcbf488651b0b1d3f16dfe6fba39ed0ee1"
+Q201 = "7219d6fcbf488651b0b1d3f16dfe6fba39ed0ee1"                 # sans la règle d'attente de la phase 381
+Q201_381 = "ebfefa721fe49468b39b01b3598c247bd8cd1083"             # avec
 FMTS248 = {**FMTS, 0x08: ("BB", 0), 0xEF: ("LL", 0), 0x6A: ("LL", 0)}
 F = lambda v: struct.pack("<f", v)                       # noqa: E731
 
@@ -112,7 +113,10 @@ class Quetes(unittest.TestCase):
                                                   "camera_path_point"})
         self.assertEqual((t.report["neufs"]["fixed_camera_f"], t.report["neufs"]["camera_path_point"]), (4, 2))
         self.assertNotIn("fleti_fixed_camera", t.report["remplacés"])
-        self.assertEqual(digest(t), Q201)
+        self.assertEqual(digest(t), Q201_381)
+        m = q()
+        m.human_waits = lambda ins, labels: (set(), {})      # la règle d'attente est le seul écart
+        self.assertEqual(digest(m.translate(m.gc_quest((QUESTS / "events" / "q201-gc-e.bin").read_bytes()), f)), Q201)
 
 
 # ---------------------------------------------------------------------------------------------

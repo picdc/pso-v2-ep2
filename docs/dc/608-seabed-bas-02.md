@@ -127,6 +127,11 @@ Les 146 autres fichiers servis sont identiques. Sur l'image, les scripts de q201
 - 1 joueur + 3 PNJ : la mission part dans q497 et q502 ; mesures du §5 refaites mission en cours ;
 - 2 joueurs, un « Yes » après l'autre : rien ne part après le premier, tout part après le second (q497 et q502).
 
+- quêtes modifiées, parcours à un joueur : q124, q125, q147, q201, q203, q211, q216, q219, q230, q237, q239, q494, q497 à q500 et q502 réussies ;
+  q222 aussi, avec le drapeau 0x52 qu'elle exige ; q220 réussie à deux (elle refuse un joueur seul). 0 refus de mémoire.
+- q210 : dialogue et cadeau, puis sortie par le script ; le banc la finit en passant les textes et la note donc « ratée », avec l'ancien script
+  comme avec le nouveau. q141 : le banc générique la note aussi « ratée » avec les deux scripts (pas de récompense au guichet, doc 605).
+
 **Pas traité** : les F809 employés hors de ces boucles comptent toujours les PNJ. Les autres quêtes n'ont pas été essayées avec des PNJ.
 
 Extension : 453 344 octets chargés, 47 232 de bss, marge 22 688 (phases 446 à 468 comprises). La correction coûte 64 octets. `/PSO/EP2` : 448 fichiers.

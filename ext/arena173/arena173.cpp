@@ -124,6 +124,10 @@ void attack_probe_create(void);                          // 8C059EB8
 void attack_probe_release168(void);                      // 8C059EF8
 void enemy_lookat_camera_init(void);                     // 8C0871E0
 void enemy_lookat_camera_release168(void);               // 8C087448
+void TObjComputer_load_assets(void);                      // 8C086184
+// @sym 8C086184 TObjComputer_load_assets
+void TObjComputer_release_assets(void);                   // 8C0861E0
+// @sym 8C0861E0 TObjComputer_release_assets
 void obj_warp_load_assets(void);                         // 8C0888CC
 void obj_warp_release_assets168(void);                   // 8C08892C
 // @sym 8C1083A0 enemy_common_load_assets
@@ -465,12 +469,13 @@ void ext173_tunnel_create(void) {
 }
 
 // ---- zone ---------------------------------------------------------------------------------------
-static const AE173 boss_assets[5] = {
+static const AE173 boss_assets[6] = {
     { obj_warp_load_assets, obj_warp_release_assets168 },
     { enemy_common_load_assets, enemy_common_release_assets },
     { attack_probe_create, attack_probe_release168 },
     { ext173_barba_load_assets, ext173_barba_release_assets },
     { enemy_lookat_camera_init, enemy_lookat_camera_release168 },
+    { TObjComputer_load_assets, TObjComputer_release_assets },     // terminal des quêtes du Labo (phase 379)
 };
 static const char *const op_motions[] = { "bo07opcam.njm" };
 static const char *const en_motions[] = { "bo07encam.njm" };

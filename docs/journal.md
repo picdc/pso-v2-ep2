@@ -2277,6 +2277,59 @@ Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du se
 - `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
 - Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.
 
+## Phase 456 — Les 22 quêtes D (2026-12-27)
+
+Doc : `docs/dc/596-quetes-d.md`. Outils : `quest216.py`, `quest417.py`, `quest450.py`, `quest452.py` ; banc `quete453.py`. Aucun changement du jeu ni du serveur.
+- Traducteur : zones de l'épisode 1, clé par fichier (q210, q219), opcodes communs (E7, E8, EC, F855, F856, F873 ; F8EF retiré), registres
+  connus à l'exécution (F82B/F82C → EC, opcodes d'un octet → F8D8/F8D9), étiquettes vides → ret ajouté, donnée orpheline finale.
+- 9 quêtes servies (q073, q082, q125, q141, q147, q220, q237, q219, q295). Aucune traduction déjà faite ne change ; q124 : 6 `leti 0`.
+- Banc à un joueur : 7 réussies. q141 et q220 veulent deux joueurs. Suite : 1398 tests, 0 échec. À deux : aucune ; partie de l'épisode 1 à deux impossible (serveur,
+  « more enemies than the client has »), q295 sans fin, q219 pose le drapeau 0x213.
+- Restent : PNJ du Labo (q000, q210, q233, q234, q501, q502, q504 ; tables seules, coût au coordinateur), q497 à q500 (carte
+  `map_seabed02_02`), q087 (objet 0x152), q999 (quête d'amateur).
+
+## Phase 457 — PNJ du Labo de remplacement (2026-12-27)
+
+Doc : `docs/dc/604-pnj-labo.md`. Outil : `quest452.py`. Aucun changement du jeu ni du serveur.
+- Six entrées (type GC, salle) → type DC, comme Paganini. q000, q210, q502 servies.
+- Banc à un joueur : q000 et q502 réussies ; q210 sans fin mesurable (cadeau d'objets par un PNJ, pas de guichet).
+- Correction : une quête qui ne désigne que le Labo est de l'épisode 2 (q295 servie en épisode 1 à la phase 456 ; rejouée, réussie).
+- Restent : q501 (téléporteur de boss au Temple), q233 et q234 (objets), q504 (PNJ 0x26).
+- Les 33 quêtes déjà servies identiques à l'octet, sauf le JSON de q295.
+- Suite : 1407 tests ; 5 échecs de `test_image_reconstruction` (dossier `p158/work` partagé avec une autre suite en même temps), repassés seuls avec `PSO_WORK` à part : 6 sur 6.
+## Phase 378 — Quêtes joignables (2026-12-27)
+
+Doc : `docs/dc/584-quetes-joignables.md`. Bancs : `joindre378.py`, `quete453.py --arrivee`. Aucun changement du jeu ni du code de newserv.
+- `quest452.py` reprend le `Joinable` du GC : 14 quêtes joignables. q437 ne l'est pas : 52 000 octets libres à l'arrivée du quatrième, étage 11.
+- Une arrivée coûte environ 65 Ko, un moment, aux consoles déjà en jeu.
+- q421 finie pour de vrai avec un joueur arrivé en cours.
+
+## Phase 464 — Partie de l'épisode 1 refusée quand B rejoint (2026-12-27)
+
+Doc : `docs/dc/605-partie-ep1-refusee.md`. Banc : `marque464.py`.
+- La case du salon vaut 2 pour « épisode 2 » (phase 347), et newserv la tire de 0 à 9 en épisode 1. Une fois sur dix, la console joue l'épisode 2. Aucune fusion en cause.
+- newserv : 6 lignes, branche locale `phase464-ep1-mark`. Jeu : la marque demande aussi 1 à côté du 2 (`zone190.cpp`) ;
+  l'un ou l'autre suffit en épisode 1. Reste 24 896 octets d'extension.
+
+## Phase 458 — Quêtes servies à deux (2026-12-27)
+
+Doc : `docs/dc/606-quetes-a-deux.md`. Aucun changement du jeu. newserv : fusion locale de la 464 (`phase458-reunion`).
+- Réussies à deux : q125, q147, q237, q000, q502, q219. Creux du tas au pire 274 304 ; 0 refus.
+- q073, q082 et q295 sont pour un joueur seul : `quest452.SOLO` ajoute `V_NumPlayers == 1` à q082 et q295 (q073 l'avait déjà).
+- Drapeau 0x213 de q219 : faute du banc. B gardait les conditions, alors A prenait 5-1. Le banc vérifie maintenant la quête envoyée.
+- q141 : script et conversion bons (parole forcée : « Great job »). Deux restes : guichetier non atteint par le bouton A,
+  `qexit` (77) qui ne ramène pas au salon en ligne.
+
+## Phase 379 — Terminaux complets des quêtes du Labo (2026-12-27)
+
+Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; banc `tests/jeu/terminaux379.py`.
+- Le code des terminaux vient des scripts de zone du GC, lus sur le disque et ajoutés à 15 quêtes. Étiquettes et registres neufs, drapeaux 0x191 à 0x1D6. Autres quêtes identiques à l'octet.
+- 57 terminaux sur 57 en jeu ; « Disconnect VR link » 8 sur 8.
+- Terminal des arènes de l'épisode 2 : modèle jamais chargé, puis invisible faute de fichier. Corrigé : 24 octets d'extension, 2 fichiers.
+- Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
+- Ultime : noms et textes de la version normale au Temple et au Vaisseau.
+- Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).
+
 ## Phase 444 — Ultimate de l'épisode 2 à quatre en ligne (2026-12-28)
 
 Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changement du jeu ni du serveur.

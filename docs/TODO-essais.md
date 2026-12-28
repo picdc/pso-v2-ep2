@@ -1201,6 +1201,27 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console** : partie épisode 1 puis épisode 2 au guichet ; les quêtes du Labo seulement dans la seconde ?
 - [x] Agent, Flycast et Dolphin : q222, q216, q239 réussies au banc ; causes au banc, pas au jeu (phase 455, doc 595).
 - [ ] **Console** : q239 jouée : la scène de la Montagne mène-t-elle d'elle-même à la Côte de nuit ?
+- [x] Agent, Flycast : 7 quêtes D servies réussies à un joueur (phase 456, doc 596).
+- [ ] **Console** : partie de l'épisode 1 en ligne à deux ; B rejoint-il sans couper A (doc 596 §6) ?
+- [ ] **Console** : q219 « Gallon's Shop » servie, à deux ; le drapeau 0x213 (fin de 5-1) est-il posé ?
+- [x] Agent, Flycast : q000 et q502 servies réussies à un joueur, PNJ du Labo remplacés (phase 457, doc 604).
+- [ ] **Console** : q210 servie ; le PNJ de la salle 70 donne-t-il son cadeau ?
+
+## Quêtes joignables (phase 378, doc 584)
+
+- [x] Agent, Flycast : 15 quêtes rejointes en cours à deux ; q201, q421, q061, q435 et q432 à quatre.
+- [ ] **Console**, serveur à jour : rejoindre q421 en cours, puis la finir à deux.
+
+## Quêtes à deux (phase 458, doc 606)
+
+- [x] Agent, Flycast : q125, q147, q237, q000, q502 et q219 réussies à deux ; q082 et q295 absentes du menu à deux.
+- [ ] **Console**, serveur à jour : q141 à deux, parler au guichetier après le rapport du Principal (atteint-on la guichetière ?).
+
+## Terminaux des quêtes du Labo (phase 379, doc 585)
+
+- [x] Agent, Flycast : 57 terminaux ouverts dans 15 quêtes ; « Disconnect VR link » dans 8.
+- [ ] **Console** : q421 (5-1), lire le terminal du départ deux fois, puis « Disconnect VR link » après quelques monstres vaincus, et finir la quête.
+- [ ] **Console** : q425 (5-5), battre Barba Ray, puis lire le terminal de l'arène.
 
 ## Épisode 2 à quatre en Ultimate (phase 444, doc 576)
 

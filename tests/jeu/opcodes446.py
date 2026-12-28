@@ -30,7 +30,6 @@ import tours348  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from ta340 import CAMERA_OBJ  # noqa: E402
-from quete390 import entites, nom  # noqa: E402
 from version import journal  # noqa: E402
 
 CHAT_SEND_TEXT = 0x8C21CCB4
@@ -120,9 +119,8 @@ def q229(ps, r):
 
 
 def q211(ps, r):
-    a = ps[0]
+    a = ps[0]                                                 # les affiches ne sont pas dans la liste des entités : modèle chargé, et photos
     r["ville"] = a.r32(PANNEAU)
-    r["panneaux"] = sorted(list(map(round, struct.unpack("<3f", a.lire(o + tour416.POS, 12)))) for o in entites(a) if "SinBoard" in nom(a, o))
     for i, (x, z) in enumerate(((235.8, -210.0), (230.8, -449.4), (297.8, -341.3))):      # les trois affiches à hauteur d'homme
         for k in range(4):
             t = k * math.pi / 2
@@ -134,7 +132,7 @@ def q211(ps, r):
     a.images(200)
     r["retour"] = a.r32(PANNEAU)
     a.photo("retour")
-    return len(r["panneaux"]) == 18 and bool(r["ville"]) and not r["temple"] and bool(r["retour"])
+    return bool(r["ville"]) and not r["temple"] and bool(r["retour"])
 
 
 def main():

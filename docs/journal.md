@@ -2342,7 +2342,7 @@ Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changemen
 ## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
 
 Doc : `docs/dc/607-opcodes-gc.md`. Code : `ext/quest446` (F8EA à F8F1, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
-- Débloquées : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
+- Débloquées (essais : doc 607 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
 - « palettex » est une action de quête sur le bouton X, pas un effet de couleur.
 - Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
 - En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.

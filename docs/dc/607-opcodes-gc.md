@@ -89,3 +89,28 @@ change leur traduction, donc l'image : décision de la coordination.
 | q202 | télécharge un jeu GBA | ne pas servir |
 | q232, q230… | voiles de couleur F92D | a) laisser retirés, comme dans les quêtes déjà servies ; b) porter F92D (coût à mesurer) |
 
+
+## 7. Essais en jeu (Flycast, image i446e, serveur d'essai local)
+
+Banc `quete453.py` : prendre la quête, charger chaque étage du script, y marcher, revenir, parler à la fin. Il ne vainc pas les monstres et ne
+finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dans aucun essai.
+
+| Quête | 1 console | 2 consoles | Tas libre au pire |
+|---|---|---|---|
+| q087 | réussi | en cours | 136 032 |
+| q203 | réussi | en cours | 401 120 |
+| q211 | réussi | réussi | 158 656 |
+| q229 | réussi | réussi | 508 992 |
+| q230 | réussi (voir plus bas) | une seule personne, par son en-tête | 398 816 |
+| q232 | réussi | réussi | 490 400 |
+| q235 | réussi | réussi | 227 200 |
+| q236 | réussi | réussi | 1 050 944 |
+| q488 | réussi | en cours | 1 122 720 |
+
+- **Vu à l'écran** (`opcodes446.py`) : le bouton X de q235 (icône, champ, retour à l'attaque), les affiches de q211, les feux d'artifice de q229
+  à une et deux consoles.
+- **q230.** Les scènes du Labo se jouent : rencontre, exposé du Chef, puis Break et Orland suivent le joueur au Temple (étage 2). Le banc change
+  d'étage lui-même, sans les téléporteurs du script : les compagnons restent derrière et le script déclare la mission perdue. Pour voir les
+  étages 3 à 7, le banc suspend donc ce fil de surveillance, en mémoire seulement. Les compagnons au-delà de l'étage 2, leurs scènes et la fin
+  de l'histoire **n'ont pas été vus**.
+- **q235 à deux** : un premier essai raté. Le banc n'attendait pas la fin de l'exposé du Chef au retour ; réussi avec plus d'attente.

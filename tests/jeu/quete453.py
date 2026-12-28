@@ -61,6 +61,7 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 SANS_FIN = {216, 239, 219, 229, 232, 488, 211}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
 # Phase 446 : quête à compagnons. Les scènes du Labo se jouent avant de changer d'étage : registre du script, puis (bit posé, où aller pour
 # lancer la scène, appuis après le bit). Sans elles, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
+QUEST_DATA = 0x8C4EC020                                    # TQuestData ; +0xAC : script chargé
 SCENE_DEPART = {230: (120, ((1, None, 10), (2, (-40.0, 0.0, 160.0), 120), (4, (-2020.0, 0.0, 0.0), 200)))}
 RETOUR = {235: 70, 236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
@@ -193,8 +194,8 @@ def scene_depart(ps, n, r):
         lu = lambda: p.r32(p.r32(REGISTRES) + 4 * num)                      # noqa: B023, E731
         for bit, ou, apres in pas:
             if ou:
-                for i, v in enumerate(ou):
-                    p.w32(enligne.moi(p) + tour416.POS + 4 * i, struct.unpack("<I", struct.pack("<f", v))[0])
+                w = " ".join(f"m.write32({enligne.moi(p) + tour416.POS + 4 * i},{struct.unpack('<I', struct.pack('<f', v))[0]});" for i, v in enumerate(ou))
+                p.lua(f"local m = flycast.memory; return function(k) {w} return k >= 20 end", 30)     # tenu : le décor repousse sinon
             for k in range(150):
                 if lu() & bit:
                     break
@@ -208,6 +209,17 @@ def scene_depart(ps, n, r):
         p.images(200)
         p.photo("scene-depart-fin")
 
+
+def sans_surveillance(p, r):
+    """q230 : le fil qui déclare la mission perdue quand un compagnon manque tourne tant que r145 vaut 1. Le banc change d'étage sans les
+    compagnons (le script les emmène par ses téléporteurs) : le test devient « tant que r145 vaut 0 », en mémoire seulement."""
+    d, motif = p.r32(p.r32(QUEST_DATA) + 0xAC), bytes([0x02, 0x2D, 0x91, 1, 0, 0, 0])
+    b = b"".join(p.lire(d + i, 0x1000) for i in range(0, 0x20000, 0x1000))
+    if b.count(motif) != 1:
+        raise Panne(f"q230 : {b.count(motif)} fils de surveillance dans le script")
+    a = d + b.index(motif) + 3
+    p.lua(f"flycast.memory.write8({a}, 0)")
+    r["surveillance_suspendue"] = hex(a)
 
 
 def marche(p, n=6):
@@ -297,6 +309,7 @@ def jouer(o):
             prendre(a, ps, t)
             if n in SCENE_DEPART:
                 scene_depart(ps, n, r)
+                sans_surveillance(a, r)
             envoyees = re.findall(r"Sending quest file chunk quest(\d+)\.bin:0", (a.d / "serveur/newserv.log").read_text(errors="replace"))
             r["quete_envoyee"] = envoyees[-1:] and int(envoyees[-1])
             if r["quete_envoyee"] != SERVI + n:            # phase 458 : une autre quête prise (refus, menu repris)

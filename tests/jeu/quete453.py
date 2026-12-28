@@ -59,10 +59,10 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 # Phase 446 : q229 et q232 (plage), set_qt_success vide au GC ; q488 (boutique du Labo), pas de set_qt_success du tout.
 # q211 : pas de comptoir de la Guilde (rôle 4) au Labo de la quête, au GC non plus ; le score se donne à un PNJ.
 SANS_FIN = {216, 239, 219, 229, 232, 488, 211}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
-# Phase 446 : quête à compagnons, scène du départ jouée avant de changer d'étage : (registre, bit posé par le script à la fin de la scène).
-# Sans elle, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
-SCENE_DEPART = {230: (120, 4)}
-RETOUR = {236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
+# Phase 446 : quête à compagnons. Les scènes du Labo se jouent avant de changer d'étage : registre du script, puis (bit posé, où aller pour
+# lancer la scène, appuis après le bit). Sans elles, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
+SCENE_DEPART = {230: (120, ((1, None, 10), (2, (-40.0, 0.0, 160.0), 120), (4, (-2020.0, 0.0, 0.0), 200)))}
+RETOUR = {235: 70, 236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
@@ -187,18 +187,27 @@ def prendre(a, ps, t):
 
 
 def scene_depart(ps, n, r):
-    """Scène du départ d'une quête de SCENE_DEPART : A jusqu'au bit du script."""
-    reg, bit = SCENE_DEPART[n]
+    """Scènes du départ d'une quête de SCENE_DEPART : le joueur va au rendez-vous, puis A jusqu'à la fin de la scène."""
+    num, pas = SCENE_DEPART[n]
     for p in ps:
-        for k in range(400):
-            if p.r32(p.r32(REGISTRES) + 4 * reg) & bit:
-                break
-            p.bouton("A", apres=50)
-            if k % 50 == 0:
-                p.photo(f"scene-depart-{k:03}")
-        r.setdefault("scene_depart", []).append([k, hex(p.r32(p.r32(REGISTRES) + 4 * reg)), p.r32(enligne.ETAGE)])
+        lu = lambda: p.r32(p.r32(REGISTRES) + 4 * num)                      # noqa: B023, E731
+        for bit, ou, apres in pas:
+            if ou:
+                for i, v in enumerate(ou):
+                    p.w32(enligne.moi(p) + tour416.POS + 4 * i, struct.unpack("<I", struct.pack("<f", v))[0])
+            for k in range(150):
+                if lu() & bit:
+                    break
+                p.bouton("A", apres=50)
+            for m in range(apres):
+                p.bouton("A", apres=50)
+                if m % 40 == 0:
+                    p.photo(f"scene-{bit}-{m:03}")
+            r.setdefault("scene_depart", []).append(dict(bit=bit, appuis=k, registre=hex(lu()), etage=p.r32(enligne.ETAGE)))
+            print("     scène du départ", r["scene_depart"][-1], flush=True)
         p.images(200)
         p.photo("scene-depart-fin")
+
 
 
 def marche(p, n=6):

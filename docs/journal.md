@@ -2329,3 +2329,12 @@ Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; 
 - Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
 - Ultime : noms et textes de la version normale au Temple et au Vaisseau.
 - Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).
+
+## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
+
+Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
+- Le DC a déjà la sortie : 8C2087E0 `sub6x73_handler` (fondu, puis `is_in_quest = 0` et rechargement), comme le guichet.
+- Voie recommandée : un opcode neuf qui pointe sur ce gestionnaire, avec le décodeur sans argument 8C16C6F0. Deux mots de table,
+  0 octet d'extension. Autre voie, sans rien au jeu : `qexit` → F85C (dialogue du guichet).
+- 13 quêtes servies ont `qexit`, dont 9 où c'est la vraie fin ou un refus.
+- q141 : par le côté, à 26 ou 40 et derrière, la guichetière n'est jamais visée (phase 1). La distance n'est pas en cause.

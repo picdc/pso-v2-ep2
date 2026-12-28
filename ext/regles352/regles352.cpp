@@ -67,7 +67,7 @@ static float ext352_trap_ep2(long v) {
     if (v <= 5) return 1.3f;                        // Montagne, Jungle, Côte
     if (v >= 9 && v <= 12 || v == 23 || v == 24) return 1.0f;       // Temple ; 23, 24 : cartes _02 (quêtes)
     if (v >= 13 && v <= 16 || v == 25 || v == 26) return 1.15f;     // Vaisseau ; 25, 26 : cartes _02
-    if (v == 17 || v >= 19 && v <= 22 || v == 27 || v == 28) return 1.45f;   // Tour, Fonds marins, Côte de nuit
+    if (v == 17 || v >= 19 && v <= 22 || v == 27 || v == 28 || v == 29) return 1.45f;   // Tour, Fonds marins, Côte de nuit
     return 0.0f;                                    // arènes, Labo
 }
 

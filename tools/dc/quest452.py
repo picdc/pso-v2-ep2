@@ -68,6 +68,11 @@ LIST.update(LOT7)
 # Phase 469 (doc 616) : q504 (PNJ de la ville, PNJ 0x33 aux Fonds marins) ; q501 (arrivées de boss et étage 15, quest446).
 LOT8 = {504: ("events", SOURCE_GC2), 501: ("vr", SOURCE_GC2)}
 LIST.update(LOT8)
+# Phase 381 (doc 608) : « Maximum Attack 4th Stage », Fonds marins bas en variante 29 (map_seabed02_02).
+LOT381 = {n: ("events", SOURCE_GC2) for n in (497, 498, 499, 500)}
+LIST.update(LOT381)
+# 0xFE guichetier -> 0x1D, comme au Labo (zone194) ; 0xF2 (bm_n_michel_t_body, modèle du GC seul) -> 0x01, déjà en salle 30.
+NPCS_381 = {(0xFE, 42): 0x1D, (0xF2, 30): 0x01}
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
@@ -102,7 +107,7 @@ zone144 = _load("zone144")
 def configure_npcs():
     """Phase 457 : PNJ du Labo de remplacement, après la configuration de l'image (les entrées déjà connues restent)."""
     z216 = sys.modules.get("zone216") or _load("zone216")
-    for k, v in NPCS_457.items():
+    for k, v in {**NPCS_457, **NPCS_381}.items():
         z216.NPC_TYPES.setdefault(k, v)
     z199 = sys.modules.get("zone199") or _load("zone199")
     z199.QUEST_LIVE.update(SEABED_LIVE)
@@ -365,6 +370,22 @@ def from_gc(n, quests, rom, fmts):
     return out
 
 
+def kill_goal(ins):
+    """Monstres à vaincre selon le script : chk_ene_num r, puis jmpi_>= r, N ; 0 si la quête ne les compte pas."""
+    return max((a[1] for (_x, op, k), (_y, op2, a) in zip(ins, ins[1:]) if op == 0x89 and op2 == 0x3B and a[0] == k[0]), default=0)
+
+
+def check_goal(n, ins, dat):
+    """Phase 381 : « Maximum Attack 4 » compte ses monstres ; un seul retiré par nos règles, et « Terminated all enemies! » ne vient jamais."""
+    goal = kill_goal(ins)
+    total = sum(len(d) // 0x48 for kind, floor, d in zone144.parse_dat(dat) if kind == 2 and floor)
+    if goal > total:
+        m = f"q{n} : {goal} monstres à vaincre, {total} dans le .dat servi ; ils ne pourraient pas tous être vaincus"
+        if n in LOT381:
+            raise SystemExit(m)
+        print("ALERTE", m)                                 # q211 (phase 446) : deux Gi Gue de l'étage 6 retirés, à trancher (doc 608 §7)
+
+
 def from_gc2(n, quests, fmts):
     """{chemin: octets} d'une quête de l'épisode 2 traduite par la chaîne de l'image : une langue par fichier GC ; .dat de la
     première langue, les autres doivent donner le même."""
@@ -384,6 +405,7 @@ def from_gc2(n, quests, fmts):
         if dat is not None and d != dat:
             raise SystemExit(f"q{n} : .dat différent selon la langue ({lang})")
         dat = d
+        check_goal(n, quest216.disasm(bytes(t.code), t.labels, _load("terminaux379")._formats(fmts), t.data), d)
         out[f"{base}-dc-{lang}.bind"] = quest216.dc_bin(bytes(t.code), t.labels, NEWSERV_LANGS.index(lang), q)
     if not out:
         raise SystemExit(f"q{n} : aucun script GC")

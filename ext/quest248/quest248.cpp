@@ -6,7 +6,8 @@
 //   F8C0 fadd a b   (GC F908, 801E8EC4) : flottant R[a] += flottant R[b].
 //   F8C1 faddi a v  (GC F909, 801E8E90) : flottant R[a] += v (bits du flottant en ligne).
 //   F8C2 fsubi a v  (GC F90B, 801E8E28) : flottant R[a] -= v.
-//   F8C3 players r  (GC F928, 801E7DDC) : R[r..r+3] = 1 si le joueur 0..3 existe, sinon 0.
+//   F8C3 players r  (GC F928, 801E7DDC) : R[r..r+3] = 1 si le joueur 0..3 existe, sinon 0. Phase 381 : si R[r] vaut HUMANS à l'appel
+//                     (posé par quest216 dans les seules boucles d'attente), un PNJ (type 3) compte pour absent : il ne répond jamais.
 //   F8C4 p_dead r q (GC 0x6A, joueur empilé depuis un registre) : qop_6A_p_dead(r, R[q]) ; au DC l'identifiant est en ligne.
 //   F8E8 path a o l (GC F8DB, 801E98B0 -> 8034CB84, phase 305, doc 425) : point d'un trajet. Table à l'étiquette l : points {x, y, z,
 //                     longueur du segment suivant}. R[a] = nombre de points, flottants R[a+1] = vitesse, R[a+2] = temps, R[a+3] =
@@ -57,9 +58,15 @@ void ext248_op_p_dead_reg(unsigned char r, unsigned char q) {
     qop_6A_p_dead(r, quest_registers[q]);
 }
 
+#define HUMANS 0x504E4A                                   // = quest216.HUMANS
+#define PLAYER_TYPE(p) (*(short *)((char *)(p) + 0x308))  // 1 local, 2 distant, 3 PNJ de cette console
+
 void ext248_op_players(unsigned char r) {
-    for (long k = 0; k < 4; k++)
-        quest_registers[(unsigned char)(r + k)] = get_player_by_id(k) != 0;
+    long humans = quest_registers[r] == HUMANS;
+    for (long k = 0; k < 4; k++) {
+        void *p = get_player_by_id(k);
+        quest_registers[(unsigned char)(r + k)] = p && !(humans && PLAYER_TYPE(p) == 3);
+    }
 }
 
 // Mot d'une table du script : le bloc de données n'est pas aligné au DC (lecture par octets).

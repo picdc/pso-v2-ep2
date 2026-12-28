@@ -60,7 +60,7 @@ def enemy_skip(var):
     """8-2, étage 12 (bas, variante 22) : 2 Deldepth. Le module (phase 215) ne charge leur modèle qu'en haut (63 Ko de tas, que
     le bas n'a pas avec les 41 Dolmolm de l'étage) : retirés."""
     return {zone218.zone217.zone216.zone233.zone231.zone215.DELD: "Deldepth en bas : modèle chargé en haut seulement"} \
-        if var >= zone199.FIRST + 2 else {}
+        if var in (zone199.FIRST + 2, zone199.FIRST + 3) else {}     # carte _02 (29, phase 381) : gardés
 
 
 def counts(e):

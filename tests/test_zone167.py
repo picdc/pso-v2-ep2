@@ -109,7 +109,7 @@ class Ressources(unittest.TestCase):
     """Chaque ennemi n'est chargé que sur sa carte, et libéré si et seulement s'il a été chargé."""
     PAIRS = ("gibbles", "mericarol", "coast")
 
-    def counts(self, variant, after=None, model=True):
+    def counts(self, variant, after=None, model=True, quest=0, floor=0, types=()):
         img, seg, sym = built()
         m, entry, calls = USER, USER + 0xA00, sym["ext167_test_calls"]
         s = Script().w32(m + 0x42C, entry).w32(sym["ext167_test_variant"], variant)
@@ -117,6 +117,9 @@ class Ressources(unittest.TestCase):
             s.w32(calls + 4 * k, 0)
         for k in range(3):
             s.w32(entry + 16 * k + 8, 0x8C200000 if model else 0)
+        s.w32(0x8C527F44, quest).w32(0x8C45C904, floor).w32(0x8C47F754, m + 0x1000)   # phase 381 : placements, un par étage
+        for f in range(18):
+            s.w32(0x8C47F7A0 + 4 * f, 1).w32(m + 0x1000 + 0x48 * f, types[f] if f < len(types) else 0xD5)
         for what in ("load", "release"):
             for n in self.PAIRS:
                 s.call(sym[f"ext167_{n}_{what}_assets"], keep=False)
@@ -134,6 +137,15 @@ class Ressources(unittest.TestCase):
     def test_carte_changee(self):
         self.assertEqual(self.counts(4, 0), [[0, 0, 1, 0, 0, 0], [0, 0, 1, 0, 0, 1]])
         self.assertEqual(self.counts(0, 5), [[1, 0, 0, 0, 0, 0], [1, 0, 0, 1, 0, 0]])
+
+    def test_quete(self):
+        """Phase 381 : en quête, une espèce placée à l'étage est chargée sur toute carte ; ni ailleurs, ni en jeu libre."""
+        t = (0xD8, 0xD6, 0xDA, 0xD5)
+        for floor, w in enumerate(([1, 0, 0], [0, 0, 1], [0, 1, 0], [0, 0, 0])):
+            self.assertEqual(self.counts(3, quest=2, floor=floor, types=t), [w + [0] * 3, w + w], floor)
+            self.assertEqual(self.counts(3, quest=3, floor=floor, types=t), [[0] * 6] * 2, floor)
+        self.assertEqual(self.counts(5, quest=2, floor=2, types=t)[1], [0, 1, 0, 0, 1, 0])    # Côte : une seule fois
+        self.assertEqual(self.counts(3, quest=2, floor=18, types=t), [[0] * 6] * 2)
 
     def test_bois_sans_modele(self):
         """Sans modèle (autre carte, ou fichier illisible), la fabrique ne crée rien."""

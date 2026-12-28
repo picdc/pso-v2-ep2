@@ -72,7 +72,9 @@ class Outil(unittest.TestCase):
 
     def test_deldepth_en_bas(self):
         self.assertIn(0xDB, z().enemy_skip(22))
-        self.assertEqual(z().enemy_skip(20), {})
+        self.assertIn(0xDB, z().enemy_skip(21))
+        for v in (20, 28, 29):                             # haut, et cartes _02 (phase 381)
+            self.assertEqual(z().enemy_skip(v), {})
 
     def test_menu(self):
         self.assertEqual(z().QUESTS, list(range(421, 439)))

@@ -56,7 +56,7 @@ class Placements(unittest.TestCase):
         self.assertEqual([s(v) for v in (9, 24, 7)], ["ruin"] * 3)
         self.assertEqual([s(v) for v in (13, 26, 8)], ["space"] * 3)
         self.assertEqual([s(v) for v in (0, 1, 2, 3, 4, 5, 6)], ["jungle"] * 7)
-        self.assertEqual([s(v) for v in (18, 19, 20, 21, 22, 28)], ["seabed"] * 6)
+        self.assertEqual([s(v) for v in (18, 19, 20, 21, 22, 28, 29)], ["seabed"] * 7)
         self.assertEqual([s(v) for v in (17, 27)], [None, None])
 
     def test_registres(self):

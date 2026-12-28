@@ -117,7 +117,8 @@ LIGHT_ZONES = []                     # zone GC de la lumière de chaque variante
 ZONE_WORDS = {}                      # mots de l'entrée 18 d'autres tables de zone : {table: {rang du mot: "&symbole" ou hexa}}
 DIR_MAX = 0x2C8                      # entrées par répertoire (gdFsInit), « . » et « .. » compris
 DIR_STRICT = False                   # arrêter si un répertoire dépasse (phase 168 ; les images 152 à 167 dépassaient)
-OURS, DIR_OURS = None, 448            # dossier de nos fichiers (ext/zone191) et places, « . » et « .. » compris (384 avant 373)
+OURS, DIR_OURS = None, 464            # dossier de nos fichiers (ext/zone191) et places, « . » et « .. » compris (384 avant 373, 448 avant 381)
+DIR_ALERT = 456                       # fichiers dans ce dossier : au-delà, prévenir avant d'en ajouter (462 au plus)
 ABSENT = ("PSO/ZONE145_DOLM.BML",)     # fichiers à ne pas trouver dans l'image (la phase 230 remet le Dolmolm)
 EDIT_MAP = None                      # fonction(mapdir, say) : retouche les fichiers DC des cartes avant leur emploi
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
@@ -667,6 +668,8 @@ def check_dirs(files, say):
     if OURS:
         n = dir_counts(files)[OURS]
         say(f"- {OURS} : {n} entrées pour {DIR_OURS} : {'oui' if n <= DIR_OURS else 'NON'}")
+        if n - 2 > DIR_ALERT:
+            say(f"  ALERTE : {n - 2} fichiers dans {OURS}, plus de {DIR_ALERT} ; il en tient {DIR_OURS - 2}")
         return not over and n <= DIR_OURS
     return not over
 

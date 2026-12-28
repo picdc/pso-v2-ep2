@@ -411,6 +411,8 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
             (0x22, 0): (0x12, 27),
             # phase 339 : Fonds marins haut, carte _02 (q224), variante 28 (doc 499)
             (0x1C, 2): (0x12, 28),
+            # phase 381 : Fonds marins bas, carte _02 (q497 à q500), variante 29 (doc 608)
+            (0x1D, 2): (0x12, 29),
             # phase 322 : la Tour (q494), variante 17 (phase 184 ; les cinq cartes du GC sont identiques)
             (0x23, 0): (0x12, 17), (0x23, 1): (0x12, 17),      # phase 446 : q236 a deux étages de Tour
             # phase 456 (doc 596) : épisode 1, même zone et même variante au DC (cartes des deux jeux identiques, doc 590 §3)
@@ -939,6 +941,60 @@ def void_targets(q, ins):
     return out
 
 
+HUMANS = 0x504E4A                                           # = HUMANS d'ext/quest248
+
+
+def human_waits(ins, labels):
+    """Phase 381 (doc 608) : attentes de tous les joueurs ; les PNJ recrutés n'y répondent jamais. Rend ({adresse de F928},
+    {adresse de F809 : registre de F928}). « Retour » : saut vers une étiquette posée peu avant F928, sans ret ni saut entre les deux.
+    1. joueur k présent (2D r+k 0) puis, avant l'étiquette qui le passe, un retour ;
+    2. le compte des prêts comparé à F809 par un retour ;
+    3. joueur k absent -> routine qui le déclare (2F r+k 0, 29), puis retour tant qu'un état manque (q237, q494) ;
+    4. présents additionnés (18 x r+k), puis retour (q201) ;
+    5. présents additionnés dans r et comparés aux prêts (18 r r+k, 36 x r) : routine appelée par la boucle (q201, q222).
+    Les autres emplois (place libre, premier joueur, menus) voient toujours les PNJ."""
+    at = {}
+    for n, o in enumerate(labels):
+        at.setdefault(o, set()).add(n)
+    hop = [(at.get(a, set()), x[0]) for a, op, x in ins if op == 0x28]
+    waits, counts = set(), {}
+    for i, (a, op, x) in enumerate(ins):
+        if op != 0xF928:
+            continue
+        r, back = x[0], set(at.get(a, ()))
+        for b, o, _y in reversed(ins[max(0, i - 14):i]):
+            if o in (0x01, 0x28):
+                break
+            back |= at.get(b, set())
+        for src, dst in hop:                                # étiquette qui ne fait que sauter à la boucle
+            if dst in back:
+                back = back | src
+        skip = num = None
+        absent, total, own = set(), set(), set()
+        for b, o, y in ins[i + 1:i + 60]:
+            if skip in at.get(b, ()):
+                skip = None
+            if o in (0x01, 0xF928):
+                break
+            if o == 0x2D and y[1] == 0 and r <= y[0] <= r + 3:
+                skip = y[2]
+            elif o == 0x2F and y[1] == 0 and r <= y[0] <= r + 3:
+                absent.add(y[0])
+            elif o == 0x18 and r <= y[1] <= r + 3:
+                (own if y[0] == r else total).add(y[1])
+            elif o == 0xF809:
+                num = (b, y[0])
+            elif o == 0x36 and y[1] == r and len(own) == 3:
+                waits.add(a)
+            elif (o == 0x28 and y[0] in back) or (0x2C <= o <= 0x3B and y[2] in back):
+                if skip is not None or len(absent) == 4 or len(total) == 4:
+                    waits.add(a)
+                if num and o in (0x2E, 0x36) and y[1] == num[1]:
+                    waits.add(a)
+                    counts[num[0]] = r
+    return waits, counts
+
+
 def translate(q, dc_formats, end_flag=None):
     """Translation (code DC, étiquettes inchangées en numéro). dc_formats : zone144.op_formats(image)."""
     add_labels(q)
@@ -977,6 +1033,7 @@ def translate(q, dc_formats, end_flag=None):
             taken = [(0, 0x09, [r, 0]) for r in (vsave, ptmp, tmp) if r is not None]
             late_tmp.append(free_regs(ins + taken, 3))
         return late_tmp[0]
+    waits, counts = human_waits(ins, q.labels)               # phase 381 : attentes sans les PNJ
     glob = script_constants(ins)
     if q.key in LIVE_CLIENT:                              # phase 446 : joueur local lu à l'exécution
         live = {x[0] for _a, op, x in ins if op == 0xE6}
@@ -1113,7 +1170,15 @@ def translate(q, dc_formats, end_flag=None):
             t.note("neufs", name)
         elif op in DROP_320:                                # phase 320 : sans effet au DC
             t.note("retirés", name)
+        elif at in counts:                                  # phase 381 : nombre de joueurs sans les PNJ, du F8C3 de la boucle
+            t.emit(0x08, args[0], counts[at])
+            for k in (1, 2, 3):
+                t.emit(0x18, args[0], counts[at] + k)
+            t.note("remplacés", "get_number_of_players -> joueurs sans PNJ")
         elif op in GC_TO_NEW:                               # phase 248 : opcode neuf du DC (ext/quest248)
+            if at in waits:
+                t.emit(0x09, args[0], HUMANS)
+                t.note("remplacés", "attente sans les PNJ")
             if op in (0xF909, 0xF90B):
                 t.emit(GC_TO_NEW[op], args[0], struct.unpack("<I", struct.pack("<f", args[1]))[0])
             else:

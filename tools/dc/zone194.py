@@ -91,7 +91,7 @@ def floors(work):
 
 # Objets du Labo (docs/dc/314a-labo-etude.md §3) : gardés, 0x2BD -> 0x45 (même éditeur, plaque 0 « GOVERNOR ») ; les autres
 # (portes 0x56 / 0x2BB, échanges 0x57, saison 0x51, décor 0x2B1, déclencheurs 0x2BA) sont absents du DC ou inutiles hors ligne.
-KEEP = {0x0000, 0x0040, 0x0041, 0x0043, 0x0044, 0x0045}
+KEEP = {0x0000, 0x0012, 0x0040, 0x0041, 0x0043, 0x0044, 0x0045}   # 0x12 TObjQuestCol (phase 381) : q500, entrée vers les étages
 LABO_WARP = 0x02BD
 # PNJ (§2.2) : (type GC, salle) -> type DC. Le rôle d'un comptoir vient de l'objet 0x40 voisin ; le PNJ n'est qu'une silhouette.
 NPCS = {(0xFE, 10): 0x1D, (0x0B, 10): 0x0B, (0x1F, 30): 0x1F, (0x1C, 30): 0x1C, (0xFE, 30): 0x1D, (0xF1, 30): 0x0C,

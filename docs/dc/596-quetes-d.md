@@ -11,7 +11,7 @@ Banc : `quete453.py`. Tests : `test_quest456.py`. **Aucun changement du jeu ni d
 | Banc à un joueur, réussies (7) | q073, q082, q125, q147, q237, q219 (boutique, sans fin), q295 |
 | Banc à deux, réussies | aucune (§6) |
 | Bloquées par les PNJ du Labo (coût au coordinateur, §4) | q000, q210, q233, q234, q501, q502, q504 |
-| Bloquées par une carte absente de l'image | q497, q498, q499, q500 (Fonds marins bas, carte `_02`) |
+| Bloquées par une carte absente de l'image | q497, q498, q499, q500 (Fonds marins bas, carte `_02`) : **servies depuis la phase 381, doc [608](608-seabed-bas-02.md)** |
 | Bloquées par un objet absent de la table de la zone 0x12 | q087 (0x152 TContainerAncient01) |
 | Laissée | q999 « The Construct » : quête d'amateur (chargeur d'objets) ; 6 classes d'objets de l'étage 0xF absentes du DC |
 
@@ -64,6 +64,7 @@ Donc avec les seules tables : +3 quêtes (q000, q210, q502). Les autres demanden
 
 ## 5. Ce qui reste
 
+- _Fait en phase 381 (doc 608) ; l'objet 0x12 est gardé depuis, il manquait aussi à q233 et q234._
 - **q497 à q500** : Fonds marins bas en variante 2 (`map_seabed02_02`, présente au GC). Il faut une variante de plus dans l'image, comme
   la phase 339 pour `map_seabed01_02` (variante 28). Travail de Lieux (carte, lumières, décors).
 - **q087** : objet 0x152 (TContainerAncient01) au Littoral ; absent de la table de création de la zone 0x12. Plus 2 capsules. Fait (doc 612).

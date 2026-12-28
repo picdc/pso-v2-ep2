@@ -14,6 +14,7 @@ from test_zone216 import GC, L, REGSP, REGS, W, build
 Q222 = 477                                               # numéro de l'en-tête GC de q222
 # Somme des traductions de master b937796, sans la phase 323 (code, étiquettes, données ; objets de zone218) : q201, q216, q239, q494, Labo
 OTHERS = "57bbcab91a8d106d0d8ab1405b1f9de264d14aef"
+OTHERS_381 = "a9b0d97b3afdc1d437a5a8e8298ee436f37f191f"     # avec les attentes sans PNJ de la phase 381
 FMTS323 = {**FMTS320, 0x08: ("BB", 0), 0x61: ("L", 0), 0x62: ("L", 0), 0x63: ("L", 0), 0x76: ("LL", 0), 0x7E: ("LL", 0),
            0x7F: ("LL", 0), 0x140: ("", 0), 0x141: ("W", 0), 0x15A: ("L", 0), 0x15B: ("LL", 0)}
 BACK = QUESTS / "vr" / "q222-gc-e.bin"
@@ -152,11 +153,15 @@ class Quete(unittest.TestCase):
         Q = self.quest216
         jobs = [("events/q201", 201), ("events/q216", 216), ("events/q239", 239), ("vr/q494", 494)]
         jobs += [(f"government-console-ep2/q{n}", n) for n in range(421, 439)]
-        h = hashlib.sha1()
-        for path, n in jobs:
-            t = Q.translate(Q.gc_quest((QUESTS / f"{path}-gc-e.bin").read_bytes()), self.fmts, Q.end_flag(n))
-            h.update(bytes(t.code) + b"".join(x.to_bytes(4, "little") for x in t.labels) + repr(t.data).encode())
-        self.assertEqual(h.hexdigest(), OTHERS)
+        def somme():
+            h = hashlib.sha1()
+            for path, n in jobs:
+                t = Q.translate(Q.gc_quest((QUESTS / f"{path}-gc-e.bin").read_bytes()), self.fmts, Q.end_flag(n))
+                h.update(bytes(t.code) + b"".join(x.to_bytes(4, "little") for x in t.labels) + repr(t.data).encode())
+            return h.hexdigest()
+        self.assertEqual(somme(), OTHERS_381)
+        with mock.patch.object(Q, "human_waits", lambda ins, labels: (set(), {})):      # la règle d'attente (phase 381) est le seul écart
+            self.assertEqual(somme(), OTHERS)
 
 
 class SectionsVides(unittest.TestCase):

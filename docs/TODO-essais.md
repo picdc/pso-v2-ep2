@@ -314,7 +314,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] FATSIA (phase 210, doc 328) : équiper (MST +20) ; Magic Water → PLANTAIN HUGE FAN ; la voir tomber (Gee U, Meriltas U).
       _Agent, Flycast, 2026-12-21 : MST 670 pour 650, TP max +30, combinaison faite. Butin non vu._
 
-
 ## Ressources d'ennemis par étage (phase 197)
 
 - [ ] Jeu libre de l'épisode 2 : Jungle Est, Centre de contrôle, Montagne ; combattre un Sinow Berill.
@@ -339,7 +338,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 - [ ] Danse du Dolmolm (le joueur retenu sur place), recul, sons ; Dolmdarl plus fort.
 - [ ] Delbiter dans l'eau : éclaboussures au lieu du galop. Gibbles : onde au sol sans plantage.
 
-
 ## Ennemis des Fonds marins (phases 213 à 215)
 
 - [ ] Sinow Zoa / Zele et Deldepth au combat dans les Fonds marins (doc 333) : techniques, mines, furtivité, sons.
@@ -351,7 +349,6 @@ Avec une image V2.5 (phase 181) et le newserv de la branche `feature/dc-v25`.
 ## Morfos (phase 231)
 
 - [ ] Tir dans le dos, mur dressé (coups de face arrêtés), toupie sous la moitié des PV, mort ; sons.
-
 
 ## Banc GC ↔ DC (phase 220)
 
@@ -553,7 +550,6 @@ Image `ep` : `../scratch/p285/ep/gdi/disc.gdi`.
       avant que r253 (échec) soit posé._
       _Vu dans Flycast, phase 312 (doc 432) : 6-2, après la mort, retour au Vaisseau puis un pas : r253 = 1, chef
       « unsatisfactory », guichet « Was it more difficult… », quête fermée._
-
 
 ## Armes de rang S : fiches (phase 276, doc 397)
 
@@ -860,7 +856,6 @@ Prendre un personnage dont les stats ne sont pas au maximum (sinon l'objet est d
          manque à l'écran (sol, arbres, eau) ;
       3. si possible, Jungle Nord (étage 6) et Côte (étage 9) ; puis une carte d'origine (Mines 2) pour comparer.
       Rouge = débordement. Si `TAILLE` atteint 14F700 et que `n` monte encore, des polygones manquent à chaque image.
-
 
 ## Fin du bloc techniques (phase 326, doc 445, image `gc`)
 
@@ -1246,9 +1241,15 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, serveur à jour : q229, sur la plage, taper « pop » au clavier ; le feu d'artifice part et l'autre joueur le voit.
 - [ ] **Console** : q235, prendre le champ de protection, X le lance, puis X redevient l'attaque.
 - [ ] **Console** : q230 seul, jusqu'au bout (histoire avec compagnons, Barba Ray et Gol Dragon) : jamais jouée en entier par l'agent.
+
 ## Gouvernement 2-1 (phase 468, doc 613)
 
 - [x] Agent, Flycast : q180 « 2-1 Infernal Cavern » finie à un joueur.
 - [ ] **Console** : q180 à un joueur jusqu'au guichet ; mésètas reçus.
 - [x] Agent, Flycast : q504 « To the Deepest Blue -MA4 Venue- » et q501 « Maximum Attack E: VR » finies à un joueur (phase 469).
 - [ ] **Console** : q501 à un joueur, combats de Barba Ray et du Gol Dragon ; q504, PNJ des Fonds marins visibles et qui parlent.
+
+## Fonds marins bas _02 et q497 à q500 (phase 381, doc 608)
+
+- [ ] **Console, q497 à q500** (phase 381) : départ au terminal, chrono, Fonds marins bas `_02`, terminal de la fin, tickets.
+- [ ] **Console, q502 et q494** : Gibbles, Mericarol et Gi Gue à la CCA (étage 5) et à la Jungle Nord (étage 6) : allure, sons, fluidité.

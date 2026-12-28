@@ -46,6 +46,8 @@ VARIANT, LIGHT = 27, 0x22                                 # variante DC ; zone G
 FLOOR, RULE = 0x10, 9                                     # étage de la quête ; étage du jeu libre dont on prend les règles (Côte)
 EXT = EP2 / "ext" / "quest248" / "ext.json"
 SEABED, SEABED_VARIANT, SEABED_LIGHT, SEABED_RULE = ("map_seabed01", "map_seabed01_02"), 28, 0x1C, 10   # phase 339 : quêtes seulement (q224)
+LOWER, LOWER_VARIANT, LOWER_LIGHT, LOWER_RULE = ("map_seabed02", "map_seabed02_02"), 29, 0x1D, 11       # phase 381 : quêtes seulement (q497 à q500)
+CCA_VARIANT, CCA_RULE = 3, 5                             # q500 : le CCA aux étages 3, 4 et 5 ; partout ailleurs il est à l'étage 5
 KEY = 0x00C0                                              # TOKeyCave01 (table GC de la zone 0x22, analysis/gc-tables-creation.tsv) ;
                                                           # classe DC de la zone 0x12, modèle dans GSL_VERSUS02 (base des jungles), comme la 199
 NPC_ENEMY = 0x0033                                        # TObjNpcEnemy : deux PNJ de la Côte de nuit, parlants (phase 280)
@@ -58,7 +60,7 @@ def name(n=NUMBER):
 
 
 def rule_floor(old):
-    return lambda floor, var: {VARIANT: RULE, SEABED_VARIANT: SEABED_RULE}.get(var) or old(floor, var)
+    return lambda floor, var: {VARIANT: RULE, SEABED_VARIANT: SEABED_RULE, LOWER_VARIANT: LOWER_RULE, CCA_VARIANT: CCA_RULE}.get(var) or old(floor, var)
 
 
 def quest(rom, mapdir, say):
@@ -130,6 +132,10 @@ def configure(work, gc=None):
     zone154.EXTRA_MAPS = zone154.EXTRA_MAPS + [SEABED]           # phase 339 (docs/dc/499-seabed-02.md)
     zone154.LIGHT_ZONES = zone154.LIGHT_ZONES + [SEABED_LIGHT]
     zone154.STILL_SKY.add(SEABED[1])                             # comme map_seabed01_00 et _01 (phase 199)
+    zone154.EXTRA_MAPS = zone154.EXTRA_MAPS + [LOWER]            # phase 381 (docs/dc/608-seabed-bas-02.md)
+    zone154.LIGHT_ZONES = zone154.LIGHT_ZONES + [LOWER_LIGHT]
+    zone154.STILL_SKY.add(LOWER[1])                              # comme map_seabed02_00 et _01
+    zone217.MAPS[LOWER_VARIANT] = LOWER[1]                       # quêtes servies (quest452)
     zone154.INCLUDES.append(EXT)
     npc280.configure(zone154, work)
     zone217.RULE_FLOOR = rule_floor(zone217.RULE_FLOOR)

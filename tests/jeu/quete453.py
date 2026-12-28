@@ -20,6 +20,7 @@ import pathlib
 import re
 import struct
 import sys
+import tempfile
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 
@@ -30,8 +31,10 @@ import banc_gc_dc as B  # noqa: E402
 import enligne  # noqa: E402
 import multi  # noqa: E402
 import piege  # noqa: E402
+import pilote  # noqa: E402
 import quatre370 as Q  # noqa: E402
 import sonde370 as S  # noqa: E402
+import ta340 as TA  # noqa: E402
 import tour390 as T  # noqa: E402
 import tour416  # noqa: E402
 import tours348  # noqa: E402
@@ -264,12 +267,50 @@ def releve(p, nom, quoi, r):
     print("     mémoire", r["memoire"][-1], flush=True)
 
 
+def volume_ta(p, img, placements, f):
+    """Volume du TA à un joueur (et les PNJ du script) : déclencheurs, monstres, objets, centres des salles ; huit directions par point.
+    Les monstres des vagues passées restent en vie : le compte est celui d'un joueur qui ne tue rien."""
+    v = p.r32(VARIANTE)
+    carte = (TA.CARTES_QUETE.get(v) if f else "map_labo00_00") or next(m for l in range(1, len(img.table)) for w, _r, _n, _e, m in img.jeux(l) if w == v)
+    salles, tris = TA.carte(img, carte)
+    objets, ennemis = TA.placements_quete(placements, f)
+    pos = lambda o: struct.unpack("<3f", p.lire(o + tour416.POS, 12))[::2]                   # noqa: E731
+    note = round(TA.accord([TA.monde(salles[x[1]], *x[2:])[::2] for x in objets if x[1] in salles], [pos(o) for o in entites(p)]), 3)
+    pts, vues, retours = TA.points(salles, tris, objets, ennemis), [], 0
+    if v == 18:                                            # Olga Flow : la salle 2 (x = -10000) n'est vue qu'après la forme 1, tube détruit
+        pts = [q for q in pts if q[0] > -5000]             # (doc 313) ; mesurée en combat, à quatre : 0,665 (doc 543)
+    for q in pts:
+        if p.r32(enligne.ETAGE) != f:                      # un déclencheur du script a changé d'étage
+            retours += 1
+            aller(p, f)
+        ta, k, images = max(Q.vues_ta(p, q[0] + 13, q[1] + 1, q[2], 0))
+        vues.append(dict(ta=ta, pt=q, dir=k, images=images, ennemis=p.r32(T.DC_ENNEMIS)))
+    pire = max(vues, key=lambda x: x["ta"], default=None)
+    if pire:
+        x, y, z = pire["pt"]
+        Q.vues_ta(p, x + 13, y + 1, z, 0)                  # revient au point, puis tient la pire direction pour la photo
+        j, cam, ang = enligne.moi(p), p.r32(TA.CAMERA_OBJ), pire["dir"] * 0x2000
+        w = " ".join(f"m.write32({j + tour416.POS + 4 * i},{struct.unpack('<I', struct.pack('<f', c))[0]})" for i, c in enumerate((x, y + 1, z)))
+        p.lua(f"local m = flycast.memory; return function(k) {w} m.write32({j + Q.D.ANGLE},{ang}) "
+              f"m.write32({cam + 0x34},{ang + 0x8000 & 0xFFFF}) return k >= 60 end", 60)
+        p.photo(f"ta{f:02}")
+    return dict(carte=carte, accord=note, points=len(pts), retours=retours, au_dela=[x for x in vues if x["ta"] >= 0.9], pire=pire,
+                images_min=min((x["images"] for x in vues), default=0))
+
+
 def jouer(o):
     c = o.coeurs.split(",")
     n = o.quete
     dossier, cat, etages = quests()[n]
+    if o.etages:
+        etages = [f for f in etages if f in o.etages]
     meta = json_servi(dossier, n)
     ep1, libre = n in EP1 or meta.get("V25Episode") == 1, n in LIBRE or "AvailableIf" in meta
+    if o.ta:
+        with tempfile.TemporaryDirectory() as d:
+            Q.CODE_TA = TA.construire(pathlib.Path(d))
+        pilote.CFG = pilote.CFG.replace("[config]\n", "[config]\nDreamcast.RamMod32MB = yes\n")
+        img, placements = TA.Image(o.gdi), (pilote.NEWSERV / f"newserv/system/quests/{dossier}/q{SERVI + n}-dc.datd").read_bytes()
     r = dict(quete=n, servie=SERVI + n, nb=o.nb, dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
     with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
         srv = a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True, console=1))
@@ -317,6 +358,10 @@ def jouer(o):
             r["etapes"]["prise"] = True
             for p in ps:
                 releve(p, noms[p], "quête commencée", r)
+            if o.ta:
+                tour416.avancer(a, 120, "avant-ta", une_sur=30)       # la scène du départ doit être finie : bandes noires, volume faux
+                r["ta"] = {0: volume_ta(a, img, placements, 0)}      # le Labo et les PNJ de la quête
+                print("     TA", 0, r["ta"][0], flush=True)
             r["par_etage"] = {}
             scenes = SCENES.get(n, {})
             suite = [e for e in etages if e not in MEMES.get(n, set())]
@@ -348,6 +393,9 @@ def jouer(o):
                     p.photo(f"etage{f:02}")
                 for p in ps:
                     x[noms[p]]["ennemis_vus"] = marche(p)
+                if o.ta:
+                    r["ta"][f] = volume_ta(a, img, placements, f)
+                    print("     TA", f, r["ta"][f], flush=True)
                 for p in ps:
                     releve(p, noms[p], f"étage {f}", r)
                 print("     étage", f, x, flush=True)
@@ -390,10 +438,10 @@ def jouer(o):
     r.setdefault("recompense", False)
     r["ok"] = ("panne" not in r and all(r["etapes"].get(k) for k in ("menu", "prise", "etages", "fin")) and r["memoire_ok"]
                and (not o.arrivee or r["etapes"].get("arrivee"))
-               and r["serveur_ok"])
+               and r["serveur_ok"] and all(x["pire"] and x["pire"]["ta"] < 0.9 for x in r.get("ta", {}).values()))
     if o.sortie:
         o.sortie.mkdir(parents=True, exist_ok=True)
-        (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+        (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}{'t' if o.ta else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
     print(*r["serveur"][:12], sep="\n")
     print("mémoire au pire", r["pire"])
     print("RÉUSSI" if r["ok"] else "RATÉ", f"q{n} ({SERVI + n}), {o.nb} console(s), étages {etages}, récompense {r.get('recompense')}, fin {r['etapes'].get('fin')},",
@@ -413,6 +461,8 @@ def main():
     ap.add_argument("--sortie", type=pathlib.Path)
     ap.add_argument("--conditions", action="store_true", help="garder les conditions du JSON servi (phase 458 : une quête seule doit manquer au menu à deux)")
     ap.add_argument("--r255-script", action="store_true", help="ne pas poser r255 = 1 avant le retour : la réussite vient du script (phase 458, q141)")
+    ap.add_argument("--etages", type=lambda x: [int(y) for y in x.split(",")], help="seulement ces étages de la quête")
+    ap.add_argument("--ta", action="store_true", help="volume du TA à chaque étage, à un joueur (moins de 0,9)")
     ap.add_argument("--avant", choices=("drapeau52",), help="avant le menu : drapeau 0x52 posé par la fonction du jeu (phase 455, q222)")
     o = ap.parse_args()
     if o.arrivee and o.nb != 2:

@@ -2372,3 +2372,5 @@ Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 oc
 - Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
 - En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.
 - `quatre370` reprend les deux règles d'écart de `quatre444`.
+- F8EA est à la phase 465 : `sincos` passe en F8F2 à la fusion. Prochain opcode libre : F8F3.
+- Nouvelle règle des quêtes (mémoire et TA à un joueur et ses PNJ) : `quete453.py --ta`. Pire TA 0,813 (Labo de q211), pire tas 136 032, 0 refus.

@@ -90,7 +90,7 @@ change leur traduction, donc l'image : décision de la coordination.
 | q232, q230… | voiles de couleur F92D | a) laisser retirés, comme dans les quêtes déjà servies ; b) porter F92D (coût à mesurer) |
 
 
-## 7. Essais en jeu (Flycast, image i446e, serveur d'essai local)
+## 7. Essais en jeu (Flycast, image i446f, serveur d'essai local)
 
 Banc `quete453.py` : prendre la quête, charger chaque étage du script, y marcher, revenir, parler à la fin. Il ne vainc pas les monstres et ne
 finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dans aucun essai.
@@ -117,3 +117,28 @@ finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dan
 
 **Après la fusion de la phase 465.** Les deux phases avaient pris l'entrée F8EA. La 465, déjà dans master, la garde ; `sincos` passe en F8F2.
 Le doc, numéroté 607 puis 610 en route, est le 612. `qexit` de q203, q211, q229, q230, q232 et q488 devient F8EA (sortie de quête, doc 609).
+
+## 8. Volume du TA et mémoire, à un joueur
+
+Règle de l'utilisateur pour les quêtes (2026-12-28) : mémoire (creux d'au moins 65 536, 0 refus) et TA sous 0,9 avec **un joueur et les PNJ**.
+À quatre joueurs, la mesure est indicative ; elle n'a pas été faite pour ces quêtes. Le jeu libre et les boss gardent leur règle.
+
+Mesure : `quete453.py --ta` (sonde de `ta340.py`, 32 Mo). À chaque étage, déclencheurs, monstres, objets et centres des salles, huit directions
+par point. Les monstres ne sont pas tués. Les étages d'arène sont vus au début du combat seulement.
+
+| Quête | Pire TA | Où | Tas libre au pire |
+|---|---:|---|---:|
+| q087 | 0,76 | Labo | 136 032 |
+| q203 | 0,569 | étage 3 | 401 120 |
+| q211 | 0,813 | Labo | 158 656 |
+| q229 | 0,684 | Labo | 508 992 |
+| q230 | 0,674 | étage 5 | 397 152 |
+| q232 | 0,684 | Labo | 490 400 |
+| q235 | 0,697 | étage 10 | 227 200 |
+| q236 | 0,548 | Labo | 1 050 944 |
+| q488 | 0,81 | Labo | 1 122 688 |
+
+- **Arène d'Olga Flow (q087, étage 13).** Le banc trouvait 1,04 dans la salle 2, où il posait le joueur avant le combat. En jeu, on n'y va
+  qu'après la forme 1, et le tube est alors détruit (doc 313). Mesurée en combat, à quatre, depuis le centre de cette salle : 0,665 (doc 543).
+  Le banc écarte donc ces points.
+- La scène du départ doit être finie avant de mesurer le Labo : pendant les bandes noires, le volume lu (0,04) ne vaut rien.

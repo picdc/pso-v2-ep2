@@ -19,6 +19,7 @@ from visite import DIFF, ECRAN_MENU, EN_LIGNE, ETAGE, JOUEUR, MODE
 SALON, DEMANDE, AIGUILLAGE, FICHE2 = 0x8C42C7E4, 0x8C42D640, 0x8C4809C0, 0x8C4EC4E4
 ENTITES, NB_ENTITES, VT_DRAGON = 0x8C477D40, 0x8C478370, 0x8C26E2E8
 POS, PV, PHASE, PLANCHER = 0x3C, 0x330, 0x30A, 0x69E          # TObjBase, TObjMotion, TBoss1Dragon
+APPARITION = 0x5BC                                           # TObjPlayer, bloc +0x5B8 : 0 caché, 1 fondu, 2 apparu
 EMPLACEMENT = 0x8C428D48                                     # local_slot
 VT_TELEPORTEUR, ZONES_OUVERTES = 0x8C280AEC, 0x8C4F3660     # TObjCityMainWarp, main_warp_unlocked
 HARD, FORET1, DRAGON = 1, 1, 11
@@ -110,8 +111,15 @@ def creer_partie(p):
     p.images(240)
 
 
+def apparu(p):
+    """Attend la fin de l'apparition du joueur (état 2, +0x5BC). À appeler avant d'écrire son étage : le jeu n'affiche qu'un joueur de l'étage courant."""
+    attendre(p, lambda: p.r32(moi(p) + APPARITION) == 2, "joueur apparu")
+
+
 def aller(p, etage, n=240):
-    """Change d'étage comme les téléporteurs : area_dispatch, puis floor_change_request."""
+    """Change d'étage comme les téléporteurs : area_dispatch, puis floor_change_request. Le joueur doit être apparu (état 2, +0x5BC) :
+    parti pendant le fondu de son apparition (état 1, 20 images), il reste caché et sans action à l'arrivée (8C03C180, code d'origine, doc 576)."""
+    apparu(p)
     p.lua(f"local m=flycast.memory; m.write32({AIGUILLAGE + 12},{etage}); m.write32({AIGUILLAGE + 24},0); m.write32({DEMANDE},1)")
     attendre(p, lambda: p.r32(ETAGE) == etage and not p.r32(DEMANDE) and moi(p), f"étage {etage}")
     p.images(n)

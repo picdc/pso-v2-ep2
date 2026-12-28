@@ -2276,3 +2276,12 @@ Doc : `docs/dc/603-degats-croises.md`. Étude ; aucun changement du jeu ni du se
 - Disque d'origine : 5 écarts sur 12 coups ensemble, 0 sur 10 à tour de rôle. Un des deux coups croisés est perdu.
 - `quatre370.py` n'excuse plus que les écarts expliqués exactement par les paquets. Correctif du jeu chiffré à 172 octets, non posé, non conseillé.
 - Autre écart vu : un arrivant en retard d'un coup, l'état des monstres reçu étant plus vieux que ce coup (doc 603 §6 bis). Reste une faute.
+
+## Phase 444 — Ultimate de l'épisode 2 à quatre en ligne (2026-12-28)
+
+Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changement du jeu ni du serveur.
+- Quatre boss et étages 7, 10, 11 (cartes 21 et 22), arrivées en plein combat, départ du chef : tout finit, butin identique, 0 refus de mémoire.
+- Mémoire sur l'image de master : au pire 78 976 libres et un bloc de 76 768 (carte 21, arrivée de D). Règle tenue.
+- Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
+- Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
+- Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).

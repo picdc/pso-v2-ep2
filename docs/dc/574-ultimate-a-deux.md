@@ -64,7 +64,7 @@ les deux consoles.
 - **Mésètas** : les bancs des boss gardaient une bourse pleine (999 999), et le jeu refuse alors le ramassage. Le banc la met à 5 000. L'essai du Gol
   Dragon « rejoint » date d'avant : ses 2 000 mésètas ont été comparées, pas prises.
 
-## 4. À trancher : l'onde de sabre d'Olga Flow
+## 4. L'onde de sabre d'Olga Flow : tranché, on garde le GC
 
 - Forme 1. Une onde naît à chaque pas, vit 8 pas, et touche à chaque pas dans un rayon de 50 en Ultimate (15 en Normal).
 - Mesuré à deux en ligne : environ 550 PV par onde, **4 300 PV par pas** quand huit ondes se superposent. La défense ne compte pas.
@@ -72,7 +72,7 @@ les deux consoles.
 - Ce qui protège d'habitude, c'est le répit après un coup. En ligne, la règle 37 (doc 551) reprend le GC : **un pas en Ultimate**. Hors ligne : 60.
 - Effet : en ligne, un joueur à 3 400 PV pris dans l'onde meurt en une fraction de seconde.
 - Lecture du code du GC seulement ; pas essayé sur un GC en ligne.
-- Choix : garder la règle du GC, ou rendre les 30 pas du Ver.2 en Ultimate en ligne. **L'utilisateur doit trancher.**
+- Choix : garder la règle du GC, ou rendre les 30 pas du Ver.2 en Ultimate en ligne. **Décision de l'utilisateur, 2026-12-27 : on garde le GC.**
 
 ## 5. Pas vérifié
 

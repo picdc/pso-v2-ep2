@@ -134,7 +134,7 @@ Les 146 autres fichiers servis sont identiques. Sur l'image, les scripts de q201
 
 **Pas traité** : les F809 employés hors de ces boucles comptent toujours les PNJ. Les autres quêtes n'ont pas été essayées avec des PNJ.
 
-Extension : 453 344 octets chargés, 47 232 de bss, marge 22 688 (phases 446 à 468 comprises). La correction coûte 64 octets. `/PSO/EP2` : 448 fichiers.
+Extension : 454 048 octets chargés, 47 232 de bss, marge 21 984 (phases 446, 466, 467 et 468 comprises). La correction coûte 64 octets. `/PSO/EP2` : 448 fichiers.
 
 **q211** (phase 446, passé à Objets) : son script compte 843 monstres, comme son `.dat` GC ; le nôtre en a 841. Deux Gi Gue de l'étage 6 sont
 retirés à la traduction. `check_goal` le signale par une alerte.

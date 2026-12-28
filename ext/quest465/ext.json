@@ -1,0 +1,24 @@
+{
+ "name": "quest465",
+ "comment": "Phase 465 (docs/dc/608-sortie-de-quete.md) : opcode neuf F8EA quest_exit des quêtes servies (qexit du GC). Deux mots de la table F8, aucun code : décodeur sans argument 8C16C6F0 (celui de 77 et F85C), gestionnaire 8C2087E0 sub6x73_handler (fondu, is_in_quest = 0, ville rechargée : la sortie du guichet).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C324518",
+   "expect": "00000000",
+   "value": "8C16C6F0",
+   "comment": "opcode F8EA : décodeur sans argument"
+  },
+  {
+   "kind": "word",
+   "at": "8C32451C",
+   "expect": "00000000",
+   "value": "8C2087E0",
+   "comment": "opcode F8EA : quest_exit -> sub6x73_handler"
+  }
+ ]
+}

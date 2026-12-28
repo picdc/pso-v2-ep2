@@ -2339,10 +2339,35 @@ Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changemen
 - Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
 - Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).
 
+## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
+
+Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
+- Le DC a déjà la sortie : 8C2087E0 `sub6x73_handler` (fondu, puis `is_in_quest = 0` et rechargement), comme le guichet.
+- Voie recommandée : un opcode neuf qui pointe sur ce gestionnaire, avec le décodeur sans argument 8C16C6F0. Deux mots de table,
+  0 octet d'extension. Autre voie, sans rien au jeu : `qexit` → F85C (dialogue du guichet).
+- 13 quêtes servies ont `qexit`, dont 9 où c'est la vraie fin ou un refus.
+- q141 : par le côté, à 26 ou 40 et derrière, la guichetière n'est jamais visée (phase 1). La distance n'est pas en cause.
+
+## Phase 380 — « Disconnect VR link » pour tous les joueurs (2026-12-28)
+
+Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.
+- `get_client_id` avant `go_floor` dans 8 quêtes : deux octets chacune, rien d'autre ne change.
+- À deux, q421 et q425 (arène) : A et B partent et reviennent, consoles d'accord.
+
+## Phase 465 — Sortie de quête : opcode F8EA (2026-12-28)
+
+Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisateur.
+- Jeu : deux mots de table (F8EA → 8C2087E0, décodeur 8C16C6F0), 0 octet d'extension ; manifeste `ext/quest465`.
+- Outil : `qexit` → F8EA dans les quêtes servies, `77` gardé dans l'image (refaite seulement si égale à l'octet).
+  22 scripts servis changent, aux seuls sites de `qexit`.
+- En ligne : q141 finie à deux par le script, q222 et q220 refusent proprement, q295 et q438 finissent hors quête, drapeaux gardés.
+  L'autre joueur reste dans la quête. Hors ligne : Labo inchangé.
+- q141 : la guichetière n'était pas visée car les bancs se posaient à 22 ; la visée va jusqu'à 20 (15 + 5). Rien à corriger.
+
 ## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
 
-Doc : `docs/dc/607-opcodes-gc.md`. Code : `ext/quest446` (F8EA à F8F1, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
-- Débloquées (essais : doc 607 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
+Doc : `docs/dc/610-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
+- Débloquées (essais : doc 610 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
 - « palettex » est une action de quête sur le bouton X, pas un effet de couleur.
 - Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
 - En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.

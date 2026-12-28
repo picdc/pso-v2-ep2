@@ -30,7 +30,7 @@ quest320 = _load("quest320")
 zone154, zone216, zone144 = quest320.zone154, quest320.zone216, quest320.zone144
 zone249, zone217, zone190 = quest320.zone249, quest320.zone217, quest320.zone190
 EXT = EP2 / "ext" / "quest416" / "ext.json"
-EXT446 = EP2 / "ext" / "quest446" / "ext.json"            # phase 446 (doc 607) : opcodes GC des quêtes servies, F8EA à F8EF
+EXT446 = EP2 / "ext" / "quest446" / "ext.json"            # phase 446 (doc 610) : opcodes GC des quêtes servies, F8EB à F8F2
 # numéro GC -> (dossier newserv, nom, {étage DC: variante}) ; numéro servi = 9000 + numéro GC
 LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1}),
         224: ("tower", "tower224", {0: 1, 10: 28, 17: 17})}     # phase 418 : carte map_seabed01_02 (phase 339)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 446 (docs/dc/607-opcodes-gc.md) : quêtes de l'épisode 2 débloquées par les opcodes F8EA à F8EF, servies par newserv.
+"""Phase 446 (docs/dc/610-opcodes-gc.md) : quêtes de l'épisode 2 débloquées par les opcodes F8EB à F8F2, servies par newserv.
 
 Appelé par tools/dc/quest416.py (configure : table d'objets de l'image) et tools/dc/quest450.py (Ep2.build : règles d'une quête).
 Rien ici ne change les quêtes de l'image ni celles déjà servies.

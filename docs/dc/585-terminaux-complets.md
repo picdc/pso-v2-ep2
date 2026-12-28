@@ -81,10 +81,20 @@ le banc disait bon.
 - **q421, étage 1** : 44 monstres vaincus à deux, le terminal ouvert par les deux en même temps, puis A choisit « Disconnect ». Pendant qu'il est au Labo, B continue (74).
   A revient : mêmes monstres vaincus sur les deux consoles. Étage vidé (118 sur 118), vraie fin de la quête sur les deux.
 - **q425, étage 14** : Barba Ray battu à deux pour de vrai, terminal, « Disconnect » de A et retour.
-- **Seul le premier joueur peut partir.** B confirme, lit « The VR link will be disconnected », et reste sur place. Cause : le script du GC appelle `go_floor` (F828) avec le joueur 0 en dur, et l'opcode
-  n'agit que si ce numéro est celui du joueur local. Le gestionnaire du GC (PsoV3.dol, 801EDAA4) fait le même contrôle : **défaut d'origine**, lu dans le code, pas joué au GC. Gardé tel quel.
+- **Seul le premier joueur pouvait partir** (corrigé par la phase 380, §5 ter). B confirmait, lit « The VR link will be disconnected », et reste sur place. Cause : le script du GC appelle `go_floor` (F828) avec le joueur 0 en dur, et l'opcode
+  n'agit que si ce numéro est celui du joueur local. Le gestionnaire du GC (PsoV3.dol, 801EDAA4) fait le même contrôle : **défaut d'origine**, lu dans le code, pas joué au GC. 
   B marche ensuite, le terminal répond encore, les consoles restent d'accord.
 - **TA**, q425 à quatre, équipe lourde : 0,466 au plus pendant le combat, 0,401 devant le terminal (huit directions, quatre joueurs). Règle : 0,9. Gol Dragon et Gal Gryphon ne sont pas remesurés avec le terminal.
+
+## 5 ter. « Disconnect VR link » pour tous (phase 380)
+
+**Écart voulu avec le GC**, décision de l'utilisateur du 2026-12-28.
+- `terminaux379.attach` ajoute `get_client_id` (E6) juste avant `go_floor` (F828). E6 lit la variable même que F828 compare (8C428D48) : l'ordre vise toujours le joueur local.
+- **Deux octets** par quête, dans 8 quêtes : q421, q422, q424 à q427, q429, q430. Vérifié sur les fichiers servis : le reste du code est identique, les étiquettes d'après sont décalées de 2.
+  Dans l'image, seuls les scripts de ces 8 quêtes changent ; sur le serveur, 8 fichiers `.bind`, aucune carte. Les sept autres quêtes à terminaux sont identiques à l'octet.
+- En jeu, à deux (`terminaux2_379.py`) : q421 étage 1 et q425 étage 14 (Barba Ray battu). A part et revient, puis B part et revient ; A part, puis B part sans lui. Monstres vaincus gardés et reçus,
+  consoles d'accord, q421 finie sur les deux. Creux du tas : 690 432 et 1 187 840, 0 refus. Joueurs 3 et 4 : même code, pas essayés.
+- Reste : l'effet lumineux du départ (`particle_id`, CD) vise encore le joueur 0, écrit en dur dans l'opcode. Quand B part, son écran le montre donc sur A ; si A n'est pas là, le jeu saute l'effet.
 
 ## 6. Mémoire
 

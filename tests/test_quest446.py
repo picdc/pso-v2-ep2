@@ -1,4 +1,4 @@
-"""Phase 446 (docs/dc/607) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EA..F8EF, bouton X de la palette (ext/quest446)."""
+"""Phase 446 (docs/dc/610) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EB..F8F2, bouton X de la palette (ext/quest446)."""
 import json
 import pathlib
 import struct
@@ -11,7 +11,7 @@ from test_quest320 import FB, FMTS320, L
 from test_zone216 import GC, REGS, REGSP, W, build
 
 JOUEURS = 0x8C42D92C
-SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 607)
+SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 610)
 FMTS446 = {**FMTS320, **{k: ("BB", 0) for k in (0x1A, 0x1C, 0x1E)}}
 
 
@@ -37,7 +37,7 @@ class Traducteur(unittest.TestCase):
 
     def test_sinus(self):
         c = traduire(GC().label(0).raw(0x4A, 20, 0x48, 30, 0xF9, 0x46, 0x4A, 21, 0x48, 30, 0xF9, 0x47, 1))
-        self.assertEqual(c, bytes([0xF8, 0xEA, 20, 30]) + W(0) + bytes([0xF8, 0xEA, 21, 30]) + W(1) + bytes([1]))
+        self.assertEqual(c, bytes([0xF8, 0xF2, 20, 30]) + W(0) + bytes([0xF8, 0xF2, 21, 30]) + W(1) + bytes([1]))
 
     def test_joueur(self):
         c = traduire(GC().label(0).raw(0xF8, 0xE4, 7, 0xF9, 0x1F, 40, 0xF8, 0xCB, 7, 1))
@@ -89,7 +89,7 @@ class Traducteur(unittest.TestCase):
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest446/ext.json").read_text())["hooks"]}
         self.assertEqual(len(hooks), 22)
-        for op in range(0xF8EA, 0xF8F2):
+        for op in range(0xF8EB, 0xF8F3):
             _n, _f, han, dec = q().NEW_OPS[op]
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))

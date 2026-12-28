@@ -1,4 +1,4 @@
-# 607 — Les opcodes du GC absents du DC (phase 446)
+# 610 — Les opcodes du GC absents du DC (phase 446)
 
 _2026-12-28. Code : `ext/quest446/`, `tools/dc/quest216.py`, `tools/dc/quest446.py`, `tools/dc/quest452.py` (`LOT446`). Tests :
 `tests/test_quest446.py`. Bancs : `tests/jeu/quete453.py`, `tests/jeu/opcodes446.py`. Suite des docs 590 (lot 6) et 596. Fichiers de quête :
@@ -7,7 +7,7 @@ copies locales de newserv, jamais commitées ; faits seulement._
 ## 1. En bref
 
 - Neuf quêtes de plus se traduisent et se servent : q087, q203, q211, q229, q230, q232, q235, q236, q488.
-- Huit opcodes neufs, **F8EA à F8F1**. Coût : 1 408 octets d'extension, plus 16 pour un objet. Prochain libre : F8F2.
+- Huit opcodes neufs, **F8EB à F8F2** (F8EA est à la phase 465, doc 609). Coût : 1 408 octets d'extension, plus 16 pour un objet. Prochain libre : F8F3.
 - Quatre opcodes n'ont rien coûté : le traducteur les écrit avec ceux du DC.
 - Les quêtes déjà traduites sont identiques à l'octet près (216 scripts comparés avant et après ; 36 quêtes servies par les outils de master et par ceux-ci : 121 fichiers identiques).
 - Trois quêtes restent dehors : q127 et q207 (PNJ à modèle absent, §6), q202 (son contenu est un jeu GBA).
@@ -20,7 +20,7 @@ copies locales de newserv, jamais commitées ; faits seulement._
 | F90F | fdivi r f | R[r] /= f | q203, q232 | `leti` des bits, puis F8CB (fdiv) | 0 |
 | F8CB | clear_slot_invincible j | minuteur d'invincibilité à 0 | q235, q236 | F8D1 avec 0 | 0 |
 | F93D | get_lang_setting r | langue de la console | q203 | `leti` de la langue du fichier : newserv sert le fichier de la langue du client | 0 |
-| F946, F947 | sin, cos | flottant du sinus, du cosinus (65 536 = un tour) | q229, q232 | **F8EA** sincos | 64 |
+| F946, F947 | sin, cos | flottant du sinus, du cosinus (65 536 = un tour) | q229, q232 | **F8F2** sincos | 64 |
 | F8E4 | restore_tp j | PT au maximum | q236 | **F8EB** | 52 |
 | F91F | get_slot_meseta o | mésètas du joueur local, puis de sa banque | q488 | **F8EC** ; la banque n'est lue par aucune quête, -1 | 76 |
 | F914 à F918 | palettex | action de quête sur le bouton X (§3) | q235 | **F8ED**, **F8EE**, et cinq mots du jeu | 420 |
@@ -114,3 +114,6 @@ finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dan
   étages 3 à 7, le banc suspend donc ce fil de surveillance, en mémoire seulement. Les compagnons au-delà de l'étage 2, leurs scènes et la fin
   de l'histoire **n'ont pas été vus**.
 - **q235 à deux** : un premier essai raté. Le banc n'attendait pas la fin de l'exposé du Chef au retour ; réussi avec plus d'attente.
+
+**Après la fusion de la phase 465.** Les deux phases avaient pris l'entrée F8EA. La 465, déjà dans master, la garde ; `sincos` passe en F8F2.
+`qexit` de q203, q211, q229, q230, q232 et q488 devient F8EA (sortie de quête, doc 609).

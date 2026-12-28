@@ -1,4 +1,4 @@
-"""Phase 446 (docs/dc/607) : opcodes neufs vus en jeu, en ligne, à une ou deux consoles (quêtes servies par le newserv d'essai).
+"""Phase 446 (docs/dc/610) : opcodes neufs vus en jeu, en ligne, à une ou deux consoles (quêtes servies par le newserv d'essai).
 
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/opcodes446.py IMAGE.gdi NOM --quete 235|229|211 [--nb 1|2] [--coeurs 0,1] [--sortie DIR]
 

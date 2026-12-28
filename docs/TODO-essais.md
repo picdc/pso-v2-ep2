@@ -1229,7 +1229,13 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
       invisible et sans action à l'arrivée ? Dans Flycast, oui, 3 fois sur 3 quand l'essai force ce départ. C'est un défaut du jeu
       d'origine, laissé tel quel. Changer encore d'étage devrait le réparer (déduit du code, pas essayé).
 
-## Quêtes aux opcodes du GC (phase 446, doc 607)
+## Sortie de quête F8EA (phase 465, doc 609)
+
+- [x] Agent, Flycast : q141 à deux (fin du script), q222, q220, q295, q438, q219 ; quête du Labo hors ligne inchangée.
+- [ ] **Console**, à deux : q141, parler à la guichetière à la fin (« Great job »). Celui qui parle revient en ville hors quête, sans
+      écran noir ; l'autre reste dans la quête.
+
+## Quêtes aux opcodes du GC (phase 446, doc 610)
 
 - [x] Agent, Flycast : bouton X de q235, affiches de q211, feux d'artifice de q229 (à une et deux consoles), arènes de q230.
 - [ ] **Console**, serveur à jour : q229, sur la plage, taper « pop » au clavier ; le feu d'artifice part et l'autre joueur le voit.

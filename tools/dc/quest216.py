@@ -134,7 +134,7 @@ GC_OPS.update({
     0xEC: _op("update_switch_flag", "B"), 0xF855: _op("set_ult_map"), 0xF856: _op("unset_ult_map"),
     0xF873: _op("dark_falz_is_dead", "B", writes=[(0, 1)]), 0xF8EF: _op("nop_f8ef"),
 })
-# Phase 446 (doc 607) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
+# Phase 446 (doc 610) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
 OPS_446 = {
     0x26: _op("mod", "BB", writes=[(0, 1)]), 0xB5: _op("item_delete", "BB"),
     0xF838: _op("shrink", "B"), 0xF839: _op("unshrink", "B"),
@@ -259,20 +259,26 @@ NEW_OPS.update({
     0xF8E3: ("item_pick", "B", "ext417_op_pick", 0x8C16C704), 0xF8E4: ("item_info", "BB", "ext417_op_info", 0x8C16C730),
     0xF8E5: ("item_remove", "B", "ext417_op_remove", 0x8C16C704), 0xF8E6: ("pad_held", "BB", "ext417_op_pad", 0x8C16C730),
     0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704), 0xF8E9: ("item_open", "B", "ext417_op_open", 0x8C16C704)})
+# Phase 465 (doc 608) : F8EA quest_exit, sans code d'extension (ext/quest465 : deux mots de la table F8). Décodeur sans
+# argument 8C16C6F0 (celui de 77 et F85C), gestionnaire 8C2087E0 sub6x73_handler : fondu, puis is_in_quest = 0 et ville
+# rechargée, comme la sortie au guichet. Pour les quêtes servies (quest452 met QEXIT à F8EA) ; l'image garde 77.
+QUEST_EXIT, SUB6X73 = 0xF8EA, 0x8C2087E0
+NEW_OPS[QUEST_EXIT] = ("quest_exit", "", SUB6X73, 0x8C16C6F0)
+QEXIT = 0x77                                              # traduction de qexit (F8C6 du GC)
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
-# Phase 446 (doc 607) : ext/quest446, F8EA à F8EE. F8EE : bits du bouton X, 0x10 = effacer.
+# Phase 446 (doc 610) : ext/quest446, F8EB à F8F2. F8EE : bits du bouton X, 0x10 = effacer.
 NEW_OPS.update({
-    0xF8EA: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
+    0xF8F2: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
     0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810),
     0xF8F0: ("keyword", "BS", "ext446_op_keyword", 0x8C16CD18), 0xF8F1: ("fparticle", "B", "ext446_op_fparticle", 0x8C16C704)})
 KEYWORDS = {485, "q203"}                                  # q229, q232 et q203 : mots tapés ; ailleurs F940 reste à 0 (q216, un secret)
 GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
 # Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
-# hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 607 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
+# hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 610 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
 LIVE_CLIENT = {"q203", 341, 469, 485, 486, 491, 488}
-FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 607 §4)
+FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 610 §4)
 FORCE_323 |= LIVE_CLIENT
 XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
 NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon
@@ -1106,7 +1112,7 @@ def translate(q, dc_formats, end_flag=None):
             if pend[1][0] != "R":
                 t.emit(0x09, ltmp(), src)
                 src = ltmp()
-            t.emit(0xF8EA, pend[0][1], src, op - 0xF946)
+            t.emit(0xF8F2, pend[0][1], src, op - 0xF946)
             t.note("neufs", name)
         elif op == 0xF8EE:                                  # phase 446 : image du panneau de la ville
             if len(pend) != 2 or any(k in "RS" for k, _v in pend):
@@ -1212,8 +1218,8 @@ def translate(q, dc_formats, end_flag=None):
                 raise Refus(f"read_counter à {at:#06x} : {pend}")
             t.emit(0x09, pend[1][1], 0)
             t.note("remplacés", name)
-        elif op == 0xF8C6:                                  # qexit
-            t.emit(0x77)
+        elif op == 0xF8C6:                                  # qexit : 77 (image), F8EA (quêtes servies, phase 465)
+            t.emit(QEXIT)
             t.note("remplacés", name)
         elif op in (0xF926, 0xF92D):                        # compteurs, voile : arguments empilés laissés
             t.note("retirés", name)

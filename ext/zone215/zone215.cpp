@@ -32,10 +32,11 @@ void ext214_deldepth_release_assets(void);
 #define VAR_LOWER 21
 #define VAR_LAST 22
 #define VAR_UPPER_02 28          // haut, carte _02 (phase 339)
+#define VAR_LOWER_02 29          // bas, carte _02 (phase 381)
 
 static long in_seabed(void) {
     long v = ext166_variant();
-    return (v >= VAR_UPPER && v <= VAR_LAST) || v == VAR_UPPER_02;
+    return (v >= VAR_UPPER && v <= VAR_LAST) || v == VAR_UPPER_02 || v == VAR_LOWER_02;
 }
 
 void *ext215_e0_create(void *rec) {
@@ -43,11 +44,11 @@ void *ext215_e0_create(void *rec) {
 }
 
 long ext215_on;                                          // 1 entre l'init et la libération des Fonds marins
-long ext215_deld;                                        // 1 si le modèle de Deldepth est chargé (haut seulement)
+long ext215_deld;                                        // 1 si le modèle de Deldepth est chargé (haut, et bas carte _02 : q497 à q500 en ont, et elle est plus légère)
 
 void ext215_area_init(void) {
     ext215_on = in_seabed();
-    ext215_deld = ext215_on && (ext166_variant() < VAR_LOWER || ext166_variant() == VAR_UPPER_02);
+    ext215_deld = ext215_on && (ext166_variant() < VAR_LOWER || ext166_variant() == VAR_UPPER_02 || ext166_variant() == VAR_LOWER_02);
     if (ext215_on)
         ext192_load("ZONE215_CODE.BIN");
     ext230_area_init();                                  // phase 230 (Dolmolm), qui appelle la 199 (son, GSL, objets, Delbiter, Recobox)

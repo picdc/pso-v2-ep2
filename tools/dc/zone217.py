@@ -103,11 +103,11 @@ def defined(labels, lab):
 
 
 def live_cols(o, labels):
-    """Sphères 0x15 dont l'étiquette n'est pas dans le script de la quête (8-1, 8-2 : 270, 280, du script de zone du GC) :
+    """Sphères 0x15 et 0x12 dont l'étiquette n'est pas dans le script de la quête (8-1, 8-2 : 270, 280, du script de zone du GC) :
     retirées. TObjQuestColA lance son étiquette sans la vérifier ; vide, le fil boucle (doc 36)."""
     out, n = [], 0
     for x in objects(o):
-        if struct.unpack_from("<H", x)[0] == zone216.QUEST_COL_A and not defined(labels, struct.unpack_from("<i", x, 0x34)[0]):
+        if struct.unpack_from("<H", x)[0] in (zone216.QUEST_COL_A, zone216.QUEST_COL) and not defined(labels, struct.unpack_from("<i", x, 0x34)[0]):
             n += 1
             continue
         out.append(x)
@@ -132,7 +132,7 @@ class Rules:
     def __enter__(self):
         self.old = [(m, m.KEPT, m.DROPPED, m.RULES) for m in (zone175, zone182)]
         for m in (zone175, zone182):
-            m.KEPT = m.KEPT + [zone216.QUEST_COL_A] + QUEST_KEEP
+            m.KEPT = m.KEPT + [zone216.QUEST_COL_A, zone216.QUEST_COL] + QUEST_KEEP
             m.DROPPED = [t for t in m.DROPPED if t != CAPSULE] + ([FOG] if m is zone175 else [])
             m.RULES = {**m.RULES, CAPSULE: (COMPUTER, capsule_rule(self.labels))}
         self.obj = zone152.OBJECTS.get(CAPSULE)

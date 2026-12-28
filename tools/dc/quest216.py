@@ -375,6 +375,8 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
             (0x22, 0): (0x12, 27),
             # phase 339 : Fonds marins haut, carte _02 (q224), variante 28 (doc 499)
             (0x1C, 2): (0x12, 28),
+            # phase 381 : Fonds marins bas, carte _02 (q497 à q500), variante 29 (doc 608)
+            (0x1D, 2): (0x12, 29),
             # phase 322 : la Tour (q494), variante 17 (phase 184 ; les cinq cartes du GC sont identiques)
             (0x23, 0): (0x12, 17),
             # phase 456 (doc 596) : épisode 1, même zone et même variante au DC (cartes des deux jeux identiques, doc 590 §3)

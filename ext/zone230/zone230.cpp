@@ -32,6 +32,7 @@ void snd_play_se_at_pos(long se, Vec3f *pos, long a, long b);   // 8C05FF54
 #define VAR_FIRST 19                                     // Fonds marins : variantes 19 à 22 (phase 199)
 #define VAR_LAST 22
 #define VAR_UPPER_02 28                                  // haut, carte _02 (phase 339)
+#define VAR_LOWER_02 29                                  // bas, carte _02 (phase 381)
 
 // ---- sons : GC (TObjEneDolmOlm) vt93 0x4003AD00, vt96 0x4003A801, vt95 0x4003A802, vt94 0x4003B203, danse 0x4003A804,
 // recul 0x4003B205 ; ids DC dans l'ordre de tools/dc/zone230.py
@@ -62,7 +63,7 @@ static long dolm_on;
 void ext230_area_init(void) {
     long v = ext166_variant();
     ext199_area_init();
-    dolm_on = (v >= VAR_FIRST && v <= VAR_LAST) || v == VAR_UPPER_02;
+    dolm_on = (v >= VAR_FIRST && v <= VAR_LAST) || v == VAR_UPPER_02 || v == VAR_LOWER_02;
     if (!dolm_on)
         return;
     ext230_dolm_bp();

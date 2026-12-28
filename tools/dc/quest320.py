@@ -69,7 +69,7 @@ def tower_rules():
     """Tour (étage 0x11, q494) : règles des quêtes de la Tour (zone184.rules) ; téléporteurs selon leur param4, comme au jeu
     libre (zone190.warp_rule) ; sphères 0x15, capsules et terminaux comme en jungle (règles de zone217.Rules, en cours)."""
     warp, boss = zone190.warp_rule(TOWER[0])
-    quest = {t: zone152.OBJECTS[t] for t in (zone217.CAPSULE, zone217.COMPUTER) if t in zone152.OBJECTS}
+    quest = {t: zone152.OBJECTS[t] for t in (zone217.CAPSULE, zone217.COMPUTER, zone216.QUEST_COL) if t in zone152.OBJECTS}
     return {**zone184.rules(), **quest, zone216.QUEST_COL_A: (zone216.QUEST_COL_A, "keep"), 0x0201: (0x0002, warp),
             0x0019: (0x0002, boss)}
 

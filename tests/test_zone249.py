@@ -25,6 +25,8 @@ class Reglages(unittest.TestCase):
         self.assertEqual(r(0x10, 27), 9)
         self.assertEqual(r(0x10, 8), 0x10)
         self.assertEqual(r(5, 28), 10)                       # phase 339 : règles des Fonds marins haut
+        self.assertEqual(r(5, 29), 11)                       # phase 381 : règles des Fonds marins bas
+        self.assertEqual((r(3, 3), r(5, 3)), (5, 5))         # q500 : CCA à l'étage 3
         self.assertEqual(r(3, 9), 3)
 
     def test_sources_ext(self):
@@ -33,7 +35,7 @@ class Reglages(unittest.TestCase):
         self.assertIn("#define VAR_NIGHT_COAST 27", s167)
         self.assertIn("ext166_variant() == VAR_NIGHT_COAST", s167)
         s175 = (REPO / "ext" / "zone175" / "zone175.cpp").read_text(encoding="utf-8")
-        self.assertIn("#define VAR_NAMES 29", s175)
+        self.assertIn("#define VAR_NAMES 30", s175)
         self.assertIn('"Seaside at Night",', s175)
 
     def test_designation_avec_opcodes_neufs(self):

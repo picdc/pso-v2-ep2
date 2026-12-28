@@ -58,6 +58,11 @@ def floors_of(name, blocks):
     return {(k, fm.get(f, f)): b for (k, f), b in blocks.items()}
 
 
+# Affiches du Labo (TObjSinBoard, présent au DC) : gardées pour la seule quête qui leur donne une image (F8EF). Sans image, le DC ne dessine rien.
+SIN_BOARD = 0x001A
+BOARDS = {"q211"}
+
+
 @contextlib.contextmanager
 def adapted(name, quest320):
     """Règles de la quête, par-dessus quest320.patched : arènes à d'autres étages, Tour à l'étage 0x10, carte _02 des Fonds marins,
@@ -81,6 +86,9 @@ def adapted(name, quest320):
             return {**quest320.tower_rules(), **{t: (t, "keep") for t in TOWER_KEEP}, **extra}
         return {**rules(floor), **extra}
     z190.rules = adapted_rules
+    z194 = quest320.zone217.zone194
+    labo_keep = z194.KEEP
+    z194.KEEP = labo_keep | ({SIN_BOARD} if name in BOARDS else set())
     z190.READY = ready | set(ARENAS.get(name, {})) | set(TOWERS.get(name, ()))
     try:
         yield
@@ -90,3 +98,4 @@ def adapted(name, quest320):
         z190.BOSS_AFTER.clear()
         z190.BOSS_AFTER.update(after)
         z217.MAPS, z190.rules, z190.READY, z217.RULE_FLOOR = maps, rules, ready, rule_floor
+        z194.KEEP = labo_keep

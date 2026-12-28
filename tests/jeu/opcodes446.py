@@ -10,6 +10,7 @@ Menu et départ : quete453. Identités inventées, réseau isolé (pilote)."""
 import argparse
 import contextlib
 import json
+import math
 import pathlib
 import struct
 import sys
@@ -28,6 +29,8 @@ import tour416  # noqa: E402
 import tours348  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
+from ta340 import CAMERA_OBJ  # noqa: E402
+from quete390 import entites, nom  # noqa: E402
 from version import journal  # noqa: E402
 
 CHAT_SEND_TEXT = 0x8C21CCB4
@@ -43,12 +46,18 @@ def pose(p, r, v):
 
 
 def dire(p, texte):
+    """Une fois posé, le talon reste : le poser de nouveau trouverait sa place occupée."""
     L.installer(p)
-    try:
-        L.ecrire(p, L.TAMPON, texte.encode() + b"\0")
-        L.appeler(p, CHAT_SEND_TEXT, L.TAMPON)
-    finally:
-        L.retirer(p)
+    L.ecrire(p, L.TAMPON, texte.encode() + b"\0")
+    L.appeler(p, CHAT_SEND_TEXT, L.TAMPON)
+
+
+def regarder(p, x, y, z, ang, n=90):
+    """Joueur tenu en (x, y, z), tourné vers ang ; caméra derrière lui (comme quatre370.vues_ta)."""
+    j, cam, f = enligne.moi(p), p.r32(CAMERA_OBJ), lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
+    w = " ".join(f"m.write32({j + tour416.POS + 4 * i},{f(v)});" for i, v in enumerate((x, y, z)))
+    p.lua(f"local m = flycast.memory; return function(k) {w} m.write32({j + tour416.ANGLE},{ang}); "
+          f"m.write32({cam + 0x34},{(ang + 0x8000) & 0xFFFF}); return k >= {n} end", 60)
 
 
 def q235(ps, r):
@@ -83,6 +92,9 @@ def q229(ps, r):
     for p in ps:
         K.aller(p, 16)
     ps[0].images(300)
+    for p in ps:                                           # devant la plage : feux d'artifice en (-598, 829)
+        regarder(p, -598.0, 0.0, 700.0, 0)
+        p.photo("plage")
     ok = True
     for i, (p, mot) in enumerate(zip(ps, ("pop", "make it BLAM now"))):
         avant = [reg(x, 132 + k) for x in ps for k in range(2)]
@@ -110,21 +122,19 @@ def q229(ps, r):
 def q211(ps, r):
     a = ps[0]
     r["ville"] = a.r32(PANNEAU)
-    j = enligne.moi(a)
-    B.dc_ecrire(a, j + tour416.POS, struct.pack("<3f", -190.0, 0.0, -30.0))
-    B.dc_ecrire(a, j + tour416.ANGLE, struct.pack("<I", 0x4000 * 3))
-    a.images(120)
-    for k, an in enumerate((0xC000, 0x4000)):
-        B.dc_ecrire(a, j + tour416.ANGLE, struct.pack("<I", an))
-        a.bouton("L", tenu=20, apres=60)
-        a.photo(f"panneau-{k}")
+    r["panneaux"] = sorted(list(map(round, struct.unpack("<3f", a.lire(o + tour416.POS, 12)))) for o in entites(a) if "SinBoard" in nom(a, o))
+    for i, (x, z) in enumerate(((235.8, -210.0), (230.8, -449.4), (297.8, -341.3))):      # les trois affiches à hauteur d'homme
+        for k in range(4):
+            t = k * math.pi / 2
+            regarder(a, x - 28 * math.sin(t), 0.0, z - 28 * math.cos(t), k * 0x4000, 60)
+            a.photo(f"panneau{i}-{k}")
     K.aller(a, 2)
     r["temple"] = a.r32(PANNEAU)
     K.aller(a, 0, 600)
     a.images(200)
     r["retour"] = a.r32(PANNEAU)
     a.photo("retour")
-    return bool(r["ville"]) and not r["temple"] and bool(r["retour"])
+    return len(r["panneaux"]) == 18 and bool(r["ville"]) and not r["temple"] and bool(r["retour"])
 
 
 def main():

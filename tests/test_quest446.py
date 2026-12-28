@@ -109,6 +109,18 @@ class Regles(unittest.TestCase):
         with self.assertRaises(SystemExit):
             m.floors_of("q087", {(1, 15): b"a", (1, 16): b"b"})
 
+    def test_affiches(self):
+        """Affiches du Labo (0x1A) : gardées pour q211 seulement, la seule quête qui leur donne une image ; règle rendue ensuite."""
+        m, q320 = tool("quest446"), tool("quest320")
+        z = q320.zone217.zone194
+        rec = struct.pack("<H", 0x1A) + bytes(0x42)
+        n = lambda: len(z.labo_objects(rec)[0])                             # noqa: E731
+        self.assertEqual(n(), 0)
+        for nom, veut in (("q211", 1), ("q230", 0)):
+            with q320.patched(), m.adapted(nom, q320):
+                self.assertEqual(n(), veut, nom)
+            self.assertEqual(n(), 0)
+
 
 @needs_qemu
 @needs_build

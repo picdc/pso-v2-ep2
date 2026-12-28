@@ -56,7 +56,12 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 # Quêtes sans fin au guichet (phase 455, comparé au GC) : leur gestionnaire de succès (set_qt_success) ne donne ni mésètas ni drapeau
 # (q216 : r128 = 4 ; q239 : un message du PNJ 0xE2), et leur PNJ du guichet se tait quand le registre 255 vaut 1. La fin de q216 est
 # un questionnaire après l'événement des couples. Le banc passe au guichet, mais n'y attend rien : « fin » vaut « sans objet ».
-SANS_FIN = {216, 239, 219}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
+# Phase 446 : q229 et q232 (plage), set_qt_success vide au GC ; q488 (boutique du Labo), pas de set_qt_success du tout.
+SANS_FIN = {216, 239, 219, 229, 232, 488}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
+# Phase 446 : quête à compagnons, scène du départ jouée avant de changer d'étage : (registre, bit posé par le script à la fin de la scène).
+# Sans elle, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
+SCENE_DEPART = {230: (120, 4)}
+RETOUR = {236: 70}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
@@ -180,6 +185,21 @@ def prendre(a, ps, t):
         raise Panne("pas en quête")
 
 
+def scene_depart(ps, n, r):
+    """Scène du départ d'une quête de SCENE_DEPART : A jusqu'au bit du script."""
+    reg, bit = SCENE_DEPART[n]
+    for p in ps:
+        for k in range(400):
+            if p.r32(p.r32(REGISTRES) + 4 * reg) & bit:
+                break
+            p.bouton("A", apres=50)
+            if k % 50 == 0:
+                p.photo(f"scene-depart-{k:03}")
+        r.setdefault("scene_depart", []).append([k, hex(p.r32(p.r32(REGISTRES) + 4 * reg)), p.r32(enligne.ETAGE)])
+        p.images(200)
+        p.photo("scene-depart-fin")
+
+
 def marche(p, n=6):
     """Avance et tourne, PV tenus ; rend le plus d'ennemis vus."""
     ennemis = 0
@@ -265,6 +285,8 @@ def jouer(o):
             menu(a, srv, n, cat, r)
             r["etapes"]["menu"] = True
             prendre(a, ps, t)
+            if n in SCENE_DEPART:
+                scene_depart(ps, n, r)
             envoyees = re.findall(r"Sending quest file chunk quest(\d+)\.bin:0", (a.d / "serveur/newserv.log").read_text(errors="replace"))
             r["quete_envoyee"] = envoyees[-1:] and int(envoyees[-1])
             if r["quete_envoyee"] != SERVI + n:            # phase 458 : une autre quête prise (refus, menu repris)
@@ -314,7 +336,7 @@ def jouer(o):
                 aller(p, 0, 600)
             r["pnj_fin"] = sorted({nom(a, o) for o in entites(a) if "Npc" in nom(a, o) or "Cloak" in nom(a, o)})
             for p in ps:
-                tour416.avancer(p, 8, "retour", une_sur=4)     # textes de fin dits d'office par le script, s'il y en a
+                tour416.avancer(p, RETOUR.get(n, 8), "retour", une_sur=4 if n not in RETOUR else 20)     # textes de fin dits d'office par le script, s'il y en a
             finir(a, srv, r)
             r["r255"] = a.r32(a.r32(REGISTRES) + 4 * 255)
             r["r255_b"] = b.r32(b.r32(REGISTRES) + 4 * 255) if o.nb == 2 else None

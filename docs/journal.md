@@ -2401,3 +2401,5 @@ Doc : `docs/dc/608-seabed-bas-02.md`. Banc : `quatre381.py`.
 - Défaut trouvé : Gibbles, Mericarol et Gi Gue n'apparaissaient pas en quête hors de leur carte du jeu libre. Corrigé pour toutes les
   quêtes de l'épisode 2 (q434, q502, q494 et q222 étaient touchées). Jeu libre inchangé.
 - q497 jouée jusqu'au bout à deux : terminal du départ, 440 monstres sur 440, terminal de la fin, réussite.
+- Second défaut : avec des PNJ recrutés, le départ restait bloqué (le script attendait leur « Yes »). Corrigé dans les seules boucles d'attente
+  de 21 quêtes ; les PNJ de script de q230 ont le même type que les recrutés, d'où cette limite.

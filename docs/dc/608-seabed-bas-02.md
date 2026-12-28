@@ -68,13 +68,16 @@ _2026-12-28. Suite des docs [499](499-seabed-02.md) (carte haute _02) et [596](5
 Règle des quêtes (utilisateur, relayée par la coordination le 2026-12-28) : elle doit tenir avec **un joueur et 3 PNJ** ; à quatre joueurs,
 la mesure est indicative. Creux du tas ≥ 65 536, 0 refus, TA ≤ 0,9.
 
+Sans la mention « mission lancée », la mesure date d'avant le §7 : monstres et PNJ présents, mais terminal du départ pas employé.
+
 | Quête, étages | Équipe | Creux du tas | Plus grand bloc | Refus | TA au plus |
 |---|---|---:|---:|---:|---:|
 | q497, 5 et 11 | 1 + 3 PNJ | 402 688 | 402 656 | 0 | 0,55 |
 | q498, 5 et 11 | 1 + 3 PNJ | 403 744 | 403 712 | 0 | |
 | q499, 11 et 17 | 1 + 3 PNJ | 403 328 | 403 296 | 0 | |
 | q500, 5, 10 et 11 | 1 + 3 PNJ | 401 344 | 401 312 | 0 | 0,552 (étages 10 et 11) |
-| q502, 5 | 1 + 3 PNJ | 549 024 | 548 992 | 0 | 0,502 |
+| q502, 5, mission lancée | 1 + 3 PNJ | 549 632 | 549 600 | 0 | 0,498 |
+| q497, 5 et 11, mission lancée | 1 + 3 PNJ | 403 296 | 403 264 | 0 | 0,553 |
 | q494, 6 | 1 + 3 PNJ | 125 984 | 125 952 | 0 | |
 | q494, 6 | 4 joueurs | 127 200 | 127 168 | 0 | |
 | q497, 5 et 11 | 4 joueurs | 404 864 | 404 864 | 0 | |
@@ -95,13 +98,41 @@ la mesure est indicative. Creux du tas ≥ 65 536, 0 refus, TA ≤ 0,9.
   endroit : résistance 100, vivant après 2 400 images à 60, 90 et 120 unités ; résistance 0, mort en une image, 3 143 PV perdus, la même
   perte qu'à quatre. Le banc ne tient la résistance que pendant ses coups. Le moment exact où elle manque à quatre n'est pas prouvé.
 
-## 7. Après la fusion des phases 446 et 467
+## 7. Départ bloqué avec des PNJ
 
-- Extension : 453 280 octets chargés, 47 232 de bss, marge 22 752.
-- 56 quêtes servies : 174 fichiers identiques à ceux de leurs phases, 12 nouveaux (q497 à q500), **un différent** : le `.dat` de q235.
-  Il garde un Deldepth de plus à l'étage 10 (variante 28). L'ancienne règle le retirait dès la variante 21, alors que la 28 charge son modèle.
-- **À trancher, q211** (phase 446) : son script compte 843 monstres, comme son `.dat` GC ; le nôtre en a 841. Deux Gi Gue de l'étage 6
-  (salle 15, vagues 3 et 4, hauteur −100) sont retirés à la traduction. `check_goal` le signale par une alerte. Règle en cause : pas cherchée.
+**Défaut** : avec 3 PNJ recrutés, q497 restait au terminal du départ (« Verifying situation... Please wait »). Le script attend chaque joueur
+présent (F928 au GC, F8C3 chez nous), et F8C3 comptait les PNJ, qui ne répondent jamais. F809, fonction d'origine, les compte aussi. Vu en jeu
+sur q497. D'après leur script, la même attente existe dans 20 autres quêtes servies.
+
+**Un PNJ recruté et un PNJ de script ont le même type.** Les opcodes 60, 66, 7C et 7F passent par 6x69, comme `$npc` : `player_type` vaut 3 sur
+la console qui le mène. Parmi les 24 quêtes qui emploient F8C3, seules q222 et q230 créent ainsi des PNJ ; q201 n'en crée pas. Écarter le
+type 3 partout aurait cassé q230 : elle cherche avec F8C3 une place libre pour son compagnon (étiquette 437).
+
+**Correction, limitée aux boucles d'attente**, sans nouvel opcode :
+- `quest216.human_waits` reconnaît les attentes (cinq formes, décrites dans le code) ;
+- le traducteur y pose la valeur `HUMANS` dans le registre juste avant F8C3, qui compte alors les PNJ pour absents ;
+- dans ces boucles, F809 devient la somme des présents. La comparaison n'est pas retirée : dans une des formes, c'est elle qui fait attendre.
+Menus, premier joueur, place libre : inchangés, les PNJ y comptent toujours.
+
+| Quêtes | Fichiers | Pourquoi |
+|---|---|---|
+| q124, q125, q141, q147, q203, q210, q211, q216, q219, q220, q230, q239, q494, q497 à q500, q502 | scripts | attente des présents, avec F809 |
+| q201, q222, q237 | scripts | attente des présents, sans F809 |
+| q229, q232, q236 | aucun | F8C3 n'y sert pas à attendre |
+| q235 | `.dat` | sans rapport : un Deldepth de plus à l'étage 10 (variante 28, dont le modèle est chargé) |
+
+Les 146 autres fichiers servis sont identiques. Sur l'image, les scripts de q201, q216, q222, q239 et q494 changent de la même façon.
+
+**Vu en jeu** (image corrigée) :
+- 1 joueur + 3 PNJ : la mission part dans q497 et q502 ; mesures du §5 refaites mission en cours ;
+- 2 joueurs, un « Yes » après l'autre : rien ne part après le premier, tout part après le second (q497 et q502).
+
+**Pas traité** : les F809 employés hors de ces boucles comptent toujours les PNJ. Les autres quêtes n'ont pas été essayées avec des PNJ.
+
+Extension : 453 344 octets chargés, 47 232 de bss, marge 22 688 (phases 446 à 468 comprises). La correction coûte 64 octets. `/PSO/EP2` : 448 fichiers.
+
+**q211** (phase 446, passé à Objets) : son script compte 843 monstres, comme son `.dat` GC ; le nôtre en a 841. Deux Gi Gue de l'étage 6 sont
+retirés à la traduction. `check_goal` le signale par une alerte.
 
 ## 8. Pas vu
 

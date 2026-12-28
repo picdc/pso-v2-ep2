@@ -9,7 +9,7 @@ copies locales de newserv, jamais commitées ; faits seulement._
 - Neuf quêtes de plus se traduisent et se servent : q087, q203, q211, q229, q230, q232, q235, q236, q488.
 - Sept opcodes neufs, **F8EA à F8F0**. Coût : 1 344 octets d'extension, plus 16 pour un objet. Prochain libre : F8F1.
 - Quatre opcodes n'ont rien coûté : le traducteur les écrit avec ceux du DC.
-- Les quêtes déjà traduites sont identiques à l'octet près (216 scripts comparés avant et après).
+- Les quêtes déjà traduites sont identiques à l'octet près (216 scripts comparés avant et après ; 36 quêtes servies par les outils de master et par ceux-ci : 121 fichiers identiques).
 - Trois quêtes restent dehors : q127 et q207 (PNJ à modèle absent, §6), q202 (son contenu est un jeu GBA).
 
 ## 2. Opcode par opcode

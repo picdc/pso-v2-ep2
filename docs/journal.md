@@ -2418,3 +2418,10 @@ Doc : `docs/dc/608-seabed-bas-02.md`. Banc : `quatre381.py`.
 - q497 jouée jusqu'au bout à deux : terminal du départ, 440 monstres sur 440, terminal de la fin, réussite.
 - Second défaut : avec des PNJ recrutés, le départ restait bloqué (le script attendait leur « Yes »). Corrigé dans les seules boucles d'attente
   de 21 quêtes ; les PNJ de script de q230 ont le même type que les recrutés, d'où cette limite.
+
+## Phase 382 — Validation globale DC contre GC (2026-12-28)
+
+Doc : `docs/dc/617-validation-dc-gc.md`. Bancs : `tour382.py`, `creation382.py`.
+- Toutes les zones et tous les boss des deux épisodes, menus, création, à deux, quêtes, PNJ, sauvegarde : aucun défaut bloquant.
+- Petits défauts : trouée dans la falaise de la Montagne Ultimate (déjà là en 392) ; débordement à Dark Falz (dans le jeu d'origine).
+- À trancher : teinte de la Jungle Est. À refaire après la 447 : Morfos et Gi Gue.

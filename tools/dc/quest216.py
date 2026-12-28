@@ -496,7 +496,7 @@ def decode(q):
     des blocs [étiquette, suivante) qui ne se décodent pas jusqu'à leur fin exacte."""
     q.data = {}
     try:
-        return decode_linear(q, q.code, 0, len(q.code))
+        return broken_blocks(q, decode_linear(q, q.code, 0, len(q.code)))
     except (Refus, IndexError, struct.error):            # le dernier bloc peut être une donnée (q22 de l'épisode 1)
         pass
     starts = sorted({o for o in q.labels if o != 0xFFFFFFFF} | {0, len(q.code)})
@@ -550,8 +550,9 @@ def decode(q):
     orphans = {a for a in q.data if ends.get(a) == len(q.code) and small_floats(q.data[a])
                and not any(o == a and i in said for i, o in enumerate(q.labels))}
     for a, b in sorted(q.data.items()):
-        if a not in named | tables | orphans and data_kind(b) is None:
+        if a not in named | tables | orphans | getattr(q, "broken", set()) and data_kind(b) is None:
             raise Refus(f"bloc {a:#06x} ({len(b)} octets) : opcode inconnu, et ni du code connu, ni une donnée reconnue")
+    out = broken_blocks(q, out)
     starts = {a for a, _o, _x in out} | set(q.data)
     bad = [i for i, o in enumerate(q.labels) if o != 0xFFFFFFFF and o not in starts]
     if bad:
@@ -564,6 +565,43 @@ def board_image(b):
     sys.path.insert(0, str(EP2 / "tools"))
     from convert import gvm2pvm, prs                      # noqa: E402
     return gvm2pvm.convert_gvr(prs.decompress(b), mips="never")[0]
+
+def named_labels(ins):
+    """Étiquettes qu'une instruction peut nommer : arguments W, listes, valeurs empilées ou posées (L)."""
+    said = set()
+    for _at, op, args in ins:
+        for f, x in zip("L" if op in (0x49, 0x4A, 0x4B) else "" if op in PUSH else GC_OPS[op]["inline"], args):
+            if f in "WLn":
+                said.update(x if isinstance(x, list) else [x])
+    return said
+
+
+def broken_blocks(q, ins):
+    """Phase 468 (q180) : un bloc [étiquette, suivante) jamais nommé dont un saut, un appel, un fil ou un switch vise une étiquette
+    au-delà de la table est fait d'octets abîmés, lus par hasard comme du code. Il devient une donnée, recopiée telle quelle."""
+    starts = sorted({o for o in q.labels if o != 0xFFFFFFFF} | {len(q.code)})
+    ends = dict(zip(starts, starts[1:]))
+    said = named_labels(ins)
+    fixes = LABEL_FIXES.get(getattr(q, "key", None), {})
+    broken = set()
+    for at, op, args in ins:
+        if 0x2C <= op <= 0x3F:
+            ts = [args[2]]
+        elif op in (0x04, 0x28, 0x29, 0xB1):
+            ts = [args[0]]
+        elif op in (0x40, 0x41):
+            ts = args[1]
+        else:
+            continue
+        if any(fixes.get(x, x) >= len(q.labels) for x in ts):     # LABEL_FIXES (5-3) : étiquette corrigée, pas un bloc abîmé
+            a = max((x for x in starts if x <= at), default=None)
+            if a is not None and a in ends and not any(o == a and i in said for i, o in enumerate(q.labels)):
+                broken.add(a)
+    for a in sorted(broken):
+        ins = [x for x in ins if not a <= x[0] < ends[a]]
+        q.data[a] = bytes(q.code[a:ends[a]])
+    q.broken = getattr(q, "broken", set()) | broken
+    return ins
 
 
 def small_floats(b):

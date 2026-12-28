@@ -2385,3 +2385,10 @@ Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 oc
 - `quatre370` reprend les deux règles d'écart de `quatre444`.
 - F8EA est à la phase 465 : `sincos` passe en F8F2 à la fusion. Prochain opcode libre : F8F3.
 - Nouvelle règle des quêtes (mémoire et TA à un joueur et ses PNJ) : `quete453.py --ta`. Pire TA 0,813 (Labo de q211), pire tas 136 032, 0 refus.
+## Phase 468 — Blocs abîmés en donnée, q180 (2026-12-28)
+
+Doc : `docs/dc/613-blocs-abimes.md`. Outils seuls, 0 octet de jeu.
+- Règle : un bloc jamais nommé dont un saut vise une étiquette au-delà de la table est une donnée (`quest216.broken_blocks`,
+  relecture `quest452.jump_targets`). q180 servie et réussie à un joueur ; les 43 autres identiques à l'octet.
+- Chiffrage (essais hors dépôt) : q504 finie avec 4 PNJ de la ville gardés et 0x33 gardé aux Fonds marins (outil seul) ; q501 jouée
+  jusqu'au Gal Gryphon, mais l'étage d'Olga Flow (0xF, le salon au DC) est retiré : renumérotation à faire.

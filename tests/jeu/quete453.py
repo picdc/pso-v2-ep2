@@ -57,11 +57,12 @@ MEMES = {239: {6, 7, 8}}                                   # étages de la même
 # (q216 : r128 = 4 ; q239 : un message du PNJ 0xE2), et leur PNJ du guichet se tait quand le registre 255 vaut 1. La fin de q216 est
 # un questionnaire après l'événement des couples. Le banc passe au guichet, mais n'y attend rien : « fin » vaut « sans objet ».
 # Phase 446 : q229 et q232 (plage), set_qt_success vide au GC ; q488 (boutique du Labo), pas de set_qt_success du tout.
-SANS_FIN = {216, 239, 219, 229, 232, 488}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
+# q211 : pas de comptoir de la Guilde (rôle 4) au Labo de la quête, au GC non plus ; le score se donne à un PNJ.
+SANS_FIN = {216, 239, 219, 229, 232, 488, 211}                                 # phase 456 : q219, boutique de Gallon (comme q204) : aucune fin
 # Phase 446 : quête à compagnons, scène du départ jouée avant de changer d'étage : (registre, bit posé par le script à la fin de la scène).
 # Sans elle, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
 SCENE_DEPART = {230: (120, 4)}
-RETOUR = {236: 70}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
+RETOUR = {236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 

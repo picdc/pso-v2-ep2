@@ -7,6 +7,9 @@ terminal lance toujours une étiquette de la quête. Ici, le code atteint par ce
 puis ajouté à la fin du script de la quête : étiquettes neuves après la dernière de la table, registres que la quête ne nomme pas.
 Les placements GC sont récrits avant les règles des étages, qui gardent alors l'objet d'elles-mêmes.
 
+En Ultimate, le GC lit un second jeu de scripts (map_ruin_e_u.bin) : au Temple et au Vaisseau, les monstres y ont leurs autres noms
+(phase 466, docs/dc/610). Le code qui diffère est copié aussi, et l'entrée du terminal choisit selon la difficulté.
+
 Rien n'est ajouté à une quête sans tel objet : script et placements identiques à l'octet.
 """
 import importlib.util
@@ -45,6 +48,7 @@ RET, JMP, LETI, JMPI_EQ, READ_SWITCH = 0x01, 0x28, 0x09, 0x2D, 0xF82D
 # go_floor(joueur, étage) n'agit que sur le joueur local de ce numéro. Le GC y met 0 : « Disconnect VR link » n'y marche que pour le
 # premier joueur. Écart voulu (phase 380, décision de l'utilisateur) : le numéro du joueur local est lu juste avant.
 GET_CLIENT_ID, GO_FLOOR = 0xE6, 0xF828
+GET_DIFFICULTY, ULTIMATE = 0xF808, 3                       # get_difficulty_level_v2 : 0 à 3
 MARGIN = 8                                                 # comme quest216.free_regs : un opcode peut lire des registres de suite
 
 
@@ -61,12 +65,19 @@ def _defined(labels, lab):
 
 class Zone:
     """Script de zone GC traduit : instructions, étiquettes."""
-    def __init__(self, name, fmts, raw=None):
-        raw = raw if raw is not None else (EP2 / f"disc/extract/files/map_{name}_e.bin").read_bytes()
+    def __init__(self, name, fmts, raw=None, ultimate=False):
+        raw = raw if raw is not None else (EP2 / f"disc/extract/files/map_{name}_e{'_u' * ultimate}.bin").read_bytes()
         t = quest216.translate(quest216.gc_quest(raw), fmts)
         self.name, self.labels = name, t.labels
         self.ins = quest216.disasm(bytes(t.code), t.labels, _formats(fmts), t.data)
         self.at = {a: i for i, (a, _o, _x) in enumerate(self.ins)}
+
+    def block(self, lab):
+        """Rangs des instructions de l'étiquette, jusqu'au premier ret ou jmp."""
+        k = i = self.at[self.labels[lab]]
+        while self.ins[k][1] not in (RET, JMP):
+            k += 1
+        return range(i, k + 1)
 
     def reach(self, roots):
         """(étiquettes, rangs d'instruction) atteints depuis roots."""
@@ -93,6 +104,29 @@ class Zone:
                     break
                 k += 1
         return labs, used
+
+
+def changed(z, u, labs):
+    """Étiquettes de labs (atteintes dans u, script Ultimate) dont le code, ou celui qu'elles visent, n'est pas celui de z."""
+    def shape(s, lab):
+        out, refs = [], []
+        for k in s.block(lab):
+            _a, op, args = s.ins[k]
+            lk, args = OPS.get(op, ((), None))[1], list(args)
+            if lk is not None:
+                refs += args[lk] if isinstance(args[lk], list) else [args[lk]]
+            out.append((op, args))
+        return out, refs
+    out, refs = set(), {}
+    for lab in labs:
+        mine, refs[lab] = shape(u, lab)
+        if not _defined(z.labels, lab) or shape(z, lab)[0] != mine:
+            out.add(lab)
+    while True:
+        more = {lab for lab in labs if lab not in out and out & set(refs[lab])}
+        if not more:
+            return out
+        out |= more
 
 
 def objects(o):
@@ -166,7 +200,7 @@ def register_map(zones, free):
 
 def attach(n, t, blocks, floors, fmts, gc_floor=lambda f: f, say=print, zones=None):
     """Ajoute à t (quête traduite) le code de zone visé par ses placements ; rend les blocs GC récrits.
-    floors : {étage DC: variante}. zones : {nom: Zone} déjà lues (rempli au besoin)."""
+    floors : {étage DC: variante}. zones : {nom: Zone} déjà lues (rempli au besoin ; « nom_u » : script Ultimate)."""
     zones = {} if zones is None else zones
     want, out, mute = {}, dict(blocks), 0                  # (zone, étiquette, interrupteur) -> étiquette neuve
     for floor, var in sorted(floors.items()):
@@ -178,13 +212,20 @@ def attach(n, t, blocks, floors, fmts, gc_floor=lambda f: f, say=print, zones=No
             if g is None:
                 continue
             if name not in zones:
-                zones[name] = Zone(name, fmts)
+                zones[name], zones[name + "_u"] = Zone(name, fmts), Zone(name, fmts, ultimate=True)
             if _defined(zones[name].labels, g[0]) and (g[1] is None or g[1] <= 0xFF):
                 want.setdefault((name, *g), None)
     if want:
         used = {m: zones[m].reach([lab for z, lab, _s in want if z == m]) for m in sorted({k[0] for k in want})}
+        other = {}                                         # {zone: étiquettes du script Ultimate à copier}
+        for m in list(used):
+            u = zones[m + "_u"]
+            labs = changed(zones[m], u, u.reach([lab for z, lab, _s in want if z == m])[0])
+            if labs:
+                other[m] = labs
+                used[m + "_u"] = (labs, {k for lab in labs for k in u.block(lab)})
         free = free_registers(t, fmts)
-        gate = take(free, 2) if any(s is not None for _z, _l, s in want) else None
+        gate = take(free, 2) if other or any(s is not None for _z, _l, s in want) else None
         regs = register_map([(zones[m], u) for m, (_labs, u) in used.items()], free)
         full, before = _formats(fmts), len(t.code)
         taken = {v for b in blocks.values() for i in range(0, len(b) - 3, 4) for v in struct.unpack_from("<i", b, i)}
@@ -199,6 +240,9 @@ def attach(n, t, blocks, floors, fmts, gc_floor=lambda f: f, say=print, zones=No
         def emit(op, *args):
             t.code += quest216.encode(op, full[quest216.dc_index(op)][0], list(args))
         num = {(m, lab): new_label() for m, (labs, _u) in used.items() for lab in sorted(labs)}
+        for m, (labs, _u) in used.items():
+            if m.endswith("_u"):                           # code commun : une seule copie, celle du script normal
+                num.update({(m, lab): v for (z, lab), v in list(num.items()) if z == m[:-2] and lab not in labs})
         for m, (labs, u) in used.items():
             z, starts = zones[m], {}
             for lab in labs:
@@ -219,18 +263,23 @@ def attach(n, t, blocks, floors, fmts, gc_floor=lambda f: f, say=print, zones=No
         locked = None
         for key in want:
             m, lab, switch = key
-            if switch is None:
+            ultimate = lab in other.get(m, ())
+            if switch is None and not ultimate:
                 want[key] = num[m, lab]
                 continue
-            if locked is None:
+            if switch is not None and locked is None:
                 locked = new_label()
                 t.labels[locked] = len(t.code)
                 emit(RET)
-            want[key] = new_label()                        # capsule à interrupteur : rien tant qu'il n'est pas mis, comme au GC
+            want[key] = new_label()
             t.labels[want[key]] = len(t.code)
-            emit(LETI, gate[0], switch)
-            emit(READ_SWITCH, gate[0])
-            emit(JMPI_EQ, gate[1], 0, locked)
+            if switch is not None:                         # capsule à interrupteur : rien tant qu'il n'est pas mis, comme au GC
+                emit(LETI, gate[0], switch)
+                emit(READ_SWITCH, gate[0])
+                emit(JMPI_EQ, gate[1], 0, locked)
+            if ultimate:
+                emit(GET_DIFFICULTY, gate[0])
+                emit(JMPI_EQ, gate[0], ULTIMATE, num[m + "_u", lab])
             emit(JMP, num[m, lab])
         quest216.check(bytes(t.code), t.labels, fmts, getattr(t, "data", ()))
         say(f"q{n} : terminaux du GC, scripts {', '.join(f'map_{m} ({len(labs)} étiquettes)' for m, (labs, _u) in used.items())} ; "

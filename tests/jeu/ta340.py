@@ -82,7 +82,7 @@ def fiches(data, ennemis):
 
 # Cartes que seules les quêtes désignent (zone 0x12) ; les autres variantes sont dans la table du jeu libre.
 CARTES_QUETE = {17: "map_jungle07_00", 23: "map_ruins01_02", 24: "map_ruins02_02", 25: "map_space01_02", 26: "map_space02_02",
-                27: "map_jungle06_00", 28: "map_seabed01_02"}
+                27: "map_jungle06_00", 28: "map_seabed01_02", 29: "map_seabed02_02"}
 
 
 def placements_quete(data, etage):

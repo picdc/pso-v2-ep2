@@ -57,6 +57,7 @@ SETS = zone154.ROOT / "tools" / "external" / "pso-solo-enhancement" / "newserv" 
 NUMBER, NAME = 421, "labo421"            # nom de fichier au DC (QUEST/LABO421_<l>.BIN, LABO421_J.DAT)
 FLOORS = {0: None, 1: ("map_ruins01_00", 9)}             # étage -> (carte, variante DC) ; 0 : le Labo (phase 194)
 QUEST_COL_A, ALOCK2 = 0x0015, 0x02B8
+QUEST_COL, QUEST_COL_CREATE = 0x0012, 0x8C034098           # TObjQuestCol (même table), phase 381 : q500 ; mêmes rayon et étiquette au GC
 QUEST_COL_A_CREATE = 0x8C0340DC                          # TObjQuestColA_create (table d'objets de la ville, 8C2F4530)
 QUEST_DROPPED = [0x0018]                                 # TObjFogCollisionSwitch : brouillard, pas dans la zone 0x12
 ELLY = (0xF8, 42)
@@ -342,8 +343,9 @@ def configure(work, gc=None):
     zone233.configure(work, gc)
     if any(t == QUEST_COL_A for t, _f in zone154.OBJ_CREATE):
         raise SystemExit("table d'objets de la zone 0x12 : 0x15 déjà présent")
-    zone154.OBJ_CREATE = zone154.OBJ_CREATE + [(QUEST_COL_A, QUEST_COL_A_CREATE)]
+    zone154.OBJ_CREATE = zone154.OBJ_CREATE + [(QUEST_COL_A, QUEST_COL_A_CREATE), (QUEST_COL, QUEST_COL_CREATE)]
     zone152.OBJECTS[QUEST_COL_A] = (QUEST_COL_A, "keep")
+    zone152.OBJECTS[QUEST_COL] = (QUEST_COL, "keep")
     zone154.INCLUDES.append(EXT / "core.json")
     regles250.configure(work, zone154)               # phase 250 : bloc des règles GC (--regle-off N)
     equilibrage.configure(work)                      # phase 257 : --equilibrage ep|gc|gc:LISTE

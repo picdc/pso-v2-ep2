@@ -122,17 +122,17 @@ class Dossier(unittest.TestCase):
         r, t, log = self.lire(0, b, self.NAMES)
         self.assertEqual((r, t), (0x77, (2, z.name_hash("ZONE154_A.BML"), 1002, 5002, z.name_hash("MAP_SPACE01_00C.REL"), 1003, 5003)))
         self.assertEqual([x[0] for x in log], [CHDIR, MALLOC, CREATE, LOAD, FREE])
-        self.assertEqual((log[1][1], log[4][1]), (16 + 44 * 448, b))
+        self.assertEqual((log[1][1], log[4][1]), (16 + 44 * 464, b))
         self.assertEqual(self.lire(0xFFFFFFF8, b, self.NAMES)[1][0], 0)     # disque sans EP2 : table vide
         self.assertEqual(self.lire(0, 0, self.NAMES)[1][0], 0)              # pas de place dans le tas
 
 class Outil(unittest.TestCase):
     def test_places(self):
-        """Phase 373 : 448 places dans la table de /PSO/EP2, les mêmes pour l'outil et pour l'extension."""
+        """Phase 381 : 464 places dans la table de /PSO/EP2, les mêmes pour l'outil et pour l'extension."""
         import re
         src = (REPO / "ext" / "zone191" / "files191.cpp").read_text(encoding="utf-8")
         self.assertEqual(int(re.search(r"#define MAX (\d+)", src)[1]), tool("zone154").DIR_OURS)
-        self.assertEqual(tool("zone154").DIR_OURS, 448)
+        self.assertEqual(tool("zone154").DIR_OURS, 464)
 
     def test_condenses(self):
         """Deux noms de même condensé : refus, entre nos fichiers ou avec un fichier du jeu."""

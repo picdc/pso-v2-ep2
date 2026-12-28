@@ -6,7 +6,7 @@
 // bloc du tas au démarrage, réduit, puis le bloc est rendu. Condensé du nom : le même calcul dans zone154.py, qui refuse les doubles.
 struct DirEnt { long fad, size; unsigned char flag, sid; char name[34]; };         // GDFS_DIRREC_ENT, 44 octets
 struct DirInfo { long fad, size; unsigned char flag, pad[3]; };                    // GDFS_DIRINFO
-#define MAX 448                                          // « . » et « .. » compris ; DIR_OURS dans zone154.py (384 avant la phase 373)
+#define MAX 464                                          // « . » et « .. » compris ; DIR_OURS dans zone154.py (384 avant la phase 373, 448 avant la 381)
 struct Dir { long num, max, fad, pad; DirEnt ent[MAX]; };
 struct Dir1 { long num, max, fad, pad; DirEnt ent; };                              // dossier d'un seul fichier, pour l'ouvrir
 struct Ours { unsigned long hash; long fad, size; };

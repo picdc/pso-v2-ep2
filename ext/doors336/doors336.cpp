@@ -105,8 +105,9 @@ void njFadeEnable(void);                                 // 8C39EC04
 long ext166_variant(void);       // copie de zone152.cpp
 extern void *(*ext175_door_create_other)(void *rec);     // zone175.cpp
 
-#define VAR_LOWER 21             // 19, 20 : haut ; 21, 22 : bas ; 28 : haut, carte _02 (phase 339)
+#define VAR_LOWER 21             // 19, 20 : haut ; 21, 22 : bas ; 28 : haut, carte _02 (phase 339) ; 29 : bas, carte _02 (phase 381)
 #define VAR_LAST 22
+#define VAR_LOWER_02 29
 #define SE_DOOR 0x40028          // GC 0x4004A80C, banque 4 de se_tower.mlt, à l'ouverture et à la fermeture
 #define TEX_LAMP 0               // nk_g064_doorligt_r, éteinte
 #define TEX_LIT 6                // la même, allumée, ajoutée à la fin de la liste par tools/dc/doors336.py
@@ -341,7 +342,7 @@ void ext336_doors_load_assets(void) {
             TBinModel_load_bml(door_model[k], 5, &door_bml[k], 0, 0, 0);
         }
     }
-    door_texture = LoadPvmFileTls(ext166_variant() >= VAR_LOWER && ext166_variant() <= VAR_LAST ? "zone336_bas.pvm" : "zone336_haut.pvm");
+    door_texture = LoadPvmFileTls((ext166_variant() >= VAR_LOWER && ext166_variant() <= VAR_LAST) || ext166_variant() == VAR_LOWER_02 ? "zone336_bas.pvm" : "zone336_haut.pvm");
     if (door_texture == 0 || !find_lamps(0) || !find_lamps(1)) {
         ext336_doors_release_assets();
         ext175_door_create_other = no_door;              // sans modèle, pas de porte : le passage reste ouvert

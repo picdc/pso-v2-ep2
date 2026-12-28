@@ -2385,10 +2385,36 @@ Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 oc
 - `quatre370` reprend les deux règles d'écart de `quatre444`.
 - F8EA est à la phase 465 : `sincos` passe en F8F2 à la fusion. Prochain opcode libre : F8F3.
 - Nouvelle règle des quêtes (mémoire et TA à un joueur et ses PNJ) : `quete453.py --ta`. Pire TA 0,813 (Labo de q211), pire tas 136 032, 0 refus.
+
 ## Phase 468 — Blocs abîmés en donnée, q180 (2026-12-28)
 
 Doc : `docs/dc/613-blocs-abimes.md`. Outils seuls, 0 octet de jeu.
 - Règle : un bloc jamais nommé dont un saut vise une étiquette au-delà de la table est une donnée (`quest216.broken_blocks`,
   relecture `quest452.jump_targets`). q180 servie et réussie à un joueur ; les 43 autres identiques à l'octet.
 - Chiffrage (essais hors dépôt) : q504 finie avec 4 PNJ de la ville gardés et 0x33 gardé aux Fonds marins (outil seul) ; q501 jouée
-  jusqu'au Gal Gryphon, mais l'étage d'Olga Flow (0xF, le salon au DC) est retiré : renumérotation à faire.
+  jusqu'à Barba Ray (écrit d'abord « Gal Gryphon », corrigé en 469), mais l'étage 0xF (Gol Dragon ; le salon au DC) est retiré.
+
+## Phase 466 — Textes Ultimate des terminaux, écran du choix de l'épisode (2026-12-28)
+
+Doc : `docs/dc/610-ultimate-terminaux-ecran-episode.md`. Outils : `terminaux379.py`, `episode466.py`. Bancs : `terminaux2_379.py`, `quete453.py --pnj 3`.
+- Terminaux du Temple et du Vaisseau : noms et textes d'Ultimate comme au GC, dans 8 quêtes ; 7 à 9 Ko par quête, 0 octet d'extension.
+- Choix de l'épisode : « SELECT EPISODE », sous-titre et textes du GC, cinq langues ; 704 octets d'extension, 0 octet de VRAM.
+- « Disconnect VR link » : C et D partent et reviennent à quatre (q421 en Ultimate, arène de Gol Dragon).
+- TA à quatre : Gol Dragon 0,85, Gal Gryphon 0,64. Avec un joueur et 3 PNJ : q421 0,447, q430 0,772 au plus ; creux 680 928 et 395 584.
+## Phase 469 — q504 et q501 servies (2026-12-28)
+
+Doc : `docs/dc/616-q501-q504.md`. Outils seuls, 0 octet de jeu.
+- q504 : 4 PNJ de la ville dans `NPCS_457` ; 0x33 gardé aux Fonds marins pour les quêtes servies seulement (`zone199.QUEST_LIVE`).
+- q501 : l'étage 0xF du GC est le Gol Dragon, pas Olga Flow (doc 613 corrigé). Les arènes s'allument par la variante : l'étage 15
+  passe à 0x10 comme q087 (`quest446.FLOOR15`), arrivées de boss par quête.
+- Les deux réussies à un joueur ; les 44 autres identiques à l'octet ; installées dans `scratch/p458/ns`.
+
+## Phase 381 — Fonds marins bas, carte _02, et q497 à q500 (2026-12-28)
+
+Doc : `docs/dc/608-seabed-bas-02.md`. Banc : `quatre381.py`.
+- `map_seabed02_02` : variante 29, avec Deldepth. 446 fichiers dans `/PSO/EP2`, table portée à 464 places, alerte à 456.
+- Défaut trouvé : Gibbles, Mericarol et Gi Gue n'apparaissaient pas en quête hors de leur carte du jeu libre. Corrigé pour toutes les
+  quêtes de l'épisode 2 (q434, q502, q494 et q222 étaient touchées). Jeu libre inchangé.
+- q497 jouée jusqu'au bout à deux : terminal du départ, 440 monstres sur 440, terminal de la fin, réussite.
+- Second défaut : avec des PNJ recrutés, le départ restait bloqué (le script attendait leur « Yes »). Corrigé dans les seules boucles d'attente
+  de 21 quêtes ; les PNJ de script de q230 ont le même type que les recrutés, d'où cette limite.

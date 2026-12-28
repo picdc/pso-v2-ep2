@@ -170,12 +170,15 @@ def describe(enes):
     return out
 
 
+DELD_LOW = {"map_seabed02_02"}                            # bas, carte _02 (phase 381) : modèle chargé, la carte est plus légère
+
+
 def zone_set(base):
     def run(S, mapdir, floor, mp, name, enemy, say):
         objs, enes, evt = base(S, mapdir, floor, mp, name, enemy, say)
         if floor in zone199.FLOORS:
             enes = no_children(enes, S[enemy + "e.dat"], name)
-            if floor != zone199.UPPER and DELD in describe(enes):
+            if floor != zone199.UPPER and mp not in DELD_LOW and DELD in describe(enes):
                 raise SystemExit(f"{name} : Deldepth en bas ; ext/zone215 ne charge son modèle qu'en haut")
             for t, rows in sorted(describe(enes).items()):
                 zele = sum(1 for r in rows if r[4] > 0) if t == ZOA else 0

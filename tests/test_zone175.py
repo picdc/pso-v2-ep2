@@ -101,7 +101,8 @@ class Noms(unittest.TestCase):
                                                  (0x12, 5, 0x12, 21, "Seabed Lower"), (0x12, 5, 0x12, 23, "Temple Alpha"),
                                                  (0x12, 5, 0x12, 26, "Spaceship Beta"), (0x12, 5, 0x12, 27, "Seaside at Night"),
                                                  (0x12, 5, 0x12, 28, "Seabed Upper"),
-                                                 (0x12, 5, 0x12, 29, None),                             # 199, 233, 249, 339
+                                                 (0x12, 5, 0x12, 29, "Seabed Lower"),
+                                                 (0x12, 5, 0x12, 30, None),                             # 199, 233, 249, 339, 381
                                                  (3, 3, 3, 0, None), (0, 0, 0, 0, None)):
             m = Machine(img, {0x8C04C9D4: (0x5A5A, False)}, seg)
             f = floor if area == 0x12 else area

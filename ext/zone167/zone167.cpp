@@ -1,7 +1,7 @@
 // Phase 167 (docs/dc/279-jungle-est-cote.md) : Jungle Est et Côte.
 //
 //   - ennemis chargés selon la carte : Gibbles sur la Montagne seulement, Mericarol dans la Jungle Est seulement,
-//     Gi Gue et bois flotté sur la Côte seulement. Chaque paire retient ce qu'elle a chargé ;
+//     Gi Gue et bois flotté sur la Côte seulement ; en quête, aussi là où l'étage en place (phase 381). Chaque paire retient ce qu'elle a chargé ;
 //   - 0x0213 bois flotté (GC TOJungleDesign) : décor fixe, trois tailles (param4), une sphère de collision.
 //     Réécriture d'après le comportement lu dans PsoV3.dol ; sœur DC TODecorBase (8C2735A0), comme l'herbe (phase 165).
 // @flags -O4
@@ -147,10 +147,36 @@ void ext167a_gigue_release_assets(void);
 void ext167b_mericarol_load_assets(void);
 void ext167b_mericarol_release_assets(void);
 
-static long gibbles_on, mericarol_on, coast_on;
+static long gibbles_on, mericarol_on, coast_on, gigue_on;
+
+// Phase 381 (docs/dc/608 §4) : une quête place ces espèces ailleurs (CCA, Jungle Nord). Sans modèle, la création rend 0 sans rien
+// dire, et une quête qui compte tous ses monstres ne finit pas. En quête, on charge donc aussi ce que les placements de l'étage
+// emploient (même lecture que ext197_keep). Jeu libre : rien ne change.
+struct EnemySet167 { unsigned short type; char _pad[0x46]; };
+extern EnemySet167 *map_enemy_sets;                      // 8C47F754
+extern unsigned long map_enemy_set_counts[18];           // 8C47F7A0
+extern long quest_floor_maps_active;                     // 8C527F44
+extern unsigned long current_floor;                      // 8C45C904
+// @sym 8C47F754 map_enemy_sets
+// @sym 8C47F7A0 map_enemy_set_counts
+// @sym 8C527F44 quest_floor_maps_active
+// @sym 8C45C904 current_floor
+#define QUEST_EP2 2
+
+static long quest_uses(unsigned long type) {
+    if (quest_floor_maps_active != QUEST_EP2 || map_enemy_sets == 0 || current_floor >= 18)
+        return 0;
+    EnemySet167 *s = map_enemy_sets;
+    for (unsigned long f = 0; f < current_floor; f++)
+        s += map_enemy_set_counts[f];
+    for (unsigned long n = map_enemy_set_counts[current_floor]; n; n--, s++)
+        if (s->type == type)
+            return 1;
+    return 0;
+}
 
 void ext167_gibbles_load_assets(void) {
-    gibbles_on = ext166_variant() < 2;
+    gibbles_on = ext166_variant() < 2 || quest_uses(0xD8);
     if (gibbles_on)
         ext154a_gibbles_load_assets();
 }
@@ -160,7 +186,7 @@ void ext167_gibbles_release_assets(void) {
     gibbles_on = 0;
 }
 void ext167_mericarol_load_assets(void) {
-    mericarol_on = ext166_variant() == VAR_EAST;
+    mericarol_on = ext166_variant() == VAR_EAST || quest_uses(0xD6);
     if (mericarol_on)
         ext167b_mericarol_load_assets();
 }
@@ -171,14 +197,17 @@ void ext167_mericarol_release_assets(void) {
 }
 void ext167_coast_load_assets(void) {
     coast_on = ext166_variant() == VAR_COAST || ext166_variant() == VAR_NIGHT_COAST;
-    if (coast_on) {
+    gigue_on = coast_on || quest_uses(0xDA);
+    if (gigue_on)
         ext167a_gigue_load_assets();
+    if (coast_on)
         wood_load();
-    }
 }
 void ext167_coast_release_assets(void) {
-    if (coast_on) {
+    if (gigue_on)
         ext167a_gigue_release_assets();
+    gigue_on = 0;
+    if (coast_on) {
         if (wood_model)
             TBinModel_release(wood_model, 1);
         wood_model = 0;

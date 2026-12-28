@@ -209,6 +209,8 @@ def frapper(p, cible, images=900):
         local pv = la and m.read16({o + PV}) or 0
         if not la or pv < {v['pv']} or m.read32({o + DRAPEAUX}) & {MORT} ~= 0 or k >= {images} then
           flycast.input.releaseButtons(1, {a}); return true, tostring(k < {images} and {v['pv']} - pv or -1) end
+        local perte = m.read16({j + 0x198}) - m.read16({j + PV})   -- PV perdus dans l'image : dit ce qui a tué le joueur
+        if perte > 0 then pertes = pertes or {{}}; pertes[#pertes + 1] = k .. ":" .. perte; if #pertes > 12 then table.remove(pertes, 1) end end
         m.write16({j + PV}, m.read16({j + 0x198}))
         m.write16({j + EDK}, 100) m.write16({j + EDK_BONUS}, 100)
         m.write16({j + SALLE_J}, m.read16({o + SALLE}))
@@ -223,7 +225,7 @@ def frapper(p, cible, images=900):
       end""", 120)
     tenir(p, 30)
     if p.r32(j + DRAPEAUX) & MORT:
-        raise Panne(f"joueur mort devant {cible:#x}, classe {v['vt']:#x}")    # il n'a plus de cible : la suite ne vaudrait rien
+        raise Panne(f"joueur mort devant {cible:#x}, classe {v['vt']:#x}, PV {p.r32(j + PV) & 0xFFFF}, pertes {p.lua('return table.concat(pertes or {}, chr32)'.replace('chr32', 'string.char(32)'))}")    # il n'a plus de cible : la suite ne vaudrait rien
     return int(r)
 
 

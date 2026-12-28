@@ -14,13 +14,14 @@ long ext166_variant(void);
 
 #define VAR_FIRST 21                                     // Fonds marins bas : variantes 21 et 22 (phase 199)
 #define VAR_LAST 22
+#define VAR_LOWER_02 29                                  // bas, carte _02 (phase 381)
 
 static long morfos_on;
 
 void ext231_area_init(void) {
     long v = ext166_variant();
     ext215_area_init();
-    morfos_on = v >= VAR_FIRST && v <= VAR_LAST;
+    morfos_on = (v >= VAR_FIRST && v <= VAR_LAST) || v == VAR_LOWER_02;
     if (morfos_on)
         ext231_morfos_load_assets();
 }

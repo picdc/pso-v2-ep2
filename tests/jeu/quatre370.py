@@ -81,14 +81,15 @@ def poser_ta(p):
     TA.poser_sonde(p, *CODE_TA)
 
 
-def vues_ta(p, x, y, z, rang):
-    """Volume au plus du TA dans huit directions, joueur tenu devant (x, y, z), caméra derrière lui. [(part, direction, images)]"""
+def vues_ta(p, x, y, z, rang, plus=""):
+    """Volume au plus du TA dans huit directions, joueur tenu devant (x, y, z), caméra derrière lui. [(part, direction, images)]
+    plus : Lua joué aussi à chaque image (les PNJ tenus à côté, quete453)."""
     j, cam, r = enligne.moi(p), p.r32(TA.CAMERA_OBJ), []
     f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]  # noqa: E731
     for k in range(8):
         ang = k * 0x2000
         w = (f"m.write32({j + D.ANGLE},{ang}) m.write32({cam + 0x34},{ang + 0x8000 & 0xFFFF}) m.write32({j + D.POS},{f(x + 9 * rang - 13)}) "
-             f"m.write32({j + D.POS + 8},{f(z)}) m.write16({j + D.PV}, m.read16({j + 0x198}))")
+             f"m.write32({j + D.POS + 8},{f(z)}) m.write16({j + D.PV}, m.read16({j + 0x198})) {plus}")
         p.lua(f"local m = flycast.memory; return function(k) {w} if k == {60 if not k else 30} then m.write32({TA.ETAT + 0xC}, 1) end "
               f"return k >= {75 if not k else 45} end", 60)
         v = struct.unpack("<176I", p.lire(TA.ETAT, 0x2C0))
@@ -244,6 +245,9 @@ class Banc:
         if any("panne" in y for y in faits.values()):
             raise Panne(f"combat : {faits}")
 
+    def tenus(self, x, y, z):
+        return ""
+
     def mesurer_ta(self, t, ici):
         """Toutes les consoles au même endroit : devant le monstre le plus proche de l'arrêt, s'il y en a."""
         v = [x["pos"] for x in D.releve(self.ps[0])["vivants"].values() if not x["mort"]]
@@ -251,7 +255,7 @@ class Banc:
             return
         q = min(v, key=lambda c: math.dist(c, ici))
         list(t.map(lambda p: D.aller_sur(p, q[0], q[1] + 1, q[2] + 25, 60), self.ps))
-        r = list(t.map(lambda x: vues_ta(x[1], q[0], q[1] + 1, q[2] + 25, x[0]), enumerate(self.ps)))
+        r = list(t.map(lambda x: vues_ta(x[1], q[0], q[1] + 1, q[2] + 25, x[0], self.tenus(q[0], q[1] + 1, q[2] + 25)), enumerate(self.ps)))
         pire = max((*max(y), self.noms[p]) for p, y in zip(self.ps, r))
         self.ta.append(dict(pt=q, monstres=len(v), pire=pire, vues=r))
         print("     TA", pire, len(v), "monstres ; au plus jusqu'ici", max(x["pire"] for x in self.ta), flush=True)

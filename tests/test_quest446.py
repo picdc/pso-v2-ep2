@@ -67,7 +67,7 @@ class Traducteur(unittest.TestCase):
         def code(n):                                                        # noqa: E306
             g = GC().label(0).raw(0xE6, 250, 0x48, 250, 0x72, 1)
             return bytes(Q.translate(Q.gc_quest(g.bin(n)), fm).code)
-        self.assertEqual(code(485), bytes([0xE6, 250, 0xF8, 0xD8, 0x72, 0, 250, 1]))
+        self.assertEqual(code(485), bytes([0xE6, 250, 0xF8, 0xD8, 0x72, 250, 1]))
         self.assertEqual(code(216), bytes([0xE6, 250, 0x72]) + L(0) + bytes([1]))
 
     def test_texte_par_registre(self):

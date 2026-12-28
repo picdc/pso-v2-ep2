@@ -37,14 +37,14 @@ est encore à l'état 0 à la fin de `multi.rejoindre` ; il est apparu au relev�
 
 | Essai | Image | Verdict | Fin | Tas au plus bas | Plus grand bloc |
 |---|---|---|---|---:|---:|
-| Étage 7 | i444 | en cours | – | – | – |
+| Étage 7 | i444 | réussi | 39 sur 39 | 303 072 | 256 448 |
 | Étage 10 | i444 | réussi | 74 sur 74 | 174 560 | 174 560 |
 | Étage 11, carte 21 | i444 | réussi | 78 sur 78 | 78 976 | 76 768 |
 | Étage 11, carte 22 | i444 | réussi | 85 sur 85 | 140 416 | 140 320 |
 | Gal Gryphon | i444 | réussi | vaincu | 267 360 | 189 888 |
 | Olga Flow | i444 | réussi | vaincu | 277 888 | 169 696 |
-| Gol Dragon | i443 | réussi | vaincu | plus de 1 Mo | – |
-| Barba Ray | i443 | réussi | vaincu | plus de 1 Mo | – |
+| Gol Dragon | i443 | réussi | vaincu | 1 075 488 | 630 432 |
+| Barba Ray | i443 | réussi | vaincu | 1 111 712 | 831 776 |
 
 Les verdicts sont ceux du dernier essai de chaque ligne. Des essais d'avant ont échoué ; toutes les causes trouvées sont au banc (§1, 4, 5 et 6),
 sauf la mort devant un Delbiter (§4), qui reste sans preuve.
@@ -64,7 +64,7 @@ Chaque case : pire perte en une image / soins par minute / morts simulées.
 
 | Lieu | A (1 890 PV) | B (1 181 PV) | C (1 890 PV) | D (1 219 PV) |
 |---|---|---|---|---|
-| Étage 7 | 587 / 8,7 / 0 | 500 / 10,8 / 0 | 465 / 6,7 / 0 | 507 / 7,6 / 0 |
+| Étage 7 | 587 / 8,2 / 0 | 611 / 10,8 / 0 | 483 / 4,2 / 0 | 338 / 2,3 / 0 |
 | Étage 10 | 909 / 5,4 / 0 | 918 / 6,5 / 10 | 906 / 4,4 / 0 | 943 / 5,6 / 10 |
 | Étage 11, carte 21 | 923 / 10,1 / 0 | 964 / 10,4 / 19 | 913 / 7,2 / 1 | 1013 / 10,4 / 7 |
 | Étage 11, carte 22 | 913 / 8,4 / 0 | 897 / 6,7 / 7 | 843 / 6,3 / 0 | 850 / 6,5 / 7 |

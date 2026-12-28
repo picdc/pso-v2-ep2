@@ -254,44 +254,64 @@ def find_dat(iso, nm):
 # Phase 465 (doc 608) : qexit du GC -> F8EA quest_exit (fin de quête, comme au guichet) dans les quêtes servies. L'image garde 77
 # (retour au Labo, hors ligne). Servies depuis l'image avec un qexit au GC : leur script est refait par la chaîne de l'image.
 IMAGE_EXIT = {201, 216, 222, 239, 438, 494}
+# Phase 447 (doc 614) : quêtes déjà servies dont le joueur local se lit à l'exécution (quest216.LIVE_CLIENT) et dont les particules
+# F8F3 sont rendues (F8F1). Le temps de la version servie seulement : l'image, hors ligne, garde ses scripts à l'octet.
+# Clés de quest216 : q216 = 471, q222 = 477, q239 = 470, q201 = 334, q124 = 95, q182 = 156, q184 = 159, q186 = 162.
+LIVE_447 = {471, 477, 494, 141, 220, 237, 470, "q219", *range(421, 439), 334, 95, "q210", 156, 159, 162, 82, 295}
+IMAGE_LIVE = {201, 216, 222, 239, 494, *range(421, 439)}       # celles que l'image contient : script refait, comme IMAGE_EXIT
 
 
 @contextlib.contextmanager
 def served_exit(op=None):
-    """Le temps d'une traduction : qexit -> op (F8EA par défaut)."""
+    """Le temps d'une traduction : qexit -> op. Par défaut, la version servie : F8EA, et les règles de LIVE_447 (phase 447)."""
     old = quest216.QEXIT
+    rules = (quest216.LIVE_CLIENT, quest216.LIVE_ONLY, quest216.FPARTICLE)
+    saved = [set(r) for r in rules]
     quest216.QEXIT = quest216.QUEST_EXIT if op is None else op
+    for r in rules:
+        (r.update if op is None else r.difference_update)(LIVE_447)
     try:
         yield
     finally:
         quest216.QEXIT = old
+        for r, was in zip(rules, saved):
+            r.clear()
+            r.update(was)
 
 
 def image_script(n, raw, fmts, op):
-    """(code aligné, table des étiquettes) du script de l'image, refait par sa chaîne (q222 : quest323), qexit -> op."""
-    say = lambda m: None  # noqa: E731
+    """(code aligné, table des étiquettes, placements) du script de l'image, refait par sa chaîne (q222 : quest323), qexit -> op.
+    placements : ceux que les terminaux du Labo récrivent (phase 379), qui nomment des étiquettes ; vide ailleurs."""
+    say, blocks = (lambda m: None), {}
     with served_exit(op):
         if n == 222:
             t = sys.modules["quest323"].script(fmts, say)[2]
         else:
             q = quest216.gc_quest(raw, f"q{n:03}")
             with EP2_CHAIN.quest320.patched():
-                t, _floors = EP2_CHAIN.zone217.script(q.number, q, fmts, say)
+                t, floors = EP2_CHAIN.zone217.script(q.number, q, fmts, say)
+            if n in EP2_CHAIN.zone217.QUESTS:     # phase 447 : terminaux du GC, ajoutés au script du Labo
+                z217 = EP2_CHAIN.zone217
+                blocks = z217.terminaux379.attach(n, t, z217.zone216.source(n)[1], floors, fmts, z217.gc_floor, say)
     code = bytes(t.code) + bytes(-len(t.code) % 4)
-    return code, b"".join(struct.pack("<I", o) for o in t.labels)
+    return code, b"".join(struct.pack("<I", o) for o in t.labels), blocks
 
 
 def exit_from_image(n, img, quests, fmts):
-    """Script de l'image avec F8EA. Refus si, avec 77, la chaîne ne redonne pas le script de l'image à l'octet ; en-tête de l'image
-    gardé (textes), positions mises à jour."""
+    """Script de l'image avec les règles des quêtes servies (F8EA, joueur local, particules). Refus si, sans elles, la chaîne ne
+    redonne pas le script de l'image à l'octet, ou si elles changent les étiquettes que nomme le .dat (celui de l'image est servi).
+    En-tête de l'image gardé (textes), positions mises à jour."""
     if EP2_CHAIN is None:
-        raise SystemExit(f"q{n} : sortie de quête, --gc-files, --map et --work requis")
+        raise SystemExit(f"q{n} : script servi refait, --gc-files, --map et --work requis")
     o1, o2, o3 = struct.unpack_from("<3I", img, 0)
     folder, _nm = LIST[n]
     raw = (pathlib.Path(quests) / folder / f"q{n:03}-gc-e.bin").read_bytes()
-    if o3 != len(img) or image_script(n, raw, fmts, 0x77) != (img[o1:o2], img[o2:o3]):
-        raise SystemExit(f"q{n} : la chaîne ne redonne pas le script de l'image, sortie de quête refusée")
-    code, tab = image_script(n, raw, fmts, None)
+    old = image_script(n, raw, fmts, 0x77)
+    if o3 != len(img) or old[:2] != (img[o1:o2], img[o2:o3]):
+        raise SystemExit(f"q{n} : la chaîne ne redonne pas le script de l'image, version servie refusée")
+    code, tab, blocks = image_script(n, raw, fmts, None)
+    if len(tab) != len(old[1]) or blocks != old[2]:
+        raise SystemExit(f"q{n} : étiquettes changées, le .dat de l'image ne va plus avec le script")
     return struct.pack("<3I", o1, o1 + len(code), o1 + len(code) + len(tab)) + img[12:o1] + code + tab
 
 
@@ -303,7 +323,7 @@ def from_image(n, iso, quests=None, fmts=None):
     if b not in iso.files:
         raise SystemExit(f"{nm} : script absent de l'image")
     img = iso.read_file(b)
-    if n in IMAGE_EXIT and quests is not None:
+    if n in IMAGE_EXIT | IMAGE_LIVE and quests is not None:
         img = exit_from_image(n, img, quests, fmts)
     return {f"{base}-dc-e.bind": img,
             f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}

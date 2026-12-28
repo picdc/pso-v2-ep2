@@ -192,6 +192,15 @@ def aloft(x):
     return t in FLYING or t == 0xD4 and (1 <= p1 < 2 or p1 >= 3)
 
 
+SUNK = 15                                         # phase 447: floor looked for this far above a placement written under it
+GIGUE = 0xDA
+
+
+def from_sky(x):
+    """Gi Gue that comes from the sky and flies (param1 > 0): the GC puts some over the void (q211, q494, floor 6)."""
+    return struct.unpack_from("<H", x)[0] == GIGUE and struct.unpack_from("<f", x, 0x2C)[0] >= 1
+
+
 def near_floor(col, x, y, z, reach=10):
     """Floor within reach of a point that falls on a seam of the collision."""
     for d in (reach / 2, reach):
@@ -421,7 +430,13 @@ def settle(zone144, mapdir, base, objs, enes, exits):
         fy = col.floor_under(wx, rms[room][1] + ey + 5, wz)
         if fy is None and not aloft(x):
             fy = near_floor(col, wx, rms[room][1] + ey + 5, wz)
-        if aloft(x):
+            if fy is None:                        # phase 447 (q235, q438): written 6 to 8 units under the floor, put on it
+                fy = col.floor_under(wx, rms[room][1] + ey + SUNK, wz)
+                if fy is not None:
+                    enes[k] = x[:0x18] + struct.pack("<f", fy - rms[room][1]) + x[0x1C:]
+                    snapped.append((k, t, room, round(ey, 1), round(fy - rms[room][1], 1)))
+                    continue
+        if aloft(x) or fy is None and from_sky(x):
             high.append((k, t, room, round(ey, 1), None if fy is None else round(fy - rms[room][1], 1)))
             continue
         if fy is None:

@@ -1246,3 +1246,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, serveur à jour : q229, sur la plage, taper « pop » au clavier ; le feu d'artifice part et l'autre joueur le voit.
 - [ ] **Console** : q235, prendre le champ de protection, X le lance, puis X redevient l'attaque.
 - [ ] **Console** : q230 seul, jusqu'au bout (histoire avec compagnons, Barba Ray et Gol Dragon) : jamais jouée en entier par l'agent.
+## Gouvernement 2-1 (phase 468, doc 613)
+
+- [x] Agent, Flycast : q180 « 2-1 Infernal Cavern » finie à un joueur.
+- [ ] **Console** : q180 à un joueur jusqu'au guichet ; mésètas reçus.

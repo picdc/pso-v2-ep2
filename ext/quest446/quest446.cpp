@@ -1,5 +1,5 @@
 // @flags -O4 -cw_inline noauto
-// Phase 446 (docs/dc/577-opcodes-gc.md) : derniers opcodes du GC que des quêtes en ligne emploient et que le DC n'a pas. Entrées F8EA..F8EE de
+// Phase 446 (docs/dc/607-opcodes-gc.md) : derniers opcodes du GC que des quêtes en ligne emploient et que le DC n'a pas. Entrées F8EA..F8EE de
 // la table des opcodes 8C3235C8 (libres au DC). Effets relevés dans les gestionnaires GC (adresses seulement) ; le code est écrit pour le DC.
 //   F8EA sincos a b c   (GC F946 c = 0, 801E8D0C ; F947 c = 1, 801E8CC0) : flottant R[a] = sin ou cos de R[b] (65536 = un tour).
 //   F8EB restore_tp j   (GC F8E4, 801E9C30 -> 8034CE94 cas 11) : PT = PT max du joueur R[j].

@@ -1,4 +1,4 @@
-"""Phase 446 (docs/dc/577) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EA..F8EF, bouton X de la palette (ext/quest446)."""
+"""Phase 446 (docs/dc/607) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EA..F8EF, bouton X de la palette (ext/quest446)."""
 import json
 import pathlib
 import struct
@@ -11,7 +11,7 @@ from test_quest320 import FB, FMTS320, L
 from test_zone216 import GC, REGS, REGSP, W, build
 
 JOUEURS = 0x8C42D92C
-SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 577)
+SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 607)
 FMTS446 = {**FMTS320, **{k: ("BB", 0) for k in (0x1A, 0x1C, 0x1E)}}
 
 
@@ -67,6 +67,31 @@ class Traducteur(unittest.TestCase):
             _n, _f, han, dec = q().NEW_OPS[op]
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))
+
+
+class Regles(unittest.TestCase):
+    """tools/dc/quest446.py : règles d'une quête posées puis rendues."""
+    def test_rendues(self):
+        z249 = tool("zone249")
+        q320, m = tool("quest320"), tool("quest446")
+        z217, z190 = q320.zone217, q320.zone190
+        etat = lambda: (dict(z217.BOSS_FLOORS), dict(z217.MAPS), z190.rules, z190.READY, dict(z190.BOSS_AFTER), z217.RULE_FLOOR)  # noqa: E731
+        avant = etat()
+        with q320.patched(), m.adapted("q230", q320):
+            self.assertTrue(z217.is_boss(6, 7) and z217.is_boss(7, 8))
+            self.assertEqual((z217.RULE_FLOOR(3, 9), z217.RULE_FLOOR(4, 11), z190.BOSS_AFTER[2]), (1, 2, 6))
+            self.assertEqual(z190.rules(1)[0x01A5], (0x01A5, "keep"))
+        with q320.patched(), m.adapted("q236", q320):
+            self.assertEqual(z190.rules(0x10)[0x0012], (0x0012, "keep"))
+            self.assertIn(z249.SEABED_VARIANT, z217.MAPS)
+        self.assertEqual(etat(), avant)
+
+    def test_etage_15(self):
+        m = tool("quest446")
+        self.assertEqual(m.floors_of("q087", {(1, 15): b"a", (1, 2): b"b"}), {(1, 16): b"a", (1, 2): b"b"})
+        self.assertEqual(m.floors_of("q210", {(1, 15): b"a"}), {(1, 15): b"a"})
+        with self.assertRaises(SystemExit):
+            m.floors_of("q087", {(1, 15): b"a", (1, 16): b"b"})
 
 
 @needs_qemu

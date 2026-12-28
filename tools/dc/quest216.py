@@ -134,7 +134,7 @@ GC_OPS.update({
     0xEC: _op("update_switch_flag", "B"), 0xF855: _op("set_ult_map"), 0xF856: _op("unset_ult_map"),
     0xF873: _op("dark_falz_is_dead", "B", writes=[(0, 1)]), 0xF8EF: _op("nop_f8ef"),
 })
-# Phase 446 (doc 577) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
+# Phase 446 (doc 607) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
 OPS_446 = {
     0x26: _op("mod", "BB", writes=[(0, 1)]), 0xB5: _op("item_delete", "BB"),
     0xF838: _op("shrink", "B"), 0xF839: _op("unshrink", "B"),
@@ -261,7 +261,7 @@ NEW_OPS.update({
     0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704), 0xF8E9: ("item_open", "B", "ext417_op_open", 0x8C16C704)})
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
-# Phase 446 (doc 577) : ext/quest446, F8EA à F8EE. F8EE : bits du bouton X, 0x10 = effacer.
+# Phase 446 (doc 607) : ext/quest446, F8EA à F8EE. F8EE : bits du bouton X, 0x10 = effacer.
 NEW_OPS.update({
     0xF8EA: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),

@@ -65,7 +65,7 @@ Banc : `quete453.py --pnj 3 [--ta]`, difficulté Hard, 60 % des monstres de chaq
 
 | Quête | Creux du tas (min. 65 536) | Plus grand bloc (min. 32 768) | Refus | TA au plus (max. 0,9) |
 |---|---:|---:|---:|---:|
-| q421 | 680 928 | 680 928 | 0 | 0,437 |
+| q421 | 680 928 | 680 928 | 0 | 0,447 |
 | q430 | 395 584 | 395 488 | 0 | 0,727 |
 
 Pendant la mesure du TA, les trois PNJ sont tenus près du joueur, aux places des joueurs 2 à 4 de la mesure à quatre ; photos à chaque relevé.

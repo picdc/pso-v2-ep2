@@ -2400,4 +2400,4 @@ Doc : `docs/dc/610-ultimate-terminaux-ecran-episode.md`. Outils : `terminaux379.
 - Terminaux du Temple et du Vaisseau : noms et textes d'Ultimate comme au GC, dans 8 quêtes ; 7 à 9 Ko par quête, 0 octet d'extension.
 - Choix de l'épisode : « SELECT EPISODE », sous-titre et textes du GC, cinq langues ; 704 octets d'extension, 0 octet de VRAM.
 - « Disconnect VR link » : C et D partent et reviennent à quatre (q421 en Ultimate, arène de Gol Dragon).
-- TA à quatre : Gol Dragon 0,85, Gal Gryphon 0,64. Avec un joueur et 3 PNJ : q421 0,437, q430 0,772 au plus ; creux 680 928 et 395 584.
+- TA à quatre : Gol Dragon 0,85, Gal Gryphon 0,64. Avec un joueur et 3 PNJ : q421 0,447, q430 0,772 au plus ; creux 680 928 et 395 584.

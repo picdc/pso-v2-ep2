@@ -64,3 +64,30 @@ l'évènement 7112 nomme la salle 70. Le GC fait donc pareil ; rien n'est chang�
 - **q222 à deux** : la quête n'est proposée qu'à un joueur seul (`AvailableIf` du GC, gardé dans le fichier servi). Son script crée Elly
   dans la place du second. Le banc passait outre cette condition ; il refuse maintenant.
 - q124, q082 et q295 : elles aussi à un joueur seul. Lire le joueur local y est sans effet visible.
+
+## 5. Essais (Flycast, image i447b, 454 080 octets d'extension)
+
+**Suite complète** : 1 486 tests, 0 échec, 17 sautés (tête 77265d7). Service : 59 quêtes, 0 erreur ; 45 fichiers diffèrent de ceux de master (§1, §2).
+
+**À deux consoles** : 33 quêtes, toutes réussies au banc, q141, q210 et q222 mises à part (§4). La plupart sur l'image i446f ; q182, q235, q421 et q494
+sur i447b. B part de sa propre place et bouge. Exceptions, comme au GC : q124
+donne la même place à tous ; q237, étage 6, n'a aucune place de départ dans le `.dat`. q222 seule : réussie. 0 refus, pire tas 117 152.
+À q220, étage 6, B arrivait à 250 unités de sa place ; il est maintenant dessus.
+
+**Un joueur et 3 PNJ** (règle : creux ≥ 65 536, 0 refus, TA < 0,9) :
+
+| Quête, étage | Monstres vaincus | Creux du tas | Refus | TA au plus |
+|---|---|---:|---:|---:|
+| q235, 10 | 158 sur 158, Morfos compris | 327 552 | 0 | 0,612 |
+| q087, 10 | 80 sur 81 (reste une Recobox) | 170 624 | 0 | 0,768 |
+| q502, 10 | 85 sur 121, arrêt voulu | 216 896 | 0 | 0,615 |
+| q494, 10 | 108 sur 143, essai interrompu | 139 840 | 0 | 0,582, essai coupé par l'arrêt |
+| q438, 11 | 89 sur 97, essai interrompu | 221 856 | 0 | à faire |
+| q494, 6 (image i447a) | 56 sur 62 | 125 888 | 0 | à faire |
+| q211, 6 | 59 sur 62 (i447a) ; 55, essai coupé (i447b) | 131 264 | 0 | à faire |
+
+q494 (étage 10) et q438 : interrompus tous deux à 19 h 53, à 13 secondes d'écart, après 94 minutes : le banc ne trouvait plus les états des
+monstres (`IndexError`). Cause inconnue, à chercher (banc, serveur ou jeu).
+q502 : le creux vient de l'essai du TA ; à q235 et q087, il est le même que celui de la mesure de mémoire, à 32 octets près.
+q211 : le premier Gi Gue retrouvé sort et meurt ; la vague 4, avec le second, n'a pas été vue.
+**Aucun essai sur console.**

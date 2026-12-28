@@ -1239,3 +1239,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : q181 à q186 et q188 finies à un joueur ; q183 et q186 à deux.
 - [ ] **Console** : q186 « 4-2 Buried Relics », à un joueur, jusqu'au guichet ; mésètas reçus.
+
+## Gouvernement 2-1 (phase 468, doc 613)
+
+- [x] Agent, Flycast : q180 « 2-1 Infernal Cavern » finie à un joueur.
+- [ ] **Console** : q180 à un joueur jusqu'au guichet ; mésètas reçus.

@@ -50,10 +50,11 @@ NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x
 LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
 LIST.update(LOT6)
 # Phase 467 (doc 611) : quêtes du Gouvernement de l'épisode 1 sans fichier DC d'origine, rendues traduisibles par TOLERATED (classes),
-# get_player_room en registre (quest216.REG_ALWAYS) et set_qt_success vers une étiquette absente (q185). q180 reste bloquée.
+# get_player_room en registre (quest216.REG_ALWAYS) et set_qt_success vers une étiquette absente (q185). q180 : phase 468, bloc abîmé
+# en donnée (quest216.broken_blocks).
 # Les autres de la liste du doc 596 §5 (q059 à q061, q101 à q104, q108 à q111, q119, q144 à q146, q151 à q153, q165, q238) ont un
 # fichier -dc d'origine dans newserv : la V2.5 les a déjà en ligne (doc 590, verdict A). Elles ne sont pas servies en double.
-LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (181, 182, 183, 184, 185, 186, 188)}
+LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (180, 181, 182, 183, 184, 185, 186, 188)}
 LIST.update(LOT7)
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
@@ -113,10 +114,24 @@ def data_spans(code, labels, fmts):
     data = []
     for s, e in zip(starts, starts[1:]):
         try:
-            quest216.disasm(code[s:e], labels, full)
+            prog = quest216.disasm(code[s:e], labels, full)
         except (SystemExit, quest216.Refus, struct.error, IndexError):
             data.append((s, e - s))
+            continue
+        if any(x >= len(labels) for t in jump_targets(prog) for x in t):    # phase 468 (q180) : octets abîmés, lus comme du code
+            data.append((s, e - s))
     return data
+
+
+def jump_targets(prog):
+    """Étiquettes visées par les sauts, appels, fils et switch d'un code désassemblé (comme quest216.broken_blocks)."""
+    for _at, op, args in prog:
+        if 0x2C <= op <= 0x3F:
+            yield [args[2]]
+        elif op in (0x04, 0x28, 0x29, 0xB1, 0x2A, 0x2B):
+            yield [args[0]]
+        elif op in (0x40, 0x41):
+            yield list(args[1])
 
 
 def designated(code, labels, fmts, data):

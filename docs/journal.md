@@ -2373,3 +2373,11 @@ Doc : `docs/dc/611-gouvernement-ep1.md`. Outils seuls (`quest452`, `quest216`) ;
   Les 36 quêtes déjà servies identiques à l'octet.
 - Banc : 7 sur 7 finies à un joueur ; q183 et q186 réussies à deux. 0 refus de mémoire.
 - Reste q180 : bloc abîmé lu comme du code ; outil seul, environ 15 lignes.
+
+## Phase 468 — Blocs abîmés en donnée, q180 (2026-12-28)
+
+Doc : `docs/dc/613-blocs-abimes.md`. Outils seuls, 0 octet de jeu.
+- Règle : un bloc jamais nommé dont un saut vise une étiquette au-delà de la table est une donnée (`quest216.broken_blocks`,
+  relecture `quest452.jump_targets`). q180 servie et réussie à un joueur ; les 43 autres identiques à l'octet.
+- Chiffrage (essais hors dépôt) : q504 finie avec 4 PNJ de la ville gardés et 0x33 gardé aux Fonds marins (outil seul) ; q501 jouée
+  jusqu'au Gal Gryphon, mais l'étage d'Olga Flow (0xF, le salon au DC) est retiré : renumérotation à faire.

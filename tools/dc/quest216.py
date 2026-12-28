@@ -266,12 +266,13 @@ NEW_OPS.update({
     0xF8EA: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
     0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810),
-    0xF8F0: ("keyword", "BS", "ext446_op_keyword", 0x8C16CD18)})
+    0xF8F0: ("keyword", "BS", "ext446_op_keyword", 0x8C16CD18), 0xF8F1: ("fparticle", "B", "ext446_op_fparticle", 0x8C16C704)})
 KEYWORDS = {485, "q203"}                                  # q229, q232 et q203 : mots tapés ; ailleurs F940 reste à 0 (q216, un secret)
 GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
 # Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
 # hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 607 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
 LIVE_CLIENT = {"q203", 341, 469, 485, 486, 491, 488}
+FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 607 §4)
 FORCE_323 |= LIVE_CLIENT
 XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
 NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon
@@ -319,7 +320,7 @@ def routine(ins, labels, label):
     return [ins[k] for k in sorted(seen)]
 
 
-def float_arguments(ins, labels, regs):
+def float_arguments(ins, labels, regs, part=False):
     """Registres empilés pour va_call dont la fonction appelée fait un flottant (r1..rn) : même représentation que l'argument.
     Phase 324 (doc 443 §10) : les travellings de q222 passaient l'entier de r219..r224 à fsub, la caméra devenait NaN."""
     out, args, known = set(), [], {}
@@ -330,7 +331,7 @@ def float_arguments(ins, labels, regs):
         if op == 0x07:
             if a[0] not in known:
                 body = routine(ins, labels, a[0])
-                known[a[0]] = float_closure(body, float_registers(body))
+                known[a[0]] = float_closure(body, float_registers(body) | (fparticle_registers(body) if part else set()))
             out |= {r for k, (push, r) in enumerate(args) if push == 0x48 and k + 1 in known[a[0]]}
         args = []
     return set(regs) | out
@@ -821,6 +822,19 @@ def free_regs(ins, n):
     raise Refus("aucun registre libre")
 
 
+def fparticle_registers(ins):
+    """Phase 446 : registres de F8F3 (x, y, z, puis le compte s'il est dans un registre) : des flottants."""
+    out, pend = set(), []
+    for _at, op, args in ins:
+        if op in PUSH:
+            pend.append((op, args[0]))
+            continue
+        if op == 0xF8F3 and len(pend) == 3:
+            out |= {(pend[0][1] + k) & 0xFF for k in range(3)} | ({pend[2][1]} if pend[2][0] == 0x48 else set())
+        pend = []
+    return out
+
+
 def float_registers(ins):
     """Registres lus ou écrits par un opcode flottant (F902, F908, F909, F90B) : un fleti y garde les bits du flottant."""
     out, pend = set(), []
@@ -932,7 +946,8 @@ def translate(q, dc_formats, end_flag=None):
     success = None
     bubble = asked(ins)
     floors = floor_letis(ins, starts)
-    fregs = float_closure(ins, float_arguments(ins, q.labels, float_registers(ins)))
+    part = q.key in FPARTICLE
+    fregs = float_closure(ins, float_arguments(ins, q.labels, float_registers(ins) | (fparticle_registers(ins) if part else set()), part))
     dblocks = sorted(getattr(q, "data", {}).items())
     t.data = []                      # (offset DC, longueur) des blocs de données recopiés
     for at, op, args in ins:
@@ -1035,6 +1050,21 @@ def translate(q, dc_formats, end_flag=None):
                 raise Refus(f"{name} à {at:#06x} : {pend}")
             t.emit(0x09, (pend[4][1] + 3) & 0xFF, 1)
             t.note("remplacés", f"{name} -> fin du trajet")
+        elif op == 0xF8F3 and q.key in FPARTICLE:           # phase 446 : r..r+2 position, r+3 genre, r+4 compte (flottants)
+            if len(pend) != 3 or pend[0][0] not in "BL" or any(k == "S" for k, _v in pend):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            b = pend[0][1]
+            todo = [(b + 3 + i, k, v) for i, (k, v) in enumerate(pend[1:]) if (k, v) != ("R", b + 3 + i)]
+            if any(k == "R" and v in (b + 3, b + 4) for _d, k, v in todo) or b + 4 > 0xFF:
+                raise Refus(f"{name} à {at:#06x} : registres {pend}")
+            if todo:                                        # genre et compte rangés à la suite, le temps de l'appel
+                t.emit(0xF8C6, b + 3, 2)
+                for d, k, v in todo:
+                    t.emit(0x08 if k == "R" else 0x09, d, v)
+            t.emit(0xF8F1, b)
+            if todo:
+                t.emit(0xF8C7, b + 3, 2)
+            t.note("neufs", name)
         elif op in DROP_320:                                # phase 320 : sans effet au DC
             t.note("retirés", name)
         elif op in GC_TO_NEW:                               # phase 248 : opcode neuf du DC (ext/quest248)

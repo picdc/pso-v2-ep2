@@ -7,7 +7,7 @@ copies locales de newserv, jamais commitées ; faits seulement._
 ## 1. En bref
 
 - Neuf quêtes de plus se traduisent et se servent : q087, q203, q211, q229, q230, q232, q235, q236, q488.
-- Sept opcodes neufs, **F8EA à F8F0**. Coût : 1 344 octets d'extension, plus 16 pour un objet. Prochain libre : F8F1.
+- Huit opcodes neufs, **F8EA à F8F1**. Coût : 1 408 octets d'extension, plus 16 pour un objet. Prochain libre : F8F2.
 - Quatre opcodes n'ont rien coûté : le traducteur les écrit avec ceux du DC.
 - Les quêtes déjà traduites sont identiques à l'octet près (216 scripts comparés avant et après ; 36 quêtes servies par les outils de master et par ceux-ci : 121 fichiers identiques).
 - Trois quêtes restent dehors : q127 et q207 (PNJ à modèle absent, §6), q202 (son contenu est un jeu GBA).
@@ -26,6 +26,7 @@ copies locales de newserv, jamais commitées ; faits seulement._
 | F914 à F918 | palettex | action de quête sur le bouton X (§3) | q235 | **F8ED**, **F8EE**, et cinq mots du jeu | 420 |
 | F8EE | call_image_data | image du panneau de la ville | q211 | **F8EF** (§4) | 184 |
 | F940 | check_for_keyword | 1 si le joueur vient de dire ce mot | q203, q229, q232 | **F8F0** (§4) | 280, et 208 de données |
+| F8F3 | fparticle | particules : position flottante, drapeau 0x40 | q229, q232, q230, q236 | **F8F1** ; retiré jusqu'ici (« détail » de la phase 320), alors que c'est le sujet de q229 et q232 (391 emplois) | 64 |
 | F92B | prevent_item_select | grise une ligne de la liste d'objets | q207 | retiré : le script refuse lui-même un doublon, avec son message | 0 |
 
 « 4C arg_pusha » (q230, doc 590) n'est pas un opcode : ce sont les lettres « Let's go! » d'une réplique. Son étiquette passe par un registre,
@@ -59,6 +60,13 @@ la ville (8C22AFA8). L'image de q211 : 128 × 128, convertie en RGB565 VQ, 6 160
 dernier message envoyé (`chat_send_text`) et emploie la recherche du DC (8C206FF4), celle du capteur de message. Avant, F940 rendait toujours 0 :
 q229 et q232 y perdaient leurs feux d'artifice, q203 ses exercices. q216 garde son 0 : un seul mot secret, et sa traduction ne change pas.
 
+**Particules.** Les 512 fiches de `particleentry.dat` employées ici sont identiques au GC et au DC. Restent hors du DC les genres 0x215 et
+0x235, dans la table de zone du GC (un des feux d'artifice de q229 et q232, 10 émissions sur 94 et 297). Les quêtes déjà servies gardent F8F3 retiré : q222 (34), q494 (21), q237 (8), q239 (4), q219 (3).
+
+**Affiches.** Les 18 `TObjSinBoard` du Labo étaient retirés avec les objets inconnus ; gardés pour q211.
+
+**Voiles de couleur (F92D), toujours retirés** : q232 (37 : éclairs et nuit), q203, q230, q236, q229, q211. Perte visible d'ambiance, à trancher (§6).
+
 ## 5. Le joueur local en ligne
 
 Le traducteur fige `get_client_id` à 0, un reste du hors ligne. À plusieurs, les empilements de ce registre visent alors le joueur 0 : la console B
@@ -79,4 +87,5 @@ change leur traduction, donc l'image : décision de la coordination.
 | q207 « Pioneer Halloween » | trois pâtissières (PNJ 0xFD) dans la jungle, étages 7 et 9 : la zone 0x12 n'a pas de PNJ à modèle | a) porter un PNJ à modèle (environ 0,5 à 1 Ko, et la mémoire du modèle dans la jungle, à mesurer) ; b) PNJ invisible 0x33, déjà là : elles parlent, on ne les voit pas ; c) ne pas servir |
 | q127 « Sugoroku » | 25 PNJ qui prennent le modèle d'un ennemi de la Forêt (0x33) : 16 Rappies dont 2 rares, 3 Boomas, 1 Gigobooma, 3 loups, 2 autres | a) porter ce PNJ avec les modèles de la Forêt (environ 1 Ko) ; b) des Rappies partout (0x45, présent au DC) ; c) ne pas servir |
 | q202 | télécharge un jeu GBA | ne pas servir |
+| q232, q230… | voiles de couleur F92D | a) laisser retirés, comme dans les quêtes déjà servies ; b) porter F92D (coût à mesurer) |
 

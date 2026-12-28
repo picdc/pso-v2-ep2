@@ -88,6 +88,9 @@ void chat_send_check_sensors(char *text);                // 8C172FB4
 // @sym 8C206FF4 chat_find_keyword_in_text
 // @sym 8C172FB4 chat_send_check_sensors
 
+void *TParticleCtrl_spawn_counted_flags(void *pos, long kind, long delay, long limit, unsigned short flags);   // 8C0A809C
+// @sym 8C0A809C TParticleCtrl_spawn_counted_flags
+
 #define CHAT_FRAMES 120
 static char chat446[200];                                // la recherche recopie le texte dans 256 octets de pile
 static unsigned long chat446_frame;
@@ -99,6 +102,11 @@ static long *R(unsigned char r) { return &quest_registers[r]; }
 void ext446_op_sincos(unsigned char a, unsigned char b, unsigned short c) {
     long x = *R(b);
     *(float *)R(a) = c ? njCos(x) : njSin(x);
+}
+
+// r..r+2 : position (flottants), r+3 : genre, r+4 : nombre d'émissions (flottant) ; drapeau 0x40 comme au GC (801F0EE8)
+void ext446_op_fparticle(unsigned char r) {
+    TParticleCtrl_spawn_counted_flags(R(r), (short)*R((unsigned char)(r + 3)), 0, (long)*(float *)R((unsigned char)(r + 4)), 0x40);
 }
 
 void ext446_op_restore_tp(unsigned char j) {

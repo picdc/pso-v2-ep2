@@ -60,6 +60,16 @@ class Traducteur(unittest.TestCase):
         self.assertEqual(traduire(g, 485), bytes([0xE6, 250, 0xF8, 0xF0, 11]) + b"pop\0" + bytes([1]))
         self.assertEqual(traduire(g), bytes([0xE6, 250, 9, 11]) + L(0) + bytes([1]))
 
+    def test_particules(self):
+        """F8F3 -> F8F1 : registres à la suite tels quels, sinon rangés le temps de l'appel ; position gardée en flottant."""
+        f = lambda v: struct.pack("<f", v)                                  # noqa: E731
+        g = GC().label(0).raw(0xF9, 4, 100, *f(-598.5), 0x4A, 100, 0x48, 103, 0x48, 104, 0xF8, 0xF3, 1)
+        v = struct.unpack("<I", struct.pack("<f", -598.5))[0]
+        self.assertEqual(traduire(g, 485), bytes([9, 100]) + L(v) + bytes([0xF8, 0xF1, 100, 1]))
+        g = GC().label(0).raw(0x4A, 60, 0x4A, 15, 0x48, 90, 0xF8, 0xF3, 1)
+        self.assertEqual(traduire(g, 486), bytes([0xF8, 0xC6, 63]) + L(2) + bytes([9, 63]) + L(15) + bytes([8, 64, 90, 0xF8, 0xF1, 60, 0xF8, 0xC7, 63]) + L(2) + bytes([1]))
+        self.assertEqual(traduire(g), bytes([1]))                           # autre quête : retiré, comme avant
+
     def test_joueur_local(self):
         """En ligne, le numéro du joueur local reste dans son registre (F8D8) ; une autre quête garde le 0 du hors ligne."""
         Q = q()
@@ -78,8 +88,8 @@ class Traducteur(unittest.TestCase):
 
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest446/ext.json").read_text())["hooks"]}
-        self.assertEqual(len(hooks), 20)
-        for op in range(0xF8EA, 0xF8F1):
+        self.assertEqual(len(hooks), 22)
+        for op in range(0xF8EA, 0xF8F2):
             _n, _f, han, dec = q().NEW_OPS[op]
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))

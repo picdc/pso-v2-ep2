@@ -92,6 +92,14 @@ def terminal(k, t, e):
     raise Panne("pas de terminal commun")
 
 
+def proteger(ps):
+    """Ceux qui attendent ne sont soignés par personne ; en Ultimate, un Hildelt tue en quelques coups (doc 610)."""
+    for p in ps:
+        j = enligne.moi(p)
+        p.lua(f"""local m = flycast.memory
+          m.write16({j + U.PV_MAX}, 30000) m.write16({j + D.PV}, 30000) m.write16({j + D.EDK}, 100) m.write16({j + D.EDK_BONUS}, 100)""")
+
+
 def jouer(o):
     c, classes, r = o.coeurs.split(","), o.classes.split(","), dict(quete=o.quete, etage=o.etage, nb=o.nb)
     m = importlib.import_module(BANCS[o.boss]) if o.boss else None
@@ -137,6 +145,7 @@ def jouer(o):
                 list(t.map(lambda p: arriver(p, o.etage), k.ps))
                 T.SANS_VAGUE.update(T.sans_vague(a, o.etage))
                 points = T.arrets(a)
+                proteger(k.ps)
                 k.vider(t, points, 0.3)
             k.releves("après le combat")
             dire("accord après le combat", k.accord("après le combat"))
@@ -161,6 +170,7 @@ def jouer(o):
                     qui = k.ps[x % len(k.ps)]              # A d'abord, puis B
                     reste, n = [p for p in k.ps if p is not qui], k.noms[qui]
                     avant = vaincus(qui, o.etage)
+                    proteger(reste)
                     X.utiliser(qui, lab, f"coupe{x}", lambda m: 3 if m == 0 else 1)
                     for p in k.ps:
                         p.photo(f"depart-{n}")
@@ -170,19 +180,31 @@ def jouer(o):
                         if T7.libre(qui) >= 5:
                             break
                     qui.photo("labo")
+                    proteger(reste)
                     dire(f"{n} au Labo, en quête, libre", qui.r32(EN_QUETE) and T7.libre(qui) >= 5)
                     dire(f"les autres restent à l'étage quand {n} part", all(p.r32(enligne.ETAGE) == o.etage and p.r32(EN_QUETE) and X.marche(p) >= 5 for p in reste))
                     if points:
                         k.ps = reste
                         k.vider(t, points, 0.3 + 0.2 * (x + 1))
+                        for p in reste:                    # étage vidé : « All target area enemies destroyed… » attend un appui (doc 610)
+                            p.bouton("A", apres=60)
+                            p.bouton("A", apres=60)
                         k.ps = [p for p in k.noms if p in (qui, *reste)]
+                    proteger(reste)
                     arriver(qui, o.etage)
+                    proteger([qui])
                     D.aller_sur(qui, *struct.unpack("<3f", reste[0].lire(enligne.moi(reste[0]) + D.POS, 12)), 200)
                     dire(f"accord au retour de {n}", k.accord(f"{n} revenu"))
                     apres = vaincus(qui, o.etage)
                     dire(f"{n} : monstres vaincus gardés, et ceux des autres reçus {avant} -> {apres}", apres[0] >= avant[0] and apres == vaincus(reste[0], o.etage))
-                    dire(f"{n} : le terminal répond encore", X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0])
+                    for y in range(3):                     # un appui peut se perdre : le joueur arrive d'à côté d'un combat
+                        vu = X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0]
+                        if vu:
+                            break
+                        print("    ", n, ": pas de réponse au passage", y + 1, flush=True)
+                    dire(f"{n} : le terminal répond encore", vu)
                 # B part alors que le premier joueur n'est plus à l'étage : l'effet de départ vise celui-ci, en dur dans le script
+                proteger(k.ps)
                 X.utiliser(a, lab, "seul-a", lambda m: 3 if m == 0 else 1)
                 enligne.attendre(a, lambda: a.r32(enligne.ETAGE) == 0 and enligne.moi(a), "A au Labo", 30)
                 X.utiliser(b, lab, "seul-b", lambda m: 3 if m == 0 else 1)

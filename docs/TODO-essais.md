@@ -1250,3 +1250,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : q180 « 2-1 Infernal Cavern » finie à un joueur.
 - [ ] **Console** : q180 à un joueur jusqu'au guichet ; mésètas reçus.
+- [x] Agent, Flycast : q504 « To the Deepest Blue -MA4 Venue- » et q501 « Maximum Attack E: VR » finies à un joueur (phase 469).
+- [ ] **Console** : q501 à un joueur, combats de Barba Ray et du Gol Dragon ; q504, PNJ des Fonds marins visibles et qui parlent.

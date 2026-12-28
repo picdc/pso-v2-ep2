@@ -46,7 +46,11 @@ LIST.update(LOT5)
 # Phase 457 (doc 604) : PNJ du Labo sans équivalent -> PNJ du DC (type GC, salle) -> type DC ; tables seules, comme Paganini (quest416).
 # Silhouettes : le rôle vient du script (talk, étiquette). 0x25 TObjNpcARM00 et 0x19 soldat existent au DC ; 0xF7 Nol -> 0x01 (comme
 # quest323), 0xF8 Elly -> 0x07 (comme zone216), 0xF5 Paganini -> 0x0D (comme quest416), 0xF6 -> 0x19.
-NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07}
+NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07,
+            # phase 469 (doc 616, q504) : PNJ de la ville du DC (0x19 TObjNpcSoldierBase, 0x26 TObjNpcARW00, 0x28 TObjNpcNFM00), gardés
+            (0x26, 30): 0x26, (0x19, 40): 0x19, (0x26, 80): 0x26, (0x28, 80): 0x28}
+# Phase 469 (q504) : 0x33 TObjNpcEnemy aux Fonds marins, déjà dans la table de la zone 0x12 (phase 280, npc280)
+SEABED_LIVE = {0x33: "TObjNpcEnemy"}
 LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
 LIST.update(LOT6)
 # Phase 446 (doc 612) : opcodes F8EB à F8F2 ; règles des quêtes dans tools/dc/quest446.py.
@@ -61,6 +65,9 @@ LIST.update(LOT446)
 # fichier -dc d'origine dans newserv : la V2.5 les a déjà en ligne (doc 590, verdict A). Elles ne sont pas servies en double.
 LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (180, 181, 182, 183, 184, 185, 186, 188)}
 LIST.update(LOT7)
+# Phase 469 (doc 616) : q504 (PNJ de la ville, PNJ 0x33 aux Fonds marins) ; q501 (arrivées de boss et étage 15, quest446).
+LOT8 = {504: ("events", SOURCE_GC2), 501: ("vr", SOURCE_GC2)}
+LIST.update(LOT8)
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
@@ -97,6 +104,8 @@ def configure_npcs():
     z216 = sys.modules.get("zone216") or _load("zone216")
     for k, v in NPCS_457.items():
         z216.NPC_TYPES.setdefault(k, v)
+    z199 = sys.modules.get("zone199") or _load("zone199")
+    z199.QUEST_LIVE.update(SEABED_LIVE)
 
 
 def served_dir(n):

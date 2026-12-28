@@ -96,13 +96,18 @@ def fog(x):
     zone169.fog_rule(x)
 
 
+# Phase 469 (doc 616) : gardés en plus dans les quêtes servies seulement (quest452.configure_npcs) ; vide pour l'image.
+QUEST_LIVE = {}
+
+
 def live_only(e):
     """Placements des ennemis : les familles pas encore portées sont retirées."""
+    live = {**LIVE, **QUEST_LIVE}
     recs = [e[i:i + 0x48] for i in range(0, len(e) - 0x47, 0x48)]
     types = {struct.unpack_from("<H", x)[0] for x in recs}
-    if types - set(LIVE) - set(LATER):
-        raise SystemExit(f"Fonds marins : ennemis inattendus {sorted(map(hex, types - set(LIVE) - set(LATER)))}")
-    return b"".join(x for x in recs if struct.unpack_from("<H", x)[0] in LIVE)
+    if types - set(live) - set(LATER):
+        raise SystemExit(f"Fonds marins : ennemis inattendus {sorted(map(hex, types - set(live) - set(LATER)))}")
+    return b"".join(x for x in recs if struct.unpack_from("<H", x)[0] in live)
 
 
 def zone_set(base):

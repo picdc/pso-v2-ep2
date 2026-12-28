@@ -2338,3 +2338,11 @@ Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changemen
 - Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
 - Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
 - Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).
+## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
+
+Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
+- Le DC a déjà la sortie : 8C2087E0 `sub6x73_handler` (fondu, puis `is_in_quest = 0` et rechargement), comme le guichet.
+- Voie recommandée : un opcode neuf qui pointe sur ce gestionnaire, avec le décodeur sans argument 8C16C6F0. Deux mots de table,
+  0 octet d'extension. Autre voie, sans rien au jeu : `qexit` → F85C (dialogue du guichet).
+- 13 quêtes servies ont `qexit`, dont 9 où c'est la vraie fin ou un refus.
+- q141 : par le côté, à 26 ou 40 et derrière, la guichetière n'est jamais visée (phase 1). La distance n'est pas en cause.

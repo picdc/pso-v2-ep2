@@ -50,8 +50,8 @@ class Dossier(unittest.TestCase):
 class Quetes(unittest.TestCase):
     def test_lot7(self):
         q = tool("quest452")
-        self.assertEqual({n: q.LIST[n] for n in q.LOT7}, {n: ("events", q.SOURCE_GC2) for n in (497, 498, 499, 500)})
-        self.assertFalse(set(q.LOT7) & q.JOINABLE)                          # pas joignables au GC
+        self.assertEqual({n: q.LIST[n] for n in q.LOT381}, {n: ("events", q.SOURCE_GC2) for n in (497, 498, 499, 500)})
+        self.assertFalse(set(q.LOT381) & q.JOINABLE)                          # pas joignables au GC
         self.assertEqual(q.NPCS_381, {(0xFE, 42): 0x1D, (0xF2, 30): 0x01})
 
     def test_objet_12(self):

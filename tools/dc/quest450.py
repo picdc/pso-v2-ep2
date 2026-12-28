@@ -259,11 +259,13 @@ class Ep2:
         for kind, floor, data in dat_blocks(dat):
             if kind in (1, 2, 3):
                 blocks[(kind, floor)] = data
-        with q320.patched():
+        q446 = _load("quest446")                          # phase 446 : règles propres à une quête (arènes, Tour, objets)
+        blocks = q446.floors_of(name, blocks)
+        with q320.patched(), q446.adapted(name, q320):
             t, floors = z217.script(n, q, fmts, say)
         kept = {f: v for f, v in floors.items() if not f or (1, f) in blocks}
         blocks = q320.with_starts(n, blocks, kept, self.S, say)
-        with q320.patched():
+        with q320.patched(), q446.adapted(name, q320):
             d = z217.quest_dat(n, blocks, kept, self.mapdir, t.labels, say)
         return q, t, d
 

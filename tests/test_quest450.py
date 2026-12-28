@@ -51,9 +51,10 @@ class Opcodes(unittest.TestCase):
     def test_classement(self):
         """Hors du traducteur ; absents du DC : F9xx toujours, F8xx si la table de l'image n'a pas l'entrée."""
         fmts = {0x09: ("BL", 0), 0x110: ("L", 0)}
-        hors, absent = k().classify(k().opcodes(self.TEXT), fmts)
-        self.assertEqual(hors, ["F810 ba_initial_floor", "F8EE call_image_data", "F946 sin"])
-        self.assertEqual(absent, ["F8EE call_image_data", "F946 sin"])
+        ops = {**k().opcodes(self.TEXT), 0xF8C0: "gba", 0xF93C: "wrap_item_with_color"}      # phase 446 : F8EE et F946 sont traduits
+        hors, absent = k().classify(ops, fmts)
+        self.assertEqual(hors, ["F810 ba_initial_floor", "F8C0 gba", "F93C wrap_item_with_color"])
+        self.assertEqual(absent, ["F8C0 gba", "F93C wrap_item_with_color"])
 
 
 class Zones(unittest.TestCase):

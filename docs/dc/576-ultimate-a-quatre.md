@@ -95,10 +95,10 @@ de 1 013 et aucune mort subite n'est apparue. Deux coups dans la même image l'e
 - **Réaction** (bit 0x100) : le dernier coup sur un Recon déjà mort des deux côtés peut laisser ce bit sur une seule console, à dégâts égaux. Sans effet.
 - Avis : ne pas corriger ces deux points.
 - **Coups croisés** : doc 603, laissés tels quels. Un cas de plus : un arrivant copie l'état du chef. Si le chef a l'avant-dernier total, deux consoles
-  l'ont, et la règle de `quatre370.py` n'en attend qu'une. `quatre444.croises_arrivant` l'accepte seulement si l'arrivant a le total exact du chef et n'a
+  l'ont, et la règle de `quatre370.py` n'en attend qu'une. `quatre370.sans_croises` (phase 446) l'accepte seulement si l'arrivant a le total exact du chef et n'a
   jamais frappé ce monstre. Le coup suivant répare.
 - **Coups croisés, drapeaux compris** : le 6x0A porte aussi les drapeaux du monstre (+8). Croisé, il laisse le total et les drapeaux de l'autre coup : vu à
-  l'étage 7 (1 902, 0x20900200) contre (1 894, 0x20B00200). `quatre444.memes_drapeaux` l'accepte si chaque côté a exactement un des deux derniers paquets.
+  l'étage 7 (1 902, 0x20900200) contre (1 894, 0x20B00200). `quatre370.memes_drapeaux` l'accepte si chaque côté a exactement un des deux derniers paquets.
 - **Olga Flow, arrivée après sa mort** : D a vu une forme 1 neuve, à l'état 0, qui ne démarre pas (un essai sur i443, consoles déconnectées ensuite).
 - **Objet d'Olga Flow** : absent une fois sur 21. Normal : le taux le plus haut est de 87,5 %, comme au GC.
 

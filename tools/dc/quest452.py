@@ -49,9 +49,20 @@ LIST.update(LOT5)
 NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07}
 LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
 LIST.update(LOT6)
-# Phase 381 (doc 608) : « Maximum Attack 4th Stage », Fonds marins bas en variante 29 (map_seabed02_02).
-LOT7 = {n: ("events", SOURCE_GC2) for n in (497, 498, 499, 500)}
+# Phase 446 (doc 612) : opcodes F8EB à F8F2 ; règles des quêtes dans tools/dc/quest446.py.
+LOT446 = {87: ("retrieval", SOURCE_GC2), 203: ("vr", SOURCE_GC2), 211: ("events", SOURCE_GC2), 229: ("events", SOURCE_GC2),
+          230: ("vr", SOURCE_GC2), 232: ("events", SOURCE_GC2), 235: ("extermination", SOURCE_GC2), 236: ("extermination", SOURCE_GC2),
+          488: ("shops", SOURCE_GC2)}
+LIST.update(LOT446)
+# Phase 467 (doc 611) : quêtes du Gouvernement de l'épisode 1 sans fichier DC d'origine, rendues traduisibles par TOLERATED (classes),
+# get_player_room en registre (quest216.REG_ALWAYS) et set_qt_success vers une étiquette absente (q185). q180 reste bloquée.
+# Les autres de la liste du doc 596 §5 (q059 à q061, q101 à q104, q108 à q111, q119, q144 à q146, q151 à q153, q165, q238) ont un
+# fichier -dc d'origine dans newserv : la V2.5 les a déjà en ligne (doc 590, verdict A). Elles ne sont pas servies en double.
+LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (181, 182, 183, 184, 185, 186, 188)}
 LIST.update(LOT7)
+# Phase 381 (doc 608) : « Maximum Attack 4th Stage », Fonds marins bas en variante 29 (map_seabed02_02).
+LOT381 = {n: ("events", SOURCE_GC2) for n in (497, 498, 499, 500)}
+LIST.update(LOT381)
 # 0xFE guichetier -> 0x1D, comme au Labo (zone194) ; 0xF2 (bm_n_michel_t_body, modèle du GC seul) -> 0x01, déjà en salle 30.
 NPCS_381 = {(0xFE, 42): 0x1D, (0xF2, 30): 0x01}
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
@@ -288,11 +299,20 @@ def from_image(n, iso, quests=None, fmts=None):
             f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}
 
 
+# Phase 467 (doc 611) : classes absentes du DC qu'on laisse dans le .dat. Le DC saute une classe absente de la table de sa zone
+# (object_create_table_find / enemy_create_table_find rendent -1, rien n'est créé), comme le GC.
+# - 0x57 TObjTradeCollision à la ville (genre 1, zone 0) : zone d'échange du GC, fonction absente de la Ver.2 ;
+# - 0xA2 et 0xA3, Dark Gunner et son centre, aux Ruines 1 (genre 2, zone 8) : absents de cette zone au GC aussi (zones 9 et 10).
+TOLERATED = {(1, 0, 0x57), (2, 8, 0xA2), (2, 8, 0xA3)}
+
+
 def gc_classes(dat, des, rom):
-    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes)."""
+    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes),
+    sans celles de TOLERATED (genre, zone, type)."""
     q450 = _load("quest450")
     blocks = q450.dat_blocks(dat)
-    return q450.missing_classes(blocks, rom, {f: z for f, (z, _v) in des.items()})
+    area = {f: z for f, (z, _v) in des.items()}
+    return {(k, f, t) for k, f, t in q450.missing_classes(blocks, rom, area) if (k, area.get(f, f), t) not in TOLERATED}
 
 
 def from_gc(n, quests, rom, fmts):

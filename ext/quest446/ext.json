@@ -1,0 +1,131 @@
+{
+ "name": "quest446",
+ "comment": "Phase 446 (docs/dc/577) : opcodes neufs F8EA à F8EF (sin, cos, PT, mésètas, bouton X de la palette, image du panneau) pour les quêtes GC en ligne.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest446.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C324518",
+   "expect": "00000000",
+   "value": "8C16CA24",
+   "comment": "opcode F8EA : décodeur B B W"
+  },
+  {
+   "kind": "word",
+   "at": "8C32451C",
+   "expect": "00000000",
+   "target": "ext446_op_sincos",
+   "comment": "opcode F8EA : sin (0) et cos (1)"
+  },
+  {
+   "kind": "word",
+   "at": "8C324520",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8EB : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324524",
+   "expect": "00000000",
+   "target": "ext446_op_restore_tp",
+   "comment": "opcode F8EB : restore_tp"
+  },
+  {
+   "kind": "word",
+   "at": "8C324528",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8EC : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C32452C",
+   "expect": "00000000",
+   "target": "ext446_op_meseta",
+   "comment": "opcode F8EC : get_slot_meseta"
+  },
+  {
+   "kind": "word",
+   "at": "8C324530",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8ED : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C324534",
+   "expect": "00000000",
+   "target": "ext446_op_xcall",
+   "comment": "opcode F8ED : set_palettex_callback"
+  },
+  {
+   "kind": "word",
+   "at": "8C324538",
+   "expect": "00000000",
+   "value": "8C16C770",
+   "comment": "opcode F8EE : décodeur B L"
+  },
+  {
+   "kind": "word",
+   "at": "8C32453C",
+   "expect": "00000000",
+   "target": "ext446_op_xset",
+   "comment": "opcode F8EE : palettex : bits"
+  },
+  {
+   "kind": "word",
+   "at": "8C324540",
+   "expect": "00000000",
+   "value": "8C16C810",
+   "comment": "opcode F8EF : décodeur L L"
+  },
+  {
+   "kind": "word",
+   "at": "8C324544",
+   "expect": "00000000",
+   "target": "ext446_op_image",
+   "comment": "opcode F8EF : call_image_data"
+  },
+  {
+   "kind": "word",
+   "at": "8C028C80",
+   "expect": "8C028860",
+   "target": "ext446_execute",
+   "comment": "player_handle_palette_buttons : action d'un emplacement (bouton X de la quête)"
+  },
+  {
+   "kind": "word",
+   "at": "8C103CF0",
+   "expect": "8C0261F8",
+   "target": "ext446_lit",
+   "comment": "TWindowActionPalette_update_slot : icône claire ou grise"
+  },
+  {
+   "kind": "word",
+   "at": "8C103AEC",
+   "expect": "8C103C3C",
+   "target": "ext446_icon",
+   "comment": "TWindowActionPalette_run_task : icône du bouton X"
+  },
+  {
+   "kind": "word",
+   "at": "8C1EB390",
+   "expect": "8C025FE8",
+   "target": "ext446_type",
+   "comment": "player_get_pressed_special_attack_slot : X pris par la quête"
+  },
+  {
+   "kind": "word",
+   "at": "8C1EBD94",
+   "expect": "8C025FE8",
+   "target": "ext446_type",
+   "comment": "player_phase_attack2_handle_input : X pris par la quête"
+  }
+ ]
+}

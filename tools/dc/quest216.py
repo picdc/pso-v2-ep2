@@ -134,6 +134,19 @@ GC_OPS.update({
     0xEC: _op("update_switch_flag", "B"), 0xF855: _op("set_ult_map"), 0xF856: _op("unset_ult_map"),
     0xF873: _op("dark_falz_is_dead", "B", writes=[(0, 1)]), 0xF8EF: _op("nop_f8ef"),
 })
+# Phase 446 (doc 577) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
+OPS_446 = {
+    0x26: _op("mod", "BB", writes=[(0, 1)]), 0xB5: _op("item_delete", "BB"),
+    0xF838: _op("shrink", "B"), 0xF839: _op("unshrink", "B"),
+    0xF8CB: _op("clear_slot_invincible", "B"), 0xF8E4: _op("restore_tp", "B"), 0xF90F: _op("fdivi", "BF", writes=[(0, 1)]),
+    0xF8EE: _op("call_image_data", pushed="LW"),
+    0xF914: _op("set_palettex_callback", pushed="LW"), 0xF915: _op("activate_palettex", pushed="L"),
+    0xF916: _op("enable_palettex", pushed="L"), 0xF917: _op("restore_palettex", pushed="L"), 0xF918: _op("disable_palettex", pushed="L"),
+    0xF91F: _op("get_slot_meseta", "B", writes=[(0, 2)]), 0xF92B: _op("prevent_item_select", "B"),
+    0xF93D: _op("get_lang_setting", pushed="B", writes=[("p0", 1)]),
+    0xF946: _op("sin", pushed="BL", writes=[("p0", 1)]), 0xF947: _op("cos", pushed="BL", writes=[("p0", 1)]),
+}
+GC_OPS.update(OPS_446)
 PUSH = {0x48: "R", 0x49: "L", 0x4A: "B", 0x4B: "W", 0x4E: "S"}
 
 # Opcodes neufs du DC (ext/zone216) : opcode -> (nom, format DC, gestionnaire de l'extension, décodeur de l'image)
@@ -248,9 +261,17 @@ NEW_OPS.update({
     0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704), 0xF8E9: ("item_open", "B", "ext417_op_open", 0x8C16C704)})
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
+# Phase 446 (doc 577) : ext/quest446, F8EA à F8EE. F8EE : bits du bouton X, 0x10 = effacer.
+NEW_OPS.update({
+    0xF8EA: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
+    0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
+    0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810)})
+GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
+XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
+NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon
 # Phase 456 (doc 596) : (fichier newserv, numéro de l'en-tête) -> clé des tables. q210 et q219 portent le numéro 459 de q204 : sans
 # clé, les retouches de q204 s'y appliquaient. q219 est une autre boutique de Gallon (quest417 lui donne ses règles), q210 un événement.
-FILE_KEYS = {("q210", Q204): "q210", ("q219", Q204): "q219"}
+FILE_KEYS = {("q210", Q204): "q210", ("q219", Q204): "q219", ("q203", Q204): "q203"}
 # Retouches du script GC avant traduction : numéro -> fonction(instructions) -> instructions (tools/dc/quest417.py)
 RETOUCHES = {}
 STATUS_323 = {0xF8CC: 0, 0xF8CD: 1, 0xF8CE: 2, 0xF8CF: 3, 0xF8D0: 4, 0xF8D1: 5, 0xF8D4: 8, 0xF8D5: 9}   # rang k de F8DD
@@ -376,7 +397,7 @@ GC_AREAS = {(0x12, 0): (0x00, 1),                                     # Labo : v
             # phase 339 : Fonds marins haut, carte _02 (q224), variante 28 (doc 499)
             (0x1C, 2): (0x12, 28),
             # phase 322 : la Tour (q494), variante 17 (phase 184 ; les cinq cartes du GC sont identiques)
-            (0x23, 0): (0x12, 17),
+            (0x23, 0): (0x12, 17), (0x23, 1): (0x12, 17),      # phase 446 : q236 a deux étages de Tour
             # phase 456 (doc 596) : épisode 1, même zone et même variante au DC (cartes des deux jeux identiques, doc 590 §3)
             **{(z, v): (z, v) for z in range(0x12) for v in range(8)}}
 # Étages du GC renumérotés au DC (phase 217) : l'étage 15 du DC est le salon (on n'y attaque pas) ; le Gol Dragon y est à 0x10
@@ -487,6 +508,23 @@ def decode(q):
     for a in sorted(tables & {x for x, _o, _y in out}):
         out = [x for x in out if not a <= x[0] < ends[a]]
         q.data[a] = bytes(q.code[a:ends[a]])
+    # Phase 446 (q211) : image de call_image_data (F8EE), étiquette empilée en dernier : GVR du GC compressé -> PVR du DC.
+    pend, q.images = [], {}
+    for _at, op, args in out:
+        if op == 0xF8EE and len(pend) == 2 and pend[1][0] in (0x49, 0x4A, 0x4B) and pend[1][1] < len(q.labels):
+            q.images[q.labels[pend[1][1]]] = b""
+        pend = pend + [(op, args[0])] if op in PUSH else []
+    for a in q.images:
+        out = [x for x in out if not a <= x[0] < ends[a]]
+        q.data[a] = q.images[a] = board_image(bytes(q.code[a:ends[a]]))
+        tables.add(a)
+    # Phase 446 (q230) : répliques de PNJ dont le numéro d'étiquette passe par un registre (va_call) : un bloc fait de caractères
+    # affichables puis de zéros est un texte, même décodé par hasard (« No, … » : 4E empile une chaîne). Du code finit par 01 ou un saut.
+    for a in sorted({x for x, _o, _y in out} & set(ends)):
+        b = bytes(q.code[a:ends[a]])
+        if b[:4].isascii() and b.find(0) >= 4 and data_kind(b) == "texte":
+            out = [x for x in out if not a <= x[0] < ends[a]]
+            q.data[a] = b
     # Phase 456 (q234) : dernier bloc du script, de forme flottante, sous une étiquette qu'aucun argument ne nomme (ni saut, ni
     # empilement, ni leti) : jamais exécuté, recopié tel quel.
     said = set()                                         # étiquettes possibles : arguments W, listes, valeurs empilées ou posées (L)
@@ -504,6 +542,13 @@ def decode(q):
     if bad:
         raise Refus(f"étiquettes hors d'une instruction : {bad[:8]}")
     return out
+
+
+def board_image(b):
+    """Phase 446 : image GVR (PRS) du panneau de la ville (TObjSinBoard, objet 0x1A) -> PVR carré en VQ, comme les textures du DC."""
+    sys.path.insert(0, str(EP2 / "tools"))
+    from convert import gvm2pvm, prs                      # noqa: E402
+    return gvm2pvm.convert_gvr(prs.decompress(b), mips="never")[0]
 
 
 def small_floats(b):
@@ -773,12 +818,17 @@ def free_regs(ins, n):
 def float_registers(ins):
     """Registres lus ou écrits par un opcode flottant (F902, F908, F909, F90B) : un fleti y garde les bits du flottant."""
     out, pend = set(), []
+    fleti = {args[0] for _at, op, args in ins if op == 0xF904}
     for _at, op, args in ins:
         if op in PUSH:
             pend.append(args[0])
             continue
         if op == 0xF8DB and len(pend) == 6:                 # phase 305 : trajet ; vitesse, temps, point écrit
             out |= {pend[1], pend[2]} | {(pend[4] + k) & 0xFF for k in range(3)}
+        if op in (0xF946, 0xF947) and pend:                 # phase 446 : sinus et cosinus écrits
+            out.add(pend[0])
+        if op == 0xF8D7 and len(pend) == 2 and {(pend[1] + k) & 0xFF for k in range(3)} <= fleti:   # phase 446 (q127) : œil
+            out |= {(pend[1] + k) & 0xFF for k in range(3)}
         pend = []
         if op == 0xF902:
             out.add(args[1])
@@ -788,7 +838,7 @@ def float_registers(ins):
             out.add(args[0])
         elif op in (0xF90A, 0xF90C, 0xF90E):                # phase 320 : fsub, fmul, fdiv
             out.update(args[:2])
-        elif op == 0xF90D:                                  # phase 323 : fmuli
+        elif op in (0xF90D, 0xF90F):                        # phase 323 : fmuli ; phase 446 : fdivi
             out.add(args[0])
     return out
 
@@ -983,6 +1033,50 @@ def translate(q, dc_formats, end_flag=None):
                 t.emit(GC_TO_NEW[op], args[0], struct.unpack("<I", struct.pack("<f", args[1]))[0])
             else:
                 t.emit(GC_TO_NEW[op], *args)
+            t.note("neufs", name)
+        elif op == 0x26:                                    # phase 446 : reste signé, a - (a / b) x b (div du DC : signée)
+            r = ltmp()
+            t.emit(0x08, r, args[0])
+            t.emit(0x1E, r, args[1])
+            t.emit(0x1C, r, args[1])
+            t.emit(0x1A, args[0], r)
+            t.note("remplacés", "mod -> div, mul, sub")
+        elif op == 0xF90F:                                  # phase 446 : fdivi -> fdiv par un registre libre
+            t.emit(0x09, ltmp(), struct.unpack("<I", struct.pack("<f", args[1]))[0])
+            t.emit(0xF8CB, args[0], ltmp())
+            t.note("neufs", name)
+        elif op == 0xF8CB:                                  # phase 446 : minuteur à 0 = F8D1 avec 0
+            t.emit(0x09, ltmp(), 0)
+            t.emit(0xF8D1, args[0], ltmp())
+            t.note("neufs", name)
+        elif op == 0xF93D:                                  # phase 446 : langue = celle du fichier, que newserv choisit pour le client
+            if pend[0][0] not in "BL":
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            t.emit(0x09, pend[0][1], q.lang)
+            t.note("remplacés", name)
+        elif op in (0xF946, 0xF947):                        # phase 446 : angle dans un registre ou une valeur
+            if len(pend) != 2 or pend[0][0] not in "BL" or pend[1][0] == "S":
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            src = pend[1][1]
+            if pend[1][0] != "R":
+                t.emit(0x09, ltmp(), src)
+                src = ltmp()
+            t.emit(0xF8EA, pend[0][1], src, op - 0xF946)
+            t.note("neufs", name)
+        elif op == 0xF8EE:                                  # phase 446 : image du panneau de la ville
+            if len(pend) != 2 or any(k in "RS" for k, _v in pend):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            t.emit(0xF8EF, len(q.images[q.labels[pend[1][1]]]), pend[1][1])
+            t.note("neufs", name)
+        elif op == 0xF914 or op in XBTN:                    # phase 446 : bouton X de la palette ; joueur dans un registre
+            if len(pend) != 1 + (op == 0xF914) or pend[0][0] != "R" or pend[-1][0] not in ("RWL" if op == 0xF914 else "R"):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            if op == 0xF914:
+                if pend[1][0] == "R" or pend[1][1] >= len(q.labels) or q.labels[pend[1][1]] == 0xFFFFFFFF:
+                    raise Refus(f"{name} à {at:#06x} : étiquette {pend[1]}")
+                t.emit(0xF8ED, pend[0][1], pend[1][1])
+            else:
+                t.emit(0xF8EE, pend[0][1], XBTN[op])
             t.note("neufs", name)
         elif op == 0xF903:                                  # même gestionnaire GC que let
             t.emit(0x08, *args)

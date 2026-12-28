@@ -12,6 +12,7 @@ import contextlib
 import json
 import math
 import pathlib
+import re
 import struct
 import sys
 import tempfile
@@ -95,7 +96,40 @@ def vues_ta(p, x, y, z, rang):
     return r
 
 
-def sans_croises(ecarts, releves, journal_serveur):
+def coups_serveur(f):
+    """{identifiant: [(total, drapeaux)]} des 6x0A reçus par le serveur, dans l'ordre. Le 6x0A porte aussi les drapeaux du monstre (+8)."""
+    vus = {}
+    for t in re.split(r"(?m)^(?=[A-Z] \d+ 20)", pathlib.Path(f).read_text(errors="replace")):
+        if not re.match(r".*\[Commands\] Received from C-\d+.*command=(?:60|62|6C|6D|C9|CB) ", t):
+            continue
+        b = b"".join(bytes.fromhex(x.replace(" ", "")) for x in re.findall(r"(?m)^[0-9A-F]{4,8} \| ((?:[0-9A-F]{2} ){1,16})", t))
+        i = 4
+        while i + 4 <= len(b) and b[i + 1]:
+            if b[i] == 0x0A and i + 12 <= len(b):
+                e, _n, d, dr = struct.unpack_from("<HHHI", b, i + 2)
+                vus.setdefault(e, []).append((d, dr))
+            i += 4 * b[i + 1]
+    return vus
+
+
+def memes_drapeaux(ecarts, journal_serveur):
+    """Coups croisés dont les drapeaux diffèrent aussi : si chaque côté a exactement le total et les drapeaux d'un des deux derniers 6x0A, seul
+    le total reste à juger par la règle de quatre370."""
+    lire, vus = lambda x: isinstance(x, tuple) and x[2]["degats"] != x[3]["degats"] and x[2]["drapeaux"] != x[3]["drapeaux"], None
+    r = {}
+    for paire, e in ecarts.items():
+        l = []
+        for x in e.get("ennemis", []):
+            if lire(x):
+                vus = coups_serveur(journal_serveur) if vus is None else vus
+                if {(y["degats"], y["drapeaux"]) for y in x[2:4]} == set(vus.get(0x1000 + x[0], [])[-2:]):
+                    x = (*x[:3], {**x[3], "drapeaux": x[2]["drapeaux"]}, *x[4:])
+            l.append(x)
+        r[paire] = {**e, "ennemis": l} if "ennemis" in e else e
+    return r
+
+
+def croises_simples(ecarts, releves, journal_serveur):
     """Ôte les coups croisés (doc 603) : même monstre, seuls les dégâts et les PV diffèrent, et les derniers 6x0A du serveur donnent
     exactement ces totaux. Rend les écarts qui restent et {identifiant: totaux} de ceux ôtés."""
     idx = {x[0] for e in ecarts.values() for x in e.get("ennemis", []) if isinstance(x, tuple) and {**x[2], "degats": 0} == {**x[3], "degats": 0}}
@@ -115,6 +149,22 @@ def sans_croises(ecarts, releves, journal_serveur):
         if e:
             reste[paire] = e
     return reste, vus
+
+
+def sans_croises(ecarts, releves, journal_serveur):
+    """croises_simples, avec deux cas de plus (phases 444 et 446, doc 576 §5) : drapeaux croisés avec le total (memes_drapeaux), et arrivant (le
+    dernier de la liste) qui a copié l'état du chef, dont le total est l'avant-dernier. Pour lui : même règle sans l'arrivant, s'il a le total
+    du chef et n'a encore jamais frappé ce monstre."""
+    reste, vus = croises_simples(memes_drapeaux(ecarts, journal_serveur) if ecarts else ecarts, releves, journal_serveur)
+    if not reste or len(releves) < 3:
+        return reste, vus
+    r2, v2 = croises_simples(reste, releves[:-1], journal_serveur)
+    env = {(c, e) for c, e, _d in croises463.messages(journal_serveur, 0)[0]} if v2 else set()
+    for i in v2:
+        n = int(i, 16)
+        if releves[-1]["ennemis"][n - 0x1000]["degats"] != releves[0]["ennemis"][n - 0x1000]["degats"] or (len(releves), n) in env:
+            return reste, vus
+    return r2, {**vus, **{i: [*x, "copié du chef"] for i, x in v2.items()}}
 
 
 class Banc:

@@ -1253,3 +1253,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [ ] **Console, q497 à q500** (phase 381) : départ au terminal, chrono, Fonds marins bas `_02`, terminal de la fin, tickets.
 - [ ] **Console, q502 et q494** : Gibbles, Mericarol et Gi Gue à la CCA (étage 5) et à la Jungle Nord (étage 6) : allure, sons, fluidité.
+
+## Défauts des quêtes GC déjà servies (phase 447, doc 614)
+
+- [x] Agent, Flycast : à deux, B part de sa propre place et bouge (33 quêtes) ; Morfos de q235 à l'étage 10, 158 monstres sur 158.
+- [ ] **Console, q235, q087, q494 ou q502, étage 10** (image avec la 447) : Morfos présents aux Fonds marins hauts ; allure, sons, fluidité.
+- [ ] **Console, à deux** : q220 ou une quête du Labo ; chacun part à sa place et bouge librement.
+- [ ] **Console, q219, q237, q239 ou q494** : particules de quête visibles (feux, fumées).

@@ -64,13 +64,13 @@ Opcodes **absents du DC** (F9xx, ou F8BC et au-delà), dans les quêtes hors A :
 |---|---|---|
 | F8EF nop_F8EF | q087, q295 | à retirer |
 | F946 sin, F947 cos, F90F fdivi, 26 mod | q127, q203, q229, q232 | calcul : opcodes neufs simples |
-| F914-F919 palettex | q235 (q187 est en A) | action de quête sur le bouton X, pas un effet de couleur (corrigé : doc 610) |
+| F914-F919 palettex | q235 (q187 est en A) | action de quête sur le bouton X, pas un effet de couleur (corrigé : doc 612) |
 | F8CB clear_slot_invincible, F8E4 restore_tp | q235, q236 | état du joueur |
 | F91F get_slot_meseta | q488 | lecture du joueur |
 | F93D get_lang_setting | q203, q202 | langue de la console |
 | F92B prevent_item_select | q207 | menu d'objets |
 | F8EE call_image_data | q211 | image affichée par la quête |
-| 4C arg_pusha | q230 | pas un opcode : le texte « Let's go! » d'une réplique (corrigé : doc 610) |
+| 4C arg_pusha | q230 | pas un opcode : le texte « Let's go! » d'une réplique (corrigé : doc 612) |
 | F93C wrap_item_with_color | q240 | pas d'objet emballé au Ver.2 : bloquée |
 | F8C0-F8C3, F929, F92F, F935-F937 | q086, q202 | GBA : bloquées |
 

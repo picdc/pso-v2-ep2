@@ -1,4 +1,4 @@
-# 610 — Les opcodes du GC absents du DC (phase 446)
+# 612 — Les opcodes du GC absents du DC (phase 446)
 
 _2026-12-28. Code : `ext/quest446/`, `tools/dc/quest216.py`, `tools/dc/quest446.py`, `tools/dc/quest452.py` (`LOT446`). Tests :
 `tests/test_quest446.py`. Bancs : `tests/jeu/quete453.py`, `tests/jeu/opcodes446.py`. Suite des docs 590 (lot 6) et 596. Fichiers de quête :
@@ -116,4 +116,4 @@ finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dan
 - **q235 à deux** : un premier essai raté. Le banc n'attendait pas la fin de l'exposé du Chef au retour ; réussi avec plus d'attente.
 
 **Après la fusion de la phase 465.** Les deux phases avaient pris l'entrée F8EA. La 465, déjà dans master, la garde ; `sincos` passe en F8F2.
-`qexit` de q203, q211, q229, q230, q232 et q488 devient F8EA (sortie de quête, doc 609).
+Le doc, numéroté 607 puis 610 en route, est le 612. `qexit` de q203, q211, q229, q230, q232 et q488 devient F8EA (sortie de quête, doc 609).

@@ -1,6 +1,6 @@
 {
  "name": "quest446",
- "comment": "Phase 446 (docs/dc/610) : opcodes neufs F8EB à F8F2 (sin, cos, PT, mésètas, bouton X de la palette, image du panneau, mots tapés, particules) pour les quêtes GC en ligne.",
+ "comment": "Phase 446 (docs/dc/612) : opcodes neufs F8EB à F8F2 (sin, cos, PT, mésètas, bouton X de la palette, image du panneau, mots tapés, particules) pour les quêtes GC en ligne.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",

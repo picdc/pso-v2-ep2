@@ -2366,8 +2366,8 @@ Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisate
 
 ## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
 
-Doc : `docs/dc/610-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
-- Débloquées (essais : doc 610 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
+Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
+- Débloquées (essais : doc 612 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
 - « palettex » est une action de quête sur le bouton X, pas un effet de couleur.
 - Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
 - En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.

@@ -134,7 +134,7 @@ GC_OPS.update({
     0xEC: _op("update_switch_flag", "B"), 0xF855: _op("set_ult_map"), 0xF856: _op("unset_ult_map"),
     0xF873: _op("dark_falz_is_dead", "B", writes=[(0, 1)]), 0xF8EF: _op("nop_f8ef"),
 })
-# Phase 446 (doc 610) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
+# Phase 446 (doc 612) : opcodes du GC seul des quêtes E, et deux du DC à apprendre (B5, F838/F839).
 OPS_446 = {
     0x26: _op("mod", "BB", writes=[(0, 1)]), 0xB5: _op("item_delete", "BB"),
     0xF838: _op("shrink", "B"), 0xF839: _op("unshrink", "B"),
@@ -267,7 +267,7 @@ NEW_OPS[QUEST_EXIT] = ("quest_exit", "", SUB6X73, 0x8C16C6F0)
 QEXIT = 0x77                                              # traduction de qexit (F8C6 du GC)
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
-# Phase 446 (doc 610) : ext/quest446, F8EB à F8F2. F8EE : bits du bouton X, 0x10 = effacer.
+# Phase 446 (doc 612) : ext/quest446, F8EB à F8F2. F8EE : bits du bouton X, 0x10 = effacer.
 NEW_OPS.update({
     0xF8F2: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
@@ -276,9 +276,9 @@ NEW_OPS.update({
 KEYWORDS = {485, "q203"}                                  # q229, q232 et q203 : mots tapés ; ailleurs F940 reste à 0 (q216, un secret)
 GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
 # Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
-# hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 610 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
+# hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 612 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
 LIVE_CLIENT = {"q203", 341, 469, 485, 486, 491, 488}
-FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 610 §4)
+FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 612 §4)
 FORCE_323 |= LIVE_CLIENT
 XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
 NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon

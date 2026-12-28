@@ -1,4 +1,4 @@
-"""Phase 446 (docs/dc/610) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EB..F8F2, bouton X de la palette (ext/quest446)."""
+"""Phase 446 (docs/dc/612) : opcodes GC des quêtes E en ligne ; opcodes neufs F8EB..F8F2, bouton X de la palette (ext/quest446)."""
 import json
 import pathlib
 import struct
@@ -11,7 +11,7 @@ from test_quest320 import FB, FMTS320, L
 from test_zone216 import GC, REGS, REGSP, W, build
 
 JOUEURS = 0x8C42D92C
-SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 610)
+SIN, COS = 0x8C38BA4C, 0x8C399094                         # fsca : pas dans qemu (vu dans Flycast, doc 612)
 FMTS446 = {**FMTS320, **{k: ("BB", 0) for k in (0x1A, 0x1C, 0x1E)}}
 
 

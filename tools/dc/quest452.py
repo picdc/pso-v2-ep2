@@ -49,7 +49,7 @@ LIST.update(LOT5)
 NPCS_457 = {(0x25, 30): 0x25, (0xF5, 30): 0x0D, (0x19, 70): 0x19, (0xF6, 42): 0x19, (0xF7, 42): 0x01, (0xF8, 10): 0x07}
 LOT6 = {0: ("download", SOURCE_GC2), 210: ("events", SOURCE_GC2), 502: ("vr", SOURCE_GC2)}
 LIST.update(LOT6)
-# Phase 446 (doc 610) : opcodes F8EB à F8F2 ; règles des quêtes dans tools/dc/quest446.py.
+# Phase 446 (doc 612) : opcodes F8EB à F8F2 ; règles des quêtes dans tools/dc/quest446.py.
 LOT446 = {87: ("retrieval", SOURCE_GC2), 203: ("vr", SOURCE_GC2), 211: ("events", SOURCE_GC2), 229: ("events", SOURCE_GC2),
           230: ("vr", SOURCE_GC2), 232: ("events", SOURCE_GC2), 235: ("extermination", SOURCE_GC2), 236: ("extermination", SOURCE_GC2),
           488: ("shops", SOURCE_GC2)}

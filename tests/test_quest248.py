@@ -149,6 +149,13 @@ class Gestionnaires(unittest.TestCase):
         s2 = Script().w32(REGSP, REGS).fill(REGS, 0, 0x400).call(f("players"), 20, keep=False).dump(REGS, 0x400)
         self.assertEqual(struct.unpack_from("<4i", self.run_(s2, 0x8C400000)[0], 4 * 20), (1, 1, 1, 1))
 
+    def test_presence_sans_pnj(self):
+        """Phase 381 : la marque HUMANS ne retire que le type 3 ; sans elle, un PNJ compte (q230 cherche une place libre)."""
+        for mark, kind, want in ((0, 3, 1), (q().HUMANS, 3, 0), (q().HUMANS, 1, 1), (q().HUMANS, 2, 1), (1, 3, 1)):
+            s = Script().w32(REGSP, REGS).fill(REGS, 0, 0x400).w32(REGS + 4 * 20, mark).w32(0x8C400308, kind)
+            s.call(self.sym["ext248_op_players"], 20, keep=False).dump(REGS, 0x400)
+            self.assertEqual(struct.unpack_from("<4i", self.run_(s, 0x8C400000)[0], 4 * 20), (want,) * 4, (mark, kind))
+
     def path(self, pts, speed, time, loop, off=1):
         """F8E8 sur la table pts, posée à une adresse non alignée : (point, fin)."""
         code, labels = 0x8C500000, 0x8C510000

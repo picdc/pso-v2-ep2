@@ -82,5 +82,35 @@ class Quetes(unittest.TestCase):
             q.zone144.parse_dat = old
 
 
+
+class Attentes(unittest.TestCase):
+    """Phase 381 : boucles d'attente sans les PNJ recrutés (quest216.human_waits)."""
+
+    def waits(self, ins, labels):
+        size = {at: i for i, (at, _o, _x) in enumerate(ins)}
+        self.assertEqual(len(size), len(ins))
+        table = [0xFFFFFFFF] * 100
+        for n, at in labels.items():
+            table[n] = at
+        return tool("quest216").human_waits(ins, table)
+
+    def test_yes(self):
+        """q497 : chaque présent doit avoir dit « Yes », puis compte égal à F809."""
+        ins = [(0, 0x02, []), (1, 0x11, [60]), (2, 0xF928, [1]), (3, 0x2D, [1, 0, 11]), (4, 0x2D, [164, 0, 57]), (5, 0x19, [60, 1]),
+               (6, 0xF809, [251]), (7, 0x2E, [60, 251, 57]), (8, 0x01, [])]
+        self.assertEqual(self.waits(ins, {57: 0, 11: 6}), ({2}, {6: 1}))
+
+    def test_etat(self):
+        """q141, q230 : présent et pas prêt, retour ; sans F809."""
+        ins = [(0, 0x02, []), (1, 0xF928, [1]), (2, 0x2D, [1, 0, 9]), (3, 0x2D, [241, 1, 9]), (4, 0x28, [63]), (5, 0x01, [])]
+        self.assertEqual(self.waits(ins, {63: 0, 9: 5}), ({1}, {}))
+
+    def test_place_libre(self):
+        """q230, étiquette 437 : première place libre pour un compagnon ; un PNJ doit y compter."""
+        ins = [(0, 0x11, [0]), (1, 0xF928, [1]), (2, 0x2D, [2, 1, 9]), (3, 0x09, [0, 1]), (4, 0x28, [1]), (5, 0x2D, [1, 1, 10]),
+               (6, 0x09, [0, 0]), (7, 0x28, [1]), (8, 0x01, [])]
+        self.assertEqual(self.waits(ins, {7: 0, 1: 8, 9: 5, 10: 8}), (set(), {}))
+
+
 if __name__ == "__main__":
     unittest.main()

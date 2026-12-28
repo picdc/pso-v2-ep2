@@ -1234,3 +1234,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : q141 à deux (fin du script), q222, q220, q295, q438, q219 ; quête du Labo hors ligne inchangée.
 - [ ] **Console**, à deux : q141, parler à la guichetière à la fin (« Great job »). Celui qui parle revient en ville hors quête, sans
       écran noir ; l'autre reste dans la quête.
+
+## Gouvernement de l'épisode 1 en ligne (phase 467, doc 611)
+
+- [x] Agent, Flycast : q181 à q186 et q188 finies à un joueur ; q183 et q186 à deux.
+- [ ] **Console** : q186 « 4-2 Buried Relics », à un joueur, jusqu'au guichet ; mésètas reçus.

@@ -2346,3 +2346,9 @@ Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
   0 octet d'extension. Autre voie, sans rien au jeu : `qexit` → F85C (dialogue du guichet).
 - 13 quêtes servies ont `qexit`, dont 9 où c'est la vraie fin ou un refus.
 - q141 : par le côté, à 26 ou 40 et derrière, la guichetière n'est jamais visée (phase 1). La distance n'est pas en cause.
+
+## Phase 380 — « Disconnect VR link » pour tous les joueurs (2026-12-28)
+
+Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.
+- `get_client_id` avant `go_floor` dans 8 quêtes : deux octets chacune, rien d'autre ne change.
+- À deux, q421 et q425 (arène) : A et B partent et reviennent, consoles d'accord.

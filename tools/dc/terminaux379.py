@@ -42,6 +42,9 @@ OPS = {0x01: ((), None), 0x02: ((), None), 0x08: ((0, 1), None), 0x09: ((0,), No
        0x83: ((), None), 0xCD: ((0,), None), 0xF828: ((0, 1), None)}
 RUNS = {0xCD: 4}                                           # particle_id lit quatre registres de suite
 RET, JMP, LETI, JMPI_EQ, READ_SWITCH = 0x01, 0x28, 0x09, 0x2D, 0xF82D
+# go_floor(joueur, étage) n'agit que sur le joueur local de ce numéro. Le GC y met 0 : « Disconnect VR link » n'y marche que pour le
+# premier joueur. Écart voulu (phase 380, décision de l'utilisateur) : le numéro du joueur local est lu juste avant.
+GET_CLIENT_ID, GO_FLOOR = 0xE6, 0xF828
 MARGIN = 8                                                 # comme quest216.free_regs : un opcode peut lire des registres de suite
 
 
@@ -210,6 +213,8 @@ def attach(n, t, blocks, floors, fmts, gc_floor=lambda f: f, say=print, zones=No
                     args[r] = [regs[v] for v in args[r]] if isinstance(args[r], list) else regs[args[r]]
                 if lk is not None:
                     args[lk] = [num[m, v] for v in args[lk]] if isinstance(args[lk], list) else num[m, args[lk]]
+                if op == GO_FLOOR:
+                    emit(GET_CLIENT_ID, args[0])
                 emit(op, *args)
         locked = None
         for key in want:

@@ -17,7 +17,7 @@ class Variante(unittest.TestCase):
     def test_partout(self):
         """Chaque fichier qui reconnaît les Fonds marins bas par leur variante connaît aussi la 29 ; Deldepth compris, que les cartes 21 et 22 n'ont pas."""
         for d in ("zone199", "zone230", "zone215", "zone231"):
-            self.assertIn("|| v == VAR_LOWER_02;", (SRC / d / f"{d}.cpp").read_text(encoding="utf-8"), d)
+            self.assertRegex((SRC / d / f"{d}.cpp").read_text(encoding="utf-8"), r"\|\| v == VAR_LOWER_02( \|\| ext167_quest_uses\(0xDE\))?;", d)
         self.assertIn("ext166_variant() == VAR_LOWER_02);", (SRC / "zone215" / "zone215.cpp").read_text(encoding="utf-8"))
         self.assertIn("v == 29", (SRC / "terminal335" / "terminal335.cpp").read_text(encoding="utf-8"))
         self.assertIn("v == 29", (SRC / "regles352" / "regles352.cpp").read_text(encoding="utf-8"))

@@ -128,7 +128,7 @@ class Quetes(unittest.TestCase):
             free = set(k.free_registers(old, self.fmts))
             ins = [i for i in self.z.quest216.disasm(bytes(t.code), t.labels, f, t.data) if i[0] >= len(old.code)]
             for _a, op, args in ins:
-                regs, lk = k.OPS[op] if op != k.READ_SWITCH else ((0,), None)
+                regs, lk = k.OPS[op] if op not in (k.READ_SWITCH, k.GET_CLIENT_ID) else ((0,), None)
                 for r in regs:
                     v = args[r] if isinstance(args[r], list) else [args[r]]
                     v = v + [w + 1 for w in v] if op == k.READ_SWITCH else v
@@ -137,6 +137,21 @@ class Quetes(unittest.TestCase):
                 if lk is not None:
                     for lab in args[lk] if isinstance(args[lk], list) else [args[lk]]:
                         self.assertGreaterEqual(t.labels[lab], len(old.code), n)
+
+    def test_deconnexion_pour_tous(self):
+        """Phase 380 : « Disconnect VR link » vise le joueur local ; l'étage reste 0, et le numéro n'est lu nulle part ailleurs."""
+        k, f, faites = m(), m()._formats(self.fmts), []
+        for n in CHANGED:
+            old, t, _b, _n = self.quests[n]
+            ins = [i for i in self.z.quest216.disasm(bytes(t.code), t.labels, f, t.data) if i[0] >= len(old.code)]
+            go = [i for i, x in enumerate(ins) if x[1] == k.GO_FLOOR]
+            self.assertEqual([i - 1 for i in go], [i for i, x in enumerate(ins) if x[1] == k.GET_CLIENT_ID], n)
+            for i in go:
+                joueur, etage = ins[i][2]
+                self.assertEqual([x[1:] for x in ins[i - 3:i]], [(k.LETI, [joueur, 0]), (k.LETI, [etage, 0]), (k.GET_CLIENT_ID, [joueur])])
+                self.assertNotIn(ins[i][0], t.labels)      # personne ne saute entre les deux
+            faites += [n] * bool(go)
+        self.assertEqual(faites, [421, 422, 424, 425, 426, 427, 429, 430])
 
     def test_drapeaux(self):
         """Drapeaux posés : 0x191 à 0x1D6 seulement, libres sur Dreamcast (doc 315a)."""

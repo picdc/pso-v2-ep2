@@ -6,7 +6,7 @@
 
 A prend la quête « Joinable », les autres le rejoignent. Étage : une part des monstres est vaincue ensemble, tous ouvrent le même
 terminal en même temps, puis A choisit « Disconnect VR link ». Pendant que A est au Labo, les autres continuent de vaincre des monstres ;
-A revient, et les consoles doivent être d'accord. Arène (--boss) : le boss est vaincu pour de vrai (barba366, gryphon367) ; ensuite
+A revient, et les consoles doivent être d'accord. Puis B fait de même (phase 380 : au GC, seul le premier joueur peut partir). Arène (--boss) : le boss est vaincu pour de vrai (barba366, gryphon367) ; ensuite
 seulement le terminal apparaît. --ta : volume du TA pendant le combat et devant le terminal (32 Mo : mémoire non jugée)."""
 import argparse
 import contextlib
@@ -152,12 +152,8 @@ def jouer(o):
                     reste, n = [p for p in k.ps if p is not qui], k.noms[qui]
                     avant = vaincus(qui, o.etage)
                     X.utiliser(qui, lab, f"coupe{x}", lambda m: 3 if m == 0 else 1)
-                    if qui is not a:                       # au GC comme ici, l'ordre vise le joueur du premier emplacement (doc 585 §5)
-                        qui.images(900)
-                        dire(f"{n} reste à l'étage (comme au GC), en quête, et marche", qui.r32(enligne.ETAGE) == o.etage and qui.r32(EN_QUETE) and X.marche(qui) >= 5)
-                        dire(f"{n} : le terminal répond encore", X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0])
-                        dire(f"accord après l'essai de {n}", k.accord(f"essai de {n}"))
-                        continue
+                    for p in k.ps:
+                        p.photo(f"depart-{n}")
                     enligne.attendre(qui, lambda: qui.r32(enligne.ETAGE) == 0 and enligne.moi(qui), "retour au Labo", 30)
                     for _ in range(20):
                         qui.images(120)
@@ -176,6 +172,16 @@ def jouer(o):
                     apres = vaincus(qui, o.etage)
                     dire(f"{n} : monstres vaincus gardés, et ceux des autres reçus {avant} -> {apres}", apres[0] >= avant[0] and apres == vaincus(reste[0], o.etage))
                     dire(f"{n} : le terminal répond encore", X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0])
+                # B part alors que le premier joueur n'est plus à l'étage : l'effet de départ vise celui-ci, en dur dans le script
+                X.utiliser(a, lab, "seul-a", lambda m: 3 if m == 0 else 1)
+                enligne.attendre(a, lambda: a.r32(enligne.ETAGE) == 0 and enligne.moi(a), "A au Labo", 30)
+                X.utiliser(b, lab, "seul-b", lambda m: 3 if m == 0 else 1)
+                enligne.attendre(b, lambda: b.r32(enligne.ETAGE) == 0 and enligne.moi(b), "B au Labo, A absent", 30)
+                list(t.map(lambda p: p.images(900), (a, b)))
+                dire("A et B au Labo ensemble, libres", all(T7.libre(p) >= 5 and p.r32(EN_QUETE) for p in (a, b)))
+                a.photo("labo-ensemble")
+                list(t.map(lambda p: arriver(p, o.etage), (a, b)))
+                dire("accord, tous revenus", k.accord("tous revenus"))
                 if points is not None:
                     k.vider(t, T.arrets(a), 1.0)
                     dire("accord, étage vidé", k.accord("étage vidé"))

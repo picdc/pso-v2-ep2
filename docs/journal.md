@@ -2329,3 +2329,9 @@ Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; 
 - Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
 - Ultime : noms et textes de la version normale au Temple et au Vaisseau.
 - Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).
+
+## Phase 380 — « Disconnect VR link » pour tous les joueurs (2026-12-28)
+
+Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.
+- `get_client_id` avant `go_floor` dans 8 quêtes : deux octets chacune, rien d'autre ne change.
+- À deux, q421 et q425 (arène) : A et B partent et reviennent, consoles d'accord.

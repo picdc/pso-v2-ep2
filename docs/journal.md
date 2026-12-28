@@ -2338,6 +2338,7 @@ Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changemen
 - Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
 - Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
 - Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).
+
 ## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
 
 Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
@@ -2373,3 +2374,14 @@ Doc : `docs/dc/611-gouvernement-ep1.md`. Outils seuls (`quest452`, `quest216`) ;
   Les 36 quêtes déjà servies identiques à l'octet.
 - Banc : 7 sur 7 finies à un joueur ; q183 et q186 réussies à deux. 0 refus de mémoire.
 - Reste q180 : bloc abîmé lu comme du code ; outil seul, environ 15 lignes.
+
+## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
+
+Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.
+- Débloquées (essais : doc 612 §7) : q087, q203, q211, q229, q230, q232, q235, q236, q488. Restent q127, q207 (PNJ à modèle absent) et q202 (GBA).
+- « palettex » est une action de quête sur le bouton X, pas un effet de couleur.
+- Deux pertes silencieuses vues en jeu seulement : les affiches du Labo (q211) et les particules F8F3 (q229, q232). Corrigées pour ces quêtes.
+- En ligne, le joueur local est lu à l'exécution dans les neuf quêtes. Les quêtes déjà servies le figent encore à 0 : à décider.
+- `quatre370` reprend les deux règles d'écart de `quatre444`.
+- F8EA est à la phase 465 : `sincos` passe en F8F2 à la fusion. Prochain opcode libre : F8F3.
+- Nouvelle règle des quêtes (mémoire et TA à un joueur et ses PNJ) : `quete453.py --ta`. Pire TA 0,813 (Labo de q211), pire tas 136 032, 0 refus.

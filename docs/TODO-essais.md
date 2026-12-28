@@ -1239,3 +1239,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : q181 à q186 et q188 finies à un joueur ; q183 et q186 à deux.
 - [ ] **Console** : q186 « 4-2 Buried Relics », à un joueur, jusqu'au guichet ; mésètas reçus.
+
+## Quêtes aux opcodes du GC (phase 446, doc 612)
+
+- [x] Agent, Flycast : bouton X de q235, affiches de q211, feux d'artifice de q229 (à une et deux consoles), arènes de q230.
+- [ ] **Console**, serveur à jour : q229, sur la plage, taper « pop » au clavier ; le feu d'artifice part et l'autre joueur le voit.
+- [ ] **Console** : q235, prendre le champ de protection, X le lance, puis X redevient l'attaque.
+- [ ] **Console** : q230 seul, jusqu'au bout (histoire avec compagnons, Barba Ray et Gol Dragon) : jamais jouée en entier par l'agent.

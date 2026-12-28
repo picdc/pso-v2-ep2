@@ -64,13 +64,13 @@ Opcodes **absents du DC** (F9xx, ou F8BC et au-delà), dans les quêtes hors A :
 |---|---|---|
 | F8EF nop_F8EF | q087, q295 | à retirer |
 | F946 sin, F947 cos, F90F fdivi, 26 mod | q127, q203, q229, q232 | calcul : opcodes neufs simples |
-| F914-F919 palettex | q235 (q187 est en A) | effet de couleur |
+| F914-F919 palettex | q235 (q187 est en A) | action de quête sur le bouton X, pas un effet de couleur (corrigé : doc 612) |
 | F8CB clear_slot_invincible, F8E4 restore_tp | q235, q236 | état du joueur |
 | F91F get_slot_meseta | q488 | lecture du joueur |
 | F93D get_lang_setting | q203, q202 | langue de la console |
 | F92B prevent_item_select | q207 | menu d'objets |
 | F8EE call_image_data | q211 | image affichée par la quête |
-| 4C arg_pusha | q230 | empilement d'une adresse |
+| 4C arg_pusha | q230 | pas un opcode : le texte « Let's go! » d'une réplique (corrigé : doc 612) |
 | F93C wrap_item_with_color | q240 | pas d'objet emballé au Ver.2 : bloquée |
 | F8C0-F8C3, F929, F92F, F935-F937 | q086, q202 | GBA : bloquées |
 
@@ -161,7 +161,7 @@ Vérification automatique, par quête :
 | 3. Banc par quête | banc en ligne automatique (§5) sur les 24 | chaque quête : menu, lancement, tous les étages, règle de mémoire, 0 « Ignored error », fin |
 | 4. Filtre d'épisode et carte serveur | clé JSON d'épisode V2.5 ; filtre en partie `V25_EP2` ; zones GC des étages pour la carte serveur | quêtes Ep2 seulement en partie Ep2 et l'inverse ; butin serveur en quête sans écart |
 | 5. Manques de l'outil (D) | zones Ep1 ; objet 0x57 retiré ; registres empilés (4 opcodes) ; opcodes DC à apprendre ; PNJ du Labo 0x25, 0xF5-0xF7 ; règles 0x12, 0x211 ; clés par fichier (q210, q219) | les 22 quêtes de D passent l'inventaire, puis le banc du lot 3 |
-| 6. Opcodes neufs (E) | extension `ext/quest45x` : calcul, palettex, état du joueur, mésètas, langue, menu d'objets, image | les 10 quêtes de E passent ; tests qemu des opcodes ; banc du lot 3 |
+| 6. Opcodes neufs (E) | extension `ext/quest45x` : calcul, bouton X (palettex), état du joueur, mésètas, langue, menu d'objets, image | les 10 quêtes de E passent ; tests qemu des opcodes ; banc du lot 3 |
 | 7. Joignables | mesure à plusieurs, arrivée en plein étage, des quêtes marquées `Joinable` au GC | règle de mémoire tenue ; sinon elles restent non joignables |
 
 Ordre : 1, 2, 3 d'abord (gain : 24 quêtes). Puis 4. Puis 5 et 6, quête par quête, chacune passée au banc du lot 3. Le lot 7 en dernier.

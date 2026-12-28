@@ -2330,6 +2330,23 @@ Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; 
 - Ultime : noms et textes de la version normale au Temple et au Vaisseau.
 - Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).
 
+## Phase 444 — Ultimate de l'épisode 2 à quatre en ligne (2026-12-28)
+
+Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changement du jeu ni du serveur.
+- Quatre boss et étages 7, 10, 11 (cartes 21 et 22), arrivées en plein combat, départ du chef : tout finit, butin identique, 0 refus de mémoire.
+- Mémoire sur l'image de master : au pire 78 976 libres et un bloc de 76 768 (carte 21, arrivée de D). Règle tenue.
+- Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
+- Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
+- Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).
+## Phase 459 — Finir une quête depuis le script : chiffrage (2026-12-28)
+
+Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
+- Le DC a déjà la sortie : 8C2087E0 `sub6x73_handler` (fondu, puis `is_in_quest = 0` et rechargement), comme le guichet.
+- Voie recommandée : un opcode neuf qui pointe sur ce gestionnaire, avec le décodeur sans argument 8C16C6F0. Deux mots de table,
+  0 octet d'extension. Autre voie, sans rien au jeu : `qexit` → F85C (dialogue du guichet).
+- 13 quêtes servies ont `qexit`, dont 9 où c'est la vraie fin ou un refus.
+- q141 : par le côté, à 26 ou 40 et derrière, la guichetière n'est jamais visée (phase 1). La distance n'est pas en cause.
+
 ## Phase 380 — « Disconnect VR link » pour tous les joueurs (2026-12-28)
 
 Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.

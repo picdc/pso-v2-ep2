@@ -131,6 +131,7 @@ def argent(p):
 def arriver(p, etage, replacer=False):
     """enligne.aller, avec l'étage du joueur écrit dès le départ, comme le font les téléporteurs : le jeu s'en sert pour reposer les objets.
     replacer : appelle ensuite la fonction du jeu qui les repose, avec le bon étage (essai de la correction)."""
+    enligne.apparu(p)                                       # avant l'écriture : ailleurs, le jeu n'afficherait jamais le joueur
     p.w32(enligne.moi(p) + ETAGE_J, etage)
     enligne.aller(p, etage)
     if replacer:

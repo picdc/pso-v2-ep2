@@ -198,6 +198,7 @@ GC_TO_NEW.update({0x27: 0xF8C5, 0x44: 0xF8C6, 0x45: 0xF8C7, 0xF901: 0xF8C8, 0xF9
 PLAYER_OPS = {0xF920: 0xF8CD, 0xF921: 0xF8CE, 0xF922: 0xF8CF, 0xF938: 0xF8D2}   # empilés (joueur, registre ou valeur) -> B B
 # Repli (phase 322, q494) : registre empilé connu à l'exécution seulement -> opcode neuf qui lit les registres
 REG_OPS = {0xB0: 0xF8D5, 0xF923: 0xF8D6}
+REG_ALWAYS = {0xF923}                                     # phase 467 : get_player_room d'un joueur en registre, hors de la phase 320 aussi
 NEW_OPS.update({0xF8D5: ("pl_add_meseta_r", "BB", "ext320_op_add_meseta", 0x8C16C730),
                 0xF8D6: ("get_player_room_r", "BB", "ext320_op_player_room", 0x8C16C730)})
 TWO_REGS = {0xF938, 0xB0}                                # deux registres lus ; sinon joueur lu, puis registre de sortie
@@ -256,7 +257,7 @@ FORCE_323 = {Q204}                                        # règles de la phase 
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
 # Phase 456 (doc 596) : (fichier newserv, numéro de l'en-tête) -> clé des tables. q210 et q219 portent le numéro 459 de q204 : sans
 # clé, les retouches de q204 s'y appliquaient. q219 est une autre boutique de Gallon (quest417 lui donne ses règles), q210 un événement.
-FILE_KEYS = {("q210", Q204): "q210", ("q219", Q204): "q219"}
+FILE_KEYS = {("q210", Q204): "q210", ("q219", Q204): "q219", ("q185", 161): "q185"}
 # Retouches du script GC avant traduction : numéro -> fonction(instructions) -> instructions (tools/dc/quest417.py)
 RETOUCHES = {}
 STATUS_323 = {0xF8CC: 0, 0xF8CD: 1, 0xF8CE: 2, 0xF8CF: 3, 0xF8D0: 4, 0xF8D1: 5, 0xF8D4: 8, 0xF8D5: 9}   # rang k de F8DD
@@ -354,7 +355,8 @@ REG_LL = {0x66: "npc_crp", 0x6D: "p_move", 0x7D: "op_7d", 0xCE: "npc_crptalk_id"
 REG_HINTS = {429: {115: 0x73}}
 LABEL_FIXES = {423: {0x8A9: 0x84F},
                16: {255: 1}}     # phase 341 : « si r253 = 1 », jamais posé ; étiquette 255 absente -> 1 (ret)
-LABEL_ADD = {432: {0x14: 0x00ED}}
+LABEL_ADD = {432: {0x14: 0x00ED},
+             "q185": {0x14: 0x00F9}}   # phase 467 : 4-1 de l'épisode 1 (numéro 161 dans son en-tête), même défaut ; récompense à 0x00F9
 # Clés de la jungle (phase 218). Au GC, le grand bouton (TOKeyJungleMain, param4 k = 0..2) pose le drapeau de quête 0x46 + k ;
 # au DC (phase 163) il pose l'interrupteur KEY_SWITCH + k de son étage, sans rien écrire dans la sauvegarde. KEYS : numéro de
 # quête -> {drapeau: étage du bouton}, rempli d'après le .dat (zone218). Chaque gget d'un de ces drapeaux lit aussi
@@ -956,7 +958,7 @@ def translate(q, dc_formats, end_flag=None):
                     raise Refus(f"{name} à {at:#06x} : {pend}")
                 t.emit(*((0xF8E5, pend[0][1]) if op == 0xF939 else (0xF8E4, pend[0][1], pend[1][1])))
             t.note("retirés" if op == 0xF93B else "remplacés" if op == 0xF944 else "neufs", name)
-        elif op in PLAYER_OPS or (p320 and op in REG_OPS and any(
+        elif op in PLAYER_OPS or ((p320 or op in REG_ALWAYS) and op in REG_OPS and any(
                 k == "R" and v not in block and v not in glob for k, v in pend)):
             # phase 320 : joueur (et valeur) empilés -> registres en ligne
             if len(pend) != 2 or pend[1][0] == "S" or (op not in TWO_REGS and pend[1][0] == "R"):

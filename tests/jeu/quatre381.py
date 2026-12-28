@@ -81,6 +81,9 @@ def jouer(o):
             Q.CODE_TA = TA.construire(pathlib.Path(d))
         pilote.CFG = pilote.CFG.replace("[config]\n", "[config]\nDreamcast.RamMod32MB = yes\n")
 
+    def lancee(p):
+        return p.r32(p.r32(tour416.REGISTRES) + 4 * o.lancee)
+
     def dire(quoi, bon):
         r["verif"][quoi] = bool(bon)
         print("BON  " if bon else "FAUX ", quoi, flush=True)
@@ -124,11 +127,17 @@ def jouer(o):
                 T.SANS_VAGUE.update(T.sans_vague(a, e))
                 points = T.arrets(a)
                 if o.depart and i == 0:                       # terminal du départ : la mission et le chrono commencent quand tous ont dit « Yes »
-                    vus = list(t.map(lambda p: X.utiliser(p, o.depart, "depart", lambda m: 0), k.ps))
+                    vus = []
+                    if o.un_par_un:                           # chacun son tour : rien ne part tant qu'il manque un « Yes »
+                        for p in k.ps[:-1]:
+                            vus.append(X.utiliser(p, o.depart, "depart", lambda m: 0))
+                            list(t.map(lambda p: p.images(900), k.ps))
+                            dire("il manque un « Yes » : mission pas commencée", not any(lancee(p) for p in k.ps))
+                    vus += list(t.map(lambda p: X.utiliser(p, o.depart, "depart", lambda m: 0), k.ps[-1:] if o.un_par_un else k.ps))
                     list(t.map(lambda p: p.images(900), k.ps))
                     r["depart"] = vus, [registres(p) for p in k.ps]
                     print("     terminal du départ", *r["depart"], flush=True)
-                    dire("mission commencée partout", all(x["r110"] == 1 for x in r["depart"][1]))
+                    dire("mission commencée partout", all(lancee(p) for p in k.ps))
                 for p in k.ps:
                     p.photo(f"etage{e:02}")
                 vider(k, t, points, o.part / 2)
@@ -222,6 +231,8 @@ def main():
     ap.add_argument("--coeurs", default="6,7,8,9")
     ap.add_argument("--table", type=lambda x: int(x, 16), default=0, help="adresse de ext191_table dans l'image")
     ap.add_argument("--chef-part", action="store_true")
+    ap.add_argument("--lancee", type=int, default=110, help="registre non nul une fois la mission commencée (q497 : 110 ; q502 : 251)")
+    ap.add_argument("--un-par-un", action="store_true", help="au départ, un « Yes » après l'autre (phase 381)")
     ap.add_argument("--depart", type=int, default=0, help="étiquette du terminal qui lance la mission, au premier étage (q497 : 15)")
     ap.add_argument("--vraie-fin", type=int, default=0, help="tout vaincre, puis étiquette du terminal de la fin (q497 : 17)")
     ap.add_argument("--ta", action="store_true")

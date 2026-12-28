@@ -31,7 +31,8 @@ BLOB = 0x0152                                             # TContainerAncient01 
 BARBA, GOL = 0xE, 0x10                                    # étages du jeu libre des arènes (zone190.BOSSES)
 # Nom du fichier -> {étage DC: arène du jeu libre}, étages de la Tour, étages aux Fonds marins _02 (variante 28).
 ARENAS = {"q230": {6: BARBA, 7: GOL}}
-BOSS_AFTER = {"q230": {2: 6}}                             # téléporteur de boss du Temple (0x19) : l'arène de Barba Ray de la quête
+BOSS_AFTER = {"q230": {2: 6},                             # téléporteur de boss du Temple (0x19) : l'arène de Barba Ray de la quête
+              "q501": {1: BARBA, 3: GOL}}                 # phase 469 (doc 616) : Temple -> Barba Ray (0xE), Vaisseau -> Gol Dragon (0xF du GC)
 TOWERS = {"q236": (0x10, 0x11)}
 # Variante de carte -> étage du jeu libre dont les règles d'objets valent : q230 met le Temple aux étages 3 et 4, le Vaisseau au 5.
 RULES = {"q230": {9: 1, 11: 2, 15: 4}}
@@ -39,6 +40,10 @@ RULES = {"q230": {9: 1, 11: 2, 15: 4}}
 KEEP = {"q230": (0x01A5, 0x01A6)}                         # débris du duel 2, dans bm_o_vs2.bml (quest323.KEEP)
 TOWER_KEEP = (0x0023, 0x0024, 0x00DE)
 NAMES = ("q087", "q203", "q211", "q229", "q230", "q232", "q235", "q236", "q488")
+# Phase 469 (doc 616) : q501 « Maximum Attack E: VR », mêmes règles (arrivées de boss, étage 15 du GC à l'étage 0x10). Les arènes
+# s'allument par la variante de carte (ext166_variant : Barba Ray 7, Gol Dragon 8), quel que soit l'étage.
+OTHERS = ("q501",)
+FLOOR15 = ("q087", "q501")
 
 
 def configure(zone154, zone216):
@@ -49,8 +54,8 @@ def configure(zone154, zone216):
 
 
 def floors_of(name, blocks):
-    """Blocs du .dat, étage 15 du GC à sa place du DC (0x10) quand le script y envoie (quest216.FLOOR_MAP) : q087."""
-    if name != "q087":
+    """Blocs du .dat, étage 15 du GC à sa place du DC (0x10) quand le script y envoie (quest216.FLOOR_MAP) : q087, q501."""
+    if name not in FLOOR15:
         return blocks
     fm = _load("quest216").FLOOR_MAP
     if any(f in fm.values() for _k, f in blocks):
@@ -67,7 +72,7 @@ BOARDS = {"q211"}
 def adapted(name, quest320):
     """Règles de la quête, par-dessus quest320.patched : arènes à d'autres étages, Tour à l'étage 0x10, carte _02 des Fonds marins,
     TObjQuestCol gardé, caisses 0x152."""
-    if name not in NAMES:
+    if name not in NAMES + OTHERS:
         yield
         return
     z217, z190, z152, z249 = quest320.zone217, quest320.zone190, quest320.zone217.zone152, quest320.zone249

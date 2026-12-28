@@ -2391,4 +2391,12 @@ Doc : `docs/dc/613-blocs-abimes.md`. Outils seuls, 0 octet de jeu.
 - Règle : un bloc jamais nommé dont un saut vise une étiquette au-delà de la table est une donnée (`quest216.broken_blocks`,
   relecture `quest452.jump_targets`). q180 servie et réussie à un joueur ; les 43 autres identiques à l'octet.
 - Chiffrage (essais hors dépôt) : q504 finie avec 4 PNJ de la ville gardés et 0x33 gardé aux Fonds marins (outil seul) ; q501 jouée
-  jusqu'au Gal Gryphon, mais l'étage d'Olga Flow (0xF, le salon au DC) est retiré : renumérotation à faire.
+  jusqu'à Barba Ray (écrit d'abord « Gal Gryphon », corrigé en 469), mais l'étage 0xF (Gol Dragon ; le salon au DC) est retiré.
+
+## Phase 469 — q504 et q501 servies (2026-12-28)
+
+Doc : `docs/dc/616-q501-q504.md`. Outils seuls, 0 octet de jeu.
+- q504 : 4 PNJ de la ville dans `NPCS_457` ; 0x33 gardé aux Fonds marins pour les quêtes servies seulement (`zone199.QUEST_LIVE`).
+- q501 : l'étage 0xF du GC est le Gol Dragon, pas Olga Flow (doc 613 corrigé). Les arènes s'allument par la variante : l'étage 15
+  passe à 0x10 comme q087 (`quest446.FLOOR15`), arrivées de boss par quête.
+- Les deux réussies à un joueur ; les 44 autres identiques à l'octet ; installées dans `scratch/p458/ns`.

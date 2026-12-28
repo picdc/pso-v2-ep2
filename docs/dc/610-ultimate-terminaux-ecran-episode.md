@@ -41,20 +41,22 @@ Vu en jeu, menu « Enemy data » :
   L'écran prend cette rangée quand le prochain écran (8C334B78) est le 24.
 - **Textes** : lus à la construction dans les textes du disque GC (`tools/dc/episode466.py`), japonais, anglais, allemand, français, espagnol. Le dépôt n'a que nos textes anglais par défaut.
 - **Cadre** : le GC n'en a pas ici. Le nôtre s'élargit quand une ligne n'y tient pas (la première ligne française). Sa taille est rendue au jeu tout de suite après.
-- **Extension** : 704 octets de plus que la phase 380, reste 24 160.
+- **Extension** : 704 octets de plus que la phase 380, reste 24 160 ; 22 784 avec la phase 446 (image fusionnée).
 - Les deux lignes « Episode 1 » et « Episode 2 » restent en texte simple ; au GC ce sont des images.
 
 ## 4. « Disconnect VR link » à quatre
 
 Banc `terminaux2_379.py --nb 4 --fois 4`. Chacun part à son tour pendant que les autres se battent, puis revient ; les quatre consoles sont comparées.
 
-@4U3@
+- **q421 en Ultimate, étage 1** : A, B, C et D partent et reviennent ; monstres vaincus gardés et reçus, le terminal répond encore à chacun.
+  Puis A et B au Labo ensemble, et l'étage vidé (118 sur 118). Creux 688 352, 0 refus.
 - **Arène de Gol Dragon (q430)** : A, B, C et D partent et reviennent, tout est d'accord. Creux 1 129 600, 0 refus.
 
-Trois fautes du banc, pas du jeu :
+Quatre fautes du banc, pas du jeu :
 - Ceux qui attendent n'étaient pas soignés : un Hildelt d'Ultimate a tué D. `proteger` les garde en vie.
 - Étage vidé, « All target area enemies destroyed… » attend un appui. Le premier A ferme ce message, le suivant ouvre le terminal. Vérifié à deux, pour A et B.
 - Un écart de drapeaux sur un monstre, même total de dégâts : quatre 6x0A dans la même seconde, croisés (doc [576](576-ultimate-a-quatre.md)). Disparu au relevé suivant.
+- Un appui sur A perdu une fois, au retour de C, qui arrivait d'à côté d'un combat. Le banc réessaie et l'écrit ; pas revu à l'essai suivant.
 
 ## 5. Mesures
 

@@ -200,7 +200,7 @@ def juger(cas, r, sa, sb):
         if not x:
             return 0, "B n'est jamais revenu", 0, None, []
         u, v = ([y for y in s if y[1] == 0 and y[3] not in G.HORS] for s in (sa, sb[:x[-1]]))
-        essais = [G.comparer(u[:n], v) for n in range(len(v), len(v) + 4)]     # A peut avoir vu quelques actions brèves de plus
+        essais = [G.comparer(u[:len(v) + k], v) for k in (0, 1, 2, 3, -1, -2) if len(v) + k > 0]     # A peut avoir vu quelques actions brèves de plus, ou de moins
         r["avant_ville"] = y = next((y for y in essais if y[1] is None), essais[0])
         print("avant la ville", y)
         if y[1]:

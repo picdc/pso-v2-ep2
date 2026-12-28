@@ -97,15 +97,15 @@ finit pas l'histoire. **Aucun essai sur console.** Aucun refus de `syMalloc` dan
 
 | Quête | 1 console | 2 consoles | Tas libre au pire |
 |---|---|---|---|
-| q087 | réussi | en cours | 136 032 |
-| q203 | réussi | en cours | 401 120 |
+| q087 | réussi | réussi | 136 032 |
+| q203 | réussi | réussi | 399 200 |
 | q211 | réussi | réussi | 158 656 |
 | q229 | réussi | réussi | 508 992 |
 | q230 | réussi (voir plus bas) | une seule personne, par son en-tête | 398 816 |
 | q232 | réussi | réussi | 490 400 |
 | q235 | réussi | réussi | 227 200 |
 | q236 | réussi | réussi | 1 050 944 |
-| q488 | réussi | en cours | 1 122 720 |
+| q488 (Labo seul, aucun étage) | réussi | réussi | 1 122 656 |
 
 - **Vu à l'écran** (`opcodes446.py`) : le bouton X de q235 (icône, champ, retour à l'attaque), les affiches de q211, les feux d'artifice de q229
   à une et deux consoles.

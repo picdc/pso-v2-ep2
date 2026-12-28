@@ -1,6 +1,6 @@
 # 614 — Défauts des quêtes GC déjà servies (phase 447)
 
-_2026-12-28. Outils seuls, 0 octet de code du jeu. Suite des docs [596](596-quetes-e.md) et [612](612-opcodes-gc.md)._
+_2026-12-28. Outils seuls, 0 octet de code du jeu. Suite des docs [596](596-quetes-d.md) et [612](612-opcodes-gc.md)._
 
 ## 1. Joueur local et particules
 
@@ -8,7 +8,7 @@ Avant, ces quêtes figeaient le joueur local à 0 : à plusieurs, la console B p
 à l'exécution.
 
 - `quest216.LIVE_ONLY` : seules les règles du joueur local s'ajoutent. La quête garde ses propres sauvegardes de registres.
-- `quest216.FPARTICLE` : particules gardées, par F8F1 et suivants.
+- `quest216.FPARTICLE` : particules gardées, par l’opcode F8F1 (phase 446).
 - `quest452.exit_from_image` : pour une quête déjà dans l'image, la chaîne doit d'abord refaire le script de l'image à l'octet,
   affiches du Labo comprises. Sinon, refus.
 

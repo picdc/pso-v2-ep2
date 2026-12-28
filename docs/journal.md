@@ -2425,3 +2425,7 @@ Doc : `docs/dc/617-validation-dc-gc.md`. Bancs : `tour382.py`, `creation382.py`.
 - Toutes les zones et tous les boss des deux épisodes, menus, création, à deux, quêtes, PNJ, sauvegarde : aucun défaut bloquant.
 - Petits défauts : trouée dans la falaise de la Montagne Ultimate (déjà là en 392) ; débordement à Dark Falz (dans le jeu d'origine).
 - À trancher : teinte de la Jungle Est. À refaire après la 447 : Morfos et Gi Gue.
+
+## 2026-12-28 — Relectures de journaux de newserv (phase 471)
+
+16 sur 16 au lieu de 1 (adresse IP ignorée, pas d'autosauvegarde pendant une relecture), dans un commit séparé.

@@ -3,7 +3,8 @@ import functools
 import struct
 import unittest
 
-from common import REPO, tool
+from common import BASE, REPO, tool
+from test_code_machine import USER, Machine, Script, extension, needs_build, needs_qemu
 
 
 @functools.lru_cache(None)
@@ -46,6 +47,51 @@ class Outil(unittest.TestCase):
         finally:
             z199.LIVE.clear(); z199.LIVE.update(live)
             z199.LATER.clear(); z199.LATER.update(later)
+
+
+@functools.lru_cache(None)
+def built():
+    e = extension("zone231")
+    img = bytearray(e["exe"])
+    for a, v in e["hooks"]:
+        struct.pack_into("<I", img, a - BASE, v)
+    return bytes(img), {e["base"]: e["payload"] + bytes(e["bss"])}, {k.lstrip("_"): v for k, v in e["sym"].items()}
+
+
+@needs_qemu
+@needs_build
+class Chargement(unittest.TestCase):
+    """Phase 447 (doc 614) : le Morfos est chargé en bas, et partout où un étage de quête en place ; jeu libre inchangé."""
+    BAS = (21, 22, 29)
+
+    def calls(self, variant, quest=0, floor=10, morfos=()):
+        """[chargé, libéré, init 215, libération 215] après l'entrée, puis après la sortie."""
+        img, seg, sym = built()
+        c = sym["ext231_test_calls"]
+        s = Script().w32(sym["ext167_test_variant"], variant)
+        for k in range(4):
+            s.w32(c + 4 * k, 0)
+        s.w32(0x8C527F44, quest).w32(0x8C45C904, floor).w32(0x8C47F754, USER)          # un placement par étage
+        for f in range(18):
+            s.w32(0x8C47F7A0 + 4 * f, 1).w32(USER + 0x48 * f, 0xDE if f in morfos else 0xDD)
+        for n in ("init", "release"):
+            s.call(sym[f"ext231_area_{n}"], keep=False)
+            s.dump(c, 16)
+        return [list(struct.unpack("<4i", x)) for x in Machine(img, {}, seg).run(s)]
+
+    def test_jeu_libre(self):
+        """Hors quête de l'épisode 2, seule la carte compte, même si l'étage place des Morfos."""
+        for quest in (0, 1, 3):
+            for v in range(30):
+                n = int(v in self.BAS)
+                self.assertEqual(self.calls(v, quest, morfos=(10,)), [[n, 0, 1, 0], [n, n, 1, 1]], (quest, v))
+
+    def test_quete(self):
+        for v in (19, 20, 28):
+            self.assertEqual(self.calls(v, 2, morfos=(10,)), [[1, 0, 1, 0], [1, 1, 1, 1]], v)
+            self.assertEqual(self.calls(v, 2, morfos=(9, 11)), [[0, 0, 1, 0], [0, 0, 1, 1]], v)
+        for v in self.BAS:
+            self.assertEqual(self.calls(v, 2, morfos=(10,)), [[1, 0, 1, 0], [1, 1, 1, 1]], v)      # une seule fois
 
 
 if __name__ == "__main__":

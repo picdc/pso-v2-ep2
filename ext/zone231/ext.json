@@ -1,0 +1,9 @@
+{
+  "name": "zone231",
+  "comment": "Phase 447 (docs/dc/614-defauts-quetes-servies.md) : zone231.cpp avec des doublures (selftest231.cpp) ; sert aux tests (tests/test_zone231.py).",
+  "base": "8CF80000",
+  "limit": "8CFFFC00",
+  "stub_at": "8C296D00",
+  "sources": ["zone231.cpp", "selftest231.cpp", "../zone167/selftest167.cpp"],
+  "include": ["../zone167/core.json"]
+}

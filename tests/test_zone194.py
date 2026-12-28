@@ -73,7 +73,7 @@ class Outil(unittest.TestCase):
                 S[e.name] = e.payload()
         objs, cnt = z.labo_objects(S[z.SET_NAME + "o.dat"])
         self.assertEqual((sum(cnt.values()), len(objs)), (52, 24))
-        self.assertEqual({struct.unpack_from("<H", x)[0] for x in objs}, z.KEEP)
+        self.assertEqual({struct.unpack_from("<H", x)[0] for x in objs}, z.KEEP - {0x12})   # 0x12 : quêtes seulement (phase 381)
         npcs = z.labo_npcs(S[z.SET_NAME + "e.dat"])
         self.assertEqual(len(npcs), 19)
         for x in npcs:

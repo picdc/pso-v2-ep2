@@ -62,3 +62,40 @@ _2026-12-28. Suite des docs [499](499-seabed-02.md) (carte haute _02) et [596](5
 | q494 | 6 | 15 |
 | q222 | 5 | 1 |
 
+## 5. Mesures
+
+Règle des quêtes (utilisateur, relayée par la coordination le 2026-12-28) : elle doit tenir avec **un joueur et 3 PNJ** ; à quatre joueurs,
+la mesure est indicative. Creux du tas ≥ 65 536, 0 refus, TA ≤ 0,9.
+
+| Quête, étages | Équipe | Creux du tas | Plus grand bloc | Refus | TA au plus |
+|---|---|---:|---:|---:|---:|
+| q497, 5 et 11 | 1 + 3 PNJ | 402 688 | 402 656 | 0 | 0,55 |
+| q498, 5 et 11 | 1 + 3 PNJ | 403 744 | 403 712 | 0 | |
+| q499, 11 et 17 | 1 + 3 PNJ | 403 328 | 403 296 | 0 | |
+| q500, 5, 10 et 11 | 1 + 3 PNJ | 401 344 | 401 312 | 0 | 0,552 (étages 10 et 11) |
+| q502, 5 | 1 + 3 PNJ | 549 024 | 548 992 | 0 | 0,502 |
+| q494, 6 | 1 + 3 PNJ | 125 984 | 125 952 | 0 | |
+| q494, 6 | 4 joueurs | 127 200 | 127 168 | 0 | |
+| q497, 5 et 11 | 4 joueurs | 404 864 | 404 864 | 0 | |
+| q498, 5 et 11 | 4 joueurs (sans les espèces du §4) | 405 600 | 405 600 | 0 | 0,66 |
+| q500, 10 et 11 | 4 joueurs | 403 520 | 403 488 | 0 | |
+
+- À quatre : aller-retour en ville d'un joueur en plein combat, départ du chef, consoles d'accord.
+- **q497 en entier à deux** : terminal du départ, 440 sur 440, terminal de la fin, réussite sur les deux consoles en 1 004 s de chrono.
+- Image finale (avec la phase 465) : q497 à q500 refaites à un, réussies. Fichiers servis identiques à ceux des mesures ; l'image ne diffère que
+  par les deux mots de l'opcode F8EA.
+- Parcours et guichet (réussite posée par le banc) : q497 à q500 à un et à deux ; q434, q502, q494 et q222 à un, espèces comprises.
+
+## 6. Ce que le banc a appris
+
+- **Gi Gue** : il vole et sa barrière rend « MISS ». Le banc l'abandonnait après deux coups, et q502 restait à 37 sur 95. Il insiste
+  maintenant. Le jeu n'y est pour rien.
+- **Mort à la Tour (q499 à quatre)** : le **Megid** de la Del Lily, comme au GC (toutes difficultés, doc 298). Un joueur seul, au même
+  endroit : résistance 100, vivant après 2 400 images à 60, 90 et 120 unités ; résistance 0, mort en une image, 3 143 PV perdus, la même
+  perte qu'à quatre. Le banc ne tient la résistance que pendant ses coups. Le moment exact où elle manque à quatre n'est pas prouvé.
+
+## 7. Pas vu
+
+- Console réelle ; sons des trois espèces à la CCA et à la Jungle Nord.
+- Vraie fin par les terminaux : q497 seulement. q498 à q500 ont le même mécanisme, lu dans le script.
+- q499 et q500 à la Tour à quatre joueurs, jusqu'au bout.

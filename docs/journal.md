@@ -2362,3 +2362,11 @@ Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisate
 - En ligne : q141 finie à deux par le script, q222 et q220 refusent proprement, q295 et q438 finissent hors quête, drapeaux gardés.
   L'autre joueur reste dans la quête. Hors ligne : Labo inchangé.
 - q141 : la guichetière n'était pas visée car les bancs se posaient à 22 ; la visée va jusqu'à 20 (15 + 5). Rien à corriger.
+
+## Phase 381 — Fonds marins bas, carte _02, et q497 à q500 (2026-12-28)
+
+Doc : `docs/dc/608-seabed-bas-02.md`. Banc : `quatre381.py`.
+- `map_seabed02_02` : variante 29, avec Deldepth. 446 fichiers dans `/PSO/EP2`, table portée à 464 places, alerte à 456.
+- Défaut trouvé : Gibbles, Mericarol et Gi Gue n'apparaissaient pas en quête hors de leur carte du jeu libre. Corrigé pour toutes les
+  quêtes de l'épisode 2 (q434, q502, q494 et q222 étaient touchées). Jeu libre inchangé.
+- q497 jouée jusqu'au bout à deux : terminal du départ, 440 monstres sur 440, terminal de la fin, réussite.

@@ -23,6 +23,7 @@ APPARITION = 0x5BC                                           # TObjPlayer, bloc 
 EMPLACEMENT = 0x8C428D48                                     # local_slot
 VT_TELEPORTEUR, ZONES_OUVERTES = 0x8C280AEC, 0x8C4F3660     # TObjCityMainWarp, main_warp_unlocked
 HARD, FORET1, DRAGON = 1, 1, 11
+TOUR_MODEM, TOUR_FAUX, TOUR_VRAI = 0x8C3EDD24, 515396, 549756  # _osifGet10msCount : tour de la minuterie 0, en 10 ms (doc 614 §6)
 RESULTAT, ANNULE = 0x8C4E8D80, 0xC                           # online_network_start_result ; 0 connecté, 0xC annulé par B
 
 
@@ -36,8 +37,15 @@ def menu_mode(p):
     p.images(60)
 
 
+def horloge_modem(p):
+    """Bancs seulement, l'image n'est pas changée : sans elle, l'horloge du modem recule après 91 min 37 s et le serveur coupe la console."""
+    if p.r32(TOUR_MODEM) == TOUR_FAUX:
+        p.w32(TOUR_MODEM, TOUR_VRAI)
+
+
 def connexion(p, aide=False):
     """Valide ONLINE MODE, puis plus rien (phase 157 ; aide : répond aux écrans) ; rend les écrans traversés."""
+    horloge_modem(p)
     p.bouton("A", apres=0)
     vus, avant, stable = [], None, 0
     for _ in range(1500):

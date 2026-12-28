@@ -91,7 +91,7 @@ q502 : le creux vient de l'essai du TA ; à q235 et q087, il est le même que ce
 q211 : le premier Gi Gue retrouvé sort et meurt ; la vague 4, avec le second, n'a pas été vue.
 **Aucun essai sur console.**
 
-## 6. Coupure après 91 minutes de jeu (défaut du jeu d'origine)
+## 6. Coupure après 91 minutes de jeu (vue sous Flycast)
 
 Le serveur coupait la console (« Idle timeout ») environ 91 minutes après son démarrage, quel que soit l'étage. Vu quatre fois : deux en
 phase 444, deux ici. Le banc lisait alors des listes de monstres vides.
@@ -111,5 +111,8 @@ partie, joueur immobile. Les deux essais ne diffèrent que par la constante.
 
 Un premier essai avançait la minuterie en pleine connexion : le saut coupait la console dans les deux cas. Écarté.
 
-Le calcul est le même sur console : la coupure y est probable aussi, **pas vérifié**. Rien n'est changé dans l'image : la correction (un mot de
-4 octets) attend une décision. Les bancs de la 447 l'écrivent en mémoire pour les essais longs.
+**Sur vraie console, rien n'est vérifié, et le défaut peut venir de l'émulation** : en 2001, on jouait des heures en ligne. L'essai est dans
+`docs/TODO-essais.md`.
+
+Décision de l'utilisateur (2026-12-29) : ne pas toucher l'image. La correction est réservée aux bancs, en mémoire :
+`enligne.horloge_modem`, appelée par `enligne.connexion`.

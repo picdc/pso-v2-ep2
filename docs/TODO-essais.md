@@ -1260,3 +1260,4 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, q235, q087, q494 ou q502, étage 10** (image avec la 447) : Morfos présents aux Fonds marins hauts ; allure, sons, fluidité.
 - [ ] **Console, à deux** : q220 ou une quête du Labo ; chacun part à sa place et bouge librement.
 - [ ] **Console, q219, q237, q239 ou q494** : particules de quête visibles (feux, fumées).
+- [ ] **Console, en ligne plus de 92 minutes** depuis l'allumage : noter si la connexion tient (doc 614 §6 ; sous Flycast, coupure à 91 min 37 s).

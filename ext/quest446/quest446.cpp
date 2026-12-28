@@ -61,7 +61,7 @@ extern unsigned long sin_board_texname[3];               // 8C516DA4
 extern unsigned long sin_board_texlist[2];               // 8C516DB0
 extern unsigned long sin_board_texinfo[11];              // 8C516DB8
 void *get_current_map_area(void);                        // 8C032B10
-void *syMalloc_wrap(unsigned long n);                    // 8C011E9C
+void *syMalloc_wrap_8C011E9C(unsigned long n);                    // 8C011E9C
 void *memcpy(void *d, const void *s, unsigned long n);   // 8C12BB60
 void njSetTextureInfo(void *info, void *tex, long type, long w, long h);              // 8C38B8E8
 void njSetTextureName(void *name, void *info, unsigned long index, unsigned long attr);   // 8C38B8F6
@@ -73,7 +73,7 @@ void psoLoadTexture_if_set(void *list);                  // 8C033C4C
 // @sym 8C516DB0 sin_board_texlist
 // @sym 8C516DB8 sin_board_texinfo
 // @sym 8C032B10 get_current_map_area
-// @sym 8C011E9C syMalloc_wrap
+// @sym 8C011E9C syMalloc_wrap_8C011E9C
 // @sym 8C12BB60 memcpy
 // @sym 8C38B8E8 njSetTextureInfo
 // @sym 8C38B8F6 njSetTextureName
@@ -130,7 +130,7 @@ void ext446_op_xset(unsigned char j, unsigned long m) {
 void ext446_op_image(unsigned long n, unsigned long l) {
     if (get_current_map_area() || sin_board_texture)
         return;
-    void *t = syMalloc_wrap(n);
+    void *t = syMalloc_wrap_8C011E9C(n);
     if (!t)
         return;
     memcpy(t, quest_bytecode + quest_label_offsets[l], n);

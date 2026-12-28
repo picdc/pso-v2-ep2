@@ -2364,6 +2364,17 @@ Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisate
   L'autre joueur reste dans la quête. Hors ligne : Labo inchangé.
 - q141 : la guichetière n'était pas visée car les bancs se posaient à 22 ; la visée va jusqu'à 20 (15 + 5). Rien à corriger.
 
+## Phase 467 — Gouvernement de l'épisode 1 en ligne (2026-12-28)
+
+Doc : `docs/dc/611-gouvernement-ep1.md`. Outils seuls (`quest452`, `quest216`) ; rien au jeu ni au serveur.
+- Tri de la liste du doc 596 §5 : 20 quêtes ont un fichier DC d'origine, déjà en ligne (verdict A du doc 590), non servies en double.
+  q105 à q107 n'existent pas.
+- Servies : q181 à q186 et q188 (Gouvernement 2-2 à 4-4). Règles : classes absentes tolérées quand le GC ne les crée pas non plus
+  (0x57 à la ville, 0xA2/0xA3 aux Ruines 1), `get_player_room` en registre par F8D6, récompense de q185 rattachée à l'étiquette absente 0x14 (comme 7-2).
+  Les 36 quêtes déjà servies identiques à l'octet.
+- Banc : 7 sur 7 finies à un joueur ; q183 et q186 réussies à deux. 0 refus de mémoire.
+- Reste q180 : bloc abîmé lu comme du code ; outil seul, environ 15 lignes.
+
 ## Phase 446 — Opcodes du GC, neuf quêtes de plus (2026-12-28)
 
 Doc : `docs/dc/612-opcodes-gc.md`. Code : `ext/quest446` (F8EB à F8F2, 1 408 octets), `tools/dc/quest446.py`. Bancs : `quete453.py`, `opcodes446.py`.

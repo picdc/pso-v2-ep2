@@ -54,6 +54,12 @@ LOT446 = {87: ("retrieval", SOURCE_GC2), 203: ("vr", SOURCE_GC2), 211: ("events"
           230: ("vr", SOURCE_GC2), 232: ("events", SOURCE_GC2), 235: ("extermination", SOURCE_GC2), 236: ("extermination", SOURCE_GC2),
           488: ("shops", SOURCE_GC2)}
 LIST.update(LOT446)
+# Phase 467 (doc 611) : quêtes du Gouvernement de l'épisode 1 sans fichier DC d'origine, rendues traduisibles par TOLERATED (classes),
+# get_player_room en registre (quest216.REG_ALWAYS) et set_qt_success vers une étiquette absente (q185). q180 reste bloquée.
+# Les autres de la liste du doc 596 §5 (q059 à q061, q101 à q104, q108 à q111, q119, q144 à q146, q151 à q153, q165, q238) ont un
+# fichier -dc d'origine dans newserv : la V2.5 les a déjà en ligne (doc 590, verdict A). Elles ne sont pas servies en double.
+LOT7 = {n: ("government-console-ep1", SOURCE_GC) for n in (181, 182, 183, 184, 185, 186, 188)}
+LIST.update(LOT7)
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
@@ -288,11 +294,20 @@ def from_image(n, iso, quests=None, fmts=None):
             f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}
 
 
+# Phase 467 (doc 611) : classes absentes du DC qu'on laisse dans le .dat. Le DC saute une classe absente de la table de sa zone
+# (object_create_table_find / enemy_create_table_find rendent -1, rien n'est créé), comme le GC.
+# - 0x57 TObjTradeCollision à la ville (genre 1, zone 0) : zone d'échange du GC, fonction absente de la Ver.2 ;
+# - 0xA2 et 0xA3, Dark Gunner et son centre, aux Ruines 1 (genre 2, zone 8) : absents de cette zone au GC aussi (zones 9 et 10).
+TOLERATED = {(1, 0, 0x57), (2, 8, 0xA2), (2, 8, 0xA3)}
+
+
 def gc_classes(dat, des, rom):
-    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes)."""
+    """Classes du .dat absentes des tables de création du DC, par la zone désignée de chaque étage (quest450.missing_classes),
+    sans celles de TOLERATED (genre, zone, type)."""
     q450 = _load("quest450")
     blocks = q450.dat_blocks(dat)
-    return q450.missing_classes(blocks, rom, {f: z for f, (z, _v) in des.items()})
+    area = {f: z for f, (z, _v) in des.items()}
+    return {(k, f, t) for k, f, t in q450.missing_classes(blocks, rom, area) if (k, area.get(f, f), t) not in TOLERATED}
 
 
 def from_gc(n, quests, rom, fmts):

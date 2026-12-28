@@ -1235,6 +1235,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, à deux : q141, parler à la guichetière à la fin (« Great job »). Celui qui parle revient en ville hors quête, sans
       écran noir ; l'autre reste dans la quête.
 
+## Gouvernement de l'épisode 1 en ligne (phase 467, doc 611)
+
+- [x] Agent, Flycast : q181 à q186 et q188 finies à un joueur ; q183 et q186 à deux.
+- [ ] **Console** : q186 « 4-2 Buried Relics », à un joueur, jusqu'au guichet ; mésètas reçus.
+
 ## Quêtes aux opcodes du GC (phase 446, doc 612)
 
 - [x] Agent, Flycast : bouton X de q235, affiches de q211, feux d'artifice de q229 (à une et deux consoles), arènes de q230.

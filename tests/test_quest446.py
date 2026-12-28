@@ -54,6 +54,22 @@ class Traducteur(unittest.TestCase):
         self.assertEqual(c, bytes([0xF8, 0xED, 250]) + L(1) + b"".join(bytes([0xF8, 0xEE, 250]) + L(m) for m in (1, 3, 0x13, 0x12))
                          + bytes([1, 1]))
 
+    def test_mot_tape(self):
+        """F940 du joueur local : F8F0 pour les quêtes à mots tapés ; ailleurs, 0 comme avant."""
+        g = GC().label(0).raw(0xE6, 250, 0x4A, 11, 0x48, 250, 0x4E, b"pop\0", 0xF9, 0x40, 1)
+        self.assertEqual(traduire(g, 485), bytes([0xE6, 250, 0xF8, 0xF0, 11]) + b"pop\0" + bytes([1]))
+        self.assertEqual(traduire(g), bytes([0xE6, 250, 9, 11]) + L(0) + bytes([1]))
+
+    def test_joueur_local(self):
+        """En ligne, le numéro du joueur local reste dans son registre (F8D8) ; une autre quête garde le 0 du hors ligne."""
+        Q = q()
+        fm = {**FMTS446, 0x72: ("L", 0)}
+        def code(n):                                                        # noqa: E306
+            g = GC().label(0).raw(0xE6, 250, 0x48, 250, 0x72, 1)
+            return bytes(Q.translate(Q.gc_quest(g.bin(n)), fm).code)
+        self.assertEqual(code(485), bytes([0xE6, 250, 0xF8, 0xD8, 0x72, 0, 250, 1]))
+        self.assertEqual(code(216), bytes([0xE6, 250, 0x72]) + L(0) + bytes([1]))
+
     def test_texte_par_registre(self):
         """« No, … » se décode par hasard (4E) ; c'est un texte, gardé tel quel. Un bloc illisible oblige au découpage."""
         txt = b"No, the technique\0\0\0\0"
@@ -62,8 +78,8 @@ class Traducteur(unittest.TestCase):
 
     def test_manifeste(self):
         hooks = {h["at"]: h.get("value", h.get("target")) for h in json.loads((REPO / "ext/quest446/ext.json").read_text())["hooks"]}
-        self.assertEqual(len(hooks), 17)
-        for op in range(0xF8EA, 0xF8F0):
+        self.assertEqual(len(hooks), 20)
+        for op in range(0xF8EA, 0xF8F1):
             _n, _f, han, dec = q().NEW_OPS[op]
             a = 0x8C3235C8 + 8 * (0x100 + (op & 0xFF))
             self.assertEqual((hooks[f"{a:08X}"], hooks[f"{a + 4:08X}"]), (f"{dec:08X}", han))
@@ -158,6 +174,23 @@ class Machine446(unittest.TestCase):
         self.assertEqual(self.appui([3]), [400])
         self.assertEqual(self.appui([1]), [])
         self.assertEqual((self.appui([3], verrou=1), self.appui([3], terrain=0)), ([], []))
+
+    def test_mots(self):
+        """Dernier message gardé 120 images ; mot trouvé sans la casse ; le mot s'arrête à un saut de ligne."""
+        txt, k1, k2 = REGS + 0x3000, REGS + 0x3100, REGS + 0x3200
+        def ecrit(s, a, b):                                                 # noqa: E306
+            b += bytes(-len(b) % 4)
+            for i in range(0, len(b), 4):
+                s.w32(a + i, struct.unpack_from("<I", b, i)[0])
+            return s
+        for ecoule, veut in ((0, (1, 0)), (119, (1, 0)), (120, (0, 0))):
+            s = self.depart().w32(0x8C428D44, 1000).w32(0x8C477C88, 1)
+            ecrit(ecrit(ecrit(s, txt, b"Make it POP now\0"), k1, b"pop\nx\0"), k2, b"blam\0")
+            s.call(self.sym["ext446_op_keyword"], 9, k1, keep=False).call(self.sym["ext446_chat"], txt, keep=False)
+            s.w32(0x8C428D44, 1000 + ecoule)
+            s.call(self.sym["ext446_op_keyword"], 10, k1, keep=False).call(self.sym["ext446_op_keyword"], 11, k2, keep=False)
+            r = struct.unpack("<3I", self.run_(s.dump(REGS + 36, 12), {0x8C172FB4: 0})[0])
+            self.assertEqual(r, (0, *veut), ecoule)
 
     def test_image(self):
         """Image copiée du script et rangée dans les variables du panneau ; hors de la ville ou déjà là : rien."""

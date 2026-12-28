@@ -1,6 +1,6 @@
 {
  "name": "quest446",
- "comment": "Phase 446 (docs/dc/607) : opcodes neufs F8EA à F8EF (sin, cos, PT, mésètas, bouton X de la palette, image du panneau) pour les quêtes GC en ligne.",
+ "comment": "Phase 446 (docs/dc/607) : opcodes neufs F8EA à F8F0 (sin, cos, PT, mésètas, bouton X de la palette, image du panneau, mots tapés) pour les quêtes GC en ligne.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -91,6 +91,27 @@
    "expect": "00000000",
    "target": "ext446_op_image",
    "comment": "opcode F8EF : call_image_data"
+  },
+  {
+   "kind": "word",
+   "at": "8C324548",
+   "expect": "00000000",
+   "value": "8C16CD18",
+   "comment": "opcode F8F0 : décodeur B S"
+  },
+  {
+   "kind": "word",
+   "at": "8C32454C",
+   "expect": "00000000",
+   "target": "ext446_op_keyword",
+   "comment": "opcode F8F0 : check_for_keyword"
+  },
+  {
+   "kind": "word",
+   "at": "8C21CD28",
+   "expect": "8C172FB4",
+   "target": "ext446_chat",
+   "comment": "chat_send_text : dernier message gardé 120 images"
   },
   {
    "kind": "word",

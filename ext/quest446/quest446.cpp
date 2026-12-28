@@ -11,6 +11,8 @@
 //   F8EF image n l      (GC F8EE, 801EBBE8 -> 80198494) : image PVR de n octets à l'étiquette l, pour les panneaux de la ville (objet 0x1A,
 //                       TObjSinBoard). Le DC a ce panneau et un chargeur qui lit la VMU (8C22B17C) : mêmes variables, l'image vient du
 //                       script. Le jeu la libère en quittant la ville (8C22AFA8).
+//   F8F0 keyword d s    (GC F940, 801E74C4 -> 8015AD9C) : R[d] = 1 si le dernier message du joueur local contient le mot s (jusqu'à un saut
+//                       de ligne), envoyé il y a moins de 120 images (GC 8015AE60). Même recherche que le capteur de message du DC.
 // Le bouton X de la palette (GC 801B40DC, 801AF3B4) : pris par la quête et page 0 de la palette, il ne lance plus l'action du
 // joueur ; permis, sur le terrain et sans fenêtre, il crée un fil à l'étiquette. Il ne sert pas non plus aux enchaînements.
 // L'état tombe avec la quête (quest_data nul).
@@ -77,6 +79,18 @@ void psoLoadTexture_if_set(void *list);                  // 8C033C4C
 // @sym 8C38B8F6 njSetTextureName
 // @sym 8C033C4C psoLoadTexture_if_set
 
+extern unsigned long frame_counter;                      // 8C428D44
+extern long language;                                    // 8C477C88
+long chat_find_keyword_in_text(char *text, char *keys, long lang);   // 8C206FF4 : clés de 32 octets, la dernière vide
+void chat_send_check_sensors(char *text);                // 8C172FB4
+// @sym 8C428D44 frame_counter
+// @sym 8C477C88 language
+// @sym 8C206FF4 chat_find_keyword_in_text
+// @sym 8C172FB4 chat_send_check_sensors
+
+#define CHAT_FRAMES 120
+static char chat446[200];                                // la recherche recopie le texte dans 256 octets de pile
+static unsigned long chat446_frame;
 static unsigned long bits446;
 static long label446;
 
@@ -126,6 +140,26 @@ void ext446_op_image(unsigned long n, unsigned long l) {
     njSetTextureInfo(sin_board_texinfo, t, 0, 0, 0);
     njSetTextureName(sin_board_texname, sin_board_texinfo, 0, 0x40000000);
     psoLoadTexture_if_set(sin_board_texlist);
+}
+
+// chat_send_text : seul appelant de chat_send_check_sensors
+void ext446_chat(char *text) {
+    int i;
+    for (i = 0; i < 199 && text[i]; i++)
+        chat446[i] = text[i];
+    chat446[i] = 0;
+    chat446_frame = frame_counter;
+    chat_send_check_sensors(text);
+}
+
+void ext446_op_keyword(unsigned char d, char *s) {
+    char key[64];
+    int i;
+    for (i = 0; i < 64; i++)
+        key[i] = 0;
+    for (i = 0; i < 31 && s[i] && s[i] != '\n' && s[i] != '\v'; i++)
+        key[i] = s[i];
+    *R(d) = chat446[0] && frame_counter - chat446_frame < CHAT_FRAMES && chat_find_keyword_in_text(chat446, key, language) >= 0;
 }
 
 static long taken(unsigned char *p) {

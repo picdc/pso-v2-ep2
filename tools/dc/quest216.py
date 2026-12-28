@@ -265,8 +265,14 @@ SHOPS = {Q204}                                            # boutiques de Gallon 
 NEW_OPS.update({
     0xF8EA: ("sincos", "BBW", "ext446_op_sincos", 0x8C16CA24), 0xF8EB: ("restore_tp", "B", "ext446_op_restore_tp", 0x8C16C704),
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
-    0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810)})
+    0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810),
+    0xF8F0: ("keyword", "BS", "ext446_op_keyword", 0x8C16CD18)})
+KEYWORDS = {485, "q203"}                                  # q229, q232 et q203 : mots tapés ; ailleurs F940 reste à 0 (q216, un secret)
 GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
+# Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
+# hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 607 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
+LIVE_CLIENT = {"q203", 341, 469, 485, 486, 491, 488}
+FORCE_323 |= LIVE_CLIENT
 XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
 NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon
 # Phase 456 (doc 596) : (fichier newserv, numéro de l'en-tête) -> clé des tables. q210 et q219 portent le numéro 459 de q204 : sans
@@ -912,6 +918,9 @@ def translate(q, dc_formats, end_flag=None):
             late_tmp.append(free_regs(ins + taken, 3))
         return late_tmp[0]
     glob = script_constants(ins)
+    if q.key in LIVE_CLIENT:                              # phase 446 : joueur local lu à l'exécution
+        live = {x[0] for _a, op, x in ins if op == 0xE6}
+        glob = {r: v for r, v in glob.items() if r not in live}
     if counters:                                          # un registre lu dans un compteur n'est pas une constante
         for (_a, o1, x), (_b, o2, _y) in zip(ins, ins[1:]):
             if o2 == 0xF925:
@@ -1014,7 +1023,7 @@ def translate(q, dc_formats, end_flag=None):
                     regs.append(ptmp + k)
             t.emit({**PLAYER_OPS, **REG_OPS}[op], *(regs if op in TWO_REGS else regs + [pend[1][1]]))
             t.note("neufs", name)
-        elif op in ZERO_OPS:                                # phase 320 : sans effet, registre écrit -> 0
+        elif op in ZERO_OPS and not (op == 0xF940 and q.key in KEYWORDS):                                # phase 320 : sans effet, registre écrit -> 0
             k = ZERO_OPS[op]
             reg = args[k] if isinstance(k, int) else pend[int(k[1:])][1]
             if not isinstance(k, int) and pend[int(k[1:])][0] not in "BL":
@@ -1033,6 +1042,12 @@ def translate(q, dc_formats, end_flag=None):
                 t.emit(GC_TO_NEW[op], args[0], struct.unpack("<I", struct.pack("<f", args[1]))[0])
             else:
                 t.emit(GC_TO_NEW[op], *args)
+            t.note("neufs", name)
+        elif op == 0xF940 and q.key in KEYWORDS:            # phase 446 : mot tapé par le joueur local
+            if [k for k, _v in pend][1:] != ["R", "S"] or pend[0][0] not in "BL" or not any(
+                    o == 0xE6 and x[0] == pend[1][1] for _a, o, x in ins):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            t.emit(0xF8F0, pend[0][1], pend[2][1])
             t.note("neufs", name)
         elif op == 0x26:                                    # phase 446 : reste signé, a - (a / b) x b (div du DC : signée)
             r = ltmp()

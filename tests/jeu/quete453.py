@@ -71,7 +71,6 @@ SANS_FIN = {216, 239, 219, 229, 232, 488, 211}                                 #
 # lancer la scène, appuis après le bit). Sans elles, les compagnons manquent, le script compte la mission perdue et renvoie à l'étage 0.
 QUEST_DATA = 0x8C4EC020                                    # TQuestData ; +0xAC : script chargé
 SCENE_DEPART = {230: (120, ((1, None, 10), (2, (-40.0, 0.0, 160.0), 120), (4, (-2020.0, 0.0, 0.0), 200)))}
-INTRO = {222: 70}                                                             # appuis au départ (14 sinon) : longue scène du Labo, à passer sur chaque console
 RETOUR = {235: 70, 236: 70, 203: 160}                                         # appuis au retour : l'exposé du Chef, sauté au départ, vient alors
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
@@ -195,7 +194,13 @@ def finir(a, srv, r):
             a.bouton("B", apres=40)
 
 
-def prendre(a, ps, t, n=0):
+def seule(n):
+    """La quête servie n'est proposée qu'à un joueur seul (AvailableIf du .json)."""
+    f = next((pilote.NEWSERV / "newserv/system/quests").glob(f"*/q{SERVI + n}.json"), None)
+    return bool(f) and "V_NumPlayers == 1" in json.loads(f.read_text()).get("AvailableIf", "")
+
+
+def prendre(a, ps, t):
     """A sur la quête choisie : A jusqu'au départ, sur toutes les consoles ; introduction passée."""
     for k in range(12):
         a.bouton("A", apres=90)
@@ -205,7 +210,7 @@ def prendre(a, ps, t, n=0):
             break
     list(t.map(lambda p: enligne.attendre(p, lambda: p.r32(EN_QUETE) and enligne.moi(p), "départ de la quête"), ps))
     list(t.map(lambda p: p.images(400), ps))
-    list(t.map(lambda p: tour416.avancer(p, INTRO.get(n, 14), "intro", une_sur=7), ps))
+    list(t.map(lambda p: tour416.avancer(p, 14, "intro", une_sur=7), ps))
     if not all(p.r32(EN_QUETE) for p in ps):
         raise Panne("pas en quête")
 
@@ -436,7 +441,7 @@ def jouer(o):
                 tours348.au_guichet(a, p)
             menu(a, srv, n, cat, r)
             r["etapes"]["menu"] = True
-            prendre(a, ps, t, n)
+            prendre(a, ps, t)
             if n in SCENE_DEPART:
                 scene_depart(ps, n, r)
                 sans_surveillance(a, r)
@@ -577,6 +582,8 @@ def main():
         ap.error("--pnj demande --nb 1")
     if o.arrivee and o.nb != 2:
         ap.error("--arrivee demande --nb 2")
+    if o.nb > 1 and seule(o.quete):                        # phase 447 : le banc passe outre les conditions du menu
+        ap.error(f"q{o.quete} ne se propose qu'à un joueur (AvailableIf)")
     return jouer(o)
 
 

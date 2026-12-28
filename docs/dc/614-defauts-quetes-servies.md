@@ -1,6 +1,6 @@
 # 614 — Défauts des quêtes GC déjà servies (phase 447)
 
-_2026-12-28. Outils seuls, 0 octet de code du jeu. Suite des docs [596](596-quetes-d.md) et [612](612-opcodes-gc.md)._
+_2026-12-28. Outils, et 32 octets d'extension (§3). Suite des docs [596](596-quetes-d.md) et [612](612-opcodes-gc.md)._
 
 ## 1. Joueur local et particules
 
@@ -40,3 +40,27 @@ Le nouveau chemin ne sert que là où l'outil refusait avant. Placements du jeu 
 
 **q235, étage 10, salle 71** : huit fiches ne sortent jamais. Le `.dat` du GC n'a aucun évènement pour les vagues 3 et 4 de cette salle :
 l'évènement 7112 nomme la salle 70. Le GC fait donc pareil ; rien n'est changé.
+
+## 3. Morfos jamais créés aux Fonds marins hauts
+
+- Vu au banc : q235, étage 10, 138 morts sur 158. Les 20 restants étaient **tous** des Morfos (0xDE), jamais sortis.
+- Cause : `ext/zone231` ne chargeait le Morfos que sur les cartes du bas (variantes 21, 22 et 29). Sans modèle, la création rend 0 sans
+  rien dire. Au GC, la zone 0x1C (cartes du haut) charge et crée le Morfos (tables 804990E8 et 80499BD8).
+- Remède : la règle de la phase 381 (doc [608](608-seabed-bas-02.md) §4). En quête de l'épisode 2, le Morfos est chargé si un placement
+  de l'étage l'emploie. `ext167_quest_uses` (ext/zone167) devient visible. **32 octets** (454 048 → 454 080), bss inchangée.
+- Jeu libre inchangé : `test_zone231.Chargement` essaie les 30 variantes, avec un étage qui place des Morfos.
+
+| Quête | Étage | Variante | Morfos placés |
+|---|---|---|---:|
+| q235 | 10 | 28 | 23, dont 3 en salle 71 que rien n'appelle |
+| q087 | 10 | 19 | 23 |
+| q494 | 10 | 19 | 5 |
+| q502 | 10 | 20 | 9 |
+
+## 4. Quêtes notées « ratées » par le banc, sans défaut de la quête
+
+- **q141 à deux** : le guichet ne donne rien (docs [606](606-quetes-a-deux.md) §4 et 608). Même résultat avec l'ancien script.
+- **q210** : une scène au Labo, qui se finit pendant les textes et ramène en ville. Même résultat avec l'ancien script.
+- **q222 à deux** : la quête n'est proposée qu'à un joueur seul (`AvailableIf` du GC, gardé dans le fichier servi). Son script crée Elly
+  dans la place du second. Le banc passait outre cette condition ; il refuse maintenant.
+- q124, q082 et q295 : elles aussi à un joueur seul. Lire le joueur local y est sans effet visible.

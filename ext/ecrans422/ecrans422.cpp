@@ -18,7 +18,7 @@ struct AdTitle {
     unsigned short flags;            // +0x04 : 1 = à détruire
     char _06[0x94 - 0x06];
     float step;                      // +0x94 : 1 à la création (échelle x du DC), puis une unité par image
-    float _98;
+    float row;                       // +0x98 : 1 à la création ; EPISODE_ROW, choix de l'épisode (phase 466)
     unsigned char mode;              // +0x9C
     long alpha;                      // +0xA0
     float x, y;                      // +0xA4 : aide, à droite
@@ -42,7 +42,9 @@ extern TexList ext422_title_list, ext422_back_list;                      // 8C2F
 extern TexList *ad_title_texlist_ptr;                                    // 8C4ECF40
 extern unsigned char ad_title_phase;                                     // 8C4ECF44
 extern const char ***language_text;                                      // 8C477C80
+extern long frontend_next_screen;                                        // 8C334B78
 }
+// @sym 8C334B78 frontend_next_screen
 // @sym 8C397DF4 ext422_quad_start
 // @sym 8C397E62 ext422_set_quad_texture
 // @sym 8C2FAF90 ext422_title_list
@@ -172,6 +174,10 @@ extern "C" void ext422_back_render(void) {
 }
 
 // ---- titre des menus (vtable de TAdTitle, run_task et render) ----------------------------------------------------------
+// Phase 466 (docs/dc/610) : le choix de l'épisode (ext/zone190, écran 24) crée le titre du choix du mode ; il prend la rangée d'après.
+#define SCREEN_EPISODE 24
+#define EPISODE_ROW 4.0f
+
 extern "C" void ext422_ad_title_run(AdTitle *t) {
     if (ad_title_phase) {                                                // sortie : fondu, à la durée du DC
         t->alpha -= 63;
@@ -180,8 +186,11 @@ extern "C" void ext422_ad_title_run(AdTitle *t) {
             t->flags |= 1;
         }
     } else {
-        if (t->step == 1.0f)
+        if (t->step == 1.0f) {
             TAdDrawLineCtrl_create(t, 3, 0.0f);
+            if (t->mode == 1 && frontend_next_screen == SCREEN_EPISODE)
+                t->row = EPISODE_ROW;
+        }
         if (t->step < 12.0f)
             t->step += 1.0f;
         t->alpha = t->alpha > 243 ? 255 : t->alpha + 12;
@@ -191,7 +200,7 @@ extern "C" void ext422_ad_title_run(AdTitle *t) {
 }
 
 extern "C" void ext422_ad_title_render(AdTitle *t) {
-    float d = 12.0f - t->step, v = t->mode * (40.0f / 256.0f);
+    float d = 12.0f - t->step, v = (t->row == EPISODE_ROW ? EPISODE_ROW : (float)t->mode) * (40.0f / 256.0f);
     d = d * d * 0.2f;
     unsigned long color = (ad_title_phase ? t->alpha >> 3 : 0x1F) << 24 | 0xFFFFFF;
     njSetTexture(ad_title_texlist_ptr);

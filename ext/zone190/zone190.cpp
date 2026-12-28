@@ -432,6 +432,19 @@ void ext364_add_floor(void *menu, long floor, long a, long b, unsigned long colo
     TWindowMenu_add_item_color(menu, n, a, b, color);
 }
 
+// Textes de l'écran, par langue : sous-titre, tête du cadre, épisode 1, épisode 2. tools/dc/episode466.py remplace la table, dans la copie de
+// travail, par les textes du disque GC en cinq langues (phase 466, docs/dc/610).
+extern unsigned long language;                           // 8C477C88
+// @sym 8C477C88 language
+static const char *const episode_text[][4] = {
+    { "Select an episode.", "Please select an episode.", "Forest, Caves, Mines and Ruins", "VR areas and Gal Da Val Island" },
+};
+
+static const char *const *episode_texts(void) {
+    unsigned long n = sizeof(episode_text) / sizeof(episode_text[0]);
+    return episode_text[language < n ? language : n > 1];     // langue inconnue : anglais
+}
+
 // ---- écran « Episode Select » ---------------------------------------------------------------------------------
 struct QuadTex { float x1, y1, x2, y2, u1, v1, u2, v2; };
 struct Window190 { char _pad_0000[0x5C]; float height; };
@@ -463,6 +476,9 @@ void njQuadTextureEnd(void);                             // 8C397E52
 unsigned long text_get_max_line_width(const char *s);    // 8C04BC38
 void draw_text_at_depth(float x, float y, const char *s, long color, float z);   // 8C04B5A0
 extern char TAdNetModeSelect_dtor[], TObject_slot5[], TObject_slot6[];
+extern float net_mode_msg_pos[2], net_mode_msg_size[2];  // 8C3143A0, 8C3143A8 : cadre du bas
+// @sym 8C3143A0 net_mode_msg_pos
+// @sym 8C3143A8 net_mode_msg_size
 // @sym 8C0EBABC TAdNetModeSelect_ctor
 // @sym 8C0EBF68 TAdNetModeSelect_dtor
 // @sym 8C0111CC TObject_slot5
@@ -522,8 +538,9 @@ static void screen_render(Screen190 *s) {
     centered("Episode 1", 184.0f, z);
     centered("Episode 2", 277.0f, z);
     if (s->decided == 0) {
-        centered("Please select an episode.", 375.0f, z);
-        centered(s->cursor ? "VR areas and Gal Da Val Island" : "Forest, Caves, Mines and Ruins", 395.0f, z);
+        const char *const *t = episode_texts();
+        centered(t[1], 375.0f, z);
+        centered(t[2 + (s->cursor != 0)], 395.0f, z);
     }
 }
 
@@ -547,10 +564,22 @@ void ext190_screen_create(void) {
     if (s) {
         char keep = title_choice_flag;
         title_choice_flag = 1;                           // la musique du menu continue
+        // Le GC n'a pas de cadre ici : le nôtre s'élargit si une ligne n'y tient pas (français, phase 466).
+        const char *const *t = episode_texts();
+        float x = net_mode_msg_pos[0], w = net_mode_msg_size[0], more = 0.0f;
+        for (long i = 1; i < 4; i++) {
+            float d = (float)text_get_max_line_width(t[i]) + 24.0f - w;
+            if (d > more)
+                more = d;
+        }
+        net_mode_msg_pos[0] = x - more / 2.0f;
+        net_mode_msg_size[0] = w + more;
         TAdNetModeSelect_ctor(s);
+        net_mode_msg_pos[0] = x;
+        net_mode_msg_size[0] = w;
         title_choice_flag = keep;
         title_text = TITLE_TEXT;
-        TITLE_TEXT = (char *)"Select an episode.";
+        TITLE_TEXT = (char *)t[0];
         s->vt = screen_vt;
         s->cursor = ext190_episode;
     }

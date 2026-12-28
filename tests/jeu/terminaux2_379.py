@@ -7,7 +7,8 @@
 A prend la quête « Joinable », les autres le rejoignent. Étage : une part des monstres est vaincue ensemble, tous ouvrent le même
 terminal en même temps, puis A choisit « Disconnect VR link ». Pendant que A est au Labo, les autres continuent de vaincre des monstres ;
 A revient, et les consoles doivent être d'accord. Puis B fait de même (phase 380 : au GC, seul le premier joueur peut partir). Arène (--boss) : le boss est vaincu pour de vrai (barba366, gryphon367) ; ensuite
-seulement le terminal apparaît. --ta : volume du TA pendant le combat et devant le terminal (32 Mo : mémoire non jugée)."""
+seulement le terminal apparaît. --fois 4 : C et D partent aussi. --diff 3 : partie en Ultimate, où « Enemy data » (photo « donnees-menu1 »)
+doit donner les autres noms des monstres (phase 466, docs/dc/610). --ta : volume du TA pendant le combat et devant le terminal (32 Mo : mémoire non jugée)."""
 import argparse
 import contextlib
 import importlib
@@ -25,6 +26,7 @@ import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import gol365 as G  # noqa: E402
 import joindre378 as J  # noqa: E402
+import ep2_enligne  # noqa: E402
 import multi  # noqa: E402
 import pilote  # noqa: E402
 import quatre370 as Q  # noqa: E402
@@ -33,12 +35,14 @@ import temple359 as T  # noqa: E402
 import terminal377 as T7  # noqa: E402
 import terminaux379 as X  # noqa: E402
 import tour416  # noqa: E402
+import ultime442 as U  # noqa: E402
+import visite  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from quete390 import EN_QUETE  # noqa: E402
 from version import journal  # noqa: E402
 
-BANCS = dict(barba="barba366", gryphon="gryphon367")
+BANCS = dict(gol="gol365", barba="barba366", gryphon="gryphon367")
 
 
 def arriver(p, e):
@@ -88,9 +92,20 @@ def terminal(k, t, e):
     raise Panne("pas de terminal commun")
 
 
+def proteger(ps):
+    """Ceux qui attendent ne sont soignés par personne ; en Ultimate, un Hildelt tue en quelques coups (doc 610)."""
+    for p in ps:
+        j = enligne.moi(p)
+        p.lua(f"""local m = flycast.memory
+          m.write16({j + U.PV_MAX}, 30000) m.write16({j + D.PV}, 30000) m.write16({j + D.EDK}, 100) m.write16({j + D.EDK_BONUS}, 100)""")
+
+
 def jouer(o):
     c, classes, r = o.coeurs.split(","), o.classes.split(","), dict(quete=o.quete, etage=o.etage, nb=o.nb)
-    images = importlib.import_module(BANCS[o.boss]).images if o.boss else None
+    m = importlib.import_module(BANCS[o.boss]) if o.boss else None
+    images = getattr(m, "images", None) or getattr(m, "tranche", None)
+    U.DIFF = enligne.HARD = multi.HARD = o.diff
+    ep2_enligne.boutons = U.boutons
     k = Q.Banc(o.etage, o.atp)
     if o.ta:
         with tempfile.TemporaryDirectory() as d:
@@ -130,6 +145,7 @@ def jouer(o):
                 list(t.map(lambda p: arriver(p, o.etage), k.ps))
                 T.SANS_VAGUE.update(T.sans_vague(a, o.etage))
                 points = T.arrets(a)
+                proteger(k.ps)
                 k.vider(t, points, 0.3)
             k.releves("après le combat")
             dire("accord après le combat", k.accord("après le combat"))
@@ -138,6 +154,9 @@ def jouer(o):
             lab = terminal(k, t, o.etage)
             vus = list(t.map(lambda p: X.utiliser(p, lab, "ensemble", lambda _k: 0), k.ps))
             dire(f"terminal {lab} ouvert et fini sur chaque console", all(x[0] for x in vus))
+            dire(f"difficulté {o.diff} partout", all(p.r32(visite.DIFF) == o.diff for p in k.ps))
+            if not o.ta:                                   # « Enemy data », photo du menu, premier monstre, puis « Cancel »
+                X.utiliser(a, lab, "donnees", lambda m: 1 if m in (0, 1) else 0)
             dire("tous remarchent", all(v >= 5 for v in t.map(X.marche, k.ps)))
             if o.ta:
                 q = X.terminaux(a, o.etage)[0][lab][0]
@@ -151,6 +170,7 @@ def jouer(o):
                     qui = k.ps[x % len(k.ps)]              # A d'abord, puis B
                     reste, n = [p for p in k.ps if p is not qui], k.noms[qui]
                     avant = vaincus(qui, o.etage)
+                    proteger(reste)
                     X.utiliser(qui, lab, f"coupe{x}", lambda m: 3 if m == 0 else 1)
                     for p in k.ps:
                         p.photo(f"depart-{n}")
@@ -160,19 +180,31 @@ def jouer(o):
                         if T7.libre(qui) >= 5:
                             break
                     qui.photo("labo")
+                    proteger(reste)
                     dire(f"{n} au Labo, en quête, libre", qui.r32(EN_QUETE) and T7.libre(qui) >= 5)
                     dire(f"les autres restent à l'étage quand {n} part", all(p.r32(enligne.ETAGE) == o.etage and p.r32(EN_QUETE) and X.marche(p) >= 5 for p in reste))
                     if points:
                         k.ps = reste
                         k.vider(t, points, 0.3 + 0.2 * (x + 1))
+                        for p in reste:                    # étage vidé : « All target area enemies destroyed… » attend un appui (doc 610)
+                            p.bouton("A", apres=60)
+                            p.bouton("A", apres=60)
                         k.ps = [p for p in k.noms if p in (qui, *reste)]
+                    proteger(reste)
                     arriver(qui, o.etage)
+                    proteger([qui])
                     D.aller_sur(qui, *struct.unpack("<3f", reste[0].lire(enligne.moi(reste[0]) + D.POS, 12)), 200)
                     dire(f"accord au retour de {n}", k.accord(f"{n} revenu"))
                     apres = vaincus(qui, o.etage)
                     dire(f"{n} : monstres vaincus gardés, et ceux des autres reçus {avant} -> {apres}", apres[0] >= avant[0] and apres == vaincus(reste[0], o.etage))
-                    dire(f"{n} : le terminal répond encore", X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0])
+                    for y in range(3):                     # un appui peut se perdre : le joueur arrive d'à côté d'un combat
+                        vu = X.utiliser(qui, lab, f"retour{x}", lambda _k: 0)[0]
+                        if vu:
+                            break
+                        print("    ", n, ": pas de réponse au passage", y + 1, flush=True)
+                    dire(f"{n} : le terminal répond encore", vu)
                 # B part alors que le premier joueur n'est plus à l'étage : l'effet de départ vise celui-ci, en dur dans le script
+                proteger(k.ps)
                 X.utiliser(a, lab, "seul-a", lambda m: 3 if m == 0 else 1)
                 enligne.attendre(a, lambda: a.r32(enligne.ETAGE) == 0 and enligne.moi(a), "A au Labo", 30)
                 X.utiliser(b, lab, "seul-b", lambda m: 3 if m == 0 else 1)
@@ -217,6 +249,7 @@ def main():
     ap.add_argument("--boss", choices=tuple(BANCS))
     ap.add_argument("--nb", type=int, default=2, choices=(2, 3, 4))
     ap.add_argument("--fois", type=int, default=2, help="déconnexions, A puis B")
+    ap.add_argument("--diff", type=int, default=1, choices=(0, 1, 2, 3))
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--classes", default="RAcaseal,FOnewm,RAcaseal,FOmar")
     ap.add_argument("--coeurs", default="6,7,8,9")

@@ -1222,3 +1222,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : 57 terminaux ouverts dans 15 quêtes ; « Disconnect VR link » dans 8.
 - [ ] **Console** : q421 (5-1), lire le terminal du départ deux fois, puis « Disconnect VR link » après quelques monstres vaincus, et finir la quête.
 - [ ] **Console** : q425 (5-5), battre Barba Ray, puis lire le terminal de l'arène.
+
+## Épisode 2 à quatre en Ultimate (phase 444, doc 576)
+
+- [ ] **Console** : changer d'étage **juste après** être apparu (moins d'un tiers de seconde ; en ligne et hors ligne). Le joueur reste-t-il
+      invisible et sans action à l'arrivée ? Dans Flycast, oui, 3 fois sur 3 quand l'essai force ce départ. C'est un défaut du jeu
+      d'origine, laissé tel quel. Changer encore d'étage devrait le réparer (déduit du code, pas essayé).

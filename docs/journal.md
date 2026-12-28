@@ -2329,3 +2329,12 @@ Doc : `docs/dc/585-terminaux-complets.md`. Outil : `tools/dc/terminaux379.py` ; 
 - Mémoire : 10 à 17 Ko par quête. À quatre, q435 garde 101 952 octets, q432 104 480.
 - Ultime : noms et textes de la version normale au Temple et au Vaisseau.
 - Suite (2026-12-28), à deux et après de vrais combats : q421 finie, q425 avec Barba Ray battu. TA à quatre dans son arène : 0,466. « Disconnect VR link » ne marche que pour le premier joueur, défaut du script GC, gardé (doc 585 §5 bis).
+
+## Phase 444 — Ultimate de l'épisode 2 à quatre en ligne (2026-12-28)
+
+Doc : `docs/dc/576-ultimate-a-quatre.md`. Banc : `quatre444.py`. Aucun changement du jeu ni du serveur.
+- Quatre boss et étages 7, 10, 11 (cartes 21 et 22), arrivées en plein combat, départ du chef : tout finit, butin identique, 0 refus de mémoire.
+- Mémoire sur l'image de master : au pire 78 976 libres et un bloc de 76 768 (carte 21, arrivée de D). Règle tenue.
+- Joueur caché et sans action à l'arrivée : défaut d'origine (changer d'étage pendant le fondu d'apparition). Documenté ; `enligne.aller` attend.
+- Mericarol : en Ultimate sa bombe est aussi une mort subite, comme au GC. Le banc la retire, le jeu non.
+- Coups croisés : deux cas de plus reconnus par le banc (arrivant qui copie le chef ; drapeaux du 6x0A).

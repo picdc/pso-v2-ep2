@@ -316,6 +316,18 @@ class Ecrans(unittest.TestCase):
         self.assertTrue(0x8CF80000 <= ours < 0x8CFFFC00)
         self.assertEqual(after, 0x777)
 
+    def test_cadre_elargi(self):
+        """Phase 466 : la place et la taille du cadre, élargies le temps de créer l'écran, sont rendues au jeu (écran du mode)."""
+        img, seg, sym = built()
+        f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]  # noqa: E731
+        for width in (100, 500):
+            m = Machine(img, {ALLOC: (P + 0x200, False), CTOR: (0, False), 0x8C04BC38: (width, False)}, seg)
+            s = ep().w32(NEXT, 24)
+            for k, v in enumerate((98.0, 364.0, 444.0, 84.0)):
+                s.w32(0x8C3143A0 + 4 * k, f(v))
+            got = m.run(s.call(sym["ext190_screen_create"], keep=False).dump(0x8C3143A0, 16))[0]
+            self.assertEqual(struct.unpack("<4f", got), (98.0, 364.0, 444.0, 84.0), width)
+
     def test_textes_du_gc(self):
         """Phase 466 : la table de textes de la copie de travail reçoit quatre textes par langue, octets d'origine (textes inventés ici)."""
         e = tool("episode466")

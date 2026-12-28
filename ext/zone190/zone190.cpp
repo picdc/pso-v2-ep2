@@ -476,6 +476,9 @@ void njQuadTextureEnd(void);                             // 8C397E52
 unsigned long text_get_max_line_width(const char *s);    // 8C04BC38
 void draw_text_at_depth(float x, float y, const char *s, long color, float z);   // 8C04B5A0
 extern char TAdNetModeSelect_dtor[], TObject_slot5[], TObject_slot6[];
+extern float net_mode_msg_pos[2], net_mode_msg_size[2];  // 8C3143A0, 8C3143A8 : cadre du bas
+// @sym 8C3143A0 net_mode_msg_pos
+// @sym 8C3143A8 net_mode_msg_size
 // @sym 8C0EBABC TAdNetModeSelect_ctor
 // @sym 8C0EBF68 TAdNetModeSelect_dtor
 // @sym 8C0111CC TObject_slot5
@@ -561,10 +564,22 @@ void ext190_screen_create(void) {
     if (s) {
         char keep = title_choice_flag;
         title_choice_flag = 1;                           // la musique du menu continue
+        // Le GC n'a pas de cadre ici : le nôtre s'élargit si une ligne n'y tient pas (français, phase 466).
+        const char *const *t = episode_texts();
+        float x = net_mode_msg_pos[0], w = net_mode_msg_size[0], more = 0.0f;
+        for (long i = 1; i < 4; i++) {
+            float d = (float)text_get_max_line_width(t[i]) + 24.0f - w;
+            if (d > more)
+                more = d;
+        }
+        net_mode_msg_pos[0] = x - more / 2.0f;
+        net_mode_msg_size[0] = w + more;
         TAdNetModeSelect_ctor(s);
+        net_mode_msg_pos[0] = x;
+        net_mode_msg_size[0] = w;
         title_choice_flag = keep;
         title_text = TITLE_TEXT;
-        TITLE_TEXT = (char *)episode_texts()[0];
+        TITLE_TEXT = (char *)t[0];
         s->vt = screen_vt;
         s->cursor = ext190_episode;
     }

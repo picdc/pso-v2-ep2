@@ -498,7 +498,6 @@ def jouer(o):
                and (not o.pnj or all(x["A"].get("pnj") == o.pnj for x in r.get("par_etage", {}).values() if "A" in x))
                and (not (o.pnj and o.ta) or r["ta_pire"] is not None and r["ta_pire"] < 0.9)
                and r["serveur_ok"] and all(x["pire"] and x["pire"]["ta"] < 0.9 for x in r.get("ta", {}).values()))
-               and r["serveur_ok"] and all(x["pire"] and x["pire"]["ta"] < 0.9 for x in r.get("ta", {}).values()))
     if o.sortie:
         o.sortie.mkdir(parents=True, exist_ok=True)
         (o.sortie / f"q{n}-{o.nb}{'a' if o.arrivee else ''}{f'p{o.pnj}' if o.pnj else ''}{'t' if o.ta else ''}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))

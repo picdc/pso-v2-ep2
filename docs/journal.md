@@ -2392,3 +2392,12 @@ Doc : `docs/dc/613-blocs-abimes.md`. Outils seuls, 0 octet de jeu.
   relecture `quest452.jump_targets`). q180 servie et réussie à un joueur ; les 43 autres identiques à l'octet.
 - Chiffrage (essais hors dépôt) : q504 finie avec 4 PNJ de la ville gardés et 0x33 gardé aux Fonds marins (outil seul) ; q501 jouée
   jusqu'au Gal Gryphon, mais l'étage d'Olga Flow (0xF, le salon au DC) est retiré : renumérotation à faire.
+
+
+## Phase 466 — Textes Ultimate des terminaux, écran du choix de l'épisode (2026-12-28)
+
+Doc : `docs/dc/610-ultimate-terminaux-ecran-episode.md`. Outils : `terminaux379.py`, `episode466.py`. Bancs : `terminaux2_379.py`, `quete453.py --pnj 3`.
+- Terminaux du Temple et du Vaisseau : noms et textes d'Ultimate comme au GC, dans 8 quêtes ; 7 à 9 Ko par quête, 0 octet d'extension.
+- Choix de l'épisode : « SELECT EPISODE », sous-titre et textes du GC, cinq langues ; 704 octets d'extension, 0 octet de VRAM.
+- « Disconnect VR link » : C et D partent et reviennent à quatre (q421 en Ultimate, arène de Gol Dragon).
+- TA à quatre : Gol Dragon 0,85, Gal Gryphon 0,64. Avec un joueur et 3 PNJ : q421 0,447, q430 0,772 au plus ; creux 680 928 et 395 584.

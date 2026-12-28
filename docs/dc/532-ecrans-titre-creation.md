@@ -107,4 +107,4 @@ Le test contrôle les deux.
 - La vraie console.
 - L'écran de la difficulté : non photographié. Il utilise le même code que les autres, avec la première rangée de titres.
 - « NOW DIALING » (connexion) garde le bandeau du DC : ce n'est pas la même classe.
-- Le choix de l'épisode affiche « SELECT GAME MODE » : le DC y met le même titre que pour le mode. Le GC a « SELECT EPISODE ».
+- Le choix de l'épisode affichait « SELECT GAME MODE », comme le mode. Corrigé en phase 466 : « SELECT EPISODE » du GC, cinquième rangée de la planche, 0 octet de VRAM (doc [610](610-ultimate-terminaux-ecran-episode.md)).

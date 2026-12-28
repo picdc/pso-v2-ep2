@@ -99,7 +99,7 @@ Mémoire libre la plus basse vue : 146 Ko, en Jungle Est.
 ## 7. Limites
 
 - Non vérifié : console, sons et musique, multijoueur, partie sauvegardée puis relue sur le jeu d'origine, parcours à pied.
-- Le bandeau du haut dit « SELECT MODE » : c'est une image du jeu. Le sous-titre, lui, est « Select an episode. ».
+- Bandeau, sous-titre et textes du cadre : ceux du GC depuis la phase 466, en cinq langues (doc [610](610-ultimate-terminaux-ecran-episode.md)).
 - Les tables de butin sont encore celles de l'épisode 1 (§3).
 - Pas de progression : les neuf zones sont ouvertes dès le début, boss compris. Pas de Laboratoire.
 - Démarrer une partie **directement** dans la Jungle Est, par l'outil d'essai, fige le jeu faute de mémoire. Aucun chemin du jeu ne le fait.

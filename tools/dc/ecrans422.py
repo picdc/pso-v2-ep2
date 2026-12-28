@@ -5,7 +5,7 @@ Fichiers du disque réécrits (mêmes noms ; le code est dans ext/ecrans422) :
 - S256_1ST_TITLE : fond du GC (sans sa ligne légale), le même percé d'hexagones, cercles, logo « EPISODE I&II » et
   « DREAMCAST EDITION » (demande de l'utilisateur) ; f256_ad reste celle du DC, avec la ligne légale du DC en plus ;
 - F256_AD_PIC : quadrillage du GC et cinq images des cercles de code (f256_backtext) ;
-- F256_AD_TITLE : les quatre titres orange, dans l'ordre du DC, sur une seule planche ;
+- F256_AD_TITLE : les quatre titres orange, dans l'ordre du DC, puis « SELECT EPISODE » (phase 466), sur une seule planche ;
 - CCCONSOLE.PVM : hexback0 à 5, et les hexagones et cadres bleus de y256_cc04, en turquoise ;
 - ADDRAWLINETASK.PRS : jeu de filets 3 (que le jeu ne crée jamais) remplacé par les jeux 8 et 9 du GC.
 """
@@ -222,6 +222,7 @@ def fond_menus(pvm, gc):
 # titre du DC -> (planche, rangée de 40 points) du GC
 TITRES = (("f256_gamedifficulty", "f512_midashi_eng", 2), ("f256_selectmode", "f512_midashi_eng", 4),
           ("f256_selectmemorycard", "f512_midashi_eng_b", 1), ("f256_option", "f512_midashi_eng", 3))
+EPISODE = ("f512_midashi_eng", 1)                       # phase 466 : cinquième rangée (EPISODE_ROW, ext/ecrans422), vide jusque-là
 
 
 def titres_menus(pvm, gc):
@@ -230,7 +231,7 @@ def titres_menus(pvm, gc):
         fail("F256_AD_TITLE : textures inattendues")
     t = lire_gvm(gc / "f512_midashi_eng.prs")
     im = Image(512, 256)
-    for i, (_, p, r) in enumerate(TITRES):
+    for i, (p, r) in enumerate([x[1:] for x in TITRES] + [EPISODE]):
         im.pose(t[p].coupe(0, 40 * r, 512, 40), 0, 40 * i)
     return pvr.write_pvm(pvr.new_pvm([(f"f256_midashi{j}", pvr.encode_16(256, 256, bytes(im.coupe(256 * j, 0, 256, 256).d), F4444),
                                        GBIX + 0x60 + j) for j in range(2)], 0x109))

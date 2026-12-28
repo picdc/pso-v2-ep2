@@ -26,8 +26,8 @@ Script choisi par la zone (PsoV3.dol, fonction 801F6504, table 804C8A30) :
 
 La zone se lit dans la variante de carte, pas dans l'étage : l'étage 12 de q437 est aux Fonds marins.
 
-En Ultime, le GC prend un second jeu de scripts. Jungle et Fonds marins : les mêmes octets. Temple et Vaisseau : les noms des monstres changent. Nous gardons partout la version
-normale : **en Ultime, « Enemy data » du Temple et du Vaisseau donne les noms et les textes normaux.**
+En Ultime, le GC prend un second jeu de scripts. Jungle et Fonds marins : les mêmes octets. Temple et Vaisseau : les noms des monstres changent. La phase 379 gardait partout
+la version normale. **Corrigé en phase 466** : ces deux zones ont aussi les textes d'Ultime (doc [610](610-ultimate-terminaux-ecran-episode.md)).
 
 ## 3. La copie
 
@@ -84,7 +84,7 @@ le banc disait bon.
 - **Seul le premier joueur pouvait partir** (corrigé par la phase 380, §5 ter). B confirmait, lit « The VR link will be disconnected », et reste sur place. Cause : le script du GC appelle `go_floor` (F828) avec le joueur 0 en dur, et l'opcode
   n'agit que si ce numéro est celui du joueur local. Le gestionnaire du GC (PsoV3.dol, 801EDAA4) fait le même contrôle : **défaut d'origine**, lu dans le code, pas joué au GC. 
   B marche ensuite, le terminal répond encore, les consoles restent d'accord.
-- **TA**, q425 à quatre, équipe lourde : 0,466 au plus pendant le combat, 0,401 devant le terminal (huit directions, quatre joueurs). Règle : 0,9. Gol Dragon et Gal Gryphon ne sont pas remesurés avec le terminal.
+- **TA**, q425 à quatre, équipe lourde : 0,466 au plus pendant le combat, 0,401 devant le terminal (huit directions, quatre joueurs). Règle : 0,9. Gol Dragon 0,85 et Gal Gryphon 0,64 (phase 466, doc [610](610-ultimate-terminaux-ecran-episode.md)).
 
 ## 5 ter. « Disconnect VR link » pour tous (phase 380)
 
@@ -93,7 +93,7 @@ le banc disait bon.
 - **Deux octets** par quête, dans 8 quêtes : q421, q422, q424 à q427, q429, q430. Vérifié sur les fichiers servis : le reste du code est identique, les étiquettes d'après sont décalées de 2.
   Dans l'image, seuls les scripts de ces 8 quêtes changent ; sur le serveur, 8 fichiers `.bind`, aucune carte. Les sept autres quêtes à terminaux sont identiques à l'octet.
 - En jeu, à deux (`terminaux2_379.py`) : q421 étage 1 et q425 étage 14 (Barba Ray battu). A part et revient, puis B part et revient ; A part, puis B part sans lui. Monstres vaincus gardés et reçus,
-  consoles d'accord, q421 finie sur les deux. Creux du tas : 690 432 et 1 187 840, 0 refus. Joueurs 3 et 4 : même code, pas essayés.
+  consoles d'accord, q421 finie sur les deux. Creux du tas : 690 432 et 1 187 840, 0 refus. Joueurs 3 et 4 : essayés en phase 466 (doc [610](610-ultimate-terminaux-ecran-episode.md)).
 - Reste : l'effet lumineux du départ (`particle_id`, CD) vise encore le joueur 0, écrit en dur dans l'opcode. Quand B part, son écran le montre donc sur A ; si A n'est pas là, le jeu saute l'effet.
 
 ## 6. Mémoire
@@ -130,6 +130,5 @@ Règle du doc [542](542-charge-memoire.md) : creux du tas d'au moins 65 536, plu
 ## 7. Pas fait
 
 - Comparaison à l'écran avec un vrai terminal du GC : les règles viennent du code et des fichiers.
-- Noms et textes de la difficulté Ultime (§2).
 - q437 à quatre : elle reste non joignable (doc [584](584-quetes-joignables.md)) ; pas mesurée à quatre avec ce code.
 - Console et modem réels.

@@ -128,7 +128,7 @@ class Quetes(unittest.TestCase):
             free = set(k.free_registers(old, self.fmts))
             ins = [i for i in self.z.quest216.disasm(bytes(t.code), t.labels, f, t.data) if i[0] >= len(old.code)]
             for _a, op, args in ins:
-                regs, lk = k.OPS[op] if op not in (k.READ_SWITCH, k.GET_CLIENT_ID) else ((0,), None)
+                regs, lk = k.OPS[op] if op not in (k.READ_SWITCH, k.GET_CLIENT_ID, k.GET_DIFFICULTY) else ((0,), None)
                 for r in regs:
                     v = args[r] if isinstance(args[r], list) else [args[r]]
                     v = v + [w + 1 for w in v] if op == k.READ_SWITCH else v
@@ -173,14 +173,61 @@ class Quetes(unittest.TestCase):
             if x == y or params(x)[0] < 0:
                 continue
             i = order.index(t.labels[params(y)[2]])
-            a, b, c, d = (ins[order[i + j]] for j in range(4))
+            a, b, c, d, e, g = (ins[order[i + j]] for j in range(6))
             self.assertEqual((a[1], a[2][1]), (k.LETI, params(x)[0]))
             self.assertEqual((b[1], b[2]), (k.READ_SWITCH, [a[2][0]]))
             self.assertEqual((c[1], c[2][:2]), (k.JMPI_EQ, [a[2][0] + 1, 0]))
             self.assertEqual(ins[t.labels[c[2][2]]][1], k.RET)
-            self.assertEqual(d[1], k.JMP)
+            self.assertEqual((d[1], d[2], e[1], e[2][:2], g[1]), (k.GET_DIFFICULTY, [a[2][0]], k.JMPI_EQ, [a[2][0], k.ULTIMATE], k.JMP))   # phase 466
             done += 1
         self.assertEqual(done, 2)
+
+    def test_textes_ultimate(self):
+        """Phase 466 : chaque entrée donne, en Ultimate, les textes du script _u du GC, et ceux du script normal sinon."""
+        k, f, doubles = m(), m()._formats(self.fmts), []
+        texts = lambda ins: {bytes(a) for _p, op, args in ins for a in args if isinstance(a, bytes)}  # noqa: E731
+        for n in CHANGED:
+            old, t, blocks, new = self.quests[n]
+            ins = self.z.quest216.disasm(bytes(t.code), t.labels, f, t.data)
+            at = {i[0]: j for j, i in enumerate(ins)}
+
+            def walk(lab, ultimate):
+                todo, seen = [at[t.labels[lab]]], set()
+                while todo:
+                    j = todo.pop()
+                    if j in seen:
+                        continue
+                    seen.add(j)
+                    _a, op, args = ins[j]
+                    if op == k.JMPI_EQ and ins[j - 1][1] == k.GET_DIFFICULTY:
+                        todo.append(at[t.labels[args[2]]] if ultimate else j + 1)
+                        continue
+                    lk = None if op in (k.READ_SWITCH, k.GET_CLIENT_ID, k.GET_DIFFICULTY) else k.OPS[op][1]
+                    if lk is not None:
+                        todo += [at[t.labels[v]] for v in (args[lk] if isinstance(args[lk], list) else [args[lk]])]
+                    if op not in (k.RET, k.JMP):
+                        todo.append(j + 1)
+                return texts(ins[j] for j in seen)
+            differ = False
+            for (_kind, floor), b in blocks.items():
+                if floor not in self.floors[n] or _kind != 1:
+                    continue
+                for x, y in zip(k.objects(b), k.objects(new[_kind, floor])):
+                    if x == y or not k.target(x):
+                        continue
+                    lab = params(y)[2] if struct.unpack_from("<H", y)[0] == k.CAPSULE else params(y)[0]
+                    if not lab:
+                        continue
+                    got = [walk(lab, u) for u in (False, True)]
+                    want = []
+                    for name in ("ruin", "space", "jungle", "seabed"):
+                        zs = self.zones.get(name), self.zones.get(name + "_u")
+                        if zs[0] and k._defined(zs[0].labels, k.target(x)[0]):
+                            want.append([texts(z.ins[i] for i in z.reach([k.target(x)[0]])[1]) for z in zs])
+                    self.assertIn(got, want, (n, floor, lab))
+                    differ |= got[0] != got[1]
+            doubles += [n] * differ
+        self.assertEqual(doubles, [421, 422, 424, 425, 426, 427, 429, 430])
 
     def test_refus(self):
         """Opcode hors liste ou étiquette absente : refus, jamais de code à moitié copié."""

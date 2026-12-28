@@ -316,6 +316,20 @@ class Ecrans(unittest.TestCase):
         self.assertTrue(0x8CF80000 <= ours < 0x8CFFFC00)
         self.assertEqual(after, 0x777)
 
+    def test_textes_du_gc(self):
+        """Phase 466 : la table de textes de la copie de travail reçoit quatre textes par langue, octets d'origine (textes inventés ici)."""
+        e = tool("episode466")
+        texts = {lang: [b"%s %d" % (lang.encode(), k) for k in range(4)] for lang in e.LANGS}
+        texts["French"][2] = b"1\xe8re ?"
+        src = (REPO / "ext/zone190/zone190.cpp").read_text(encoding="utf-8")
+        out = e.replace(src, texts)
+        self.assertIn(r'"1\350re \077"', out)
+        self.assertNotIn("Forest, Caves", out)
+        self.assertEqual(out.count('"English '), 4)
+        self.assertLess(out.index('"Japanese 0"'), out.index('"English 0"'))      # ordre de `language`
+        with self.assertRaises(SystemExit):
+            e.replace("rien", texts)
+
     def test_choix(self):
         """A garde le choix et va à la difficulté ; B revient au mode sans rien changer."""
         img, seg, sym = built()

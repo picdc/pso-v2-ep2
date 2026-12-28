@@ -18,7 +18,7 @@ START, TEXTURE, ADD, ALPHA = 0x8C397DF4, 0x8C38F718, 0x8C0C5674, 0x8C0C5690
 WIDTH, TEXT, LINES = 0x8C04BC38, 0x8C04B58C, 0x8C227FC8
 SIN, COS = 0x8C38BA4C, 0x8C399094              # fsca : pas dans qemu
 END = 0x8C397F70                                 # talon de njQuadTextureEnd, posé dans une fonction qui ne sert pas ici
-LANGUAGE, PHASE = 0x8C477C80, 0x8C4ECF44
+LANGUAGE, PHASE, NEXT = 0x8C477C80, 0x8C4ECF44, 0x8C334B78
 T, TAB, ROW = USER + 0x100, USER + 0x200, USER + 0x300
 
 
@@ -81,8 +81,28 @@ class Dessin(unittest.TestCase):
         self.assertEqual(self.titre(12.0, 100, 1), (12.0, 37, 0, 0))    # sortie
         self.assertEqual(self.titre(12.0, 37, 1), (12.0, 0, 1, 0))      # puis destruction
 
+    def test_rangee_du_titre(self):
+        """Phase 466 : le choix de l'épisode (écran 24, titre 1) prend la cinquième rangée, gardée quand l'écran suivant est demandé."""
+        for mode, screen, row in ((1, 24, 4.0), (1, 2, 1.0), (0, 24, 1.0), (3, 24, 1.0)):
+            s = Script().fill(T, 0, 0xB0).w32(T + 0x94, f(1.0)).w32(T + 0x98, f(1.0)).w8(T + 0x9C, mode).w32(NEXT, screen).w32(PHASE, 0)
+            s.w32(LANGUAGE, TAB).w32(TAB + 72, ROW).fill(ROW, 0, 32)
+            s.call(sym("ext422_ad_title_run"), T, keep=False).w32(NEXT, 5).w32(PHASE, 1).call(sym("ext422_ad_title_run"), T, keep=False)
+            self.assertEqual(machine().run(s.dump(T + 0x98, 4))[0], f(row), (mode, screen))
+
 
 class Images(unittest.TestCase):
+    @unittest.skipUnless((GC / "f512_midashi_eng.prs").exists(), "fichiers du GC absents")
+    def test_titres(self):
+        """Cinq rangées de 40 points, chacune prise dans la planche du GC ; la dernière est celle du choix de l'épisode."""
+        gc = E.lire_gvm(GC / "f512_midashi_eng.prs")
+        a = E.pvr.new_pvm([(n, E.pvr.encode_16(8, 8, bytes(256), E.F4444), k) for k, (n, _p, _r) in enumerate(E.TITRES)], 0x109)
+        _b, t = E.lire_pvm(E.titres_menus(E.pvr.write_pvm(a), GC))
+        im = E.Image(512, 256).pose(t["f256_midashi0"], 0, 0).pose(t["f256_midashi1"], 256, 0)
+        for i, (p, r) in enumerate([x[1:] for x in E.TITRES] + [E.EPISODE]):
+            x, y = bytes(im.coupe(0, 40 * i, 512, 40).d), bytes(gc[p].coupe(0, 40 * r, 512, 40).d)
+            self.assertLessEqual(max(abs(u - v) for u, v in zip(x, y)), 17, i)
+        self.assertFalse(any(im.coupe(0, 200, 512, 56).d))
+
     def test_edition(self):
         w, h, d = E.motif()
         self.assertEqual(len(d), w * h)

@@ -432,6 +432,19 @@ void ext364_add_floor(void *menu, long floor, long a, long b, unsigned long colo
     TWindowMenu_add_item_color(menu, n, a, b, color);
 }
 
+// Textes de l'écran, par langue : sous-titre, tête du cadre, épisode 1, épisode 2. tools/dc/episode466.py remplace la table, dans la copie de
+// travail, par les textes du disque GC en cinq langues (phase 466, docs/dc/610).
+extern unsigned long language;                           // 8C477C88
+// @sym 8C477C88 language
+static const char *const episode_text[][4] = {
+    { "Select an episode.", "Please select an episode.", "Forest, Caves, Mines and Ruins", "VR areas and Gal Da Val Island" },
+};
+
+static const char *const *episode_texts(void) {
+    unsigned long n = sizeof(episode_text) / sizeof(episode_text[0]);
+    return episode_text[language < n ? language : n > 1];     // langue inconnue : anglais
+}
+
 // ---- écran « Episode Select » ---------------------------------------------------------------------------------
 struct QuadTex { float x1, y1, x2, y2, u1, v1, u2, v2; };
 struct Window190 { char _pad_0000[0x5C]; float height; };
@@ -522,8 +535,9 @@ static void screen_render(Screen190 *s) {
     centered("Episode 1", 184.0f, z);
     centered("Episode 2", 277.0f, z);
     if (s->decided == 0) {
-        centered("Please select an episode.", 375.0f, z);
-        centered(s->cursor ? "VR areas and Gal Da Val Island" : "Forest, Caves, Mines and Ruins", 395.0f, z);
+        const char *const *t = episode_texts();
+        centered(t[1], 375.0f, z);
+        centered(t[2 + (s->cursor != 0)], 395.0f, z);
     }
 }
 
@@ -550,7 +564,7 @@ void ext190_screen_create(void) {
         TAdNetModeSelect_ctor(s);
         title_choice_flag = keep;
         title_text = TITLE_TEXT;
-        TITLE_TEXT = (char *)"Select an episode.";
+        TITLE_TEXT = (char *)episode_texts()[0];
         s->vt = screen_vt;
         s->cursor = ext190_episode;
     }

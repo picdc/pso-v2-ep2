@@ -7,7 +7,8 @@
 A prend la quête « Joinable », les autres le rejoignent. Étage : une part des monstres est vaincue ensemble, tous ouvrent le même
 terminal en même temps, puis A choisit « Disconnect VR link ». Pendant que A est au Labo, les autres continuent de vaincre des monstres ;
 A revient, et les consoles doivent être d'accord. Puis B fait de même (phase 380 : au GC, seul le premier joueur peut partir). Arène (--boss) : le boss est vaincu pour de vrai (barba366, gryphon367) ; ensuite
-seulement le terminal apparaît. --ta : volume du TA pendant le combat et devant le terminal (32 Mo : mémoire non jugée)."""
+seulement le terminal apparaît. --fois 4 : C et D partent aussi. --diff 3 : partie en Ultimate, où « Enemy data » (photo « donnees-menu1 »)
+doit donner les autres noms des monstres (phase 466, docs/dc/610). --ta : volume du TA pendant le combat et devant le terminal (32 Mo : mémoire non jugée)."""
 import argparse
 import contextlib
 import importlib
@@ -25,6 +26,7 @@ import deux346 as D  # noqa: E402
 import enligne  # noqa: E402
 import gol365 as G  # noqa: E402
 import joindre378 as J  # noqa: E402
+import ep2_enligne  # noqa: E402
 import multi  # noqa: E402
 import pilote  # noqa: E402
 import quatre370 as Q  # noqa: E402
@@ -33,12 +35,14 @@ import temple359 as T  # noqa: E402
 import terminal377 as T7  # noqa: E402
 import terminaux379 as X  # noqa: E402
 import tour416  # noqa: E402
+import ultime442 as U  # noqa: E402
+import visite  # noqa: E402
 from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from quete390 import EN_QUETE  # noqa: E402
 from version import journal  # noqa: E402
 
-BANCS = dict(barba="barba366", gryphon="gryphon367")
+BANCS = dict(gol="gol365", barba="barba366", gryphon="gryphon367")
 
 
 def arriver(p, e):
@@ -90,7 +94,10 @@ def terminal(k, t, e):
 
 def jouer(o):
     c, classes, r = o.coeurs.split(","), o.classes.split(","), dict(quete=o.quete, etage=o.etage, nb=o.nb)
-    images = importlib.import_module(BANCS[o.boss]).images if o.boss else None
+    m = importlib.import_module(BANCS[o.boss]) if o.boss else None
+    images = getattr(m, "images", None) or getattr(m, "tranche", None)
+    U.DIFF = enligne.HARD = multi.HARD = o.diff
+    ep2_enligne.boutons = U.boutons
     k = Q.Banc(o.etage, o.atp)
     if o.ta:
         with tempfile.TemporaryDirectory() as d:
@@ -138,6 +145,9 @@ def jouer(o):
             lab = terminal(k, t, o.etage)
             vus = list(t.map(lambda p: X.utiliser(p, lab, "ensemble", lambda _k: 0), k.ps))
             dire(f"terminal {lab} ouvert et fini sur chaque console", all(x[0] for x in vus))
+            dire(f"difficulté {o.diff} partout", all(p.r32(visite.DIFF) == o.diff for p in k.ps))
+            if not o.ta:                                   # « Enemy data », photo du menu, premier monstre, puis « Cancel »
+                X.utiliser(a, lab, "donnees", lambda m: 1 if m in (0, 1) else 0)
             dire("tous remarchent", all(v >= 5 for v in t.map(X.marche, k.ps)))
             if o.ta:
                 q = X.terminaux(a, o.etage)[0][lab][0]
@@ -217,6 +227,7 @@ def main():
     ap.add_argument("--boss", choices=tuple(BANCS))
     ap.add_argument("--nb", type=int, default=2, choices=(2, 3, 4))
     ap.add_argument("--fois", type=int, default=2, help="déconnexions, A puis B")
+    ap.add_argument("--diff", type=int, default=1, choices=(0, 1, 2, 3))
     ap.add_argument("--atp", type=int, default=3000)
     ap.add_argument("--classes", default="RAcaseal,FOnewm,RAcaseal,FOmar")
     ap.add_argument("--coeurs", default="6,7,8,9")

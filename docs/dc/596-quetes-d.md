@@ -66,9 +66,9 @@ Donc avec les seules tables : +3 quêtes (q000, q210, q502). Les autres demanden
 
 - **q497 à q500** : Fonds marins bas en variante 2 (`map_seabed02_02`, présente au GC). Il faut une variante de plus dans l'image, comme
   la phase 339 pour `map_seabed01_02` (variante 28). Travail de Lieux (carte, lumières, décors).
-- **q087** : objet 0x152 (TContainerAncient01) au Littoral ; absent de la table de création de la zone 0x12. Plus 2 capsules.
+- **q087** : objet 0x152 (TContainerAncient01) au Littoral ; absent de la table de création de la zone 0x12. Plus 2 capsules. Fait (doc 607).
 - **Les dix opcodes absents du DC** (phase 446, Objets) : q087 et q295 (F8EF, retiré ici), q127, q203, q229, q232 (calcul), q235 (F8CB),
-  q236, q488 (F91F), q202 et q203 (F93D), q207 (F92B), q211 (F8EE), q230 (4C) ; q240, q086 et q202 bloquées (doc 590).
+  q236, q488 (F91F), q202 et q203 (F93D), q207 (F92B), q211 (F8EE), q230 (4C) : fait, doc 607, sauf q127, q202 et q207 ; q240, q086 et q202 bloquées (doc 590).
 - Hors du lot : les nouvelles règles rendent traduisibles d'autres quêtes de l'épisode 1 (q059, q060, q061, q101 à q111, q119, q144 à
   q146 ; q104, q153, q165, q184, q186, q238 à une classe près). Huit (q151, q152, q180 à q183, q185, q188) s'arrêtent sur
   `get_player_room` d'un joueur dans un registre.

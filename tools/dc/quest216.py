@@ -246,6 +246,12 @@ NEW_OPS.update({
     0xF8E3: ("item_pick", "B", "ext417_op_pick", 0x8C16C704), 0xF8E4: ("item_info", "BB", "ext417_op_info", 0x8C16C730),
     0xF8E5: ("item_remove", "B", "ext417_op_remove", 0x8C16C704), 0xF8E6: ("pad_held", "BB", "ext417_op_pad", 0x8C16C730),
     0xF8E7: ("guildcards", "B", "ext417_op_cards", 0x8C16C704), 0xF8E9: ("item_open", "B", "ext417_op_open", 0x8C16C704)})
+# Phase 465 (doc 608) : F8EA quest_exit, sans code d'extension (ext/quest465 : deux mots de la table F8). Décodeur sans
+# argument 8C16C6F0 (celui de 77 et F85C), gestionnaire 8C2087E0 sub6x73_handler : fondu, puis is_in_quest = 0 et ville
+# rechargée, comme la sortie au guichet. Pour les quêtes servies (quest452 met QEXIT à F8EA) ; l'image garde 77.
+QUEST_EXIT, SUB6X73 = 0xF8EA, 0x8C2087E0
+NEW_OPS[QUEST_EXIT] = ("quest_exit", "", SUB6X73, 0x8C16C6F0)
+QEXIT = 0x77                                              # traduction de qexit (F8C6 du GC)
 FORCE_323 = {Q204}                                        # règles de la phase 323 (joueur dans un registre) sans opcode de q222
 SHOPS = {Q204}                                            # boutiques de Gallon (F8DE -> F8E6) ; phase 456 : q219 aussi (quest417)
 # Phase 456 (doc 596) : (fichier newserv, numéro de l'en-tête) -> clé des tables. q210 et q219 portent le numéro 459 de q204 : sans
@@ -1075,8 +1081,8 @@ def translate(q, dc_formats, end_flag=None):
                 raise Refus(f"read_counter à {at:#06x} : {pend}")
             t.emit(0x09, pend[1][1], 0)
             t.note("remplacés", name)
-        elif op == 0xF8C6:                                  # qexit
-            t.emit(0x77)
+        elif op == 0xF8C6:                                  # qexit : 77 (image), F8EA (quêtes servies, phase 465)
+            t.emit(QEXIT)
             t.note("remplacés", name)
         elif op in (0xF926, 0xF92D):                        # compteurs, voile : arguments empilés laissés
             t.note("retirés", name)

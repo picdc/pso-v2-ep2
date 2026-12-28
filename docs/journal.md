@@ -2418,3 +2418,7 @@ Doc : `docs/dc/608-seabed-bas-02.md`. Banc : `quatre381.py`.
 - q497 jouée jusqu'au bout à deux : terminal du départ, 440 monstres sur 440, terminal de la fin, réussite.
 - Second défaut : avec des PNJ recrutés, le départ restait bloqué (le script attendait leur « Yes »). Corrigé dans les seules boucles d'attente
   de 21 quêtes ; les PNJ de script de q230 ont le même type que les recrutés, d'où cette limite.
+
+## 2026-12-28 — Relectures de journaux de newserv (phase 471)
+
+16 sur 16 au lieu de 1 (adresse IP ignorée, pas d'autosauvegarde pendant une relecture), dans un commit séparé.

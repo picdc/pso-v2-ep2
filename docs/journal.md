@@ -2352,3 +2352,13 @@ Doc : `docs/dc/607-sortie-de-quete.md`. Étude seule, rien n'est posé.
 Doc : 585 §5 ter. Écart voulu avec le GC, où seul le premier joueur peut partir.
 - `get_client_id` avant `go_floor` dans 8 quêtes : deux octets chacune, rien d'autre ne change.
 - À deux, q421 et q425 (arène) : A et B partent et reviennent, consoles d'accord.
+
+## Phase 465 — Sortie de quête : opcode F8EA (2026-12-28)
+
+Doc : `docs/dc/609-opcode-sortie.md`. Voie B du doc 607, choisie par l'utilisateur.
+- Jeu : deux mots de table (F8EA → 8C2087E0, décodeur 8C16C6F0), 0 octet d'extension ; manifeste `ext/quest465`.
+- Outil : `qexit` → F8EA dans les quêtes servies, `77` gardé dans l'image (refaite seulement si égale à l'octet).
+  22 scripts servis changent, aux seuls sites de `qexit`.
+- En ligne : q141 finie à deux par le script, q222 et q220 refusent proprement, q295 et q438 finissent hors quête, drapeaux gardés.
+  L'autre joueur reste dans la quête. Hors ligne : Labo inchangé.
+- q141 : la guichetière n'était pas visée car les bancs se posaient à 22 ; la visée va jusqu'à 20 (15 + 5). Rien à corriger.

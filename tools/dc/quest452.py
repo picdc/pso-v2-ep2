@@ -19,6 +19,7 @@ Données du disque et fichiers de quête : jamais dans un dépôt. --out est ref
 tout dossier suivi par git.
 """
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -224,14 +225,61 @@ def find_dat(iso, nm):
     raise SystemExit(f"{nm} : .dat absent de l'image")
 
 
-def from_image(n, iso):
+# Phase 465 (doc 608) : qexit du GC -> F8EA quest_exit (fin de quête, comme au guichet) dans les quêtes servies. L'image garde 77
+# (retour au Labo, hors ligne). Servies depuis l'image avec un qexit au GC : leur script est refait par la chaîne de l'image.
+IMAGE_EXIT = {201, 216, 222, 239, 438, 494}
+
+
+@contextlib.contextmanager
+def served_exit(op=None):
+    """Le temps d'une traduction : qexit -> op (F8EA par défaut)."""
+    old = quest216.QEXIT
+    quest216.QEXIT = quest216.QUEST_EXIT if op is None else op
+    try:
+        yield
+    finally:
+        quest216.QEXIT = old
+
+
+def image_script(n, raw, fmts, op):
+    """(code aligné, table des étiquettes) du script de l'image, refait par sa chaîne (q222 : quest323), qexit -> op."""
+    say = lambda m: None  # noqa: E731
+    with served_exit(op):
+        if n == 222:
+            t = sys.modules["quest323"].script(fmts, say)[2]
+        else:
+            q = quest216.gc_quest(raw, f"q{n:03}")
+            with EP2_CHAIN.quest320.patched():
+                t, _floors = EP2_CHAIN.zone217.script(q.number, q, fmts, say)
+    code = bytes(t.code) + bytes(-len(t.code) % 4)
+    return code, b"".join(struct.pack("<I", o) for o in t.labels)
+
+
+def exit_from_image(n, img, quests, fmts):
+    """Script de l'image avec F8EA. Refus si, avec 77, la chaîne ne redonne pas le script de l'image à l'octet ; en-tête de l'image
+    gardé (textes), positions mises à jour."""
+    if EP2_CHAIN is None:
+        raise SystemExit(f"q{n} : sortie de quête, --gc-files, --map et --work requis")
+    o1, o2, o3 = struct.unpack_from("<3I", img, 0)
+    folder, _nm = LIST[n]
+    raw = (pathlib.Path(quests) / folder / f"q{n:03}-gc-e.bin").read_bytes()
+    if o3 != len(img) or image_script(n, raw, fmts, 0x77) != (img[o1:o2], img[o2:o3]):
+        raise SystemExit(f"q{n} : la chaîne ne redonne pas le script de l'image, sortie de quête refusée")
+    code, tab = image_script(n, raw, fmts, None)
+    return struct.pack("<3I", o1, o1 + len(code), o1 + len(code) + len(tab)) + img[12:o1] + code + tab
+
+
+def from_image(n, iso, quests=None, fmts=None):
     """{chemin: octets} d'une quête de l'image (anglais : l'image écrit l'anglais dans ses cinq fichiers, quest320.quest)."""
     folder, nm = LIST[n]
     base = f"{served_dir(n)}/q{SERVED + n}"
     b = f"/PSO/QUEST/{nm.upper()}_E.BIN"
     if b not in iso.files:
         raise SystemExit(f"{nm} : script absent de l'image")
-    return {f"{base}-dc-e.bind": iso.read_file(b),
+    img = iso.read_file(b)
+    if n in IMAGE_EXIT and quests is not None:
+        img = exit_from_image(n, img, quests, fmts)
+    return {f"{base}-dc-e.bind": img,
             f"{base}-dc.datd": iso.read_file(find_dat(iso, nm))}
 
 
@@ -301,8 +349,9 @@ def from_gc2(n, quests, fmts):
 
 def served(n, iso, quests, rom, fmts):
     src = LIST[n][1]
-    files = (from_gc(n, quests, rom, fmts) if src == SOURCE_GC else from_gc2(n, quests, fmts) if src == SOURCE_GC2
-             else from_image(n, iso))
+    with served_exit():
+        files = (from_gc(n, quests, rom, fmts) if src == SOURCE_GC else from_gc2(n, quests, fmts) if src == SOURCE_GC2
+                 else from_image(n, iso, quests, fmts))
     e = next(b for p, b in sorted(files.items()) if p.endswith("-dc-e.bind") or p.endswith(".bind"))
     files[f"{served_dir(n)}/q{SERVED + n}.json"] = (json.dumps(meta(n, quests, e, fmts)) + "\n").encode()
     return files

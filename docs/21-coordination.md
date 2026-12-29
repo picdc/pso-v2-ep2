@@ -122,6 +122,7 @@ C'est désormais la chaîne la plus complète : tout essai en jeu part d'elle, a
 **Équilibrage GC par défaut (phase 287, 2026-12-22)** : décision de l'utilisateur. Sans option, toute chaîne prend les
 tables du GC ; `--equilibrage ep` garde l'Enhancement Pack. Doc 377.
 Rang S (O4) fini : phases 275 à 279 (Objets), docs 395 à 399.
+2026-12-29 : l'utilisateur rouvre le rang S. Phase 474 (Objets, doc 622) : étude des sources (mode Défi Ep2, F862/F867, serveur), de newserv et de ce qui reste à vérifier. Étude seulement.
 
 ## 7. Règles mineures des objets (doc 20 §6), demandées par l'utilisateur le 2026-12-22
 

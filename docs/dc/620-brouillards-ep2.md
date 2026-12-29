@@ -89,24 +89,29 @@ Régénérées avec le code final : 61 quêtes, 203 fichiers, tous identiques à
 | Quête, étage | Monstres | Creux du tas | TA au plus |
 |---|---|---:|---:|
 | q494, 7 (Jungle Est) | 51 sur 95 (moitié demandée) | 150 016 | 0,541 |
-| q494, 6 (Jungle Nord) | moitié demandée atteinte | 125 888 | 0,649 |
+| q494, 6 (Jungle Nord) | 56 sur 62, comme à la 447 | 125 568 | 0,649 |
 | q494, 17 (Tour) | 24 sur 43 (moitié demandée) | 1 034 624 | 0,023 |
 | q222, 17 (Tour), à un joueur | réussie, récompense reçue | 873 568 | 0,13 |
 | q497, 5 | 171 sur 220 | 645 472 | 0,461 |
 | q502, 10 (Fonds marins) | 104 sur 121, comme à la 447 (deux Recobox dans le mur) | 215 680 | 0,615 |
 | q235, 10 (Fonds marins) | 158 sur 158, quatre essais de suite | 326 304 | 0,523 |
+| q494, 10 (Fonds marins) | 108 sur 143, comme à la 447 | 138 624 | 0,573 |
 | q087, 10 (Fonds marins) | 80 sur 81, comme à la 447 ; arrêtée là | 169 088 | pas refait |
-| q211, 6 (Jungle Nord) | 56 sur 62 | 131 264 | 0,642 |
+| q211, 6 (Jungle Nord) | 58 sur 62 au mieux (59 à la 447) | 131 264 | 0,642 |
 
-**q211** : il manque deux vagues entières, la 2 de la salle 11 et la 4 de la salle 15, trois monstres chacune. Le banc ne les a pas déclenchées. Le
-premier Gi Gue rendu par la 447 est sorti, pas le second (salle 15, vague 4) : cette fois, sa sortie n'est donc pas revérifiée. À la 447 il était sorti.
+**q211 et q494, étage 6** : les deux Gi Gue rendus par la 447 sortent (salle 15, vagues 3 et 4 ; le second, 0x126E, vu vivant sur la nouvelle image).
+La plupart des essais s'arrêtent à 56 : le banc colle le joueur au Gi Gue de la salle 15, en l'air vers (−500, −100, 224), et le joueur passe à l'étage 5
+avant la fin de la vague 3. La vague 4 ne part alors pas. **Même sortie sur l'image d'avant la 383**, au même combat : c'est le banc, pas les brouillards.
+La vague 2 de la salle 11 (trois Gi Gue) n'est jamais atteinte, comme à la 447. Le compte du banc prend pour morts les monstres laissés en quittant
+l'étage : les nombres ci-dessus peuvent être trop hauts de deux.
 
 **q235, coupure non expliquée.** Un essai, le premier, a été coupé par le serveur à 153 sur 158, 18 minutes après la connexion, après 60 s de silence
 de la console. Les quatre suivants vont au bout, dont deux sous un guetteur de silence, qui n'a rien relevé pendant le jeu. La console envoie une
 quinzaine de messages par seconde et son plus long silence normal est de 20 s. L'horloge du modem était corrigée, la mémoire bonne. Le journal du
 serveur de l'essai coupé n'a pas été gardé. Cause inconnue ; pas reproduite.
 
-**Pas fait** : q494 étage 10 (arrêtée au début, à la demande de l'utilisateur).
+**q494, étage 10** : plus de trois heures de jeu sans coupure. Deux Recobox (0xDF) de la salle 4, vague 1, restent debout et retiennent les 33 monstres des
+vagues suivantes. Même nombre qu'à la 447. Même forme que q502 (doc 614 §5), mais leur place dans le mur n'a pas été vérifiée ici.
 
 ## 6. Banc
 

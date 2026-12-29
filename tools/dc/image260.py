@@ -32,6 +32,7 @@ temoin316 = _load("temoin316")                   # phase 316 : témoin du TA (op
 pnj317 = _load("pnj317")                         # phase 317 : PNJ équipiers de la phase 170 (option --pnj, présents par défaut)
 guichet406 = _load("guichet406")                 # phase 406 : recruter un PNJ au guichet (options --guichet, --guichet-niveau)
 classes372 = _load("classes372")                 # phase 372 : classes GC 9 à 11 (option --classes-gc)
+progress483 = _load("progress483")               # phase 483 : drapeaux posés en ligne gardés sur la VMU (la 155 étendue)
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
 
@@ -47,6 +48,7 @@ def configure(work, gc=None):
     classes372.configure(work, gc, zone154, bool(gc) and equi242.eq.gc_any(), sauvegarde)   # phase 372
     zone154.INCLUDES.append(EP2 / "ext" / "petits376" / "core.json")    # phase 376 : petits modèles relogés sans copie
     zone154.INCLUDES.append(EP2 / "ext" / "version378" / "core.json")   # phase 378 : 0x2A annoncé au serveur, toujours
+    progress483.configure(zone154)                 # phase 483 : poses et effacements des scripts en ligne -> fiche sauvée
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
     guichet406.configure(work, zone154, pnj317._value)   # phase 406 : --guichet off, --guichet-niveau joueur | modele

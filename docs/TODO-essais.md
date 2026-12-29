@@ -1293,3 +1293,11 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, en ligne puis hors ligne** : finir une quête en ligne, jouer hors ligne, se reconnecter ; vérifier que la progression
   hors ligne n'est pas effacée par le chargement automatique du serveur (doc 628 §4, risque 1).
 
+
+## Chaînes du Gouvernement en ligne (phase 483, doc 629)
+
+- [x] Agent, Flycast, compte normal : 5-1 à 5-3 s'ouvrent l'une après l'autre ; fins dans la fiche ; reconnexion en OU ; hors ligne ;
+  à deux, quête cachée si l'invité ne l'a pas ouverte ; q9073 ne marque plus q608 (`tests/jeu/chaine483.py`).
+- [ ] **Console, en ligne puis hors ligne** : finir 5-1 en ligne, sauver, jouer hors ligne au Labo (5-2 doit être ouverte), se
+  reconnecter : 5-2 et ce qui a été fait hors ligne restent ouverts en ligne.
+- [ ] **Console** : jouer q9073 en ligne, puis le guichet hors ligne : q608 n’y est pas marquée faite.

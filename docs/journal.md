@@ -2520,3 +2520,15 @@ Doc : `docs/dc/628-progression-quetes-en-ligne.md`. Étude seule, aucun code.
 - Le fork newserv sauve déjà les drapeaux à la sortie de partie et les recharge à la connexion. Le rechargement remplace les bits :
   ce qui est gagné hors ligne serait effacé.
 - Essai Flycast, compte normal : q9422 (condition F_0213 ajoutée pour l'essai) cachée, q9421 jouée, q9422 visible ensuite.
+
+
+## Phase 483 — Chaînes du Gouvernement en ligne, drapeaux sur le serveur et sur la VMU (2026-12-29)
+
+Doc : `docs/dc/629-chaines-en-ligne.md`. Spec : `specs/483-chaines-en-ligne/spec.md`. Code : `ext/progress483`, `tools/dc/progress483.py`,
+`tools/dc/drapeaux483.py`, `quest452.CHAIN_483`, `quest216.FLAG_REMAP`. Tests : `tests/test_quest483.py`, `tests/test_jeu_chaine483.py`.
+- Gouvernement Ep2 : q9421, puis chacune après la fin de la précédente (0x213 + 2k). Ep1 du GC : la case de la chaîne (BB).
+  Le disque GC n'a pas de guichet hors ligne du Gouvernement : règle du BB, qui est aussi celle de notre guichet du Labo.
+- La 155 n'était pas dans l'image. `ext/progress483` la remplace : tous les drapeaux posés en ligne vont dans la fiche ; `gclear`,
+  `grev` et `glet` y effacent aussi, sauf sous 0x64. 576 octets, 4 mots, tas inchangé.
+- newserv, branche locale `phase483-ou` (non poussée) : chargement automatique en OU, fiche du client toujours adoptée.
+- Collisions renumérotées (décision de l'utilisateur) : q073 0x73 → 0x3E0 ; q222 0x87 → 0x3E2, 0xD9 → 0x3E4.

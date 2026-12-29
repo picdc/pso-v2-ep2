@@ -1262,3 +1262,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, q219, q237, q239 ou q494** : particules de quête visibles (feux, fumées).
 - [ ] **Console, q502, étage 10** : deux Recobox dans le mur de la grande salle ; le sabre ne les touche pas (règle du GC), un pistolet ou une technique doit les détruire.
 - [ ] **Console, en ligne plus de 92 minutes** depuis l'allumage : noter si la connexion tient (doc 614 §6 ; sous Flycast, coupure à 91 min 37 s).
+
+## PNJ à modèle de q207 et q127 (phase 448, doc 615)
+
+- [x] Agent, Flycast : q127 et q207 finies à une console ; 25 PNJ de q127 et pâtissières de q207 vus en photo.
+- [ ] **Console, q127 « Sugoroku »** (image avec la 448) : parler aux Rappies, Booma, loups et au Hildebear de la Forêt 2 ; un PNJ invisible est normal.
+- [ ] **Console, q207 « Pioneer Halloween »** : pâtissières au Labo et aux étages 7 et 9 ; clés de l'étage 8 ; fluidité à l'étage 7.

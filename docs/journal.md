@@ -2487,3 +2487,11 @@ Doc : `docs/dc/623-rang-s-menu-knuckle.md`. Code : `tools/dc/srank476.py`, `ext/
 - KNUCKLE à mains nues : 280 et 529 de dégâts, au GC comme au DC.
 - newserv nomme les cinq armes : branche locale `phase476-srank-names`, jamais poussée.
 - Étape 9 du Défi jouée jusqu'au prix, avec des états forcés par le banc.
+
+## Phase 480 — Répartir un rare sur plusieurs monstres, étude (2026-12-29)
+
+Doc : `docs/dc/626-repartition-rares-etude.md`. Étude ; aucun changement du jeu ni du serveur, rien essayé en jeu.
+- Faisable avec les seules tables, sans code. Les taux ajoutés se comptent par traversée de zone : une part du taux d'origine rendrait courants les rares des monstres rares.
+- Conseil : moitié des chances d'origine en plus, 3 monstres pour les classes (2 pour HU en Ultimate, épisode 2), 1 pour Whitill. Un rare précis 1,47 fois plus souvent.
+- Place : 3 968 octets sur 4 096. Trois monstres partout demanderaient des entrées de 8 Ko. Plafond et rares d'origine respectés dans les tables d'essai.
+- Cinq décisions posées à l'utilisateur.

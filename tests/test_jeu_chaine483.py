@@ -13,7 +13,7 @@ import common
 
 REPO = common.REPO
 SCRATCH = REPO.parent / "scratch/p483"
-GDI = SCRATCH / "gdi2/disc.gdi/disc.gdi"
+GDI = SCRATCH / "gdi4/disc.gdi/disc.gdi"
 NS = SCRATCH / "ns"
 
 

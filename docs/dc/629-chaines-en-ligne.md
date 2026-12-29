@@ -110,10 +110,25 @@ Branche locale `phase483-ou` (depuis `feature/dc-v25` = 2cf5e3355), commits `d1d
 
 ## 5. Essais
 
-Image `scratch/p483/gdi2` (cette branche), serveur `scratch/p483/ns` (newserv `phase483-ou`, quêtes servies de cette image).
+Image `scratch/p483/gdi4` (cette branche, master c23adfb intégré), serveur `scratch/p483/ns` (newserv `phase483-ou`, quêtes servies de cette image).
 Banc : `tests/jeu/chaine483.py`, compte normal (sans `DISABLE_QUEST_REQUIREMENTS`). Les autres bancs gardent ce drapeau.
 
-RÉSULTATS
+Résultats (2026-12-29, Flycast habituel, pas encore le Flycast strict de la 484) :
+- **Étape 1, chaîne en ligne** : RÉUSSI. Menus [9421] → [9421, 9422] → [9421…9423] → [9421…9424]. Fins 0x213, 0x215,
+  0x217 dans la fiche. Rejouer q421 efface 0x191 à 0x197 (« Clearing quest flag » vu du serveur) ; 0x4B reste.
+- **Étape 2, reconnexion** : RÉUSSI. Fiche changée comme hors ligne (0x217 retiré, 0x219 posé). Au premier salon :
+  « Auto-load: 1 quest flags added » ; fiche finale 0x213, 0x215, 0x217, 0x219 ; q9424 et q9425 visibles.
+  Premier essai, sans envoi de l'effacement : « 6 quest flags added » (0x191 à 0x196 reposés). D'où le §2.
+- **Étape 3, hors ligne** : RÉUSSI. Les quatre fins sont lues, aucun drapeau de série.
+- **Étape 4, deux consoles** : RÉUSSI. A seul voit q9421 à q9425 ; B (neuve) rejoint : seule q9421 reste.
+- **Étape 5, q073** : RÉUSSI. Le serveur voit « Setting quest flag Hard:03E0 » ; la fiche sauvée a 0x3E0, pas 0x73.
+  Une quête de l'épisode 1 finit en ville : la carte n'est écrite qu'au retour au salon ; le banc lit donc la fiche sauvée
+  en mémoire.
+- Journal du serveur : aucune erreur sur les trois parties.
+- **Mémoire et TA** (q9222, 1 joueur + 3 PNJ, `quete453 --pnj 3 --ta`) : tas au pire 252 160 octets, plus grand bloc
+  201 568, aucun refus (règle : 65 536). TA au plus 0,229. Le banc a tourné en rond au boss (étage 17) ; il a été arrêté là,
+  après les mesures de tous les étages. L'extension est hors du tas (base 8CF80000, fin 8CFFB3C0 < 8CFFFC00) et la
+  renumérotation garde la taille des scripts.
 
 ## 6. Suite
 

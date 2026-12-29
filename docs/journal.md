@@ -2521,7 +2521,6 @@ Doc : `docs/dc/628-progression-quetes-en-ligne.md`. Étude seule, aucun code.
   ce qui est gagné hors ligne serait effacé.
 - Essai Flycast, compte normal : q9422 (condition F_0213 ajoutée pour l'essai) cachée, q9421 jouée, q9422 visible ensuite.
 
-
 ## Phase 481 — Rares répartis sur plusieurs monstres, taux réglable (2026-12-29)
 
 Doc : `docs/dc/627-repartition-rares.md`. Seul `ITEMRT.AFS` change ; ni code du jeu, ni binaire du serveur. Mode `gc` inchangé à l'octet.
@@ -2537,6 +2536,6 @@ Doc : `docs/dc/629-chaines-en-ligne.md`. Spec : `specs/483-chaines-en-ligne/spec
 - Gouvernement Ep2 : q9421, puis chacune après la fin de la précédente (0x213 + 2k). Ep1 du GC : la case de la chaîne (BB).
   Le disque GC n'a pas de guichet hors ligne du Gouvernement : règle du BB, qui est aussi celle de notre guichet du Labo.
 - La 155 n'était pas dans l'image. `ext/progress483` la remplace : tous les drapeaux posés en ligne vont dans la fiche ; `gclear`,
-  `grev` et `glet` y effacent aussi, sauf sous 0x64. 576 octets, 4 mots, tas inchangé.
-- newserv, branche locale `phase483-ou` (non poussée) : chargement automatique en OU, fiche du client toujours adoptée.
+  `grev` et `glet` partent en 6x75 « efface » (comme le BB), sauf sous 0x64 : fiche et serveur effacent aussi. 4 mots, tas inchangé.
+- newserv, branche locale `phase483-ou` (non poussée) : chargement automatique en OU, dès le premier salon, fiche du client adoptée.
 - Collisions renumérotées (décision de l'utilisateur) : q073 0x73 → 0x3E0 ; q222 0x87 → 0x3E2, 0xD9 → 0x3E4.

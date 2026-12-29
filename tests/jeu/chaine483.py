@@ -15,7 +15,7 @@ DISABLE_QUEST_REQUIREMENTS. Étapes :
 3. Hors ligne, VMU de l'étape 2 : les drapeaux sont dans la fiche.
 4. Deux consoles, serveur neuf : A avec la VMU de l'étape 2, B neuve. Seul au guichet, A voit la deuxième quête ; avec B dans la
    partie, elle est cachée (B ne l'a pas ouverte).
-5. (--etapes 5) q9073 jouée en ligne (quete453), puis hors ligne avec sa VMU : 0x3E0 posé, 0x73 absent (q608 pas « faite »).
+5. (--etapes 5) q9073 jouée en ligne (quete453) ; fiche sauvée après la fin : 0x3E0 posé, 0x73 absent (q608 pas « faite »).
 Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai). Écrit chaine483.json."""
 import argparse
 import contextlib
@@ -249,28 +249,40 @@ Q608, Q073_NEUF = 0x73, 0x3E0                              # fin de q608 (guiche
 
 
 def etape5(o, r):
-    """q9073 jouée en ligne jusqu'au bout (quete453, compte sans conditions : la quête ne demande qu'un joueur), puis hors ligne
-    avec sa VMU : 0x3E0 posé, 0x73 absent (q608 pas faite au guichet hors ligne du DC)."""
+    """q9073 jouée en ligne jusqu'au bout (quete453, compte sans conditions : la quête ne demande qu'un joueur). Fiche sauvée en
+    mémoire après la fin : 0x3E0 posé, 0x73 absent (q608 pas faite au guichet hors ligne du DC). L'écriture de la fiche sur la
+    carte et sa lecture hors ligne sont celles des étapes 1 à 3."""
     import os
     import subprocess
     e = r["etape5"] = {}
     nom = o.nom + "-5"
-    cmd = [sys.executable, "-I", str(ICI / "quete453.py"), o.gdi, nom, "--quete", "73", "--coeurs", o.c[0],
+    cmd = [sys.executable, "-I", str(ICI / "chaine483.py"), "--banc-q073", o.gdi, nom, "--quete", "73", "--coeurs", o.c[0],
            "--sortie", str(o.sortie_dir / "q073")]
     e["banc"] = subprocess.run(cmd, env=os.environ, capture_output=True, text=True).stdout.splitlines()[-3:]
     res = json.loads((o.sortie_dir / "q073" / "q73-1.json").read_text())
     e["drapeaux_fin"] = res.get("drapeaux_fin")
-    e["diff"] = 1                                          # creer_partie / creer_ep2 : Hard
-    with Partie(o.gdi, o.nom + "-5hl", None, o.c[0], vmu=pilote.F / "parties" / f"{nom}-a" / VMU) as p:
-        p.images(60)
-        p.accelerer()
-        visite.demarrer(p)
-        e["fiche"] = enligne.drapeaux(p, e["diff"])
+    e["fiche"] = res.get("fiche_483", [])
     e["neuf"], e["q608"] = Q073_NEUF in e["fiche"], Q608 in e["fiche"]
     e["ok"] = res.get("ok") and e["neuf"] and not e["q608"]
 
 
+def banc_q073(argv):
+    """quete453 tel quel ; après la fin, la fiche sauvée en mémoire (char_file_part2 + 0x44), celle qu'écrira la carte mémoire.
+    Une quête de l'épisode 1 finit en ville, sans retour au salon : la carte n'est pas écrite avant que la console s'éteigne."""
+    finir0 = Q4.finir
+
+    def finir(a, srv, r):
+        finir0(a, srv, r)
+        a.images(300)
+        r["fiche_483"] = enligne.drapeaux(a, a.r32(visite.DIFF))
+    Q4.finir = finir
+    sys.argv = [str(ICI / "quete453.py"), *argv]
+    return Q4.main()
+
+
 def main():
+    if sys.argv[1:2] == ["--banc-q073"]:
+        return banc_q073(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gdi")
     ap.add_argument("nom")

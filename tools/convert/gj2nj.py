@@ -14,6 +14,7 @@ Choix (voir docs/08-gj.md) :
 import struct
 from . import gj, nj
 
+CNK_NULL = 0
 CNK_TINY = 8
 CNK_MAT_D = 17
 CNK_MAT_DA = 19
@@ -302,6 +303,15 @@ class _ModelBuilder:
                 tuple(self.value(gj.ATTR_CLR0, v[2], (255, 255, 255, 255))) if self.has_clr else None,
                 self.uv(v) if has_uv else None)
 
+    def add_head(self, head):
+        """Texture et matériau d'un maillage. Le jeu lit la couleur du matériau par mots de 32 bits : un mot nul complète
+        une suite de longueur impaire, comme dans les fichiers de SEGA (docs/dc/630-gel-console.md). La liste commence à un multiple
+        de 4 et la texture fait 4 octets : le bourrage va devant les deux, jamais entre une texture et sa bande."""
+        if len(self.cur.pw) & 1:
+            self.cur.pw.append(CNK_NULL)
+            self.rep['null_words'] = self.rep.get('null_words', 0) + 1
+        self.cur.pw += head
+
     def mesh_chunks(self, me, transparent):
         """Ajoute à la partie courante (ou aux suivantes) les chunks d'un maillage."""
         st = me.state
@@ -359,7 +369,7 @@ class _ModelBuilder:
         self.rep['triangles'] = self.rep.get('triangles', 0) + sum(len(x) - 2 for x, _ in strips)
         # découpe en chunks de taille bornée, et en parties si le nombre de sommets est borné
         st_ = {'body': [], 'n': 0}
-        self.cur.pw += head
+        self.add_head(head)
         lim = self.o.max_vertices
 
         def flush():
@@ -375,7 +385,7 @@ class _ModelBuilder:
                 if self.cur.vlist and len(self.cur.vlist) + new > lim:
                     flush()
                     self.parts.append(_Part())
-                    self.cur.pw += head
+                    self.add_head(head)
                     self.rep['split_parts'] = self.rep.get('split_parts', 0) + 1
             sw = [(-len(s) if neg else len(s)) & 0xFFFF]
             for v in s:

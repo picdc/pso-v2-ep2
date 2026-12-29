@@ -8,6 +8,7 @@ import unittest
 
 from banc import needs_banc
 from common import BASE, exe, functions
+from test_code_machine import needs_build
 
 MAN = pathlib.Path(__file__).resolve().parent / "changements"
 VIDE = {"nom": "vide", "changements": []}
@@ -81,14 +82,18 @@ class Comparer(unittest.TestCase):
         r = self.comparer(img, moins, seg, 1, fns=fn("read_index"))
         self.assertTrue(any("hors du manifeste" in x for x in r["fautes"]), perdu["quoi"])
 
+    @needs_build
     def test_patch_demo142(self):
         self.patch("demo142")
 
+    @needs_build
     def test_patch_155(self):
         self.patch("155")
 
+    @needs_build
     def test_patch_156(self):
         self.patch("156")
 
+    @needs_build
     def test_patch_157(self):
         self.patch("157")

@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from common import REPO, tool
+from test_code_machine import needs_build
 
 PROOF, FUNC, ORIG = "tests/mwshc/units/battle_rules.cpp", "battle_rules_set_hide_target_reticle", "8C2446B4"
 EXE = REPO / "decomp/build/disc/dp_address.dec"
@@ -12,6 +13,7 @@ CAS = " ".join(f"case {k}: v = {7 * k * k + 3}; break;" for k in range(8))
 
 @unittest.skipUnless(EXE.exists(), "exécutable relié absent")
 class TableDeSauts(unittest.TestCase):
+    @needs_build
     def test_table_ajoutee(self):
         """Chaque entrée de la table vise la copie, jamais la fonction d'origine."""
         x = tool("extension")

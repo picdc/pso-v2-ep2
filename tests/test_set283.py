@@ -1,16 +1,13 @@
 """Phase 283 (docs/dc/368-placements-hors-ligne.md) : placements hors ligne de l'épisode 1 du GC (tools/dc/set283.py)."""
 import functools
-import os
-import pathlib
 import sys
 import types
 import unittest
 
-from common import CDI, REPO, needs, tool
+from common import CDI, CDI_V2 as V2, REPO, needs, tool
 
 GC = REPO / "disc" / "extract" / "files"
 GSL = GC / "gsl_set_enemy.gsl"
-V2 = pathlib.Path(os.environ.get("PSO_CDI_V2", "~/disques/IVES_PSOV2_US_R2/IVES_PSOV2_US_R2.cdi")).expanduser()
 # Ennemis par zone (entrées de 0x48 octets) : disque (Enhancement Pack) et GC, sur les 12 fichiers d'ennemis
 EP = {"FOREST01": 192, "FOREST02": 274, "CAVE01": 479, "CAVE02": 338}
 GCN = {"FOREST01": 101, "FOREST02": 170, "CAVE01": 227, "CAVE02": 177}

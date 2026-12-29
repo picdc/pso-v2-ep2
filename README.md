@@ -60,6 +60,27 @@ Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, le
 - [docs/21-coordination.md](docs/21-coordination.md) : répartition du travail entre les sessions (lieux, objets, règles), ordre, limites partagées.
 - [docs/22-ep2-en-ligne-pnj.md](docs/22-ep2-en-ligne-pnj.md) : étude, jouer l'épisode 2 en ligne seul avec les PNJ de newserv.
 
+## Fichiers à fournir
+
+Le dépôt ne contient aucun fichier de jeu. Sans eux, la suite de tests passe : les tests concernés sont sautés, et elle finit par
+la liste de ce qui manque. Détail : [docs/dc/625](docs/dc/625-preparer-publication.md).
+
+Les trois dépôts vont côte à côte, sous ces noms (les liens `decomp`, `arch` et `solo` en dépendent) : `pso-v2-ep2`,
+`pso-v2-decomp`, `pso-v2-solo-playground`.
+
+| Fichier | Place par défaut | Variable |
+|---|---|---|
+| CDI du jeu DC, « Enhancement Pack » | `disc/dc/ep.cdi` | `PSO_CDI` |
+| CDI du jeu DC d'origine | `disc/dc/v2.cdi` | `PSO_CDI_V2` |
+| Disque GameCube Ep1&2, Europe | `disc/GPOP8P.iso`, extrait dans `disc/extract/` (ci-dessous) | — |
+| Exécutables DC décodé et relié, image mémoire | `decomp/build/`, produits par les outils de `pso-v2-decomp` (voir son README) | — |
+| Compilateurs, pso-gc | `decomp/tools/external/` (même README) | — |
+| Quêtes et tables de newserv | `decomp/tools/external/pso-solo-enhancement/newserv/` : un clone à part | — |
+| newserv compilé, pour jouer en ligne | dossier avec `newserv/` (sources) et `build-newserv/newserv` | `PSO_NEWSERV` |
+| Brouillon des tests | `../scratch/p158/work` | `PSO_WORK` |
+
+`gcc`, `qemu-sh4`, les binutils `sh-elf-*`, Flycast, Dolphin et Xvfb servent à une partie des tests ; absents, elle est sautée.
+
 ## Reproduire l'extraction
 
 ```sh
@@ -111,7 +132,7 @@ Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](doc
 Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
 
 ```sh
-CDI=~/disques/IVES_PSOV2_US_R2_EP/IVES_PSOV2_US_R2_EP.cdi
+CDI=disc/dc/ep.cdi      # ou $PSO_CDI
 python3 -I tools/dc/gdi_build.py build --cdi $CDI --out ../scratch/pNNN/base          # GDI de base (phase 149)
 python3 -I tools/dc/extension.py ext/demo142/ext.json --out DIR --cdi $CDI --gdi GDI_DIR  # extension (142)
 python3 -I tools/dc/zone144.py build --cdi $CDI --gdi GDI_DIR                        # Temple et Vaisseau (144)

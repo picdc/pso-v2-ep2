@@ -2495,3 +2495,12 @@ Doc : `docs/dc/626-repartition-rares-etude.md`. Étude ; aucun changement du jeu
 - Conseil : moitié des chances d'origine en plus, 3 monstres pour les classes (2 pour HU en Ultimate, épisode 2), 1 pour Whitill. Un rare précis 1,47 fois plus souvent.
 - Place : 3 968 octets sur 4 096. Trois monstres partout demanderaient des entrées de 8 Ko. Plafond et rares d'origine respectés dans les tables d'essai.
 - Cinq décisions posées à l'utilisateur.
+
+## Phase 479 — Préparer la publication (2026-12-29)
+
+Doc : `docs/dc/625-preparer-publication.md`. Code : `tests/prives.py`, `tests/run.py`.
+- Sans fichiers de jeu, la suite passe : 0 erreur, le reste sauté avec sa raison ; liste de ce qui manque à la fin.
+- CDI cherchés par défaut dans `disc/dc/` (`ep.cdi`, `v2.cdi`), ou par `PSO_CDI` et `PSO_CDI_V2`.
+- README et `.gitignore` des trois dépôts : fichiers à fournir.
+- decomp reconstruit en entier depuis un clone neuf : mêmes sources, exécutable relié identique. Deux défauts trouvés et corrigés.
+- solo : scripts de butin réparés ; ils redonnent à l'octet les tables versionnées.

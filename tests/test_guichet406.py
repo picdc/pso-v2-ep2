@@ -149,6 +149,7 @@ class Menu(unittest.TestCase):
 
 
 @needs_banc
+@needs_build
 class Niveau(unittest.TestCase):
     def test_table_des_stats(self):
         """PNJ créé par la vraie commande 6x69 : modèle seul, puis demandé au guichet."""

@@ -1,6 +1,6 @@
 """Socle des tests de PSO Ver.2 (phase 158) : chemins, exécutable, symboles. Lecture seule.
 
-Variables : PSO_CDI (CDI de l'EP), PSO_WORK (brouillon hors dépôt), PSO_SLOW=1 (constructions d'images).
+Variables : PSO_CDI (CDI de l'EP), PSO_CDI_V2 (CDI d'origine), PSO_WORK (brouillon hors dépôt), PSO_SLOW=1 (constructions d'images).
 Une donnée absente fait SAUTER le test (needs), jamais réussir."""
 import csv
 import functools
@@ -14,7 +14,8 @@ import unittest
 REPO = pathlib.Path(__file__).resolve().parent.parent
 DECOMP = (REPO / "decomp").resolve()
 TOOLS = REPO / "tools" / "dc"
-CDI = pathlib.Path(os.environ.get("PSO_CDI", "~/disques/IVES_PSOV2_US_R2_EP/IVES_PSOV2_US_R2_EP.cdi")).expanduser()
+CDI = pathlib.Path(os.environ.get("PSO_CDI", REPO / "disc" / "dc" / "ep.cdi")).expanduser()
+CDI_V2 = pathlib.Path(os.environ.get("PSO_CDI_V2", REPO / "disc" / "dc" / "v2.cdi")).expanduser()
 WORK = pathlib.Path(os.environ.get("PSO_WORK", DECOMP.parent / "scratch" / "p158" / "work"))
 SLOW = os.environ.get("PSO_SLOW") == "1"
 EXE = DECOMP / "build" / "disc" / "dp_address.dec"

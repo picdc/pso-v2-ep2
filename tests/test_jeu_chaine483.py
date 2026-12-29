@@ -27,7 +27,7 @@ class Chaine(unittest.TestCase):
         self.assertEqual(json.loads(q.read_text()).get("AvailableIf"), "F_0213", "serveur d'essai sans les conditions de la 483")
         with tempfile.TemporaryDirectory(dir=os.environ.get("PSO_WORK")) as d:
             r = subprocess.run([sys.executable, "-I", str(REPO / "tests/jeu/chaine483.py"), str(GDI), "suite483",
-                                "--coeurs", os.environ.get("PSO_COEURS_JEU", "12-13,14-15"), "--etapes", "1,2,3,4,5",
+                                "--coeurs", os.environ.get("PSO_COEURS_JEU", "12-13,14-15"), "--etapes", "1,2,3,4,5,6",
                                 "--sortie", d], env={**os.environ, "PSO_NEWSERV": str(NS)}, capture_output=True, text=True,
                                timeout=4 * 3600)
             res = json.loads((pathlib.Path(d) / "chaine483.json").read_text())

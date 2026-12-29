@@ -83,25 +83,30 @@ Jeu libre, un joueur, « avant » = image i448a (phase 448).
 Coût en tas : 160 octets à la Jungle Est, 448 à la Tour, 1 216 aux Fonds marins hauts, 1 344 en bas. TA inchangé, aux monstres près. Même résultat en
 Ultimate ; la salle 20 du bas n'y est pas comparable (le joueur du banc y meurt).
 
-**Quêtes servies**, un joueur et trois PNJ, 0 refus partout. Image finale ; les monstres de
-q211 et de q502 viennent d'une image sans les brouillards des Fonds marins.
+**Quêtes servies**, un joueur et trois PNJ, 0 refus partout. Image finale, sauf les 104 monstres de q502 (image sans les Fonds marins).
 Régénérées avec le code final : 61 quêtes, 203 fichiers, tous identiques à ceux de la 448.
 
 | Quête, étage | Monstres | Creux du tas | TA au plus |
 |---|---|---:|---:|
 | q494, 7 (Jungle Est) | 51 sur 95 (moitié demandée) | 150 016 | 0,541 |
+| q494, 6 (Jungle Nord) | moitié demandée atteinte | 125 888 | 0,649 |
 | q494, 17 (Tour) | 24 sur 43 (moitié demandée) | 1 034 624 | 0,023 |
+| q222, 17 (Tour), à un joueur | réussie, récompense reçue | 873 568 | 0,13 |
 | q497, 5 | 171 sur 220 | 645 472 | 0,461 |
 | q502, 10 (Fonds marins) | 104 sur 121, comme à la 447 (deux Recobox dans le mur) | 215 680 | 0,615 |
-| q235, 10 (Fonds marins) | 158 sur 158, deux essais complets | 326 304 | 0,523 |
-| q211, 6 (Jungle Nord) | 56 sur 62 (59 à la 447) | 131 264 | 0,642 |
+| q235, 10 (Fonds marins) | 158 sur 158, quatre essais de suite | 326 304 | 0,523 |
+| q087, 10 (Fonds marins) | 80 sur 81, comme à la 447 ; arrêtée là | 169 088 | pas refait |
+| q211, 6 (Jungle Nord) | 56 sur 62 | 131 264 | 0,642 |
 
-**État au 2026-12-29, arrêt demandé. Pas fini :**
-- q235 : le premier essai a été coupé par le serveur à 153 sur 158, 18 minutes après la connexion, après 60 s de silence de la console. **Cause inconnue.**
-  Dans un essai réussi, la console envoie une quinzaine de messages par seconde et son plus long silence est de 20 s : ce n'est pas une lenteur ordinaire.
-  L'horloge du modem était corrigée. Essais surveillés : voir `../scratch/p383/REPRISE.md`.
-- q211 : les six monstres manquants ne sont pas identifiés ; rien ne dit encore si les deux Gi Gue rendus par la 447 sont sortis cette fois.
-- q494 étages 6 et 10, q087 étage 10 (80 sur 81 au dernier relevé), q222 à la Tour (à un joueur : lancée à tort avec des PNJ) : à finir.
+**q211** : il manque deux vagues entières, la 2 de la salle 11 et la 4 de la salle 15, trois monstres chacune. Le banc ne les a pas déclenchées. Le
+premier Gi Gue rendu par la 447 est sorti, pas le second (salle 15, vague 4) : cette fois, sa sortie n'est donc pas revérifiée. À la 447 il était sorti.
+
+**q235, coupure non expliquée.** Un essai, le premier, a été coupé par le serveur à 153 sur 158, 18 minutes après la connexion, après 60 s de silence
+de la console. Les quatre suivants vont au bout, dont deux sous un guetteur de silence, qui n'a rien relevé pendant le jeu. La console envoie une
+quinzaine de messages par seconde et son plus long silence normal est de 20 s. L'horloge du modem était corrigée, la mémoire bonne. Le journal du
+serveur de l'essai coupé n'a pas été gardé. Cause inconnue ; pas reproduite.
+
+**Pas fait** : q494 étage 10 (arrêtée au début, à la demande de l'utilisateur).
 
 ## 6. Banc
 

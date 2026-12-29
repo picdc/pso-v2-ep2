@@ -274,6 +274,10 @@ NEW_OPS.update({
     0xF8EC: ("get_slot_meseta", "B", "ext446_op_meseta", 0x8C16C704), 0xF8ED: ("xbtn_call", "BL", "ext446_op_xcall", 0x8C16C770),
     0xF8EE: ("xbtn_set", "BL", "ext446_op_xset", 0x8C16C770), 0xF8EF: ("image", "LL", "ext446_op_image", 0x8C16C810),
     0xF8F0: ("keyword", "BS", "ext446_op_keyword", 0x8C16CD18), 0xF8F1: ("fparticle", "B", "ext446_op_fparticle", 0x8C16C704)})
+# Phase 449 (doc 621) : ext/voile449, F8F3 voile de couleur (GC F92D). Rendu pour les quêtes servies seulement (quest452.served_exit pose
+# VEILS) ; l'image, hors ligne, le garde retiré : ses scripts ne changent pas.
+NEW_OPS[0xF8F3] = ("veil", "B", "ext449_op_veil", 0x8C16C704)
+VEILS = False
 KEYWORDS = {485, "q203"}                                  # q229, q232 et q203 : mots tapés ; ailleurs F940 reste à 0 (q216, un secret)
 GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
 # Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
@@ -1336,6 +1340,20 @@ def translate(q, dc_formats, end_flag=None):
         elif op == 0xF8C6:                                  # qexit : 77 (image), F8EA (quêtes servies, phase 465)
             t.emit(QEXIT)
             t.note("remplacés", name)
+        elif op == 0xF92D and VEILS:                        # phase 449 : r..r+4 = rouge, vert, bleu, alpha, durée
+            if len(pend) != 5 or any(k not in ("R", "L", "B", "W") for k, _v in pend):
+                raise Refus(f"{name} à {at:#06x} : {pend}")
+            if all(k == "R" for k, _v in pend) and [v for _k, v in pend] == list(range(pend[0][1], pend[0][1] + 5)):
+                t.emit(0xF8F3, pend[0][1])                  # déjà à la suite
+            else:                                           # cinq registres empruntés le temps de l'appel, hors de ceux qu'on lit
+                read = {v for k, v in pend if k == "R"}
+                b = next(b for b in range(1, 32) if not read & set(range(b, b + 5)))
+                t.emit(0xF8C6, b, 5)
+                for i, (k, v) in enumerate(pend):
+                    t.emit(0x08 if k == "R" else 0x09, b + i, v)
+                t.emit(0xF8F3, b)
+                t.emit(0xF8C7, b, 5)
+            t.note("neufs", name)
         elif op in (0xF926, 0xF92D):                        # compteurs, voile : arguments empilés laissés
             t.note("retirés", name)
         elif op in (0xF8DF, 0xF8E0, 0xF8D9, 0xF8F0):        # gel des ennemis, flou de mouvement, musique : rien

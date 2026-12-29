@@ -105,6 +105,24 @@ Le test contrôle les deux.
 ## 8. Pas vérifié
 
 - La vraie console.
-- L'écran de la difficulté : non photographié. Il utilise le même code que les autres, avec la première rangée de titres.
 - « NOW DIALING » (connexion) garde le bandeau du DC : ce n'est pas la même classe.
 - Le choix de l'épisode affichait « SELECT GAME MODE », comme le mode. Corrigé en phase 466 : « SELECT EPISODE » du GC, cinquième rangée de la planche, 0 octet de VRAM (doc [610](610-ultimate-terminaux-ecran-episode.md)).
+
+## 9. Correctif : le tampon des noms de textures débordait (phase 449, 29 décembre 2026)
+
+- **Cause.** Les 34 textures de ce module avaient toutes pour nom la même chaîne constante, « ext422 » (7 octets avec le zéro). Au
+  chargement, le jeu recopie à cette adresse le nom lu dans le PVM (champ de 28 octets), et écrase la suite.
+- **Relevé sur l'image 448** (mémoire, en jeu) : le tampon contient « f256_backtext0508 ». Les constantes qui suivent, « Items » et
+  « fe_obj_komo.nj », sont abîmées.
+- **Effet vu** : le menu d'objets de quest417 affiche « cktext0508bj_komo.nj » au lieu de « Items ».
+- **Pas d'effet sur les rais de lumière** : `TBinModel_load_bml` prend les modèles par leur rang, le nom n'est pas lu. Avant comme
+  après, 13 rais en Jungle Est, 2 en Montagne, 4 sur la Côte (q494).
+- **Phases passées.** Les 61 images gardées de la 422 à la 473 ont toutes ces deux mêmes chaînes après le tampon : aucune mesure
+  n'est faussée, seulement ce titre. L'image d'essai i449a est la seule où le débordement touchait autre chose (le voile de la 449).
+- **Correction** : un tampon de 32 octets (extension : +32 octets, aucun mot du jeu modifié), contrôlé par `test_noms_des_textures`.
+- **Écrans** (i448a et i449c) : titre, choix du mode, de l'épisode et de la difficulté (quatre positions du curseur) identiques au
+  pixel. Même VRAM de textures. Ailleurs, petits écarts d'animation des cercles.
+- **Rais de lumière** : photographiés avec et sans leur dessin, en Jungle Est, en Montagne et sur la Côte ; ils sont là sur les deux
+  images.
+- **Banc** : l'écran de difficulté se saute si seul « Normal » est débloqué. Pour la photo, il a été ouvert de force en mémoire.
+- **À savoir** : tout `NJS_TEXNAME` chargé par le jeu doit pointer sur 28 octets au moins, en mémoire modifiable.

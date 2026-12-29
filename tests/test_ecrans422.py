@@ -66,6 +66,15 @@ class Dessin(unittest.TestCase):
     def test_titre(self):
         self.assertEqual(self.modes(sym("ext422_title_background")), [("a", 0), ("a", 1), ("+", 1)])
 
+    def test_noms_des_textures(self):
+        """Le jeu recopie le nom de chaque texture du PVM (28 octets) dans le tampon : il lui faut sa place (phase 449)."""
+        img, seg = ext_image("carte299")
+        base, data = next((b, d) for b, d in seg.items() if b <= sym("ext422_title_names") < b + len(d))
+        for liste, n in (("ext422_title_names", 21), ("ext422_back_names", 13)):
+            for k in range(n):
+                nom = struct.unpack_from("<I", data, sym(liste) + 12 * k - base)[0]
+                self.assertEqual(data[nom - base:nom - base + 32], b"ext422".ljust(32, b"\0"))
+
     def titre(self, step, alpha, phase):
         s = Script().fill(T, 0, 0xB0).w32(T + 0x94, f(step)).w32(T + 0xA0, alpha).w32(PHASE, phase)
         s.w32(LANGUAGE, TAB).w32(TAB + 72, ROW).w32(ROW, 0x8C010000).clear_log()

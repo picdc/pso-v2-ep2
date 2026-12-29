@@ -286,13 +286,15 @@ def served_exit(op=None):
     old = quest216.QEXIT
     rules = (quest216.LIVE_CLIENT, quest216.LIVE_ONLY, quest216.FPARTICLE)
     saved = [set(r) for r in rules]
+    veils = quest216.VEILS
+    quest216.VEILS = op is None                              # phase 449 (doc 621) : voiles de couleur rendus (F8F3)
     quest216.QEXIT = quest216.QUEST_EXIT if op is None else op
     for r in rules:
         (r.update if op is None else r.difference_update)(LIVE_447)
     try:
         yield
     finally:
-        quest216.QEXIT = old
+        quest216.QEXIT, quest216.VEILS = old, veils
         for r, was in zip(rules, saved):
             r.clear()
             r.update(was)

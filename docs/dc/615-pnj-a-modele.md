@@ -57,4 +57,18 @@ puis reste jusqu'au voile suivant. Joueur local seulement.
 - q207, étage 7 : les trois pâtissières sont là, vues en photo.
 - Banc corrigé : `temple359.sans_vague` lisait une table de vagues absente quand l'étage n'a que des PNJ (q127).
 
-_Mesures et parcours en cours._
+Parcours : q127 et q207 réussies à une et à deux consoles, récompense et fin comprises (q207 : étages 6 à 9).
+
+Mesures avec 1 joueur et 3 PNJ, 0 refus partout :
+
+| Étage | Monstres vaincus | Creux du tas | TA au plus (limite 0,9) |
+|---|---|---|---|
+| q127, étage 2 | aucun monstre | 1 269 504 | 0,316 (25 endroits, 8 directions) |
+| q207, étage 7 | 33 sur 33 | 142 272 | 0,76 (0,744 dans la mesure menée au bout) |
+| q207, étage 9 | 53 sur 53 | 428 864 | 0,684 (deux mesures : 0,684 et 0,681) |
+
+- Étages 6 et 8 de q207 : pas mesurés avec les 3 PNJ. Creux le plus bas des parcours, tous étages : 146 368 à une console, 143 808 à deux.
+- q207, étage 9, salle 3 : neuf vagues, chacune sur son déclencheur au sol, activé par la mort de la précédente. Le banc doit donc refaire
+  le tour de l'étage ; avec une part de monstres réduite, il s'arrêtait avant les vagues 7 à 9. Joué en entier, tout sort et tout meurt.
+- Pâtissières de l'étage 9 : pas photographiées ; celles de l'étage 7 le sont, avec le même modèle.
+- Suite complète sur 630e144 (code final, seul ce doc change ensuite) : 1 493 tests, 0 échec, 17 sautés.

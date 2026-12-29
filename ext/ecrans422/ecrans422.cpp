@@ -54,7 +54,10 @@ extern long frontend_next_screen;                                        // 8C33
 // @sym 8C4ECF44 ad_title_phase
 
 // Planches : fond 0 à 7, logo 8 et 10, mots 9, fond percé 11 à 18, grand cercle 19, petits cercles et halo 20.
-#define T { "ext422", 0, 0 }
+// Le jeu recopie dans ce tampon le nom de chaque texture lue (28 octets dans le PVM) : pas une chaîne constante, qu'il
+// déborderait (phase 449, docs/dc/532-ecrans-titre-creation.md).
+static char tex_name[32] = "ext422";
+#define T { tex_name, 0, 0 }
 extern "C" {
 TexName ext422_title_names[21] = { T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T };
 TexName ext422_back_names[13] = { T, T, T, T, T, T, T, T, T, T, T, T, T };

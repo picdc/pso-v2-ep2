@@ -32,7 +32,9 @@ _2026-12-29. Suite du doc [612](612-opcodes-gc.md) §6. Code : `ext/npc448/`, ou
 
 ## 3. F92D, voiles de couleur : chiffrage (non livré)
 
-Au GC (`801E7C2C`, objet `800F85B8`) : cinq valeurs, alpha, rouge, vert, bleu, durée en images. La couleur va de l'actuelle à la nouvelle,
+_Porté depuis par la phase 449 : doc [621](621-voiles-de-couleur.md)._
+
+Au GC (`801E7C2C`, objet `800F85B8`) : cinq valeurs, rouge, vert, bleu, alpha, durée en images (ordre corrigé, phase 449). La couleur va de l'actuelle à la nouvelle,
 puis reste jusqu'au voile suivant. Joueur local seulement.
 
 | Coût | Valeur | Source |

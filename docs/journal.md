@@ -2504,3 +2504,9 @@ Doc : `docs/dc/625-preparer-publication.md`. Code : `tests/prives.py`, `tests/ru
 - README et `.gitignore` des trois dépôts : fichiers à fournir.
 - decomp reconstruit en entier depuis un clone neuf : mêmes sources, exécutable relié identique. Deux défauts trouvés et corrigés.
 - solo : scripts de butin réparés ; ils redonnent à l'octet les tables versionnées.
+
+## Phase 478 — Recobox qui restent debout (2026-12-29)
+
+Doc : `docs/dc/624-recobox-au-mur.md`. Aucun code du jeu changé. Banc : `tests/jeu/recobox478.py`.
+- Conception d'origine du GC : les quêtes posent ces boîtes dans le mur. Le sabre ne les atteint pas, un tir ou une technique oui. Vérifié dans Dolphin aux mêmes places.
+- Avec une technique, q494, q502 et q087 finissent leur étage 10 sur DC. Le banc n'avait qu'un sabre.

@@ -75,6 +75,20 @@ RETOUR = {235: 70, 236: 70, 203: 160}                                         # 
 ERREURS = r"Error (processing|in client)|Ignored error|Failed to index|not updated|Cannot load Episode 2|do not match|does not match"
 
 
+def places(ps, noms, dep, r, f):
+    """Phase 447 (doc 614) : place de chaque joueur à l'arrivée, départ du script le plus proche, puis chemin fait au stick."""
+    for p in ps:
+        e, a = ecart(p, dep), place(p)
+        loin = 0
+        for axe in ("LEFT", "RIGHT", "UP", "DOWN"):        # contre un mur dans un sens, libre dans un autre
+            i, v = (0, -32000 if axe == "LEFT" else 32000) if axe in ("LEFT", "RIGHT") else (1, -32000 if axe == "UP" else 32000)
+            p.lua(f"""return function(k) flycast.input.setAxis(1, {i + 1}, k < 40 and {v} or 0) return k >= 50 end""", 30)
+            b = place(p)
+            loin = max(loin, ((a[0] - b[0]) ** 2 + (a[2] - b[2]) ** 2) ** .5)
+        r["places"].append(dict(etage=f, qui=noms[p], pos=[round(v) for v in a], depart=e, bouge=round(loin)))
+        print("     place", r["places"][-1], flush=True)
+
+
 def quests():
     """{numéro GC: (dossier, catégorie au menu, étages)} : liste de quest452, catégories de config.example.json, étages du .dat."""
     sys.path.insert(0, str(REPO / "tools" / "dc"))
@@ -180,6 +194,12 @@ def finir(a, srv, r):
             a.bouton("B", apres=40)
 
 
+def seule(n):
+    """La quête servie n'est proposée qu'à un joueur seul (AvailableIf du .json)."""
+    f = next((pilote.NEWSERV / "newserv/system/quests").glob(f"*/q{SERVI + n}.json"), None)
+    return bool(f) and "V_NumPlayers == 1" in json.loads(f.read_text()).get("AvailableIf", "")
+
+
 def prendre(a, ps, t):
     """A sur la quête choisie : A jusqu'au départ, sur toutes les consoles ; introduction passée."""
     for k in range(12):
@@ -228,6 +248,31 @@ def sans_surveillance(p, r):
     a = d + b.index(motif) + 3
     p.lua(f"flycast.memory.write8({a}, 0)")
     r["surveillance_suspendue"] = hex(a)
+
+
+def departs(dossier, n):
+    """[(x, z, angle)] des set_player_start_position (76, ou F8D9 : 76 joueur en registre) du script servi, registres posés par leti."""
+    import quest452 as K
+    q = K.quest216.Quest((pilote.NEWSERV / f"newserv/system/quests/{dossier}/q{SERVI + n}-dc-{'e' if n != 210 and n != 295 else 'j'}.bind").read_bytes())
+    f = K.zone144.op_formats((REPO / "decomp/build/baserom.bin").read_bytes())
+    code, v, out = bytes(q.code), {}, []
+    for _at, op, x in K.quest216.disasm(code, q.labels, K.full_formats(f), K.data_spans(code, q.labels, f)):
+        if op == 0x09:
+            v[x[0]] = x[1] - (x[1] >> 31 << 32)
+        base = x[1] if op == 0x76 else v.get(x[2]) if op in (0xF8D9, 0x1D9) and x[0] == 0x76 else None
+        if base is not None and all(base + k in v for k in range(4)):
+            out.append((v[base], v[base + 2], v[base + 3]))
+    return out
+
+
+def place(p):
+    return struct.unpack("<3f", p.lire(enligne.moi(p) + tour416.POS, 12))
+
+
+def ecart(p, dep):
+    """(rang, écart) du départ du script le plus proche du joueur, dans le plan."""
+    x, _y, z = place(p)
+    return min(((k, round(((x - a) ** 2 + (z - b) ** 2) ** .5)) for k, (a, b, _t) in enumerate(dep)), key=lambda y: y[1], default=None)
 
 
 def marche(p, n=6):
@@ -359,7 +404,8 @@ def jouer(o):
             Q.CODE_TA = TA.construire(pathlib.Path(d))
         pilote.CFG = pilote.CFG.replace("[config]\n", "[config]\nDreamcast.RamMod32MB = yes\n")
         img, placements = TA.Image(o.gdi), (pilote.NEWSERV / f"newserv/system/quests/{dossier}/q{SERVI + n}-dc.datd").read_bytes()
-    r = dict(quete=n, servie=SERVI + n, nb=o.nb, dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
+    dep = departs(dossier, n)
+    r = dict(quete=n, servie=SERVI + n, nb=o.nb, departs=dep, places=[], dossier=dossier, categorie=cat, etages=etages, memoire=[], etapes={})
     with contextlib.ExitStack() as pile, ThreadPoolExecutor(4) as t:
         srv = a = pile.enter_context(Partie(o.gdi, o.nom + "-a", None, c[0], serveur=True, console=1))
         ps, noms = [a], {a: "A"}
@@ -404,6 +450,7 @@ def jouer(o):
             if r["quete_envoyee"] != SERVI + n:            # phase 458 : une autre quête prise (refus, menu repris)
                 raise Panne(f"quête envoyée {r['quete_envoyee']}, pas {SERVI + n}")
             r["etapes"]["prise"] = True
+            places(ps, noms, dep, r, 0)
             for k in range(o.pnj):
                 a.ordre(f"cc $npc {PNJ[k]} {k + 1}", 10)
                 enligne.attendre(a, lambda k=k: a.r32(enligne.JOUEUR + 4 * (k + 1)), f"PNJ {k + 1} créé", 20)
@@ -443,6 +490,7 @@ def jouer(o):
                     x[noms[p]] = dict(reprises=rep, etage=p.r32(enligne.ETAGE), variante=p.r32(VARIANTE), objets=p.r32(T.DC_OBJETS),
                                       ennemis=p.r32(T.DC_ENNEMIS), en_quete=p.r32(EN_QUETE))
                     p.photo(f"etage{f:02}")
+                places(ps, noms, dep, r, f)                # phase 447 : départ du script, et libre de bouger
                 for p in ps:
                     x[noms[p]]["ennemis_vus"] = marche(p)
                 if o.ta and not o.pnj:
@@ -534,6 +582,8 @@ def main():
         ap.error("--pnj demande --nb 1")
     if o.arrivee and o.nb != 2:
         ap.error("--arrivee demande --nb 2")
+    if o.nb > 1 and seule(o.quete):                        # phase 447 : le banc passe outre les conditions du menu
+        ap.error(f"q{o.quete} ne se propose qu'à un joueur (AvailableIf)")
     return jouer(o)
 
 

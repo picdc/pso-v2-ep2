@@ -279,8 +279,11 @@ GC_TO_NEW.update({0xF8E4: 0xF8EB, 0xF91F: 0xF8EC})
 # Quêtes servies en ligne dont le numéro du joueur local (get_client_id) reste dans son registre. Les autres le figent à 0 (CLIENT_ID,
 # hérité du hors ligne) : à plusieurs, leur console B vise le joueur 0 (doc 612 §5). Clés : q203, q087, q211, q229/q232, q230, q235/q236, q488.
 LIVE_CLIENT = {"q203", 341, 469, 485, 486, 491, 488}
-FPARTICLE = LIVE_CLIENT                                  # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 612 §4)
+FPARTICLE = set(LIVE_CLIENT)                             # F8F3 rendu (F8F1) ; ailleurs il reste retiré, comme déjà servi (doc 612 §4)
 FORCE_323 |= LIVE_CLIENT
+# Phase 447 (doc 614) : quêtes déjà servies où seul le joueur local change (rempli par quest452.served_exit, vide pour l'image). Elles gardent
+# leur façon de sauver r1..rn autour d'un va_call (registres libres, ou pile de n mots).
+LIVE_ONLY = set()
 XBTN = {0xF915: 1, 0xF916: 3, 0xF917: 0x13, 0xF918: 0x12}
 NO_EFFECT.add(0xF92B)                                     # grise une ligne de la liste d'objets ; q207 refuse elle-même un doublon
 # Phase 456 (doc 596) : (fichier newserv, numéro de l'en-tête) -> clé des tables. q210 et q219 portent le numéro 459 de q204 : sans
@@ -1013,14 +1016,21 @@ def translate(q, dc_formats, end_flag=None):
     except Refus:                    # phase 320 (q494) : aucun registre libre -> r1..rn sur la pile (F8C6, F8C7), comme le GC
         vsave = None
     olga = any(op == 0xF94A for _a, op, _x in ins)
-    p323 = q.key in FORCE_323 or any(op in OPS_323 for _a, op, _x in ins)
-    if p323:                         # phase 323 : r1..r7 sauvés sur la pile (F8C6, F8C7), comme va_start et va_end au GC
+    save7 = q.key in FORCE_323 or any(op in OPS_323 for _a, op, _x in ins)
+    p323 = save7 or q.key in LIVE_ONLY
+    if save7:                        # phase 323 : r1..r7 sauvés sur la pile (F8C6, F8C7), comme va_start et va_end au GC
         vsave = None
         npc_sheets(q, ins)
     p320 = p323 or any(op in OPS_320 for _a, op, _x in ins)
     fmap = FLOOR_MAPS.get(q.key, FLOOR_MAP)
-    ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2) \
-        if p320 and any(op in PLAYER_OPS or op in REG_OPS or op in OPS_323 for _a, op, _x in ins) else None   # phase 320 (hors de vsave)
+    regs2 = p320 and any(op in PLAYER_OPS or op in REG_OPS or op in OPS_323 or (q.key in LIVE_CLIENT | LIVE_ONLY and op in CALL_323)
+                         for _a, op, _x in ins)            # phase 320 (hors de vsave)
+    try:
+        ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2) if regs2 else None
+    except Refus:                    # phase 447 : pas de place pour les deux -> r1..rn sur la pile, vsave rendu
+        if vsave is None or q.key not in LIVE_ONLY:
+            raise
+        vsave, ptmp = None, free_regs(ins, 2)
     counters = q.key in COUNTERS
     if counters and ptmp is None:                         # phase 416 : numéro ou valeur immédiats
         ptmp = free_regs(ins + ([(0, 0x09, [vsave, 0])] if vsave is not None else []), 2)
@@ -1286,7 +1296,7 @@ def translate(q, dc_formats, end_flag=None):
                 if vsave is not None:
                     t.emit(0x08, vsave + k, 1 + k)
             if vsave is None:                               # phase 320 : sauvegarde sur la pile de l'extension
-                t.emit(0xF8C6, 1, 7 if p323 else len(vals))
+                t.emit(0xF8C6, 1, 7 if save7 else len(vals))
             for k, v in enumerate(vals):
                 if regs[k] is None:
                     t.emit(0x09, 1 + k, v)
@@ -1300,7 +1310,7 @@ def translate(q, dc_formats, end_flag=None):
             t.note("remplacés", name)
         elif op == 0x06:                                    # va_end
             if vsave is None and va:                        # phase 320 : remise depuis la pile
-                t.emit(0xF8C7, 1, 7 if p323 else va)
+                t.emit(0xF8C7, 1, 7 if save7 else va)
             for k in range(va or 0 if vsave is not None else 0):
                 t.emit(0x08, 1 + k, vsave + k)
             va = None

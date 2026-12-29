@@ -163,7 +163,7 @@ extern unsigned long current_floor;                      // 8C45C904
 // @sym 8C45C904 current_floor
 #define QUEST_EP2 2
 
-static long quest_uses(unsigned long type) {
+long ext167_quest_uses(unsigned long type) {
     if (quest_floor_maps_active != QUEST_EP2 || map_enemy_sets == 0 || current_floor >= 18)
         return 0;
     EnemySet167 *s = map_enemy_sets;
@@ -176,7 +176,7 @@ static long quest_uses(unsigned long type) {
 }
 
 void ext167_gibbles_load_assets(void) {
-    gibbles_on = ext166_variant() < 2 || quest_uses(0xD8);
+    gibbles_on = ext166_variant() < 2 || ext167_quest_uses(0xD8);
     if (gibbles_on)
         ext154a_gibbles_load_assets();
 }
@@ -186,7 +186,7 @@ void ext167_gibbles_release_assets(void) {
     gibbles_on = 0;
 }
 void ext167_mericarol_load_assets(void) {
-    mericarol_on = ext166_variant() == VAR_EAST || quest_uses(0xD6);
+    mericarol_on = ext166_variant() == VAR_EAST || ext167_quest_uses(0xD6);
     if (mericarol_on)
         ext167b_mericarol_load_assets();
 }
@@ -197,7 +197,7 @@ void ext167_mericarol_release_assets(void) {
 }
 void ext167_coast_load_assets(void) {
     coast_on = ext166_variant() == VAR_COAST || ext166_variant() == VAR_NIGHT_COAST;
-    gigue_on = coast_on || quest_uses(0xDA);
+    gigue_on = coast_on || ext167_quest_uses(0xDA);
     if (gigue_on)
         ext167a_gigue_load_assets();
     if (coast_on)

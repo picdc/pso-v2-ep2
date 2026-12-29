@@ -2430,3 +2430,15 @@ Doc : `docs/dc/617-validation-dc-gc.md`. Bancs : `tour382.py`, `creation382.py`.
 ## 2026-12-28 — Relectures de journaux de newserv (phase 471)
 
 16 sur 16 au lieu de 1 (adresse IP ignorée, pas d'autosauvegarde pendant une relecture), dans un commit séparé.
+
+## Phase 447 — Défauts des quêtes GC déjà servies (2026-12-28)
+
+Doc : `docs/dc/614-defauts-quetes-servies.md`. Outils : `quest452.py`, `quest216.py`, `enemy154b.py`. Bancs : `quete453.py` (places de départ), `quatre381.py`.
+- Le joueur local est lu à l'exécution dans 34 quêtes déjà servies ; particules gardées dans q219, q222, q237, q239 et q494.
+- Monstres retirés à tort, rendus : q211 et q494 (2 Gi Gue chacune), q438 (4), q235 (1).
+- Défaut trouvé : les Morfos placés aux Fonds marins hauts n'étaient jamais créés (q087, q235, q494, q502). Corrigé par la règle de la phase 381, en quête
+  seulement ; 32 octets d'extension.
+- 45 fichiers servis changent. Jeu libre inchangé.
+- Mesures à 1 joueur et 3 PNJ sur sept étages : 0 refus, creux au plus bas 125 568, TA au plus 0,768. Tous les monstres rendus sortent en jeu ou ont
+  les mêmes placements qu'un étage vérifié.
+- Coupure des bancs après 91 min 37 s expliquée (horloge de la bibliothèque modem). Corrigée dans les bancs seulement ; à voir sur console.

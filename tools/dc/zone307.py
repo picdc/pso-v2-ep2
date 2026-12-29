@@ -10,18 +10,21 @@ import struct
 import sys
 
 EP2 = pathlib.Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("fog383", EP2 / "tools" / "dc" / "fog383.py")
+fog383 = sys.modules[_spec.name] = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fog383)
 EXT = EP2 / "ext" / "zone307" / "core.json"
 SIZE = 0x44
-PARTICLE, LIGHT, SOUND, ROOM, RADAR = 0x01, 0x04, 0x06, 0x0E, 0x17
+PARTICLE, LIGHT, SOUND, FOG, ROOM, RADAR = 0x01, 0x04, 0x06, 0x07, 0x0E, 0x17
 # particules de PARTICLEENTRY.DAT, les mêmes au DC ; à partir de 512 : fichier de la zone GC, que le DC n'a pas
 PARTICLES = {72, 75, 78, 87, 88, 89, 90, 92, 113}
 EVERYWHERE = {PARTICLE, LIGHT, ROOM, RADAR}
 # début du nom de carte -> autres classes : sons 0x4000C et suivants des banques du Temple et du Vaisseau, comme sur GC ;
 # lumières de lentille du Temple ; rochers, herbes, bois, aquariums et moniteurs déjà posés dans ces mêmes cartes ;
-# 0x85 : rais de lumière (tools/dc/zone355.py)
-MORE = {"ruins": {SOUND, 0x1E, 0x1A8}, "space": {SOUND}, "jungle02": {0x85}, "jungle03": {0x85},
+# 0x85 : rais de lumière (tools/dc/zone355.py) ; 0x07 : zones de brouillard, triées par leur entrée (tools/dc/fog383.py)
+MORE = {"ruins": {SOUND, 0x1E, 0x1A8}, "space": {SOUND}, "jungle02": {0x85}, "jungle03": {FOG, 0x85},
         "jungle04": {0x85, 0x209}, "jungle05": {0x85, 0x208, 0x209, 0x213},
-        "jungle06": {0x208, 0x209, 0x213}, "jungle07": {0x105}, "seabed": {0x223}}
+        "jungle06": {0x208, 0x209, 0x213}, "jungle07": {FOG, 0x105}, "seabed": {0x223}}
 
 
 def allowed(name):
@@ -37,7 +40,8 @@ def keep(name, data):
     for i in range(0, len(data), SIZE):
         x = bytearray(data[i:i + SIZE])
         t, = struct.unpack_from("<H", x)
-        if t not in ok or t == PARTICLE and int(struct.unpack_from("<f", x, 0x28)[0]) not in PARTICLES:
+        if t not in ok or t == PARTICLE and int(struct.unpack_from("<f", x, 0x28)[0]) not in PARTICLES \
+                or t == FOG and not fog383.rule(x):
             gone[t] += 1
             continue
         struct.pack_into("<H", x, 2, 0)                       # état : écrit par le jeu
@@ -72,6 +76,7 @@ def configure(work, gc, zone154):
     if len(pairs) != len(zone154.LIGHT_ZONES):
         raise SystemExit(f"zone307 : {len(pairs)} cartes, {len(zone154.LIGHT_ZONES)} variantes")
     names, out = files(pathlib.Path(gc), pairs, print)
+    fog383.configure(gc, zone154)
     spec = importlib.util.spec_from_file_location("zone355", EP2 / "tools" / "dc" / "zone355.py")
     zone355 = sys.modules[spec.name] = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(zone355)

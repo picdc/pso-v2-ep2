@@ -34,7 +34,9 @@ void njDrawPolygon2D(P2C *p, long n, float pri, unsigned long attr);        // 8
 
 static void *vt[7];
 static Veil *veil;
-static unsigned long now, from, to;                      // ARVB
+unsigned long ext449_color = 0;                          // ARVB affiché ; nommé pour les bancs d'essai
+#define now ext449_color
+static unsigned long from, to;
 static long step, steps;
 
 static void veil_dtor(Veil *o, short del) {

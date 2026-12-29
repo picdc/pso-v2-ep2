@@ -2520,3 +2520,12 @@ Doc : `docs/dc/628-progression-quetes-en-ligne.md`. Étude seule, aucun code.
 - Le fork newserv sauve déjà les drapeaux à la sortie de partie et les recharge à la connexion. Le rechargement remplace les bits :
   ce qui est gagné hors ligne serait effacé.
 - Essai Flycast, compte normal : q9422 (condition F_0213 ajoutée pour l'essai) cachée, q9421 jouée, q9422 visible ensuite.
+
+
+## Phase 481 — Rares répartis sur plusieurs monstres, taux réglable (2026-12-29)
+
+Doc : `docs/dc/627-repartition-rares.md`. Seul `ITEMRT.AFS` change ; ni code du jeu, ni binaire du serveur. Mode `gc` inchangé à l'octet.
+- Chaque rare garde son monstre et son taux, et s'ajoute à trois autres monstres de la zone (un pour Whitill) : 1,47 fois plus souvent (médiane).
+- Taux global : un seul nombre, « multiplicateur des rares » dans `ext/rares462/taux.json`, à 1. La même fonction multiplie le fichier d'un serveur seul.
+- Le multiplicateur de newserv ne convient pas : il ignore le plafond, et des listes dépassent 100 %.
+- En jeu : un rare ajouté tombé d'un monstre tué, ramassé, dans chaque épisode.

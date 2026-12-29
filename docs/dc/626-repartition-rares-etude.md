@@ -153,6 +153,10 @@ l'avoir ailleurs, mais c'est presque aussi long. Seuls des taux plus généreux 
 4. **Boss** : seuls les rares donnés uniquement par un boss y restent (**conseillé**), ou aussi ceux qu'un monstre ordinaire donne déjà.
 5. **Epsilon** (fin des quêtes de la Tour) : le traiter en monstre ordinaire (**conseillé** : sans lui, la Tour n'a que deux monstres) ou en boss.
 
+**Choix de l'utilisateur (2026-12-29) : toutes les recommandations.** X = 0,5 ; un seul monstre de plus pour Whitill ; les rares déjà courants ne sont
+pas répartis ; seuls les rares propres aux boss y restent ; Epsilon est un monstre ordinaire. Fait en phase 481, doc
+[627](627-repartition-rares.md) : avec le seuil, les monstres choisis changent un peu, les exemples du §7 aussi.
+
 ## 9. Si c'est accepté
 
 - Une étape de plus dans `tools/dc/sections460.py`, et X, les nombres de monstres et le seuil dans `ext/rares462/taux.json`.

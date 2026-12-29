@@ -1183,6 +1183,12 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console**, Ultimate : jouer un HUmar Skyly, un RAmar Purplenum ou un FOmarl Pinkal ; les armes trouvées servent-elles à la classe ?
 - [ ] **Console** : le butin rare tombe-t-il trop, assez, ou pas assez ? Réglage : `ext/rares462/taux.json`.
 
+## Rares répartis sur plusieurs monstres (phase 481, doc 627)
+
+- [ ] **Serveur** : réexporter les tables avec l'image (`newserv_export.py`, puis `--verifier-tables`). Binaire inchangé.
+- [ ] **Console** : les rares sont-ils encore trop rares ? Un seul nombre à changer, « multiplicateur des rares » dans `ext/rares462/taux.json` ; exemples à x2 et x5 au
+      doc 627, § 4.
+
 ## Butin tiré par le serveur, épisode 2 (phase 445, doc 579)
 
 - [x] Agent, Flycast, à deux : étages 3, 4, 7, 8, 10, 11 et Olga Flow en `shared` ; 7, 10, 11 et Olga Flow en `duplicate`.

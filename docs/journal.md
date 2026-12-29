@@ -2457,3 +2457,10 @@ Doc : `docs/dc/532-ecrans-titre-creation.md`, § 9. Code : `ext/ecrans422/ecrans
 - Les 34 textures des écrans de la phase 422 avaient un nom factice de 7 octets. Le jeu y recopiait le vrai nom et écrasait « Items » et « fe_obj_komo.nj ».
 - Seul effet vu : le titre du menu d'objets de quest417. Les 61 images gardées depuis la 422 sont dans ce cas ; aucune mesure faussée.
 - Correction : tampon de 32 octets, test `test_noms_des_textures`. Suite : 1494 tests, 0 échec, 17 sautés.
+
+## Phase 449 — voiles de couleur des quêtes (2026-12-29)
+
+Doc : `docs/dc/621-voiles-de-couleur.md`. Code : `ext/voile449/`, `tools/dc/quest216.py`. Client : +640 octets d'extension, +32 de bss.
+- F92D du GC devient F8F3. 23 quêtes servies changent de script, aucun `.dat`. Image et fichiers servis à livrer ensemble.
+- TA sous le voile, un joueur et trois PNJ : 0,848 au plus (Labo de q494). Le voile seul coûte 0,001 à 0,002.
+- Banc `voiles449.py` : voile tenu, scènes lancées par étiquette, PNJ recréés quand le script les retire, étages sans monstre.

@@ -1,4 +1,5 @@
-"""Phases 460 et 462 : rares rangés par classe, plusieurs par monstre (tools/dc/sections460.py, docs/dc/602). Lecture refaite ici."""
+"""Phases 460, 462 et 481 : rares rangés par classe, plusieurs par monstre, répartis (tools/dc/sections460.py, docs/dc/602, 627).
+Lecture refaite ici. Classe Tables : les règles de la phase 462, sans répartition (part 0) ; classe Repartition : ce que la 481 ajoute."""
 import collections
 import functools
 import json
@@ -18,12 +19,19 @@ SECTIONS = {"H": (2, 3, 7), "R": (0, 1, 4), "F": (5, 6, 8)}               # Skyl
 
 
 @functools.lru_cache(None)
-def fichiers(choix, equilibrage="gc"):
-    """Fichiers d'objets de l'image (items176.generate) avec --butin-sections CHOIX."""
+def fichiers(choix, equilibrage="gc", part=None):
+    """Fichiers d'objets de l'image (items176.generate) avec --butin-sections CHOIX ; part : répartition, celle du dépôt par défaut."""
     it = tool("items176")
     sys.path.insert(0, str(REPO / "tools"))
     s, eq = it._load("sections460"), it._load("equilibrage")
-    garde, garde_eq, notes = s.RAW, eq.RAW, []
+    garde, garde_eq, garde_taux, notes = s.RAW, eq.RAW, s.TAUX, []
+    if part is not None:
+        d = json.loads(s.TAUX.read_text(encoding="utf-8"))
+        d["répartition"]["part"] = part
+        f = tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8")
+        f.write(json.dumps(d))
+        f.flush()
+        s.TAUX = pathlib.Path(f.name)
     s.set_choice(choix)
     eq.set_choice(equilibrage)
     try:
@@ -31,6 +39,7 @@ def fichiers(choix, equilibrage="gc"):
     finally:
         s.set_choice(garde)
         eq.set_choice(garde_eq)
+        s.TAUX = garde_taux
     return {k.rsplit("/", 1)[1]: v for k, v in out.items()}, notes
 
 
@@ -67,7 +76,7 @@ def joignables(tables, lacher, sections):
 class Tables(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.gc, cls.classe = fichiers("gc")[0], fichiers("classe")[0]
+        cls.gc, cls.classe = fichiers("gc")[0], fichiers("classe", part=0)[0]
         cls.avant, cls.apres = afs(cls.gc["ITEMRT.AFS"]), afs(cls.classe["ITEMRT.AFS"])
         cls.pt = afs(cls.classe["ITEMPT.AFS"])
 
@@ -203,6 +212,109 @@ class Tables(unittest.TestCase):
         self.assertIn("rares par classe (phase 462)", "\n".join(notes))
 
 
+@needs(SOURCE, GC)
+class Repartition(unittest.TestCase):
+    """Phase 481 : les tables de l'image contre les mêmes sans répartition, et contre celles du GC."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.fichiers, cls.sans = fichiers("classe")[0], fichiers("classe", part=0)[0]
+        cls.a, cls.b = afs(cls.sans["ITEMRT.AFS"]), afs(cls.fichiers["ITEMRT.AFS"])
+        cls.gc, cls.pt = afs(fichiers("gc")[0]["ITEMRT.AFS"]), afs(cls.fichiers["ITEMPT.AFS"])
+        cls.zones = {}
+        for e, d in json.loads((REPO / "ext/rares462/monstres.json").read_text(encoding="utf-8"))["épisodes"].items():
+            num = lambda noms: {int(n.split()[0], 16) for n in noms}
+            cls.zones[int(e)] = ({z: {int(m.split()[0], 16): n for m, n in v.items()} for z, v in d["zones"].items()}, num(d["boss"]), num(d["ne reçoivent rien"]))
+
+    def ajouts(self):
+        """(épisode, difficulté, section, table d'avant, {(zone, rare): [(monstre, chance)]}, chances par traversée d'avant)."""
+        for i in range(80):
+            e, d, s = 1 + i // 40, i // 10 % 4, i % 10
+            zones, boss, _x = self.zones[e]
+            libre = {m: max(((z != "Tour", v[m], z) for z, v in zones.items() if m in v))[2] for z, v in zones.items() for m in v}
+            (a, ca), (b, cb), t = rares(self.a[i]), rares(self.b[i]), taux(self.pt[i])
+            self.assertEqual(ca, cb, i)                                          # caisses inchangées
+            plus, avant = collections.defaultdict(list), collections.Counter()
+            for m, v in b.items():
+                n = len(a.get(m, []))
+                self.assertEqual(v[:n], a.get(m, []), (i, m))                    # monstres d'origine : mêmes rares, mêmes taux, à l'octet
+                for p, o in v[n:]:
+                    plus[libre[m], o].append((m, chance(p)))
+            self.assertLessEqual(set(a), set(b))
+            for m, v in a.items():
+                if m in libre and m < 0x64:
+                    for p, o in v:
+                        avant[libre[m], o] += zones[libre[m]][m] * t[m] / 100 * chance(p)
+            yield e, d, s, a, plus, avant, t, libre
+
+    def test_seul_itemrt_change(self):
+        self.assertEqual([n for n in self.sans if self.sans[n] != self.fichiers[n]], ["ITEMRT.AFS"])
+        self.assertEqual({len(d) for d in self.b}, {0x1000})
+        self.assertEqual(len(self.fichiers["ITEMRT.AFS"]), len(self.sans["ITEMRT.AFS"]))
+
+    def test_regles(self):
+        """Zone, nombre de monstres, taux, seuil, boss : chaque rare ajouté."""
+        total = collections.Counter()
+        for e, d, s, a, plus, avant, t, libre in self.ajouts():
+            zones, boss, exclus = self.zones[e]
+            for (z, o), v in plus.items():
+                ici = (e, d, s, z, o)
+                origine = [chance(p) for m, w in a.items() for p, c in w if c == o and libre.get(m) == z]
+                self.assertTrue(origine, ici)                                    # un monstre d'origine dans la même zone
+                self.assertLess(avant[z, o], 0.25, ici)
+                self.assertLessEqual(len(v), 1 if s == 9 else 3, ici)
+                for m, p in v:
+                    self.assertNotIn(m, boss | exclus, ici)
+                    self.assertGreaterEqual(zones[z][m], 2, ici)
+                    self.assertLessEqual(p, max(origine) / 2, ici)
+                gain = sum(zones[z][m] * t[m] / 100 * p for m, p in v) / avant[z, o]
+                self.assertLessEqual(gain, 0.5 + 1e-9, ici)
+                total["classe" if s < 9 else "Whitill"] += 1
+                total["demi"] += gain > 0.42
+                total["tous"] += 1
+        self.assertGreater(total["classe"], 4000)
+        self.assertGreater(total["Whitill"], 800)
+        self.assertGreater(total["demi"] / total["tous"], 0.7)
+
+    def test_plafond(self):
+        for i, x in enumerate(self.b):
+            for m, v in rares(x)[0].items():
+                self.assertLessEqual(sum(chance(p) for p, _o in v), 0.875, (i, m))
+
+    def test_boss(self):
+        """Un rare que seul un boss donne reste au boss, et un boss ne reçoit rien."""
+        seuls = 0
+        for i, x in enumerate(self.b):
+            boss = self.zones[1 + i // 40][1]
+            d = i // 10 * 10
+            gc = [rares(y)[0] for y in self.gc[d:d + 10]]
+            chez = lambda q: {o for y in gc for m, v in y.items() if (m in boss) == q for _p, o in v}
+            propres = chez(True) - chez(False)
+            seuls += len(propres)
+            avant, apres = rares(self.a[i])[0], rares(x)[0]
+            for m, v in apres.items():
+                if m in boss:
+                    self.assertEqual(v, avant[m], (i, m))
+                else:
+                    self.assertFalse(propres & {o for _p, o in v}, (i, m))
+        self.assertGreater(seuls, 0)
+
+    def test_memes_monstres_pour_les_classes(self):
+        """Un rare ajouté l'est aux mêmes monstres dans toutes les classes qui l'ont."""
+        chez = collections.defaultdict(set)
+        for e, d, s, _a, plus, *_r in self.ajouts():
+            for (z, o), v in plus.items():
+                if s < 9:
+                    chez[e, d, z, o].add(tuple(sorted(m for m, _p in v)))
+        self.assertGreater(len(chez), 500)
+        plusieurs = [k for k, v in chez.items() if len(v) > 1]
+        self.assertEqual(plusieurs, [])
+
+    def test_gc(self):
+        """gc ne lit ni les réglages ni les zones : mêmes octets quelle que soit la part."""
+        self.assertEqual(fichiers("gc", part=0)[0], fichiers("gc", part=1)[0])
+
+
 class Outil460(unittest.TestCase):
     def test_option(self):
         s = tool("sections460")
@@ -235,6 +347,21 @@ class Outil460(unittest.TestCase):
                 p = pathlib.Path(d) / "t.json"
                 p.write_text(s.TAUX.read_text(encoding="utf-8").replace('"plafond": 0.875', faux), encoding="utf-8")
                 self.assertRaises(SystemExit, s.lire_taux, p)
+
+    def test_faute_de_place(self):
+        """Une classe dont l'entrée déborde a un monstre de moins par rare ; les autres gardent les leurs."""
+        s = tool("sections460")
+        z = types.SimpleNamespace(nombre={"Z": dict.fromkeys(range(1, 5), 10)}, zone=dict.fromkeys(range(1, 5), "Z"), exclus=set())
+        cases, armes = {1: bytes([0x28, 3, 0, 0])}, types.SimpleNamespace(convient=lambda o, k: True)
+        n = next(n for n in range(2000) if s.taille_rt(n + 1) > s.TAILLE)
+        self.assertEqual(len(s.ecrire_rt(cases, [(1, bytes([0x28, 3, 0, 0]))] * n)), s.TAILLE)
+        self.assertRaises(SystemExit, s.ecrire_rt, cases, [(1, bytes([0x28, 3, 0, 0]))] * (n + 1))
+        base = [(1, bytes([0x28, 3, 0, 0]))]
+        deja = {m: bytes([0x28, 3, 1, m]) for m in (2, 3, 4)}
+        t = {k: ({**cases, **deja}, base * (n - 2 if k == "H" else 1)) for k in "HRFM"}
+        out, nb = s.etendre(armes, t, [100] * 0x64, z, (0.5, 0.5, 0.25, dict.fromkeys("HRFM", 1)), 0.875)
+        self.assertEqual(nb, {"H": 0, "R": 1, "F": 1, "M": 1})
+        self.assertEqual((out["H"], len(out["R"][1])), (t["H"], 5))
 
     def test_coder(self):
         """Somme voulue atteinte à un demi-cran près (1/14) ; chaque part à un cran près de la sienne."""

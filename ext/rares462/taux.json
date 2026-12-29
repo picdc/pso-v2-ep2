@@ -1,6 +1,11 @@
 {
- "comment": "Phase 462 (docs/dc/602) : taux des rares avec --butin-sections classe. Lu à la construction par tools/dc/sections460.py ; gc ne le lit pas.",
+ "comment": "Phases 462 et 481 (docs/dc/602, 627) : taux des rares avec --butin-sections classe. Lu à la construction par tools/dc/sections460.py ; gc ne le lit pas.",
  "sections de classe": {"base": "meilleur", "facteur": 1.0},
  "Whitill": {"base": "partage", "facteur": 1.0},
- "plafond": 0.875
+ "plafond": 0.875,
+ "répartition": {
+  "comment": "Un rare s'ajoute à d'autres monstres de sa zone (monstres.json). part : chances par traversée ajoutées, contre celles des monstres d'origine (0 : aucune répartition). taux au plus : contre le meilleur taux d'origine. seuil : un rare attendu au moins autant de fois par traversée reste tel quel.",
+  "part": 0.5, "taux au plus": 0.5, "seuil": 0.25,
+  "monstres en plus": {"sections de classe": 3, "Whitill": 1}
+ }
 }

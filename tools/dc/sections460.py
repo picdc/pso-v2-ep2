@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phases 460 et 462 (docs/dc/600, 602) : rares rangés par classe selon la Section ID, plusieurs par monstre.
+"""Phases 460, 462 et 481 (docs/dc/600, 602, 627) : rares rangés par classe selon la Section ID, plusieurs par monstre.
 
   --butin-sections classe  défaut : trois sections HU, trois RA, trois FO (une table par classe), une mixte qui a tout
   --butin-sections gc      tables du GC, un rare par monstre et par section, à l'octet
@@ -8,6 +8,8 @@ Par difficulté et par monstre, la table d'une classe réunit les objets des dix
 neutres, chacun au taux de sa meilleure section du GC. Whitill a tous les rares, qui se partagent la chance moyenne du GC. Règles, facteurs
 et plafond : ext/rares462/taux.json. Même chose pour les caisses, zone par zone. Un monstre sans rien pour la classe garde une arme d'une autre. Seule ITEMRT.AFS change ; les rares en plus vont dans la liste des caisses (zone 0x80 + monstre),
 lue par ext/items176/loot462.cpp et par newserv.
+Répartition (phase 481) : un rare s'ajoute à d'autres monstres de la même zone, à un taux plus faible ; réglages dans taux.json, monstres de
+chaque zone dans ext/rares462/monstres.json.
 
 tools/dc/zone216.py appelle configure() : option retirée de la ligne de commande, choix écrit dans WORK/sections.json."""
 import collections
@@ -24,6 +26,7 @@ MONSTRES, EN_PLUS = 0x65, 0x80
 TAILLE = 0x1000                                         # une entrée : le jeu cherche le pied à une taille fixe (ext/rares462)
 EXT = pathlib.Path(__file__).resolve().parents[2] / "ext" / "rares462" / "core.json"
 TAUX = EXT.with_name("taux.json")                       # règle, facteur et plafond des taux
+MONSTRES_ZONES = EXT.with_name("monstres.json")          # nombre de monstres par zone (répartition)
 BITS = {"H": 1, "R": 2, "F": 4}
 # type d'arme -> classe, pour les armes que plusieurs classes peuvent porter (règle de l'épisode 1, dépôt solo)
 TYPES = {1: "sabre", 6: "pistolet", **{t: "H" for t in (2, 3, 4, 5, 0x0D, 0x0E, 0x0F, 0x10, 0x11)},
@@ -238,6 +241,111 @@ def ecrire_rt(cases, lignes, taille=TAILLE):
     return bytes(out + struct.pack("<8I", r, 3, 1, 0, racine, 0, 0, 0))
 
 
+# --- répartition (phase 481) --------------------------------------------------------------------------------------------------
+class Zones:
+    """Monstres par zone d'un épisode : {zone: {monstre: nombre moyen par traversée}}, d'après monstres.json."""
+
+    def __init__(self, episode, chemin=None):
+        d = json.loads(pathlib.Path(chemin or MONSTRES_ZONES).read_text(encoding="utf-8"))["épisodes"][str(episode)]
+        num = lambda nom: int(nom.split()[0], 16)
+        self.nombre = {z: {num(m): n for m, n in v.items()} for z, v in d["zones"].items()}
+        self.boss = {num(m) for m in d["boss"]}
+        self.exclus = self.boss | {num(m) for m in d["ne reçoivent rien"]}
+        self.zone = {}                                   # monstre -> sa zone : jeu libre d'abord, puis le plus grand nombre
+        for z, v in self.nombre.items():
+            for m, n in v.items():
+                if m not in self.boss and (m not in self.zone or self._rang(z, n) > self._rang(self.zone[m], self.nombre[self.zone[m]][m])):
+                    self.zone[m] = z
+
+    @staticmethod
+    def _rang(zone, n):
+        return zone != "Tour", n
+
+
+def lire_repartition(chemin=None):
+    """(part, taux au plus, seuil, {classe: monstres en plus}) d'après taux.json."""
+    d = json.loads(pathlib.Path(chemin or TAUX).read_text(encoding="utf-8"))["répartition"]
+    n = d["monstres en plus"]
+    nb = {**dict.fromkeys("HRF", n["sections de classe"]), "M": n["Whitill"]}
+    if not (0 <= d["part"] and 0 < d["taux au plus"] <= 1 and d["seuil"] > 0 and all(isinstance(x, int) and x >= 0 for x in nb.values())):
+        fail(f"{chemin or TAUX} : répartition, valeurs hors bornes")
+    return d["part"], d["taux au plus"], d["seuil"], nb
+
+
+def ajouts(armes, listes, lacher, zones, reglage, plafond):
+    """Rares à ajouter : {classe: [(monstre, case de 4 octets)]}. listes : {classe: {monstre: [cases]}}, monstres d'origine.
+    Les monstres choisis sont les mêmes pour toutes les classes : d'abord les listes courtes de Whitill, qui a tous les rares."""
+    part, au_plus, seuil, nb = reglage
+    un = 2.0 ** 32
+    taux = {k: {m: {c[1:]: chance(c[0]) / un for c in cs} for m, cs in v.items()} for k, v in listes.items()}
+    total = {k: collections.Counter({m: sum(v.values()) for m, v in x.items()}) for k, x in taux.items()}
+    charge = collections.Counter({m: len(v) for m, v in listes["M"].items()})
+    laches = lambda m: zones.nombre[zones.zone[m]][m] * lacher[m] / 100 if m < len(lacher) else 0       # objets lâchés par traversée
+    origines, out = collections.defaultdict(list), {k: [] for k in listes}
+    for m in sorted(taux["M"]):
+        if m in zones.zone and laches(m):
+            for o in taux["M"][m]:
+                origines[o].append(m)
+    for o, z in sorted({(o, zones.zone[m]) for o, ms in origines.items() for m in ms}):
+        voulu = {}                                       # classe -> (chances par traversée à ajouter, taux au plus)
+        for k in listes:
+            src = [(m, taux[k][m][o]) for m in origines[o] if zones.zone[m] == z and o in taux[k].get(m, {})]
+            attendu = sum(laches(m) * t for m, t in src)
+            if src and nb[k] and part and attendu < seuil and (k == "M" or armes.convient(o, k)):
+                voulu[k] = attendu * part / nb[k], max(t for _m, t in src) * au_plus
+        if not voulu:
+            continue
+        hotes = [m for m, n in zones.nombre[z].items() if n >= 2 and zones.zone.get(m) == z and m not in zones.exclus and laches(m)
+                 and not any(o in taux[k].get(m, {}) for k in listes)]
+        pris = 0
+        for m in sorted(hotes, key=lambda m: (charge[m], -laches(m), m)):
+            if pris == max(nb[k] for k in voulu):
+                break
+            codes = {}
+            for k, (chances, haut) in voulu.items():
+                if pris < nb[k]:
+                    codes[k] = max((c for v, c in CODES if v <= min(chances / laches(m), haut) * un), key=chance, default=CODES[0][1])
+            if any(total[k][m] + chance(c) / un > plafond for k, c in codes.items()):
+                continue
+            for k, c in codes.items():
+                out[k].append((m, bytes([c]) + o))
+                total[k][m] += chance(c) / un
+            pris += 1
+            charge[m] += 1
+    return out
+
+
+def etendre(armes, tables, lacher, zones, reglage, plafond):
+    """Tables {classe: (cases, lignes)} avec les rares ajoutés, après ceux d'origine ; rend aussi {classe: monstres en plus}.
+    Si une entrée déborde, sa classe a un monstre de moins par rare."""
+    listes = {k: {m: [c] + [q for z, q in lignes if z == EN_PLUS + m] for m, c in cases.items()} for k, (cases, lignes) in tables.items()}
+    nb = dict(reglage[3])
+    while True:
+        out, trop = {}, []
+        for k, plus in ajouts(armes, listes, lacher, zones, (*reglage[:3], nb), plafond).items():
+            cases, lignes = dict(tables[k][0]), list(tables[k][1])
+            for m, c in plus:
+                if m in cases:
+                    lignes.append((EN_PLUS + m, c))
+                else:
+                    cases[m] = c
+            out[k] = cases, lignes
+            if taille_rt(len(lignes)) > TAILLE:
+                trop.append(k)
+        if not trop:
+            return out, nb
+        for k in trop:
+            if not nb[k]:
+                fail(f"classe {k} : liste trop longue, même sans répartition")
+            nb[k] -= 1
+
+
+def taille_rt(n):
+    """Octets d'une entrée de n lignes (ecrire_rt)."""
+    haut = lambda x, a: -(-x // a) * a
+    return haut(haut(haut(4 * MONSTRES + 5 * n, 4) + 16, 32) + 6, 32) + 32
+
+
 def repartir(C, rt, pt, pmt, say):
     """ITEMRT.AFS (octets) : une table par classe, pour les deux épisodes ; même taille de fichier."""
     if RAW == "gc":
@@ -245,7 +353,8 @@ def repartir(C, rt, pt, pmt, say):
         return rt
     armes = Armes(C["itempmt"], pmt)
     f, g = list(C["afs"].read(rt).files), C["afs"].read(pt).files
-    taux, plus, haut, plafonnes = lire_taux(), 0, 0.0, set()
+    taux, regle, plus, haut, plafonnes, moins = lire_taux(), lire_repartition(), 0, 0.0, set(), []
+    zones = [Zones(1), Zones(2)]
     for debut in range(0, len(f), 10):
         if len({bytes(taux_monstres(x)) for x in g[debut:debut + 10]}) != 1:
             fail(f"entrées {debut} à {debut + 9} : taux de lâcher différents selon la section")
@@ -254,10 +363,16 @@ def repartir(C, rt, pt, pmt, say):
         for k, (cases, lignes) in tables.items():
             for m, c in cases.items():
                 x = [c] + [q for z, q in lignes if z == EN_PLUS + m]
-                haut = max(haut, sum(chance(q[0]) for q in x) / 2 ** 32)
                 if taux[0][k][0] == "meilleur" and sum(max(chance(d[0][m][0]) for d in dix if d[0].get(m, b"")[1:] == q[1:])
                                                        for q in x) * taux[0][k][1] > taux[1] * 2 ** 32:
                     plafonnes.add((debut, m))
+        tables, nb = etendre(armes, tables, taux_monstres(g[debut]), zones[debut // 40], regle, taux[1])
+        moins += [f"{k} épisode {1 + debut // 40} {debut // 10 % 4} : {n}" for k, n in nb.items() if n != regle[3][k]]
+        for cases, lignes in tables.values():
+            somme = collections.Counter({m: chance(c[0]) for m, c in cases.items()})
+            for z, c in lignes:
+                somme[z - EN_PLUS] += chance(c[0]) if z >= EN_PLUS else 0
+            haut = max(haut, max(somme.values()) / 2 ** 32)
         for s in range(10):
             f[debut + s] = ecrire_rt(*tables[CLASSES[s]])
             plus = max(plus, len(tables[CLASSES[s]][1]))
@@ -265,7 +380,8 @@ def repartir(C, rt, pt, pmt, say):
     if len(data) > len(rt):
         fail(f"ITEMRT.AFS : {len(data)} octets, {len(rt)} avant")
     say(f"rares par classe (phase 462) : {len(f)} entrées de {TAILLE} octets, {plus} lignes au plus ; "
-        f"chance d'un rare par monstre {100 * haut:.1f} % au plus ; {len(plafonnes)} monstres plafonnés")
+        f"chance d'un rare par monstre {100 * haut:.1f} % au plus ; {len(plafonnes)} monstres plafonnés"
+        + (f" ; monstres en plus réduits, faute de place : {', '.join(moins)}" if moins else ""))
     return data + bytes(len(rt) - len(data))
 
 

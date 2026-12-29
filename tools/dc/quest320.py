@@ -29,6 +29,7 @@ zone249 = _load("zone249")
 zone217, zone216, zone154, zone144 = zone249.zone217, zone249.zone216, zone249.zone154, zone249.zone144
 quest216, zone167, zone190, zone219 = zone249.quest216, zone249.zone167, zone249.zone190, zone249.zone219
 npc313 = _load("npc313")
+npc448 = _load("npc448")
 zone184, zone152, zone175, zone182 = zone217.zone184, zone217.zone152, zone217.zone175, zone217.zone182
 
 QUESTS = zone216.SETS.parent
@@ -219,9 +220,9 @@ def quest_files(base):
                 raise SystemExit(f"q{n} : fichier déjà présent")
             add.update(more)
             done.append((n, q))
-        more = npc313.files(iso, say)
+        more = {**npc313.files(iso, say), **npc448.files(iso, say)}
         if set(more) & set(add):
-            raise SystemExit("modèle du Rappy : fichier déjà présent")
+            raise SystemExit("modèle du Rappy ou des pâtissières : fichier déjà présent")
         add.update(more)
         rep.update(menu({p: rep[p] for p in rep if "QTOFFTITLELIST" in p}, done, say))
         return add, rep
@@ -267,6 +268,7 @@ def configure(work, gc=None):
     GC = gc
     zone154.INCLUDES.append(EXT)
     npc313.configure(zone154, work)                       # phase 313 : Rappy PNJ (0x45)
+    npc448.configure(zone154, work)                       # phase 448 : pâtissières (0xFD)
     for k, v in NPCS.items():
         zone216.NPC_TYPES.setdefault(k, v)
     if gc:

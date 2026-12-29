@@ -71,8 +71,13 @@ LIST.update(LOT8)
 # Phase 381 (doc 608) : « Maximum Attack 4th Stage », Fonds marins bas en variante 29 (map_seabed02_02).
 LOT381 = {n: ("events", SOURCE_GC2) for n in (497, 498, 499, 500)}
 LIST.update(LOT381)
+# Phase 448 (doc 615) : q207 (pâtissières 0xFD dans la jungle) et q127 (PNJ à modèle d'ennemi en Forêt 2), tools/dc/npc448.py.
+LOT448 = {207: ("events", SOURCE_GC2), 127: ("events", SOURCE_GC)}
+LIST.update(LOT448)
 # 0xFE guichetier -> 0x1D, comme au Labo (zone194) ; 0xF2 (bm_n_michel_t_body, modèle du GC seul) -> 0x01, déjà en salle 30.
 NPCS_381 = {(0xFE, 42): 0x1D, (0xF2, 30): 0x01}
+# Phase 448 (q207) : mêmes équivalents qu'aux autres salles du Labo.
+NPCS_448 = {(0x1F, 50): 0x1F, (0xFD, 10): 0x1D, (0x09, 10): 0x09, (0xF9, 10): 0x09}
 LANGS = {219: "e"}                                        # q219 : « Wrap an item » des retouches de quest417, en anglais
 # Dossier servi s'il diffère de celui du GC : « Download » n'est pas une catégorie du menu en ligne (essai 456).
 SERVED_DIRS = {82: "retrieval", 0: "extermination"}           # phase 457 : q000 « Tower Mop Up » (Download non plus)
@@ -107,7 +112,7 @@ zone144 = _load("zone144")
 def configure_npcs():
     """Phase 457 : PNJ du Labo de remplacement, après la configuration de l'image (les entrées déjà connues restent)."""
     z216 = sys.modules.get("zone216") or _load("zone216")
-    for k, v in {**NPCS_457, **NPCS_381}.items():
+    for k, v in {**NPCS_457, **NPCS_381, **NPCS_448}.items():
         z216.NPC_TYPES.setdefault(k, v)
     z199 = sys.modules.get("zone199") or _load("zone199")
     z199.QUEST_LIVE.update(SEABED_LIVE)
@@ -359,6 +364,19 @@ def gc_classes(dat, des, rom):
     return {(k, f, t) for k, f, t in q450.missing_classes(blocks, rom, area) if (k, area.get(f, f), t) not in TOLERATED}
 
 
+def npc_models(dat):
+    """Phase 448 (q127) : PNJ 0x33 de la Forêt 2 en PNJ du DC (npc448.enemies). Les blocs gardent leur taille : le reste ne bouge pas."""
+    npc448, out, pos = _load("npc448"), bytearray(dat), 0
+    while pos + 16 <= len(dat):
+        kind, total, floor, size = struct.unpack_from("<4I", dat, pos)
+        if kind == 0:
+            break
+        if kind == 2 and floor == npc448.FOREST2:
+            out[pos + 16:pos + 16 + size] = npc448.enemies(dat[pos + 16:pos + 16 + size])
+        pos += total
+    return bytes(out)
+
+
 def from_gc(n, quests, rom, fmts):
     """{chemin: octets} d'une quête traduite ici : une langue par fichier GC, placements du GC décomprimés."""
     folder, _nm = LIST[n]
@@ -372,6 +390,8 @@ def from_gc(n, quests, rom, fmts):
     except Exception:                                     # noqa: BLE001 : .dat non comprimé (données non fiables)
         dat = raw
     zone144.parse_dat(dat)
+    if n == 127:
+        dat = npc_models(dat)
     for lang in NEWSERV_LANGS:
         f = src / f"q{n:03}-gc-{lang}.bin"
         if not f.is_file():

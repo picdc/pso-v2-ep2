@@ -37,12 +37,13 @@ TOWERS = {"q236": (0x10, 0x11)}
 # Variante de carte -> étage du jeu libre dont les règles d'objets valent : q230 met le Temple aux étages 3 et 4, le Vaisseau au 5.
 RULES = {"q230": {9: 1, 11: 2, 15: 4}}
 # Tour : types gardés en plus (sans modèle, même code au GC et au DC ; comme q222, quest323.KEEP, et quest320.KEEP_314).
-KEEP = {"q230": (0x01A5, 0x01A6)}                         # débris du duel 2, dans bm_o_vs2.bml (quest323.KEEP)
+KEEP = {"q230": (0x01A5, 0x01A6),                         # débris du duel 2, dans bm_o_vs2.bml (quest323.KEEP)
+        "q207": (0x00C0,)}                                # phase 448 : clés TOKeyCave01 (zone249.KEY), quatre à l'étage 8
 TOWER_KEEP = (0x0023, 0x0024, 0x00DE)
 NAMES = ("q087", "q203", "q211", "q229", "q230", "q232", "q235", "q236", "q488")
 # Phase 469 (doc 616) : q501 « Maximum Attack E: VR », mêmes règles (arrivées de boss, étage 15 du GC à l'étage 0x10). Les arènes
 # s'allument par la variante de carte (ext166_variant : Barba Ray 7, Gol Dragon 8), quel que soit l'étage.
-OTHERS = ("q501",)
+OTHERS = ("q501", "q207")                                 # q207 : phase 448 (doc 615)
 FLOOR15 = ("q087", "q501")
 
 

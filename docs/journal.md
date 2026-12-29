@@ -2442,3 +2442,11 @@ Doc : `docs/dc/614-defauts-quetes-servies.md`. Outils : `quest452.py`, `quest216
 - Mesures à 1 joueur et 3 PNJ sur sept étages : 0 refus, creux au plus bas 125 568, TA au plus 0,768. Tous les monstres rendus sortent en jeu ou ont
   les mêmes placements qu'un étage vérifié.
 - Coupure des bancs après 91 min 37 s expliquée (horloge de la bibliothèque modem). Corrigée dans les bancs seulement ; à voir sur console.
+
+## Phase 448 — PNJ à modèle de q207 et q127 (2026-12-29)
+
+Doc : `docs/dc/615-pnj-a-modele.md`. Code : `ext/npc448/`, `tools/dc/npc448.py`. Client : +544 octets d'extension, +832 de bss.
+- q207 : pâtissières (GC 0xFD) par la classe du DC `TObjNpcCloakroomBase`, dans la jungle aussi. Un fichier de modèle de plus sur le disque.
+- q127 : PNJ à modèle d'ennemi (GC 0x33) par le PNJ Rappy du DC, modèle changé à la création. Un seul mot du jeu change.
+- F92D (voiles de couleur) chiffré, pas livré : 608 octets au plus, un rectangle plein écran.
+- Banc : `temple359.sans_vague` accepte un étage sans vague.

@@ -1,0 +1,19 @@
+{
+ "name": "npc448",
+ "comment": "Phase 448 (docs/dc/615-pnj-a-modele.md) : pâtissières de q207 (0xFD) dans la zone 0x12, et PNJ à modèle d'ennemi de q127 en Forêt 2 (0x45 marqué). Branché par tools/dc/npc448.py.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "npc448.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C2F9D1C",
+   "expect": "8C15DE84",
+   "target": "ext448_npc_enemy_create",
+   "comment": "Forêt 2 (table 8C2F9CC8) : fabrique du PNJ Rappy 0x45"
+  }
+ ]
+}

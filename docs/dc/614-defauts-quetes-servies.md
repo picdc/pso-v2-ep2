@@ -94,6 +94,7 @@ q494, étage 6 : mêmes placements que q211. Le premier Gi Gue retrouvé sort ; 
 q502 : deux Recobox de la salle 20 (vague 2) restent debout et retiennent 15 monstres. Le fichier du GC les pose dans le mur, 5 unités après le bord
 du sol. Sans sol dessous, la règle du GC les met hors de portée du corps à corps (drapeau lu en jeu : elles seules, sur onze) : il faut une arme à distance ou une technique. Le banc n'a
 qu'un sabre. Rien n'est changé.
+**Suite (phase 478, doc 624)** : vérifié au GameCube, même règle. Avec une technique, q502 étage 10 se finit (121 sur 121) et q087 étage 10 aussi (81 sur 81).
 **Aucun essai sur console.**
 
 ## 6. Coupure après 91 minutes de jeu (vue sous Flycast)

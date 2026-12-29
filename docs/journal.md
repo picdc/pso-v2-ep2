@@ -2487,3 +2487,9 @@ Doc : `docs/dc/623-rang-s-menu-knuckle.md`. Code : `tools/dc/srank476.py`, `ext/
 - KNUCKLE à mains nues : 280 et 529 de dégâts, au GC comme au DC.
 - newserv nomme les cinq armes : branche locale `phase476-srank-names`, jamais poussée.
 - Étape 9 du Défi jouée jusqu'au prix, avec des états forcés par le banc.
+
+## Phase 478 — Recobox qui restent debout (2026-12-29)
+
+Doc : `docs/dc/624-recobox-au-mur.md`. Aucun code du jeu changé. Banc : `tests/jeu/recobox478.py`.
+- Conception d'origine du GC : les quêtes posent ces boîtes dans le mur. Le sabre ne les atteint pas, un tir ou une technique oui. Vérifié dans Dolphin aux mêmes places.
+- Avec une technique, q494, q502 et q087 finissent leur étage 10 sur DC. Le banc n'avait qu'un sabre.

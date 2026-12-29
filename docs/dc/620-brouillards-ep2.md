@@ -112,6 +112,7 @@ serveur de l'essai coupé n'a pas été gardé. Cause inconnue ; pas reproduite.
 
 **q494, étage 10** : plus de trois heures de jeu sans coupure. Deux Recobox (0xDF) de la salle 4, vague 1, restent debout et retiennent les 33 monstres des
 vagues suivantes. Même nombre qu'à la 447. Même forme que q502 (doc 614 §5), mais leur place dans le mur n'a pas été vérifiée ici.
+**Suite (phase 478, doc 624)** : elles sont bien dans le mur, comme au GameCube. Avec une technique, l'étage se finit (143 sur 143).
 
 **Après fusion de master (449, 474)** : image refaite, comparée à une image de master : les dix fichiers du §1 changent, rien d'autre. Les 203 fichiers servis
 sont ceux de la 449, à l'octet. Tournée des 22 points : mêmes entrées, même tas. q235 étage 10 : moitié demandée atteinte, creux 325 952. Suite complète : 1 509 tests, 0 échec.

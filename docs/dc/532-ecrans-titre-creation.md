@@ -118,7 +118,7 @@ Le test contrôle les deux.
 - **Effet vu** : le menu d'objets de quest417 affiche « cktext0508bj_komo.nj » au lieu de « Items ».
 - **Pas d'effet sur les rais de lumière** : `TBinModel_load_bml` prend les modèles par leur rang, le nom n'est pas lu. Avant comme
   après, 13 rais en Jungle Est, 2 en Montagne, 4 sur la Côte (q494).
-- **Phases passées.** Les 59 images gardées de la 422 à la 473 ont toutes ces deux mêmes chaînes après le tampon : aucune mesure
+- **Phases passées.** Les 61 images gardées de la 422 à la 473 ont toutes ces deux mêmes chaînes après le tampon : aucune mesure
   n'est faussée, seulement ce titre. L'image d'essai i449a est la seule où le débordement touchait autre chose (le voile de la 449).
 - **Correction** : un tampon de 32 octets, contrôlé par `test_noms_des_textures`.
 - **Écrans** (i448a et i449c) : titre identique au pixel, même VRAM de textures partout. Ailleurs, petits écarts d'animation.

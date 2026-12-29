@@ -1,7 +1,7 @@
-"""Phase 383 (docs/dc/620-brouillards-ep2.md) : zones de brouillard de la Jungle Est et de la Tour.
+"""Phase 383 (docs/dc/620-brouillards-ep2.md) : zones de brouillard de la Jungle Est, de la Tour et des Fonds marins.
 
-Les objets 0x07 (TObjFogCollision) des d.dat du GC changent le brouillard quand le joueur est dans leur rayon. Leurs entrées (69, 76, 78,
-79) dépassent la table du DC, qui en a 64 : elles vont dans des places jamais remplies de FOGENTRY.DAT et FOGENTRY_A.DAT (Ultimate).
+Les objets 0x07 (TObjFogCollision) des d.dat du GC changent le brouillard quand le joueur est dans leur rayon. Leurs entrées (69 à
+107) dépassent la table du DC, qui en a 64 : elles vont dans des places jamais remplies de FOGENTRY.DAT et FOGENTRY_A.DAT (Ultimate).
 Les deux reçoivent les mêmes : le GC ne lit fogentry_a.dat que hors de l'épisode 2 (80309A6C), et la mesure en Ultimate le confirme.
 
 GC : brouillard linéaire, de `début` (+0xC) à `fin` (+8). DC : au plus 8 clés (indice, densité) dans la table du PVR, qui suit 1/profondeur."""
@@ -13,7 +13,8 @@ SIZE, COUNT = 0x40, 64
 FILES, SOURCE = ("FOGENTRY.DAT", "FOGENTRY_A.DAT"), "fogentry.dat"
 EMPTY = 47                                  # entrée par défaut du disque : les places libres lui sont identiques
 # entrée du GC -> place du DC. 57 est prise par ext/zone354 ; 62 et 63 par le code du jeu (photon blasts).
-PLACES = {69: 53, 76: 54, 78: 55, 79: 56}
+PLACES = {69: 53, 76: 54, 78: 55, 79: 56,                    # Jungle Est ; Tour
+          101: 48, 102: 49, 103: 51, 105: 52, 106: 58, 107: 59}      # Fonds marins : haut (101 à 103), bas
 KEYS = 8
 
 

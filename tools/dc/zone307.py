@@ -24,7 +24,7 @@ EVERYWHERE = {PARTICLE, LIGHT, ROOM, RADAR}
 # 0x85 : rais de lumière (tools/dc/zone355.py) ; 0x07 : zones de brouillard, triées par leur entrée (tools/dc/fog383.py)
 MORE = {"ruins": {SOUND, 0x1E, 0x1A8}, "space": {SOUND}, "jungle02": {0x85}, "jungle03": {FOG, 0x85},
         "jungle04": {0x85, 0x209}, "jungle05": {0x85, 0x208, 0x209, 0x213},
-        "jungle06": {0x208, 0x209, 0x213}, "jungle07": {FOG, 0x105}, "seabed": {0x223}}
+        "jungle06": {0x208, 0x209, 0x213}, "jungle07": {FOG, 0x105}, "seabed": {FOG, 0x223}}
 
 
 def allowed(name):

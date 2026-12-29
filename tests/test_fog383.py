@@ -1,4 +1,4 @@
-"""Phase 383 (docs/dc/620-brouillards-ep2.md) : zones de brouillard de la Jungle Est et de la Tour."""
+"""Phase 383 (docs/dc/620-brouillards-ep2.md) : zones de brouillard de la Jungle Est, de la Tour et des Fonds marins."""
 import re
 import struct
 import unittest
@@ -42,7 +42,7 @@ class Table(unittest.TestCase):
             self.assertAlmostEqual(self.density(e, 127), 1.0)
 
     def test_places(self):
-        """Seules les quatre places changent ; une place déjà remplie arrête la construction."""
+        """Seules nos places changent ; une place déjà remplie arrête la construction."""
         dc = EMPTY * 64
         out = self.f.table(dc, gc_table(e69=(0x152935, 300.0, -100.0)))
         self.assertEqual({i // 64 for i in range(len(dc)) if dc[i] != out[i]}, set(self.f.PLACES.values()))
@@ -82,14 +82,16 @@ class Objets(unittest.TestCase):
         return bytes(b)
 
     def test_tri(self):
-        """69 à la Jungle Est, 76 78 79 à la Tour ; les autres entrées et les autres cartes sont retirées."""
+        """69 à la Jungle Est, 76 78 79 à la Tour, 101 à 107 aux Fonds marins ; les autres entrées et les autres cartes sont retirées."""
         z = tool("zone307")
         data = b"".join(self.rec(n) for n in (68, 69, 82, 69))
         out, gone = z.keep("map_jungle03_00", data)
         self.assertEqual([struct.unpack_from("<i", out, i + 0x34)[0] for i in range(0, len(out), 0x44)], [53, 53])
         self.assertEqual(dict(gone), {7: 2})
         self.assertEqual(z.keep("map_jungle07_00", b"".join(self.rec(n) for n in (79, 78, 76)))[1], {})
-        for name, n in (("map_seabed01_00", 102), ("map_jungle02_00", 71), ("map_jungle04_00", 69)):
+        for name, ns in (("map_seabed01_02", (101, 102, 103)), ("map_seabed02_00", (105, 106, 107))):
+            self.assertEqual(z.keep(name, b"".join(self.rec(n) for n in ns))[1], {})
+        for name, n in (("map_seabed01_00", 104), ("map_jungle02_00", 71), ("map_jungle04_00", 69)):
             self.assertEqual(z.keep(name, self.rec(n))[0], b"")
 
 

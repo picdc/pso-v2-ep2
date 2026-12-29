@@ -61,13 +61,17 @@ class Table(unittest.TestCase):
         self.assertFalse(used & set(self.f.PLACES.values()))
 
     def test_plein_avant_la_coupe(self):
-        """Jungle Est : le décor est coupé à 520 ; le brouillard 69 du GC est plein avant (300, et 400 en Ultimate)."""
-        for name, end in (("fogentry.dat", 300), ("fogentry_a.dat", 400)):
-            p = REPO / "disc/extract/files" / name
-            if not p.is_file():
-                self.skipTest("fichiers du disque GC absents")
-            self.assertEqual(round(struct.unpack_from(">f", p.read_bytes(), 69 * 64 + 8)[0]), end)
-        self.assertLess(400, tool("zone249").zone154.zone152.VIEW_MAX["map_jungle03"])
+        """Jungle Est : le décor est coupé à 520 ; le brouillard 69 du GC est plein avant (300)."""
+        p = REPO / "disc/extract/files" / self.f.SOURCE
+        if not p.is_file():
+            self.skipTest("fichiers du disque GC absents")
+        end = round(struct.unpack_from(">f", p.read_bytes(), 69 * 64 + 8)[0])
+        self.assertEqual(end, 300)
+        self.assertLess(end, tool("zone249").zone154.zone152.VIEW_MAX["map_jungle03"])
+
+    def test_ultimate_comme_normal(self):
+        """Épisode 2 : le GC garde la table normale en Ultimate. Les deux tables du DC reçoivent donc les mêmes entrées."""
+        self.assertEqual((self.f.FILES, self.f.SOURCE), (("FOGENTRY.DAT", "FOGENTRY_A.DAT"), "fogentry.dat"))
 
 
 class Objets(unittest.TestCase):

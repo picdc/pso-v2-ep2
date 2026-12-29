@@ -2,6 +2,7 @@
 
 Les objets 0x07 (TObjFogCollision) des d.dat du GC changent le brouillard quand le joueur est dans leur rayon. Leurs entrées (69, 76, 78,
 79) dépassent la table du DC, qui en a 64 : elles vont dans des places jamais remplies de FOGENTRY.DAT et FOGENTRY_A.DAT (Ultimate).
+Les deux reçoivent les mêmes : le GC ne lit fogentry_a.dat que hors de l'épisode 2 (80309A6C), et la mesure en Ultimate le confirme.
 
 GC : brouillard linéaire, de `début` (+0xC) à `fin` (+8). DC : au plus 8 clés (indice, densité) dans la table du PVR, qui suit 1/profondeur."""
 import functools
@@ -9,7 +10,7 @@ import pathlib
 import struct
 
 SIZE, COUNT = 0x40, 64
-FILES = {"FOGENTRY.DAT": "fogentry.dat", "FOGENTRY_A.DAT": "fogentry_a.dat"}
+FILES, SOURCE = ("FOGENTRY.DAT", "FOGENTRY_A.DAT"), "fogentry.dat"
 EMPTY = 47                                  # entrée par défaut du disque : les places libres lui sont identiques
 # entrée du GC -> place du DC. 57 est prise par ext/zone354 ; 62 et 63 par le code du jeu (photon blasts).
 PLACES = {69: 53, 76: 54, 78: 55, 79: 56}
@@ -79,10 +80,10 @@ def configure(gc, zone154):
 
     def patch(iso, say):
         out = dict(before(iso, say)) if before else {}
-        for dc, src in FILES.items():
+        for dc in FILES:
             if f"PSO/{dc}" in out:
                 raise SystemExit(f"{dc} : déjà changé par la chaîne")
-            out[f"PSO/{dc}"] = table(iso.read_file(f"/PSO/{dc}"), (pathlib.Path(gc) / src).read_bytes())
+            out[f"PSO/{dc}"] = table(iso.read_file(f"/PSO/{dc}"), (pathlib.Path(gc) / SOURCE).read_bytes())
         say(f"brouillards du GC : entrées {', '.join(f'{a} -> {b}' for a, b in PLACES.items())} (Normal et Ultimate)")
         return out
     zone154.PATCH_FILES = patch

@@ -2487,3 +2487,12 @@ Doc : `docs/dc/623-rang-s-menu-knuckle.md`. Code : `tools/dc/srank476.py`, `ext/
 - KNUCKLE à mains nues : 280 et 529 de dégâts, au GC comme au DC.
 - newserv nomme les cinq armes : branche locale `phase476-srank-names`, jamais poussée.
 - Étape 9 du Défi jouée jusqu'au prix, avec des états forcés par le banc.
+
+## Phase 479 — Préparer la publication (2026-12-29)
+
+Doc : `docs/dc/625-preparer-publication.md`. Code : `tests/prives.py`, `tests/run.py`.
+- Sans fichiers de jeu, la suite passe : 0 erreur, le reste sauté avec sa raison ; liste de ce qui manque à la fin.
+- CDI cherchés par défaut dans `disc/dc/` (`ep.cdi`, `v2.cdi`), ou par `PSO_CDI` et `PSO_CDI_V2`.
+- README et `.gitignore` des trois dépôts : fichiers à fournir.
+- decomp reconstruit en entier depuis un clone neuf : mêmes sources, exécutable relié identique. Deux défauts trouvés et corrigés.
+- solo : scripts de butin réparés ; ils redonnent à l'octet les tables versionnées.

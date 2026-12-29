@@ -1,0 +1,160 @@
+{
+ "comment": "Phase 481 (docs/dc/627) : monstres d'une traversée de chaque zone, par numéro de table de butin ; moyenne des variantes de cartes (docs/dc/626, § 2). Lu par tools/dc/sections460.py. La zone « Tour » n'existe qu'en quête : un monstre du jeu libre suit sa zone du jeu libre.",
+ "épisodes": {
+  "1": {
+   "zones": {
+    "Forêt": {
+     "01 hildebear": 4.8,
+     "02 hildeblue": 0.009375,
+     "03 mothmant": 120.0,
+     "04 monest": 4.0,
+     "05 rag_rappy": 16.8,
+     "06 al_rappy": 0.03281,
+     "07 savage_wolf": 26.2,
+     "08 barbarous_wolf": 6.8,
+     "09 booma": 50.2,
+     "0a gobooma": 28.2,
+     "0b gigobooma": 15.4
+    },
+    "Grottes": {
+     "0c grass_assassin": 15.67,
+     "0d poison_lily": 45.5,
+     "0e nar_lily": 0.08887,
+     "0f nano_dragon": 16.5,
+     "10 evil_shark": 194.3,
+     "11 pal_shark": 47.33,
+     "12 guil_shark": 20.33,
+     "13 pofuilly_slime": 49.17,
+     "14 pouilly_slime": 0.09603,
+     "15 pan_arms": 2.917,
+     "16 migium": 2.917,
+     "17 hidoom": 2.917
+    },
+    "Mines": {
+     "18 dubchic": 13.83,
+     "19 garanz": 3.5,
+     "1a sinow_beat": 72.5,
+     "1b sinow_gold": 20.83,
+     "1c canadine_group": 94.17,
+     "1d canane": 3.667,
+     "32 gillchic": 111.5
+    },
+    "Ruines": {
+     "1e delsaber": 29.5,
+     "1f chaos_sorcerer": 11.5,
+     "22 dark_gunner": 31.67,
+     "24 chaos_bringer": 9.5,
+     "25 dark_belra": 19.0,
+     "26 claw": 189.2,
+     "27 bulk": 8.833,
+     "28 bulclaw": 8.833,
+     "29 dimenian": 114.0,
+     "2a la_dimenian": 60.17,
+     "2b so_dimenian": 39.33
+    }
+   },
+   "boss": [
+    "2c dragon",
+    "2d de_rol_le",
+    "2e vol_opt_2",
+    "2f dark_falz_2"
+   ],
+   "ne reçoivent rien": [
+    "02 hildeblue",
+    "03 mothmant",
+    "06 al_rappy",
+    "0e nar_lily",
+    "14 pouilly_slime"
+   ]
+  },
+  "2": {
+   "zones": {
+    "Temple": {
+     "01 hildebear": 8.0,
+     "02 hildeblue": 0.01562,
+     "03 mothmant": 165.0,
+     "04 monest": 5.5,
+     "05 rag_rappy": 27.5,
+     "0c grass_assassin": 20.0,
+     "0d poison_lily": 62.0,
+     "0e nar_lily": 0.1211,
+     "25 dark_belra": 8.5,
+     "29 dimenian": 17.5,
+     "2a la_dimenian": 40.5,
+     "2b so_dimenian": 25.0,
+     "33 love_rappy": 0.05371
+    },
+    "Vaisseau": {
+     "07 savage_wolf": 47.0,
+     "08 barbarous_wolf": 32.5,
+     "15 pan_arms": 4.75,
+     "16 migium": 4.75,
+     "17 hidoom": 4.75,
+     "18 dubchic": 10.0,
+     "19 garanz": 5.5,
+     "1e delsaber": 27.5,
+     "1f chaos_sorcerer": 10.5,
+     "32 gillchic": 93.5
+    },
+    "Zone centrale": {
+     "34 merillia": 66.83,
+     "35 meriltas": 29.92,
+     "36 gee": 126.4,
+     "37 gi_gue": 1.0,
+     "38 mericarand": 1.0,
+     "39 merikle": 0.1,
+     "3a mericus": 0.1,
+     "3b ul_gibbon": 47.67,
+     "3c zol_gibbon": 53.42,
+     "3d gibbles": 1.0,
+     "3e sinow_berill": 65.83,
+     "3f sinow_spigell": 30.0
+    },
+    "Fonds marins": {
+     "40 dolmolm": 36.25,
+     "41 dolmdarl": 38.25,
+     "42 morfos": 16.75,
+     "43 recobox": 39.75,
+     "44 recon": 301.2,
+     "45 sinow_zoa": 32.5,
+     "46 sinow_zele": 4.25,
+     "47 deldepth": 9.5,
+     "48 delbiter": 5.5
+    },
+    "Tour": {
+     "37 gi_gue": 12.5,
+     "38 mericarand": 6.5,
+     "39 merikle": 2.5,
+     "3a mericus": 2.833,
+     "3d gibbles": 7.167,
+     "43 recobox": 13.33,
+     "44 recon": 90.0,
+     "48 delbiter": 5.667,
+     "52 ill_gill": 17.17,
+     "53 del_lily": 14.17,
+     "54 epsilon": 3.0
+    }
+   },
+   "boss": [
+    "49 barba_ray_joint",
+    "4a pig_ray",
+    "4b ul_ray",
+    "4c gol_dragon",
+    "4d gal_gryphon",
+    "4e olga_flow_2"
+   ],
+   "ne reçoivent rien": [
+    "02 hildeblue",
+    "03 mothmant",
+    "0e nar_lily",
+    "33 love_rappy",
+    "39 merikle",
+    "3a mericus",
+    "44 recon",
+    "4f saint_rappy",
+    "50 hallo_rappy",
+    "51 egg_rappy"
+   ]
+  }
+ }
+}

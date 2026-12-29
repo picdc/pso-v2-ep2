@@ -8,7 +8,8 @@ _2026-12-29. Suite du doc [612](612-opcodes-gc.md) §6. Code : `ext/npc448/`, ou
 - Le DC a déjà la classe : `TObjNpcCloakroomBase` (0x1D de la ville). Au Labo, on emploie ce type. Dans la jungle (zone 0x12), le
   numéro 0xFD entre dans la table de création et fabrique cette classe.
 - Modèle chargé seulement si l'étage de la quête place une pâtissière (`ext167_quest_uses`).
-- Le modèle n'est que dans les archives de la ville et des Caves : il est posé seul sur le disque, `/PSO/BM_N_TRUNK_I_BODY.BML`.
+- Le modèle n'est que dans les archives de la ville et des Caves : il est posé seul sur le disque,
+  `/PSO/EP2/BM_N_TRUNK_I_BODY.BML` (36 064 octets).
 - Trois autres PNJ du Labo manquaient dans la table de correspondance (0x1F salle 50, 0x09 et 0xF9 salle 10) : mêmes équivalents
   qu'aux autres salles.
 - Clé 0xC0 (`TOKeyCave01`) : quatre à l'étage 8, gardées.
@@ -23,7 +24,7 @@ _2026-12-29. Suite du doc [612](612-opcodes-gc.md) §6. Code : `ext/npc448/`, ou
 
 | Rang | Apparence | Fiches |
 |---|---|---|
-| 1, 3 | Booma, Gigobooma | 3, 1 |
+| 1, 3 | Booma, Gobooma (premier et troisième modèles de l'archive) | 3, 1 |
 | 4, 5 | Rappy, Rappy rare | 14, 2 |
 | 8 | chef des loups | 3 |
 | 12 | troisième modèle de Hildebear | 1 |
@@ -48,6 +49,12 @@ puis reste jusqu'au voile suivant. Joueur local seulement.
 - Quêtes servies qui y gagneraient le plus : q232 (37 appels), q494 (30), q230 (17), q236 et q237 (10), q207, q220 et q222 (8), q203 (6).
 - Livrer F92D demande une image neuve, et de refaire les scripts de ces quêtes.
 
-## 4. Essais
+## 4. Essais (image i448a, hors dépôt)
 
-_En cours._
+- Client : 454 624 octets d'extension (+544), 48 064 de bss (+832), marge 20 576.
+- q127, étage 2 : les 25 PNJ existent, avec le modèle, les textures et les mouvements attendus (lus en mémoire). Vus en photo : Rappy, Rappy
+  rare, Booma, Gobooma, chefs loups, Hildebear. Le rang 13 ne dessine rien.
+- q207, étage 7 : les trois pâtissières sont là, vues en photo.
+- Banc corrigé : `temple359.sans_vague` lisait une table de vagues absente quand l'étage n'a que des PNJ (q127).
+
+_Mesures et parcours en cours._

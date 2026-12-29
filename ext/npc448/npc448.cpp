@@ -55,7 +55,7 @@ long ext167_quest_uses(unsigned long type);
 #define BEAST_MOTIONS ((void *)0x8C313314)
 #define MOJA_MOTIONS ((void *)0x8C2F9750)
 #define TAG 0x4480                                        // paramètre 7 : TAG + modèle ; toute autre valeur : le Rappy du DC, inchangé
-// 2 à 4 : Booma, Gobooma, Gigobooma ; 5 et 6 : loup, chef ; 7 à 9 : Moja ; 10 : rang vide
+// 2 à 4 : Booma, Gigobooma, Gobooma (ordre de l'archive) ; 5 et 6 : loup, chef ; 7 à 9 : Moja ; 10 : rang vide
 enum { NPC_RAPPY = 0, NPC_RAPPY_RARE = 1, NPC_BEAST = 2, NPC_WOLF = 5, NPC_MOJA = 7, NPC_NONE = 10 };
 #define VT_WORDS 100
 

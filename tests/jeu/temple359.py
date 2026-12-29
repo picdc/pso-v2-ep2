@@ -73,6 +73,8 @@ def sans_vague(p, etage):
     GameCube eux-mêmes : map_seabed02_01_00_off (2 monstres), map_jungle01_02_off (3), map_jungle04_01_01_off (4)… (doc 561)."""
     nb = struct.unpack("<18i", p.lire(D.FICHES, 72))
     f = p.lire(p.r32(D.ENNEMIS) + 72 * sum(nb[:etage]), 72 * nb[etage])
+    if not any(struct.unpack_from("<H", f, 72 * k + 14)[0] for k in range(nb[etage])):
+        return set()                                      # aucune fiche à vague (q127 : des PNJ seuls) : la quête n'a pas de table de vagues
     no = struct.unpack("<18i", p.lire(D.OBJETS, 72))
     o = p.lire(p.r32(D.FICHES_O) + 68 * sum(no[:etage]), 68 * no[etage])
     objets = [(struct.unpack_from("<H", o, 68 * k)[0], struct.unpack_from("<3I", o, 68 * k + 0x34)) for k in range(no[etage])]

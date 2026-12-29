@@ -35,7 +35,7 @@ En attendant 276 et 277, chaque groupe copie un groupe de rang S du Ver.2 de mê
 | 0x89 SWORDS | A5 (genre 15) | 0x72 ON-BLADE | 3 |
 | 0x8A LAUNCHER | A6 (17) | 0x76 ON-RIFLE | 7 |
 | 0x8B CARDS | A7 (18) | 0x74 ON-SLICER | 5 |
-| 0x8C KNUCKLE | A8 (0, poings) | 0x84 ON-ROCKET PUNCH | 8 |
+| 0x8C KNUCKLE | A8 (0, poings) | 0x84 ON-ROCKET PUNCH ; **0x0F (poings) depuis la phase 476, doc 623** | 8 ; 0 depuis la 476 |
 | 0x8D AXE | A9 (1) | 0x70 ON-SABER | 1 |
 
 Les groupes sont vides : une arme 0x89 à 0x8D a la fiche « ???? » (276 les remplit).

@@ -34,12 +34,12 @@ NEW = [(0x89, "SWORDS", 0xA5, 0x72),            # genre GC 15 -> DC 3 (comme ite
        (0x8C, "KNUCKLE", 0xA8, 0x0F),           # genre 0 (poings) : armes de poing du DC (phase 476 ; 0x84 avant, un tir)
        (0x8D, "AXE", 0xA9, 0x70)]               # genre 1 -> 1 : ON-SABER
 PER_GROUP = ("weapon_kind", "weapon_sale_divisor", "weapon_effect")
-SALE = {0x8C: 0x84}                             # diviseur de vente : celui d'une arme de rang S (phase 476)
+RANK_S = {0x8C: 0x84}                           # diviseur de vente et stats « ep » : ceux d'une arme de rang S du Ver.2 (phase 476)
 CREATE = {0x8C: "ext476_knuckle_create"}        # fabrique de l'extension (ext/srank476)
 
 
 def base_of(name, group, base):
-    return SALE.get(group, base) if name == "weapon_sale_divisor" else base
+    return RANK_S.get(group, base) if name == "weapon_sale_divisor" else base
 
 
 def _h(v):

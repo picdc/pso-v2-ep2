@@ -39,6 +39,10 @@ class Module(unittest.TestCase):
         self.assertEqual((z.INCLUDES, z.EDITS, z.TABLES), ([s.CORE], s.EDITS, [s.TABLE]))
         self.assertEqual(json.loads(CORE.read_text(encoding="utf-8"))["hooks"], [])
 
+    def test_stats_rang_s(self):
+        """Les cinq types gardent en « ep » les stats d'une arme de rang S du Ver.2, KNUCKLE compris (doc 399 : 0x84)."""
+        self.assertEqual([tool("srank279").base_group(g) for g in range(0x89, 0x8E)], [0x72, 0x76, 0x74, 0x84, 0x70])
+
     def test_textes(self):
         """Les cinq entrées neuves : numéros de fiche des phases 276 et 176, dans l'ordre de srank_weapon_build."""
         s, it = tool("srank476"), tool("items176")

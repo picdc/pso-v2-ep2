@@ -130,7 +130,8 @@ L'option 1 ne demande pas de code neuf : `srank_weapon_build` accepte déjà 26 
 3. **Oui** : nom des cinq armes dans newserv, pour la V2.5 seulement (option 3).
 4. **Pas maintenant** : mode Défi de l'épisode 2 (option 5). Pas d'option 4.
 
-Suite : phase 476, les options 1, 2 et 3 dans une seule image.
+Suite : phase 476, les options 1, 2 et 3 dans une seule image. **Fait** : [doc 623](623-rang-s-menu-knuckle.md).
+Correction : le menu d'origine n'offrait pas 25 types mais 24. Le dernier (0x88, J-CUTTER) était perdu, faute de place (doc 623 § 2).
 
 ## 10. Pas vérifié
 

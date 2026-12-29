@@ -2472,3 +2472,10 @@ Doc : `docs/dc/622-rang-s-etude.md`. Aucun code changé.
 - newserv V2.5 : création, dépôt, reprise, sauvegarde et retour sans déconnexion. Seul le nom manque dans le journal du serveur.
 - Défaut trouvé en comparant à Dolphin : le KNUCKLE est un pistolet au DC, des poings au GC.
 - Recommandé : les cinq types au menu de prix du Défi de l'épisode 1, KNUCKLE corrigé, nom au serveur. Décisions à l'utilisateur.
+
+## Phase 383 — Brouillards de l'épisode 2 (2026-12-29)
+
+Doc : `docs/dc/620-brouillards-ep2.md`. Code : `tools/dc/fog383.py`, `tools/dc/zone307.py`. Banc : `tour383.py`.
+- Les zones de brouillard du GC reviennent à la Jungle Est (salles 7 et 8), à la Tour et aux Fonds marins (accord de l'utilisateur, sur photos).
+- Dix entrées du GC vont dans des places jamais remplies de la table du DC. Même table en Ultimate, comme au GC.
+- 0 octet d'extension, 160 à 1 344 octets de tas, TA inchangé. Quêtes de l'image et fichiers servis identiques.

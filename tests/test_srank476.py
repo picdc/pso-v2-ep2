@@ -63,6 +63,16 @@ class Menu(unittest.TestCase):
         self.assertEqual(v[:2] + v[25:], (312, 287, 311, 0x338, 0x339, 0x33A, 0x33B, 0x33C))
 
 
+    def test_capacite(self):
+        """Le menu a autant de places que de lignes (à l'origine : 25 places, 26 lignes) ; les deux mots d'origine sont ceux attendus."""
+        img, mots = RELINK.read_bytes(), {}
+        for e in tool("srank476").EDITS:
+            a = int(e["at"], 16) - LOAD
+            self.assertEqual(img[a:a + 2], struct.pack("<H", int(e["expect"], 16)), e)
+            mots[e["at"]] = int(e["value"], 16)
+        self.assertEqual(mots, {"8C17466A": 0xE500 | 31, "8C1746CE": 0xE000 | 31})
+
+
 @needs_qemu
 @needs_build
 class Knuckle(unittest.TestCase):

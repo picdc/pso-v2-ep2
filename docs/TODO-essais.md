@@ -1286,3 +1286,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : étape 9 du Défi en solo jusqu'au prix (états forcés), KNUCKLE puis AXE reçus ; KNUCKLE à mains nues, dégâts du GC.
 - [ ] **Console, KNUCKLE équipé** (image avec la 476) : poings et pieds, étincelle à l'impact, aucune arme en main ; attaque spéciale.
 - [ ] **Console, en ligne** : gagner le Défi de l'épisode 1 en rang S ; le menu finit par J-CUTTER, SWORDS, LAUNCHER, CARDS, KNUCKLE, AXE.
+
+## Progression des quêtes en ligne (phase 482, doc 628)
+
+- [x] Agent, Flycast, compte normal : q9422 cachée tant que q9421 n'est pas finie, visible ensuite (condition d'essai F_0213).
+- [ ] **Console, en ligne puis hors ligne** : finir une quête en ligne, jouer hors ligne, se reconnecter ; vérifier que la progression
+  hors ligne n'est pas effacée par le chargement automatique du serveur (doc 628 §4, risque 1).
+

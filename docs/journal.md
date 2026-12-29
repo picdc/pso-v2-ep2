@@ -2504,3 +2504,14 @@ Doc : `docs/dc/625-preparer-publication.md`. Code : `tests/prives.py`, `tests/ru
 - README et `.gitignore` des trois dépôts : fichiers à fournir.
 - decomp reconstruit en entier depuis un clone neuf : mêmes sources, exécutable relié identique. Deux défauts trouvés et corrigés.
 - solo : scripts de butin réparés ; ils redonnent à l'octet les tables versionnées.
+
+## Phase 482 — Progression des quêtes en ligne, étude (2026-12-29)
+
+Doc : `docs/dc/628-progression-quetes-en-ligne.md`. Étude seule, aucun code.
+- 160 quêtes DC servies relues (`gset`… `gget`) : 251 drapeaux employés sur 1 024 ; collisions 0x73 (q9073), 0x87 et 0xD9 (q9222)
+  avec les quêtes hors ligne du DC, comme au GC.
+- Nos 61 quêtes n'ont aucune condition par drapeau, ni chez newserv pour le GC. Le Gouvernement du GC s'ouvre peu à peu hors ligne
+  seulement : ses conditions seraient à écrire.
+- Le fork newserv sauve déjà les drapeaux à la sortie de partie et les recharge à la connexion. Le rechargement remplace les bits :
+  ce qui est gagné hors ligne serait effacé.
+- Essai Flycast, compte normal : q9422 (condition F_0213 ajoutée pour l'essai) cachée, q9421 jouée, q9422 visible ensuite.

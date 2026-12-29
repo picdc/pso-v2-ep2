@@ -19,3 +19,7 @@
 ## 3. Contrôles
 
 - `tests/test_cache486.py` : huit instructions au moins entre l'écriture et le retour ; le chargeur appelle la nouvelle fonction.
+- `tests/test_zone192.py` : le chargeur sous qemu-sh4, avec un simple retour à la place de la fonction (pas de registre CCR sous qemu).
+- En jeu, Flycast strict (caches imités), image d'essai phase 486 + phase 484 à 617c9d6 : arènes du Gal Gryphon, de Barba Ray, du Gol
+  Dragon et d'Olga Flow. Le bon module est chargé, le boss ou son arène s'affiche, aucune exception. Pas de combat mené jusqu'au bout.
+- Le module des Fonds marins (`ZONE215_CODE`) et une vraie console n'ont pas été essayés.

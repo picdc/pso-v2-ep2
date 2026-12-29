@@ -7,7 +7,7 @@ import unittest
 from common import BASE, REPO
 from test_code_machine import LOG, USER, WORK_B, Machine, Script, extension, log_entries, needs_build, needs_qemu
 
-LOAD, MALLOC, FREE, ICI = 0x8C1A8B10, 0x8C011ECC, 0x8C011EC0, 0x8C378234
+LOAD, MALLOC, FREE = 0x8C1A8B10, 0x8C011ECC, 0x8C011EC0
 FILE, BLOCK = USER + 0x10000, 0x8C600000               # fichier rendu par la lecture, bloc rendu par syMalloc_wrap
 P2 = BLOCK | 0xA0000000                                # même bloc vu sans cache : à part sous qemu, relu par l'essai
 NAME = USER + 0x100
@@ -66,12 +66,13 @@ class Fichier(unittest.TestCase):
 @needs_build
 class Chargeur(unittest.TestCase):
     def machine(self, mod, load=FILE):
-        img, seg, _sym, _m = built()
+        img, seg, sym, _m = built()
+        ici = sym["ext_ici_p2"]                                 # vide le cache (CCR absent sous qemu) : un simple retour
         size = head(mod)["size"] + head(mod)["bss"]
         extra = dict(seg)
         extra[BLOCK] = bytes([0xA5]) * size                     # le bss doit être remis à zéro
         extra[P2] = bytes(size)
-        extra[ICI & 0xFFFFF000 | 0xA0000000] = bytes(ICI & 0xFFF) + RTS
+        extra[ici & 0xFFFFF000 | 0xA0000000] = bytes(ici & 0xFFF) + RTS
         m = Machine(img, {LOAD: (load, False), MALLOC: (BLOCK, False), FREE: (0, False)}, extra)
         return m
 

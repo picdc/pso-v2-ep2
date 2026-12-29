@@ -102,8 +102,9 @@ Rares par traversée d'un épisode, Ultimate :
 | 1, hors ligne | Booma (0x09) | 003E00, RED PARTISAN | 1/18725 | tombe, se ramasse |
 | 2, en ligne, butin du client | Dimenian (0x29) | 002000, VICTOR AXE | 1/146 | tombe, se ramasse |
 
-- **Mémoire**, quête 494, un joueur et trois PNJ : @@MEM@@
-- **TA**, même quête, étages 2 et 3 : @@TA@@
+- **Mémoire**, quête 494, un joueur et trois PNJ : 0 refus, creux de 124 480 octets (étage 6), le même qu'à la phase 476 ; plus petit bloc libre 124 448 octets.
+  Banc arrêté par sa limite de 50 minutes pendant les combats du dernier étage lancé (le 9), où il restait 437 Ko.
+- **TA**, même quête, étages 2 et 3 : 0,625 au plus. Quête finie, récompense reçue.
 
 Pas essayé : une image construite avec un autre multiplicateur que 1. Ses tables sont celles, à l'octet, que le serveur à x5 a lues.
 

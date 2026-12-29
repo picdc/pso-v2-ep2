@@ -1307,3 +1307,5 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, en ligne puis hors ligne** : finir 5-1 en ligne, sauver, jouer hors ligne au Labo (5-2 doit être ouverte), se
   reconnecter : 5-2 et ce qui a été fait hors ligne restent ouverts en ligne.
 - [ ] **Console** : jouer q9073 en ligne, puis le guichet hors ligne : q608 n’y est pas marquée faite.
+- [x] Agent, Flycast : chaîne Ep1 du GC, q9180 puis q9181 ouvrent la case suivante (étape 6).
+- [ ] **Console** : en ligne, après 1-3, finir q9180 (2-1 du GC) : q9181 et la native 2-2 s’ouvrent.

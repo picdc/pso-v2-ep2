@@ -30,7 +30,8 @@ Faits relus :
   précédente (`government-ep1` : `F_01F5` à `F_020F` ; `government-ep2` : `F_0213` à `F_0233`).
 - **Scripts** :
   - Ep2 GC : 5-2 à 8-3 posent leur fin 0x213 + 2k ; 5-1 non. Notre traducteur l'ajoute (`quest216.END_FIXES`, phase 216).
-  - Ep1 du GC (q180 à q188) : **aucune fin posée** (relevé dans les .bin GC). Les versions BB les posent (0x1F5 + 2k).
+  - Ep1 du GC (q180 à q188) : **aucune fin posée** (relevé dans les .bin GC). Les versions BB (q404 à q414) et les natives DC
+    (q154 à q164) de la même case posent la fin de leur case (0x1F5 + 2k), relevé avec le désassembleur de newserv.
 - **Notre guichet hors ligne du Labo** (phases 217 à 219) : 5-1 toujours, puis chacune après la fin de la précédente.
 
 Règle retenue : celle de notre guichet hors ligne et du BB, la même.
@@ -45,9 +46,21 @@ Règle retenue : celle de notre guichet hors ligne et du BB, la même.
 
 Une quête faite reste au menu, comme hors ligne et au BB.
 
-**Limite (Ep1 du GC).** Leurs scripts ne posent pas de fin. Les quêtes GC s'ouvrent avec leur case, mais c'est la quête DC native de
-la même case qui fait avancer la chaîne. Ajouter la fin à leurs scripts serait possible (mécanisme `END_FIXES`, numéros du BB). Ce
-serait un changement de script : non fait, à décider.
+**Fin ajoutée (Ep1 du GC, décision de l'utilisateur).** Le traducteur pose la fin de la case juste avant le `ret` de l'étiquette
+de réussite (`quest452.END_483`, même mécanisme que `END_FIXES` pour q421) :
+
+| Quête | q9180 | q9181 | q9182 | q9183 | q9184 | q9185 | q9186 | (q9187) | q9188 |
+|---|---|---|---|---|---|---|---|---|---|
+| Case | 2-1 | 2-2 | 2-3 | 3-1 | 3-2 | 4-1 | 4-2 | 4-3 | 4-4 |
+| Fin posée | 0x1FB | 0x1FD | 0x1FF | 0x203 | 0x205 | 0x209 | 0x20B | 0x20D | 0x20F |
+
+- Les mêmes numéros que le BB et que la native DC de la même case : les deux quêtes d'une case font avancer la même chaîne.
+- Les cases absentes du GC (1-1 à 1-3, 2-4, 3-3, 4-5) restent aux natives DC. Par exemple, 3-1 (q9183) demande 0x201, la fin de
+  2-4 (native q157).
+- q9187 n'est pas servie (doc 595) ; sa fin est prête pour le jour où elle le sera.
+- Re-service : seuls les 8 `q918x-dc-e.bind` changent (3 octets chacun). Les JSON ne changent pas.
+- Contrôle (`drapeaux483.check_fins`, test `test_servies`) : chaque fin est posée par sa quête ; aucune autre quête servie ne la
+  touche, sauf les natives DC du Gouvernement ; elle n'est pas un drapeau du jeu DC ; elle ouvre une case servie.
 
 ## 2. Collisions renumérotées
 
@@ -124,6 +137,9 @@ Résultats (2026-12-29, Flycast habituel, pas encore le Flycast strict de la 484
 - **Étape 5, q073** : RÉUSSI. Le serveur voit « Setting quest flag Hard:03E0 » ; la fiche sauvée a 0x3E0, pas 0x73.
   Une quête de l'épisode 1 finit en ville : la carte n'est écrite qu'au retour au salon ; le banc lit donc la fiche sauvée
   en mémoire.
+- **Étape 6, chaîne Ep1 du GC** : RÉUSSI. Compte neuf, 0x1F9 (fin de 1-3) posé à la connexion. Menus : [151, 154, 9180] →
+  [151, 155, 9180, 9181] → [151, 156, 9180, 9181, 9182]. Le serveur voit 0x1FB puis 0x1FD ; les natives DC avancent avec la même
+  chaîne (2-1 → 2-2 → 2-3). La quête finit en ville : le banc revient au salon par « $exit » de newserv.
 - Journal du serveur : aucune erreur sur les trois parties.
 - **Mémoire et TA** (q9222, 1 joueur + 3 PNJ, `quete453 --pnj 3 --ta`) : tas au pire 252 160 octets, plus grand bloc
   201 568, aucun refus (règle : 65 536). TA au plus 0,229. Le banc a tourné en rond au boss (étage 17) ; il a été arrêté là,
@@ -136,6 +152,6 @@ Résultats (2026-12-29, Flycast habituel, pas encore le Flycast strict de la 484
   d'essai).
 - `tests/test_jeu_chaine483.py` : le banc de la chaîne dans la suite lente.
 
-À décider :
-- poser la fin dans les scripts des q9180 à q9188 (§1) ;
-- pousser la branche newserv `phase483-ou` (décision à part).
+Décisions de l'utilisateur après l'essai :
+- fin ajoutée aux scripts des q9180 à q9188 (§1) ;
+- newserv `phase483-ou` accepté tel quel pour l'image Docker publique ; les sources du fork restent non poussées.

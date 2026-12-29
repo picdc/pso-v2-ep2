@@ -5,7 +5,8 @@
 
 Pour chaque quête DC servie (*-dc-*.bin ou .bind) : opcodes 0x13 à 0x17 (gset, gclear, grev, glet, gget, seuls à viser un drapeau
 de quête sur la Ver.2), désassemblés par quest216 (opcodes de nos extensions compris). Contrôle : les numéros visés par
-quest216.FLAG_REMAP ne sont employés que par leur quête, et aucun drapeau d'origine renuméroté n'y reste.
+quest216.FLAG_REMAP ne sont employés que par leur quête, et aucun drapeau d'origine renuméroté n'y reste ; les fins ajoutées
+(quest452.END_483) sont posées par leur quête et ouvrent la suivante.
 """
 import argparse
 import collections
@@ -87,6 +88,35 @@ def check(inv):
     return faults
 
 
+def check_fins(inv):
+    """[faute] : chaque quête de quest452.END_483 pose son drapeau de fin ; aucune autre quête servie ne le touche, sauf les
+    natives DC du Gouvernement (government-console-ep1/qNNN de newserv, mêmes drapeaux que le BB) ; le drapeau ouvre une case
+    suivante : une quête de CHAIN_483 ou la native DC qui suit la native de la même case."""
+    quest452 = _load("quest452")
+    natives = {v["numero"]: k for k, v in inv.items() if re.fullmatch(r"government-console-ep1/q\d{3}", k)}
+    faults, seen = [], 0
+    for n, f in quest452.END_483.items():
+        k = f"government-console-ep1/q{9000 + n}"
+        if k not in inv:                                   # q9187 n'est pas servie (doc 629 §1)
+            continue
+        seen += 1
+        if f not in inv[k].get("gset", []):
+            faults.append(f"{k} : fin {f:#x} non posée")
+        others = [x for x, v in inv.items() if x != k and x not in natives.values() and f in used(v)]
+        if others:
+            faults.append(f"{f:#x} employé aussi par {others}")
+        if f in GAME:
+            faults.append(f"{f:#x} : drapeau du jeu DC")
+        case = inv[k]["numero"]                            # numéro d'en-tête : celui de la native de la même case
+        if f not in inv.get(natives.get(case, ""), {}).get("gset", []):
+            faults.append(f"{k} : la native q{case} ne pose pas {f:#x}")
+        if f"F_{f:04X}" not in quest452.CHAIN_483.values() and case + 1 not in natives and n != 188:
+            faults.append(f"{k} : sa fin {f:#x} n'ouvre aucune quête servie")
+    if seen < 8:
+        faults.append(f"fins ajoutées : {seen} quêtes servies sur 8")
+    return faults
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("quests")
@@ -95,7 +125,7 @@ def main():
     inv = inventory(a.quests)
     if a.json:
         a.json.write_text(json.dumps(inv, indent=1, ensure_ascii=False))
-    faults = check(inv)
+    faults = check(inv) + check_fins(inv)
     print(f"{len(inv)} quêtes DC ; " + ("contrôle : OK" if not faults else "FAUTES :\n  " + "\n  ".join(faults)))
     return 1 if faults else 0
 

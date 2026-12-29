@@ -30,6 +30,40 @@ class Chaines(unittest.TestCase):
             self.assertEqual(m.CHAIN_483[n], f"F_{0x1F5 + 2 * (k - 1):04X}", n)
         self.assertEqual(set(m.LOT7) - set(m.CHAIN_483), set())
 
+    def test_fins_ep1(self):
+        """Fin ajoutée à la réussite (décision de l'utilisateur) : le drapeau de la case au BB (q404 à q414, 0x1F5 + 2k), celui que
+        demande la case suivante ; 2-4 (0x201) et 3-3 (0x207) restent aux natives DC."""
+        m = tool("quest452")
+        order = ["1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "2-4", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "4-4", "4-5"]
+        cases = {180: "2-1", 181: "2-2", 182: "2-3", 183: "3-1", 184: "3-2", 185: "4-1", 186: "4-2", 187: "4-3", 188: "4-4"}
+        self.assertEqual(set(m.END_483), set(cases))
+        for n, case in cases.items():
+            self.assertEqual(m.END_483[n], 0x1F5 + 2 * order.index(case), n)
+        for n, f in m.END_483.items():
+            nxt = [k for k, c in m.CHAIN_483.items() if c == f"F_{f:04X}"]
+            self.assertEqual(nxt, [n + 1] if n + 1 in cases and cases[n + 1] == order[order.index(cases[n]) + 1] else [], n)
+        self.assertFalse(set(m.END_483.values()) & tool("drapeaux483").GAME)
+
+    def test_fin_ajoutee(self):
+        """add_end_flag : gset juste avant le ret de l'étiquette de réussite ; étiquettes suivantes décalées."""
+        q216 = tool("quest216")
+
+        class T:
+            fmts = None
+            data = []
+            report = {"ajoutés": {}}
+        code = q216.encode(0x13, "W", [0x50]) + bytes([0x01]) + bytes([0x01])
+        labels = [0, len(code) - 1]
+        saved = q216.disasm
+        q216.disasm = lambda c, lab, f, d=(): [(0, 0x13, [0x50]), (3, 0x01, []), (4, 0x01, [])] if c == code else saved(c, lab, f, d)
+        try:
+            out, lab = q216.add_end_flag(T, code, labels, 0, 0x1FB)
+        finally:
+            q216.disasm = saved
+        self.assertEqual(out, code[:3] + q216.encode(0x13, "W", [0x1FB]) + code[3:])
+        self.assertEqual(lab, [0, len(code) - 1 + 3])
+        self.assertEqual(T.report["ajoutés"]["drapeau de fin"], "gset 0x1fb (étiquette 0)")
+
     def test_meta(self):
         """Condition du GC gardée, chaîne ajoutée ; les autres JSON ne changent pas."""
         m = tool("quest452")
@@ -146,6 +180,12 @@ class Renumerotes(unittest.TestCase):
         inv = d.inventory(q)
         self.assertGreaterEqual(len(inv), 160)
         self.assertEqual(d.check(inv), [])
+        self.assertEqual(d.check_fins(inv), [])
+        k = "government-console-ep1/q9181"                # mutation : la fin de 2-2 retirée, puis posée par une autre quête
+        sans = {**inv, k: {**inv[k], "gset": [f for f in inv[k]["gset"] if f != 0x1FD]}}
+        self.assertEqual(d.check_fins(sans), [f"{k} : fin 0x1fd non posée"])
+        autre = {**inv, "vr/q9999": {"numero": 9999, "gset": [0x1FD]}}
+        self.assertEqual(d.check_fins(autre), ["0x1fd employé aussi par ['vr/q9999']"])
 
 
 if __name__ == "__main__":

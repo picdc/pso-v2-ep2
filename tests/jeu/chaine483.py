@@ -16,6 +16,8 @@ DISABLE_QUEST_REQUIREMENTS. Étapes :
 4. Deux consoles, serveur neuf : A avec la VMU de l'étape 2, B neuve. Seul au guichet, A voit la deuxième quête ; avec B dans la
    partie, elle est cachée (B ne l'a pas ouverte).
 5. (--etapes 5) q9073 jouée en ligne (quete453) ; fiche sauvée après la fin : 0x3E0 posé, 0x73 absent (q608 pas « faite »).
+6. (--etapes 6) Chaîne Ep1 du GC (--quetes-ep1, 180,181) : compte neuf, 0x1F9 (fin de 1-3) dans la fiche à la connexion ; chaque
+   quête visible, la suivante cachée, puis ouverte par la fin ajoutée (quest452.END_483), vue du serveur.
 Flycast sans fenêtre, dans un espace réseau vide (pilote) ; identités inventées (base-essai). Écrit chaine483.json."""
 import argparse
 import contextlib
@@ -42,6 +44,8 @@ from ep2_enligne import creer_ep2  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from version import journal  # noqa: E402
 
+EP1 = [180, 181, 182, 183, 184, 185, 186, 188]             # Ep1 du GC servies (q9187 ne l'est pas)
+FIN_EP1 = {180: 0x1FB, 181: 0x1FD, 182: 0x1FF, 183: 0x203, 184: 0x205, 185: 0x209, 186: 0x20B, 188: 0x20F}   # quest452.END_483
 END_FLAG = 0x213                                           # fin de q421 ; q421 + k : 0x213 + 2k (quest216)
 TEMPORAIRES = range(0x191, 0x198)                          # posés puis effacés par q421 à q425 (doc 628 §1)
 VMU = "data/flycast/MK-51193_vmu_save_A1.bin"
@@ -103,13 +107,14 @@ def poser_fiche(p, diff, flag, valeur):
     p.lua(f"flycast.memory.write8({a}, {(b | m) if valeur else (b & ~m & 0xFF)})")
 
 
-def guichet(a, srv, n, r):
-    """Nouvelle partie Ep2 ; liste du Gouvernement Ep2 au guichet (A2 du serveur). n : quête à choisir (None : liste seule)."""
-    creer_ep2(a)
-    cat = Q4.quests()[421][1]
+def guichet(a, srv, n, r, ep1=False):
+    """Nouvelle partie Ep2 (ep1 : Ep1) ; liste du Gouvernement au guichet (A2 du serveur). n : quête à choisir (None : liste seule)."""
+    (enligne.creer_partie if ep1 else creer_ep2)(a)
+    premiere = EP1[0] if ep1 else 421
+    cat = Q4.quests()[premiere][1]
     x = {}
     try:
-        Q4.menu(a, srv, n or 421, cat, x)
+        Q4.menu(a, srv, n or premiere, cat, x)
     finally:
         r.setdefault("menus", []).append({"quete": n, "liste": sorted(x.get("liste", {}))})
         print("     menu", r["menus"][-1], flush=True)
@@ -122,7 +127,16 @@ def sortir_guichet(a):
         a.bouton("B", apres=40)
 
 
-def jouer_quete(a, srv, n, r, t):
+def sortir_partie(a):
+    """« $exit » de newserv (partie -> salon) ; attend la sauvegarde automatique du serveur au retour."""
+    import opcodes446
+    avant = len(lignes(a, r"Auto-save written"))
+    opcodes446.dire(a, "$exit")
+    enligne.attendre(a, lambda: len(lignes(a, r"Auto-save written")) > avant, "retour au salon")
+    a.images(600)
+
+
+def jouer_quete(a, srv, n, r, t, fin_de=None):
     """Quête n prise et réussie comme quete453 (registre 255, retour, guichet), sans parcourir les étages."""
     x = r.setdefault("quetes", {}).setdefault(str(n), {})
     x["guichet"] = r.pop("_guichet")
@@ -133,7 +147,7 @@ def jouer_quete(a, srv, n, r, t):
     Q4.finir(a, srv, x)
     a.images(900)                                          # retour au salon, sauvegarde automatique du serveur
     x["fiche"] = enligne.drapeaux(a, r["diff"])
-    x["fin_dans_fiche"] = fin(n) in x["fiche"]
+    x["fin_dans_fiche"] = (fin_de or fin)(n) in x["fiche"]
     x["temporaires_dans_fiche"] = sorted(set(TEMPORAIRES) & set(x["fiche"]))
     x["serveur"] = lignes(srv)[-6:]
     print("     quête", n, {k: v for k, v in x.items() if k != "fiche"}, flush=True)
@@ -248,6 +262,39 @@ def etape4(o, r, t):
 Q608, Q073_NEUF = 0x73, 0x3E0                              # fin de q608 (guichet hors ligne du DC) ; q073 renuméroté (quest216.FLAG_REMAP)
 
 
+def etape6(o, r, t):
+    """Chaîne Ep1 du GC (décision de l'utilisateur : fin ajoutée aux scripts). Compte neuf ; à la connexion, la fiche reçoit 0x1F9
+    (fin de 1-3, native DC). q9180 visible, q9181 cachée ; q9180 réussie : fin 0x1FB posée, q9181 visible ; et ainsi de suite."""
+    e = r["etape6"] = {}
+    qs = o.quetes_ep1
+    debut = 0x1F9
+    with Partie(o.gdi, o.nom + "-6a", None, o.c[0], serveur=True, console=1) as a:
+        try:
+            preparer(a, "RAcaseal", lambda p: poser_fiche(p, 1, debut, True))     # creer_partie : Hard
+            r["diff"] = 1
+            for n in qs:
+                vus = guichet(a, a, n, e, ep1=True)
+                e.setdefault("visibles", {})[str(n)] = SERVI + n in vus
+                k = EP1.index(n)
+                suivante = EP1[k + 1] if k + 1 < len(EP1) else None
+                e.setdefault("suivante_cachee", {})[str(n)] = suivante is None or SERVI + suivante not in vus
+                e["diff"] = a.r32(visite.DIFF)
+                jouer_quete(a, a, n, e, t, fin_de=FIN_EP1.get)
+                sortir_partie(a)                             # Ep1 : la quête finit en ville, pas au salon
+            k = EP1.index(qs[-1])
+            vus = guichet(a, a, None, e, ep1=True)
+            e.pop("_guichet", None)
+            e["apres"] = k + 1 >= len(EP1) or SERVI + EP1[k + 1] in vus
+            e["fiche_fin"] = enligne.drapeaux(a, r["diff"])
+            e["serveur"] = lignes(a)
+        finally:
+            r["dossiers"]["6"] = str(a.d)
+    e["ok"] = (e["diff"] == 1 and all(e["visibles"].values()) and all(e["suivante_cachee"].values()) and e["apres"]
+               and all(x["fin_dans_fiche"] for x in e["quetes"].values())
+               and all(FIN_EP1[n] in e["fiche_fin"] for n in qs)
+               and all(any(f"Setting quest flag Hard:{FIN_EP1[n]:04X}" in s for s in e["serveur"]) for n in qs))
+
+
 def etape5(o, r):
     """q9073 jouée en ligne jusqu'au bout (quete453, compte sans conditions : la quête ne demande qu'un joueur). Fiche sauvée en
     mémoire après la fin : 0x3E0 posé, 0x73 absent (q608 pas faite au guichet hors ligne du DC). L'écriture de la fiche sur la
@@ -288,6 +335,7 @@ def main():
     ap.add_argument("nom")
     ap.add_argument("--quetes", type=lambda x: [int(y) for y in x.split(",")], default=[421, 422, 423])
     ap.add_argument("--coeurs", default="12,13")
+    ap.add_argument("--quetes-ep1", type=lambda x: [int(y) for y in x.split(",")], default=[180, 181])
     ap.add_argument("--etapes", type=lambda x: [int(y) for y in x.split(",")], default=[1, 2, 3, 4])
     ap.add_argument("--sortie", type=pathlib.Path)
     ap.add_argument("--reprendre", type=pathlib.Path, help="chaine483.json d'un essai précédent (dossiers et difficulté)")
@@ -301,7 +349,7 @@ def main():
         for k in o.etapes:
             try:
                 {1: lambda: etape1(o, r, t), 2: lambda: etape2(o, r, t), 3: lambda: etape3(o, r), 4: lambda: etape4(o, r, t),
-                 5: lambda: etape5(o, r)}[k]()
+                 5: lambda: etape5(o, r), 6: lambda: etape6(o, r, t)}[k]()
             except Exception as x:  # noqa: BLE001
                 r.setdefault(f"etape{k}", {})["panne"] = repr(x)
                 print("PANNE", k, repr(x), traceback.format_exc()[-900:], flush=True)

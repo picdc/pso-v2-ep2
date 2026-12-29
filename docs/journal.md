@@ -2529,3 +2529,10 @@ Doc : `docs/dc/627-repartition-rares.md`. Seul `ITEMRT.AFS` change ; ni code du 
 - Taux global : un seul nombre, « multiplicateur des rares » dans `ext/rares462/taux.json`, à 1. La même fonction multiplie le fichier d'un serveur seul.
 - Le multiplicateur de newserv ne convient pas : il ignore le plafond, et des listes dépassent 100 %.
 - En jeu : un rare ajouté tombé d'un monstre tué, ramassé, dans chaque épisode.
+
+
+## Phase 486 — Vidage du cache d'instructions (2026-12-30)
+
+Doc : `docs/dc/632-cache-instructions.md`. Défaut réel sur le papier (règle du SH-4), sans gel constaté.
+- Le chargeur de modules quittait P2 juste après l'écriture de CCR. `ext_ici_p2` attend huit instructions avant de revenir.
+- Rien d'autre ne change ; le talon de démarrage respectait déjà la règle.

@@ -46,7 +46,7 @@ directions et de trois ou quatre distances.
 | q502, 52 | pas essayé / **non** | pas essayé / tuée | tuée / tuée |
 
 Drapeaux lus, identiques à la numérotation près : 3 au sol, 5 au mur (GC 0x8003 et 0x8005, DC 0x10003 et 0x10005).
-Un témoin au pistolet a échoué une fois au GameCube, sur la carte de q502, où la boîte était entourée d'autres. L'essai suivant y a réussi.
+Un témoin au pistolet a échoué une fois au GameCube, sur la carte de q502 ; cause non cherchée. La boîte placée ensuite au mur y est morte au pistolet.
 Razonde tue aussi les places essayées sur DC (34, 50, 52) ; pas mesuré au GameCube. Les autres armes de mêlée n'ont pas été essayées.
 
 ## 5. Quêtes entières sur DC

@@ -14,7 +14,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
     __package__ = "convert"
     import convert                                      # noqa: F401
-from . import afs, bml, prs, rel                        # noqa: E402
+from . import afs, bml, gsl, prs, rel                        # noqa: E402
 
 FIN = 0xFF
 
@@ -94,18 +94,20 @@ def fautes(d):
 
 
 def contenus(nom, d):
-    """(nom, octets) du fichier et de ce qu'il contient (BML, AFS, PRS)."""
+    """(nom, octets) du fichier et de tout ce qu'il contient (BML, AFS, GSL, PRS), archives dans les archives comprises."""
     yield nom, d
     bas = nom.lower()
     if bas.endswith(".bml"):
         for e in bml.read(d).entries:
             yield f"{nom}:{e.name}", e.payload()
+    elif bas.endswith(".gsl"):
+        for e in gsl.read(d):
+            yield from contenus(f"{nom}:{e.name}", bytes(e.payload()))
     elif bas.endswith(".afs"):
         for i, e in enumerate(afs.read(d).files):
-            b = e
-            yield f"{nom}:{i}", b
+            yield f"{nom}:{i}", e
             try:
-                yield f"{nom}:{i}(prs)", prs.decompress(b)
+                yield f"{nom}:{i}(prs)", prs.decompress(e)
             except Exception:                           # noqa: BLE001
                 pass
     elif bas.endswith(".prs"):

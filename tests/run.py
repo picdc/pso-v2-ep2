@@ -44,6 +44,21 @@ if a.image or a.extension:
     comparer.afficher(rap)
     print(f"{len(rap['fautes'])} faute(s)")
     sys.exit(1 if rap["fautes"] else 0)
+import prives
+
+
+class Resultat(unittest.TextTestResult):
+    """Un fichier à fournir absent (tests/prives.py) fait sauter le test ; toute autre erreur reste une erreur."""
+
+    def addError(self, test, err):
+        why = prives.raison_exc(err[1])
+        self.addSkip(test, why) if why else super().addError(test, err)
+
+    def addSubTest(self, test, subtest, err):
+        why = err and prives.raison_exc(err[1])
+        self.addSkip(subtest, why) if why else super().addSubTest(test, subtest, err)
+
+
 suite = unittest.TestSuite()
 noms = [p.stem for p in sorted(HERE.glob("test_*.py")) if not a.motifs or any(m in p.stem for m in a.motifs)]
 noms += [m for m in a.motifs if "." in m]                              # nom complet : module.Classe.test
@@ -72,17 +87,21 @@ if a.j > 1:
                 print(r.stdout + r.stderr)
             else:
                 print("\n".join(r.stdout.splitlines()[:-1] + [f"{n} : {fin}"]))
+    if prives.bilan():
+        print("\n".join(prives.bilan()))
     print("TOTAL : {} tests, {} échecs, {} erreurs, {} sautés, {} défauts connus".format(*total))
     sys.exit(rc if total[0] else 1)
 for n in ([a.exact] if a.exact else noms):
     suite.addTests(unittest.defaultTestLoader.loadTestsFromName(n))
-r = unittest.TextTestRunner(verbosity=2 if a.v else 1).run(suite)
+r = unittest.TextTestRunner(verbosity=2 if a.v else 1, resultclass=Resultat).run(suite)
 for t, why in r.skipped:
     print(f"sauté : {t.id()} ({why})")
 for t, _ in r.expectedFailures:
     print(f"DÉFAUT CONNU : {t.id()}")
 for t in r.unexpectedSuccesses:
     print(f"défaut corrigé, retirer expectedFailure : {t.id()}")
+if not a.exact and prives.bilan():
+    print("\n".join(prives.bilan()))
 print(f"{r.testsRun} tests, {len(r.failures)} échecs, {len(r.errors)} erreurs, {len(r.skipped)} sautés, "
       f"{len(r.expectedFailures)} défauts connus")
 sys.exit(0 if r.wasSuccessful() and r.testsRun else 1)

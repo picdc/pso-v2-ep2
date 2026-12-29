@@ -17,6 +17,7 @@ import subprocess
 import tempfile
 import unittest
 
+import prives
 from common import BASE, DECOMP, EXE, REPO, TOOLS, exe, functions, tool
 
 BSS_END = 0x8C5DE000                 # fin du .bss : 8C5DDC20 (symbols/memory-map.csv, _BSG_END)
@@ -265,6 +266,8 @@ def elf(entry, segments):
 def _run(cmd):
     r = subprocess.run([str(x) for x in cmd], capture_output=True, text=True)
     if r.returncode:
+        if absent := prives.raison_sortie(r.stderr):
+            raise unittest.SkipTest(absent)
         raise RuntimeError(f"{cmd[0]} : {r.stderr[-400:]}")
     return r.stdout
 

@@ -1273,3 +1273,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 - [x] Agent, Flycast : menu d'objets « Items » de nouveau bien titré ; écrans de titre, de mode, d'épisode et de difficulté inchangés ; rais de lumière présents.
 - [ ] **Console, image avec la 449a** : Gallon's Shop, liste des objets du sac, le titre est « Items » ; écran titre et menus normaux.
+
+## Voiles de couleur des quêtes (phase 449, doc 621)
+
+- [x] Agent, Flycast : voiles vus, teintes du GC ; q230, q232 et q494 finies à une console avec trois PNJ ; TA 0,848 au plus.
+- [ ] **Console, q232** (image et fichiers servis de la 449 ensemble) : Labo de nuit au départ, éclairs blancs, étage 16 ; texte et carte lisibles.
+- [ ] **Console, q230** : fondus noirs du prologue, alarme rouge. **q494** : éclairs aux étages 2, 3, 5 et 7.
+- [ ] **Console, à deux** : les voiles de q232 apparaissent-ils chez les deux joueurs ?

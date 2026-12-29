@@ -115,10 +115,9 @@ def releve(p, nom, quoi, r):
     print("     COULEUR départ", f"{p.r32(COULEUR):08X}", flush=True)
     p.photo("labo")
     if Q.CODE_TA:
-        gdi, n = reste[0], int(reste[reste.index("--quete") + 1])
-        dat = next((K.pilote.NEWSERV / "newserv/system/quests").glob(f"*/q{K.SERVI + n}-dc.datd")).read_bytes()
+        gdi = reste[0]
         tour416.avancer(p, 60, "avant-ta", une_sur=30)     # scène du départ finie
-        x = K.volume_ta(p, TA.Image(gdi), dat, 0)
+        x = K.volume_ta(p, TA.Image(gdi), DAT(), 0)
         print("     TA Labo", {k: x[k] for k in ("points", "pire", "au_dela", "images_min")}, flush=True)
         releve_(p, nom, "Labo mesuré", r)
     for et, lab in SCENES:
@@ -126,7 +125,39 @@ def releve(p, nom, quoi, r):
             scene(p, et, lab)
 
 
+def seul(p, t, o, f, r):
+    """PNJ manquants recréés (le script de q230 en retire), puis les combats ; étage sans monstre : le volume de la carte."""
+    k = K.Seul(f, 0)
+    k.ps = [p]
+    for i in range(o.pnj):
+        if not p.r32(enligne.JOUEUR + 4 * (i + 1)):
+            # 6x69 envoyé tel quel : pour $npc, la place d'un PNJ retiré par le script reste occupée
+            p.ordre(f"sc 60001000 69030101 0000{i + 1:02X}00 0000{K.PNJ[i]:02X}00", 10)
+            p.images(180)
+    print("     PNJ avant les mesures", len(k.pnj()), flush=True)
+    n = len(NOTES)
+    seul_(p, t, o, f, r)
+    if o.ta and len(NOTES) == n:
+        x = K.volume_ta(p, TA.Image(reste[0]), DAT(), f)
+        r["ta_pnj"][f] = [[x["pire"]["ta"], x["pire"]["dir"], x["pire"]["images"], "A"]]
+        print("     TA sans monstre", f, {c: x[c] for c in ("points", "pire", "au_dela")}, flush=True)
+    return len(k.pnj())
+
+
+def quetes():
+    q = quetes_()
+    for n, (d, c, e) in q.items():
+        q[n] = (d, c, sorted({*e, *O.plus}))
+    return q
+
+
+def DAT():
+    n = int(reste[reste.index("--quete") + 1])
+    return next((K.pilote.NEWSERV / "newserv/system/quests").glob(f"*/q{K.SERVI + n}-dc.datd")).read_bytes()
+
+
 ap = argparse.ArgumentParser(add_help=False)
+ap.add_argument("--plus", type=lambda s: [int(x) for x in s.split(",")], default=[], help="étages en plus, sans monstre dans le .dat")
 ap.add_argument("--carte", required=True)
 ap.add_argument("--scenes", type=lambda s: [tuple(int(x) for x in y.split(":")) for y in s.split(",")], default=[])
 O, reste = ap.parse_known_args()
@@ -134,6 +165,8 @@ OUVRIR, COULEUR = symboles(O.carte)
 SCENES = O.scenes
 photo_ = K.Partie.photo
 K.Partie.photo = photo
+seul_, quetes_ = K.seul, K.quests
+K.seul, K.quests = seul, quetes
 releve_ = K.releve
 K.releve = releve
 Q.vues_ta = vues

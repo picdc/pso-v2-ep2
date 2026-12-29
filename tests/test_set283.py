@@ -1,6 +1,5 @@
 """Phase 283 (docs/dc/368-placements-hors-ligne.md) : placements hors ligne de l'épisode 1 du GC (tools/dc/set283.py)."""
 import functools
-import pathlib
 import sys
 import types
 import unittest

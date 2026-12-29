@@ -59,6 +59,20 @@ class Resultat(unittest.TextTestResult):
         self.addSkip(subtest, why) if why else super().addSubTest(test, subtest, err)
 
 
+def charger(n):
+    """Tests d'un module. S'il lit dès le chargement un fichier à fournir absent : un seul test, sauté."""
+    try:
+        return unittest.defaultTestLoader.loadTestsFromName(n)
+    except Exception as e:
+        why = prives.raison_exc(e)
+        if not why:
+            raise
+
+        def test(self):
+            self.skipTest(f"module entier, {why}")
+        return [type(n, (unittest.TestCase,), {"test_module": test, "__module__": n})("test_module")]
+
+
 suite = unittest.TestSuite()
 noms = [p.stem for p in sorted(HERE.glob("test_*.py")) if not a.motifs or any(m in p.stem for m in a.motifs)]
 noms += [m for m in a.motifs if "." in m]                              # nom complet : module.Classe.test
@@ -66,7 +80,7 @@ if a.j > 1:
     lots, longs = [], []                                                # les plus longs : un lot par test, lancés d'abord
     for n in noms:
         if n in ("test_comparer", "test_enemy173", "test_enemy174") or a.slow and n == "test_image_reconstruction":
-            longs += [t.id() for c in unittest.defaultTestLoader.loadTestsFromName(n) for t in c]
+            longs += [t.id() for c in charger(n) for t in (c if isinstance(c, unittest.TestSuite) else [c])]
         else:
             lots.append(n)
 
@@ -92,7 +106,7 @@ if a.j > 1:
     print("TOTAL : {} tests, {} échecs, {} erreurs, {} sautés, {} défauts connus".format(*total))
     sys.exit(rc if total[0] else 1)
 for n in ([a.exact] if a.exact else noms):
-    suite.addTests(unittest.defaultTestLoader.loadTestsFromName(n))
+    suite.addTests(charger(n))
 r = unittest.TextTestRunner(verbosity=2 if a.v else 1, resultclass=Resultat).run(suite)
 for t, why in r.skipped:
     print(f"sauté : {t.id()} ({why})")

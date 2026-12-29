@@ -123,12 +123,14 @@ L'option 1 ne demande pas de code neuf : `srank_weapon_build` accepte déjà 26 
 2. Pas d'option 4 : elle ajoute une source qui n'existe pas au GC.
 3. L'option 5 seulement si l'utilisateur veut le mode Défi de l'épisode 2 pour lui-même.
 
-## 9. Décisions pour l'utilisateur
+## 9. Décisions de l'utilisateur (2026-12-29, transmises par la coordination)
 
-1. Offrir les cinq armes au Défi de l'épisode 1, bien que le GC les réserve à l'épisode 2 ?
-2. Corriger le KNUCKLE (mains nues, comme au GC) ?
-3. Corriger le nom au serveur ?
-4. Ouvrir ou non une étude du mode Défi de l'épisode 2 ?
+1. **Oui** : les cinq armes au menu de prix du Défi de l'épisode 1 (option 1), bien que le GC les réserve à l'épisode 2.
+2. **Oui** : KNUCKLE à mains nues, comme au GC (option 2).
+3. **Oui** : nom des cinq armes dans newserv, pour la V2.5 seulement (option 3).
+4. **Pas maintenant** : mode Défi de l'épisode 2 (option 5). Pas d'option 4.
+
+Suite : phase 476, les options 1, 2 et 3 dans une seule image.
 
 ## 10. Pas vérifié
 

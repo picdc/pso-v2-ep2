@@ -10,7 +10,7 @@ Code (relocate.py, par zone154.EDITS et zone154.TABLES) : bornes 0x89 -> 0x8E, a
   - mots de pool de 0x89 dans 9 fonctions : 8C158550 et sa copie en ligne de 8C158BC8 (avec l'adresse de « ???? »,
     0x44C -> 0x474), 8C158810 genre, 8C158834 diviseur, 8C15898C et 8C158A7C sons, 8C0756F4 constructeur de TItemWeapon,
     8C1CA1A0 icône, 8C16351C fabrique ;
-  - weapon_create_funcs (8C322AD0, 0x89 mots) copiée avec 0x8E entrées ; les cinq nouvelles = fabrique du groupe BASE ;
+  - weapon_create_funcs (8C322AD0, 0x89 mots) copiée avec 0x8E entrées ; les cinq nouvelles = fabrique du groupe BASE (KNUCKLE : CREATE) ;
   - test de rang S 8C1C9EE0 : 0x70..0x88 -> 0x70..0x8D ; srank_weapon_build 8C1C9FDC (quêtes) : genre < 26 -> < 31.
 Inchangés exprès :
   - item_encode_v2_data / item_decode_v2_data (8C1C9980, 8C1C9C98) : leur voie « >= 0x89 » garde le groupe en data1[5]
@@ -25,15 +25,21 @@ import importlib.util
 import pathlib
 import sys
 
-LATER = ["srank276", "srank278"]                          # modules des phases 276 à 279, configurés par configure()
+LATER = ["srank276", "srank278", "srank476"]              # modules des phases suivantes, configurés par configure()
 FIRST, FALLBACK = 0x89, 0x8E                    # premier groupe nouveau ; « ???? » après la phase
 # groupe DC, nom, groupe GC, groupe DC de rang S copié (genre, diviseur, sons, fabrique) en attendant 276 et 277
 NEW = [(0x89, "SWORDS", 0xA5, 0x72),            # genre GC 15 -> DC 3 (comme items176.KINDS) : ON-BLADE
        (0x8A, "LAUNCHER", 0xA6, 0x76),          # genre 17 -> 7 : ON-RIFLE
        (0x8B, "CARDS", 0xA7, 0x74),             # genre 18 -> 5 : ON-SLICER
-       (0x8C, "KNUCKLE", 0xA8, 0x84),           # genre 0 (poings) : ON-ROCKET PUNCH, le seul rang S à mains nues
+       (0x8C, "KNUCKLE", 0xA8, 0x0F),           # genre 0 (poings) : armes de poing du DC (phase 476 ; 0x84 avant, un tir)
        (0x8D, "AXE", 0xA9, 0x70)]               # genre 1 -> 1 : ON-SABER
 PER_GROUP = ("weapon_kind", "weapon_sale_divisor", "weapon_effect")
+SALE = {0x8C: 0x84}                             # diviseur de vente : celui d'une arme de rang S (phase 476)
+CREATE = {0x8C: "ext476_knuckle_create"}        # fabrique de l'extension (ext/srank476)
+
+
+def base_of(name, group, base):
+    return SALE.get(group, base) if name == "weapon_sale_divisor" else base
 
 
 def _h(v):
@@ -55,7 +61,7 @@ EDITS = [{"at": f"{a:08X}", "expect": _h(old), "value": _h(new), "comment": f"ph
     (0x8C1C9F10, 0x88, 0x8D, "item_is_srank_weapon 8C1C9EE0 : 0x70..0x8D"),
     (0x8C1CA020, 0xE01A, 0xE01F, "srank_weapon_build 8C1C9FDC : genre < 31 (26..30 -> 0x89..0x8D)"))]
 TABLE = {"name": "weapon_create_funcs", "at": "8C322AD0", "entry": 4, "count": FIRST, "new_count": FALLBACK,
-         "entries": {str(g): {"copy": b} for g, _n, _gc, b in NEW},
+         "entries": {str(g): {"words": {"0": "&" + CREATE[g]}} if g in CREATE else {"copy": b} for g, _n, _gc, b in NEW},
          "ignore": ["8C163578"],                # mot de pool vers weapon_v2_create_funcs (8C322CF4), la table suivante
          "comment": "phase 275 : fabriques des armes par groupe (item_create_weapon_by_code 8C16351C) ; 0x89..0x8D"}
 
@@ -76,7 +82,7 @@ def add_groups(P, dc):
         raw = dc.blobs[name]
         if len(raw) < FIRST * size or any(raw[FIRST * size:]):
             fail(f"ItemPMT : table {name} de {len(raw)} octets")
-        body = raw[:FIRST * size] + b"".join(raw[b * size:(b + 1) * size] for _g, _n, _gc, b in NEW)
+        body = raw[:FIRST * size] + b"".join(raw[base_of(name, g, b) * size:(base_of(name, g, b) + 1) * size] for g, _n, _gc, b in NEW)
         dc.blobs[name] = body + bytes(-len(body) % 4)
     return f"phase 275 : groupes d'arme {FIRST:#x}..{FIRST + len(NEW) - 1:#x} ajoutés (vides), « ???? » en {FALLBACK:#x}"
 
@@ -94,6 +100,7 @@ def strip_groups(P, a, b):
         size = P.BLOBS[name][0]
         x, y = a.blobs[name], b.blobs[name]
         for g, _n, _gc, base in NEW:
+            base = base_of(name, g, base)
             if y[g * size:(g + 1) * size] != x[base * size:(base + 1) * size]:
                 fail(f"ItemPMT relu : {name} du groupe {g:#x}")
         b.blobs[name] = y[:FIRST * size] + x[FIRST * size:]

@@ -52,8 +52,9 @@ class Manifeste(unittest.TestCase):
         s = sr()
         self.assertEqual([g for g, *_ in s.NEW], list(range(0x89, 0x8E)))
         self.assertEqual([gc for _g, _n, gc, _b in s.NEW], list(range(0xA5, 0xAA)))
-        self.assertTrue(all(0x70 <= b <= 0x88 for *_x, b in s.NEW))
-        self.assertEqual(s.TABLE["entries"], {str(g): {"copy": b} for g, _n, _gc, b in s.NEW})
+        self.assertTrue(all(0x70 <= b <= 0x88 for g, *_x, b in s.NEW if g != 0x8C))
+        self.assertEqual(s.TABLE["entries"], {str(g): {"copy": b} if g != 0x8C else {"words": {"0": "&ext476_knuckle_create"}}
+                                              for g, _n, _gc, b in s.NEW})             # KNUCKLE : phase 476
         self.assertEqual((s.TABLE["count"], s.TABLE["new_count"]), (0x89, 0x8E))
 
     def test_codage_v2_inchange(self):
@@ -175,10 +176,11 @@ class Machine275(unittest.TestCase):
         r, man = table()
         t = man["tables"][0]
         orig = RELINK.read_bytes()
-        copy = r.table_bytes(t, orig)
+        copy = r.table_bytes(t, orig, {"ext476_knuckle_create": 0x8C17A218})
         funcs = struct.unpack(f"<{0x8E}I", copy)
         self.assertEqual(funcs[:0x89], struct.unpack_from(f"<{0x89}I", orig, 0x8C322AD0 - LOAD))
-        base = {g: b for g, _n, _gc, b in sr().NEW}
+        base = {g: g if g == 0x8C else b for g, _n, _gc, b in sr().NEW}
+        self.assertEqual(funcs[0x8C], 0x8C17A218)                    # adresse d'emprunt : la vraie est dans l'extension
         stubs = {f: (k + 1, False) for k, f in enumerate(sorted({funcs[b] for b in base.values()}))}
         v2 = struct.unpack_from("<15I", orig, V2_FUNCS - LOAD)
         stubs.update({v2[k]: (0x100 + k, False) for k in (1, 3, 5, 7, 8)})
@@ -190,7 +192,7 @@ class Machine275(unittest.TestCase):
         got = Machine(bytes(img), stubs, {}).run(s)
         self.assertEqual(got, [stubs[funcs[base[g]]][0] for g in range(0x89, 0x8E)])
         s = Script()
-        for g, kind in zip(range(0x89, 0x8E), (3, 7, 5, 8, 1)):
+        for g, kind in zip(range(0x89, 0x8E), (3, 7, 5, 8, 1)):               # 8 : KNUCKLE d'avant la phase 476
             s.data(USER + 0x40 * (g - 0x80), bytes([0, g, 0, 0, 0, kind]) + bytes(14)).call(CREATE, USER + 0x40 * (g - 0x80))
         self.assertEqual(Machine(orig, stubs, {}).run(s), [0x103, 0x107, 0x105, 0x108, 0x101])
 
@@ -212,7 +214,7 @@ class Pmt(unittest.TestCase):
         self.assertEqual({c for c, _s in refs[0x89:0x8E]}, {0})
         self.assertEqual(b.pools["weapon"][refs[0x8E][1]], a.pools["weapon"][a.refs["weapon"][0x89][1]])
         kinds = P.blob_elements(b, "weapon_kind")
-        self.assertEqual([kinds[g][0] for g in range(0x89, 0x8E)], [3, 7, 5, 8, 1])
+        self.assertEqual([kinds[g][0] for g in range(0x89, 0x8E)], [3, 7, 5, 0, 1])
         self.assertEqual(len(b.blobs["weapon_effect"]), 32 * 0x8E)
         c = sr().strip_groups(P, a, b)
         self.assertEqual(c.refs["weapon"], a.refs["weapon"])

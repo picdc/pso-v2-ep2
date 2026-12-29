@@ -95,7 +95,7 @@ static const Weapon176 weapons[WEAPONS] = {
     { 0x89, 0, 0xFA, 0x101, 1, -1, 3, 2, -1, -1, 0 },   // SWORDS (rang S, phase 277) : modèle de YAMATO/ASUKA
     { 0x8A, 0, 0x114, 0x11B, 2, -1, -1, -1, -1, -1, 3 },   // LAUNCHER : modèle du PHOTON LAUNCHER
     { 0x8B, 0, 0x10D, 0x114, 1, -1, -1, -1, -1, -1, 0 },   // CARDS : modèle de TALIS
-    { 0x8D, 0, 0x12B, 0x132, 1, -1, 2, 3, -1, -1, 0 },   // AXE : modèle GC 31 ; KNUCKLE (0x8C) sans modèle : celui du genre
+    { 0x8D, 0, 0x12B, 0x132, 1, -1, 2, 3, -1, -1, 0 },   // AXE : modèle GC 31 ; KNUCKLE (0x8C) sans modèle (ext/srank476)
     { 0x07, 13, 0x12C, 0x133, -1, -1, -1, -1, -1, -1, 0 },   // GI GUE BAZOOKA (phase 327)
     { 0x03, 12, 0x12D, 0x134, -1, -1, -1, -1, -1, -1, 0 },   // S-BERILL'S HANDS #0 : objets distincts pour les deux mains (montague327.cpp) (phase 327)
     { 0x03, 13, 0x12E, 0x135, 3, -1, 5, 4, 5, 4, 0 },   // G-ASSASSIN'S SABERS (phase 327)

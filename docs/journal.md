@@ -2464,3 +2464,11 @@ Doc : `docs/dc/621-voiles-de-couleur.md`. Code : `ext/voile449/`, `tools/dc/ques
 - F92D du GC devient F8F3. 23 quêtes servies changent de script, aucun `.dat`. Image et fichiers servis à livrer ensemble.
 - TA sous le voile, un joueur et trois PNJ : 0,848 au plus (Labo de q494). Le voile seul coûte 0,001 à 0,002.
 - Banc `voiles449.py` : voile tenu, scènes lancées par étiquette, PNJ recréés quand le script les retire, étages sans monstre.
+
+## Phase 474 — étude des armes de rang S (2026-12-29)
+
+Doc : `docs/dc/622-rang-s-etude.md`. Aucun code changé.
+- Au GC, les cinq armes ajoutées viennent seulement du mode Défi de l'épisode 2. Aucune quête n'emploie F862 ; F867 ne sert qu'au Défi.
+- newserv V2.5 : création, dépôt, reprise, sauvegarde et retour sans déconnexion. Seul le nom manque dans le journal du serveur.
+- Défaut trouvé en comparant à Dolphin : le KNUCKLE est un pistolet au DC, des poings au GC.
+- Recommandé : les cinq types au menu de prix du Défi de l'épisode 1, KNUCKLE corrigé, nom au serveur. Décisions à l'utilisateur.

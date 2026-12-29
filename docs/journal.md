@@ -2479,3 +2479,11 @@ Doc : `docs/dc/620-brouillards-ep2.md`. Code : `tools/dc/fog383.py`, `tools/dc/z
 - Les zones de brouillard du GC reviennent à la Jungle Est (salles 7 et 8), à la Tour et aux Fonds marins (accord de l'utilisateur, sur photos).
 - Dix entrées du GC vont dans des places jamais remplies de la table du DC. Même table en Ultimate, comme au GC.
 - 0 octet d'extension, 160 à 1 344 octets de tas, TA inchangé. Quêtes de l'image et fichiers servis identiques.
+
+## Phase 476 — rang S : menu de prix et KNUCKLE (2026-12-29)
+
+Doc : `docs/dc/623-rang-s-menu-knuckle.md`. Code : `tools/dc/srank476.py`, `ext/srank476/`. Client : +512 octets d'extension, +256 de bss.
+- Menu de prix du Défi : 30 types. Le Ver.2 d'origine perdait le dernier (J-CUTTER), faute de place dans le menu ; corrigé.
+- KNUCKLE à mains nues : 280 et 529 de dégâts, au GC comme au DC.
+- newserv nomme les cinq armes : branche locale `phase476-srank-names`, jamais poussée.
+- Étape 9 du Défi jouée jusqu'au prix, avec des états forcés par le banc.

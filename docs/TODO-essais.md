@@ -564,7 +564,7 @@ Image `ep` : `../scratch/p276/ep/gdi/disc.gdi` (`gc` : `…/p276/gc/…`).
 Image `ep` : `../scratch/p277/ep/gdi/disc.gdi` (`gc` : `…/p277/gc/…`).
 - [ ] Écriture de l'essai 275 avec 89, 8A, 8B, 8D (W + 0x136), puis équiper (HUmar, LAUNCHER : RAmar) : modèle du GC
       (SWORDS comme YAMATO, LAUNCHER comme PHOTON LAUNCHER, CARDS comme TALIS, AXE : hache du GC), photon et traînée.
-- [ ] LAUNCHER : tir depuis le canon. Avec 8C (KNUCKLE) : modèle du genre, pas de plantage.
+- [ ] LAUNCHER : tir depuis le canon. Avec 8C (KNUCKLE) : mains nues depuis la phase 476, pas de plantage.
 - [ ] Même chose avec W + 0x138 = 7 (spécial) : même modèle.
 
 ## Armes de rang S : spéciaux (phase 278, doc 399)
@@ -601,7 +601,7 @@ recharger).
       _Vu dans Flycast, phase 312 (doc 432), menu Equip : ep +838, ATP 520 ; gc +180, ATP 800._
 - [x] ep et gc, 70 (SABER du Ver.2) : ep comme à l'origine ; gc, stats du GC (phase 259).
       _Vu dans Flycast, phase 312 (doc 432) : ep +904, ATP 520 ; gc +150, ATP 800._
-- [ ] Les cinq types : nom, modèle (KNUCKLE : celui du genre), photon, équipement selon la classe du GC.
+- [ ] Les cinq types : nom, modèle (KNUCKLE : aucun, mains nues depuis la phase 476), photon, équipement selon la classe du GC.
       _Phase 312 (doc 432) : HUmar équipe SWORDS, KNUCKLE, AXE ; LAUNCHER et CARDS « Cannot Equip » ; noms en rouge. Pas vu :
       modèle et photon._
 - [ ] Spéciaux : Tempest (6), Jellen (1), HP-Revival (3), et 0 (Ver.2), comme au guide de la 278.
@@ -1280,3 +1280,9 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, q232** (image et fichiers servis de la 449 ensemble) : Labo de nuit au départ, éclairs blancs, étage 16 ; texte et carte lisibles.
 - [ ] **Console, q230** : fondus noirs du prologue, alarme rouge. **q494** : éclairs aux étages 2, 3, 5 et 7.
 - [ ] **Console, à deux** : les voiles de q232 apparaissent-ils chez les deux joueurs ?
+
+## Rang S : menu de prix et KNUCKLE (phase 476, doc 623)
+
+- [x] Agent, Flycast : étape 9 du Défi en solo jusqu'au prix (états forcés), KNUCKLE puis AXE reçus ; KNUCKLE à mains nues, dégâts du GC.
+- [ ] **Console, KNUCKLE équipé** (image avec la 476) : poings et pieds, étincelle à l'impact, aucune arme en main ; attaque spéciale.
+- [ ] **Console, en ligne** : gagner le Défi de l'épisode 1 en rang S ; le menu finit par J-CUTTER, SWORDS, LAUNCHER, CARDS, KNUCKLE, AXE.

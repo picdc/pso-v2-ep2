@@ -27,8 +27,8 @@ def _srank275():
 
 
 def base_group(g):
-    """Groupe du Ver.2 de même genre (phase 275) pour un groupe de rang S neuf, sinon None."""
-    return {grp: base for grp, _n, _c, base in _srank275().NEW}.get(g)
+    """Arme de rang S du Ver.2 dont un groupe neuf reprend les stats en « ep » (phase 275 ; KNUCKLE : 0x84, sa base est une arme de poing), sinon None."""
+    return {grp: _srank275().RANK_S.get(grp, base) for grp, _n, _c, base in _srank275().NEW}.get(g)
 
 
 def ep_stats(P, dc, g):

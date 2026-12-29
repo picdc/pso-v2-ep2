@@ -1,0 +1,11 @@
+{
+ "name": "srank476",
+ "comment": "Phase 476 (docs/dc/623) : KNUCKLE de rang S à mains nues, comme au GC. Fabrique du groupe 0x8C (tools/dc/srank275.py, CREATE). Menu de prix : tools/dc/srank476.py.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "knuckle476.cpp"
+ ],
+ "hooks": []
+}

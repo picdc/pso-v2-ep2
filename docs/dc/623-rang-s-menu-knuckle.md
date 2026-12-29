@@ -75,7 +75,8 @@ Coups sur un monstre de la Forêt 1, 1 300 d'ATP forcés, 15 unités de distance
 
 - q494, un joueur et trois PNJ, sept étages : 0 refus, creux au plus bas **124 480** octets, comme à la phase 449. Banc arrêté par sa limite de 40 minutes pendant les combats du
   dernier étage relevé. Image i476b : seules des données d'objets la séparent de i476c.
-@TA@
+- q494 sur l'image i476c, un joueur et trois PNJ, étages 2 et 3 seulement : TA **0,619** au plus, 0 refus, quête finie et récompense reçue. Les autres étages
+  n'ont pas été remesurés : cette phase n'ajoute rien au dessin (le KNUCKLE n'a pas de modèle).
 - KNUCKLE en combat, un joueur, Forêt 1 : TA 0,075.
 
 ## 7. Pas vérifié

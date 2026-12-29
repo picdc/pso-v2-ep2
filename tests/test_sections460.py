@@ -2,9 +2,11 @@
 Lecture refaite ici. Classe Tables : les règles de la phase 462, sans répartition (part 0) ; classe Repartition : ce que la 481 ajoute."""
 import collections
 import functools
+import hashlib
 import json
 import pathlib
 import struct
+import subprocess
 import sys
 import tempfile
 import types
@@ -19,15 +21,18 @@ SECTIONS = {"H": (2, 3, 7), "R": (0, 1, 4), "F": (5, 6, 8)}               # Skyl
 
 
 @functools.lru_cache(None)
-def fichiers(choix, equilibrage="gc", part=None):
+def fichiers(choix, equilibrage="gc", part=None, multiplicateur=None):
     """Fichiers d'objets de l'image (items176.generate) avec --butin-sections CHOIX ; part : répartition, celle du dépôt par défaut."""
     it = tool("items176")
     sys.path.insert(0, str(REPO / "tools"))
     s, eq = it._load("sections460"), it._load("equilibrage")
     garde, garde_eq, garde_taux, notes = s.RAW, eq.RAW, s.TAUX, []
-    if part is not None:
+    if part is not None or multiplicateur is not None:
         d = json.loads(s.TAUX.read_text(encoding="utf-8"))
-        d["répartition"]["part"] = part
+        if part is not None:
+            d["répartition"]["part"] = part
+        if multiplicateur is not None:
+            d["multiplicateur des rares"] = multiplicateur
         f = tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8")
         f.write(json.dumps(d))
         f.flush()
@@ -315,6 +320,75 @@ class Repartition(unittest.TestCase):
         self.assertEqual(fichiers("gc", part=0)[0], fichiers("gc", part=1)[0])
 
 
+SHA_481 = "c69da8262b78da1a00886e8dcd5d57bdf0792048fab171e215bd427f526ae3c8"                                           # ITEMRT.AFS de la phase 481, multiplicateur 1
+
+
+@needs(SOURCE, GC)
+class Multiplicateur(unittest.TestCase):
+    """« multiplicateur des rares » de taux.json : un seul réglage pour toutes les tables par classe."""
+
+    def test_un(self):
+        """1, valeur du dépôt : les tables de la phase 481, à l'octet."""
+        self.assertEqual(tool("sections460").lire_multiplicateur(), 1)
+        rt = fichiers("classe")[0]["ITEMRT.AFS"]
+        self.assertEqual(rt, fichiers("classe", multiplicateur=1)[0]["ITEMRT.AFS"])
+        self.assertEqual(hashlib.sha256(rt).hexdigest(), SHA_481)
+
+    def test_gc(self):
+        self.assertEqual(fichiers("gc")[0], fichiers("gc", multiplicateur=5)[0])
+
+    def listes(self, d):
+        mon, caisses = rares(d)
+        out = {("monstre", k): v for k, v in mon.items()}
+        for z, p, c in caisses:
+            out.setdefault(("caisse", z), []).append((p, c))
+        return out
+
+    def test_valeurs(self):
+        """x2, x5 et x0,5 : mêmes listes ; chaque taux multiplié, à un demi-cran près ; au plafond, proportions gardées et jamais de baisse."""
+        un = fichiers("classe")[0]
+        for m in (2, 5, 0.5):
+            f, notes = fichiers("classe", multiplicateur=m)
+            self.assertEqual([n for n in un if un[n] != f[n]], ["ITEMRT.AFS"])
+            self.assertIn(f"rares x{m:g} : ", "\n".join(notes))
+            limites = exacts = 0
+            for i, (x, y) in enumerate(zip(afs(un["ITEMRT.AFS"]), afs(f["ITEMRT.AFS"]))):
+                a, b = self.listes(x), self.listes(y)
+                self.assertEqual({k: [c for _p, c in v] for k, v in a.items()}, {k: [c for _p, c in v] for k, v in b.items()}, (m, i))
+                for k in a:
+                    s0, s1 = (sum(chance(p) for p, _c in v) for v in (a[k], b[k]))
+                    self.assertLessEqual(s1, 0.875, (m, i, k))
+                    limite = s0 * m > 0.875
+                    limites += limite
+                    if limite:
+                        self.assertGreater(s1, 0.8, (m, i, k))
+                    for (p, c), (q, _c) in zip(a[k], b[k]):
+                        if m > 1:
+                            self.assertGreaterEqual(chance(q), chance(p), (m, i, k, c))
+                        if not limite:
+                            self.assertLess(abs(chance(q) / (chance(p) * m) - 1), 0.072, (m, i, k, c))
+                            exacts += chance(q) == chance(p) * m
+            self.assertGreater(limites, 0) if m > 1 else self.assertEqual(limites, 0)
+            if m != 5:
+                self.assertGreater(exacts, 20000)
+
+    def test_serveur_seul(self):
+        """La commande sur le fichier du serveur à 1 donne les octets de l'image construite avec le même facteur."""
+        with tempfile.TemporaryDirectory() as d:
+            e, s = pathlib.Path(d) / "un.afs", pathlib.Path(d) / "cinq.afs"
+            e.write_bytes(fichiers("classe")[0]["ITEMRT.AFS"])
+            cmd = [sys.executable, "-I", str(REPO / "tools/dc/sections460.py"), "5", str(e), str(s)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("au plafond", r.stdout)
+            self.assertEqual(s.read_bytes(), fichiers("classe", multiplicateur=5)[0]["ITEMRT.AFS"])
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)       # n'écrase rien
+            e.write_bytes(fichiers("gc")[0]["ITEMRT.AFS"])
+            s.unlink()
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)       # tables du GC : refusées
+            self.assertFalse(s.exists())
+
+
 class Outil460(unittest.TestCase):
     def test_option(self):
         s = tool("sections460")
@@ -362,6 +436,22 @@ class Outil460(unittest.TestCase):
         out, nb = s.etendre(armes, t, [100] * 0x64, z, (0.5, 0.5, 0.25, dict.fromkeys("HRFM", 1)), 0.875)
         self.assertEqual(nb, {"H": 0, "R": 1, "F": 1, "M": 1})
         self.assertEqual((out["H"], len(out["R"][1])), (t["H"], 5))
+
+    def test_multiplier(self):
+        """Bornes : valeurs refusées, liste déjà au plafond, taux le plus bas."""
+        s = tool("sections460")
+        for faux in (0, -1, 1001, "2", True, float("nan")):
+            self.assertRaises(SystemExit, s.verifier_multiplicateur, faux)
+        self.assertEqual(s.multiplier_liste([0xFF], 2, 0.875), ([0xFF], True))
+        self.assertEqual(s.multiplier_liste([0x80, 0x88], 1, 0.875), ([0x80, 0x88], False))
+        double, limite = s.multiplier_liste([0x80, 0x88], 2, 0.875)          # deux octets peuvent donner la même chance : on compare les chances
+        self.assertEqual(([s.chance(x) for x in double], limite), ([s.chance(0x88), s.chance(0x90)], False))
+        bas = s.multiplier_liste([0x21, 0x80], 0.001, 0.875)[0]
+        self.assertTrue(all(s.chance(c) for c in bas))
+        haut, limite = s.multiplier_liste([0xF0, 0xE0, 0x40], 100, 0.875)
+        self.assertTrue(limite)
+        self.assertLessEqual(sum(map(s.chance, haut)), 0.875 * 2 ** 32)
+        self.assertTrue(all(s.chance(a) >= s.chance(b) for a, b in zip(haut, (0xF0, 0xE0, 0x40))))
 
     def test_coder(self):
         """Somme voulue atteinte à un demi-cran près (1/14) ; chaque part à un cran près de la sienne."""

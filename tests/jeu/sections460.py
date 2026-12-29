@@ -3,10 +3,14 @@
   python3 -I tests/jeu/sections460.py client IMAGE.gdi NOM [--ecran 157] [--coeurs 12-13] [--tirages 200] [--episode 2]
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/sections460.py serveur IMAGE.gdi NOM [--sections Skyly]
 
+  python3 -I tests/jeu/sections460.py ajoute IMAGE.gdi NOM --sections Skyly --monstre 29 --rare 002000 [--etage 1] [--victimes 40]
+
 L'attendu vient de l'ITEMRT.AFS de l'image. Monstre essayé : la plus grande liste parmi ceux qui lâchent le plus de rares.
 client : la table chargée par le jeu est celle de l'image ; puis son vrai tirage, taux de la table inchangés (lâcher à 100 %), donne
 chaque rare à la fréquence écrite. serveur : partie « Ver.2 Episode 2 » en Ultimate, $dropmode shared : pour ce monstre, il compare un
-nombre à la même liste, mêmes chances, même ordre ; avec $allrare, il crée le premier. Marche aussi sur une image --butin-sections gc."""
+nombre à la même liste, mêmes chances, même ordre ; avec $allrare, il crée le premier. ajoute (phase 481, docs/dc/627) : le rare RARE,
+donné au monstre MONSTRE par la répartition ; sa chance est forcée dans la table chargée, puis de vrais monstres sont tués à l'arme :
+l'objet doit être au sol, puis ramassé. Marche aussi sur une image --butin-sections gc."""
 import argparse
 import collections
 import importlib.util
@@ -19,8 +23,10 @@ ICI = pathlib.Path(__file__).resolve().parent
 REPO = ICI.parents[1]
 sys.path[:0] = [str(ICI), str(REPO / "tools")]
 import butin411 as B  # noqa: E402
+import butin438  # noqa: E402
 import butin_serveur as S  # noqa: E402
 import campagne as C  # noqa: E402
+import descelle419  # noqa: E402
 import enligne  # noqa: E402
 import ep2_enligne  # noqa: E402
 from appel_local import ecrire, installer  # noqa: E402
@@ -112,6 +118,57 @@ def client(o, cas):
                 attendu(f"{section} : panne", str(e), "")
 
 
+def ajoute(o, cas):
+    """La ligne du rare ajouté passe à 7 chances sur 8, les autres rares du monstre à 0 ; lui seul lâche des objets."""
+    T, section, k, rare = outil("sections460"), o.sections[0], int(o.monstre, 16), bytes.fromhex(o.rare)
+    _k, _l, listes, _lignes = cas[section]
+    ligne = next((c for c in listes[k] if c[1:] == rare), None)
+    attendu(f"{section} : rare {o.rare} dans la liste du monstre {k:#x}", ligne is not None, True)
+    with Partie(o.gdi, o.nom, o.ecran, o.coeurs) as p:
+        try:
+            C.demarrer(p, o.episode)
+            f = C.fiche(p)
+            C.niveau_exp(p, f, 200)
+            C.niveau(f, 200, atp=1300, ata=1900, hp=1500, dfp=500)
+            C.objets(f, [bytes.fromhex("030000000005")])
+            C.poser_fiche(p, f)
+            fiche(p, section)
+            C.aller(p, o.etage, 3, (0, 0))
+            p.images(150)
+            installer(p)
+            pt, rt = p.r32(B.PT), p.r32(B.RT)
+            m, n, za, zi = struct.unpack("<4I", p.lire(rt, 16))
+            zones = p.lire(za & ~3, (n + 7) & ~3)[za & 3:]
+            places = [m + 4 * k] + [zi + 4 * i for i in range(n) if zones[i] == 0x80 + k]
+            vues = [bytes(p.lire(a, 4)) for a in places]
+            attendu("liste chargée par le jeu", vues, listes[k])
+            print(f"      chance écrite : 1 sur {2 ** 32 / T.chance(ligne[0]):.0f}, forcée à 7 sur 8", flush=True)
+            for a, c in zip(places, vues):
+                ecrire(p, a, (b"\xff" if c[1:] == rare else b"\0") + c[1:])
+            taux = p.r32(pt + 0x1C)
+            b = bytearray(p.lire(taux & ~3, 0x68))
+            b[taux & 3:(taux & 3) + 0x64] = bytes(100 if i == k else 0 for i in range(0x64))
+            ecrire(p, taux & ~3, b)
+            code, tombes = o.rare, []
+            for i in range(o.victimes):
+                descelle419.tuer(p, 1)
+                p.images(90)
+                sol = butin438.au_sol(p)
+                print(f"      victime {i + 1} : au sol {[c for _a, _n, c in sol]}", flush=True)
+                tombes = [x for x in sol if x[2] == code]
+                if tombes:
+                    break
+            p.photo("au-sol")
+            attendu("rare ajouté au sol", bool(tombes), True)
+            attendu("rien d'autre au sol", [c for _a, _n, c in butin438.au_sol(p) if c != code], [])
+            if tombes:
+                attendu("ramassé", butin438.prendre(p, tombes[0][1]), True)
+                p.photo("ramasse")
+        except Panne as e:
+            p.photo("panne")
+            attendu(f"{section} : panne", str(e), "")
+
+
 def serveur(o, cas):
     boutons = ep2_enligne.boutons
 
@@ -168,7 +225,7 @@ def serveur(o, cas):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("client", "serveur"))
+    ap.add_argument("mode", choices=("client", "serveur", "ajoute"))
     ap.add_argument("gdi")
     ap.add_argument("nom")
     ap.add_argument("--sections", type=lambda v: v.split(","), default=list(PERSOS))
@@ -176,10 +233,14 @@ def main():
     ap.add_argument("--coeurs", default="12-13")
     ap.add_argument("--tirages", type=int, default=200)
     ap.add_argument("--episode", type=int, choices=(1, 2), default=2)
+    ap.add_argument("--monstre", help="ajoute : numéro du monstre, en hexadécimal")
+    ap.add_argument("--rare", help="ajoute : code du rare, six chiffres hexadécimaux")
+    ap.add_argument("--etage", type=int, default=1)
+    ap.add_argument("--victimes", type=int, default=40)
     o = ap.parse_args()
     cas = choisir(o.gdi, o.episode)
     print({s: (hex(k), [c.hex() for c in v]) for s, (k, v, _t, _l) in cas.items()}, flush=True)
-    (client if o.mode == "client" else serveur)(o, cas)
+    {"client": client, "serveur": serveur, "ajoute": ajoute}[o.mode](o, cas)
     return bool(fautes)
 
 

@@ -3,6 +3,8 @@
 _2026-12-27. Étude (§1 à §7), choix de l'utilisateur (§8), réalisation et mesures (§9). Demande : plusieurs rares par monstre, pour mieux
 répartir le butin et ne plus avoir de manque._
 
+> Complété par la phase 481 (doc [627](627-repartition-rares.md)) : un rare s'ajoute à d'autres monstres de sa zone. Les taux d'origine décrits ici ne changent pas.
+
 ## 1. Ce que fait le jeu
 
 - Un monstre : tirage du lâcher (ItemPT), puis **un** rare, puis sinon un objet ordinaire (`item_drop_generate_enemy_item`, 8C219B04).

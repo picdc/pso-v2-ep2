@@ -1,5 +1,6 @@
 {
  "comment": "Phases 462 et 481 (docs/dc/602, 627) : taux des rares avec --butin-sections classe. Lu à la construction par tools/dc/sections460.py ; gc ne le lit pas.",
+ "multiplicateur des rares": 1,
  "sections de classe": {"base": "meilleur", "facteur": 1.0},
  "Whitill": {"base": "partage", "facteur": 1.0},
  "plafond": 0.875,

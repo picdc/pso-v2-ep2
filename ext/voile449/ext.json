@@ -1,0 +1,26 @@
+{
+ "name": "voile449",
+ "comment": "Phase 449 (docs/dc/621-voiles-de-couleur.md) : opcode neuf F8F3, voile de couleur plein écran (GC F92D). Branché par tools/dc/quest416.py.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "voile449.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C324560",
+   "expect": "00000000",
+   "value": "8C16C704",
+   "comment": "opcode F8F3 : décodeur B"
+  },
+  {
+   "kind": "word",
+   "at": "8C324564",
+   "expect": "00000000",
+   "target": "ext449_op_veil",
+   "comment": "opcode F8F3 : voile de couleur"
+  }
+ ]
+}

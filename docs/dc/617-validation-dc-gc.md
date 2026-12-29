@@ -18,7 +18,7 @@ Flycast et Dolphin seulement, horloge d'origine : pas d'essai sur console. Aucun
 |---|---|---|---|
 | 1 | Montagne, Ultimate, vue du pont | trouée dans la falaise lointaine : on voit le ciel. Quatre essais sur quatre ; l'image de la 392 a la même | mineur, visuel, déjà là |
 | 2 | Dark Falz, à l'arrivée | un tampon de 256 Ko déborde : au moins 384 octets de 0x0FFF écrasent l'en-tête du bloc suivant (8CF0C2E0 chez nous, 8CF8C2E0 dans le jeu d'origine) | **défaut du jeu d'origine**, sans effet vu : ville, Falz, ville, Falz, Forêt 1 sans blocage |
-| 3 | Jungle Est, première salle | brouillard vert menthe au lieu de bleu foncé, et plus léger : on voit les monstres de plus loin qu'au GC. Voir ci-dessous | visuel, retrait connu du doc 427 |
+| 3 | Jungle Est, première salle | brouillard vert menthe au lieu de bleu foncé, et plus léger : on voit les monstres de plus loin qu'au GC. Voir ci-dessous | visuel, retrait connu du doc 427. **Corrigé par la phase 383** (doc 620) |
 
 Le n° 2 fait dire « ROMPU » à notre lecture du tas (`LUA_TAS`) après une visite de Dark Falz. À savoir pour les prochaines mesures. Le débordement
 n'a pas été mesuré au-delà de 384 octets.
@@ -89,4 +89,4 @@ photo, pas à son numéro), placement des actions dans la palette.
 ## 6. Reste
 
 - Refaire les points touchés par la phase 447 (Morfos et Gi Gue) après sa fusion.
-- Zones de brouillard de l'épisode 2 : les porter ou non, à décider. Console et modem réels.
+- Zones de brouillard de l'épisode 2 : Jungle Est, Tour et Fonds marins portées par la phase 383 (doc 620). Console et modem réels : pas faits.

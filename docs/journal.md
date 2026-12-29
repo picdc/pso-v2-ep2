@@ -2450,3 +2450,10 @@ Doc : `docs/dc/615-pnj-a-modele.md`. Code : `ext/npc448/`, `tools/dc/npc448.py`.
 - q127 : PNJ à modèle d'ennemi (GC 0x33) par le PNJ Rappy du DC, modèle changé à la création. Un seul mot du jeu change.
 - F92D (voiles de couleur) chiffré, pas livré : 608 octets au plus, un rectangle plein écran.
 - Banc : `temple359.sans_vague` accepte un étage sans vague.
+
+## Phase 383 — Brouillards de l'épisode 2 (2026-12-29)
+
+Doc : `docs/dc/620-brouillards-ep2.md`. Code : `tools/dc/fog383.py`, `tools/dc/zone307.py`. Banc : `tour383.py`.
+- Les zones de brouillard du GC reviennent à la Jungle Est (salles 7 et 8), à la Tour et aux Fonds marins (accord de l'utilisateur, sur photos).
+- Dix entrées du GC vont dans des places jamais remplies de la table du DC. Même table en Ultimate, comme au GC.
+- 0 octet d'extension, 160 à 1 344 octets de tas, TA inchangé. Quêtes de l'image et fichiers servis identiques.

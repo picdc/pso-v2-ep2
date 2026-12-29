@@ -1,13 +1,15 @@
-# Données du disque de l'utilisateur : jamais versionnées.
-disc/
+# Données des disques de l'utilisateur, à fournir soi-même (README) : jamais versionnées. Sans « / » final : des liens aussi.
+/disc
 *.zip
 *.rvz
 *.iso
 *.gcm
+*.gci
 *.cdi
+*.gdi
 *.dol
-# Brouillon
-scratch/
-__pycache__/
 # Export Ghidra GC (C décompilé du jeu GC) : jamais versionné.
-build/
+/build
+# Brouillon
+/scratch
+__pycache__/

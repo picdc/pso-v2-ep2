@@ -105,7 +105,6 @@ Le test contrôle les deux.
 ## 8. Pas vérifié
 
 - La vraie console.
-- L'écran de la difficulté : non photographié. Il utilise le même code que les autres, avec la première rangée de titres.
 - « NOW DIALING » (connexion) garde le bandeau du DC : ce n'est pas la même classe.
 - Le choix de l'épisode affichait « SELECT GAME MODE », comme le mode. Corrigé en phase 466 : « SELECT EPISODE » du GC, cinquième rangée de la planche, 0 octet de VRAM (doc [610](610-ultimate-terminaux-ecran-episode.md)).
 
@@ -120,8 +119,10 @@ Le test contrôle les deux.
   après, 13 rais en Jungle Est, 2 en Montagne, 4 sur la Côte (q494).
 - **Phases passées.** Les 61 images gardées de la 422 à la 473 ont toutes ces deux mêmes chaînes après le tampon : aucune mesure
   n'est faussée, seulement ce titre. L'image d'essai i449a est la seule où le débordement touchait autre chose (le voile de la 449).
-- **Correction** : un tampon de 32 octets, contrôlé par `test_noms_des_textures`.
-- **Écrans** (i448a et i449c) : titre identique au pixel, même VRAM de textures partout. Ailleurs, petits écarts d'animation.
+- **Correction** : un tampon de 32 octets (extension : +32 octets, aucun mot du jeu modifié), contrôlé par `test_noms_des_textures`.
+- **Écrans** (i448a et i449c) : titre, choix du mode, de l'épisode et de la difficulté (quatre positions du curseur) identiques au
+  pixel. Même VRAM de textures. Ailleurs, petits écarts d'animation des cercles.
+- **Rais de lumière** : photographiés avec et sans leur dessin, en Jungle Est, en Montagne et sur la Côte ; ils sont là sur les deux
+  images.
+- **Banc** : l'écran de difficulté se saute si seul « Normal » est débloqué. Pour la photo, il a été ouvert de force en mémoire.
 - **À savoir** : tout `NJS_TEXNAME` chargé par le jeu doit pointer sur 28 octets au moins, en mémoire modifiable.
-
-Reste à faire : photo du rai de la Montagne (rien de net sur les vues essayées), menus de mode et de difficulté, curseurs.

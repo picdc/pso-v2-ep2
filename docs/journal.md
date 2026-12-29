@@ -2450,3 +2450,10 @@ Doc : `docs/dc/615-pnj-a-modele.md`. Code : `ext/npc448/`, `tools/dc/npc448.py`.
 - q127 : PNJ à modèle d'ennemi (GC 0x33) par le PNJ Rappy du DC, modèle changé à la création. Un seul mot du jeu change.
 - F92D (voiles de couleur) chiffré, pas livré : 608 octets au plus, un rectangle plein écran.
 - Banc : `temple359.sans_vague` accepte un étage sans vague.
+
+## Phase 449a — débordement du tampon des noms de textures (2026-12-29)
+
+Doc : `docs/dc/532-ecrans-titre-creation.md`, § 9. Code : `ext/ecrans422/ecrans422.cpp`.
+- Les 34 textures des écrans de la phase 422 avaient un nom factice de 7 octets. Le jeu y recopiait le vrai nom et écrasait « Items » et « fe_obj_komo.nj ».
+- Seul effet vu : le titre du menu d'objets de quest417. Les 61 images gardées depuis la 422 sont dans ce cas ; aucune mesure faussée.
+- Correction : tampon de 32 octets, test `test_noms_des_textures`. Suite : 1494 tests, 0 échec, 17 sautés.

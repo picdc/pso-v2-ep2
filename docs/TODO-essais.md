@@ -1268,3 +1268,8 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [x] Agent, Flycast : q127 et q207 finies à une console ; 25 PNJ de q127 et pâtissières de q207 vus en photo.
 - [ ] **Console, q127 « Sugoroku »** (image avec la 448) : parler aux Rappies, Booma, loups et au Hildebear de la Forêt 2 ; un PNJ invisible est normal.
 - [ ] **Console, q207 « Pioneer Halloween »** : pâtissières au Labo et aux étages 7 et 9 ; clés de l'étage 8 ; fluidité à l'étage 7.
+
+## Tampon des noms de textures (phase 449a, doc 532 §9)
+
+- [x] Agent, Flycast : menu d'objets « Items » de nouveau bien titré ; écrans de titre, de mode, d'épisode et de difficulté inchangés ; rais de lumière présents.
+- [ ] **Console, image avec la 449a** : Gallon's Shop, liste des objets du sac, le titre est « Items » ; écran titre et menus normaux.

@@ -2431,3 +2431,6 @@ Doc : `docs/dc/614-defauts-quetes-servies.md`. Outils : `quest452.py`, `quest216
 - Défaut trouvé : les Morfos placés aux Fonds marins hauts n'étaient jamais créés (q087, q235, q494, q502). Corrigé par la règle de la phase 381, en quête
   seulement ; 32 octets d'extension.
 - 45 fichiers servis changent. Jeu libre inchangé.
+- Mesures à 1 joueur et 3 PNJ sur sept étages : 0 refus, creux au plus bas 125 568, TA au plus 0,768. Tous les monstres rendus sortent en jeu ou ont
+  les mêmes placements qu'un étage vérifié.
+- Coupure des bancs après 91 min 37 s expliquée (horloge de la bibliothèque modem). Corrigée dans les bancs seulement ; à voir sur console.

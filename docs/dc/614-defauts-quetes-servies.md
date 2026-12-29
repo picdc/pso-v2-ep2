@@ -67,7 +67,7 @@ l'évènement 7112 nomme la salle 70. Le GC fait donc pareil ; rien n'est chang�
 
 ## 5. Essais (Flycast, image i447b, 454 080 octets d'extension)
 
-**Suite complète** : 1 486 tests, 0 échec, 17 sautés (tête 77265d7). Service : 59 quêtes, 0 erreur ; 45 fichiers diffèrent de ceux de master (§1, §2).
+**Suite complète** : 1 486 tests, 0 échec, 17 sautés (8f60199 ; ensuite, un banc et des docs seulement). Service : 59 quêtes, 0 erreur ; 45 fichiers diffèrent de ceux de master (§1, §2).
 
 **À deux consoles** : 33 quêtes, toutes réussies au banc, q141, q210 et q222 mises à part (§4). La plupart sur l'image i446f ; q182, q235, q421 et q494
 sur i447b. B part de sa propre place et bouge. Exceptions, comme au GC : q124
@@ -80,15 +80,20 @@ donne la même place à tous ; q237, étage 6, n'a aucune place de départ dans 
 |---|---|---:|---:|---:|
 | q235, 10 | 158 sur 158, Morfos compris | 327 552 | 0 | 0,612 |
 | q087, 10 | 80 sur 81 (reste une Recobox) | 170 624 | 0 | 0,768 |
-| q502, 10 | 85 sur 121, arrêt voulu | 216 896 | 0 | 0,615 |
-| q494, 10 | 108 sur 143, essai interrompu | 139 840 | 0 | 0,582, essai coupé par l'arrêt |
-| q438, 11 | 89 sur 97, essai interrompu | 221 856 | 0 | à faire |
-| q494, 6 | 56 sur 62 (i447a) ; 46, part voulue (i447b) | 125 888 | 0 | 0,645 |
-| q211, 6 | 59 sur 62 (i447a) ; 49, part voulue (i447b) | 131 264 | 0 | 0,649 |
+| q502, 10 | 104 sur 121 | 216 064 | 0 | 0,615 |
+| q494, 10 | 108 sur 143, essai interrompu | 139 840 | 0 | 0,582 |
+| q438, 11 | 89 sur 97, essai interrompu | 221 856 | 0 | 0,478 |
+| q494, 6 | 56 sur 62 | 125 568 | 0 | 0,645 |
+| q211, 6 | 59 sur 62 | 131 264 | 0 | 0,649 |
 
 q494 (étage 10) et q438 : premiers essais coupés après 91 minutes de jeu, cause au §6.
-q502 : le creux vient de l'essai du TA ; à q235 et q087, il est le même que celui de la mesure de mémoire, à 32 octets près.
-q211 : le premier Gi Gue retrouvé sort et meurt ; la vague 4, avec le second, n'a pas été vue.
+q438 : les quatre monstres retrouvés (salles 70 et 71) sortent et meurent ; les 23 monstres de ces deux salles sont vaincus.
+q211 : les deux Gi Gue retrouvés sortent et meurent (salle 15, vagues 3 et 4). Les trois absents sont la vague 2 de la salle 11 : le banc
+n'atteignait pas le Gi Gue de la vague 1, puis le joueur a changé d'étage.
+q494, étage 6 : mêmes placements que q211. Le premier Gi Gue retrouvé sort ; la vague du second n'a pas été atteinte.
+q502 : deux Recobox de la salle 20 (vague 2) restent debout et retiennent 15 monstres. Le fichier du GC les pose dans le mur, 5 unités après le bord
+du sol. Sans sol dessous, la règle du GC les met hors de portée du corps à corps (drapeau lu en jeu : elles seules, sur onze) : il faut une arme à distance ou une technique. Le banc n'a
+qu'un sabre. Rien n'est changé.
 **Aucun essai sur console.**
 
 ## 6. Coupure après 91 minutes de jeu (vue sous Flycast)

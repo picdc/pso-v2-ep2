@@ -10,6 +10,7 @@ import pathlib
 import unittest
 
 from common import EXE, REPO, TOOLS, exe, needs, tool
+from test_code_machine import needs_build
 
 GC = REPO / "disc" / "extract" / "files"
 
@@ -73,6 +74,7 @@ class ExeData(unittest.TestCase):
                            capture_output=True, text=True)
         return r, d
 
+    @needs_build
     def test_donnees(self):
         """Écrites dans exe.bin, admises par le contrôle ; refusées si les octets en place ne sont pas ceux attendus."""
         e = exe()

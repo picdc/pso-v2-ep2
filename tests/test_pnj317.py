@@ -13,7 +13,7 @@ import unittest
 import test_code_pnj as pnj
 from banc import ARENA, Banc
 from common import BASE, REPO, TOOLS, exe, tool, u32
-from test_code_machine import WORK_B
+from test_code_machine import WORK_B, needs_build
 
 DEFAUT = ["equipiers", "experience", "armes", "ranimer"]
 MOTS = {0x8C275084, 0x8C10CA0C, 0x8C2F9178, 0x8C012980, 0x8C012984, 0x8C012988, 0x8C02BBA0, 0x8C0D9EE8, 0x8C03B94C,
@@ -88,6 +88,7 @@ class Manifeste(unittest.TestCase):
                 for x in h:
                     self.assertEqual(u32(int(x["at"], 16)), int(x["expect"], 16), x["at"])
 
+    @needs_build
     def test_memes_octets_que_le_fork(self):
         """Hors des trampolines, les mots écrits sont ceux de tools/dc/npc170.py."""
         h, t = self.hooks(pnj.outil().PATCHES)
@@ -100,6 +101,7 @@ class Manifeste(unittest.TestCase):
             else:
                 self.assertIn(u32(int(x["at"], 16), img), (0x8C296BA0, 0x8C296C00, 0x8C296C80), x["at"])
 
+    @needs_build
     def test_trampolines_identiques(self):
         """Code indépendant de l'adresse : mêmes octets que dans le dictionnaire de la phase 170."""
         _h, t = self.hooks(pnj.outil().PATCHES)

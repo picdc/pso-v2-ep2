@@ -86,4 +86,24 @@ Rares par traversée d'un épisode, Ultimate :
 
 À x5, les rares déjà courants tombent sans cesse. Pour n'aider que les rares extrêmes, il faudrait une autre règle.
 
-@@ESSAIS@@
+## 5. Contrôles
+
+- **Tests** : `tests/test_sections460.py`, 25 tests. Origines et caisses à l'octet, règles, plafond, `gc` à l'octet, multiplicateur 1 = tables de la phase à l'octet.
+- **newserv** relit 3 740 listes de monstres sur 3 740 : mêmes objets, mêmes chances, à x1, x2 et x5.
+- **Butin tiré par le client** (`tests/jeu/sections460.py client`), 200 tirages par section : fréquences attendues. Épisode 2 : les quatre sections. Épisode 1 :
+  Purplenum et Whitill.
+- **Butin tiré par le serveur**, épisode 2 : même liste au serveur que dans l'image, les quatre sections.
+- **Serveur seul à x5**, image inchangée : le serveur tire dans la liste multipliée, Skyly et Whitill, sans erreur. Skyly a demandé plus de tirages : à x5, un rare
+  sort presque à chaque fois et la liste ne se lit en entier que rarement.
+- **Un rare ajouté, monstre réellement tué** (`ajoute`, Ultimate, Skyly). Son taux est forcé à 7 chances sur 8 dans la mémoire du banc ; la table de l'image ne change pas.
+
+| Épisode | Monstre | Rare ajouté | Chance écrite | Résultat |
+|---|---|---|---|---|
+| 1, hors ligne | Booma (0x09) | 003E00, RED PARTISAN | 1/18725 | tombe, se ramasse |
+| 2, en ligne, butin du client | Dimenian (0x29) | 002000, VICTOR AXE | 1/146 | tombe, se ramasse |
+
+- **Mémoire**, quête 494, un joueur et trois PNJ : @@MEM@@
+- **TA**, même quête, étages 2 et 3 : @@TA@@
+
+Pas essayé : une image construite avec un autre multiplicateur que 1. Ses tables sont celles, à l'octet, que le serveur à x5 a lues.
+

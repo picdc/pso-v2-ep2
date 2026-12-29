@@ -3,7 +3,7 @@
   python3 -I tests/jeu/sections460.py client IMAGE.gdi NOM [--ecran 157] [--coeurs 12-13] [--tirages 200] [--episode 2]
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/sections460.py serveur IMAGE.gdi NOM [--sections Skyly]
 
-  python3 -I tests/jeu/sections460.py ajoute IMAGE.gdi NOM --sections Skyly --monstre 29 --rare 002000 [--etage 1] [--victimes 40]
+  python3 -I tests/jeu/sections460.py ajoute IMAGE.gdi NOM --sections Skyly --monstre 29 --rare 002000 [--etage 1] [--coups 250]
 
 L'attendu vient de l'ITEMRT.AFS de l'image. Monstre essayé : la plus grande liste parmi ceux qui lâchent le plus de rares.
 client : la table chargée par le jeu est celle de l'image ; puis son vrai tirage, taux de la table inchangés (lâcher à 100 %), donne
@@ -26,9 +26,10 @@ import butin411 as B  # noqa: E402
 import butin438  # noqa: E402
 import butin_serveur as S  # noqa: E402
 import campagne as C  # noqa: E402
-import descelle419  # noqa: E402
+import deux346  # noqa: E402
 import enligne  # noqa: E402
 import ep2_enligne  # noqa: E402
+import temple359  # noqa: E402
 from appel_local import ecrire, installer  # noqa: E402
 from pilote import Panne, Partie  # noqa: E402
 from version import journal  # noqa: E402
@@ -126,16 +127,37 @@ def ajoute(o, cas):
     _k, _l, listes, _lignes = cas[section]
     ligne = next((c for c in listes[k] if c[1:] == rare), None)
     attendu(f"{section} : rare {o.rare} dans la liste du monstre {k:#x}", ligne is not None, True)
-    with Partie(o.gdi, o.nom, o.ecran, o.coeurs) as p:
+    ligne2 = o.episode == 2                                  # épisode 2 : en ligne, butin tiré par le client (hors ligne, le banc n'y trouve pas de monstre)
+    if ligne2:
+        en_ultimate()
+    with Partie(o.gdi, o.nom, o.ecran, o.coeurs, **({"serveur": True} if ligne2 else {})) as p:
         try:
-            C.demarrer(p, o.episode)
+            if ligne2:
+                p.images(60)
+                p.accelerer()
+                enligne.menu_mode(p)
+                p.accelerer(False)
+            else:
+                C.demarrer(p, o.episode)
             f = C.fiche(p)
             C.niveau_exp(p, f, 200)
-            C.niveau(f, 200, atp=1300, ata=1900, hp=1500, dfp=500)
-            C.objets(f, [bytes.fromhex("030000000005")])
+            C.niveau(f, 200, atp=6000, ata=1900, hp=1500, dfp=500)
+            arme = {"Skyly": "000100", "Purplenum": "000600", "Pinkal": "000100", "Whitill": "000100"}[section]
+            C.objets(f, [(bytes.fromhex(arme) + bytes(9), b"", True), bytes.fromhex("030000000005")])
             C.poser_fiche(p, f)
             fiche(p, section)
-            C.aller(p, o.etage, 3, (0, 0))
+            if section == "Skyly":                           # androïde : une Poison Lily ne le paralyse pas (doc 549) ; même section, même classe de table
+                f = C.fiche(p)
+                C.classe(f, "HUcast")
+                C.poser_fiche(p, f)
+            if ligne2:
+                enligne.connexion(p, aide=True)
+                ep2_enligne.creer_ep2(p)
+                p.accelerer()
+                p.ordre("cc $dropmode client", 20)
+                enligne.aller(p, o.etage, 400)
+            else:
+                C.aller(p, o.etage, 3, (0, 0))
             p.images(150)
             installer(p)
             pt, rt = p.r32(B.PT), p.r32(B.RT)
@@ -146,23 +168,31 @@ def ajoute(o, cas):
             attendu("liste chargée par le jeu", vues, listes[k])
             print(f"      chance écrite : 1 sur {2 ** 32 / T.chance(ligne[0]):.0f}, forcée à 7 sur 8", flush=True)
             for a, c in zip(places, vues):
-                ecrire(p, a, (b"\xff" if c[1:] == rare else b"\0") + c[1:])
+                b = bytearray(p.lire(a & ~3, 4))             # lignes de la liste : pas forcément alignées
+                b[a & 3] = 0xFF if c[1:] == rare else 0
+                ecrire(p, a & ~3, b)
             taux = p.r32(pt + 0x1C)
             b = bytearray(p.lire(taux & ~3, 0x68))
             b[taux & 3:(taux & 3) + 0x64] = bytes(100 if i == k else 0 for i in range(0x64))
             ecrire(p, taux & ~3, b)
             code, tombes = o.rare, []
-            for i in range(o.victimes):
-                descelle419.tuer(p, 1)
-                p.images(90)
-                sol = butin438.au_sol(p)
-                print(f"      victime {i + 1} : au sol {[c for _a, _n, c in sol]}", flush=True)
-                tombes = [x for x in sol if x[2] == code]
-                if tombes:
-                    break
+            points, coups = temple359.arrets(p), 0
+            while points and coups < o.coups and not tombes:
+                deux346.aller_sur(p, *points.pop(0), 30)
+                for _ in range(40):                          # les monstres vivants autour, l'un après l'autre
+                    vivants = [i for i, v in deux346.releve(p)["vivants"].items() if not v["mort"]]
+                    if not vivants or tombes:
+                        break
+                    coups += 1
+                    n = deux346.frapper(p, vivants[coups % len(vivants)], 300)
+                    print(f"      coup {coups} : {n}", flush=True)
+                    p.images(40)
+                    tombes = [x for x in butin438.au_sol(p) if x[2] == code]
+            morts = sum(1 for e in deux346.releve(p)["ennemis"] if e["drapeaux"] & deux346.MORT)
+            print(f"      {coups} coups, {morts} morts, au sol {[c for _a, _n, c in butin438.au_sol(p)]}", flush=True)
             p.photo("au-sol")
             attendu("rare ajouté au sol", bool(tombes), True)
-            attendu("rien d'autre au sol", [c for _a, _n, c in butin438.au_sol(p) if c != code], [])
+            attendu("aucun autre équipement au sol", [c for _a, _n, c in butin438.au_sol(p) if c != code and c[:2] in ("00", "01", "02")], [])
             if tombes:
                 attendu("ramassé", butin438.prendre(p, tombes[0][1]), True)
                 p.photo("ramasse")
@@ -171,7 +201,8 @@ def ajoute(o, cas):
             attendu(f"{section} : panne", str(e), "")
 
 
-def serveur(o, cas):
+def en_ultimate():
+    """La partie d'épisode 2 se crée en Ultimate."""
     boutons = ep2_enligne.boutons
 
     def ultimate(p, *t):                                     # dernier menu avant la création : trois lignes plus bas
@@ -179,6 +210,10 @@ def serveur(o, cas):
         if t == ("DOWN", "A"):
             p.vu = True
     ep2_enligne.boutons = ultimate
+
+
+def serveur(o, cas):
+    en_ultimate()
     for section in o.sections:
         k, liste, _listes, _lignes = cas[section]
         with Partie(o.gdi, f"{o.nom}-{section}", o.ecran, o.coeurs, serveur=True, patch=S.APPEL) as p:
@@ -198,8 +233,8 @@ def serveur(o, cas):
                 p.accelerer()
                 enligne.aller(p, 1, 400)
                 p.ordre("cc $dropmode shared", 20)
-                for i in range(16):
-                    if i == 12:
+                for i in range(o.demandes + 4):
+                    if i == o.demandes:
                         p.images(150)
                         normaux = journal(p, r"specs to check|Checking spec")
                         p.ordre("cc $allrare", 20)
@@ -238,8 +273,9 @@ def main():
     ap.add_argument("--monstre", help="ajoute : numéro du monstre, en hexadécimal")
     ap.add_argument("--rare", help="ajoute : code du rare, six chiffres hexadécimaux")
     ap.add_argument("--table", help="serveur : l'attendu vient de cet ItemRT (serveur multiplié seul), pas de l'image")
+    ap.add_argument("--demandes", type=int, default=12, help="serveur : demandes de butin ; la liste entière ne se lit que si aucun rare ne sort")
     ap.add_argument("--etage", type=int, default=1)
-    ap.add_argument("--victimes", type=int, default=40)
+    ap.add_argument("--coups", type=int, default=250)
     o = ap.parse_args()
     cas = choisir(o.gdi, o.episode, o.table)
     print({s: (hex(k), [c.hex() for c in v]) for s, (k, v, _t, _l) in cas.items()}, flush=True)

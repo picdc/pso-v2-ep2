@@ -215,7 +215,7 @@ def card(x, hull, number, sign):
 def sides(x, hull, number):
     """Le modèle, plus quatre arbres frères de la racine : devant, derrière, et les deux de loin (`card`). De près : les triangles de devant (z >= 0), puis de derrière. Lampes seules :
     exclues. Un triangle qui traverse z = 0 est une tranche, cachée porte fermée. Les bandes gardées sont recousues (`restrip`)."""
-    from convert import nj                               # noqa: E402
+    from convert import gj2nj, nj                        # noqa: E402
     at = x.index(b"NJCM")
     size, = struct.unpack_from("<I", x, at + 4)
     d, pof = bytearray(x[at + 8:at + 8 + size]), x[at + 8 + size:]
@@ -273,7 +273,7 @@ def sides(x, hull, number):
                 out += b
             if not kept:
                 continue
-            p = put(out + b"\xff\x00")
+            p = put(gj2nj.align_list(out + b"\xff\x00"))
             n = put(bytes(d[m:m + 0x18]))
             link(n, v)
             link(n + 4, p)

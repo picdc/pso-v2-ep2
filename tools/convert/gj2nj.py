@@ -30,6 +30,25 @@ STRIP_DOUBLE_SIDE = 0x10
 STRIP_ENV = 0x40
 
 
+def align_list(b):
+    """Liste de polygones (octets LE, fin comprise) refaite par un outil : mots nuls retirés, puis remis où il en faut un, devant la
+    texture ou le matériau qui suit une bande, pour que chaque matériau commence à un multiple de 4 (voir add_head)."""
+    out, o, before = bytearray(), 0, 0
+    while True:
+        t = b[o]
+        if t == CNK_END:
+            return bytes(out + b[o:o + 2])
+        if t == CNK_NULL:
+            o += 2
+            continue
+        n = 2 if t < 8 else 4 if t < 16 else 4 + 2 * struct.unpack_from('<H', b, o + 2)[0]
+        if 8 <= t < 32 and not 8 <= before < 32 and len(out) % 4:
+            out += b'\0\0'
+        out += b[o:o + n]
+        before = t
+        o += n
+
+
 class Opts:
     def __init__(self, uv='uvn', ambient=None, mip_adjust=4, double_side=False, flip=True,
                  stitch=True, max_strip_words=0x7FF0, mat_first=False, max_vertices=0, restitch=False):

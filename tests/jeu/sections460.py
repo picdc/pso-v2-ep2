@@ -53,11 +53,13 @@ def attendu(quoi, vu, prevu):
         fautes.append(quoi)
 
 
-def choisir(gdi, episode):
+def choisir(gdi, episode, table=None):
     """{section: (monstre, sa liste, {monstre: liste}, lignes de caisse)} d'après l'image ; en Ultimate."""
     T, conv = outil("sections460"), outil("weapon146").converters(REPO)
     iso = outil("gdi_build").GdiIso(str(gdi))
     rt, pt = (conv["afs"].read(iso.read_file(f"PSO/{n}.AFS")).files for n in ("ITEMRT", "ITEMPT"))
+    if table:
+        rt = conv["afs"].read(pathlib.Path(table).read_bytes()).files
     debut = 40 * (episode - 1) + 30
     out = {}
     for nom in PERSOS:
@@ -235,10 +237,11 @@ def main():
     ap.add_argument("--episode", type=int, choices=(1, 2), default=2)
     ap.add_argument("--monstre", help="ajoute : numéro du monstre, en hexadécimal")
     ap.add_argument("--rare", help="ajoute : code du rare, six chiffres hexadécimaux")
+    ap.add_argument("--table", help="serveur : l'attendu vient de cet ItemRT (serveur multiplié seul), pas de l'image")
     ap.add_argument("--etage", type=int, default=1)
     ap.add_argument("--victimes", type=int, default=40)
     o = ap.parse_args()
-    cas = choisir(o.gdi, o.episode)
+    cas = choisir(o.gdi, o.episode, o.table)
     print({s: (hex(k), [c.hex() for c in v]) for s, (k, v, _t, _l) in cas.items()}, flush=True)
     {"client": client, "serveur": serveur, "ajoute": ajoute}[o.mode](o, cas)
     return bool(fautes)

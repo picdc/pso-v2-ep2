@@ -82,9 +82,9 @@ Flycast strict, un cœur par console, C et D arrivent pendant le combat, puis A 
 | Olga Flow | **plantage** de C et D à la mort de la forme 1 (phase 489, doc 635) | 517 312 | 517 056 | 0 | 2 |
 
 - **Barba Ray, 1er essai** : C n'a plus rien envoyé à partir de 13:40:11, et le serveur l'a coupée une minute plus tard (délai
-  `ClientIdleTimeout` de 60 s). Son jeu tournait encore. La cause n'est pas trouvée.
+  `ClientIdleTimeout` de 60 s). Son jeu tournait encore. Cause probable : la liaison bloquée, voir doc 635 §4.
 - **Barba Ray, 2e essai**, avec ce délai porté à une heure (serveur d'essai seulement) : aucune console n'est restée muette plus de 53 s
-  avant la victoire. Le silence du premier essai ne s'est donc pas reproduit, et n'est pas expliqué.
+  avant la victoire.
 - **Le « RATÉ » du 2e essai** : le banc note les actions du boss par tranches de 300 images et ne regarde rien entre deux tranches. Il a manqué
   chez B deux actions de 25 à 50 images (rang 3, action 0x10 ; rang 32, action 0x3F). Les paquets 6x19 montrent que B, qui menait, les a
   bien jouées et envoyées. Tout le reste de la suite est commun : 78 actions pour B et C, 44 pour B et D.

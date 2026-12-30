@@ -123,10 +123,16 @@ Branche locale `phase483-ou` (depuis `feature/dc-v25` = 2cf5e3355), commits `d1d
 
 ## 5. Essais
 
-Image `scratch/p483/gdi4` (cette branche, master c23adfb intégré), serveur `scratch/p483/ns` (newserv `phase483-ou`, quêtes servies de cette image).
+Image `scratch/p483/gdi5` (cette branche, master 5a19366 intégré ; avant : `gdi4`, master c23adfb), serveur `scratch/p483/ns` (newserv `phase483-ou`, quêtes servies de cette image).
 Banc : `tests/jeu/chaine483.py`, compte normal (sans `DISABLE_QUEST_REQUIREMENTS`). Les autres bancs gardent ce drapeau.
 
-Résultats (2026-12-29, Flycast habituel, pas encore le Flycast strict de la 484) :
+**Essai final (2026-12-30), Flycast strict (phase 484, défaut des bancs)** : image `scratch/p483/gdi5` (master 5a19366 intégré,
+avec la 484), quêtes re-servies de cette image, étapes 1 à 6 : **toutes RÉUSSI**, **aucune faute** du Flycast strict
+(`chaine483.json` : `fautes` vide), en 72 minutes. Mêmes résultats que ci-dessous : « Auto-load: 1 quest flags added » à la
+reconnexion ; à deux, seule q9421 reste ; q9073 laisse 0x3E0 et pas 0x73 ; chaîne Ep1 [151, 154, 9180] → [151, 155, 9180,
+9181] → [151, 156, 9180, 9181, 9182]. Modèles de l'image : 75 854 matériaux, 0 mal aligné (`tools/convert/alignement.py`).
+
+Résultats précédents (2026-12-29, Flycast habituel) :
 - **Étape 1, chaîne en ligne** : RÉUSSI. Menus [9421] → [9421, 9422] → [9421…9423] → [9421…9424]. Fins 0x213, 0x215,
   0x217 dans la fiche. Rejouer q421 efface 0x191 à 0x197 (« Clearing quest flag » vu du serveur) ; 0x4B reste.
 - **Étape 2, reconnexion** : RÉUSSI. Fiche changée comme hors ligne (0x217 retiré, 0x219 posé). Au premier salon :

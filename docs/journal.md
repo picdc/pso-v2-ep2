@@ -2556,3 +2556,4 @@ Doc : `docs/dc/629-chaines-en-ligne.md`. Spec : `specs/483-chaines-en-ligne/spec
 - Collisions renumérotées (décision de l'utilisateur) : q073 0x73 → 0x3E0 ; q222 0x87 → 0x3E2, 0xD9 → 0x3E4.
 - Fin ajoutée aux scripts Ep1 du GC (décision de l'utilisateur) : q9180 à q9188 posent la fin de leur case, comme le BB et les
   natives DC (0x1FB … 0x20F). Essai : q9180 puis q9181 ouvrent la suivante.
+- Essai final sur le Flycast strict (master avec la 484) : étapes 1 à 6 réussies, aucune faute ; 0 matériau mal aligné.

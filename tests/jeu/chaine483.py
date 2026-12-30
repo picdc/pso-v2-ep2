@@ -25,6 +25,7 @@ import json
 import pathlib
 import shutil
 import sys
+import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 
@@ -327,6 +328,18 @@ def banc_q073(argv):
     return Q4.main()
 
 
+def fautes_strictes(nom, debut):
+    """{partie: [faute]} des parties de cet essai (Flycast strict, phase 484 : pilote.FAUTE dans flycast.log)."""
+    out = {}
+    for d in sorted((pilote.F / "parties").glob(nom + "-*")):
+        f = d / "flycast.log"
+        if f.exists() and f.stat().st_mtime >= debut:
+            x = [m[0][:400] for m in pilote.FAUTE.finditer(f.read_text(errors="replace"))]
+            if x:
+                out[d.name] = x[:5]
+    return out
+
+
 def main():
     if sys.argv[1:2] == ["--banc-q073"]:
         return banc_q073(sys.argv[2:])
@@ -345,6 +358,7 @@ def main():
     r.setdefault("dossiers", {})
     r["quetes"] = o.quetes
     sortie = o.sortie_dir = (o.sortie or pathlib.Path(".")).resolve()
+    debut = time.time()
     with ThreadPoolExecutor(2) as t:
         for k in o.etapes:
             try:
@@ -358,7 +372,10 @@ def main():
             (sortie / "chaine483.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
             if not r.get(f"etape{k}", {}).get("ok"):
                 break
-    ok = all(r.get(f"etape{k}", {}).get("ok") for k in o.etapes)
+    r["fautes"] = fautes_strictes(o.nom, debut)
+    print("fautes du Flycast strict :", r["fautes"] or "aucune", flush=True)
+    (sortie / "chaine483.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+    ok = all(r.get(f"etape{k}", {}).get("ok") for k in o.etapes) and not r["fautes"]
     print("RÉUSSI" if ok else "RATÉ", "chaîne", o.quetes, "étapes", o.etapes)
     return 0 if ok else 1
 

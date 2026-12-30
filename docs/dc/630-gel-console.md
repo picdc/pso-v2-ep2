@@ -66,7 +66,7 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 | Ep2 : les 23 cartes et arènes | 23 | 23 |
 | Ep1 : étages 1 à 14 | 14 | 14 |
 
-- Les arènes sont chargées, mais les combats de boss n'ont pas été joués.
+- Les arènes sont chargées, mais les combats de boss n'ont pas été joués dans cette tournée (Ep1 : §7).
 - Sur i1, la même tournée avait montré les défauts des portes et des textures.
 - Sur i3 (tous les correctifs, plus la phase 486) : les quatre arènes, Fonds marins 19 à 21, Temple 9, Vaisseau 15 refaits ; 0 faute.
 
@@ -82,8 +82,8 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 | q235 | Fonds marins, étages 10 et 11 | i2 | 222 464 / 223 328 | 0,692 * / 0,574 |
 | q497 | Jungle, Fonds marins bas | i2 | 401 280 / 402 112 | 0,675 * / 0,55 |
 | q435 | Gal Gryphon | i3 | 325 280 / 325 280 | 0,693 / 0,57 à 0,672 |
-| q430 | Gol Dragon | i3 | 1 127 264 / non mesuré | 0,518 / non mesuré |
-| q232 | Côte de nuit, voiles F8F3 | i3 | 485 952 / 485 952 | 0,428 / 0,448 ; ville avec voile 0,724 |
+| q430 | Gol Dragon | i3 | 1 127 264 / 1 127 264 | 0,518 / 0,471 |
+| q232 | Côte de nuit, voiles F8F3 | i3 | 485 952 / 485 952 | 0,428 / 0,448 ; ville avec voile 0,724 / 0,747 |
 
 - \* et q494 : TA pris avec l'ancienne sonde, donc à prendre avec réserve. Elle relisait la liste translucide à travers le cache, avec des
   lignes de l'image d'avant. Corrigé (`purger` dans `sonde_ta/`) : à l'étage 16 de q232, 0,562 est devenu 0,428.
@@ -91,8 +91,35 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 - L'étage 16 est la Côte de nuit dans q232, et Gol Dragon dans q430 : regarder la variante, pas l'étage.
 - Quêtes servies refaites pour i2 et i3 : identiques à l'octet à celles de gdi-93.
 
-## 7. Pas fait
+## 7. Essais complémentaires en strict (2026-12-30)
+
+**Boss de l'épisode 1, sur i3.** Dragon, De Rol Le, Vol Opt et Dark Falz, de l'intro au drapeau de victoire. 0 faute.
+- Seul, hors ligne, Normal et Ultimate (`tests/jeu/boss.py`).
+- Avec 3 PNJ, Hard, sur un serveur local (`$npc` en a besoin) : les trois PNJ sont encore là après chaque boss.
+- Ce ne sont pas des combats aux dégâts réels : le banc baisse les points de vie. Les phases et la mort sont jouées par le jeu.
+
+**VRAM des textures libre, au plus bas** (listes de Kamui, comme `kmiFBgetfreemem` ; 15 relevés par carte, un joueur, sans combat).
+Comparaison avec i1, qui n'a pas les deux textures ajoutées (mesurée en Flycast normal) :
+
+| | i3, Normal | i3, Ultimate | Écart avec i1 |
+|---|---:|---:|---:|
+| Temple, étage 1 | 954 304 | 911 296 | -20 480 |
+| Temple, étage 2 | 935 360 | **892 352** | -20 480 |
+| Vaisseau, étage 3 | 1 206 432 | 1 217 376 | -22 528 |
+| Vaisseau, étage 4 | 1 195 936 | 1 206 880 | -22 528 |
+
+**Serveur newserv « release »** (binaire ea16a7ec3, données servies de la 483), deux consoles. 0 faute, 0 « Ignored error ».
+- Réglages : ceux de `config.example.json`, avec les deux adresses remplies. Sans elles, le DNS du serveur donne 255.255.255.255 aux
+  consoles du réseau local et 0.0.0.0 aux autres. L'image Docker les prend maintenant dans `NEWSERV_LOCAL_ADDRESS` et
+  `NEWSERV_EXTERNAL_ADDRESS` (6d5398796). Écart du banc : console interactive de newserv ouverte.
+- Rang S : noms affichés au client et au serveur ; dépôt, reprise, sauvegarde, retour. Seules lectures près de l'adresse 0 : 8C170E16 et
+  8C170E38, quand le banc appelle F862 hors quête, sans registres. Ce n'est pas un cas du jeu.
+- Chaîne q9421 → q9422, puis reconnexion : « Auto-load: 1 quest flags added ». À deux, une quête que B n'a pas ouverte est cachée.
+  Fait sur l'image de la 483 (`p483/gdi5`), car i3 n'a pas `ext/progress483`.
+- q494 à deux sur i3, étages 6 et 10 : récompense et fin ; tas au plus bas 126 592, 0 refus.
+
+## 8. Pas fait
 
 - L'essai sur la vraie console.
-- Les combats de boss joués jusqu'au bout en strict ; plusieurs consoles à la fois en strict.
+- Les boss de l'épisode 2 joués jusqu'au bout en strict (après la phase 487) ; plus de deux consoles à la fois en strict.
 - Les autres variantes des étages de l'épisode 1.

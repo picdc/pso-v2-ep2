@@ -12,10 +12,14 @@ extern "C" {
 void *TObjNpcMaleBase_create(void *rec);                 // 8C11FBC0
 void TObjNpcMaleBase_load_assets(void);                  // 8C11FB5C
 void TObjNpcMaleBase_release_assets(void);               // 8C11FBA0
+void npc_male_motion_data_bind(void);                    // 8C11FAC4 : animations des PNJ hommes = celles du joueur
+void npc_male_motion_data_unbind(void);                  // 8C11FAD8
 extern void *vtable_TObjNpcMaleBase[];                   // 8C275D38 : 2 mots d'en-tête + 98 slots
 // @sym 8C11FBC0 TObjNpcMaleBase_create
 // @sym 8C11FB5C TObjNpcMaleBase_load_assets
 // @sym 8C11FBA0 TObjNpcMaleBase_release_assets
+// @sym 8C11FAC4 npc_male_motion_data_bind
+// @sym 8C11FAD8 npc_male_motion_data_unbind
 // @sym 8C275D38 vtable_TObjNpcMaleBase
 long ext166_variant(void);
 extern long is_in_quest;                                 // 8C4ED300
@@ -49,12 +53,15 @@ void ext280_npc_enemy_load_assets(void) {
         vt280[i] = vtable_TObjNpcMaleBase[i];
     vt280[2 + 2] = (void *)nothing280;                   // render
     vt280[2 + 3] = (void *)nothing280;                   // render_shadows
+    npc_male_motion_data_bind();                         // phase 484 : la ville le fait à part ; sans lui, animations lues à l'adresse 0
     TObjNpcMaleBase_load_assets();
 }
 
 void ext280_npc_enemy_release_assets(void) {
-    if (on280)
+    if (on280) {
         TObjNpcMaleBase_release_assets();
+        npc_male_motion_data_unbind();
+    }
     on280 = 0;
 }
 

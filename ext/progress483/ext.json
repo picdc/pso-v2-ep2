@@ -1,0 +1,14 @@
+{
+ "name": "progress483",
+ "comment": "Phase 483 (docs/dc/629-chaines-en-ligne.md) : la 155 étendue (option B du doc 628). En ligne, hors défi et hors bataille, chaque drapeau de quête posé par ce client va dans la fiche sauvée (char_file_part2 + 0x44), avec l'équivalent hors ligne des boss ; un effacement de script (gclear, grev, glet) part en 6x75 « efface » (comme le BB) : la fiche et le serveur l'effacent aussi, sauf sous 0x64 (progression du jeu).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": ["progress483.cpp"],
+ "hooks": [
+  {"kind": "word", "at": "8C2F91F0", "expect": "8C1A75E4", "target": "ext483_sub6x75", "comment": "sous-commande 0x75 : sub6x75_handler"},
+  {"kind": "word", "at": "8C16CF2C", "expect": "8C177CB0", "target": "ext483_clear", "comment": "pool de 8C16CF24 qop_14_gclear : quest_flag_clear"},
+  {"kind": "word", "at": "8C16CF5C", "expect": "8C177CB0", "target": "ext483_clear", "comment": "pool de 8C16CF30 qop_15_grev : quest_flag_clear"},
+  {"kind": "word", "at": "8C16CF94", "expect": "8C177CB0", "target": "ext483_clear", "comment": "pool de 8C16CF64 qop_16_glet : quest_flag_clear"}
+ ]
+}

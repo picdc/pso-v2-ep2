@@ -1306,3 +1306,13 @@ Image : `scratch/p485/diag-i3/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] La ville de l'épisode 2 se charge-t-elle jusqu'au bout ?
 - [ ] Le texte de chargement est-il lisible ?
 - [ ] En cas de gel : attendre 5 secondes, puis photo de l'écran.
+
+## Chaînes du Gouvernement en ligne (phase 483, doc 629)
+
+- [x] Agent, Flycast, compte normal : 5-1 à 5-3 s'ouvrent l'une après l'autre ; fins dans la fiche ; reconnexion en OU ; hors ligne ;
+  à deux, quête cachée si l'invité ne l'a pas ouverte ; q9073 ne marque plus q608 (`tests/jeu/chaine483.py`).
+- [ ] **Console, en ligne puis hors ligne** : finir 5-1 en ligne, sauver, jouer hors ligne au Labo (5-2 doit être ouverte), se
+  reconnecter : 5-2 et ce qui a été fait hors ligne restent ouverts en ligne.
+- [ ] **Console** : jouer q9073 en ligne, puis le guichet hors ligne : q608 n’y est pas marquée faite.
+- [x] Agent, Flycast : chaîne Ep1 du GC, q9180 puis q9181 ouvrent la case suivante (étape 6).
+- [ ] **Console** : en ligne, après 1-3, finir q9180 (2-1 du GC) : q9181 et la native 2-2 s’ouvrent.

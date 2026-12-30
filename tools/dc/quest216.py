@@ -1002,10 +1002,24 @@ def human_waits(ins, labels):
     return waits, counts
 
 
+# Phase 483 (doc 629) : drapeaux renumérotés, décision de l'utilisateur. Les drapeaux posés en ligne vont aussi sur la VMU (ext/progress483) :
+# q073 (clé 73) et q222 (clé 477) du GC posent des drapeaux de quêtes hors ligne du DC (0x73 : q608 faite ; 0x87 : q618 faite ; 0xD9 :
+# posé par q613). Pose, effacement et lecture (0x13 à 0x17) vont vers des numéros libres partout (tools/dc/drapeaux483.py).
+FLAG_REMAP = {73: {0x73: 0x3E0}, 477: {0x87: 0x3E2, 0xD9: 0x3E4}}
+FLAG_OPS = (0x13, 0x14, 0x15, 0x16, 0x17)
+
+
+def remap_flags(key, ins):
+    m = FLAG_REMAP.get(key)
+    if not m:
+        return ins
+    return [(a, op, [m.get(x[0], x[0]), *x[1:]] if op in FLAG_OPS else x) for a, op, x in ins]
+
+
 def translate(q, dc_formats, end_flag=None):
     """Translation (code DC, étiquettes inchangées en numéro). dc_formats : zone144.op_formats(image)."""
     add_labels(q)
-    ins = decode(q)
+    ins = remap_flags(q.key, decode(q))
     if q.key in RETOUCHES:
         ins = RETOUCHES[q.key](ins)
     void = void_targets(q, ins)

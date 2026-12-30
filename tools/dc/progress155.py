@@ -102,9 +102,9 @@ selftest_buf:\t.zero\t1024
 """
 
 
-def selftest(work):
+def selftest(work, ext_dir=None, names=("progress155.cpp", "selftest.cpp")):
     """progress155.cpp + selftest.cpp under qemu-sh4: ([(case, ok)], stubs) ; None without qemu-sh4 ;
-    a string on error."""
+    a string on error. ext_dir, names : another extension and its two files (phase 483, tools/dc/progress483.py)."""
     qemu = shutil.which("qemu-sh4")
     if not qemu:
         return None
@@ -114,12 +114,13 @@ def selftest(work):
     d.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("EXT_TMP", str(d))
     objs, glob, undef = [], set(), set()
-    for i, name in enumerate(("progress155.cpp", "selftest.cpp")):
+    src_dir = pathlib.Path(ext_dir) if ext_dir else EXT
+    for i, name in enumerate(names):
         tmp = d / f"src{i}"
         if tmp.exists():
             shutil.rmtree(tmp)
         tmp.mkdir()
-        mwc.compile_source(EXT / name, [], str(tmp))
+        mwc.compile_source(src_dir / name, [], str(tmp))
         t, g, u = ext.object_to_asm((tmp / "out.o").read_bytes(), f"t{i}")
         (d / f"s{i}.s").write_text(t)
         ext.run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(d / f"s{i}.o"), str(d / f"s{i}.s")])

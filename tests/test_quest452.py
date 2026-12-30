@@ -111,8 +111,9 @@ class Meta(unittest.TestCase):
             m = k()
             self.assertEqual(m.meta(421, d), {"ClientCustomizationOnly": True, "Joinable": True})
             self.assertEqual(len(m.JOINABLE), 14)
-            for n in (201, 424, 437):
-                self.assertEqual(m.meta(n, d), {"ClientCustomizationOnly": True, "Joinable": False})
+            for n in (201, 424, 437):                     # phase 483 : q424 et q437 ouvertes en chaîne (m.CHAIN_483)
+                want = {"ClientCustomizationOnly": True, "Joinable": False}
+                self.assertEqual(m.meta(n, d), {**want, **({"AvailableIf": m.CHAIN_483[n]} if n in m.CHAIN_483 else {})})
             self.assertEqual(m.meta(222, d), {"ClientCustomizationOnly": True, "Joinable": False,
                                               "AvailableIf": "V_NumPlayers == 1"})
             self.assertEqual(m.meta(494, d), {"ClientCustomizationOnly": True, "Joinable": False})

@@ -89,6 +89,18 @@ META = {"ClientCustomizationOnly": True, "Joinable": False}
 # refuse le 6x69 de B et le déconnecte ; q295 dit « un joueur seulement » et sort (qexit) dès l'étage 0 à deux ou plus.
 SOLO = {82, 295}
 JOINABLE = {421, 422, 423, 425, 426, 428, 430, 431, 432, 433, 434, 435, 436, 438}
+# Phase 483 (doc 629) : chaînes du Gouvernement ouvertes peu à peu en ligne, comme notre guichet hors ligne du Labo (zone217 à
+# zone219 : 5-1 toujours, puis chacune après la fin de la précédente) et comme newserv pour le BB (government-ep1, government-ep2 :
+# mêmes quêtes, mêmes drapeaux de fin). Le disque GC n'a pas de guichet hors ligne du Gouvernement (seules quest01 à quest25) ;
+# newserv n'a pas de condition par drapeau pour le GC. Ep2 : q421 + k demande 0x213 + 2(k - 1), que nos scripts posent à la
+# réussite (q421 : quest216.END_FIXES). Ep1 du GC : la condition de sa case dans la chaîne du BB (2-1 après 1-3 : F_01F9 ...),
+# avec le « !V_V1Present » du GC. Leurs scripts GC ne posent aucune fin (relevé, doc 629 §1) : END_483 la pose à la réussite
+# (décision de l'utilisateur), le drapeau de la même case au BB (q404 à q414) et chez les natives DC (q154 à q164). Les cases
+# absentes du GC (1-1 à 1-3, 2-4, 3-3, 4-5) restent celles des natives DC, qui posent les mêmes drapeaux.
+CHAIN_483 = {**{421 + k: f"F_{0x213 + 2 * (k - 1):04X}" for k in range(1, 18)},
+             180: "F_01F9", 181: "F_01FB", 182: "F_01FD", 183: "F_0201", 184: "F_0203", 185: "F_0207", 186: "F_0209",
+             187: "F_020B", 188: "F_020D"}
+END_483 = {180: 0x1FB, 181: 0x1FD, 182: 0x1FF, 183: 0x203, 184: 0x205, 185: 0x209, 186: 0x20B, 187: 0x20D, 188: 0x20F}
 NEWSERV_LANGS = "jegfs"                                   # lettre newserv de l'octet de langue 0..4 (zone144.LANGS = « JEGFS »)
 DAT_DIRS = ("/PSO/EP2/", "/PSO/")
 
@@ -257,6 +269,8 @@ def meta(n, quests, bin_=None, fmts=None):
         out["Joinable"] = gc.get("Joinable") is True and n in JOINABLE
         if "AvailableIf" in gc:
             out["AvailableIf"] = gc["AvailableIf"]
+    if n in CHAIN_483:
+        out["AvailableIf"] = f"({out['AvailableIf']}) && {CHAIN_483[n]}" if "AvailableIf" in out else CHAIN_483[n]
     if n in SOLO:
         out["AvailableIf"] = f"({out['AvailableIf']}) && V_NumPlayers == 1" if "AvailableIf" in out else "V_NumPlayers == 1"
     return out
@@ -399,7 +413,7 @@ def from_gc(n, quests, rom, fmts):
         if not f.is_file():
             continue
         q = quest216.gc_quest(f.read_bytes(), f"q{n:03}")
-        t = quest216.translate(q, fmts)
+        t = quest216.translate(q, fmts, END_483.get(n))
         quest216.check(bytes(t.code), t.labels, fmts, t.data)
         out[f"{base}-dc-{lang}.bind"] = quest216.dc_bin(bytes(t.code), t.labels, NEWSERV_LANGS.index(lang), q)
         des = designated(bytes(t.code) + bytes(-len(t.code) % 4), t.labels, fmts, t.data)

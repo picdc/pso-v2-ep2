@@ -25,7 +25,8 @@ Branches jamais fusionnées ; images dans `scratch/p485/`, hors dépôt.
 | diag-corrige | `phase485-diag-corrige` | phase 484, 617c9d6 | remplacée |
 | diag-i2 | `phase485-diag-i2` | 3cdd41c | remplacée : i2 avait encore des fautes |
 | diag-i3 | `phase485-diag-i3` | c240a9a | remplacée : plante au premier butin en jeu libre de l'épisode 2 (doc 633) |
-| **diag-i4** | `phase485-diag-i4` | master 4998b0c, phase 487 | **celle à essayer** |
+| diag-i4 | `phase485-diag-i4` | master 4998b0c, phase 487 | remplacée : expérience fausse à la victoire sur Olga Flow (doc 634) |
+| **diag-i5** | `phase485-diag-i5` | master 6c3a774, phase 488 | **celle à essayer** |
 
 `scratch/p485/diag/` est périmée : les lignes de pile y étaient vides.
 
@@ -38,6 +39,8 @@ Branches jamais fusionnées ; images dans `scratch/p485/`, hors dépôt.
   Gryphon, de Barba Ray, du Gol Dragon et d'Olga Flow. Combats non joués.
 - diag-i4 : 75 854 matériaux, 0 mal aligné. En strict, sans faute : mêmes villes et arènes que diag-i3, plus des monstres tués et des caisses
   cassées aux étages 1, 3 et 6 de l'épisode 2. Exception provoquée affichée comme prévu.
+- diag-i5 : 75 854 matériaux, 0 mal aligné. Mêmes essais en strict que diag-i4, sans faute. Exception provoquée affichée comme prévu.
+  Le combat d'Olga Flow n'est pas rejoué sur cette image : il l'est sur l'image de jeu (doc 634).
 
 ## 5. Limites
 

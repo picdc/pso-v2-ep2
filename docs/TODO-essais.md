@@ -1299,3 +1299,10 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 - [ ] **Console, en ligne puis hors ligne** : finir une quête en ligne, jouer hors ligne, se reconnecter ; vérifier que la progression
   hors ligne n'est pas effacée par le chargement automatique du serveur (doc 628 §4, risque 1).
 
+
+## Image de diagnostic, sur la vraie console (phase 485)
+
+Image : `scratch/p485/diag-i3/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, dans le même dossier.
+- [ ] La ville de l'épisode 2 se charge-t-elle jusqu'au bout ?
+- [ ] Le texte de chargement est-il lisible ?
+- [ ] En cas de gel : attendre 5 secondes, puis photo de l'écran.

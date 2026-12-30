@@ -2544,3 +2544,9 @@ Doc : `docs/dc/630-gel-console.md`. Outil : `tests/jeu/flycast_strict/`.
 - Le Flycast strict (caches et alignement du SH-4) devient le défaut des bancs ; `PSO_FLYCAST=normal` pour l'ancien.
 - Trois autres défauts trouvés par lui et corrigés : portes des Fonds marins, textures de l'anneau de soin et du piège, animations des PNJ de quête hors de la ville.
 - Tournée stricte : 74 passages, 0 faute. Reste l'essai sur la vraie console.
+
+## Phase 485 — Image de diagnostic pour la console (2026-12-30)
+
+Doc : `docs/dc/631a-image-diagnostic.md`. Branches `phase485-diag*`, jamais fusionnées.
+- Le jeu affiche les fichiers ouverts, l'adresse du programme et les exceptions. Image à essayer : `scratch/p485/diag-i3`.
+- Vérifiée en Flycast strict ; pas encore sur une vraie console.

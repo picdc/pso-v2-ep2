@@ -15,7 +15,8 @@ aligné, comme la console. **Tous les bancs qui passent par `tests/jeu/pilote.py
 | `PSO_SALE=7` | mémoire quelconque à l'allumage (1 RAM, 2 VRAM, 4 son) |
 
 Les fautes sont dans `flycast.log` de la partie, lignes `P484` ; `Partie.fautes()` les rend, et la fermeture affiche les premières.
-`LIT-HORS` et `ECRIT-HORS` (accès hors de la RAM) ne comptent pas comme fautes : le jeu d'origine en fait. À lire à la main.
+Un accès près de l'adresse 0 (`LIT-HORS`, `a=0000…`) compte comme une faute : c'est un pointeur nul, et la console y lit sa ROM, pas des
+zéros. Les autres accès hors de la RAM (ROM, modem) ne comptent pas : le jeu d'origine en fait.
 
 ## Ce qu'il faut savoir
 

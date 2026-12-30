@@ -29,7 +29,7 @@ BASES = {1: BASE, 2: F / "base-essai2", 3: F / "base-essai3", 4: F / "base-essai
 STRICT = os.environ.get("PSO_FLYCAST", "strict") != "normal"
 FLYCAST_STRICT = pathlib.Path(os.environ.get("PSO_FLYCAST_STRICT", F.parents[1] / "flycast-strict/flycast"))
 LENT = 8 if STRICT else 1                            # l'interpréteur strict est plus lent : délais en temps réel multipliés
-FAUTE = re.compile(r"^P484 (EXCEPTION|\w+-NON-ALIGNE|DENORMAL|FPU-ENABLE) .*|.*Flycast has stopped.*", re.M)
+FAUTE = re.compile(r"^P484 (EXCEPTION|\w+-NON-ALIGNE|DENORMAL|FPU-ENABLE) .*|^P484 \w+-HORS pc=(?!8C3958E8)\w+ pr=\w+ a=0000.*|.*Flycast has stopped.*", re.M)
 IP = "10.77.0.1"                                     # adresse du serveur, sur la boucle locale de l'espace isolé
 CFG = """[audio]
 backend = null
@@ -248,7 +248,8 @@ class Partie:
         self.fermer()
 
     def fautes(self):
-        """Ce que le Flycast strict a noté et qu'une console refuserait : accès non alignés, exceptions, flottants dénormalisés."""
+        """Ce que le Flycast strict a noté et qu'une console refuserait : accès non alignés, exceptions, flottants dénormalisés, et les accès près
+        de l'adresse 0 (pointeur nul ; la console y lit sa ROM), sauf njMemCopy 8C3958E8, d'origine."""
         f = self.d / "flycast.log"
         return [m[0][:400] for m in FAUTE.finditer(f.read_text(errors="replace"))] if f.exists() else []
 

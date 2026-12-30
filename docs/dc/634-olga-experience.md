@@ -44,9 +44,14 @@ le test lent de la phase 483).
 | seul, Ultimate (image d'avant la correction de la marque) | vaincu, +36 000, butin pris ; seule faute : la marque |
 | à deux, Ultimate, attaque 4 000 | vaincu, +36 000 pour chacun, même butin, 0 faute ; une action brève non vue par B |
 | à deux, Ultimate, attaque 1 300, Flycast ordinaire | réussi ; +36 000 pour le tueur, +28 800 (80 %) pour l'autre |
+| à deux, Ultimate, attaque 1 300 | réussi, +36 000 et +28 800, 0 faute ; pas de butin, voir plus bas |
 
 - À deux avec l'attaque de 4 000, le banc juge « RATÉ » : B n'a pas vu une action de 89 images (0x107), et la première position diffère de 100.
   Points de vie, victoire, expérience et butin sont les mêmes. Avec l'attaque habituelle, le même banc réussit.
+- **Pas de butin dans un essai : c'est le banc.** Le chef n'a jamais envoyé la demande (6x60). `enemy_request_item_drop` cherche un sol sous
+  la position du butin (`csnVecterUnder`, 8C011290) et renonce s'il n'y en a pas ; c'est la règle d'origine, pour tous les ennemis. Ici le
+  butin tombe aux pieds du chef, et le banc l'avait posé à 424 du centre de l'arène. Le sol s'arrête entre 380 et 420, selon la direction.
+  En marchant vers le bord, un joueur s'est arrêté à 399, avec du sol sous lui (deux directions essayées jusqu'au bord).
 - Mémoire à deux en Ultimate : creux du tas 249 984 octets, plus grand bloc 222 688, aucun refus.
 
 ## 4. Autres boss de l'épisode 2 (complément de la doc 630)
@@ -64,3 +69,22 @@ Flycast strict, combat jusqu'à la victoire, butin tiré par la console. Aucune 
 - **Un joueur coupé du réseau** : pendant un essai, une console trop ralentie par la machine n'a plus répondu, et le serveur l'a coupée après
   une minute. Chez l'autre, le boss visait encore ce joueur : `TObjEneDD_ST_check_target_or_retarget` (8C05C438, fonction d'origine) a lu un
   objet sans doute déjà libéré (8C033480), puis le combat a continué. Vu une fois, pas revu ensuite. Rien n'est changé.
+
+## 5. Boss à quatre sur i5
+
+Flycast strict, un cœur par console, C et D arrivent pendant le combat, puis A (le chef) est éteint.
+
+| Boss | Résultat | Creux du tas | Plus grand bloc | Refus | Fautes strictes |
+|---|---|---|---|---|---|
+| Gol Dragon | réussi, 9 tours | 1 082 560 | 745 184 | 0 | 0 |
+| Barba Ray, 1er essai | arrêté : le serveur a coupé C | — | — | — | 0 jusqu'à l'arrêt |
+| Barba Ray, 2e essai | vaincu, 25 tours ; le banc dit « RATÉ », à tort | 1 134 464 | 1 133 408 | 0 | 0 |
+| Olga Flow | **plantage** de C et D à la mort de la forme 1 (phase 489, doc 635) | 517 312 | 517 056 | 0 | 2 |
+
+- **Barba Ray, 1er essai** : C n'a plus rien envoyé à partir de 13:40:11, et le serveur l'a coupée une minute plus tard (délai
+  `ClientIdleTimeout` de 60 s). Son jeu tournait encore. La cause n'est pas trouvée.
+- **Barba Ray, 2e essai**, avec ce délai porté à une heure (serveur d'essai seulement) : aucune console n'est restée muette plus de 53 s
+  avant la victoire. Le silence du premier essai ne s'est donc pas reproduit, et n'est pas expliqué.
+- **Le « RATÉ » du 2e essai** : le banc note les actions du boss par tranches de 300 images et ne regarde rien entre deux tranches. Il a manqué
+  chez B deux actions de 25 à 50 images (rang 3, action 0x10 ; rang 32, action 0x3F). Les paquets 6x19 montrent que B, qui menait, les a
+  bien jouées et envoyées. Tout le reste de la suite est commun : 78 actions pour B et C, 44 pour B et D.

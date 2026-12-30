@@ -2582,3 +2582,8 @@ Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.m
 
 - q211, q235, q494 et q497, 1 joueur + 3 PNJ, avec la sonde corrigée, en strict puis en normal : 0 faute, 0 refus.
 - Tas au plus bas : 124 096 (q494). TA au plus : 0,734 (q211, étage 7, en strict). Détail : doc 630 §6.
+
+## Phase 488 (complément) — Olga Flow à deux et boss à quatre sur i5 (2026-12-30)
+
+- Olga à deux, Gol Dragon et Barba Ray à quatre : vaincus, 0 faute stricte, 0 refus. Détail et réserves : doc 634 §3 et §5.
+- Olga à quatre : plantage de deux consoles à la mort de la forme 1. Suite : phase 489, doc 635.

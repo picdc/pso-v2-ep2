@@ -36,6 +36,16 @@ Jeux de fichiers partiels, sans `--slow` : 0 échec et 0 erreur dans les cinq ca
 
 Avec tous les fichiers, chemins par défaut du § 4, `--slow` : **1 519 tests, 0 échec, 0 erreur, 0 sauté**. Ce sont les 1 515 d'avant et les 4 de `test_prives.py`.
 
+### Sans les sources recompilées du jeu (30 décembre)
+
+Le dépôt public de decomp ne contient pas `tests/mwshc/`. Or `tools/dc/extension.py` recompile des fonctions du jeu à partir de ces sources,
+au moins `system_init` : aucune extension ne se construit sans elles. Elles comptent maintenant parmi les éléments à fournir.
+
+| Dépôts publics, `--slow` | Tests | Erreurs et échecs | Sautés |
+|---|---:|---:|---:|
+| Seuls | 1 522 | 0 | 1 088 |
+| Avec tous les autres fichiers, sauf les deux bancs de jeu en ligne (`test_jeu_*`), pas essayés | 1 543 | 0 | 588 |
+
 ## 3. Fichiers à fournir
 
 La liste d'ep2 est dans son README ; celles de decomp et de solo, dans les leurs. Dans `decomp/tools/external/`, ep2 se sert de :

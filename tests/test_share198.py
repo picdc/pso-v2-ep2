@@ -99,9 +99,9 @@ class Partage(unittest.TestCase):
         self.assertEqual(a[:2], b[:2])
 
     def test_g2_tampon_aux_modeles_propres(self):
-        """Fonds marins haut : n.rel 557 728 (571 072 avant les bandes recousues de la 354 ; étude 340 : 1 254 848 sans partage), compilation sous le tampon."""
+        """Fonds marins haut : n.rel 558 144 (557 728 avant l'alignement de la 484, 571 072 avant les bandes recousues de la 354 ; étude 340 : 1 254 848 sans partage), compilation sous le tampon."""
         n, d, r = converted("map_seabed01_00", True)
-        self.assertEqual(len(n), 557_728)
+        self.assertEqual(len(n), 558_144)
         self.assertLessEqual(r["direct_compile_estimate"], 0xE0000)
         self.assertEqual(scene(share.share_models(converted("map_seabed01_00", False)[0]))[0], scene(n)[0])
 

@@ -24,7 +24,8 @@ Branches jamais fusionnées ; images dans `scratch/p485/`, hors dépôt.
 | diag2 | `phase485-diag` | 9eb4899 | avec le défaut de la phase 484 |
 | diag-corrige | `phase485-diag-corrige` | phase 484, 617c9d6 | remplacée |
 | diag-i2 | `phase485-diag-i2` | 3cdd41c | remplacée : i2 avait encore des fautes |
-| **diag-i3** | `phase485-diag-i3` | c240a9a | **celle à essayer** |
+| diag-i3 | `phase485-diag-i3` | c240a9a | remplacée : plante au premier butin en jeu libre de l'épisode 2 (doc 633) |
+| **diag-i4** | `phase485-diag-i4` | master 4998b0c, phase 487 | **celle à essayer** |
 
 `scratch/p485/diag/` est périmée : les lignes de pile y étaient vides.
 
@@ -35,10 +36,14 @@ Branches jamais fusionnées ; images dans `scratch/p485/`, hors dépôt.
 - Instruction illégale et boucle sans fin provoquées : affichées comme prévu (boucle essayée sur diag2 seulement).
 - diag-i3 : 75 854 matériaux, 0 mal aligné. En strict, sans exception : villes des deux épisodes, Fonds marins haut, arènes du Gal
   Gryphon, de Barba Ray, du Gol Dragon et d'Olga Flow. Combats non joués.
+- diag-i4 : 75 854 matériaux, 0 mal aligné. En strict, sans faute : mêmes villes et arènes que diag-i3, plus des monstres tués et des caisses
+  cassées aux étages 1, 3 et 6 de l'épisode 2. Exception provoquée affichée comme prévu.
 
 ## 5. Limites
 
 - Rien n'a encore été vu sur une vraie console : ni le texte, ni la couleur du bord.
 - Le coût en temps du texte n'est pas mesuré : ne pas juger la fluidité sur cette image.
-- Des noms de fichiers débordent à droite pendant certains chargements (Olga Flow). Le début du nom reste juste.
+- Jusqu'à diag-i3, la fin d'un ancien texte plus long restait à droite des noms de fichiers. Corrigé dans diag-i4.
+- Dans un banc accéléré, Flycast peut garder l'écran de chargement sur les photos. À vitesse normale, ou avec `rend.EmulateFramebuffer`, le jeu
+  s'affiche bien.
 - Si l'interruption vidéo ne tourne plus, rien ne s'affiche.

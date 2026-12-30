@@ -2588,6 +2588,13 @@ Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.m
 
 - Base 6c3a774 (phase 488) ; remplace diag-i4. 0 matériau mal aligné ; villes, arènes et butin en strict sans faute (doc 631a).
 
+## Phase 484 (complément) — Tournée complète sur i5, avec combats (2026-12-30)
+
+Doc : `docs/dc/630-gel-console.md` §8. Banc : `tests/jeu/tournee.py`.
+- Ep1 dans les quatre difficultés, Ep2 en Normal et Ultimate, seul et avec 3 PNJ, monstres tués et caisses cassées, en strict.
+- 236 passages : 0 faute, 0 refus. Tas au plus bas : 136 064, bloc 122 592 (Ep2 étage 11, carte 21, hors ligne).
+- Pas vus : la carte 1 de l'épisode 2 avec les PNJ, les combats de boss dans cette tournée. Reste la vraie console.
+
 ## Phase 488 (complément) — Olga Flow à deux et boss à quatre sur i5 (2026-12-30)
 
 - Olga à deux, Gol Dragon et Barba Ray à quatre : vaincus, 0 faute stricte, 0 refus. Détail et réserves : doc 634 §3 et §5.

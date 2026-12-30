@@ -136,8 +136,49 @@ Comparaison avec i1, qui n'a pas les deux textures ajoutées (mesurée en Flycas
   Fait sur l'image de la 483 (`p483/gdi5`), car i3 n'a pas `ext/progress483`.
 - q494 à deux sur i3, étages 6 et 10 : récompense et fin ; tas au plus bas 126 592, 0 refus.
 
-## 8. Pas fait
+## 8. Tournée complète sur i5, avec combats (2026-12-30)
+
+Image de jeu `scratch/p488/i5`. Banc : `tests/jeu/tournee.py`, Flycast strict. À chaque étage hors arènes : 12 points de la carte ou plus,
+une dizaine de monstres tués, 8 caisses frappées, un objet ramassé si le sac a de la place. Les arènes sont chargées, sans combat.
+
+**236 passages : 0 faute, 0 refus de mémoire, 0 erreur du serveur, 0 panne.**
+
+| | Seul, hors ligne | 1 joueur + 3 PNJ, serveur local |
+|---|---|---|
+| Ep1 Normal | étages 1 à 14, variante 0 | étages 1 à 14, variante 1 |
+| Ep1 Hard | étages 1 à 14, variante 1 | étages 1 à 14, variante 2 |
+| Ep1 Very Hard | étages 1 à 14, variante 2 | étages 1 à 14, variante 0 |
+| Ep1 Ultimate | étages 1 à 14, variante 0 ; étages 3 à 10, variante 2 | étages 1 à 14, variante 1 |
+| Ep2 Normal et Ultimate | les 23 cartes et arènes | tous les étages sauf le 17 ; cartes tirées par le serveur |
+
+La variante vaut pour les étages 3 à 10 ; les autres étages sont en variante 0.
+
+Mémoire au plus bas (limites : tas 65 536, plus grand bloc 32 768). Le creux vient presque toujours du chargement :
+
+| Étage | Tas | Plus grand bloc |
+|---|---:|---:|
+| Ep2 étage 11, carte 21, hors ligne | **136 064** | **122 592** |
+| Ep2 étage 11, carte 21, 3 PNJ | 152 032 | 152 032 |
+| Ep2 étage 11, carte 22, hors ligne | 218 784 | 205 312 |
+| Ep2 étage 10, carte 19, hors ligne | 252 992 | 239 488 |
+| Ep1 étage 5, variante 0, hors ligne | 274 496 | 265 856 |
+
+- Tournée principale : 196 passages, 1 659 monstres tués, 5 au moins par étage hors arènes.
+- **Caisses.** Le premier compteur du banc était faux : 314 cassées sur 1 165 frappées, et aucune sur 22 passages. Il attendait que l'objet
+  disparaisse. Une caisse cassée prend d'abord la marque 0x20 à +4 et peut rester un moment en mémoire. Le banc frappait aussi d'un seul
+  côté, et un joueur paralysé (Ruines) ne peut pas attaquer. Corrigé.
+- Les 22 passages sont refaits, pour les caisses seulement : 8 sur 8 pour 21 d'entre eux, 7 sur 8 pour l'étage 9 (Ep1 Hard, variante 1).
+  Avec les PNJ en Ep2, la carte est retirée au sort : l'étage est refait, pas toujours la même carte.
+- 16 passages de plus en Ep2 avec 3 PNJ, pour les cartes pas encore sorties : 9, 12 et 16 sont venues. La carte 1 n'est jamais sortie.
+- Photos : une par étage, utiles pour les arènes. Ailleurs, la caméra est souvent dans un mur, car le banc pose le joueur : elles ne prouvent rien
+  sur l'affichage.
+- Les points de vie des joueurs sont remplis à chaque image et les chances de butin forcées : ce n'est pas une mesure d'équilibrage.
+
+## 9. Pas fait
 
 - L'essai sur la vraie console.
-- Les boss de l'épisode 2 joués jusqu'au bout en strict (après la phase 487) ; plus de deux consoles à la fois en strict.
-- Les autres variantes des étages de l'épisode 1.
+- Aucun combat de boss dans cette tournée. Ceux de l'épisode 2 en strict : docs 634 et 635.
+- La tournée sur i6 (i5 plus la phase 489, qui ne change que la scène de mort d'Olga Flow).
+- Avec 3 PNJ : la carte 1 de l'épisode 2 (étage 8) et l'étage 17. Les deux sont passés hors ligne.
+- Épisode 1 : toutes les variantes dans toutes les difficultés, et les autres placements de monstres (deuxième chiffre de la variante).
+- Le TA et la VRAM pendant cette tournée.

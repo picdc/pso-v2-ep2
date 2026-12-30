@@ -1472,6 +1472,11 @@ void ext193b_rewards(void *v, short *a, short *b, short out[4]) {
             out[i] = (short)o->hitters[i];
 }
 
+// Le contrôleur porte les mêmes fiches que la forme (GC 802AC180, entrée 0x2C) : l'expérience de la victoire y est lue.
+void ext193b_stats(void *e) {
+    TObjEnemy_init_battle_params(e, ext193b_bp.stats[BP_OLGA], ext193b_bp.attack[BP_OLGA], ext193b_bp.resist[BP_OLGA]);
+}
+
 static void *olga_dtor(Olga2 *o, short del) {      // GC 802BD7A8
     if (o) {
         o->e.o.vt = ext193b_vt;

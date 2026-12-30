@@ -370,7 +370,8 @@ long selftest_main(unsigned long *buf) {
     for (i = 0; i < 10; i++)
         step(d);
     state = 2;
-    check(6, step(d) == 1);
+    n = draws_obj[3];
+    check(6, step(d) == 1 && draws_obj[3] == n);     // rien n'est dessiné : les modèles peuvent être libérés (phase 489)
     destroy(d);
 
     // 7 : Demo11 : origine (0, 0, 70), motion 0 ; 257 images ; pas de mags
@@ -576,7 +577,9 @@ long selftest_main(unsigned long *buf) {
     d = made();
     ext193c_demo11(&plot, 0);
     step(d);
-    check(28, draws_obj[6] == 1 && near_eq(last_frame[6], 0.7f));
+    n = draws_obj[6] == 1 && near_eq(last_frame[6], 0.7f);
+    state = 4;                                      // l'état change au milieu : elle finit sans rien dessiner
+    check(28, n && step(d) == 1 && draws_obj[6] == 1);
     destroy(d);
 
     // 29 : tout bloc pris est rendu (hors particules, détruites par le jeu)

@@ -2587,3 +2587,15 @@ Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.m
 ## Phase 485 (complément) — Image de diagnostic diag-i5 (2026-12-30)
 
 - Base 6c3a774 (phase 488) ; remplace diag-i4. 0 matériau mal aligné ; villes, arènes et butin en strict sans faute (doc 631a).
+
+## Phase 488 (complément) — Olga Flow à deux et boss à quatre sur i5 (2026-12-30)
+
+- Olga à deux, Gol Dragon et Barba Ray à quatre : vaincus, 0 faute stricte, 0 refus. Détail et réserves : doc 634 §3 et §5.
+- Olga à quatre : plantage de deux consoles à la mort de la forme 1. Suite : phase 489, doc 635.
+
+## Phase 489 — Olga Flow : plantage en ligne à la mort de la première forme (2026-12-30)
+
+Doc : `docs/dc/635-olga-scene-reseau.md`. Spec : `specs/489-olga-scene-reseau/spec.md`.
+- Une console en retard sur le chef dessinait la scène de mort avec des modèles déjà libérés. Défaut du portage, en ligne seulement.
+- Reproduit sur une console, corrigé, et vérifié à quatre en strict sur i6. Suite complète verte.
+- Ouvert : en strict, une console peut rester muette plus d'une minute ; la liaison bloque, pas le jeu.

@@ -287,7 +287,7 @@ static void to_room2(void) {                       // GC 802ABCCC : cercle de 35
 // ---- formes ----------------------------------------------------------------------------------------------------------
 static void form_kill(void **f) {
     if (*f)
-        ((OlgaObj *)*f)->flags |= 1;
+        ((OlgaObj *)*f)->flags |= 0x11;             // à détruire, et caché dès cette image : ses modèles partent peut-être
     *f = 0;
 }
 static void form_spawn(OlgaPlot *p, long second) {   // GC 802AB470 et 802AB3F8

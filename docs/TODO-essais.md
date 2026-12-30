@@ -1302,7 +1302,7 @@ Vu dans Flycast : les huit matériaux neufs, quête 20 en anglais. Une seule arm
 
 ## Image de diagnostic, sur la vraie console (phase 485)
 
-Image : `scratch/p485/diag-i4/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, dans le même dossier.
+Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, dans le même dossier.
 - [ ] La ville de l'épisode 2 se charge-t-elle jusqu'au bout ?
 - [ ] Le texte de chargement est-il lisible ?
 - [ ] En cas de gel : attendre 5 secondes, puis photo de l'écran.

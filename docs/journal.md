@@ -2547,7 +2547,7 @@ Doc : `docs/dc/630-gel-console.md`. Outil : `tests/jeu/flycast_strict/`.
 ## Phase 485 — Image de diagnostic pour la console (2026-12-30)
 
 Doc : `docs/dc/631a-image-diagnostic.md`. Branches `phase485-diag*`, jamais fusionnées.
-- Le jeu affiche les fichiers ouverts, l'adresse du programme et les exceptions. Image à essayer : `scratch/p485/diag-i4`.
+- Le jeu affiche les fichiers ouverts, l'adresse du programme et les exceptions. Image à essayer : `scratch/p485/diag-i5`.
 - Vérifiée en Flycast strict ; pas encore sur une vraie console.
 
 ## Phase 483 — Chaînes du Gouvernement en ligne, drapeaux sur le serveur et sur la VMU (2026-12-29)
@@ -2578,10 +2578,15 @@ Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.m
   0x2C, comme au GC : 2 700 en Normal, 36 000 en Ultimate, relevés en jeu.
 - La marque de la démo 20 était remplacée par un laser sans texture : elle est maintenant dans le fichier de la forme 2.
 - Le serveur ne change pas. Pas encore sur la vraie console.
+
 ## Phase 484 (complément) — TA de quatre quêtes refaits sur i4 (2026-12-30)
 
 - q211, q235, q494 et q497, 1 joueur + 3 PNJ, avec la sonde corrigée, en strict puis en normal : 0 faute, 0 refus.
 - Tas au plus bas : 124 096 (q494). TA au plus : 0,734 (q211, étage 7, en strict). Détail : doc 630 §6.
+
+## Phase 485 (complément) — Image de diagnostic diag-i5 (2026-12-30)
+
+- Base 6c3a774 (phase 488) ; remplace diag-i4. 0 matériau mal aligné ; villes, arènes et butin en strict sans faute (doc 631a).
 
 ## Phase 488 (complément) — Olga Flow à deux et boss à quatre sur i5 (2026-12-30)
 

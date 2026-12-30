@@ -16,6 +16,7 @@ TEX = {"zone336_haut.pvm": ("gsl_seabed01.gsl", "fs_obj_doorx4_atui.GVM", "fs_ob
 THIN = {0: 0, 1: 1, 2: 4, 3: 5}          # rang dans la liste fine -> rang dans la liste écrite
 LAMP, LIT, CARD, TEXTURES = 0, 6, 7, 9   # TEX_LAMP et TEX_LIT de doors336.cpp ; 7 et 8 : images des deux portes vues de loin
 CARD_SIZE, CARD_FINE = 64, 4             # côté de l'image, points calculés par côté de pixel
+LEAF = 0x17                              # feuille : sans déplacement (7), sans fils (0x10 ; sinon Ninja lit un objet à l'adresse 0)
 CARD_BACK = 0.5                          # recul de l'image derrière les lampes
 SE_GC, SE_SET, SE_DC = 0x4004A80C, 16, 0x28      # SE_DOOR de doors336.cpp, banque 4 (après les sons du Deldepth)
 
@@ -215,7 +216,7 @@ def card(x, hull, number, sign):
 def sides(x, hull, number):
     """Le modèle, plus quatre arbres frères de la racine : devant, derrière, et les deux de loin (`card`). De près : les triangles de devant (z >= 0), puis de derrière. Lampes seules :
     exclues. Un triangle qui traverse z = 0 est une tranche, cachée porte fermée. Les bandes gardées sont recousues (`restrip`)."""
-    from convert import nj                               # noqa: E402
+    from convert import gj2nj, nj                        # noqa: E402
     at = x.index(b"NJCM")
     size, = struct.unpack_from("<I", x, at + 4)
     d, pof = bytearray(x[at + 8:at + 8 + size]), x[at + 8 + size:]
@@ -273,12 +274,12 @@ def sides(x, hull, number):
                 out += b
             if not kept:
                 continue
-            p = put(out + b"\xff\x00")
+            p = put(gj2nj.align_list(out + b"\xff\x00"))
             n = put(bytes(d[m:m + 0x18]))
             link(n, v)
             link(n + 4, p)
             o = put(bytes(d[0:0x34]))
-            struct.pack_into("<I", d, o, 7)                  # sans déplacement ; pas le drapeau « caché » (8) de la racine
+            struct.pack_into("<I", d, o, LEAF)               # pas le drapeau « caché » (8) de la racine
             struct.pack_into("<2I", d, o + 0x2C, 0, 0)
             link(o + 4, n)
             link(last, o)
@@ -288,7 +289,7 @@ def sides(x, hull, number):
         verts, polys = card(x, hull, number, sign)
         root, o = put(bytes(d[0:0x34])), put(bytes(d[0:0x34]))
         n = put(bytes(8) + struct.pack("<4f", 0.0, 20.0, 0.0, 30.0))
-        for a, flags in ((root, 0xF), (o, 7)):
+        for a, flags in ((root, 0xF), (o, LEAF)):
             struct.pack_into("<I", d, a, flags)
             struct.pack_into("<2I", d, a + 0x2C, 0, 0)
         link(root + 0x2C, o)

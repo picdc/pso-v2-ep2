@@ -2536,3 +2536,11 @@ Doc : `docs/dc/627-repartition-rares.md`. Seul `ITEMRT.AFS` change ; ni code du 
 Doc : `docs/dc/632-cache-instructions.md`. Défaut réel sur le papier (règle du SH-4), sans gel constaté.
 - Le chargeur de modules quittait P2 juste après l'écriture de CCR. `ext_ici_p2` attend huit instructions avant de revenir.
 - Rien d'autre ne change ; le talon de démarrage respectait déjà la règle.
+
+## Phase 484 — Gel sur une vraie Dreamcast, Flycast strict (2026-12-30)
+
+Doc : `docs/dc/630-gel-console.md`. Outil : `tests/jeu/flycast_strict/`.
+- Cause : matériaux Ninja Chunk mal alignés dans nos modèles convertis (exception 0xE0). Corrigé dans `gj2nj.py` ; contrôle d'une image : `tools/convert/alignement.py`.
+- Le Flycast strict (caches et alignement du SH-4) devient le défaut des bancs ; `PSO_FLYCAST=normal` pour l'ancien.
+- Trois autres défauts trouvés par lui et corrigés : portes des Fonds marins, textures de l'anneau de soin et du piège, animations des PNJ de quête hors de la ville.
+- Tournée stricte : 74 passages, 0 faute. Reste l'essai sur la vraie console.

@@ -93,6 +93,9 @@ def _plist(b, at, notex):
         if t == 0xFF:
             out += b[o:o + 2]
             break
+        if t == 0:                                # bourrage : remis à la fin par align_list
+            o += 2
+            continue
         if t in (8, 9):
             if not notex:
                 out += b[o:o + 4]
@@ -119,9 +122,9 @@ def _plist(b, at, notex):
         else:
             raise SystemExit(f"chunk de polygones {t} inattendu")
         o += 4 + 2 * n
-    while len(out) % 4:
-        out += b"\0"
-    return bytes(out)
+    from convert import gj2nj
+    out = gj2nj.align_list(out)
+    return out + bytes(-len(out) % 4)
 
 
 def gc_models(gc):

@@ -187,7 +187,7 @@ def construire(dossier):
     defs = ext.at_syms(src.read_text(encoding="utf-8"))
     ext.load_module("make_patch").load_mwc().compile_source(src, [], str(w))
     asm, glob, undef = ext.object_to_asm((w / "out.o").read_bytes(), "c")
-    if set(undef) - set(glob) - set(defs) - {"_sq_copy"}:
+    if set(undef) - set(glob) - set(defs) - {"_sq_copy", "_purger"}:
         raise SystemExit(f"sonde : symboles manquants {sorted(undef)}")
     (w / "c.s").write_text(asm)
     ext.run(["sh-elf-as", "--isa=sh4", "-little", "-o", str(w / "c.o"), str(w / "c.s")])

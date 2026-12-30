@@ -28,6 +28,10 @@ struct Npc448 {
 void *TObjNpcCloakroomBase_create(void *rec);             // 8C1A2064
 void TObjNpcCloakroomBase_load_assets(void);              // 8C1A2000
 void TObjNpcCloakroomBase_release_assets(void);           // 8C1A2044
+void npc_female_motion_data_bind(void);                   // 8C124284 : animations des PNJ femmes = celles du joueur
+void npc_female_motion_data_unbind(void);                 // 8C124298
+// @sym 8C124284 npc_female_motion_data_bind
+// @sym 8C124298 npc_female_motion_data_unbind
 void *TObjNpcLappy_create(void *rec);                     // 8C15DE84
 void TObjMotion_set_motion_table(void *o, void *table, void *list, short i);   // 8C01C908
 long is_ultimate_difficulty(void);                        // 8C05BF54
@@ -64,13 +68,17 @@ static void *vt448[VT_WORDS], *hidden448[VT_WORDS];
 
 void ext448_lady_load_assets(void) {
     lady_on = ext167_quest_uses(0xFD);
-    if (lady_on)
+    if (lady_on) {
+        npc_female_motion_data_bind();                    // phase 484 : la ville le fait à part
         TObjNpcCloakroomBase_load_assets();
+    }
 }
 
 void ext448_lady_release_assets(void) {
-    if (lady_on)
+    if (lady_on) {
         TObjNpcCloakroomBase_release_assets();
+        npc_female_motion_data_unbind();
+    }
     lady_on = 0;
 }
 

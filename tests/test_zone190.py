@@ -186,8 +186,9 @@ class Partie(unittest.TestCase):
         z = tool("zone190")
         self.assertNotIn(15, {**z.MAPS, **z.BOSSES})
         for f, want in {1: 1, 2: 2, 3: 3, 4: 4, 5: 8, 6: 5, 7: 6, 8: 7, 9: 8, 0xC: 9, 0xE: 3, 0x10: 5}.items():
-            s = ep().w32(ACTIVE, 3).w32(FLOOR, f).w32(P, 0x12).w32(DROP, P + 0x40).w32(P + 0x40, P + 0x50)
-            s.w32(P + 0x58, m.stub(HANDLERS)).call(sym["ext190_drop_area"], P, keep=False).dump(P, 4).dump(LOG, 0x100)
+            s = ep().w32(ACTIVE, 3).w32(FLOOR, f).w32(P, 0x12).w32(DROP, P + 0x40).w32(P + 0x40, P + 0x60).w32(P + 0x44, P + 0x50)
+            s.w32(P + 0x68, 0x62506340).w32(P + 0x58, m.stub(HANDLERS))   # mot +0 : du code, jamais une table (phase 487)
+            s.call(sym["ext190_drop_area"], P, keep=False).dump(P, 4).dump(LOG, 0x100)
             a, log = m.run(s)
             self.assertEqual((a, [x[:2] for x in calls(log)]), (want, [(HANDLERS, P)]), f)
         s = ep().w32(ACTIVE, 2).w32(P, 0x12).call(sym["ext190_drop_area"], P, keep=False).dump(P, 4).dump(LOG, 0x100)

@@ -15,7 +15,8 @@ struct MapVariation { long a, b; };
 struct QuestFloorMap { long area, a, b; };
 struct THeap;
 struct DropHandlers { long f_0000, f_0004; void (*resolve)(long *area); };
-struct DropContext { DropHandlers *handlers; };
+// item_dll_file : le mot +0 est le début du code d'ItemDLL, la table de fonctions est au mot +4 (lu ainsi en 8C1642D2 ; phase 487, doc 633)
+struct DropContext { void *code; DropHandlers *handlers; };
 struct SetArea190;
 
 extern long quest_floor_maps_active;                     // 8C527F44

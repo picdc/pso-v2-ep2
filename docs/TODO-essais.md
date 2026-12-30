@@ -1316,3 +1316,8 @@ Image : `scratch/p485/diag-i3/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console** : jouer q9073 en ligne, puis le guichet hors ligne : q608 n’y est pas marquée faite.
 - [x] Agent, Flycast : chaîne Ep1 du GC, q9180 puis q9181 ouvrent la case suivante (étape 6).
 - [ ] **Console** : en ligne, après 1-3, finir q9180 (2-1 du GC) : q9181 et la native 2-2 s’ouvrent.
+
+## Butin de l'épisode 2 en jeu libre (phase 487, doc 633)
+
+- [x] Agent, Flycast strict : monstres tués et caisses cassées aux étages 1 à 9, hors ligne ; 1, 3 et 6 en ligne.
+- [ ] **Console, image avec la 487**, jeu libre de l'épisode 2 : tuer des monstres et casser des caisses au Temple, ramasser les objets.

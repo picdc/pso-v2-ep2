@@ -2563,3 +2563,10 @@ Doc : `docs/dc/629-chaines-en-ligne.md`. Spec : `specs/483-chaines-en-ligne/spec
 - Fin ajoutée aux scripts Ep1 du GC (décision de l'utilisateur) : q9180 à q9188 posent la fin de leur case, comme le BB et les
   natives DC (0x1FB … 0x20F). Essai : q9180 puis q9181 ouvrent la suivante.
 - Essai final sur le Flycast strict (master avec la 484) : étapes 1 à 6 réussies, aucune faute ; 0 matériau mal aligné.
+
+## Phase 487 — Butin de l'épisode 2 en jeu libre (2026-12-30)
+
+Doc : `docs/dc/633-butin-ep2-table.md`. Banc : `tests/jeu/butin487.py`.
+- Trouvé par le Flycast strict : chaque tirage de butin en jeu libre de l'épisode 2 appelait une adresse fausse, depuis la phase 190.
+- La table de fonctions d'ItemDLL est au mot +4 de `item_dll_file`, pas au mot +0. Tirages voulus inchangés.
+- Étages 1 à 9 joués en strict, hors ligne ; 1, 3 et 6 en ligne. Pas encore sur la vraie console.

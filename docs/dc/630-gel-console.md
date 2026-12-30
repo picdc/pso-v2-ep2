@@ -77,7 +77,7 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 | Quête | Lieu | Image | Tas au plus bas, strict / normal | TA au plus, strict / normal |
 |---|---|---|---|---|
 | q494 | Jungle 2, Fonds marins 19 | i3 | 124 096 / 124 480 | 0,537 / 0,645 |
-| q207 | Jungle Est, Labo | i3 | 143 040 / 143 040 | non mesuré |
+| q207 | Jungle Est, Labo, Côte (étages 7, 8, 9) | i3 | 143 040 / 143 040 | non mesuré |
 | q211 | Jungle Est, Labo | i2 | 155 488 / 155 488 | 0,632 * / 0,652 |
 | q235 | Fonds marins, étages 10 et 11 | i2 | 222 464 / 223 328 | 0,692 * / 0,574 |
 | q497 | Jungle, Fonds marins bas | i2 | 401 280 / 402 112 | 0,675 * / 0,55 |

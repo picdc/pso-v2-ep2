@@ -45,3 +45,18 @@ _sq_copy:
 1:	.long 0xFF000038
 2:	.long 0x03FFFFE0
 3:	.long 0xE0000000
+
+! purger(adresse, n octets) : ocbp sur chaque ligne de 32 octets, bords compris
+	.global _purger
+	.align 2
+_purger:
+	add	r4,r5
+	mov	#-32,r0
+	and	r0,r4
+6:	cmp/hs	r5,r4
+	bt	7f
+	ocbp	@r4
+	bra	6b
+	add	#32,r4
+7:	rts
+	nop

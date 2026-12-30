@@ -215,6 +215,33 @@ def object_to_asm(raw, tag):
 MOD_MAGIC, MOD_A, MOD_B = 0x4D4F5350, 0x0C000000, 0x0E000000    # 'PSOM' ; two link addresses
 
 
+# Phase 486 (docs/dc/632) : vide le cache d'instructions (CCR.ICI), à appeler par son adresse P2. Le manuel du SH-4 demande au moins
+# huit instructions en P2 entre l'écriture de CCR et le saut vers une zone cachée ; syCacheICI_P2_ du SDK n'en a aucune.
+ICI_P2 = """\t.section .text.icip2,"ax",@progbits
+\t.balign 32
+\t.global _ext_ici_p2
+_ext_ici_p2:
+\tmov.l 1f,r3
+\tmov.w 2f,r2
+\tmov.l @r3,r0
+\tor r2,r0
+\tmov.l r0,@r3
+\tnop
+\tnop
+\tnop
+\tnop
+\tnop
+\tnop
+\tnop
+\tnop
+\trts
+\tnop
+2:\t.short 0x0800
+\t.balign 4
+1:\t.long 0xff00001c
+"""
+
+
 def module_thunks(work, mod_asm, wanted, mod_glob):
     """Resident side: one thunk per module function the resident code uses, and the pointer table."""
     called = sorted(n for n in wanted if n in mod_glob)
@@ -237,7 +264,7 @@ def module_thunks(work, mod_asm, wanted, mod_glob):
     out += ["\t.section .data.ovl,\"aw\",@progbits", "\t.balign 4", "\t.global _ext_ovl_count",
             f"_ext_ovl_count:\t.long {len(called)}", "\t.global _ext_ovl_ptrs", "_ext_ovl_ptrs:"]
     out += ["\t.long _ext_ovl_absent"] * max(len(called), 1)
-    return "\n".join(out) + "\n", called
+    return "\n".join(out) + "\n" + ICI_P2, called
 
 
 def build_modules(work, out, mod_asm, called, syms, nm, base, ext_end, say):
@@ -666,7 +693,7 @@ def main():
     if mod_asm:
         t, called = module_thunks(work, mod_asm, ext_undef - ext_glob, mod_glob)
         asm.append(("modules.s", t))
-        ext_glob |= set(called) | {"_ext_ovl_ptrs", "_ext_ovl_absent", "_ext_ovl_count"}
+        ext_glob |= set(called) | {"_ext_ovl_ptrs", "_ext_ovl_absent", "_ext_ovl_count", "_ext_ici_p2"}
     defs = {}
     for n in sorted(ext_undef - ext_glob):
         if n in at_map:

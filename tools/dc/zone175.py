@@ -83,7 +83,10 @@ GSL_ADD = {"bm_ene_lappy.bml": "PSO/GSL_FOREST02.GSL", "re3_b_lappy_base_ao.pvm"
            "fe_obj_switch.pvm": "PSO/GSL_CAVE01.GSL", "fs_obj_turiten_singo.pvm": "PSO/GSL_CAVE01.GSL",
            "fs_obj_turiten_singo_r.pvm": "PSO/GSL_CAVE01.GSL",
            "fe_obj_turiten_moto.bml": "PSO/GSL_CAVE01.GSL", "bm_fs_obj_o_torabasami.bml": "PSO/GSL_ANCIENT01.GSL",
-           "bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_CAVE01.GSL", "bm_obj_warpboss.bml": "PSO/GSL_CAVE03.GSL"}
+           "bm_fe_obj_kaifuku_moto.bml": "PSO/GSL_CAVE01.GSL",
+           # phase 484 : textures de l'anneau de soin et du piège à mâchoires, chargées à part par le jeu (docs/dc/630)
+           "fs_obj_o_torabasami.pvm": "PSO/GSL_ANCIENT01.GSL", "fe_obj_kaifuku_moto.pvm": "PSO/GSL_CAVE01.GSL",
+           "bm_obj_warpboss.bml": "PSO/GSL_CAVE03.GSL"}
 DOOR_SRC, DOOR_DC = "bm_obj_door_ruins.bml", "zone175_door.bml"
 DOOR_NAMES = ["obj_o_vs2door02l.nj", "obj_o_vs2door02l.njm"]
 GREEN_SRC, GREEN_DC = "obj_door_ruins_green.GVM", "zone175_green.pvm"

@@ -72,7 +72,9 @@ GSL_ADD = {"bm_ene_bm5_wolf.bml": "PSO/GSL_FOREST01.GSL", "bm_ene_dubchik.bml": 
            "bm_fs_obj_zombie_con.bml": _M1, "bm_ene_re4_sorcerer.bml": _A1, "bm7_s_paa_body.bml": _C1,
            "bm_o_trap_ancient01.bml": _A1, "bm_fs_obj_o_torabasami.bml": _A1, "abeno_fs_obj001_fosuno.bml": _C1,
            "fe_obj_switch.pvm": _C1, "fs_obj_turiten_singo.pvm": _C1, "fs_obj_turiten_singo_r.pvm": _C1,
-           "fe_obj_turiten_moto.bml": _C1, "bm_fe_obj_kaifuku_moto.bml": _C1, "bm_obj_warpboss.bml": "PSO/GSL_CAVE03.GSL"}
+           "fe_obj_turiten_moto.bml": _C1, "bm_fe_obj_kaifuku_moto.bml": _C1,
+           # phase 484 : textures de l'anneau de soin et du piège à mâchoires, chargées à part par le jeu (docs/dc/630)
+           "fs_obj_o_torabasami.pvm": _A1, "fe_obj_kaifuku_moto.pvm": _C1, "bm_obj_warpboss.bml": "PSO/GSL_CAVE03.GSL"}
 DOOR_SRC, DOOR_DC = "bm_obj_door_space.bml", "zone182_door.bml"
 DOOR_NAMES = ["fs_obj_ex_doa02.nj", "fs_obj_ex_doa02.njm"]
 GREEN_SRC, GREEN_DC = "obj_door_space_green.GVM", "zone182_green.pvm"

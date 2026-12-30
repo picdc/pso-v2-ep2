@@ -18,6 +18,7 @@ struct State {
 extern "C" {
 void kmRender(long a, long b, long c, long d);
 void sq_copy(u32 dst, u32 src, u32 n);
+void purger(u32 a, u32 n);               // phase 484 : lignes de cache de [a, a + n) rendues à la mémoire et oubliées
 extern u32 *kmi_vb_start;
 extern u32 *kmi_vb_cur;
 extern State s316;
@@ -172,8 +173,10 @@ extern "C" void s316_km_render(long a, long b, long c, long d) {
         s->miss++;
     }
     s->cur[1].sent = vb[2] - st[2];
+    purger(st[2], s->cur[1].sent);       // la lecture de l'image d'avant peut être restée dans le cache
     parse((const u32 *)st[2], (const u32 *)vb[2], &s->cur[1], s->hist, s->cur_dist);
     s->cur[2].sent = vb[4] - st[4];
+    purger(st[4], s->cur[2].sent);
     parse((const u32 *)st[4], (const u32 *)vb[4], &s->cur[2], s->hist, s->cur_dist);
     u32 ts = 0, tr = 0, tc = 0;
     for (u32 i = 0; i < 3; i++) {

@@ -72,4 +72,27 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 
 ## 6. Quêtes en strict, 1 joueur + 3 PNJ
 
-@QUETES@
+0 faute (sauf q207 sur i2, qui a montré le défaut des PNJ) et 0 refus de mémoire partout. Le normal est mesuré sur gdi-93 ou i3.
+
+| Quête | Lieu | Image | Tas au plus bas, strict / normal | TA au plus, strict / normal |
+|---|---|---|---|---|
+| q494 | Jungle 2, Fonds marins 19 | i3 | 124 096 / 124 480 | 0,537 / 0,645 |
+| q207 | Jungle Est, Labo | i3 | 143 040 / 143 040 | non mesuré |
+| q211 | Jungle Est, Labo | i2 | 155 488 / 155 488 | 0,632 * / 0,652 |
+| q235 | Fonds marins, étages 10 et 11 | i2 | 222 464 / 223 328 | 0,692 * / 0,574 |
+| q497 | Jungle, Fonds marins bas | i2 | 401 280 / 402 112 | 0,675 * / 0,55 |
+| q435 | Gal Gryphon | i3 | 325 280 / 325 280 | 0,693 / 0,57 à 0,672 |
+| q430 | Gol Dragon | i3 | 1 127 264 / non mesuré | 0,518 / non mesuré |
+| q232 | Côte de nuit, voiles F8F3 | i3 | 485 952 / 485 952 | 0,428 / 0,448 ; ville avec voile 0,724 |
+
+- \* et q494 : TA pris avec l'ancienne sonde, donc à prendre avec réserve. Elle relisait la liste translucide à travers le cache, avec des
+  lignes de l'image d'avant. Corrigé (`purger` dans `sonde_ta/`) : à l'étage 16 de q232, 0,562 est devenu 0,428.
+- Le TA change d'un passage à l'autre, en normal aussi (q435). Un écart de 0,1 entre deux passages ne prouve rien.
+- L'étage 16 est la Côte de nuit dans q232, et Gol Dragon dans q430 : regarder la variante, pas l'étage.
+- Quêtes servies refaites pour i2 et i3 : identiques à l'octet à celles de gdi-93.
+
+## 7. Pas fait
+
+- L'essai sur la vraie console.
+- Les combats de boss joués jusqu'au bout en strict ; plusieurs consoles à la fois en strict.
+- Les autres variantes des étages de l'épisode 1.

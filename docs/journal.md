@@ -2570,3 +2570,11 @@ Doc : `docs/dc/633-butin-ep2-table.md`. Banc : `tests/jeu/butin487.py`.
 - Trouvé par le Flycast strict : chaque tirage de butin en jeu libre de l'épisode 2 appelait une adresse fausse, depuis la phase 190.
 - La table de fonctions d'ItemDLL est au mot +4 de `item_dll_file`, pas au mot +0. Tirages voulus inchangés.
 - Étages 1 à 9 joués en strict, hors ligne ; 1, 3 et 6 en ligne. Pas encore sur la vraie console.
+
+## Phase 488 — Olga Flow : expérience de la victoire, marque de la seconde forme (2026-12-30)
+
+Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.md`.
+- Trouvé par le Flycast strict : l'expérience de la victoire était lue à l'adresse 0x1C, depuis la phase 193. Le contrôleur reçoit les fiches
+  0x2C, comme au GC : 2 700 en Normal, 36 000 en Ultimate, relevés en jeu.
+- La marque de la démo 20 était remplacée par un laser sans texture : elle est maintenant dans le fichier de la forme 2.
+- Le serveur ne change pas. Pas encore sur la vraie console.

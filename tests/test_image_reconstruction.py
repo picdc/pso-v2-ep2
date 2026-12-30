@@ -11,6 +11,7 @@ from common import CDI, DECOMP, EXE, REPO, TOOLS, WORK, needs, sha1, slow
 from test_image_outils import DEMO142, IMAGES
 
 RELINK = DECOMP / "build" / "relink" / "dp_address.relink.bin"
+PREUVES = DECOMP / "tests" / "mwshc"             # non distribuées (docs/dc/625)
 CDI_SHA1 = "a1169516"                              # docs/dc/247 §2.2 (début)
 
 
@@ -40,10 +41,12 @@ class Reconstruction(unittest.TestCase):
     def test_base_149(self):
         self.construire("base", IMAGES["base"][1], "gdi_build.py", "build", "--cdi", CDI, "--out", "{gdi}")
 
+    @needs(PREUVES)
     def test_demo_142(self):
         self.construire("demo142", DEMO142, "extension.py", REPO / "ext" / "demo142" / "ext.json", "--out", "{work}",
                         "--cdi", CDI, "--gdi", "{gdi}")
 
+    @needs(PREUVES)
     def test_progression_155(self):
         self.construire("155", IMAGES["155"][1], "progress155.py", "build", "--cdi", CDI, "--gdi", "{gdi}",
                         "--work", "{work}")

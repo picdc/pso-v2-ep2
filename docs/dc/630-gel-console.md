@@ -177,7 +177,8 @@ Mémoire au plus bas (limites : tas 65 536, plus grand bloc 32 768). Le creux vi
 ## 9. Pas fait
 
 - L'essai sur la vraie console.
-- Les boss de l'épisode 2 joués jusqu'au bout en strict sur i5 ; plus de deux consoles à la fois en strict.
+- Aucun combat de boss dans cette tournée. Ceux de l'épisode 2 en strict : docs 634 et 635.
+- La tournée sur i6 (i5 plus la phase 489, qui ne change que la scène de mort d'Olga Flow).
 - Avec 3 PNJ : la carte 1 de l'épisode 2 (étage 8) et l'étage 17. Les deux sont passés hors ligne.
 - Épisode 1 : toutes les variantes dans toutes les difficultés, et les autres placements de monstres (deuxième chiffre de la variante).
 - Le TA et la VRAM pendant cette tournée.

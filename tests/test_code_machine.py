@@ -29,10 +29,11 @@ TRAMP = (0xD001, 0x402B, 0x0009, 0x0009)     # mov.l @(1,pc),r0 ; jmp @r0 ; nop 
 # Compilateur, éditeur de liens et émulateur : sans eux, les tests concernés sautent.
 MWSHC = DECOMP / "tools/external/dc-gcc-cw/x/CodeWarrior/SDK2.00/Tools/Command_Line_Tools"
 RELINK = DECOMP / "build/relink/dp_address.relink.bin"
+PREUVES = DECOMP / "tests/mwshc"      # sources recompilées du jeu, non distribuées : toute extension recompile system_init
 _miss = [t for t in ("qemu-sh4", "sh-elf-as", "sh-elf-ld", "sh-elf-objcopy", "sh-elf-nm") if not shutil.which(t)]
 needs_qemu = unittest.skipIf(_miss or not EXE.exists(), f"absent : {_miss or EXE}")
-needs_build = unittest.skipIf(_miss or not all(p.exists() for p in (EXE, MWSHC, RELINK)),
-                              f"absent : {_miss or [str(p) for p in (EXE, MWSHC, RELINK) if not p.exists()]}")
+needs_build = unittest.skipIf(_miss or not all(p.exists() for p in (EXE, MWSHC, RELINK, PREUVES)),
+                              f"absent : {_miss or [str(p) for p in (EXE, MWSHC, RELINK, PREUVES) if not p.exists()]}")
 
 INTERP = """
     .text

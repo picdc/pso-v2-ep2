@@ -268,6 +268,8 @@ static void run10(Demo10 *d) {
         done(d);
 }
 static void draw10(Demo10 *d) {
+    if (ext193_state() != 1)                            // en ligne, l'état peut changer avant la fin : modèles libérés
+        return;
     njPushMatrixEx();
     njTranslateEx(&org10);
     part_draw(&d->part[0], d->frame, 0);
@@ -353,6 +355,8 @@ static void run11(Demo11 *d) {
         done(d);
 }
 static void draw11(Demo11 *d) {
+    if (ext193_state() != 3)                            // comme draw10 : room2 a déjà chargé les modèles de la forme 2
+        return;
     long n = d->count;
     float a = n < 191 ? 1.0f : n < 204 ? ramp(204, n, 13) : 0.0f;
     if (a == 0.0f)

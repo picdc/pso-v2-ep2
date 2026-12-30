@@ -16,6 +16,7 @@ FOURNIR = [                                                 # élément, nom, co
     (DECOMP / "build" / "relink" / "dp_address.relink.bin", "exécutable DC relié", "decomp/tools/relink.sh"),
     (DECOMP / "build" / "baserom.bin", "image mémoire de référence", "decomp/tools/make_baserom.py"),
     (DECOMP / "dumps" / "pso-ram.bin", "vidage mémoire de Flycast", "decomp/docs/01-source-image.md"),
+    (DECOMP / "tests" / "mwshc", "sources recompilées du jeu (preuves de decomp)", "non distribuées : decomp/README.md"),
     (DECOMP / "tools" / "external", "outils externes et copie de newserv", "docs/dc/625, § 3"),
     (SOLO / "data" / "npcplayerchar.dat", "modèles des PNJ", "fichier du disque DC, à copier là"),
 ]

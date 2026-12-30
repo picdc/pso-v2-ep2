@@ -75,11 +75,16 @@ Les trois dépôts vont côte à côte, sous ces noms (les liens `decomp`, `arch
 | Disque GameCube Ep1&2, Europe | `disc/GPOP8P.iso`, extrait dans `disc/extract/` (ci-dessous) | — |
 | Exécutables DC décodé et relié, image mémoire | `decomp/build/`, produits par les outils de `pso-v2-decomp` (voir son README) | — |
 | Compilateurs, pso-gc | `decomp/tools/external/` (même README) | — |
+| Sources recompilées du jeu (preuves de `pso-v2-decomp`) | `decomp/tests/mwshc/`, **non distribuées** | — |
 | Quêtes et tables de newserv | `decomp/tools/external/pso-solo-enhancement/newserv/` : un clone à part | — |
 | newserv compilé, pour jouer en ligne | dossier avec `newserv/` (sources) et `build-newserv/newserv` | `PSO_NEWSERV` |
 | Brouillon des tests | `../scratch/p158/work` | `PSO_WORK` |
 
 `gcc`, `qemu-sh4`, les binutils `sh-elf-*`, Flycast, Dolphin et Xvfb servent à une partie des tests ; absents, elle est sautée.
+
+**Construire les extensions, et les images qui en contiennent, demande `decomp/tests/mwshc/`** : `tools/dc/extension.py` recompile des fonctions du jeu à partir de
+ces sources. Le dépôt public de `pso-v2-decomp` ne les contient pas. Sans elles, on peut lire `ext/`, `specs/` et `docs/`, mais pas construire :
+les tests qui construisent sont sautés.
 
 ## Reproduire l'extraction
 

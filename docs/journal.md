@@ -2594,3 +2594,15 @@ Doc : `docs/dc/630-gel-console.md` §8. Banc : `tests/jeu/tournee.py`.
 - Ep1 dans les quatre difficultés, Ep2 en Normal et Ultimate, seul et avec 3 PNJ, monstres tués et caisses cassées, en strict.
 - 236 passages : 0 faute, 0 refus. Tas au plus bas : 136 064, bloc 122 592 (Ep2 étage 11, carte 21, hors ligne).
 - Pas vus : la carte 1 de l'épisode 2 avec les PNJ, les combats de boss dans cette tournée. Reste la vraie console.
+
+## Phase 488 (complément) — Olga Flow à deux et boss à quatre sur i5 (2026-12-30)
+
+- Olga à deux, Gol Dragon et Barba Ray à quatre : vaincus, 0 faute stricte, 0 refus. Détail et réserves : doc 634 §3 et §5.
+- Olga à quatre : plantage de deux consoles à la mort de la forme 1. Suite : phase 489, doc 635.
+
+## Phase 489 — Olga Flow : plantage en ligne à la mort de la première forme (2026-12-30)
+
+Doc : `docs/dc/635-olga-scene-reseau.md`. Spec : `specs/489-olga-scene-reseau/spec.md`.
+- Une console en retard sur le chef dessinait la scène de mort avec des modèles déjà libérés. Défaut du portage, en ligne seulement.
+- Reproduit sur une console, corrigé, et vérifié à quatre en strict sur i6. Suite complète verte.
+- Ouvert : en strict, une console peut rester muette plus d'une minute ; la liaison bloque, pas le jeu.

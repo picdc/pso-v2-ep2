@@ -38,7 +38,7 @@ somme), puis les fonctions (rang, décalage), les relogements, la charge.
 **Le chargeur** (`ext/zone192/modules192.cpp`) :
 - lit le fichier (`TGStream_load_file_alloc`), contrôle l'en-tête et la somme ;
 - prend un bloc dans le tas, y copie la charge, met le bss à zéro, ajoute l'adresse du bloc aux mots relogés ;
-- réécrit le bloc par P2 (sans cache), puis vide le cache d'instructions (`syCacheICI_P2_`, appelé par P2) ;
+- réécrit le bloc par P2 (sans cache), puis vide le cache d'instructions (`ext_ici_p2`, appelé par P2 ; phase 486, doc 632, avant : `syCacheICI_P2_`) ;
 - remplit `ext_ovl_ptrs`, libère le fichier. Un module à la fois.
 - `ext192_area_init` / `ext192_area_release` encadrent ceux de la phase 190, pour les variantes 6, 7 et 8 de la zone 0x12.
 

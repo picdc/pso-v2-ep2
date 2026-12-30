@@ -12,11 +12,10 @@ extern "C" {
 void *TGStream_load_file_alloc(const char *name);       // 8C1A8B10 : tas, taille arrondie au secteur
 void *syMalloc_wrap(unsigned long n);                    // 8C011ECC
 void syFree_wrap(void *p);                               // 8C011EC0
-void syCacheICI_P2_(void);                               // 8C378234 : CCR.ICI, à appeler depuis P2
+void ext_ici_p2(void);                                   // modules.s (extension.py) : CCR.ICI et huit nop, à appeler depuis P2
 // @sym 8C1A8B10 TGStream_load_file_alloc
 // @sym 8C011ECC syMalloc_wrap
 // @sym 8C011EC0 syFree_wrap
-// @sym 8C378234 syCacheICI_P2_
 
 extern void *ext_ovl_ptrs[];                             // modules.s, écrit par extension.py
 extern long ext_ovl_count;
@@ -71,7 +70,7 @@ long ext192_load(const char *name) {
         unsigned long *p2 = (unsigned long *)((unsigned long)b | 0xA0000000);
         for (unsigned long i = 0; i < h->size / 4; i++)
             p2[i] = dst[i];
-        ((void (*)(void))((unsigned long)syCacheICI_P2_ | 0xA0000000))();
+        ((void (*)(void))((unsigned long)ext_ici_p2 | 0xA0000000))();
         for (unsigned long i = 0; i < h->nexp; i++)
             if (w[2 * i] < (unsigned long)ext_ovl_count)
                 ext_ovl_ptrs[w[2 * i]] = b + w[2 * i + 1];

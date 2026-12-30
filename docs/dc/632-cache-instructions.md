@@ -24,3 +24,4 @@
   Dragon et d'Olga Flow. Le bon module est chargé, le boss ou son arène s'affiche, aucune exception. Pas de combat mené jusqu'au bout.
 - Fonds marins haut (étage 10, variante 19) : `ZONE215_CODE` chargé, étage affiché, aucun accès mal aligné.
 - Rien n'a été essayé sur une vraie console.
+- Suite complète : 0 échec, 0 erreur.

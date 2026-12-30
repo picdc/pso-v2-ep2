@@ -205,6 +205,10 @@ python3 tests/run.py --image MON_EXE.bin --changements MES_CHANGEMENTS.json -j 1
 
 Voir [docs/dc/262](docs/dc/262-invariants-1.md).
 
+Bancs en jeu (`tests/jeu/`) : ils lancent par défaut le **Flycast strict**, qui s'arrête sur les fautes qu'une vraie console refuse
+(phase 484). À construire une fois : `tests/jeu/flycast_strict/construire.sh`. Flycast ordinaire : `PSO_FLYCAST=normal`. Voir
+[tests/jeu/flycast_strict/README.md](tests/jeu/flycast_strict/README.md) et [docs/dc/630](docs/dc/630-gel-console.md).
+
 Banc GC ↔ DC (phase 220, docs/dc/342) : `python3 tests/jeu/banc_gc_dc.py NOM` (Dolphin puis Flycast, même personnage,
 même étage, relevés et écarts) ; `tests/jeu/dolphin.py` (Dolphin sans fenêtre, mémoire par GDB, manette par tube),
 `tools/fiche_gc_dc.py` (fiche de personnage GC → DC), `tests/jeu/carte_gc.py` (carte GPOP).

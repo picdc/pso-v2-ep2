@@ -10,7 +10,7 @@ import csv
 import sys
 import time
 
-from pilote import F, Panne, Partie
+from pilote import F, LENT, STRICT, Panne, Partie
 
 MODE, ECRAN_MENU, TRAMES = 0x8C42D600, 0x8C334B78, 0x8C428D44
 DEPART, ETAGE, VARIANTE, DIFF, DIFF2 = 0x8C30BC48, 0x8C45C904, 0x8C45C908, 0x8C480EC0, 0x8C480EC4
@@ -43,7 +43,7 @@ def titre(p):
 def demarrer(p, delai=80):
     """Titre, carte mémoire, OFFLINE MODE, jusqu'en ville. Refuse le mode en ligne."""
     titre(p)
-    fin = time.time() + delai
+    fin = time.time() + delai * LENT
     while time.time() < fin:
         p.images(60)
         mode, ecran = p.r32(MODE), p.r32(ECRAN_MENU)
@@ -60,6 +60,7 @@ def demarrer(p, delai=80):
 
 def avance(p, zone, n=120, delai=60):
     """Attend la zone chargée et n trames de jeu ; Panne si le jeu se fige."""
+    delai *= 3 if STRICT else 1                      # images : le chargement strict est plus long, comme sur la console
     return p.lua(f"""
       local fm, M = flycast.memory, {delai * 60}
       return function(k)

@@ -2,7 +2,11 @@
 
 Chaque Partie a son dossier (réglages, cartes mémoire, états), son écran Xvfb et ses processus ; elle n'arrête que les
 siens. Écran et dossier sont pris de façon sûre (phase 425) : deux suites en parallèle ne se gênent pas. Flycast tourne sans aucun réseau (espace réseau vide) : « Enable = no » ne suffit pas, son modem émulé se
-connecte par Internet (DCNet) à un vrai serveur. Les ordres passent par le Lua intégré à Flycast (flycast.lua), exécutés entre deux images du jeu."""
+connecte par Internet (DCNet) à un vrai serveur.
+
+Par défaut (phase 484, docs/dc/630-gel-console.md) : le Flycast STRICT, qui émule les caches du SH-4 et s'arrête, comme la console,
+sur un accès mémoire mal aligné. PSO_FLYCAST=normal : le Flycast installé, plus rapide, qui ne voit pas ces fautes.
+Construction : tests/jeu/flycast_strict/construire.sh. Réglages : tests/jeu/flycast_strict/README.md. Les ordres passent par le Lua intégré à Flycast (flycast.lua), exécutés entre deux images du jeu."""
 import fcntl
 import os
 import pathlib
@@ -13,6 +17,7 @@ import signal
 import socket
 import struct
 import subprocess
+import sys
 import time
 
 ICI = pathlib.Path(__file__).resolve().parent
@@ -21,6 +26,10 @@ F = REPO.parent / "scratch" / "p160" / "flycast"
 BASE = F / "base-essai"                              # console à l'identité inventée (identite.py) : jamais dans le dépôt
 NEWSERV = pathlib.Path(os.environ.get("PSO_NEWSERV", F.parent / "newserv"))  # sources et binaire de newserv
 BASES = {1: BASE, 2: F / "base-essai2", 3: F / "base-essai3", 4: F / "base-essai4"}      # autres consoles inventées, pour jouer à plusieurs
+STRICT = os.environ.get("PSO_FLYCAST", "strict") != "normal"
+FLYCAST_STRICT = pathlib.Path(os.environ.get("PSO_FLYCAST_STRICT", F.parents[1] / "flycast-strict/flycast"))
+LENT = 8 if STRICT else 1                            # l'interpréteur strict est plus lent : délais en temps réel multipliés
+FAUTE = re.compile(r"^P484 (EXCEPTION|\w+-NON-ALIGNE|DENORMAL|FPU-ENABLE) .*|.*Flycast has stopped.*", re.M)
 IP = "10.77.0.1"                                     # adresse du serveur, sur la boucle locale de l'espace isolé
 CFG = """[audio]
 backend = null
@@ -127,7 +136,7 @@ def prendre_dossier(nom, autre=False):
 
 class Partie:
     def __init__(self, gdi, nom, ecran=None, coeurs="0-3", vite=True, serveur=False, vmu=None, patch=None, chez=None, console=None, vmu2=None):
-        """ecran : numéro voulu (Panne s'il est pris), ou None : un écran libre, et un autre nom si la partie « nom » tourne déjà.
+        """Flycast strict, sauf PSO_FLYCAST=normal. ecran : numéro voulu (Panne s'il est pris), ou None : un écran libre, et un autre nom si la partie « nom » tourne déjà.
         chez : autre Partie avec serveur ; celle-ci entre dans son espace réseau isolé, avec la deuxième console.
         vmu, vmu2 : cartes A1 et A2 à la place de celles de la console d'essai."""
         base = BASES[console or (2 if chez else 1)]
@@ -140,6 +149,8 @@ class Partie:
             raise
 
     def _lancer(self, gdi, base, ecran, coeurs, vite, serveur, vmu, patch, chez, vmu2):
+        if STRICT and not os.access(FLYCAST_STRICT, os.X_OK):
+            raise Panne(f"Flycast strict absent ({FLYCAST_STRICT}) : tests/jeu/flycast_strict/construire.sh, ou PSO_FLYCAST=normal")
         if self.d.exists():
             shutil.rmtree(self.d)
         for s in ("config/flycast", "data/flycast", "cache", "pont"):
@@ -163,10 +174,14 @@ class Partie:
                 time.sleep(0.25)
             else:
                 raise Panne("l'espace réseau de l'autre partie n'est pas isolé : Flycast n'est pas lancé")
+        if STRICT:
+            cfg = cfg.replace("[config]\n", "[config]\nDynarec.Enabled = no\n")
         (self.d / "config/flycast/emu.cfg").write_text(cfg)
         shutil.copy(ICI / "flycast.lua", self.d / "config/flycast/flycast.lua")
         shutil.copy(base / "dc_nvmem.bin", self.d / "data/flycast/dc_nvmem.bin")
         shutil.copy(vmu or base / "vmu_save_A1.bin", self.d / "data/flycast/MK-51193_vmu_save_A1.bin")
+        if STRICT:                                   # la 2.6 ne connaît pas les cartes par jeu : même fichier sous l'autre nom
+            (self.d / "data/flycast/vmu_save_A1.bin").symlink_to("MK-51193_vmu_save_A1.bin")
         shutil.copy(vmu2 or base / "vmu_save_A2.bin", self.d / "data/flycast/vmu_save_A2.bin")
         if subprocess.run([*SANS_RESEAU, "sh", "-c", "test $(ls /sys/class/net | wc -l) -le 1 || test -z \"$(ip route)\""],
                           capture_output=True).returncode:
@@ -187,7 +202,7 @@ class Partie:
         else:
             env |= dict(LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="2")
         self.vite = vite
-        self.p = subprocess.Popen([*lancer, *gpu, "/usr/bin/flycast", str(pathlib.Path(gdi).resolve())], env=env,
+        self.p = subprocess.Popen([*lancer, *gpu, str(FLYCAST_STRICT) if STRICT else "/usr/bin/flycast", str(pathlib.Path(gdi).resolve())], env=env,
                                   stdout=self.log, stderr=subprocess.STDOUT)
 
     @staticmethod
@@ -232,6 +247,11 @@ class Partie:
     def __exit__(self, *_a):
         self.fermer()
 
+    def fautes(self):
+        """Ce que le Flycast strict a noté et qu'une console refuserait : accès non alignés, exceptions, flottants dénormalisés."""
+        f = self.d / "flycast.log"
+        return [m[0][:400] for m in FAUTE.finditer(f.read_text(errors="replace"))] if f.exists() else []
+
     def fermer(self):
         for q in (self.p, self.x):
             if q and q.poll() is None:
@@ -245,6 +265,8 @@ class Partie:
             self.verrou_ecran.close()
         if self.log:
             self.log.close()
+            for x in self.fautes()[:5]:
+                print(f"FLYCAST STRICT, {self.d.name} : {x[:200]}", file=sys.stderr)
         OUVERTES.discard(self.d)
 
     def lua(self, code, delai=30):
@@ -255,7 +277,7 @@ class Partie:
         t = o.with_suffix(".tmp")
         t.write_text(f"--{self.n}\n{code}")
         t.rename(o)
-        fin = time.time() + delai
+        fin = time.time() + delai * LENT
         while time.time() < fin:
             if r.exists():
                 i, ok, v = r.read_bytes().split(b"\n", 2)

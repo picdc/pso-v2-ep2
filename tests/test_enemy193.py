@@ -78,6 +78,31 @@ class Outil(unittest.TestCase):
         self.assertEqual(int(re.search(r"#define EXT193_SE (0x\w+)", h)[1], 16), 0x30000 | z.SE_FIRST)
         self.assertLessEqual(len(z.plot_se()), 8)
 
+    def test_formes_des_demos(self):
+        """Phase 488 (doc 634) : ce que dessine une démo est dans le fichier de la forme chargée, pas une doublure sans texture."""
+        z = tool("zone193")
+        noms, mvts = z.descriptor("plot193.cpp", "model_names["), z.descriptor("plot193.cpp", "motion_names[")
+        s = (SRC.parent / "enemy193c" / "demos193c.cpp").read_text(encoding="utf-8")
+        parts = re.split(r"^(?:void|void \*)\s*\*?ext193c_demo(\d+)\(void \*plot", s, flags=re.M)
+        forme, vus = {"10": 1, "11": 1, "15": 2, "20": 2, "21": 2}, 0
+        for n, corps in zip(parts[1::2], parts[2::2]):
+            for a, b in re.findall(r"part_set\(&d->[\w\[\]]+, (\d+), (\d+)\);", corps):
+                vus += 1
+                for nom in (noms[int(a)], mvts[int(b)]):
+                    self.assertIn(z.form_of(nom), (0, forme[n]), f"démo {n} : {nom}")
+        self.assertEqual(vus, s.count("part_set(&d->"))
+        self.assertGreaterEqual(vus, 15)
+
+    def test_experience(self):
+        """Phase 488 (doc 634) : qui donne l'expérience a reçu des statistiques ; sinon le jeu la lit à l'adresse 0x1C."""
+        donne = re.compile(r"^\s+enemy_award_exp(?:_and_request_drop|erience)\(", re.M)
+        recoit = re.compile(r"^\s+(?:TObjEnemy_(?:init|set)_battle_params|ext193b_stats)\(", re.M)
+        vus = [f for f in sorted((SRC.parent).glob("*/*.cpp")) if "selftest" not in f.name
+               and donne.search(f.read_text(encoding="utf-8"))]
+        self.assertGreaterEqual(len(vus), 6)
+        for f in vus:
+            self.assertRegex(f.read_text(encoding="utf-8"), recoit, str(f))
+
     def test_intact(self):
         """Aucune adresse du DOL GC dans le code (8xxxxxxx hors 8C), sauf en commentaire."""
         for p in [*SRC.glob("*.cpp"), *SRC.glob("include/*.h"), *(REPO / "ext" / "arena193").glob("*.cpp")]:

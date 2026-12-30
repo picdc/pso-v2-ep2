@@ -700,6 +700,7 @@ void *ext193_plot_create(void *rec) {
         p->defeated = 1;
     enemy_reset_map_state_entry(p);
     TObjEnemy_init_position(p);
+    ext193b_stats(p);                               // sans elles, enemy_award_experience lit l'expérience à l'adresse 0x1C
     TObjEnemy_set_drop_rt_index(p, 0x4F);           // indice GC du butin d'Olga Flow : 0x4F (ItemPTl : taux 100 ; 0x4E : 0)
     p->e.entity_flags |= 0x2000000;               // ni cible ni collision (GC +0x30)
     ext193_plot_obj = p;

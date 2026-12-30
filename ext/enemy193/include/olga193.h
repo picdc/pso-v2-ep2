@@ -46,6 +46,7 @@ void *ext193b_create(const OlgaSpawn193 *s);
 long ext193b_finished(void *o);             // 1 quand la forme a fini (GC : phase == 0x23)
 void ext193b_position(void *o, Vec3f *out);
 void ext193b_rewards(void *o, short *a, short *b, short out[4]);   // GC : FUN_802BCB60, appelée à l'état 7
+void ext193b_stats(void *e);                       // fiches GC 0x2C (statistiques, attaques, résistances) du contrôleur, GC 802AC180
 void ext193b_load_assets(void);
 void ext193b_release_assets(void);
 

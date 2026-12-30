@@ -431,8 +431,12 @@ void njRotateZ(void *m, long a) {}
 void enemy_draw_select_render_state(void) {}
 void nj_control_3d_clear_0x400(void) {}
 void FUN_8c39ec04(void) {}
+static void *init_stats, *init_attack, *init_resist;    // dernières fiches données
 void TObjEnemy_init_battle_params(void *o, void *s, void *a, void *r) {
     ObEnemy *e = (ObEnemy *)o;
+    init_stats = s;
+    init_attack = a;
+    init_resist = r;
     if (s) {
         e->stats = stats0;
         e->max_hp = e->current_hp = e->o.name[6] != 'M' ? max_hp0 : e->o.name[9] == 0 ? mag_hp0 : 40;
@@ -1050,6 +1054,14 @@ long selftest_main(unsigned long *buf) {
     b->hitters[0] = 1;
     ext193b_rewards(b, &ra, &rb, rout);
     ok = ra == 1 && rb == 0 && rout[0] == 1 && rout[1] == -1 && damage_clears == 0 && near_eq(where.x, b->e.pos.x);
+    // le contrôleur reçoit les fiches de la forme (GC 802AC180) : l'expérience de la victoire est lue dans ses statistiques
+    static ObEnemy chief;
+    chief.stats = 0;
+    chief.o.name = b->e.o.name;
+    init_stats = init_attack = init_resist = 0;
+    ext193b_stats(&chief);
+    ok = ok && chief.stats && init_stats && init_stats == ext193b_bp.stats[BP_OLGA]
+         && init_attack == ext193b_bp.attack[BP_OLGA] && init_resist == ext193b_bp.resist[BP_OLGA];
     long r0 = cam_restore;
     kill_form();
     check(9, ok && clean() && cam_restore == r0 + 1);

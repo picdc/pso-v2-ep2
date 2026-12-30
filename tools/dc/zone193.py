@@ -62,9 +62,9 @@ def form_of(name):
     """0 : les deux formes ; 1 ou 2 : une seule. Le mag et le laser servent aux deux."""
     if "pf_mag" in name or "laser" in name or "kirai" in name or name in FORM1_IN_FORM2:   # mines : les deux formes
         return 0
-    if "pf01" in name or "op_flow_mark" in name:
+    if "pf01" in name:
         return 1
-    if "pf02" in name or name.startswith(("flow", "wxmS02")):
+    if "pf02" in name or "op_flow_mark" in name or name.startswith(("flow", "wxmS02")):   # marque : démo 20 seule (doc 634)
         return 2
     raise SystemExit(f"{FORM_SRC} : {name} sans forme connue")
 

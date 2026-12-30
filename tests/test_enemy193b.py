@@ -15,7 +15,7 @@ GC = REPO / "disc" / "extract" / "files"
 LAB, AREA, COMMON, DOL = (GC / n for n in ("BattleParamEntry_lab.dat", "particleentrya31.dat", "particleentry.dat",
                                             "PsoV3.dol"))
 ROCK = GC / "boss06_rock_dat.bml"
-FUNCS = ("create", "finished", "position", "rewards", "load_assets", "release_assets")
+FUNCS = ("create", "finished", "position", "rewards", "stats", "load_assets", "release_assets")
 
 MUTATIONS = [
     ("olga2.cpp", "r, 0.0f, 0, 0x10033,", "r, 0.0f, 0, 0x801B,"),       # phase 367b : drapeau GC, forme intouchable
@@ -29,6 +29,7 @@ MUTATIONS = [
     ("olga2_fx.cpp", "(4 - (long)difficulty)", "(4 + (long)difficulty)"),
     ("olga2_fx.cpp", "    if (n >= 0 && n < SE_KEPT)                            // sons omis (RAM son) : rien",
      "    if (n >= 0)"),
+    ("olga2.cpp", "    TObjEnemy_init_battle_params(e, ext193b_bp.stats[BP_OLGA],", "    TObjEnemy_init_battle_params(e, 0,"),   # phase 488
     ("olga2_fx.cpp", "ext193b_ptcl_table + i * EXT193B_PTCL_WORDS", "ext193b_ptcl_table"),
 ]
 

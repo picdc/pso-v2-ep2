@@ -2570,3 +2570,8 @@ Doc : `docs/dc/633-butin-ep2-table.md`. Banc : `tests/jeu/butin487.py`.
 - Trouvé par le Flycast strict : chaque tirage de butin en jeu libre de l'épisode 2 appelait une adresse fausse, depuis la phase 190.
 - La table de fonctions d'ItemDLL est au mot +4 de `item_dll_file`, pas au mot +0. Tirages voulus inchangés.
 - Étages 1 à 9 joués en strict, hors ligne ; 1, 3 et 6 en ligne. Pas encore sur la vraie console.
+
+## Phase 484 (complément) — TA de quatre quêtes refaits sur i4 (2026-12-30)
+
+- q211, q235, q494 et q497, 1 joueur + 3 PNJ, avec la sonde corrigée, en strict puis en normal : 0 faute, 0 refus.
+- Tas au plus bas : 124 096 (q494). TA au plus : 0,734 (q211, étage 7, en strict). Détail : doc 630 §6.

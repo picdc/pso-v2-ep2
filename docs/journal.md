@@ -2578,3 +2578,7 @@ Doc : `docs/dc/634-olga-experience.md`. Spec : `specs/488-olga-experience/spec.m
   0x2C, comme au GC : 2 700 en Normal, 36 000 en Ultimate, relevés en jeu.
 - La marque de la démo 20 était remplacée par un laser sans texture : elle est maintenant dans le fichier de la forme 2.
 - Le serveur ne change pas. Pas encore sur la vraie console.
+## Phase 484 (complément) — TA de quatre quêtes refaits sur i4 (2026-12-30)
+
+- q211, q235, q494 et q497, 1 joueur + 3 PNJ, avec la sonde corrigée, en strict puis en normal : 0 faute, 0 refus.
+- Tas au plus bas : 124 096 (q494). TA au plus : 0,734 (q211, étage 7, en strict). Détail : doc 630 §6.

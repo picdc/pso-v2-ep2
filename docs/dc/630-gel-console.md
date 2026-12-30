@@ -72,24 +72,42 @@ Joueur posé près des objets de chaque carte (12 places au plus), une variante 
 
 ## 6. Quêtes en strict, 1 joueur + 3 PNJ
 
-0 faute (sauf q207 sur i2, qui a montré le défaut des PNJ) et 0 refus de mémoire partout. Le normal est mesuré sur gdi-93 ou i3.
+0 faute (sauf q207 sur i2, qui a montré le défaut des PNJ) et 0 refus de mémoire partout. Le normal est mesuré sur gdi-93 ou i3 ;
+q211, q235, q494 et q497 sont refaites sur i4, en strict et en normal, avec la sonde corrigée.
 
 | Quête | Lieu | Image | Tas au plus bas, strict / normal | TA au plus, strict / normal |
 |---|---|---|---|---|
-| q494 | Jungle 2, Fonds marins 19 | i3 | 124 096 / 124 480 | 0,537 / 0,645 |
+| q494 | Jungle 2, Fonds marins 19 | i4 | 124 096 / 124 096 | 0,718 / 0,689 |
 | q207 | Jungle Est, Labo, Côte (étages 7, 8, 9) | i3 | 143 040 / 143 040 | non mesuré |
-| q211 | Jungle Est, Labo | i2 | 155 488 / 155 488 | 0,632 * / 0,652 |
-| q235 | Fonds marins, étages 10 et 11 | i2 | 222 464 / 223 328 | 0,692 * / 0,574 |
-| q497 | Jungle, Fonds marins bas | i2 | 401 280 / 402 112 | 0,675 * / 0,55 |
+| q211 | Jungle Est, Labo | i4 | 155 488 / 155 488 | 0,734 / 0,622 |
+| q235 | Fonds marins, étages 10 et 11 | i4 | 222 464 / 222 464 | 0,666 / 0,689 |
+| q497 | Jungle, Fonds marins bas | i4 | 401 280 / 401 280 | 0,619 / 0,629 |
 | q435 | Gal Gryphon | i3 | 325 280 / 325 280 | 0,693 / 0,57 à 0,672 |
 | q430 | Gol Dragon | i3 | 1 127 264 / 1 127 264 | 0,518 / 0,471 |
 | q232 | Côte de nuit, voiles F8F3 | i3 | 485 952 / 485 952 | 0,428 / 0,448 ; ville avec voile 0,724 / 0,747 |
 
-- \* et q494 : TA pris avec l'ancienne sonde, donc à prendre avec réserve. Elle relisait la liste translucide à travers le cache, avec des
-  lignes de l'image d'avant. Corrigé (`purger` dans `sonde_ta/`) : à l'étage 16 de q232, 0,562 est devenu 0,428.
+- TA au plus haut par étage, sur i4 (1 joueur + 3 PNJ, limite 0,9) :
+
+| Quête | Étage | Strict | Normal |
+|---|---|---|---|
+| q211 | 7 | 0,734 | 0,555 |
+| q211 | 8 | 0,639 | 0,622 |
+| q235 | 10 | 0,652 | 0,689 |
+| q235 | 11 | 0,666 | 0,639 |
+| q494 | 6 | 0,718 | 0,689 |
+| q494 | 10 | 0,601 | 0,644 |
+| q497 | 5 | 0,618 | 0,599 |
+| q497 | 11 | 0,619 | 0,629 |
+
+- Plus grand bloc libre au plus bas, sur i4 : q494 124 064, q211 155 456, q235 222 464, q497 401 248. Mêmes valeurs en strict et en normal.
+- Seuls ces étages sont remesurés. Une partie des monstres est restée en vie : le pire moment de l'étage a pu être manqué.
+- L'ancienne sonde relisait la liste translucide à travers le cache, avec des lignes de l'image d'avant. Corrigé (`purger` dans
+  `sonde_ta/`) : à l'étage 16 de q232, 0,562 est devenu 0,428. Plus aucune valeur du tableau ne vient d'elle pour ces quatre quêtes.
 - Le TA change d'un passage à l'autre, en normal aussi (q435). Un écart de 0,1 entre deux passages ne prouve rien.
+  Sur i4, le plus grand écart est à l'étage 7 de q211 : 0,18.
 - L'étage 16 est la Côte de nuit dans q232, et Gol Dragon dans q430 : regarder la variante, pas l'étage.
-- Quêtes servies refaites pour i2 et i3 : identiques à l'octet à celles de gdi-93.
+- Quêtes servies refaites pour i2 et i3 : identiques à l'octet à celles de gdi-93. Celles d'i4 (`scratch/p484/servies4`) changent pour
+  d'autres quêtes, mais pas pour q211, q235, q494 et q497.
 
 ## 7. Essais complémentaires en strict (2026-12-30)
 

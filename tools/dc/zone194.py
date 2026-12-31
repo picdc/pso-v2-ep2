@@ -52,10 +52,28 @@ def convert_map(gc, work, say):
     return files
 
 
+def zone_scripts(gc, exe, say):
+    """{chemin du disque: octets} : script de zone du Labo, traduit du GC par quest216 (17 opcodes, tous déjà connus)."""
+    quest216, zone144 = _load("quest216"), _load("zone144")
+    fmts, files = zone144.op_formats(exe), {}
+    for lang in LANGUAGES:
+        name = f"map_labo_off_{lang}.bin"
+        q = quest216.gc_quest((pathlib.Path(gc) / name).read_bytes())
+        t = quest216.translate(q, fmts)
+        n = quest216.check(bytes(t.code), t.labels, fmts, t.data)
+        for k in ("remplacés", "retirés", "neufs"):              # rien n'est à remplacer : un écart demande une relecture
+            if t.report[k]:
+                raise SystemExit(f"{name} : {k} {dict(t.report[k])}")
+        files[f"/PSO/{name.upper()}"] = b = quest216.dc_bin(t.code, t.labels, q.lang, q)
+        say(f"script du Labo {name} : {n} instructions, {len(b)} octets")
+    return files
+
+
 def models(base):
     def run(gc, iso, work, say):
         out = base(gc, iso, work, say)
         zone193.zone167.EXTRA_FILES.update(convert_map(gc, work, say))
+        zone193.zone167.EXTRA_FILES.update(zone_scripts(gc, (EP2 / "decomp" / "build" / "baserom.bin").read_bytes(), say))
         return out
     return run
 
@@ -120,6 +138,11 @@ def labo_objects(o):
     return out, cnt
 
 
+# Phase 490 (docs/dc/636-dialogues-labo.md) : les PNJ qui parlent (talk_mode >= 1000 : script de zone) gardent talk_mode et étiquette.
+ZONE_TALK, ELLY, ELLY_SHOWN = 1000.0, (0xF8, 42), 1009.0   # param2 = 1000 + registre 9 du script de zone (drapeau 0x4F, ext/zone194)
+LANGUAGES = "jegfs"                                      # lettres de map_city_off_<l>.bin (8C324710)
+
+
 def labo_npcs(e):
     out = []
     for i in range(0, len(e) - 0x47, 0x48):
@@ -127,8 +150,15 @@ def labo_npcs(e):
         t, room = struct.unpack_from("<H", x)[0], struct.unpack_from("<H", x, 0xC)[0]
         if (t, room) not in NPCS:
             raise SystemExit(f"PNJ du Labo {t:#x} (salle {room}) sans équivalent")
+        wave = struct.unpack_from("<H", x, 0xE)[0]
+        if wave != ((t, room) == ELLY):                          # vague 1 : créée au GC par le déclencheur 0x2BA, après Gol Dragon
+            raise SystemExit(f"PNJ du Labo {t:#x} (salle {room}) : vague {wave} inattendue")
         struct.pack_into("<HHHHHH", x, 0, NPCS[(t, room)], 0, 0, 0, 0, 0)
-        struct.pack_into("<II", x, 0x38, 0, 0)                   # talk_mode, étiquette : le script de la ville ne sert pas
+        if struct.unpack_from("<f", x, 0x38)[0] < ZONE_TALK:     # comptoirs : silhouettes sans dialogue, comme au GC
+            struct.pack_into("<II", x, 0x38, 0, 0)
+        if wave:
+            struct.pack_into("<H", x, 0xE, 0)
+            struct.pack_into("<f", x, 0x30, ELLY_SHOWN)
         struct.pack_into("<I", x, 0x44, 0)
         out.append(bytes(x))
     return out

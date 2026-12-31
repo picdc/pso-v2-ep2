@@ -2606,3 +2606,10 @@ Doc : `docs/dc/635-olga-scene-reseau.md`. Spec : `specs/489-olga-scene-reseau/sp
 - Une console en retard sur le chef dessinait la scène de mort avec des modèles déjà libérés. Défaut du portage, en ligne seulement.
 - Reproduit sur une console, corrigé, et vérifié à quatre en strict sur i6. Suite complète verte.
 - Ouvert : en strict, une console peut rester muette plus d'une minute ; la liaison bloque, pas le jeu.
+
+## Phase 490 — Labo : les PNJ parlent (2026-12-31)
+
+Doc : `docs/dc/636-dialogues-labo.md`. Spec : `specs/490-dialogues-labo/spec.md`.
+- Le script du Labo du GC est traduit et chargé à la place de celui de la ville : 12 PNJ parlent, cinq langues, hors ligne et en ligne.
+- Drapeaux : pas de conflit avec la progression (195) ni avec les quêtes (483).
+- Écran d'épisode après ONLINE MODE : pas reproduit, pas corrigé ; il faut le détail des écrans vus sur la console.

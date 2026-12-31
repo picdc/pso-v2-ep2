@@ -59,6 +59,13 @@
     },
     {
       "kind": "word",
+      "at": "8C173790",
+      "expect": "8C173104",
+      "target": "ext490_zone_script",
+      "comment": "quest_data_create_for_area : script de zone du Labo (phase 490)"
+    },
+    {
+      "kind": "word",
       "at": "8C0B41A0",
       "expect": "410BD060",
       "value": "0346D060",

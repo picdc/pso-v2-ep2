@@ -207,6 +207,34 @@ def origine():
     return Appel(neuve(), (), neuve)
 
 
+# ---- partie coupée (phase 493, doc 639) ------------------------------------------------------------------------
+GARDE = 0x8C0280A8, 0x00098BE8                       # player_save_to_char_data garde tout le sac : signe de la correction dans l'image testée
+SANS_PERTE = {0x8C0280AA: "090014a00900", 0x8C16BDFE: "1800", 0x8C17F1DC: "fec9", 0x8C17F2BA: "0900", 0x8C180D0A: "fec9", 0x8C180DB0: "0900",
+              0x8C181BC4: "fec9", 0x8C181C92: "0900", 0x8C182BC6: "fec9", 0x8C182BF4: "0900", 0x8C1834D0: "fec9"}
+
+
+VIVANTES = 0x8C0280AA, 0x8C16BDFE                   # les deux qui ne sont pas dans une fonction remplacée par l'extension
+
+
+def sans_perte(j, chemin="char_file_save_to_vmu"):
+    """Adresses des retouches que l'image de j doit suivre pour ce chemin ; vide : règle d'origine. char_file_save_reload_check n'est
+    remplacée qu'avec la banque de la phase 297 (toujours là dans l'image du jeu)."""
+    b = getattr(j, "b", j)
+    if b.r32(GARDE[0]) != GARDE[1]:
+        return ()
+    return VIVANTES if chemin == "char_file_save_reload_check" and b.r32(noms()[chemin]) != DETOUR else tuple(SANS_PERTE)
+
+
+def origine_sans_perte(adresses):
+    """L'original avec des retouches relevées en jeu après le patch « No item loss » du serveur : référence de la phase 493."""
+    def neuve():
+        b = origine().b
+        for a in adresses:
+            b.poke(a, bytes.fromhex(SANS_PERTE[a]))
+        return b
+    return Appel(neuve(), (), neuve)
+
+
 def ecrire(j, fiche, cles=(0x1234567, 0x89ABCDE)):
     """Fichier écrit par la tâche de sauvegarde du jeu, et la console."""
     c = Console(j.neuve())
@@ -459,8 +487,9 @@ def relire(j, fichier):
 @regle("SAUVE-1")
 def sauve_en_jeu(j):
     """Sauver pendant la partie : un seul fichier écrit, lisible par l'original ; deux sauvegardes de suite égales.
-    En ligne, le fichier porte la marque « partie en cours » et 0 meseta porté (règle d'origine contre la copie)."""
-    o = origine()
+    En ligne, le fichier d'origine porte la marque « partie en cours » et 0 meseta porté (règle contre la copie). Depuis la phase 493,
+    ni l'un ni l'autre : les mésètas restent."""
+    o, garde = origine(), bool(sans_perte(j))
     for mode in (0, 1):
         c = en_jeu(j)
         x = c.j("char_file_save_to_vmu", mode, suite=True, pas=3 * 10**7)
@@ -472,7 +501,7 @@ def sauve_en_jeu(j):
             yield f"mode {mode} : {faute}"
         p1, p2 = relire(o, f)
         q1, q2 = c.fiche()
-        if p1[:3] + p1[4:] != q1[:3] + q1[4:0x36C] + bytes(4) + q1[0x370:] or p2[0x10:] != q2[0x10:] or not p2[0] & 1:
+        if p1[:3] + p1[4:] != q1[:3] + q1[4:0x36C] + (q1[0x36C:0x370] if garde else bytes(4)) + q1[0x370:] or p2[0x10:] != q2[0x10:] or p2[0] & 1 == garde:
             yield f"mode {mode} : le fichier n'est pas la fiche en mémoire"
         if p2[0x44:0x7EC] != vraie_fiche()[1][0x44:0x7EC]:
             yield f"mode {mode} : drapeaux ou banque changés par la sauvegarde"
@@ -540,7 +569,7 @@ CHEMINS = {"char_file_save_to_vmu": (EN_LIGNE, 0, 6, False), "char_file_force_sa
 
 @regle("SAUVE-3")
 def chemins(j):
-    """Les cinq chemins de sauvegarde : ils écrivent la fiche en mémoire, marquée « en cours », et n'écrasent jamais
+    """Les cinq chemins de sauvegarde : ils écrivent la fiche en mémoire, marquée « en cours » (sans la marque depuis la phase 493), et n'écrasent jamais
     le fichier d'un autre personnage, un fichier plus récent ou un fichier vide."""
     o = origine()
     n, = struct.unpack_from("<I", vraie_fiche()[1], 0x14)
@@ -563,7 +592,7 @@ def chemins(j):
             if faute := ext_faute(c.format, apres):
                 yield f"{f}, {nom} : {faute}"
             p2, q2 = relire(o, apres)[1], c.fiche()[1]
-            if p2 != q2 or not p2[0] & 1 or struct.unpack_from("<I", p2, 0x14)[0] != attendu:
+            if p2 != q2 or p2[0] & 1 == (sans_perte(j, f) == tuple(SANS_PERTE)) or struct.unpack_from("<I", p2, 0x14)[0] != attendu:
                 yield f"{f}, {nom} : fiche écrite, marque ou compteur faux"
 
 
@@ -715,13 +744,17 @@ def sauver(j, chemin, arg, suites=None, cles=None, fichier=None, mots=None):
 
 
 @functools.lru_cache(None)
-def sauver_origine(*cas):
-    return sauver(origine(), *[dict(x) if isinstance(x, tuple) else x for x in cas])
+def sauver_origine(garde, *cas):
+    return sauver(origine_sans_perte(garde) if garde else origine(), *[dict(x) if isinstance(x, tuple) else x for x in cas])
 
 
 def comme_origine(j, quoi, *cas):
-    """Même résultat que l'original, et toute la mémoire rendue."""
-    ref, _n = sauver_origine(*[tuple(sorted(x.items())) if isinstance(x, dict) else x for x in cas])
+    """Même résultat que l'original, et toute la mémoire rendue. Phase 493 : que l'original retouché, sac et mésètas non sauvés (ACTIVE à 0) :
+    seules les deux retouches vivantes comptent, le fichier reste celui d'origine."""
+    garde = sans_perte(j, cas[0])
+    if garde and any(isinstance(x, dict) and x.get(ACTIVE) == 0 for x in cas):
+        garde = VIVANTES
+    ref, _n = sauver_origine(garde, *[tuple(sorted(x.items())) if isinstance(x, dict) else x for x in cas])
     r, _n = sauver(j, *cas)
     f = format_de(j)
     faux = [k for k in ref if vu(f, r.get(k)) != vu(f, ref[k])]
@@ -738,7 +771,7 @@ def carte_lente(j):
     """Carte occupée puis prête : la sauvegarde attend et réussit comme si de rien n'était. Carte retirée au n-ième
     contrôle, pour chaque n : le jeu rend la main et la mémoire, et le fichier est intact ou entièrement écrit."""
     for chemin, arg in SAUVER:
-        ref, controles = sauver_origine(chemin, arg, tuple(sorted(OCCUPEE.items())))
+        ref, controles = sauver_origine(sans_perte(j, chemin), chemin, arg, tuple(sorted(OCCUPEE.items())))
         # d'origine, deux chemins n'essaient l'écriture qu'une fois : carte occupée à ce moment, rien n'est écrit
         if ref["ecritures"] != (chemin not in UN_ESSAI):
             yield f"{chemin}({arg}) : la référence fait {ref['ecritures']} écriture"

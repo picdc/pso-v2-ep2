@@ -96,7 +96,11 @@
     },
     {
      "find": "            char_file_image->bank.f_0248 = 0;\n        }\n        char_file_image->data.f_036C = 0;\n",
-     "replace": "            char_file_image->bank.f_0248 = 0;\n            ext296_sans_banque = 1;\n        }\n        char_file_image->data.f_036C = 0;\n"
+     "replace": "            char_file_image->bank.f_0248 = 0;\n            ext296_sans_banque = 1;\n        }\n            if (char_file_save_enabled == 0) char_file_image->data.f_036C = 0;   // phase 493 (doc 639) : sinon les mésètas restent\n"
+    },
+    {
+     "find": "        if (char_file_part2) char_file_part2->f_0000 |= 1;\n        char_file_part2->f_0014++;\n",
+     "replace": "        if (char_file_part2) {                 // phase 493 (doc 639) : marque « en cours » seulement si le sac n'est pas sauvé\n if (char_file_save_enabled == 0) char_file_part2->f_0000 |= 1; else char_file_part2->f_0000 &= ~1; }\n        char_file_part2->f_0014++;\n"
     }
    ]
   }

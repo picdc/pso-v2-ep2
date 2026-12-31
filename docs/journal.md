@@ -2632,3 +2632,11 @@ Doc : `docs/dc/640-create-ep2.md`. Branche newserv locale `phase494-create-ep2`.
 Doc : `docs/dc/641-connexion-image-commune.md`.
 - La phase 157 est dans l'extension, active par défaut ; `--connexion-rapide off` rend l'image d'avant, à l'octet.
 - SELECT EPISODE après ONLINE MODE : pas reproduit (modem, adaptateur, aucun FAI, serveur absent) ; cause inconnue.
+
+## Phase 493 — Partie en ligne coupée : ne plus perdre d'objets (2026-12-31)
+
+Doc : `docs/dc/639-coupure-en-ligne.md`. Spec : `specs/493-coupure-en-ligne/spec.md`. Banc : `tests/jeu/coupure493.py`.
+- Sur i7, une console éteinte en ligne perdait les objets non portés et les mésètas. Règle d'origine contre la copie d'objets.
+- Le patch « No item loss » de newserv s'applique, mais 9 de ses 11 retouches visent des fonctions remplacées par les phases 296 et 297.
+- Corrigé sur le disque, dans nos copies ; le recevoir en plus du serveur ne change rien. 11 essais stricts, 0 faute.
+- Effet voulu du patch, à savoir : un objet posé puis une coupure rend l'objet (copie possible).

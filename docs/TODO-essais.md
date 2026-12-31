@@ -1326,3 +1326,11 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 
 - [x] Agent, Flycast strict : ExpShare (80 %) en jeu libre et en quête ; conflits de places hors ligne.
 - [ ] **Console** : un PNJ recruté achève seul un monstre ; le joueur reçoit 80 % de l'EXP.
+
+## PNJ équipiers : places réservées aux PNJ des quêtes (phase 492, doc 638)
+
+- [x] Agent, Flycast strict : recrues sur les places libres en quête hors ligne (QUEST01, 04, 05, 08, 23) et en ligne (q602) ;
+  « The team is full for this quest. » ; mémoire et TA avec 1 joueur + 3 PNJ.
+- [ ] **Console, hors ligne** : lancer « Magnitude of Metal », aller au guichet pendant la quête, recruter : la recrue arrive,
+  ELENOR et DACCI restent ; un second essai répond « The team is full for this quest. ».
+- [ ] **Console, en ligne** : prendre une quête avec un PNJ parlant, recruter au guichet ; pas de plantage en lui parlant.

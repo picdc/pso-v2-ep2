@@ -2613,3 +2613,12 @@ Doc : `docs/dc/636-dialogues-labo.md`. Spec : `specs/490-dialogues-labo/spec.md`
 - Le script du Labo du GC est traduit et chargé à la place de celui de la ville : 12 PNJ parlent, cinq langues, hors ligne et en ligne.
 - Drapeaux : pas de conflit avec la progression (195) ni avec les quêtes (483).
 - Écran d'épisode après ONLINE MODE : pas reproduit, pas corrigé ; il faut le détail des écrans vus sur la console.
+
+## Phase 491 — PNJ équipiers et PNJ des quêtes : places dans l'équipe, étude (2026-12-31)
+
+Doc : `docs/dc/637-pnj-places-quetes.md`. Spec : `specs/491-pnj-places-quetes/spec.md`. Aucun code du jeu ni du serveur.
+- 21 scripts du disque et 30 quêtes servies posent des PNJ dans les places 1 à 3 (opcodes 0x60, 0x66, 0x7B à 0x7F, 0xCE).
+- Même place : le second efface le premier. Recrue sur un PNJ parlant de quête : plantage (strict) ; l'inverse : deux IA.
+- Hors ligne, pas de conflit aujourd'hui. En ligne, newserv lit mal 9 quêtes servies (0x7D est en place 3 sur DC, entre autres).
+- Proposition : table des places réservées, tirée des scripts, dans le guichet (hors ligne et en ligne) ; environ 0,5 Ko.
+- ExpShare vu en strict : 80 % de l'EXP au joueur quand le PNJ achève seul, en jeu libre et en quête.

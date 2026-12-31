@@ -68,7 +68,7 @@ class Manifeste(unittest.TestCase):
             self.assertIn("h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;", rep)
 
     def test_mots(self):
-        """Trois mots posés : le nom (une chaîne, tous ses lecteurs), le nombre de blocs (mov #15 -> #20) et le saut de
+        """Trois mots posés, et les trois de la phase 493 (doc 639) : le nom (une chaîne, tous ses lecteurs), le nombre de blocs (mov #15 -> #20) et le saut de
         « CONTINUE » (mot littéral de frontend_goto_start_menu_wrap : mov.l, jmp @r0, nop, puis ce mot)."""
         hooks = [h for h in man()["hooks"] if h["kind"] == "word"]
         self.assertEqual([h["target"] for h in hooks if "target" in h], ["ext296_continuer"])
@@ -77,13 +77,37 @@ class Manifeste(unittest.TestCase):
         o = 0x8C03FA28 - 0x8C010000
         self.assertEqual(exe()[o:o + 12], bytes.fromhex("01d02b400900000048ca1c8c"))
         w = {h["at"]: (h["expect"], h["value"]) for h in hooks if "value" in h}
-        self.assertEqual(set(w), {"8C32529C", "8C17E568"})
+        self.assertEqual(set(w), {"8C32529C", "8C17E568", "8C0280A8", "8C0280AC", "8C16BDFC"})
         old, new = (struct.pack("<I", int(x, 16)) for x in w["8C32529C"])
         self.assertEqual((b"PSO_" + old + b"_SYS", b"PSO_" + new + b"_SYS"), (b"PSO______SYS", b"PSO_V25__SYS"))
         old, new = (struct.pack("<I", int(x, 16)) for x in w["8C17E568"])
         self.assertEqual((old[2:], new[2:]), (bytes([15, 0xE4]), bytes([20, 0xE4])))     # mov #imm,r4
         self.assertEqual(old[:2], new[:2])
         self.assertEqual(20 * 512, LU + IMAGE + EXT_T)                                    # 20 blocs tout juste
+
+    def test_mots_sans_perte(self):
+        """Phase 493 : les octets posés sont ceux que le patch du serveur écrit au même endroit (relevés en jeu) : le recevoir
+        en plus ne change rien. Ses neuf autres retouches tombent dans les fonctions que l'extension remplace."""
+        import invariants_sauvegarde as S
+        from common import exe
+        code, base = bytearray(exe()), 0x8C010000
+        for h in man()["hooks"]:
+            if h["kind"] == "word" and "value" in h:
+                o = int(h["at"], 16) - base
+                self.assertEqual(struct.unpack_from("<I", code, o)[0], int(h["expect"], 16), h["at"])
+                struct.pack_into("<I", code, o, int(h["value"], 16))
+        remplacees = {}
+        for d in ("sauve296/ext.json", "banque297/core.json"):
+            m = json.loads((REPO / "ext" / d).read_text(encoding="utf-8"))
+            remplacees |= {h["at"]: h["target"] for h in m["hooks"] if h["kind"] == "detour"}
+        vivants = 0
+        for a, octets in S.SANS_PERTE.items():
+            o, b = a - base, bytes.fromhex(octets)
+            if a in (0x8C0280AA, 0x8C16BDFE):
+                vivants += 1
+                self.assertEqual(bytes(code[o:o + len(b)]), b, f"{a:08X}")
+        self.assertEqual(vivants, 2)
+        self.assertLessEqual({"8C17EC58", "8C18055C", "8C181708", "8C182354", "8C182D74"}, set(remplacees))
 
     def test_option(self):
         """--sauvegarde v25 (défaut) ajoute ext/sauve296 ; v2 n'ajoute rien ; autre valeur refusée."""

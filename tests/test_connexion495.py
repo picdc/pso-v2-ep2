@@ -36,10 +36,12 @@ def config(argv, work=None):
 class Option(unittest.TestCase):
     def test_defaut_et_choix(self):
         a = ["build", "--work", "w"]
-        self.assertEqual(config(a), ((TOUT, 1), ["avant"]))
+        self.assertEqual(config(a), ((TOUT, "auto"), ["avant"]))
         self.assertEqual(a, ["build", "--work", "w"])
         self.assertEqual(config(["--connexion-rapide", "fai,frais", "--connexion-fai=2"])[0], (["frais", "fai"], 2))
-        for bad in (["--connexion-rapide", "x"], ["--connexion-rapide", ""], ["--connexion-fai", "3"],
+        self.assertEqual(config(["--connexion-fai", "auto"])[0], (TOUT, "auto"))
+        self.assertEqual(config(["--connexion-fai", "1"])[0], (TOUT, 1))
+        for bad in (["--connexion-rapide", "x"], ["--connexion-rapide", ""], ["--connexion-fai", "3"], ["--connexion-fai", ""],
                     ["--connexion-rapide", "off", "--connexion-fai", "1"]):
             with self.subTest(bad), self.assertRaises(SystemExit):
                 config(list(bad))
@@ -49,7 +51,7 @@ class Option(unittest.TestCase):
         w = WORK_B / "p495-off"
         w.mkdir(exist_ok=True)
         a = ["build", "--connexion-rapide", "off"]
-        self.assertEqual(config(a, w), (([], 1), ["avant"]))
+        self.assertEqual(config(a, w), (([], "auto"), ["avant"]))
         self.assertEqual(a, ["build"])
         self.assertEqual(json.loads((w / "connexion.json").read_text()), {"ecrans": [], "connexion": None})
 
@@ -81,7 +83,7 @@ def image(isp):
 
 @needs_build
 class Ecrans(unittest.TestCase):
-    def jouer(self, ecran, isp=1, fai=(1, 2), mode=0):
+    def jouer(self, ecran, isp=1, fai=(1, 2), mode=0, vide=None, vides=(1, 2)):
         """Appelle par le mot de l'image, comme le constructeur ; rend (état, +0x30, +0x34, fonction d'origine appelée, FAI pris)."""
         img, seg, mots = image(isp)
         b = Banc(img, seg)
@@ -94,6 +96,8 @@ class Ecrans(unittest.TestCase):
             b.poke(USER + 0x1D * e, b"user%d" % e)
             b.poke(ISP + 0x124 * e, b"user%d" % e)
             b.w32(ISP + 0x124 * e + 0x120, 1)
+        for e in (k - 1 for k in vides if vide):               # réglage présent mais incomplet
+            b.poke(USER + 0x1D * e if vide == "identifiant" else TEL + 3 * 0x1D * e, bytes(0x1D))
         b.w32(CHOISI, 0x55)
         b.stubs({ORIGINE[k]: 0 for k in MOTS})
         b.poke(ARENA, b"\x77" * 0x40)
@@ -116,9 +120,23 @@ class Ecrans(unittest.TestCase):
                 e = self.jouer(ecran, **k)
                 self.assertEqual((e[0], e[3], e[4]), (0x77777777, [ORIGINE[ecran]], 0x55))
 
+    def test_automatique(self):
+        """Phase 497 : le premier réglage complet ; aucun complet : écran d'origine, rien de choisi."""
+        for fai, choisi in (((1, 2), 0), ((1,), 0), ((2,), 1)):
+            with self.subTest(fai):
+                self.assertEqual(self.jouer("fai", isp="auto", fai=fai), (2, 5 if choisi else 1, 1, [], choisi))
+        for k in (dict(fai=()), dict(fai=(1, 2), vide="identifiant"), dict(fai=(1, 2), vide="numero")):
+            with self.subTest(**k):
+                e = self.jouer("fai", isp="auto", **k)
+                self.assertEqual((e[0], e[3], e[4]), (0x77777777, [ORIGINE["fai"]], 0x55))
+        for vide in ("identifiant", "numero"):
+            with self.subTest(vide):
+                self.assertEqual(self.jouer("fai", isp="auto", vide=vide, vides=(1,)), (2, 5, 1, [], 1))
+        self.assertEqual(self.jouer("frais", isp="auto", fai=(2,))[:2], (2, 0))
+
     def test_mots(self):
         """Quatre mots, vers l'extension ; la zone 8C297040 de la phase 157 reste vide."""
-        img, seg, mots = image(1)
+        img, seg, mots = image("auto")
         base = min(seg)
         for a in MOTS.values():
             self.assertTrue(base <= mots[a] < base + len(seg[base]), f"{a:08X}")

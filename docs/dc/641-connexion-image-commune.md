@@ -8,8 +8,8 @@ avis des frais, avis du serveur, choix du FAI et confirmation, règles du serveu
 - `tools/dc/connexion495.py`, appelé par `image260.py`, lie `ext/connect157/connect157.cpp` dans l'extension. Rien n'est écrit en 8C297040.
 - Quatre mots, posés par le talon avec « expect » : 8C1E5E58, 8C23D304, 8C23DDB4, 8C260FA0. Aucun autre manifeste de `ext/` ne les prend.
 - `--connexion-rapide off` l'éteint : piste 3 identique à celle d'i7 (`d817d12b…`). `--connexion-rapide LISTE` choisit les écrans.
-- `--connexion-fai 1|2` : FAI pris d'office, 1 par défaut.
-- Repli, comme en 157 : aucun réglage, ou FAI choisi incomplet → l'écran normal. Pas de passage d'office à l'autre FAI.
+- `--connexion-fai auto|1|2` : depuis la phase 497, le premier réglage complet par défaut ([643](643-connexion-fai-auto.md)) ; avant, le 1.
+- Repli, comme en 157 : aucun réglage, ou FAI forcé incomplet → l'écran normal.
 - Extension : 457 024 octets (+320).
 
 | Essai (image d'essai, Flycast strict, modem simulé) | Résultat |

@@ -2645,6 +2645,12 @@ Doc : `docs/dc/639-coupure-en-ligne.md`. Spec : `specs/493-coupure-en-ligne/spec
 
 Doc : `docs/dc/642-session-flycast.md`. Outil : `tools/flycast_test/`. Dossier prêt hors du dépôt ; ONLINE MODE → salon vérifié sur Xvfb.
 
+## Phase 497 — Connexion rapide : le premier réglage FAI complet (2026-12-31)
+
+Doc : `docs/dc/643-connexion-fai-auto.md`. Spec : `specs/497-connexion-fai-auto/spec.md`. Code : `ext/connexion497/`.
+- Par défaut : réglage 1 s'il est complet, sinon 2, sinon l'écran d'origine. `--connexion-fai 1 | 2` force un réglage.
+- Flycast strict : les deux réglés, 1 vidé, les deux vides ; 0 faute.
+
 ## Phase 492 — PNJ équipiers : places réservées aux PNJ des quêtes (2026-12-31)
 
 Doc : `docs/dc/638-pnj-places-reservees.md`. Spec : `specs/492-pnj-places-reservees/spec.md`.

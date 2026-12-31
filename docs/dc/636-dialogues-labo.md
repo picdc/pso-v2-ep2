@@ -41,7 +41,7 @@ reste ouvert.
 l'écran est venu 10 fois, toujours depuis OFFLINE MODE. ONLINE MODE suivi de A répétés, de B, ou de « Yes » : jamais.
 Non essayé : un vrai modem, les réglages FAI et la carte mémoire de l'utilisateur.
 
-Rien n'est corrigé : la cause n'est pas connue. Il faut le détail des écrans vus, dans l'ordre (photos ou vidéo).
+Suite : [641](641-connexion-image-commune.md) §2. Rien n'est corrigé : la cause n'est pas connue. Il faut le détail des écrans vus, dans l'ordre (photos ou vidéo).
 
 ## 5. Contrôles
 

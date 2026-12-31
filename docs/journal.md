@@ -2622,3 +2622,13 @@ Doc : `docs/dc/637-pnj-places-quetes.md`. Spec : `specs/491-pnj-places-quetes/sp
 - Hors ligne, pas de conflit aujourd'hui. En ligne, newserv lit mal 9 quêtes servies (0x7D est en place 3 sur DC, entre autres).
 - Proposition : table des places réservées, tirée des scripts, dans le guichet (hors ligne et en ligne) ; environ 0,5 Ko.
 - ExpShare vu en strict : 80 % de l'EXP au joueur quand le PNJ achève seul, en jeu libre et en quête.
+
+## Phase 494 — newserv : `$create … ep2` (2026-12-31)
+
+Doc : `docs/dc/640-create-ep2.md`. Branche newserv locale `phase494-create-ep2`. Essais stricts : 0 faute.
+
+## Phase 495 — Connexion rapide dans l'image commune (2026-12-31)
+
+Doc : `docs/dc/641-connexion-image-commune.md`.
+- La phase 157 est dans l'extension, active par défaut ; `--connexion-rapide off` rend l'image d'avant, à l'octet.
+- SELECT EPISODE après ONLINE MODE : pas reproduit (modem, adaptateur, aucun FAI, serveur absent) ; cause inconnue.

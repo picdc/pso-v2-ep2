@@ -2640,3 +2640,13 @@ Doc : `docs/dc/639-coupure-en-ligne.md`. Spec : `specs/493-coupure-en-ligne/spec
 - Le patch « No item loss » de newserv s'applique, mais 9 de ses 11 retouches visent des fonctions remplacées par les phases 296 et 297.
 - Corrigé sur le disque, dans nos copies ; le recevoir en plus du serveur ne change rien. 11 essais stricts, 0 faute.
 - Effet voulu du patch, à savoir : un objet posé puis une coupure rend l'objet (copie possible).
+
+## Phase 492 — PNJ équipiers : places réservées aux PNJ des quêtes (2026-12-31)
+
+Doc : `docs/dc/638-pnj-places-reservees.md`. Spec : `specs/492-pnj-places-reservees/spec.md`.
+- Table des places des PNJ de quête, tirée des scripts à la construction (`tools/dc/pnj492.py`) ; 29 numéros, 14 sans place libre.
+- Le guichet recrute sur une place libre, aussi pendant une quête hors ligne ; en ligne il envoie `$npc N P`.
+- Équipe complète : « The team is full for this quest. », cinq langues.
+- newserv, branche locale `phase492-npc-slots` (jamais poussée) : lecture des places comme le jeu, refus si indéterminé.
+- Flycast strict, 1 joueur + 3 PNJ : QUEST01, 04, 05, 08, 23 et q602 en ligne ; tas ≥ 1 189 152, 0 refus, TA ≤ 0,374, 0 faute.
+- Patchs PNJ de la 317 revus en strict : réserve, relève par le PNJ, arme gardée. Pas revu : le joueur qui ranime un PNJ.

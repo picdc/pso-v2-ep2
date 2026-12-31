@@ -17,6 +17,7 @@ Suite de la phase 491 (doc 637). Décisions de l'utilisateur, relayées par la c
 - [x] Tests : `tests/test_pnj492.py` (outil, qemu) ; banc `tests/jeu/places492.py`.
 - [x] Mesures en Flycast strict, 1 joueur + 3 PNJ : QUEST05, 08, 23, 01, 04 hors ligne, q602 en ligne.
 - [x] « Magnitude of Metal » (ancien plantage) et q602 en ligne rejoués avec le guichet.
-- [x] Suite complète ; image i8 (master + 492).
+- [x] Suite complète.
+- [ ] Image commune i8 (master + 492) : à la demande de la coordination.
 
 Résultat : `docs/dc/638-pnj-places-reservees.md`.

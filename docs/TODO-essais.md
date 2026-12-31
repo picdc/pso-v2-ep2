@@ -1321,3 +1321,8 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 
 - [x] Agent, Flycast strict : monstres tués et caisses cassées aux étages 1 à 9, hors ligne ; 1, 3 et 6 en ligne.
 - [ ] **Console, image avec la 487**, jeu libre de l'épisode 2 : tuer des monstres et casser des caisses au Temple, ramasser les objets.
+
+## PNJ équipiers et quêtes (phase 491, doc 637)
+
+- [x] Agent, Flycast strict : ExpShare (80 %) en jeu libre et en quête ; conflits de places hors ligne.
+- [ ] **Console** : un PNJ recruté achève seul un monstre ; le joueur reçoit 80 % de l'EXP.

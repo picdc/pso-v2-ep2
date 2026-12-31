@@ -98,8 +98,9 @@ class Jeu(unittest.TestCase):
 
     def test_sans_fournisseur(self):
         """Flash sans connexion : les écrans normaux du jeu reviennent malgré la connexion rapide (157), et hors ligne marche."""
-        self.assertEqual(fai.jouer(GDI, "test-fai-0", "aucune", None),
-                         dict(lues=[], ecrans=[fai.FRAIS, fai.ABSENT, fai.MODES], mode=visite.HORS_LIGNE))
+        r = fai.jouer(GDI, "test-fai-0", "aucune", None)
+        self.assertEqual(r.pop("fautes", []), [])                          # fai.jouer rend les fautes strictes (phase 497)
+        self.assertEqual(r, dict(lues=[], ecrans=[fai.FRAIS, fai.ABSENT, fai.MODES], mode=visite.HORS_LIGNE))
 
     @unittest.skipUnless((pilote.NEWSERV / "build-newserv/newserv").exists(), "newserv absent")
     def test_connexion_2_seule(self):

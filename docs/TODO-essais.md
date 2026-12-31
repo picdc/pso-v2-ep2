@@ -1331,3 +1331,11 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 
 - [x] Agent, Flycast strict : console éteinte ou serveur coupé en Forêt 1, avec et sans le patch du serveur ; sac et mésètas gardés.
 - [ ] **Console, image avec la 493** : en ligne, entrer dans une partie, éteindre la console, se reconnecter : objets non portés et mésètas sont là.
+
+## PNJ équipiers : places réservées aux PNJ des quêtes (phase 492, doc 638)
+
+- [x] Agent, Flycast strict : recrues sur les places libres en quête hors ligne (QUEST01, 04, 05, 08, 23) et en ligne (q602) ;
+  « The team is full for this quest. » ; mémoire et TA avec 1 joueur + 3 PNJ.
+- [ ] **Console, hors ligne** : lancer « Magnitude of Metal », aller au guichet pendant la quête, recruter : la recrue arrive,
+  ELENOR et DACCI restent ; un second essai répond « The team is full for this quest. ».
+- [ ] **Console, en ligne** : prendre une quête avec un PNJ parlant, recruter au guichet ; pas de plantage en lui parlant.

@@ -1,4 +1,5 @@
 // Phases 406 à 408 (docs/dc/505-guichet-pnj.md, 508) : recruter un PNJ équipier au guichet de la guilde.
+// Phase 492 (docs/dc/638-pnj-places-reservees.md) : pendant une quête, jamais sur une place que son script prend pour ses PNJ.
 //
 // THunterGuildSeqOnline_Server (8C2088F8, le chef de l'équipe) : trois mots du pool de update_state.
 //   8C208AB8 open_member_check -> ext406_ouvrir    remise à zéro du menu, une fois par séquence
@@ -6,9 +7,11 @@
 //   8C208ACC ask_cancel_quest  -> ext406_annuler   le même menu pendant une quête
 //   8C208CE4, 8C21DE84 quest_counter_members_ready -> ext406_prets   un PNJ éloigné ne bloque plus les quêtes
 // Le choix envoie au serveur le texte « $npc N », comme au clavier ; le serveur répond par 6x69.
-// Hors ligne, THunterGuildSeqOffline (8C159600), hors quête seulement ; le 6x69 est créé ici, comme le font les quêtes.
+// Hors ligne, THunterGuildSeqOffline (8C159600) ; le 6x69 est créé ici, comme le font les quêtes.
 //   8C159798 open_counter      -> ext408_ouvrir
 //   8C1597A4 open_quest_list   -> ext408_liste
+//   8C1597A0 ask_cancel_quest  -> ext408_annuler   pendant une quête (phase 492)
+// Place : la dernière libre de 3 vers 1, hors des places de la quête (ext492_places) ; en ligne, envoyée au serveur (« $npc N P »).
 //   8C110B74 npc_prepare_template (sub6x69_handler) -> ext407_modele   niveau du joueur pour le PNJ demandé ici
 //   8C110B78 TObjPlayer_create (sub6x69_handler)    -> ext407_creer    il arrive derrière le joueur
 // @flags -O4 -cw_inline noauto
@@ -50,6 +53,8 @@ struct Pkt6x69 {
     unsigned short _2, leader, client;   // +0x04, +0x06
     short mode, model;                   // +0x08, +0x0A
 };
+struct QuestData { char _pad_0000[0xAC]; unsigned char *entete; };   // TQuestData : +0xAC, en-tête du script chargé
+struct Place492 { unsigned short numero, masque; };                  // numéro de l'en-tête (+0x12), bit k : place k
 struct Reglage {                         // npc_ai_params_table, 0x28 octets
     unsigned short _0, level;
     unsigned long flags;                 // +0x04 : 4 Foie, 8 Barta, 0x10 Zonde, 0x40 aucune technique
@@ -64,6 +69,7 @@ void srv_open_quest_list(Sequence *s);
 void srv_ask_cancel_quest(Sequence *s);
 void off_open_counter(Sequence *s);
 void off_open_quest_list(Sequence *s);
+void off_ask_cancel_quest(Sequence *s);
 void send_subcommand(void *p);
 void shop_message_show_guild(long id, long a);
 void shop_message_show_text(const char *s, long a);
@@ -85,7 +91,9 @@ void *TObjPlayer_create(unsigned long id, unsigned long type, void *data);
 void player_set_spawn_point(unsigned short client, long angle, float x, float y, float z);
 long quest_counter_members_ready(void);
 extern void *root_protocol;
+extern QuestData *quest_data;
 extern long is_in_quest, difficulty, local_slot, leader_slot;
+extern unsigned long language;
 extern InvItem *npc_items_normal[64], *npc_items_hard[64], *npc_items_very_hard[64], *npc_items_ultimate[64];
 extern Reglage npc_ai_params_table[64];
 }
@@ -94,6 +102,7 @@ extern Reglage npc_ai_params_table[64];
 // @sym 8C208DD0 srv_ask_cancel_quest
 // @sym 8C1597D4 off_open_counter
 // @sym 8C159A50 off_open_quest_list
+// @sym 8C159918 off_ask_cancel_quest
 // @sym 8C036BEC send_subcommand
 // @sym 8C2210D4 shop_message_show_guild
 // @sym 8C22107C shop_message_show_text
@@ -117,6 +126,8 @@ extern Reglage npc_ai_params_table[64];
 // @sym 8C428D58 leader_slot
 // @sym 8C429500 root_protocol
 // @sym 8C4ED300 is_in_quest
+// @sym 8C4EC020 quest_data
+// @sym 8C477C88 language
 // @sym 8C480EC0 difficulty
 // @sym 8C428D48 local_slot
 // @sym 8C319CF8 npc_items_normal
@@ -136,6 +147,17 @@ Recrue ext406_recrues[9] = {
 };
 // 1 : niveau du joueur ; 2 : niveau du modèle (mot écrit par tools/dc/guichet406.py ; non nul, donc en .data).
 long ext407_niveau = 1;
+// Places prises par les PNJ des scripts de quête, terminée par 0xFFFF. La ligne est écrite à la construction par
+// tools/dc/guichet406.py (tools/dc/pnj492.py : quêtes du disque construit et quêtes servies). Ici, vide.
+Place492 ext492_places[64] = {{0xFFFF, 0}};
+// « The team is full for this quest. », langues du jeu (J, E, G, F, S).
+const char *ext492_plein[5] = {          // pas « const » : le symbole reste visible (liaison externe)
+    "\x82""\xB1""\x82""\xCC""\x83""N\x83""G\x83""X\x83""g\x82""\xC5""\x82""\xCD""\n\x83""`\x81""[\x83""\x80""\x82""\xAA""\x82""\xA2""\x82""\xC1""\x82""\xCF""\x82""\xA2""\x82""\xC5""\x82""\xB7""\x81""B",
+    "The team is full\nfor this quest.",
+    "F\xFC""r diese Quest ist\ndas Team voll.",
+    "L'\xE9""quipe est compl\xE8""te\npour cette qu\xEA""te.",
+    "El equipo est\xE1"" completo\npara esta misi\xF3""n.",
+};
 
 long ext406_phase;                       // 0 ouvrir, 1 premier menu, 2 liste, 3 question d'origine
 long ext406_hors_ligne;
@@ -144,6 +166,7 @@ Fenetre *ext406_menu, *ext406_fiche;
 long ext407_attendu;                     // modèle + 1 demandé au serveur, 0 : aucun
 long ext407_ici;                         // la création en cours est celle d'un PNJ demandé ici
 char ext406_texte[256];
+char ext406_commande[16];                // « $npc N P » envoyé au serveur
 }
 
 #define NOMBRE ((long)(sizeof(ext406_recrues) / sizeof(ext406_recrues[0])))
@@ -217,6 +240,28 @@ static void finir(Sequence *s) {
     ext406_phase = 0;
 }
 
+// Places que la quête en cours prend pour ses PNJ (bit k : place k) ; 0 hors quête ou quête sans PNJ.
+static long masque(void) {
+    Place492 *p;
+    unsigned short n;
+    if (!is_in_quest || !quest_data || !quest_data->entete)
+        return 0;
+    n = quest_data->entete[0x12] | quest_data->entete[0x13] << 8;   // octets : l'alignement du tampon n'est pas garanti
+    for (p = ext492_places; p->numero != 0xFFFF; p++)
+        if (p->numero == n)
+            return p->masque;
+    return 0;
+}
+
+// La dernière place libre de 3 vers 1, hors de celles de la quête ; 0 : aucune.
+extern "C" long ext492_place(void) {
+    long k, m = masque();
+    for (k = 3; k > 0; k--)
+        if (!get_player_by_id(k) && !(m >> k & 1))
+            return k;
+    return 0;
+}
+
 // Raison de ne pas recruter, ou 0.
 static const char *refus(void) {
     long i, pris = 0, humain = 0;
@@ -232,29 +277,32 @@ static const char *refus(void) {
         return "Your team is full.";
     if (humain)                          // règle du serveur : un seul joueur humain
         return "Partners only join\nhunters who are alone.";
+    if (!ext492_place())                 // phase 492 : les places libres sont celles des PNJ de la quête
+        return ext492_plein[language < 5 ? language : 1];
     return 0;
 }
 
 static void recruter(long i) {
     Recrue *r = &ext406_recrues[i];
     ext407_attendu = r->model + 1;
+    long p = ext492_place();             // refus() a vu une place libre
     if (ext406_hors_ligne) {
         Pkt6x69 k;
-        long place = 3;
-        while (place > 0 && get_player_by_id(place))
-            place--;                     // de 3 vers 1, comme le serveur ; refus() a vu une place libre
         k.cmd = 0x69;
         k.size = 3;
         k._2 = 0;
         k.leader = local_slot;
-        k.client = place;
+        k.client = p;
         k.mode = 0;
         k.model = r->model;
         send_subcommand(&k);
     } else {
         ChatOpt o = {0, 0};
-        sprintf(ext406_texte, "$npc %d", r->model);
-        TProtocol_send_chat(root_protocol, ext406_texte, o);
+        if (is_in_quest)                 // la place choisie ici ; hors quête, celle du serveur (la même : 3 vers 1)
+            sprintf(ext406_commande, "$npc %d %d", r->model, p);
+        else
+            sprintf(ext406_commande, "$npc %d", r->model);
+        TProtocol_send_chat(root_protocol, ext406_commande, o);
     }
     sprintf(ext406_texte, "%s will\njoin your team.", r->name);
     shop_message_show_text(ext406_texte, 1);
@@ -325,6 +373,17 @@ extern "C" void ext408_liste(Sequence *s) {
         ext406_phase = 3;
     }
     off_open_quest_list(s);
+}
+
+// Pendant une quête hors ligne (phase 492) : le menu, puis la question d'origine (message 2 de report_quest_result).
+extern "C" void ext408_annuler(Sequence *s) {
+    if (ext406_phase != 3) {
+        if (!menu(s))
+            return;
+        shop_message_show_guild(2, 1);
+        ext406_phase = 3;
+    }
+    off_ask_cancel_quest(s);
 }
 
 extern "C" void ext406_liste(Sequence *s) {

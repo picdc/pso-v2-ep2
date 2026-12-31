@@ -2650,3 +2650,13 @@ Doc : `docs/dc/642-session-flycast.md`. Outil : `tools/flycast_test/`. Dossier p
 Doc : `docs/dc/643-connexion-fai-auto.md`. Spec : `specs/497-connexion-fai-auto/spec.md`. Code : `ext/connexion497/`.
 - Par défaut : réglage 1 s'il est complet, sinon 2, sinon l'écran d'origine. `--connexion-fai 1 | 2` force un réglage.
 - Flycast strict : les deux réglés, 1 vidé, les deux vides ; 0 faute.
+
+## Phase 492 — PNJ équipiers : places réservées aux PNJ des quêtes (2026-12-31)
+
+Doc : `docs/dc/638-pnj-places-reservees.md`. Spec : `specs/492-pnj-places-reservees/spec.md`.
+- Table des places des PNJ de quête, tirée des scripts à la construction (`tools/dc/pnj492.py`) ; 29 numéros, 14 sans place libre.
+- Le guichet recrute sur une place libre, aussi pendant une quête hors ligne ; en ligne il envoie `$npc N P`.
+- Équipe complète : « The team is full for this quest. », cinq langues.
+- newserv, branche locale `phase492-npc-slots` (jamais poussée) : lecture des places comme le jeu, refus si indéterminé.
+- Flycast strict, 1 joueur + 3 PNJ : QUEST01, 04, 05, 08, 23 et q602 en ligne ; tas ≥ 1 189 152, 0 refus, TA ≤ 0,374, 0 faute.
+- Patchs PNJ de la 317 revus en strict : réserve, relève par le PNJ, arme gardée. Pas revu : le joueur qui ranime un PNJ.

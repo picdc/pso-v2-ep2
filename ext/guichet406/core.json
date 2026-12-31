@@ -1,6 +1,6 @@
 {
  "name": "guichet406",
- "comment": "Phases 406 à 408 (docs/dc/505-guichet-pnj.md, 508) : recruter un PNJ au guichet de la guilde ; niveau du joueur.",
+ "comment": "Phases 406 à 408 (docs/dc/505-guichet-pnj.md, 508) : recruter un PNJ au guichet de la guilde ; niveau du joueur. Phase 492 (doc 638) : places des PNJ de quête.",
  "base": "8CF80000",
  "limit": "8CFFFC00",
  "stub_at": "8C296D00",
@@ -16,6 +16,7 @@
   {"kind": "word", "at": "8C208CE4", "expect": "8C25BE3C", "target": "ext406_prets", "comment": "guichet en ligne : membres prêts"},
   {"kind": "word", "at": "8C21DE84", "expect": "8C25BE3C", "target": "ext406_prets", "comment": "liste des quêtes en ligne : membres prêts"},
   {"kind": "word", "at": "8C159798", "expect": "8C1597D4", "target": "ext408_ouvrir", "comment": "guichet hors ligne, état 1 : ouverture"},
-  {"kind": "word", "at": "8C1597A4", "expect": "8C159A50", "target": "ext408_liste", "comment": "guichet hors ligne, état 4 : liste des quêtes"}
+  {"kind": "word", "at": "8C1597A4", "expect": "8C159A50", "target": "ext408_liste", "comment": "guichet hors ligne, état 4 : liste des quêtes"},
+  {"kind": "word", "at": "8C1597A0", "expect": "8C159918", "target": "ext408_annuler", "comment": "guichet hors ligne, état 3 : quête en cours (phase 492)"}
  ]
 }

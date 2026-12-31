@@ -1327,6 +1327,11 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [x] Agent, Flycast strict : ExpShare (80 %) en jeu libre et en quête ; conflits de places hors ligne.
 - [ ] **Console** : un PNJ recruté achève seul un monstre ; le joueur reçoit 80 % de l'EXP.
 
+## Partie en ligne coupée (phase 493, doc 639)
+
+- [x] Agent, Flycast strict : console éteinte ou serveur coupé en Forêt 1, avec et sans le patch du serveur ; sac et mésètas gardés.
+- [ ] **Console, image avec la 493** : en ligne, entrer dans une partie, éteindre la console, se reconnecter : objets non portés et mésètas sont là.
+
 ## PNJ équipiers : places réservées aux PNJ des quêtes (phase 492, doc 638)
 
 - [x] Agent, Flycast strict : recrues sur les places libres en quête hors ligne (QUEST01, 04, 05, 08, 23) et en ligne (q602) ;

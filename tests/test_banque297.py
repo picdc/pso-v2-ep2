@@ -306,6 +306,7 @@ class Carte(unittest.TestCase):
         une quête ne peut plus rien y prendre. Même chose par l'appel direct (refus du serveur, 8C019198)."""
         S = self.S
         c = self.console(self.pleine)
+        c.b.w32(S.ACTIVE, 0)                                 # phase 493 : la marque n'est posée que dans ce cas
         c.j("char_file_force_save", 0, suite=True, pas=3 * 10**7)
         k = self.relire(c.carte()[1], actif=0)
         c.j("char_file_wipe_items_and_bank", suite=True, pas=10**7)

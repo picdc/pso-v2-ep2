@@ -69,7 +69,11 @@
     },
     {
      "find": "                char_file_image->bank.f_0248 = 0;\n            }\n            char_file_image->data.f_036C = 0;\n            break;\n",
-     "replace": "                char_file_image->bank.f_0248 = 0;\n                ext296_sans_banque = 1;       // phase 297\n            }\n            char_file_image->data.f_036C = 0;\n            break;\n"
+     "replace": "                char_file_image->bank.f_0248 = 0;\n                ext296_sans_banque = 1;       // phase 297\n            }\n            if (char_file_save_enabled == 0) char_file_image->data.f_036C = 0;   // phase 493 (doc 639) : sinon les mésètas restent\n            break;\n"
+    },
+    {
+     "find": "        case 16:\n            if (char_file_part2) char_file_part2->f_0000 |= 1;\n",
+     "replace": "        case 16:\n            if (char_file_part2) {                 // phase 493 (doc 639) : marque « en cours » seulement si le sac n'est pas sauvé\n if (char_file_save_enabled == 0) char_file_part2->f_0000 |= 1; else char_file_part2->f_0000 &= ~1; }\n"
     }
    ]
   },
@@ -93,7 +97,11 @@
     },
     {
      "find": "                    char_file_image->bank.f_0248 = 0;\n                }\n                char_file_image->data.f_036C = 0;\n",
-     "replace": "                    char_file_image->bank.f_0248 = 0;\n                    ext296_sans_banque = 1;   // phase 297\n                }\n                char_file_image->data.f_036C = 0;\n"
+     "replace": "                    char_file_image->bank.f_0248 = 0;\n                    ext296_sans_banque = 1;   // phase 297\n                }\n            if (char_file_save_enabled == 0) char_file_image->data.f_036C = 0;   // phase 493 (doc 639) : sinon les mésètas restent\n"
+    },
+    {
+     "find": "quest_flags_save_to_char_file();\n                if (char_file_part2) char_file_part2->f_0000 |= 1;\n",
+     "replace": "quest_flags_save_to_char_file();\n                if (char_file_part2) {                 // phase 493 (doc 639) : marque « en cours » seulement si le sac n'est pas sauvé\n if (char_file_save_enabled == 0) char_file_part2->f_0000 |= 1; else char_file_part2->f_0000 &= ~1; }\n"
     }
    ]
   },
@@ -114,6 +122,10 @@
     {
      "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
      "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    },
+    {
+     "find": "            if (char_file_part2) char_file_part2->f_0000 |= 1;\n            memcpy(&char_file_image->data, char_file_part1, sizeof(CharData));\n            memcpy(&char_file_image->bank, char_file_part2, sizeof(BankFile));\n            char_file_image->data.f_036C = 0;\n",
+     "replace": "            if (char_file_part2) {                 // phase 493 (doc 639) : marque « en cours » seulement si le sac n'est pas sauvé\n if (char_file_save_enabled == 0) char_file_part2->f_0000 |= 1; else char_file_part2->f_0000 &= ~1; }\n            memcpy(&char_file_image->data, char_file_part1, sizeof(CharData));\n            memcpy(&char_file_image->bank, char_file_part2, sizeof(BankFile));\n            if (char_file_save_enabled == 0) char_file_image->data.f_036C = 0;   // phase 493 (doc 639) : sinon les mésètas restent\n"
     }
    ]
   },
@@ -134,6 +146,10 @@
     {
      "find": "    h.save_data = char_file_image;\n    h.save_size = sizeof(CharFile);\n",
      "replace": "    h.save_data = ext296_image();\n    h.save_size = sizeof(CharFile) + 0xE84;\n"
+    },
+    {
+     "find": "                        if (char_file_part2) char_file_part2->f_0000 |= 1;\n                        memcpy(&char_file_image->bank, char_file_part2, sizeof(BankFile));\n",
+     "replace": "                        if (char_file_part2) {                 // phase 493 (doc 639) : marque « en cours » seulement si le sac n'est pas sauvé\n if (char_file_save_enabled == 0) char_file_part2->f_0000 |= 1; else char_file_part2->f_0000 &= ~1; }\n                        memcpy(&char_file_image->bank, char_file_part2, sizeof(BankFile));\n"
     }
    ]
   },
@@ -223,6 +239,27 @@
    "expect": "8C1CCA48",
    "target": "ext296_continuer",
    "comment": "frontend_goto_start_menu_wrap (« CONTINUE ») : mot littéral de son saut, écran de choix de carte -> conversion puis cet écran"
+  },
+  {
+   "kind": "word",
+   "at": "8C0280A8",
+   "expect": "2AD08BE8",
+   "value": "00098BE8",
+   "comment": "player_save_to_char_data, phase 493 (doc 639) : le sac entier reste dans la fiche, pas seulement les objets portés (nop, puis saut à 8C0280D8)"
+  },
+  {
+   "kind": "word",
+   "at": "8C0280AC",
+   "expect": "6CF36BA3",
+   "value": "0009A014",
+   "comment": "suite : bra 8C0280D8 ; nop"
+  },
+  {
+   "kind": "word",
+   "at": "8C16BDFC",
+   "expect": "20086002",
+   "value": "00186002",
+   "comment": "TItemDropFromPlayer_ctor, phase 493 : poser un objet ne sauve plus (tst r0,r0 -> sett), comme le patch de newserv"
   },
   {
    "kind": "detour",

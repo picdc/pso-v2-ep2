@@ -3,7 +3,8 @@
   python3 -I tests/jeu/guichet408.py IMAGE.gdi NOM [--ep2] [--ecran 154] [--coeurs 8-9]
 
 Trois PNJ recrutés un par un (places 3, 2, 1 ; niveau du joueur), « équipe pleine », étage 1 et retour. « Quests » : la liste
-d'origine ; la première quête est prise : les PNJ partent, et le guichet pose sa question d'origine, sans notre menu."""
+d'origine ; la première quête est prise : les PNJ partent. Phase 492 (doc 638) : au guichet pendant la quête, notre menu ; la
+recrue arrive en place 2, la seule que « Magnitude of Metal » ne prend pas (1 : ELENOR, 3 : DACCI)."""
 import argparse
 import math
 import pathlib
@@ -80,8 +81,11 @@ def main():
             print("      en quête", en_quete, [G.nom(p, p.r32(JOUEUR + 4 * i)) for i in en_quete], flush=True)
             attendu("quête : recrutés détruits", [v for v in en_quete.values() if v[:3] in ((3, 10, niveau), (3, 17, niveau), (3, 37, niveau))], [])
             G.parler(p)
-            p.photo("10-question")
-            attendu("guichet en quête : rien de changé", G.joueurs(p), en_quete)
+            p.photo("10-menu")
+            G.recruter(p, 0, "11")
+            attendre(p, lambda: p.r32(JOUEUR + 8), "recrue en place 2", 20)
+            attendu("guichet en quête : recrue en place 2", {k: v[:2] for k, v in G.joueurs(p).items() if k not in en_quete}, {2: (3, 10)})
+            attendu("guichet en quête : places de la quête intactes", {k: G.joueurs(p)[k] for k in en_quete}, en_quete)
         except Panne as e:
             print("FAUTE panne", e, flush=True)
             fautes.append("panne")

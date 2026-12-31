@@ -123,6 +123,7 @@ ABSENT = ("PSO/ZONE145_DOLM.BML",)     # fichiers à ne pas trouver dans l'image
 EDIT_MAP = None                      # fonction(mapdir, say) : retouche les fichiers DC des cartes avant leur emploi
 QUEST_FILES = None                   # fonction(placements GC, iso, rom, mapdir, say) -> (ajouts, remplacements)
 QUEST_CHECK = None                   # fonction(iso relu, rom, placements GC, say) -> bool
+BEFORE_CODE = []                     # fonctions(ajouts, remplacements, iso, work, say) : fichiers de quête connus, code pas encore construit (phase 492)
 EXTRA_MODELS = None                  # fonction(gc, iso, work, say) -> {fichier du disque : octets}
 
 
@@ -834,12 +835,7 @@ def main():
     (work / "SE_JUNGLE.MLT").write_bytes(mlt_data)
     adx = (gc / zone152.ADX_GC).read_bytes()
 
-    # 5. code
-    area = area_source(work)
-    reloc, sym = build_code(work, [area, work / "gc_light.cpp", work / "gc_bp154a.cpp", work / "gc_bp154b.cpp"],
-                            img, True, say)
-
-    # 6. quête
+    # 5. quête (phase 492 : avant le code, que BEFORE_CODE peut écrire d'après les scripts)
     S = {}
     for gname in ("gsl_set_object.gsl", "gsl_set_enemy.gsl", "gsl_set_event.gsl"):
         for e in gsl.read((gc / gname).read_bytes()):
@@ -866,6 +862,14 @@ def main():
         for k, room, x, y, z in info["nofloor"]:
             say(f"  boîte n° {k} (salle {room}) : pas de sol dessous sur le DC, retirée (comme en phase 152)")
         say(f"quête {QUEST.name} : sortie {info['trigger']}, menu {info['slots']}")
+    for f in BEFORE_CODE:
+        f(add, repl, iso, work, say)
+
+    # 6. code
+    area = area_source(work)
+    reloc, sym = build_code(work, [area, work / "gc_light.cpp", work / "gc_bp154a.cpp", work / "gc_bp154b.cpp"],
+                            img, True, say)
+
     repl["DP_ADDRESS.JPN"] = (reloc / "ext" / "DP_ADDRESS.JPN").read_bytes()
     if PATCH_FILES:
         repl.update(PATCH_FILES(iso, say))

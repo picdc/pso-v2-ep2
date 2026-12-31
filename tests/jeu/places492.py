@@ -8,7 +8,10 @@ rappel de la liste du guichet). En ligne : partie Ep. 1, la quête prise au menu
 Puis, au guichet pendant la quête, « Recruit a partner » jusqu'au refus : les recrues doivent arriver hors des places du script
 (tools/dc/pnj492.py). Ensuite chaque étage de la quête : combats jusqu'à --part des monstres (quete453.seul), mémoire relevée
 (sonde370 : creux du tas >= 65 536, 0 refus), et avec --ta le volume du TA, PNJ tenus à côté (< 0,9). À la fin : fautes du Flycast
-strict (pilote.Partie.fautes), places de chaque étage, PNJ de la quête vus."""
+strict (pilote.Partie.fautes), places de chaque étage, PNJ de la quête vus.
+
+--combler (hors ligne) : à chaque étage, une place de la quête restée vide (le PNJ du script n'est pas recréé après un changement
+d'étage forcé) reçoit un PNJ du même modèle, par la 6x69 locale : la mesure se fait à 1 joueur + 3 PNJ."""
 import argparse
 import json
 import pathlib
@@ -67,6 +70,30 @@ def masque(gdi, quete=None, numero=None):
     return numero, P.fusion(disque, P.SERVIES).get(numero, 0)
 
 
+def modeles(gdi, quete):
+    """{place : modèle} du premier PNJ que le script de la quête pose à chaque place."""
+    import gdi_build
+    import pnj492 as P
+    _q, pnj = P.scan(gdi_build.GdiIso(gdi).read_file(f"/PSO/QUEST/{quete.upper()}_E.BIN"), P.Contexte())
+    m = {}
+    for e in pnj:
+        if e.get("slot") in (1, 2, 3) and isinstance(e.get("modele"), int):
+            m.setdefault(e["slot"], e["modele"])
+    return m
+
+
+def combler(p, m, mod):
+    """Places de la quête vides à cet étage : un PNJ du modèle du script, 6x69 locale (mode 0, il suit)."""
+    faits = []
+    for k in (1, 2, 3):
+        if m >> k & 1 and k not in G.joueurs(p):
+            L.ecrire(p, L.TAMPON, struct.pack("<BBH4H", 0x69, 3, 0, 0, k, 0, mod.get(k, 10)))
+            L.appeler(p, 0x8C110984, L.TAMPON)                    # sub6x69_handler
+            p.images(240)
+            faits.append(k)
+    return faits
+
+
 def recruter(p, r, m):
     """Au guichet de la quête : « Recruit a partner » jusqu'au refus (équipe pleine, ou plus de place hors de la quête)."""
     r["recrues"] = []
@@ -87,12 +114,14 @@ def recruter(p, r, m):
     r["recrues_ok"] = [x for e in r["recrues"] for x in e["neuves"]] == libres and not r["recrues_sur_la_quete"]
 
 
-def parcourir(p, o, r, etages):
+def parcourir(p, o, r, etages, m=0, mod=None):
     r["etages"] = {}
     with ThreadPoolExecutor(4) as t:
         for f in etages:
             K.aller(p, f, 400)
             p.images(200)
+            if mod is not None:
+                r.setdefault("combles", {})[f] = combler(p, m, mod)
             vus = places(p)
             n = K.seul(p, t, o, f, r) if temple359.arrets(p) else len(vus) - 1
             x = S.creux(p)
@@ -138,7 +167,7 @@ def hors_ligne(o, r):
             print("     départ", r["depart"], "numéro", r["numero_vu"], flush=True)
             r["memoire"] = [dict(quoi="départ", **S.creux(p))]
             recruter(p, r, m)
-            parcourir(p, o, r, etages)
+            parcourir(p, o, r, etages, m, modeles(o.gdi, o.quete) if o.combler else None)
         except Panne as x:
             r["panne"] = str(x)
             print("PANNE", x, flush=True)
@@ -188,6 +217,7 @@ def main():
     ap.add_argument("--numero", type=int, help="numéro de l'en-tête de la quête servie (table du guichet)")
     ap.add_argument("--categorie", default="Offline")
     ap.add_argument("--ta", action="store_true")
+    ap.add_argument("--combler", action="store_true", help="hors ligne : places de la quête vides remplies à chaque étage")
     ap.add_argument("--coeurs", default="6")
     ap.add_argument("--part", type=float, default=0.5)
     ap.add_argument("--atp", type=int, default=1200)

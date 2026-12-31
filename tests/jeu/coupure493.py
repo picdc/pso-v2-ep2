@@ -2,7 +2,7 @@
 
   PSO_NEWSERV=DOSSIER python3 -I tests/jeu/coupure493.py IMAGE.gdi NOM [--coupure console|liaison] [--patch ItemLossPrevention.s] [--poser] [--coeurs 0]
 
-En ligne avec un sac connu (un sabre porté, trois armes, trois Monomates, 5000 mésètas) : partie, Forêt 1 (la dernière sauvegarde date de l’entrée au salon),
+En ligne avec un sac connu (un sabre porté, trois armes, trois Monomates, 5000 mésètas) : partie, Forêt 1,
 puis coupure : « console », Flycast tué net ; « liaison », le serveur tué, la console affiche l'erreur et revient au titre. Ensuite la même carte
 mémoire sert à se reconnecter : le sac et les mésètas sont comparés. --patch : envoyé d'office par le serveur. --poser : un Monomate est posé
 au sol avant la coupure (pour voir ce que devient l’objet posé)."""

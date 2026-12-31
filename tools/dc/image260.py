@@ -31,6 +31,7 @@ sauve296 = _load("sauve296")                     # phase 296 : fichier PSO_V25__
 temoin316 = _load("temoin316")                   # phase 316 : témoin du TA (option --temoin-ta, absent par défaut)
 pnj317 = _load("pnj317")                         # phase 317 : PNJ équipiers de la phase 170 (option --pnj, présents par défaut)
 guichet406 = _load("guichet406")                 # phase 406 : recruter un PNJ au guichet (options --guichet, --guichet-niveau)
+connexion495 = _load("connexion495")             # phase 495 : connexion rapide de la phase 157 (option --connexion-rapide, présente par défaut)
 classes372 = _load("classes372")                 # phase 372 : classes GC 9 à 11 (option --classes-gc)
 progress483 = _load("progress483")               # phase 483 : drapeaux posés en ligne gardés sur la VMU (la 155 étendue)
 zone154, zone161 = zone219.zone154, zone219.zone161
@@ -52,6 +53,7 @@ def configure(work, gc=None):
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
     guichet406.configure(work, zone154, pnj317._value)   # phase 406 : --guichet off, --guichet-niveau joueur | modele
+    connexion495.configure(work, zone154)          # phase 495 : --connexion-rapide off | LISTE, --connexion-fai 1 | 2
 
 
 if __name__ == "__main__":

@@ -31,3 +31,10 @@ dont la session graphique est active.
 - Pas essayé : le lancement depuis un autre compte, le son, une vraie fenêtre du bureau.
 
 Piège vu pendant l'essai : à « Connect to the network now? », le curseur est sur NO. Valider trop tôt ramène au choix du mode.
+
+## 4. Essai par l'utilisateur (2026-12-31, image i7)
+
+Parcours bon : pas de SELECT EPISODE après ONLINE MODE. ONLINE MODE (écran 4, curseur 0) mène à l'avis des frais (écran 7), puis à la numérotation et au salon
+(étage 15). L'écran 24 n'y est qu'avant le titre, valeur de départ.
+
+La cause du problème vu sur la console (i6) reste inconnue. À revérifier sur la vraie console avec i8.

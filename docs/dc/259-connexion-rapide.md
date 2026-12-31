@@ -9,6 +9,8 @@ connexions par défaut. »
 Légende : **mesuré** = lu dans le code (preuves `decomp/tests/mwshc/units/`), dans un vidage, ou obtenu par un
 essai `qemu-sh4` ou un outil ; **supposé** = déduit, non essayé en jeu.
 
+Depuis la phase 495, ce patch est dans l'image commune, lié dans l'extension : [641](641-connexion-image-commune.md).
+
 ## En bref
 
 - Après « en ligne », le jeu montre **deux écrans d'accord**, puis le **choix du FAI** (deux connexions, puis

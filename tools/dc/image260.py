@@ -53,7 +53,7 @@ def configure(work, gc=None):
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
     guichet406.configure(work, zone154, pnj317._value)   # phase 406 : --guichet off, --guichet-niveau joueur | modele
-    connexion495.configure(work, zone154)          # phase 495 : --connexion-rapide off | LISTE, --connexion-fai 1 | 2
+    connexion495.configure(work, zone154)          # phase 495 : --connexion-rapide off | LISTE, --connexion-fai auto | 1 | 2
 
 
 if __name__ == "__main__":

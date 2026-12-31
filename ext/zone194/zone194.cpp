@@ -110,4 +110,35 @@ void ext194_bgm_cols(void) {
     for (int i = 0; labo && i < 12; i++)
         bgm_col_places[i].range = r[i];
 }
+
+// Phase 490 (docs/dc/636-dialogues-labo.md) : script de zone du Labo. quest_data_create_for_area (8C173658) crée le script de la zone par
+// un mot de sa réserve (8C173790). Au Labo, le nom map_city_<on|off>_<langue>.bin devient map_labo_off_<langue>.bin : le script du
+// GC, traduit par tools/dc/zone194.py (au GC, les fichiers « on » et « off » sont les mêmes). Les autres zones gardent leur nom.
+// Elly n'est là qu'après Gol Dragon (drapeau 0x4F) : au GC, un déclencheur 0x2BA la crée (vague 1) ; ici, elle est toujours créée, et
+// le jeu l'affiche si le registre 9 de ce script n'est pas nul (param2 = 1009). Le script y met lui-même ce drapeau (étiquette 500).
+#define GOL_DRAGON_DEAD 0x4F
+#define REG_ELLY 9
+extern void *quest_data_slot1;                           // 8C4EC024
+void *quest_data_ctor(void *self, void *parent, const char *name, long slot);   // 8C173104
+void quest_set_register(void *q, long reg, long value);  // 8C173850
+extern long difficulty;                                  // 8C480EC0
+// @sym 8C4EC024 quest_data_slot1
+// @sym 8C173104 quest_data_ctor
+// @sym 8C173850 quest_set_register
+// @sym 8C480EC0 difficulty
+
+static char labo_script[] = "map_labo_off_e.bin";
+#define LANGUAGE_AT 13
+
+void *ext490_zone_script(void *self, void *parent, const char *name, long slot) {
+    if (current_map_variation != 1 || name[4] != 'c' || name[5] != 'i')      // « map_city… »
+        return quest_data_ctor(self, parent, name, slot);
+    long n = 0;
+    while (name[n] != '.')
+        n++;
+    labo_script[LANGUAGE_AT] = name[n - 1];
+    void *q = quest_data_ctor(self, parent, labo_script, slot);
+    quest_set_register(quest_data_slot1, REG_ELLY, quest_flag_get_for_difficulty(difficulty, GOL_DRAGON_DEAD) > 0);
+    return q;
+}
 }

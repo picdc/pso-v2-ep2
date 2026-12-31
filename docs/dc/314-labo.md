@@ -5,7 +5,8 @@ _2026-12-21. Plan : [../18-choix-episode.md](../18-choix-episode.md) §4 étape 
 
 ## Résultat
 
-En jeu libre de l'épisode 2 (hors ligne), l'étage 0 est le Labo du GC. L'épisode 1 et le jeu en ligne gardent Pioneer 2.
+En jeu libre de l'épisode 2, l'étage 0 est le Labo du GC : hors ligne d'abord, et en ligne depuis la phase 196. L'épisode 1 garde
+Pioneer 2. Depuis la phase 490, les PNJ ont les dialogues du GC ([636-dialogues-labo.md](636-dialogues-labo.md)).
 Vu dans Flycast (écran 93) : départ à l'entrée du Labo, téléporteur vers le bureau du Chef, téléporteur principal vers le
 Temple, guichet de la guilde (liste des quêtes), retour après la mort, boutiques et PNJ à leur place.
 
@@ -30,7 +31,8 @@ Règles de l'étude (§2, §3), dans `tools/dc/zone194.py` :
   `TObjLaboMapWarp` 0x2BD devient 0x45 (même éditeur ; plaque 0 « GOVERNOR », le DC n'a pas « LABO »). Retirés : portes 0x56 et
   0x2BB, échanges 0x57, saison 0x51, ordinateurs 0x2B1, déclencheurs de script 0x2BA. Sans portes, les passages restent ouverts.
 - **PNJ** : 19, retypés en PNJ du DC du même rôle (guilde et banque 0x1D, infirmière 0x1F, tekker 0x1C, armes 0x0C, armures 0x0B,
-  outils 0x05, Chef 0x1B, adjointe 0x20…). `talk_mode` et étiquette à 0 : le script de zone chargé reste celui de la ville. Les
+  outils 0x05, Chef 0x1B, adjointe 0x20…). `talk_mode` et étiquette à 0 : le script de zone chargé reste celui de la ville
+  (remplacé à la phase 490 : script du Labo et étiquettes du GC). Les
   rôles des comptoirs viennent des objets 0x40, pas des PNJ.
 
 ## Code de la ville qui suppose sa géométrie

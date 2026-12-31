@@ -2641,6 +2641,10 @@ Doc : `docs/dc/639-coupure-en-ligne.md`. Spec : `specs/493-coupure-en-ligne/spec
 - Corrigé sur le disque, dans nos copies ; le recevoir en plus du serveur ne change rien. 11 essais stricts, 0 faute.
 - Effet voulu du patch, à savoir : un objet posé puis une coupure rend l'objet (copie possible).
 
+## Phase 496 — Session Flycast pour montrer « SELECT EPISODE » (2026-12-31)
+
+Doc : `docs/dc/642-session-flycast.md`. Outil : `tools/flycast_test/`. Dossier prêt hors du dépôt ; ONLINE MODE → salon vérifié sur Xvfb.
+
 ## Phase 492 — PNJ équipiers : places réservées aux PNJ des quêtes (2026-12-31)
 
 Doc : `docs/dc/638-pnj-places-reservees.md`. Spec : `specs/492-pnj-places-reservees/spec.md`.

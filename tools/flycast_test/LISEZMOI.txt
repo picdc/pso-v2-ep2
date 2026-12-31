@@ -1,0 +1,53 @@
+PSO Ver.2.5 : montrer le probleme "SELECT EPISODE apres ONLINE MODE"
+===================================================================
+
+1. Brancher la manette DualSense AVANT de lancer (USB ou Bluetooth).
+2. Dans un terminal du bureau :
+
+       <dossier prepare>/lancer.sh
+
+   Le serveur et Flycast demarrent ensemble. Rien ne va sur Internet.
+   Pour repartir de zero : lancer.sh --neuf
+
+QUEL COMPTE
+Lancer depuis le compte dont la session graphique est a l'ecran : lui seul a le droit
+de lire la manette et d'ouvrir une fenetre. Les comptes du groupe peuvent lancer.
+Si la manette est refusee : ouvrir une vraie session graphique avec ce compte, puis
+rebrancher la manette et relancer.
+
+MANETTE
+Croix = A, Rond = B, Carre = X, Triangle = Y, Options = Start, croix et stick gauche
+comme sur Dreamcast, L2/R2 = gachettes. Flycast fait ces reglages seul.
+Le bouton Create ouvre le menu de Flycast.
+Pour changer : menu de Flycast, Settings, Controls, bouton Map a cote de la manette.
+Reglages verifies a la lecture ; aucun bouton n'a ete essaye en vrai.
+
+CLAVIER
+X = A, C = B, S = X, D = Y, Entree = Start, fleches = croix, I J K L = stick,
+Tab = menu de Flycast.
+
+CE QUI EST ATTENDU
+1. Titre : Start, puis A sur la premiere ligne du menu. Un texte, A ; puis la carte
+   memoire, A.
+2. SELECT GAME MODE : choisir ONLINE MODE, A.
+3. Texte sur les frais, "Connect to the network now?" : attendre que
+   YES / NO s'affiche. Le curseur est sur NO : monter sur YES, puis A.
+   Avec NO, on revient a SELECT GAME MODE.
+4. Avis du serveur : A. Choix du FAI : A, puis YES. Regles du serveur : YES.
+5. Numerotation, puis le salon.
+SELECT EPISODE ne doit PAS apparaitre dans ce parcours. Il est normal apres
+OFFLINE MODE.
+
+Faire comme sur la console, sans suivre cette liste si le geste est different.
+
+CE QU'IL FAUT NOUS DONNER
+- Le journal : il est copie tout seul a la fermeture, dans
+  <dossier prepare>/retours/ (ecrans, curseur et boutons, avec l'heure).
+- Une video si possible. Flycast n'enregistre pas la video. Avec KDE : Spectacle,
+  onglet Enregistrement. Avec Hyprland : wf-recorder -f video.mp4 (Ctrl+C pour finir).
+
+A SAVOIR
+- Disque : image i7. Personnage et numero de serie inventes. Ne pas saisir les siens.
+- Flycast normal, pas la version stricte : elle est environ 12 fois trop lente pour jouer.
+- Flycast n'est pas la console : si le probleme n'arrive pas ici, c'est deja utile.
+- Fichiers de la session : ~/pso-flycast-test (a effacer apres l'essai).

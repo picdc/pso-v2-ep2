@@ -33,15 +33,19 @@ La marque ne fait vider la fiche à la lecture que si `char_file_save_enabled` (
 ## 3. Essais en jeu
 
 Flycast strict, serveur « release ». Sac : un sabre porté, trois armes, trois Monomates, 5 000 mésètas. Coupure en Forêt 1, puis reconnexion avec
-la même carte mémoire. **11 essais, 0 faute.**
+la même carte mémoire. **17 essais, 0 faute** : 6 sur i7, 5 sur l'image d'essai, 6 sur i8.
 
 | Coupure | i7 | i7 + patch du serveur | Corrigée | Corrigée + patch du serveur |
 |---|---|---|---|---|
 | console éteinte net | 4 lignes du sac sur 5 et 5 000 mésètas perdus | 5 000 mésètas perdus | rien de perdu | rien de perdu |
 | serveur coupé, retour au titre | rien de perdu | rien de perdu | rien de perdu | rien de perdu |
-| un Monomate posé, puis console éteinte | comme la première ligne | il revient dans le sac ; mésètas perdus | il revient dans le sac | non essayé |
+| un Monomate posé, puis console éteinte | comme la première ligne | il revient dans le sac ; mésètas perdus | il revient dans le sac | il revient dans le sac (sur i8) |
 
 Image corrigée d'essai : `scratch/p485/i7-493` (track03 `19ffd968…`), 0 matériau mal aligné sur 75 854. Elle n'a pas la phase 495.
+
+**Image commune i8** (`scratch/p492/i8-final`, track03 `d49a8c03…`, phases 492, 493, 495 et 497) : les trois coupures, avec et sans le patch du
+serveur, donnent les résultats des colonnes « Corrigée ». Le banc appuie lui-même sur A pendant la connexion : il ne juge pas la connexion
+rapide (voir doc 643). Avec `--poser`, il affiche « PERTE » quand l'objet revient, parce que la pile passe de 2 à 3 : rien n'est perdu.
 
 ## 4. Correction
 

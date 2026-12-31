@@ -11,7 +11,7 @@ python3 tests/jeu/identite.py                                          # console
 python3 tests/jeu/enligne.py DISQUE.gdi NOM [--sans-157] [--patch X.s] # en ligne, puis hors ligne
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --boss-tous                # idem avec les quatre boss
 python3 tests/jeu/enligne.py DISQUE.gdi NOM --annuler                  # B pendant la numérotation
-python3 tests/jeu/fai.py DISQUE.gdi NOM aucune|deuxieme [--sans-157]    # sans fournisseur d'accès, ou connexion 2 seule
+python3 tests/jeu/fai.py DISQUE.gdi NOM aucune|deuxieme|auto|auto2 [--sans-157]    # sans fournisseur d'accès, connexion 2 seule, choix automatique (497)
 python3 tests/jeu/multi.py DISQUE.gdi NOM [--vmu-hote FICHIER]         # partie à deux
 python3 tests/jeu/multi.py DISQUE.gdi NOM --depart                     # à trois, le meneur s'éteint en plein combat
 python3 tests/jeu/boss.py DISQUE.gdi NOM [--zones 14] [--diff 0,3]     # combats de boss hors ligne

@@ -3,7 +3,8 @@
 Les connexions 1 et 2 sont des blocs de la flash : 0xC0 à 0xC5, puis 0xC6 à 0xCB. Flycast remet la connexion 1 à chaque
 démarrage : on la change donc après, par les commandes de la puce émulée, avant que le jeu la lise. Deux cas :
 - aucune connexion : l'avis des frais normal, puis « ISP Information Not Found », puis le choix du mode ; hors ligne marche ;
-- connexion 2 seule, alors que le disque demande la 1 : l'écran de choix normal ; la connexion 2 mène au salon.
+- connexion 2 seule, alors que le disque demande la 1 : l'écran de choix normal ; la connexion 2 mène au salon ;
+- « auto » et « auto2 » (phase 497) : les deux connexions, ou la 2 seule ; un A sur ONLINE MODE, puis aucun appui jusqu'à la connexion.
 Le jeu n'accepte les numéros que si le bloc 0xC0 porte la marque « SEGA » : il doit donc exister, même vide."""
 import argparse
 import struct
@@ -17,7 +18,7 @@ from visite import ECRAN_MENU, EN_LIGNE, MODE
 
 FLASH, PARTITION, BLOC1, BLOC2, LIBRE = 0xA0200000, 0x1C000, 66, 72, 111      # blocs physiques de base-essai
 NUMEROS, CHOISIE, TEMOIN = 0x8C472B0C, 0x8C472B00, 0x7777
-MODES, ABSENT, FRAIS, CHOIX = 4, 6, 7, 14                                     # écrans du menu
+MODES, ABSENT, FRAIS, CHOIX, EPISODE = 4, 6, 7, 14, 24                                     # écrans du menu
 
 
 def programmer(p, o, octets):
@@ -86,8 +87,10 @@ def aucune(p):
     r["ecrans"].append(arret(p))
     p.bouton("DOWN", apres=20)
     p.bouton("A")
+    if arret(p) == EPISODE:                                   # image avec l'épisode 2 : épisode 1
+        p.bouton("A")
     visite.avance(p, 0)
-    r["mode"] = p.r32(MODE)
+    r["mode"], r["fautes"] = p.r32(MODE), p.fautes()[:5]
     return r
 
 
@@ -122,9 +125,26 @@ def deuxieme(p, aide=False):
     return r
 
 
+def auto(p, changer):
+    """Choix automatique : rend les connexions lues, les écrans, la connexion choisie et le mode, sans aucun appui entre ONLINE MODE et la connexion."""
+    demarrer(p, changer)
+    p.accelerer(False)
+    r = dict(lues=reglees(p))
+    p.w32(CHOISIE, TEMOIN)
+    r["ecrans"] = enligne.connexion(p)
+    r["choisie"], r["mode"] = p.r32(CHOISIE) + 1, p.r32(MODE)
+    print(r, flush=True)
+    enligne.attendre(p, lambda: enligne.moi(p), "salon", avant=lambda: p.bouton("A"))          # personnage, avis du serveur
+    p.photo("auto-salon")
+    r["fautes"] = p.fautes()[:5]
+    return r
+
+
 def jouer(gdi, nom, cas, ecran=98, coeurs="0-1", aide=False):
-    with Partie(gdi, nom, ecran, coeurs, serveur=cas == "deuxieme") as p:
+    with Partie(gdi, nom, ecran, coeurs, serveur=cas != "aucune") as p:
         try:
+            if cas in ("auto", "auto2"):
+                return auto(p, sans_connexion_1 if cas == "auto2" else lambda p: None)
             return aucune(p) if cas == "aucune" else deuxieme(p, aide)
         except Panne as e:
             if p.x.poll() is None:
@@ -136,7 +156,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gdi")
     ap.add_argument("nom")
-    ap.add_argument("cas", choices=("aucune", "deuxieme"))
+    ap.add_argument("cas", choices=("aucune", "deuxieme", "auto", "auto2"))
     ap.add_argument("--ecran", type=int, default=98)
     ap.add_argument("--coeurs", default="0-1")
     ap.add_argument("--sans-157", action="store_true")

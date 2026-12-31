@@ -106,6 +106,9 @@ Sans `--combler`, QUEST05 et QUEST08 ne montraient que 2 PNJ aux étages (mêmes
   (`$npc 10 2` pour le numéro 2) montre que la lecture marche aussi.
 - Image d'essai : construite sur master f293d46 + 492 (avant les fusions des 493 et 495), `--equilibrage gc --quetes-servies`
   (serveur de la 483). « contrôle : OK » ; extension 505 856 octets sur 523 264 (marge 17 408) ; 0 matériau mal aligné.
+- **Image commune i8** (master 5d872a4 + 492, commit 5a947a9) : « contrôle : OK », « connexion auto » au journal, track03
+  `d49a8c03a2d916e05b8df6453bac862a3460801a`, extension 506 464 sur 523 264 (**marge 16 800** ; 17 600 sans la 492), 0 matériau mal
+  aligné, même table des places que l'image d'essai.
 - Serveur d'essai : `../scratch/p492/ns492` (quêtes traduites pour l'image, tables vérifiées, nos opcodes, catégorie « Offline »).
 
 ## 6. Autres patchs des PNJ, revus en strict

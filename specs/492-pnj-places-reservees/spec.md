@@ -18,6 +18,6 @@ Suite de la phase 491 (doc 637). Décisions de l'utilisateur, relayées par la c
 - [x] Mesures en Flycast strict, 1 joueur + 3 PNJ : QUEST05, 08, 23, 01, 04 hors ligne, q602 en ligne.
 - [x] « Magnitude of Metal » (ancien plantage) et q602 en ligne rejoués avec le guichet.
 - [x] Suite complète.
-- [ ] Image commune i8 (master + 492) : à la demande de la coordination.
+- [x] Image commune i8 (master 5d872a4 + 492).
 
 Résultat : `docs/dc/638-pnj-places-reservees.md`.

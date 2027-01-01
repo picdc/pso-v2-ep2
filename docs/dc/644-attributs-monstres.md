@@ -38,3 +38,23 @@ ne change. La mise à jour réseau de l'état (TObjEnemy_v87, bit 0x10) passe pa
 - Suite complète : 1574 tests, 0 échec. Tests lents des modules touchés (enemy167a/b, enemy173, enemy193, 193a/b/c, zone167) : 0 échec.
 - Image d'essai (master 21dbf7c + 498, `zone249.py build`) : « contrôle : OK », 0 matériau mal aligné.
 - Flycast strict, hors ligne, Olga Flow en Normal (banc `scratch/p498/olga_photo.py`, hors dépôt) : voir §5.
+
+## 5. Olga Flow en Flycast strict
+
+Image d'essai, hors ligne, Normal, une console, RAcaseal niveau 200 au pistolet (banc `olga368.images` : face à la forme, tirs, cercle de
+l'âme). Relevé en mémoire (+0x2BC) :
+
+- première forme (4 900 PV) : **Dark** ;
+- seconde forme (6 500 PV) : Native au relevé, puis la faiblesse tirée par le combat ; la fenêtre de cible affiche « Attribute:Native » ;
+- Mag de la seconde forme (490 PV) : l'attribut de la forme, comme sur GC (TBoss6Mag recopie une valeur du parent) ;
+- mines de la seconde forme (50 PV) : **Dark** ;
+- un objet de 6 500 PV présent dès l'entrée, sans attribut : le contrôleur de la scène, hors de portée des coups. Sur GC, il n'a pas
+  d'appel 800195A0 non plus.
+
+8 avertissements « P484 » dans le journal de Flycast, autant que sur les essais de l'image i8 : rien de neuf.
+
+## 6. Image finale
+
+`zone249.py build` sur 7583372, mêmes options qu'i8 (quêtes servies de la 483) : « contrôle : OK », 0 matériau mal aligné,
+extension 506 496 sur 523 264 (marge 16 768), track03 `2bd4ca78dce3fe9635fb1ada2e94b421dc27a874`. Journal de construction égal à
+celui d'i8, sauf trois adresses de tables décalées de 32 octets.

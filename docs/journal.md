@@ -2660,3 +2660,11 @@ Doc : `docs/dc/638-pnj-places-reservees.md`. Spec : `specs/492-pnj-places-reserv
 - newserv, branche locale `phase492-npc-slots` (jamais poussée) : lecture des places comme le jeu, refus si indéterminé.
 - Flycast strict, 1 joueur + 3 PNJ : QUEST01, 04, 05, 08, 23 et q602 en ligne ; tas ≥ 1 189 152, 0 refus, TA ≤ 0,374, 0 faute.
 - Patchs PNJ de la 317 revus en strict : réserve, relève par le PNJ, arme gardée. Pas revu : le joueur qui ranime un PNJ.
+
+## Phase 498 — Attributs des monstres et confusion, comme sur GC (2027-01-01)
+
+Doc : `docs/dc/644-attributs-monstres.md`. Spec : `specs/498-attributs/spec.md`.
+- Chaque écriture d'attribut du GC (800195A0) comparée à notre code : 21 classes identiques, 4 écarts corrigés.
+- Olga Flow 1re forme et ses mines : Dark ; mines de la 2e forme : Dark au lieu de Native ; Pig Ray et Ul Ray : A.Beast.
+- Gi Gue, Gibbles, Mericarol/Merikle/Mericus insensibles à la confusion (bit 0x10 du GC) : emplacement 56 de leur vtable vide.
+- Flycast strict, Olga Flow hors ligne : Dark relevé en mémoire ; nouvelle capture du README. Image finale i9 (track03 2bd4ca78…).

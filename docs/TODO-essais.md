@@ -1339,3 +1339,11 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console, hors ligne** : lancer « Magnitude of Metal », aller au guichet pendant la quête, recruter : la recrue arrive,
   ELENOR et DACCI restent ; un second essai répond « The team is full for this quest. ».
 - [ ] **Console, en ligne** : prendre une quête avec un PNJ parlant, recruter au guichet ; pas de plantage en lui parlant.
+
+## Attributs des monstres et confusion (phase 498, doc 644)
+
+- [x] Agent, Flycast strict : Olga Flow hors ligne, première forme Dark, mines de la seconde Dark.
+- [ ] **Console, image i9** : Olga Flow, première forme : la fenêtre de cible affiche « Attribute:Dark ».
+- [ ] **Console** : Barba Ray, un Pig Ray visé affiche « Attribute:A.Beast ».
+- [ ] **Console** : une technique ou une arme de confusion sur un Gi Gue, un Gibbles ou un Merikle : aucun effet.
+

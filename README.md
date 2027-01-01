@@ -28,8 +28,8 @@ All screenshots come from the Flycast emulator.
 |---|---|
 | ![Title screen: PHANTASY STAR ONLINE EPISODE I&II, DREAMCAST EDITION](docs/images/title-screen.png) | ![Seaside, an Episode 2 area](docs/images/seaside.png) |
 | Title screen | Seaside, one of the Episode 2 areas |
-| ![Olga Flow, second form](docs/images/olga-flow.png) | ![Recruiting a partner at the quest counter](docs/images/npc-recruitment.png) |
-| Olga Flow, Episode 2 final boss | Recruiting an NPC partner at the quest counter |
+| ![Olga Flow, first form](docs/images/olga-flow.png) | ![Recruiting a partner at the quest counter](docs/images/npc-recruitment.png) |
+| Olga Flow (first form), Episode 2 final boss | Recruiting an NPC partner at the quest counter |
 
 ![The three GameCube classes at character creation: HUcaseal, FOmar, RAmarl](docs/images/gamecube-classes.png)
 *The three GameCube classes at character creation: HUcaseal, FOmar and RAmarl (French text).*

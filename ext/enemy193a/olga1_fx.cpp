@@ -49,6 +49,8 @@ void TObjEnemy_setup_collision_spheres(void *e, OlSphere *s, long n); // 8C05B2B
 // @sym 8C05B2BC TObjEnemy_setup_collision_spheres
 void TObjEnemy_init_battle_params(void *e, void *s, void *a, void *r);// 8C05BCAC
 // @sym 8C05BCAC TObjEnemy_init_battle_params
+void entity_set_attribute_dark(void *e);                                // 8C05B9FC
+// @sym 8C05B9FC entity_set_attribute_dark
 void entity_free_collision_spheres(void *e);                          // 8C052480
 // @sym 8C052480 entity_free_collision_spheres
 void entity_spheres_place_from_offsets(void *e, Vec3f *p);            // 8C05B33C
@@ -507,6 +509,7 @@ long ol_mine_create(Olga1 *b, Vec3f *at, Vec3f *to, long angle, unsigned long se
     m->reach = r * 80.0f + 120.0f;
     TObjEnemy_setup_collision_spheres(m, &mine_sphere, 1);
     TObjEnemy_init_battle_params(m, mine_bp.stats[BP_MINE], mine_bp.attack[BP_MINE], mine_bp.resist[BP_MINE]);
+    entity_set_attribute_dark(m);                      // GC TBoss6Mine_ctor : 800195A0(8) (phase 498)
     m->ptcl = ol_particle(&m->e.pos, 0, 0x146, 0);
     return 1;
 }

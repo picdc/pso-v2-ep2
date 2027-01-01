@@ -231,6 +231,7 @@ static long gbl_in_range(Gbl *e);
 static long gbl_was_missed(Gbl *e);
 static long gbl_paralysis(Gbl *e);
 static long gbl_freeze(Gbl *e);
+static void gbl_no_confusion(void *e) {}
 static void gbl_ai_idle(Gbl *e);
 static void gbl_ai_move(Gbl *e);
 static void gbl_ai_attack(Gbl *e);
@@ -300,6 +301,7 @@ void ext154a_gibbles_load_assets(void) {
     gbl_vt[2 + 40] = (void *)gbl_was_missed;
     gbl_vt[2 + 45] = (void *)gbl_paralysis;
     gbl_vt[2 + 48] = (void *)gbl_freeze;
+    gbl_vt[2 + 56] = (void *)gbl_no_confusion;          // insensible à la confusion, comme la GC (bit 0x10 de l'attribut, testé par inflict_confusion ; phase 498)
     gbl_vt[2 + 66] = (void *)gbl_ai_idle;
     gbl_vt[2 + 67] = (void *)gbl_ai_move;
     gbl_vt[2 + 68] = (void *)gbl_ai_attack;

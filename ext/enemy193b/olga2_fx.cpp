@@ -58,6 +58,8 @@ void TObjEnemy_setup_collision_spheres(void *e, ObSphere *s, long n); // 8C05B2B
 // @sym 8C05B2BC TObjEnemy_setup_collision_spheres
 void TObjEnemy_init_battle_params(void *e, void *s, void *a, void *r);// 8C05BCAC
 // @sym 8C05BCAC TObjEnemy_init_battle_params
+void entity_set_attribute_dark(void *e);                                // 8C05B9FC
+// @sym 8C05B9FC entity_set_attribute_dark
 void TObjEnemy_clear_damage_state(void *e);                           // 8C05A480
 // @sym 8C05A480 TObjEnemy_clear_damage_state
 void entity_set_attribute_native(void *e);                            // 8C05B9C0
@@ -1372,7 +1374,7 @@ void ext193b_mine_create(ObMag *mag, const Vec3f *at) {    // GC 8036861C
     m->e.scale.x = m->e.scale.y = m->e.scale.z = 1.0f;
     TObjEnemy_setup_collision_spheres(m, &mine_sphere, 1);
     TObjEnemy_init_battle_params(m, ext193b_bp.stats[BP_MINE], ext193b_bp.attack[BP_MINE], ext193b_bp.resist[BP_MINE]);
-    entity_set_attribute_native(m);
+    entity_set_attribute_dark(m);                      // GC TBoss6MagMine_ctor : 800195A0(8) (phase 498)
     m->at = *at;
     m->roll = (long)((m->e.entity_id + (long)((m->e.pos.x + m->e.pos.z) * 10.0f)) & 0xFFFF) % 100;
     float dx = at->x - m->e.pos.x, dz = at->z - m->e.pos.z, d = njSqrt(dx * dx + dz * dz);

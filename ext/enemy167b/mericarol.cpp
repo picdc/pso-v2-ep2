@@ -416,6 +416,7 @@ void ext167b_mericarol_load_assets(void) {
     meri_vt[2 + 2] = (void *)meri_render;
     meri_vt[2 + 13] = (void *)meri_get_name;              // GC 10
     meri_vt[2 + 37] = (void *)meri_nothing;               // search_target (GC 26)
+    meri_vt[2 + 56] = (void *)meri_nothing;               // insensible à la confusion, comme la GC (bit 0x10 de l'attribut, testé par inflict_confusion ; phase 498)
     meri_vt[2 + 69] = (void *)meri_nothing;               // on_miss (GC 59)
     meri_vt[2 + 70] = (void *)meri_on_hit;                // GC 60
     meri_vt[2 + 71] = (void *)meri_on_death;              // GC 61

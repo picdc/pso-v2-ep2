@@ -64,6 +64,8 @@ void TObjEnemy_setup_collision_spheres(void *e, OlSphere *s, long n); // 8C05B2B
 // @sym 8C05B2BC TObjEnemy_setup_collision_spheres
 void TObjEnemy_init_battle_params(void *e, void *s, void *a, void *r);// 8C05BCAC
 // @sym 8C05BCAC TObjEnemy_init_battle_params
+void entity_set_attribute_dark(void *e);                                // 8C05B9FC
+// @sym 8C05B9FC entity_set_attribute_dark
 void int_list_clear(void *l);                                         // 8C073534
 // @sym 8C073534 int_list_clear
 void entity_free_collision_spheres(void *e);                          // 8C052480
@@ -1661,6 +1663,7 @@ void *ext193a_create(const OlgaSpawn193 *s) {                                   
     TObjEnemy_setup_collision_spheres(b, ol_spheres, 7);
     ext193a_bp_get(&ol_bp);
     TObjEnemy_init_battle_params(b, ol_bp.stats[BP_FORM], ol_bp.attack[BP_FORM], ol_bp.resist[BP_FORM]);
+    entity_set_attribute_dark(b);                      // GC TBoss6Type1_ctor : 800195A0(8) (phase 498)
     // GC 802B7CE0 : motions de départ
     b->motion_set = 2;
     b->motion_mode = 0;

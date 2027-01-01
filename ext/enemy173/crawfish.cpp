@@ -32,6 +32,8 @@ void *TObjEnemy_dtor(void *o, short del);                             // 8C0120F
 // @sym 8C0120F4 TObjEnemy_dtor
 void TObjEnemy_init_battle_params(void *e, void *s, void *a, void *r);// 8C05BCAC
 // @sym 8C05BCAC TObjEnemy_init_battle_params
+void entity_set_attribute_abeast(void *e);                              // 8C05B9D4
+// @sym 8C05B9D4 entity_set_attribute_abeast
 void enemy_reset_map_state_entry(void *e);                            // 8C05A2F0
 // @sym 8C05A2F0 enemy_reset_map_state_entry
 void entity_register(void *e);                                        // 8C054290
@@ -310,6 +312,7 @@ static void craw_create(Barba *b, CrawEntry *rec) {
     TObjMotion_set_motion(e, CM_OUT);
     long k = c->big ? BP_CRAW1 : BP_CRAW0;
     TObjEnemy_init_battle_params(e, br_bp.stats[k], br_bp.attack[c->big ? AT_CRAW1 : AT_CRAW0], br_bp.resist[k]);
+    entity_set_attribute_abeast(e);                    // GC TBoss7Crawfish_ctor : 800195A0(2) (phase 498)
     entity_register(e);
     enemy_reset_map_state_entry(e);
     e->center = e->effect_pos = e->prev_pos = e->pos;

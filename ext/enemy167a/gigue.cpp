@@ -329,6 +329,7 @@ static GigueMove *gg_move;
 static float gg_missile_speed, gg_shot_speed, gg_shot_accel, gg_shot_accel_step;
 static long gg_missile_power, gg_shot_power;
 static void *gg_vt[2 + 89];
+static void gg_no_confusion(void *e) {}
 static void *gg_shot_vt[2 + 15];
 static void *gg_missile_vt[2 + 15];
 static void *gg_barrier_vt[2 + 15];
@@ -389,6 +390,7 @@ void ext167a_gigue_load_assets(void) {
     gg_vt[2 + 1] = (void *)gg_run_task;
     gg_vt[2 + 2] = (void *)gg_render;
     gg_vt[2 + 13] = (void *)gg_get_name;
+    gg_vt[2 + 56] = (void *)gg_no_confusion;             // insensible à la confusion, comme la GC (bit 0x10 de l'attribut, testé par inflict_confusion ; phase 498)
     gg_vt[2 + 24] = (void *)gg_take_physical_damage;      // GC 20
     gg_vt[2 + 25] = (void *)gg_receive_attack;            // GC 21
     gg_vt[2 + 26] = (void *)gg_receive_player_attack;     // GC 22

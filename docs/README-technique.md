@@ -1,5 +1,7 @@
 # pso-v2-ep2 — porter du contenu de PSO Ep1&2 (GameCube) vers PSO Ver.2 (Dreamcast)
 
+English version: [README-technical.md](README-technical.md).
+
 Ce dossier prépare l'import de contenu de **PSO Episode I & II** (GameCube, version Europe
 `GPOP8P`) dans **PSO Ver.2** Dreamcast (US, Enhancement Pack) : améliorations d'interface,
 objets, puis zones et ennemis de l'Episode II. Il prépare aussi l'**édition des liens** d'un

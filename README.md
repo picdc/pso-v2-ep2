@@ -9,11 +9,16 @@ The original Dreamcast executable is kept as is. New code and data are added on 
 code extension loaded in RAM and build options. The GameCube code is never copied: it is read and
 rewritten for the Dreamcast CPU (SH-4).
 
+**The drop tables are not the original ones**: they are redesigned for solo play, so that one
+player with NPC partners can find every item (see [Drops](#drops-tables-redesigned-for-solo-play)).
+
 **This repository contains no game data.** It holds only tools, analyses (names, sizes, addresses)
 and documentation. You need your own discs to build an image.
 
 > Status: the port is complete and tested in emulators (Flycast, and Dolphin for comparison with the
-> GameCube). Testing on a real console has started. Most of the documentation is in French.
+> GameCube). Testing on a real console has started. This README and the technical README
+> ([docs/README-technical.md](docs/README-technical.md)) are in English. The rest of the
+> documentation (docs/, specs/, journal) is in French.
 
 ## Screenshots
 
@@ -43,14 +48,32 @@ All screenshots come from the Flycast emulator.
 - **The Lab**: its counters, its NPCs with their GameCube dialogues, and its 18 quests. Episode 2
   progression opens areas in the same order as on GameCube.
 
+### Drops: tables redesigned for solo play
+
+**The drop tables are not the original ones.** They are a new version, designed so that a
+single player (with NPC partners) can find every item. The GameCube Episode I & II tables are the
+starting point, then:
+
+- **One class per section ID.** Three section IDs drop hunter gear, three ranger gear, three force
+  gear (Whitill drops everything). Each class section holds every weapon of that class and every
+  neutral item, in both episodes. No rare is left out.
+- **Several rares per monster.** A monster has a list of rares instead of a single one. Each rare
+  uses the best GameCube rate found for it, capped at 87.5 % per monster.
+- **Rares spread over several monsters.** Each rare also drops from three other monsters of the
+  same area, so you do not have to farm one enemy. Rares drop about 1.5 times more often (median).
+- **One global setting.** A single "rare multiplier" in `ext/rares462/taux.json` makes rares more
+  or less rare, for the disc and the server alike.
+- The original GameCube tables are still available as a build option (`--butin-sections gc`).
+
+newserv uses the same tables as the disc, so drops are identical offline and online.
+
 ### Items and balance
 
 - 324 of the 327 GameCube item codes missing from Ver.2: Episode 2 weapons, S-rank weapons, colored
   rings, level 100 mags, units, combinations, quest items. SEALED J-SWORD unseals into TSUMIKIRI J-SWORD.
 - GameCube weapon effects (MAHU cards, projectiles, moving parts).
 - **Episode I & II Ultimate balance** for enemies, weapons, players, techniques and stat caps.
-- GameCube drop tables for both episodes. Each section ID is dedicated to one class (hunter, ranger or
-  force), and monsters can drop several different rares, so that no rare is lost.
+- Drop tables redesigned for solo play: see [Drops](#drops-tables-redesigned-for-solo-play) above.
 - About 50 small GameCube rules, one build option each (traps, Shifta, meseta on death, tekker,
   Scape Doll, revive at half HP…).
 
@@ -132,8 +155,9 @@ python3 tests/run.py -j 6          # quick tests
 python3 tests/run.py --slow -j 8   # with rebuilt images and Flycast games
 ```
 
-Details, in French: [docs/README-technique.md](docs/README-technique.md) (commands, files to
-provide, build steps) and [docs/00-plan.md](docs/00-plan.md).
+Details: [docs/README-technical.md](docs/README-technical.md) (commands, files to provide, build
+steps; French version: [docs/README-technique.md](docs/README-technique.md)). The plan, in French:
+[docs/00-plan.md](docs/00-plan.md).
 
 ## How it was made
 

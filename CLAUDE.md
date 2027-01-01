@@ -1,7 +1,7 @@
 # Consignes pour l'agent — pso-v2-ep2
 
 Porter du contenu de PSO Ep1&2 GameCube (GPOP8P) vers PSO Ver.2 Dreamcast. Lis d'abord
-`README.md`, puis `docs/00-plan.md` (chantiers, ordre, état).
+`README.md` (présentation, en anglais), `docs/README-technique.md` (commandes, fichiers à fournir), puis `docs/00-plan.md` (chantiers, ordre, état).
 
 ## Règles de l'utilisateur (reprises de `decomp/CLAUDE.md`, toujours en vigueur)
 

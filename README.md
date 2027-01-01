@@ -1,222 +1,145 @@
-# pso-v2-ep2 — porter du contenu de PSO Ep1&2 (GameCube) vers PSO Ver.2 (Dreamcast)
+# PSO Episode I & II content on Dreamcast
 
-Ce dossier prépare l'import de contenu de **PSO Episode I & II** (GameCube, version Europe
-`GPOP8P`) dans **PSO Ver.2** Dreamcast (US, Enhancement Pack) : améliorations d'interface,
-objets, puis zones et ennemis de l'Episode II. Il prépare aussi l'**édition des liens** d'un
-binaire DC complet depuis la décompilation.
+This project brings the content of **Phantasy Star Online Episode I & II** (GameCube) to
+**Phantasy Star Online Ver.2** on Dreamcast (US, Enhancement Pack). The result is a GD-ROM image
+(GDI) that runs on a real Dreamcast or in an emulator, offline or online with a
+[newserv](https://github.com/picdc/newserv) server.
 
-Il ne contient aucune donnée du disque GC ni du disque DC. Seuls les outils, les analyses
-(noms, tailles, adresses) et les documents sont versionnés.
+The original Dreamcast executable is kept as is. New code and data are added on top of it, through a
+code extension loaded in RAM and build options. The GameCube code is never copied: it is read and
+rewritten for the Dreamcast CPU (SH-4).
 
-## Liens
+**This repository contains no game data.** It holds only tools, analyses (names, sizes, addresses)
+and documentation. You need your own discs to build an image.
 
-| Lien | Cible | Contenu utile |
-|---|---|---|
-| [`decomp/`](decomp/) | `../pso-v2-decomp` | décompilation DC : `CLAUDE.md`, `docs/243-bilan-projet.md`, `symbols/`, `tools/relink.sh`, `tools/pointers.py` |
-| [`arch/`](arch/) | `../pso-v2-decomp/docs/arch` | architecture du jeu DC pour patcher : [index](arch/00-index-modifier.md), [moteur](arch/10-moteur.md), [fichiers](arch/11-fichiers.md), [rendu](arch/12-rendu.md), [ennemis](arch/32-ennemis.md), [objets](arch/33-objets.md), [cartes](arch/35-cartes.md), [menus](arch/37-menus.md), [patch SH-4](arch/40-patch-sh4.md), [recette](arch/41-patch-recette.md) |
-| [`solo/`](solo/) | `../pso-v2-solo-playground` | mod solo : [project.md](solo/project.md), [carte mémoire](solo/docs/pso-v2-memory-layout.md), [CDI perso](solo/docs/build-custom-cdi.md), patchs [NoWeaponDrop](solo/docs/no-weapon-drop-patch-writeup.md) et [ExpShare](solo/docs/exp-share-patch-session.md), [PNJ](solo/docs/pso-v2-npc-full-reference.md) |
-| `decomp/tools/external/pso-gc` | décompilation GC (US, sans licence) | noms de classes et de fonctions GC : **faits seulement** |
-| `decomp/tools/external/pso-solo-enhancement/newserv` | serveur (sans licence) | formats des tables, patchs clients : **faits seulement** |
+> Status: the port is complete and tested in emulators (Flycast, and Dolphin for comparison with the
+> GameCube). Testing on a real console has started. Most of the documentation is in French.
 
-## Arborescence
+## Screenshots
 
-- `disc/` (hors dépôt) : `rvz/` (dump), `GPOP8P.iso` (GCM décodé), `extract/sys`, `extract/files`.
-- `tools/` : `rvz_extract.py`, `gcm_extract.py` ; `ghidra_gc/` : export Ghidra de `PsoV3.dol`
-  (`run.sh`, langage Gekko, scripts d'import, de noms et d'export).
-- `tools/match/` : apparieur GC ↔ DC (`match.py`, `evaluate.py`, `fields.py`).
-- `tools/convert/` : convertisseurs GC → DC (PRS, AFS, GSL, BML, NJ, NJM, GVM → PVM, ItemPMT,
-  textes, GJ → chunk, cartes, bruitages MusyX → MLT), CLI `cli.py`, tests `tests/` (F1 à F8).
-- `tools/dc/` : outils du côté DC (déplacés de pso-v2-decomp le 2026-12-12) : patch et CDI (`make_patch.py`,
-  `cdi_patch.py`, `cdi_iso.py`), extension de code (`extension.py`, `ext_stub.s`), contenu (`zone144.py`,
-  `enemy145.py`, `weapon146.py`), déplacement de tables (`relocate.py`, `zone148.py`), image GDI (`gdi_build.py`),
-  patch client newserv (`newserv_patch.py`, `progress156.py`).
-- `patches/newserv/` : patchs clients pour newserv (texte à nous, produits par les outils).
-- `ext/` : manifestes et sources C++ des extensions (`demo142`, `ui143`, `enemy145`, `weapon146`, `zones148`).
-- `docs/dc/` : docs des phases 140 et 142–149 (numéros d'origine de pso-v2-decomp) ; `specs/` : leurs specs.
-- `build/` (hors dépôt) : `decomp/`, le C décompilé du jeu GC produit par `tools/ghidra_gc/run.sh`.
-- `analysis/` : listes tirées des exécutables et du disque (`gc-files.tsv`, `classes-*.txt`,
-  `gc-functions.tsv` : les 27 278 fonctions GC de l'export Ghidra ; `gc-dc-match.tsv` : 8 360
-  paires de fonctions GC ↔ DC ; `gc-dc-fields.tsv` : offsets de champs GC → DC…).
-- `docs/` :
-  - [00-plan](docs/00-plan.md) : les chantiers et leur ordre ;
-  - [01-disque-gc](docs/01-disque-gc.md) : dump, décodage, contenu ;
-  - [02-formats-gc-dc](docs/02-formats-gc-dc.md) : formats de données et conversion ;
-  - [03-code-gc-dc](docs/03-code-gc-dc.md) : code GC, code DC, décompilations existantes ;
-  - [04-edition-des-liens](docs/04-edition-des-liens.md) : produire un binaire DC depuis la décompilation ;
-  - [05-export-ghidra-gc](docs/05-export-ghidra-gc.md) : export Ghidra de `PsoV3.dol` (M1) ;
-  - [06-appariement-gc-dc](docs/06-appariement-gc-dc.md) : fonctions et champs GC ↔ DC (M2, M3) ;
-  - [07-convertisseurs](docs/07-convertisseurs.md) : convertisseurs GC → DC (F1 à F5) ;
-  - [08-gj](docs/08-gj.md) : format GJ (Ninja GC) et conversion en Ninja chunk (F6) ;
-  - [09-cartes](docs/09-cartes.md) : cartes `n.rel`, `d.rel`, `c.rel`, `t.rel`, `r.rel`, `.tam` (F7) ;
-  - [10-sons](docs/10-sons.md) : bruitages MusyX (GC) → banques MLT (DC) (F8).
-  - [14-newserv-contenu-ajoute](docs/14-newserv-contenu-ajoute.md) : ce que newserv accepte d'un jeu modifié.
-  - [15-quetes-labo](docs/15-quetes-labo.md) : les 18 quêtes du Labo, ce qui manque pour chacune.
-  - [16-butin-temple](docs/16-butin-temple.md) : les 28 objets rares du Temple VR absents de la Ver.2, une fiche par objet.
-- [docs/17-objets-absents.md](docs/17-objets-absents.md) : tous les objets GC absents de la Ver.2, zone par zone et hors zones, avec leur
-  emplacement dans `PsoV3.dol` (liste : `analysis/objets-absents.tsv`).
-- [docs/18-choix-episode.md](docs/18-choix-episode.md) : plan (non commencé) pour choisir l'épisode 1 ou 2 hors ligne.
-- [docs/19-portage-gc-vers-dc.md](docs/19-portage-gc-vers-dc.md) : étude et plan du sens inverse, le jeu GameCube porté sur Dreamcast.
-- [docs/20-regles-gc.md](docs/20-regles-gc.md) : inventaire des règles de jeu GameCube qui diffèrent de la Ver.2, avec un avis pour chacune.
-- [docs/21-coordination.md](docs/21-coordination.md) : répartition du travail entre les sessions (lieux, objets, règles), ordre, limites partagées.
-- [docs/22-ep2-en-ligne-pnj.md](docs/22-ep2-en-ligne-pnj.md) : étude, jouer l'épisode 2 en ligne seul avec les PNJ de newserv.
+All screenshots come from the Flycast emulator.
 
-## Fichiers à fournir
+| | |
+|---|---|
+| ![Title screen: PHANTASY STAR ONLINE EPISODE I&II, DREAMCAST EDITION](docs/images/title-screen.png) | ![Seaside, an Episode 2 area](docs/images/seaside.png) |
+| Title screen | Seaside, one of the Episode 2 areas |
+| ![Olga Flow, second form](docs/images/olga-flow.png) | ![Recruiting a partner at the quest counter](docs/images/npc-recruitment.png) |
+| Olga Flow, Episode 2 final boss | Recruiting an NPC partner at the quest counter |
 
-Le dépôt ne contient aucun fichier de jeu. Sans eux, la suite de tests passe : les tests concernés sont sautés, et elle finit par
-la liste de ce qui manque. Détail : [docs/dc/625](docs/dc/625-preparer-publication.md).
+![The three GameCube classes at character creation: HUcaseal, FOmar, RAmarl](docs/images/gamecube-classes.png)
+*The three GameCube classes at character creation: HUcaseal, FOmar and RAmarl (French text).*
 
-Les trois dépôts vont côte à côte, sous ces noms (les liens `decomp`, `arch` et `solo` en dépendent) : `pso-v2-ep2`,
-`pso-v2-decomp`, `pso-v2-solo-playground`.
+## Features
 
-| Fichier | Place par défaut | Variable |
-|---|---|---|
-| CDI du jeu DC, « Enhancement Pack » | `disc/dc/ep.cdi` | `PSO_CDI` |
-| CDI du jeu DC d'origine | `disc/dc/v2.cdi` | `PSO_CDI_V2` |
-| Disque GameCube Ep1&2, Europe | `disc/GPOP8P.iso`, extrait dans `disc/extract/` (ci-dessous) | — |
-| Exécutables DC décodé et relié, image mémoire | `decomp/build/`, produits par les outils de `pso-v2-decomp` (voir son README) | — |
-| Compilateurs, pso-gc | `decomp/tools/external/` (même README) | — |
-| Sources recompilées du jeu (preuves de `pso-v2-decomp`) | `decomp/tests/mwshc/`, **non distribuées** | — |
-| Quêtes et tables de newserv | `decomp/tools/external/pso-solo-enhancement/newserv/` : un clone à part | — |
-| newserv compilé, pour jouer en ligne | dossier avec `newserv/` (sources) et `build-newserv/newserv` | `PSO_NEWSERV` |
-| Brouillon des tests | `../scratch/p158/work` | `PSO_WORK` |
+### Episode 2
 
-`gcc`, `qemu-sh4`, les binutils `sh-elf-*`, Flycast, Dolphin et Xvfb servent à une partie des tests ; absents, elle est sautée.
+- **Episode choice** offline, as on GameCube, and free play in every Episode 2 area.
+- **Areas**: VR Temple and VR Spaceship (Alpha and Beta), Central Control Area, Jungle North and East,
+  Mountain, Seaside (day and night), Seabed upper and lower levels, the Tower, and the Lab as the
+  Episode 2 city.
+- **Enemies**: every Episode 2 family, from Gibbon to Morfos, with GameCube stats in all four
+  difficulties.
+- **Bosses**: Barba Ray, Gol Dragon, Gal Gryphon, Olga Flow, and Epsilon in the Tower.
+- **The Lab**: its counters, its NPCs with their GameCube dialogues, and its 18 quests. Episode 2
+  progression opens areas in the same order as on GameCube.
 
-**Construire les extensions, et les images qui en contiennent, demande `decomp/tests/mwshc/`** : `tools/dc/extension.py` recompile des fonctions du jeu à partir de
-ces sources. Le dépôt public de `pso-v2-decomp` ne les contient pas. Sans elles, on peut lire `ext/`, `specs/` et `docs/`, mais pas construire :
-les tests qui construisent sont sautés.
+### Items and balance
 
-## Reproduire l'extraction
+- 324 of the 327 GameCube item codes missing from Ver.2: Episode 2 weapons, S-rank weapons, colored
+  rings, level 100 mags, units, combinations, quest items. SEALED J-SWORD unseals into TSUMIKIRI J-SWORD.
+- GameCube weapon effects (MAHU cards, projectiles, moving parts).
+- **Episode I & II Ultimate balance** for enemies, weapons, players, techniques and stat caps.
+- GameCube drop tables for both episodes. Each section ID is dedicated to one class (hunter, ranger or
+  force), and monsters can drop several different rares, so that no rare is lost.
+- About 50 small GameCube rules, one build option each (traps, Shifta, meseta on death, tekker,
+  Scape Doll, revive at half HP…).
 
-```sh
-mkdir -p disc/rvz && unzip "Phantasy Star Online Episode I II (Europe) (EnJaFrDeEs).zip" -d disc/rvz
-python3 -I tools/rvz_extract.py disc/rvz/*.rvz disc/GPOP8P.iso
-python3 -I tools/gcm_extract.py disc/GPOP8P.iso disc/extract
-```
+### Classes and interface
 
-## Export Ghidra GC (M1)
+- The three GameCube classes, **HUcaseal, FOmar and RAmarl**, with all their outfits.
+- GameCube-style interface: rounded windows, battle HUD, team status, scrolling messages, large map,
+  in-game menus, title screen and pre-game screens (« EPISODE I&II » logo).
 
-```sh
-tools/ghidra_gc/run.sh   # ~2 min : analysis/gc-functions.tsv et build/decomp/ (hors dépôt)
-```
+### Solo play with NPCs
 
-Voir [docs/05-export-ghidra-gc.md](docs/05-export-ghidra-gc.md).
+- Recruit up to three NPC companions at the quest counter, at the player's level.
+- NPCs heal, revive the player, can be revived, and refill their items in town.
+- The player gets 80 % of the experience of enemies killed by an NPC.
+- No weapon or meseta lost on death.
+- Quests: the NPC slots a quest needs are kept free; recruiting works during offline quests too.
 
-## Appariement GC ↔ DC (M2, M3)
+### Online (« V2.5 »)
 
-```sh
-python3 -I tools/match/match.py      # ~45 s : analysis/gc-dc-match.tsv
-python3 -I tools/match/evaluate.py   # contrôle par les noms pso-gc
-python3 -I tools/match/fields.py     # analysis/gc-dc-fields.tsv
-tools/ghidra_gc/run.sh               # applique les noms dc_match à l'export
-```
+- The disc reports itself as a distinct version (0x2A), so that newserv keeps these players apart
+  from original Ver.2 players.
+- Episode 2 with several players: enemies and bosses are synchronized.
+- 61 GameCube quests translated and served online, unlocked one after the other as on GameCube;
+  locked quests stay hidden.
+- Drops can be generated by the server with the disc's own tables.
+- Quick connection: one button on ONLINE MODE starts dialing with the first complete ISP setting.
+- No item or meseta lost when an online game is cut off.
 
-Voir [docs/06-appariement-gc-dc.md](docs/06-appariement-gc-dc.md).
+### Save file
 
-## Convertisseurs GC → DC (F1 à F6)
+- A new 20-block save file (`PSO_V25__SYS`) next to the original one: 200-slot bank, materials, quest
+  counters. The original file is converted, not erased, and the original disc still reads it.
 
-```sh
-python3 -I tools/convert/cli.py conv GC.bml SORTIE.BML        # .nj .gj .njm .gvm .gvr .bml .gsl .afs
-python3 -I tools/convert/tests/test_roundtrip.py DOSSIER_DC   # allers-retours à l'octet
-```
+## What was left out
 
-```sh
-python3 -I tools/convert/cli.py gj2nj MODÈLE.gj SORTIE.nj --png contrôle.png   # GJ -> chunk (F6)
-python3 -I tools/convert/tests/test_gj.py disc/extract/files DOSSIER_DC BROUILLON
-python3 -I tools/convert/cli.py map disc/extract/files/Scene map_jungle01_00 SORTIE/   # carte (F7)  ; modèles partagés par défaut, --no-share pour un modèle par objet (198)
-python3 -I tools/convert/tests/test_maps.py disc/extract/files DOSSIER_DC BROUILLON
-python3 -I tools/convert/cli.py se-add DC/SE_DUEL01.MLT GC/sound.bin GC/PsoV3.dol SORTIE.MLT \
-    --set 16 --ids 0x4003AD00,0x4003A801       # bruitages GC -> banque DC (F8)
-python3 -I tools/convert/tests/test_sound.py DOSSIER_DC disc/extract/files BROUILLON
-```
+- Split-screen multiplayer: too heavy for the Dreamcast.
+- Episode 3 (card game): a different game.
+- Some GameCube graphics effects (water refraction, indirect textures): simplified, because the
+  Dreamcast GPU has no equivalent.
+- The Jungle capsule and gift wrapping at Gallon's Shop: they need features Ver.2 does not have.
 
-Voir [docs/07-convertisseurs.md](docs/07-convertisseurs.md), [docs/08-gj.md](docs/08-gj.md), [docs/09-cartes.md](docs/09-cartes.md) et [docs/10-sons.md](docs/10-sons.md).
+## Main technical limits
 
-## Images DC (phases 140, 142–149, 152, 154–157, 159, 161, 163–175)
+The real limit was not the RAM but the graphics chip: Episode 2 maps send far more polygons than
+Ver.2 maps. Draw distance, culling and fog were tuned map by map. Other limits and their workarounds:
 
-Depuis la racine de ce dépôt, après `decomp/tools/relink.sh` (relink A, sha1 `cf11fa9e…`) :
+- **Code extension** of 512 KB: enemy and boss code is loaded per area.
+- **Area memory** (4.25 MB): shared models, and unused map sections removed in the Seabed.
+- **Sound RAM** (2 MB): sounds resampled and sorted by area.
+
+The full list is in the French documentation.
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `tools/` | extraction and conversion tools, GameCube to Dreamcast (models, textures, maps, sounds, tables, quest scripts) |
+| `tools/dc/` | Dreamcast-side tools: code extension, patches, disc image builders |
+| `ext/` | sources and manifests of the code extension (C++ for the SH-4) |
+| `tests/` | test suite: data formats, new code run in `qemu-sh4`, game invariants, scripted games in Flycast |
+| `docs/` | documentation: plan, formats, code, one document per phase in `docs/dc/` |
+| `specs/` | one specification per phase |
+
+Related repositories:
+
+- [pso-v2-decomp](https://github.com/picdc/pso-v2-decomp): the Dreamcast decompilation this work relies on.
+- [pso-v2-solo-improvements](https://github.com/picdc/pso-v2-solo-improvements): the earlier solo mod.
+- [newserv](https://github.com/picdc/newserv) (branch `release-code`): the server with V2.5 support.
+
+## Building and testing
+
+You need your own GameCube disc (Episode I & II, Europe) and Dreamcast disc (Ver.2, Enhancement
+Pack), plus the outputs of `pso-v2-decomp`. Rebuilding the code extension also needs
+recompiled game sources that are not distributed. Without them, you can read the tools, code and
+documents, and the tests that need them are skipped.
 
 ```sh
-CDI=disc/dc/ep.cdi      # ou $PSO_CDI
-python3 -I tools/dc/gdi_build.py build --cdi $CDI --out ../scratch/pNNN/base          # GDI de base (phase 149)
-python3 -I tools/dc/extension.py ext/demo142/ext.json --out DIR --cdi $CDI --gdi GDI_DIR  # extension (142)
-python3 -I tools/dc/zone144.py build --cdi $CDI --gdi GDI_DIR                        # Temple et Vaisseau (144)
-python3 -I tools/dc/enemy145.py --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Dolmolm (145)
-python3 -I tools/dc/weapon146.py build --cdi $CDI --gc disc/GPOP8P.iso --gdi GDI_DIR   # DARK BRIDGE (146)
-python3 -I tools/dc/zone148.py build --cdi $CDI --gdi GDI_DIR                        # zone 0x12 (148)
-python3 -I tools/dc/zone152.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # jungle04 GC en zone 0x12 (152)
-python3 -I tools/dc/zone154.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # Montagne avec ses vrais ennemis Ep2 (154)
-python3 -I tools/dc/zone161.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, corrigée, avec les cadres arrondis (161)
-python3 -I tools/dc/zone163.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, avec ses objets GC : porte, pièges, caisses (163)
-python3 -I tools/dc/zone164.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, avec ses quatre parcours et un guide en ville (164)
-python3 -I tools/dc/zone165.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, avec ses rochers et son herbe (165)
-python3 -I tools/dc/zone166.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Jungle Nord et Centre de contrôle (166)
-python3 -I tools/dc/zone167.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus une quête : Jungle Est et Côte, Mericarol, Gi Gue (167)
-python3 -I tools/dc/zone168.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Gal Gryphon dans son arène (168)
-python3 -I tools/dc/zone169.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la grande porte, le brouillard et le radar réparé (169)
-python3 -I tools/dc/zone171.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus l'interface de combat GC (171)
-python3 -I tools/dc/zone172.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le décor de l'arène du Gal Gryphon (172)
-python3 -I tools/dc/zone173.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Barba Ray et son tunnel (173)
-python3 -I tools/dc/zone174.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Gol Dragon et son arène (174)
-python3 -I tools/dc/zone175.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Temple Alpha et Beta (175)
-python3 -I tools/dc/zone182.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Vaisseau Alpha et Beta (182)
-python3 -I tools/dc/zone184.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la Tour (184), placements lus dans newserv
-python3 -I tools/dc/items176.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus 109 objets des épisodes 1 et 2 (176, 178, 179, 183, 185 à 189, 200, 201), les 6 unités Cure/… (177) et le butin de l'épisode 2 (202) les 48 anneaux de couleur (203) les outils de combinaison hors zone (205) les objets de collection (206) six boucliers à modèle GC (207), les cellules de mag et le Christmas Present (208), les neuf mags du niveau 100 (209), FATSIA (210), Parasitic gene "Flow" (211), DARK FLOW et DARK METEOR (212)
-python3 -I tools/dc/zone190.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # tout ce qui précède, plus le choix de l'épisode hors ligne (190)
-python3 -I tools/dc/zone192.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, code des trois boss chargé à la demande (192)
-python3 -I tools/dc/zone193.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Olga Flow à l'étage 0xD (193)
-python3 -I tools/dc/zone194.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Labo à l'étage 0 de l'épisode 2 (194)
-python3 -I tools/dc/zone195.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus la progression de l'épisode 2 (195)
-python3 -I tools/dc/zone196.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus l'épisode 2 en ligne (196)
-python3 -I tools/dc/zone197.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les ressources par étage (197)
-python3 -I tools/dc/zone199.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus les Fonds marins (199)
-python3 -I tools/dc/zone230.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus le Dolmolm (230)
-python3 -I tools/dc/zone231.py build --cdi $CDI --gc-files disc/extract/files --gdi GDI_DIR  # la même, plus Objets (215) et le Morfos (231)
-python3 -I tools/dc/progress155.py build --cdi $CDI --gdi GDI_DIR                   # progression en ligne gardée hors ligne (155)
-python3 -I tools/dc/progress156.py build --cdi $CDI --gdi GDI_DIR                   # même code, exécutable patché sans extension (156)
-python3 -I tools/dc/connect157.py build --cdi $CDI --gdi GDI_DIR [--connexion 2] [--with-156]  # connexion rapide (157)
-python3 -I tools/dc/npc170.py build --cdi $CDI --gdi GDI_DIR [--patchs …] --with-156 --with-157  # PNJ équipiers et patchs solo (170)
-python3 -I tools/dc/chrono180.py build --cdi $CDI --gdi GDI_DIR [--sans-npc] --with-156 --with-157  # temps par image à l'écran (180)
-python3 -I tools/dc/murs180.py build --cdi $CDI --gdi GDI_DIR [--chrono] [--sans-npc] --with-156 --with-157  # test des murs plus rapide (180)
-python3 -I tools/dc/version181.py build --cdi $CDI --gdi GDI_DIR --with-156 --with-157  # disque « V2.5 », numéro 0x2A (181, docs/dc/303)
-python3 -I tools/dc/ui159.py build --cdi $CDI --gc disc/extract/files --gdi GDI_DIR      # cadres de fenêtres arrondis d'Ep1&2 (159)
+python3 tests/run.py -j 6          # quick tests
+python3 tests/run.py --slow -j 8   # with rebuilt images and Flycast games
 ```
 
-`--out FICHIER.cdi` à la place de `--gdi` donne un CDI. Docs : [docs/dc/](docs/dc/) (247 extension, 254 GDI, 255 première zone Ep2, 256 vrais ennemis Ep2, 257 progression partagée, 258 patch SH-4 de la progression, 259 connexion rapide, 260 suite de tests, 261 cadres arrondis, 262 comparaison et invariants, 263 invariants de la sauvegarde, 264 Montagne corrigée, 265 jeu piloté dans Flycast, 266 objets de la Montagne, 267 ses quatre parcours, 268 ses rochers et son herbe…).
-`zone152.py`, `zone154.py` et `connect157.py` n'ont que `--gdi`. `zone154.py selftest --work DIR` : la partie code, sans disque. `progress155.py --selftest DIR` : idem. `connect157.py selftest --work DIR [--gdi DIR/disc.gdi]` : essai `qemu-sh4`.
+Details, in French: [docs/README-technique.md](docs/README-technique.md) (commands, files to
+provide, build steps) and [docs/00-plan.md](docs/00-plan.md).
 
-**Patch client newserv** (phase 156) : `patches/newserv/ProgressionOnlineToOffline.s` (version 2OEF), produit par
-`python3 -I tools/dc/progress156.py newserv` ; essai `progress156.py selftest --work DIR [--gdi DIR/disc.gdi]`.
-À copier dans `system/client-functions/` de newserv, puis l'activer (`AutoPatches` ou menu Patches) :
-docs/dc/258 §2.5. De même, `NpcCompanions.s` (phase 170, PNJ équipiers) : `npc170.py newserv`, docs/dc/290 ; `FrameTimes.s` (phase 180, temps par image) : `chrono180.py newserv`, docs/dc/300.
+## How it was made
 
-## Tests de la V2 et des patchs
+This work was done with AI coding agents (Claude), under the author's direction. Every change went
+through a specification, a document and the test suite. Each phase is described in
+[docs/journal.md](docs/journal.md) and [docs/dc/](docs/dc/).
 
-Optimisations (phase 180, docs/dc/301) : `python3 tests/profil.py` (coût des scènes), `python3 tests/jumeaux.py --image X.bin`
-(même jeu, pas plus lent ?).
-
-```
-python3 tests/run.py -j 6            # rapide (environ 20 s)
-python3 tests/run.py --slow -j 8     # avec les images reconstruites (environ 1 min 40, 7 Go de disque)
-```
-
-Voir [docs/dc/260](docs/dc/260-tests-v2.md).
-
-Vérifier un exécutable modifié (comparaison à l'original, invariants, ce que les tests n'ont pas vu) :
-
-```sh
-python3 tests/run.py --image MON_EXE.bin --changements MES_CHANGEMENTS.json -j 12
-```
-
-Voir [docs/dc/262](docs/dc/262-invariants-1.md).
-
-Bancs en jeu (`tests/jeu/`) : ils lancent par défaut le **Flycast strict**, qui s'arrête sur les fautes qu'une vraie console refuse
-(phase 484). À construire une fois : `tests/jeu/flycast_strict/construire.sh`. Flycast ordinaire : `PSO_FLYCAST=normal`. Voir
-[tests/jeu/flycast_strict/README.md](tests/jeu/flycast_strict/README.md) et [docs/dc/630](docs/dc/630-gel-console.md).
-
-Banc GC ↔ DC (phase 220, docs/dc/342) : `python3 tests/jeu/banc_gc_dc.py NOM` (Dolphin puis Flycast, même personnage,
-même étage, relevés et écarts) ; `tests/jeu/dolphin.py` (Dolphin sans fenêtre, mémoire par GDB, manette par tube),
-`tools/fiche_gc_dc.py` (fiche de personnage GC → DC), `tests/jeu/carte_gc.py` (carte GPOP).
-
-Essais à faire à la main : [docs/TODO-essais.md](docs/TODO-essais.md). Plan des tests de non-régression :
-[specs/160-invariants/plan.md](specs/160-invariants/plan.md).
+PSO, its assets and its code belong to SEGA and Sonic Team. This is a fan project. It distributes no
+game data.

@@ -378,6 +378,7 @@ def build_code(work, sources, img, gen_bp, say):
     reloc = work / "reloc"
     say("déplacement (tools/dc/relocate.py, copie de ext/zone152/zones.json, entrée 18 -> ext154_*) :")
     relocate.build(man, reloc, say=say)
+    _load("alignement501").verifier(reloc / "ext", say)     # phase 501 : aucun accès qui puisse tomber sur une adresse mal alignée
     say("tables :")
     ok, sym = check_tables(reloc, img, gen_bp, say)
     say("essai sous qemu-sh4 des fonctions de zone :")

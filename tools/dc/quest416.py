@@ -32,6 +32,7 @@ zone249, zone217, zone190 = quest320.zone249, quest320.zone217, quest320.zone190
 EXT = EP2 / "ext" / "quest416" / "ext.json"
 EXT446 = EP2 / "ext" / "quest446" / "ext.json"            # phase 446 (doc 612) : opcodes GC des quêtes servies, F8EB à F8F2
 EXT449 = EP2 / "ext" / "voile449" / "ext.json"            # phase 449 (doc 621) : voile de couleur, F8F3
+EXT501 = EP2 / "ext" / "quest501" / "ext.json"            # phase 501 (doc 647) : F841, fiche de PNJ à toute adresse
 # numéro GC -> (dossier newserv, nom, {étage DC: variante}) ; numéro servi = 9000 + numéro GC
 LIST = {223: ("tower", "tower223", {0: 1, 5: 3, 17: 17}), 204: ("shops", "shop204", {0: 1}),
         224: ("tower", "tower224", {0: 1, 10: 28, 17: 17})}     # phase 418 : carte map_seabed01_02 (phase 339)
@@ -44,7 +45,7 @@ NPCS = {(0x31, 10): 0x31, (0x31, 70): 0x31, (0xF5, 70): 0x0D,
 
 
 def configure():
-    zone154.INCLUDES += [EXT, EXT446, EXT449]
+    zone154.INCLUDES += [EXT, EXT446, EXT449, EXT501]
     _load("quest446").configure(zone154, zone216)         # phase 446 : PNJ et TObjQuestCol des quêtes de l'épisode 2 servies
     _load("quest417").configure(zone154)                  # phase 417 : q204 « Gallon's Shop »
     for k, v in NPCS.items():

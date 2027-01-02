@@ -1712,6 +1712,10 @@ def disasm(code, labels, fmts, data=()):
     return out
 
 
+# Opcodes du jeu qui lisent leur étiquette par mots de 32 bits (phase 501, doc 647). F841 n'y est plus : ext/quest501 accepte toute adresse.
+WORD_DATA = (0xF892, 0xF893, 0xF894, 0xF895)
+
+
 def check(code, labels, fmts, data=()):
     """Relecture : opcodes connus de la table, étiquettes sur des débuts d'instruction, sauts vers des étiquettes définies.
     Rend le nombre d'instructions."""
@@ -1735,6 +1739,8 @@ def check(code, labels, fmts, data=()):
             refs = list(args[1])
         elif op == 0x95:
             refs = [args[1]]
+        if op in WORD_DATA and args[0] < len(labels) and labels[args[0]] & 3:
+            raise Refus(f"DC : {op:#x} à {at:#06x} lit par mots l'étiquette {args[0]}, à {labels[args[0]]:#x}")
         missing = [r for r in refs if r not in defined]
         if missing:
             raise Refus(f"DC : {op:#x} à {at:#06x} vise l'étiquette vide {missing}")

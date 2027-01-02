@@ -1357,3 +1357,9 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console, en ligne** : recruter FOMAR au guichet (le serveur reçoit `$npc 57`) ; il arrive, ses techniques sont à son niveau.
 - [ ] **Console, personnage de haut niveau** : ASH recruté porte une arme, une armure et un bouclier de son niveau (menu du PNJ
   invisible : le voir aux dégâts et à l'arme tenue).
+
+## Fiches de PNJ des quêtes (phase 501, doc 647)
+
+- [ ] **Console, image avec la phase 501, hors ligne** : accepter « Soul of Steel » (guilde, épisode 1) : la ville de la quête se charge, sans gel.
+- [ ] **Console** : jouer « Seat of the Heart » (guichet du Labo, épisode 2) jusqu'à l'arrivée d'un PNJ équipier : pas de gel. Le début seul ne
+  prouve rien : la quête démarrait déjà.

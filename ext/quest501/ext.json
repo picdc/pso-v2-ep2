@@ -1,0 +1,19 @@
+{
+ "name": "quest501",
+ "comment": "Phase 501 (docs/dc/647) : opcode F841 get_npc_data, fiche lue à toute adresse (la SH-4 refuse un mot de 32 bits mal aligné).",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "quest501.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C323FD4",
+   "expect": "8C170958",
+   "target": "ext501_op_npc_data",
+   "comment": "opcode F841 : fiche de PNJ à toute adresse"
+  }
+ ]
+}

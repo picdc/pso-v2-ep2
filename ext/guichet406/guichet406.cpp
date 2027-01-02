@@ -14,6 +14,8 @@
 // Place : la dernière libre de 3 vers 1, hors des places de la quête (ext492_places) ; en ligne, envoyée au serveur (« $npc N P »).
 //   8C110B74 npc_prepare_template (sub6x69_handler) -> ext407_modele   niveau du joueur pour le PNJ demandé ici
 //   8C110B78 TObjPlayer_create (sub6x69_handler)    -> ext407_creer    il arrive derrière le joueur
+// Phase 499 (docs/dc/645-pnj-equipement.md) : arme, armure et bouclier selon le niveau, lus dans l'ItemPMT ; techniques selon le
+// niveau ; douze PNJ, dont trois modèles réécrits en HUcaseal, RAmarl et FOmar par tools/dc/guichet406.py.
 // @flags -O4 -cw_inline noauto
 
 struct Vec2 { float x, y; };
@@ -59,9 +61,15 @@ struct Reglage {                         // npc_ai_params_table, 0x28 octets
     unsigned short _0, level;
     unsigned long flags;                 // +0x04 : 4 Foie, 8 Barta, 0x10 Zonde, 0x40 aucune technique
     char _pad_0008[0x20 - 0x08];
-    unsigned char tech_level;            // +0x20
-    char _pad_0021[0x28 - 0x21];
+    unsigned char tech_level;            // +0x20 : attaque, copiée par le constructeur de TNpcPlayer (à chaque étage)
+    unsigned char support_level;         // +0x21 : Resta et Anti
+    char _pad_0022[0x28 - 0x22];
 };
+struct Stats7 { short atp, mst, evp, hp, dfp, ata, lck; };
+struct ArmePmt { unsigned long id; short equip; unsigned short atp_min, atp_max, atp_req, mst_req, ata_req; };   // ItemPMT, arme
+struct ArmurePmt { unsigned long id; unsigned short dfp, evp; unsigned char _8, _9; short equip; unsigned char niveau; };
+struct TablePmt { long count; char *entries; };
+struct RacinePmt { char _pad_0000[8]; TablePmt *armures; };   // +0x08 : armures (1), boucliers (2)
 
 extern "C" {
 void srv_open_member_check(Sequence *s);
@@ -86,6 +94,10 @@ Player *get_player_by_id(long id);
 void item_get_display_name(ItemData *d, char *buf);
 long sprintf(char *d, const char *f, ...);
 unsigned char *npc_prepare_template(long model);
+void *item_get_pmt_entry(ItemData *d);
+long item_is_rare(ItemData *d);
+void class_stats_add_level_gains(signed char cls, long level, Stats7 *out);
+extern RacinePmt *item_pmt_root;
 void char_file_set_level(signed char cls, unsigned char *d, long level);
 void *TObjPlayer_create(unsigned long id, unsigned long type, void *data);
 void player_set_spawn_point(unsigned short client, long angle, float x, float y, float z);
@@ -119,6 +131,10 @@ extern Reglage npc_ai_params_table[64];
 // @sym 8C1C7C74 item_get_display_name
 // @sym 8C12B410 sprintf
 // @sym 8C10C04C npc_prepare_template
+// @sym 8C1C7BC0 item_get_pmt_entry
+// @sym 8C1C8564 item_is_rare
+// @sym 8C025178 class_stats_add_level_gains
+// @sym 8C4EB5A4 item_pmt_root
 // @sym 8C027B60 char_file_set_level
 // @sym 8C01E790 TObjPlayer_create
 // @sym 8C03BE90 player_set_spawn_point
@@ -136,15 +152,22 @@ extern Reglage npc_ai_params_table[64];
 // @sym 8C31B418 npc_items_ultimate
 // @sym 8C317898 npc_ai_params_table
 
-struct Recrue { long model; const char *name, *cls; };
+struct Recrue { long model; const char *name, *cls; unsigned char famille, classe, cflags, _3; };
 
 extern "C" {
-// Un PNJ par classe (doc 504 §6). Le modèle est le numéro de « $npc » ; le reste est lu dans les tables du jeu.
-Recrue ext406_recrues[9] = {
-    {10, "Ash", "HUmar"}, {11, "Sue", "HUnewearl"}, {12, "Kireek", "HUcast"},
-    {13, "Bernie", "RAmar"}, {14, "Gilliam", "RAcast"}, {37, "Elenor", "RAcaseal"},
-    {16, "Alicia", "FOmarl"}, {17, "Montague", "FOnewm"}, {42, "Karen", "FOnewearl"},
+// Un PNJ par classe (doc 504 §6, doc 645). Le modèle est le numéro de « $npc » ; le reste est lu dans les tables du jeu.
+// famille : groupe d'armes non rares (00 XX YY) dont le PNJ reçoit le meilleur cran portable (doc 645 §2) ; classe et drapeaux
+// de classe (+0x31, +0x34) de son modèle, pour la fiche (contrôlés par tests/test_guichet499.py).
+// Les trois dernières lignes : modèles réécrits par tools/dc/guichet406.py (noms : sa table NOMS) ; sans les classes GC,
+// ext406_nombre vaut 9.
+Recrue ext406_recrues[12] = {
+    {10, "Ash", "HUmar", 1, 0, 0x25}, {11, "Sue", "HUnewearl", 3, 1, 0x2A}, {12, "Kireek", "HUcast", 2, 2, 0x31},
+    {13, "Bernie", "RAmar", 6, 3, 0x45}, {14, "Gilliam", "RAcast", 9, 4, 0x51}, {37, "Elenor", "RAcaseal", 9, 5, 0x52},
+    {16, "Alicia", "FOmarl", 10, 6, 0x86}, {17, "Montague", "FOnewm", 6, 7, 0x89}, {42, "Karen", "FOnewearl", 10, 8, 0x8A},
+    {46, "Caseal", "HUcaseal", 4, 9, 0x32}, {55, "Marl", "RAmarl", 7, 11, 0x46}, {57, "Fomar", "FOmar", 11, 10, 0x85},
 };
+long ext406_nombre = 12;                 // écrit par l'outil (9 sans les classes GC) ; non nul, donc en .data
+unsigned short ext499_origine[12];       // niveaux de techniques du modèle (attaque | soutien << 8) + 1, 0 : pas encore lus
 // 1 : niveau du joueur ; 2 : niveau du modèle (mot écrit par tools/dc/guichet406.py ; non nul, donc en .data).
 long ext407_niveau = 1;
 // Places prises par les PNJ des scripts de quête, terminée par 0xFFFF. La ligne est écrite à la construction par
@@ -169,7 +192,7 @@ char ext406_texte[256];
 char ext406_commande[16];                // « $npc N P » envoyé au serveur
 }
 
-#define NOMBRE ((long)(sizeof(ext406_recrues) / sizeof(ext406_recrues[0])))
+#define NOMBRE ext406_nombre
 
 static void fermer(void) {
     if (ext406_fiche)
@@ -189,6 +212,116 @@ static long niveau(long model) {
     return n > 198 ? 198 : n;
 }
 
+// ---- phase 499 : équipement et techniques selon le niveau (doc 645) --------------------------------------------------------
+
+// Même test que 8C163760 player_matches_equip_flags, sur les drapeaux de classe du modèle (+0x34 de l'apparence).
+static long portable(unsigned long c, long f) {
+    if (!(f & (c & 0x20 ? 1 : c & 0x40 ? 2 : 4)))
+        return 0;
+    if ((c & 0x10 && !(f & 0x10)) || (!(c & 0x10) && c & 8 && !(f & 0x20)) || (!(c & 0x18) && c & 4 && !(f & 8)))
+        return 0;
+    if ((c & 1 && !(f & 0x40)) || (!(c & 1) && c & 2 && !(f & 0x80)))
+        return 0;
+    return 1;
+}
+
+// Force d'un objet : ATP max d'une arme, DFP + EVP d'une armure ou d'un bouclier ; -1 sans entrée.
+static long force(ItemData *d) {
+    void *e = item_get_pmt_entry(d);
+    if (!e)
+        return -1;
+    if (d->data1[0] == 0)
+        return ((ArmePmt *)e)->atp_max;
+    return ((ArmurePmt *)e)->dfp + ((ArmurePmt *)e)->evp;
+}
+
+// Le meilleur objet non rare du groupe (type 0 : famille d'armes, crans 0 à 4 ; type 1 : armures 1 ou boucliers 2) que le PNJ peut
+// porter (classe, ATP/MST/ATA, niveau) ; remplace *d sauf si *d est rare et au moins aussi fort. Rien de portable : *d reste.
+static void meilleur(ItemData *d, long type, long groupe, unsigned long cflags, long lv, Stats7 *s) {
+    ItemData c;
+    long k, n, f, best = -1, choix = 0;
+    if (type == 0)
+        n = 5;
+    else
+        n = item_pmt_root->armures[groupe - 1].count;
+    for (k = 0; k < n; k++) {
+        for (f = 0; f < 12; f++)
+            c.data1[f] = 0;
+        c.data1[0] = type;
+        c.data1[1] = groupe;
+        c.data1[2] = k;
+        void *e = item_get_pmt_entry(&c);
+        if (!e || item_is_rare(&c))
+            continue;
+        if (type == 0) {
+            ArmePmt *a = (ArmePmt *)e;
+            if (!portable(cflags, a->equip) || s->atp < a->atp_req || s->mst < a->mst_req || s->ata < a->ata_req)
+                continue;
+        } else {
+            ArmurePmt *a = (ArmurePmt *)e;
+            if (!portable(cflags, a->equip) || a->niveau > lv)
+                continue;
+        }
+        f = force(&c);
+        if (f >= best) {
+            best = f;
+            choix = k;
+        }
+    }
+    if (best < 0 || (item_is_rare(d) && force(d) >= best))
+        return;
+    for (f = 0; f < 12; f++)
+        d->data1[f] = 0;
+    d->data1[0] = type;
+    d->data1[1] = groupe;
+    d->data1[2] = choix;
+}
+
+// Arme, armure et bouclier du PNJ i au niveau lv (inventaire de 5 objets à d + 4, comme 8C028430).
+static void equiper(unsigned char *d, long i, long lv) {
+    Stats7 s;
+    signed char cls = d[0x370 + 0x31];
+    unsigned long cf = *(unsigned long *)(d + 0x370 + 0x34);
+    InvItem *it = (InvItem *)(d + 4);
+    class_stats_add_level_gains(cls, lv, &s);
+    for (long k = 0; k < d[0] && k < 5; k++, it++) {
+        unsigned char *b = it->data.data1;
+        if (b[0] == 0)
+            meilleur(&it->data, 0, ext406_recrues[i].famille, cf, lv, &s);
+        else if (b[0] == 1 && (b[1] == 1 || b[1] == 2))
+            meilleur(&it->data, 1, b[1], cf, lv, &s);
+    }
+}
+
+// Niveau de technique (interne) d'un PNJ au niveau lv : niveau affiché / 6 (forces, plafond 30) ou / 12 (chasseurs et
+// rôdeurs, plafond 15), arrondi au-dessus ; les plafonds de 8C02CBB0 player_set_technique_level_cap en Ver.2.
+static long technique(unsigned long cflags, long lv) {
+    long t = cflags & 0x80 ? (lv + 6) / 6 : (lv + 12) / 12;
+    long m = cflags & 0x80 ? 30 : 15;
+    return (t > m ? m : t < 1 ? 1 : t) - 1;
+}
+
+static long recrue(long model) {
+    for (long i = 0; i < NOMBRE; i++)
+        if (ext406_recrues[i].model == model)
+            return i;
+    return -1;
+}
+
+// Le constructeur de TNpcPlayer lit les niveaux dans npc_ai_params_table (à la création, puis à chaque étage). Recrue du guichet :
+// niveaux selon le sien ; toute autre création de ce modèle (quête, « $npc » au clavier) : ceux du modèle, remis.
+static void techniques(long i, unsigned long cflags, long lv, long guichet) {
+    Reglage *g = &npc_ai_params_table[ext406_recrues[i].model];
+    if (!ext499_origine[i])
+        ext499_origine[i] = (g->tech_level | g->support_level << 8) + 1;
+    if (guichet && !(g->flags & 0x40)) {
+        g->tech_level = g->support_level = technique(cflags, lv);
+    } else {
+        g->tech_level = (ext499_origine[i] - 1) & 0xFF;
+        g->support_level = (ext499_origine[i] - 1) >> 8;
+    }
+}
+
 static void fiche(long i) {
     Recrue *r = &ext406_recrues[i];
     Reglage *g = &npc_ai_params_table[r->model];
@@ -196,12 +329,20 @@ static void fiche(long i) {
                 : difficulty == 2 ? npc_items_very_hard : npc_items_ultimate;
     char *o = ext406_texte;
     char nom[128];
-    item_get_display_name(&t[r->model]->data, nom);
-    o += sprintf(o, "%s  Lv %d\n%s\n", r->cls, niveau(r->model) + 1, nom);
+    Stats7 s;
+    ItemData arme = t[r->model]->data;   // premier objet des tables : l'arme
+    signed char cls = r->classe;
+    unsigned long cf = r->cflags;
+    long lv = niveau(r->model);
+    class_stats_add_level_gains(cls, lv, &s);
+    if (arme.data1[0] == 0)
+        meilleur(&arme, 0, r->famille, cf, lv, &s);
+    item_get_display_name(&arme, nom);
+    o += sprintf(o, "%s  Lv %d\n%s\n", r->cls, lv + 1, nom);
     if (g->flags & 0x40)
         sprintf(o, "No techniques");
     else
-        sprintf(o, "%s Lv %d", g->flags & 4 ? "Foie" : g->flags & 8 ? "Barta" : "Zonde", g->tech_level + 1);
+        sprintf(o, "%s Lv %d", g->flags & 4 ? "Foie" : g->flags & 8 ? "Barta" : "Zonde", technique(cf, lv) + 1);
     TWindowMessage_set_text(ext406_fiche, ext406_texte, 0x80);
 }
 
@@ -401,13 +542,22 @@ extern "C" void ext406_annuler(Sequence *s) {
     srv_ask_cancel_quest(s);             // la suite d'origine ; passe à l'état 7 quand le joueur valide
 }
 
-// Modèle d'un PNJ demandé au guichet : toutes ses stats au niveau du joueur (table des classes du jeu).
+// Modèle d'un PNJ demandé au guichet : toutes ses stats au niveau du joueur (table des classes du jeu) ; phase 499 : arme,
+// armure, bouclier et niveau des techniques selon ce niveau.
 extern "C" unsigned char *ext407_modele(long model) {
     unsigned char *d = npc_prepare_template(model);
+    long i = recrue(model);
     if (d && ext407_attendu == model + 1) {
+        long lv = niveau(model);
         ext407_attendu = 0;
         ext407_ici = 1;
-        char_file_set_level((signed char)d[0x370 + 0x31], d, niveau(model));
+        char_file_set_level((signed char)d[0x370 + 0x31], d, lv);
+        if (i >= 0) {
+            equiper(d, i, lv);
+            techniques(i, *(unsigned long *)(d + 0x370 + 0x34), lv, 1);
+        }
+    } else if (d && i >= 0) {
+        techniques(i, 0, 0, 0);
     }
     return d;
 }

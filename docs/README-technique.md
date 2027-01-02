@@ -216,6 +216,10 @@ Bancs en jeu (`tests/jeu/`) : ils lancent par défaut le **Flycast strict**, qui
 (phase 484). À construire une fois : `tests/jeu/flycast_strict/construire.sh`. Flycast ordinaire : `PSO_FLYCAST=normal`. Voir
 [tests/jeu/flycast_strict/README.md](../tests/jeu/flycast_strict/README.md) et [docs/dc/630](dc/630-gel-console.md).
 
+Alignement (phase 503, [docs/dc/649](dc/649-garde-fous-alignement.md)) : `python3 -I tools/convert/alignement.py IMAGE.gdi` contrôle les
+données d'une image ; `python3 tools/dc/decalages503.py` contrôle les décalages écrits dans les structures de `ext/` ;
+`zone249.py build … --filet-alignement` ajoute le filet à l'exécution (prototype, absent par défaut).
+
 Banc GC ↔ DC (phase 220, docs/dc/342) : `python3 tests/jeu/banc_gc_dc.py NOM` (Dolphin puis Flycast, même personnage,
 même étage, relevés et écarts) ; `tests/jeu/dolphin.py` (Dolphin sans fenêtre, mémoire par GDB, manette par tube),
 `tools/fiche_gc_dc.py` (fiche de personnage GC → DC), `tests/jeu/carte_gc.py` (carte GPOP).

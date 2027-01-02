@@ -57,6 +57,16 @@ def fail(msg):
     raise SystemExit(f"phase 372 : {msg}")
 
 
+def apparence(dol, c):
+    """Apparence par défaut de la classe GC c (0x50 octets, ordre du DC) ; aussi pour les PNJ du guichet (phase 499)."""
+    gc = lambda a, n: ply243.dol_read(dol, a, n)
+    d = gc(GC_DEFAUT + 0x50 * c, 0x50)
+    if d[0x31] != c or d[0x34:0x38] != gc(GC_FLAGS + 4 * c, 4):
+        fail(f"apparence par défaut de {NOMS[c]} introuvable")
+    return (d[:0x18] + d[0x18:0x1C][::-1] + d[0x1C:0x34] + d[0x34:0x38][::-1]
+            + struct.pack("<8H2f", *struct.unpack(">8H2f", d[0x38:])))
+
+
 def tables(exe, raw_cpt, dol):
     """{symbole: octets, ou liste de 12 (adresse du jeu | (symbole, décalage))} ; lignes 0 à 8 comme l'image gc."""
     rd = lambda a, n: exe[a - LOAD:a - LOAD + n]
@@ -84,11 +94,7 @@ def tables(exe, raw_cpt, dol):
         haut += struct.pack("<2f", *struct.unpack(">2f", gc(GC_HEIGHTS + 8 * c, 8)))
         for g, e in ((x[:8], x[8]) for x in ply243.gc_deltas(raw_cpt, 12)[c]):
             deltas += struct.pack("<8BI", *g, e)
-        d = gc(GC_DEFAUT + 0x50 * c, 0x50)
-        if d[0x31] != c or d[0x34:0x38] != gc(GC_FLAGS + 4 * c, 4):
-            fail(f"apparence par défaut de {NOMS[c]} introuvable")
-        defaut += (d[:0x18] + d[0x18:0x1C][::-1] + d[0x1C:0x34] + d[0x34:0x38][::-1]
-                   + struct.pack("<8H2f", *struct.unpack(">8H2f", d[0x38:])))
+        defaut += apparence(dol, c)
     out["ext372_plafonds"], out["ext372_niveau100"], out["ext372_attaque"] = caps, l100, att
     out["ext372_resist"] = rd(RESIST, 9 * 0x20) + bytes(3 * 0x20)
     out["ext372_flags"], out["ext372_tailles"], out["ext372_defaut"] = flags, haut, defaut

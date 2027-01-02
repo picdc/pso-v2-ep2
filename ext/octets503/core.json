@@ -1,0 +1,10 @@
+{
+ "name": "octets503",
+ "comment": "Phase 503 (docs/dc/649-garde-fous-alignement.md) : ext_rd16, ext_rd32, ext_wr16, ext_wr32, accès octet par octet pour les tampons. Aucun branchement.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "octets503.cpp"
+ ]
+}

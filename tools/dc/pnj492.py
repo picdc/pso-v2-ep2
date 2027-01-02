@@ -5,6 +5,8 @@
       PNJ créés par chaque script : disque (/PSO/QUEST/*_E.BIN) et quêtes DC servies (DIR : *-dc-*.bin/.bind, newserv).
   python3 -I tools/dc/pnj492.py servies DIR
       table des quêtes servies, à comparer à SERVIES (ci-dessous) ; code de sortie 1 si elle diffère.
+  python3 -I tools/dc/pnj492.py modeles [--gdi DISC.gdi] [--quetes DIR]
+      phase 499 : modèles de npcplayerchar.dat employés par les scripts (disque, quêtes servies) ; libres ; SERVIES_MODELES.
   python3 -I tools/dc/pnj492.py opcodes --out custom-quest-opcodes.json
       nos opcodes de quête (tools/dc/quest216.py NEW_OPS), au format de newserv (system/tables/custom-quest-opcodes.json) :
       sans eux, newserv lit mal la suite d'un script qui en contient.
@@ -47,6 +49,13 @@ SERVIES = {
     16: 0b1010, 17: 0b1110, 18: 0b1010, 19: 0b0010, 20: 0b0110, 21: 0b1110, 22: 0b1110, 23: 0b0010, 24: 0b1110, 25: 0b1110,
     70: 0b1010, 71: 0b1110, 72: 0b1110, 73: 0b1110, 81: 0b1110, 82: 0b1010, 295: 0b1000, 477: 0b1110, 486: 0b1110,
 }
+
+# Phase 499 (doc 645) : modèles de npcplayerchar.dat employés par les quêtes servies (créations et npc_param), relus par
+# « modeles DIR » ; le guichet réécrit trois modèles hors de cette liste et hors de celle des quêtes du disque.
+SERVIES_MODELES = frozenset({
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+    33, 34, 36, 37, 38, 39, 41, 42, 43, 45, 47, 48, 49, 50, 52, 53, 54, 59, 60, 61, 63,
+})
 
 
 def _load(n):
@@ -104,8 +113,8 @@ def _resolve(prog, label_of, k, lab, n, depth=0):
     return frozenset(vals) if vals else None
 
 
-def scan(raw, ctx):
-    """(Quest, PNJ créés) ; un PNJ : dict(at, op, label, slot (int, liste triée ou None), modele, pk, parle)."""
+def _programme(raw, ctx):
+    """(Quest, instructions (adresse, opcode, arguments), étiquette d'une adresse)."""
     q216 = ctx.q216
     q = q216.Quest(raw)
     code = bytes(q.code)
@@ -119,7 +128,12 @@ def scan(raw, ctx):
                 break
             lab = i
         return lab
+    return q, prog, label_of
 
+
+def scan(raw, ctx):
+    """(Quest, PNJ créés) ; un PNJ : dict(at, op, label, slot (int, liste triée ou None), modele, pk, parle)."""
+    q, prog, label_of = _programme(raw, ctx)
     out = []
     for k, (a, op, args) in enumerate(prog):
         if op in CALLS and args and args[0] in OPS:
@@ -136,6 +150,53 @@ def scan(raw, ctx):
         tmpl = sorted(tmpl) if isinstance(tmpl, frozenset) else tmpl
         out.append(dict(at=a, op=name, label=lab, slot=slot, modele=tmpl, pk=op in PK, parle=op in TALK))
     return q, out
+
+
+NPC_PARAM = 0xDF                                           # npc_param (réglages d'IA, 8C111B90) : arguments poussés (étiquette, modèle)
+
+
+def modeles(raw, ctx):
+    """Phase 499 (doc 645) : modèles de npcplayerchar.dat qu'un script emploie : créations (npc_crt…), npc_param.
+    Rend (ensemble, inconnu) ; inconnu : une création ou un npc_param dont le modèle n'est pas lisible (tous possibles)."""
+    q, prog, label_of = _programme(raw, ctx)
+    vus, inconnu = set(), False
+    for k, (a, op, args) in enumerate(prog):
+        if op in CALLS and args and args[0] in OPS:
+            inconnu = True
+            continue
+        if op == NPC_PARAM:
+            if len(args) == 2 and isinstance(args[1], int):
+                vus.add(args[1])
+            else:
+                inconnu = True
+            continue
+        if op not in OPS:
+            continue
+        _n, _s, treg = OPS[op]
+        m = (args[1] if len(args) > 1 else None) if treg is None else _resolve(prog, label_of, k, label_of(a), args[0] + treg)
+        if m is None:
+            inconnu = True
+        else:
+            vus |= set(m) if isinstance(m, frozenset) else {m}
+    return vus, inconnu
+
+
+def modeles_des_quetes(fichiers, servies, ctx):
+    """{modèle : [quêtes]} pour les scripts du disque ({chemin : octets}) et les quêtes DC servies (dossier ou None) ;
+    et la liste des quêtes au modèle illisible."""
+    out, floues = collections.defaultdict(list), []
+    todo = [(p.split("/")[-1], raw) for p, raw in sorted(fichiers.items())]
+    if servies:
+        for (cat, name), p in fichiers_servis(servies).items():
+            raw = p.read_bytes()
+            todo.append((f"{cat}/{name}", ctx.q450.unprs(raw) if p.suffix == ".bin" else raw))
+    for nom, raw in todo:
+        vus, inconnu = modeles(raw, ctx)
+        for m in vus:
+            out[m].append(nom)
+        if inconnu:
+            floues.append(nom)
+    return dict(out), floues
 
 
 def masque(pnj):
@@ -263,6 +324,9 @@ def main():
     a1.add_argument("--json", type=pathlib.Path)
     a2 = sub.add_parser("servies")
     a2.add_argument("quetes")
+    a4 = sub.add_parser("modeles")
+    a4.add_argument("--gdi")
+    a4.add_argument("--quetes")
     a3 = sub.add_parser("opcodes")
     a3.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args()
@@ -271,6 +335,18 @@ def main():
         print(f"{len(opcodes())} opcodes -> {a.out}")
         return 0
     ctx = Contexte()
+    if a.cmd == "modeles":
+        disque = {}
+        if a.gdi:
+            iso = _load("gdi_build").GdiIso(a.gdi)
+            disque = quetes_du_disque(iso.files, iso.read_file)
+        m, floues = modeles_des_quetes(disque, a.quetes, ctx)
+        for k in sorted(m):
+            print(f"  {k:2} : {len(m[k])} quêtes ({', '.join(sorted(m[k])[:4])}{'…' if len(m[k]) > 4 else ''})")
+        print(f"libres : {[k for k in range(64) if k not in m]} ; illisibles : {floues}")
+        if a.quetes and not a.gdi:
+            print("identique à SERVIES_MODELES" if set(m) == SERVIES_MODELES else "DIFFÉRENT de SERVIES_MODELES")
+        return 0
     if a.cmd == "servies":
         t, _d = table_servies(a.quetes, ctx)
         t = fusion(t)

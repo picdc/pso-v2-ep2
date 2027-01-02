@@ -2668,3 +2668,14 @@ Doc : `docs/dc/644-attributs-monstres.md`. Spec : `specs/498-attributs/spec.md`.
 - Olga Flow 1re forme et ses mines : Dark ; mines de la 2e forme : Dark au lieu de Native ; Pig Ray et Ul Ray : A.Beast.
 - Gi Gue, Gibbles, Mericarol/Merikle/Mericus insensibles à la confusion (bit 0x10 du GC) : emplacement 56 de leur vtable vide.
 - Flycast strict, Olga Flow hors ligne : Dark relevé en mémoire ; nouvelle capture du README. Image finale i9 (track03 2bd4ca78…).
+
+## Phase 499 — PNJ du guichet : équipement et techniques selon le niveau, douze PNJ (2027-01-02)
+
+Doc : `docs/dc/645-pnj-equipement.md`. Spec : `specs/499-pnj-equipement/spec.md`.
+- Au recrutement : meilleure arme (famille du PNJ, crans 00..04), armure et bouclier non rares portables au niveau, lus dans l'ItemPMT
+  de l'image ; une rare de la table reste si plus forte. Mates et fluids : ceux des tables (règle 22 déjà active).
+- Techniques : niveau / 6 (forces, 30 max) ou / 12 (15 max) ; rendues au modèle pour les PNJ de quête et `$npc`.
+- HUcaseal, RAmarl, FOmar : modèles 46, 55, 57 réécrits (aucune quête du disque ni servie ne les emploie) ; noms provisoires
+  CASEAL, MARL, FOMAR (`--guichet-noms`). newserv inchangé (N ≤ 63).
+- Flycast strict : les 12 aux niveaux 5 et 200, combat court, 0 faute ; tas ≥ 1 578 432, 0 refus, TA ≤ 0,327. Marge 15 360.
+  Image finale i10 (track03 fbe37dfe…).

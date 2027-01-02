@@ -1347,3 +1347,13 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console** : Barba Ray, un Pig Ray visé affiche « Attribute:A.Beast ».
 - [ ] **Console** : une technique ou une arme de confusion sur un Gi Gue, un Gibbles ou un Merikle : aucun effet.
 
+
+## PNJ du guichet : équipement et techniques selon le niveau, douze PNJ (phase 499, doc 645)
+
+- [x] Agent, Flycast strict : les 12 recrutés hors ligne au niveau 5 (Normal) et 200 (Ultimate) ; arme, armure, bouclier et techniques
+  relus en mémoire ; combat court en Forêt 1 avec CASEAL, MARL et FOMAR ; mémoire et TA.
+- [ ] **Console, image i10-final** : au guichet, la liste montre 12 PNJ ; la fiche de CASEAL, MARL et FOMAR donne leur classe.
+- [ ] **Console** : recruter CASEAL, MARL et FOMAR ; ils ont l'apparence GC en ville et en Forêt 1, se battent, MARL soigne (Resta).
+- [ ] **Console, en ligne** : recruter FOMAR au guichet (le serveur reçoit `$npc 57`) ; il arrive, ses techniques sont à son niveau.
+- [ ] **Console, personnage de haut niveau** : ASH recruté porte une arme, une armure et un bouclier de son niveau (menu du PNJ
+  invisible : le voir aux dégâts et à l'arme tenue).

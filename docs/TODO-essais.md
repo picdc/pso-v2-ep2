@@ -1363,3 +1363,10 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console, image avec la phase 501, hors ligne** : accepter « Soul of Steel » (guilde, épisode 1) : la ville de la quête se charge, sans gel.
 - [ ] **Console** : jouer « Seat of the Heart » (guichet du Labo, épisode 2) jusqu'à l'arrivée d'un PNJ équipier : pas de gel. Le début seul ne
   prouve rien : la quête démarrait déjà.
+
+## Gel dans la quête 5-1, sac ouvert sous paralysie (phase 500, doc 646)
+
+- [x] Agent, Flycast strict : scène rejouée 131 fois, gel non reproduit.
+- [ ] **Console** : même quête **sans le Bitlink**, plusieurs parties. Noter si le gel revient.
+- [ ] **Console** : même quête avec une carte mémoire Sega à la place du VMU Pro.
+- [ ] **Console** : si le gel revient, noter s'il reste un bourdonnement ou un silence, et prendre l'écran en photo.

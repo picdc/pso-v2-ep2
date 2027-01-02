@@ -2699,3 +2699,11 @@ Doc : `docs/dc/649-garde-fous-alignement.md`. Spec : `specs/503-garde-fous-align
 - Filet à l'exécution (`ext/filet503`, `--filet-alignement`, absent par défaut) : l'accès est refait, le jeu continue, un compteur.
   Prouvé sous `qemu-system-sh4` avec le traitant du SDK, puis en jeu sur le Flycast strict. Pas d'essai sur console.
 - Sites : phase 501. Noté pour elle : 2 091 noms de textures non alignés dans nos `n.rel`.
+
+## Phase 500 — Gel sur console dans la quête 5-1 : étude (2027-01-02)
+
+Doc : `docs/dc/646-gel-quete-51.md`. Spec : `specs/500-gel-quete-51/spec.md`. Aucun changement du client.
+- Flycast strict, i8, q9421, 3 PNJ : 29 scènes et 102 cycles au hasard, 814 objets dans le sac ; gel non reproduit, 0 faute.
+- Réponses faussées de la carte mémoire, de la manette et du vibreur (copie de Flycast) : 23 essais, 0 gel.
+- Trouvé en route : étage 1 de q9421 sans musique ; les bancs jouaient sans vibration.
+- Hypothèses classées, essais sans les accessoires et image de diagnostic proposés.

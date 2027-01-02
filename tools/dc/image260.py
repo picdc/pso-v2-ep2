@@ -2,7 +2,7 @@
 """Phase 260 (coordination) : image commune. Tout le portage et toutes les petites règles GC dans une seule image.
 
   python3 -I tools/dc/image260.py build --cdi IMAGE.cdi --gdi DIR/disc.gdi --gc-files DIR [--work DIR] [--regle-off N]
-      [--pnj off|LISTE] [--pnj-atomiseurs N] [--guichet off] [--guichet-niveau joueur|modele]
+      [--pnj off|LISTE] [--pnj-atomiseurs N] [--guichet off] [--guichet-niveau joueur|modele] [--filet-alignement]
 
 Reprend tools/dc/zone219.py (Objets : 219 -> 218 -> 217 -> 234 -> 216, donc le bloc de la 250 et les règles 16 à 21),
 puis ajoute les règles 0 à 4 de Lieux comme tools/dc/regles236.py (même fusion du Rabarta dans ext/items176),
@@ -34,6 +34,7 @@ guichet406 = _load("guichet406")                 # phase 406 : recruter un PNJ a
 connexion495 = _load("connexion495")             # phase 495 : connexion rapide de la phase 157 (option --connexion-rapide, présente par défaut)
 classes372 = _load("classes372")                 # phase 372 : classes GC 9 à 11 (option --classes-gc)
 progress483 = _load("progress483")               # phase 483 : drapeaux posés en ligne gardés sur la VMU (la 155 étendue)
+filet503 = _load("filet503")                     # phase 503 : filet d'alignement (option --filet-alignement, absent par défaut)
 zone154, zone161 = zone219.zone154, zone219.zone161
 assert regles236.zone154 is zone154, "les deux chaînes doivent partager zone154"
 
@@ -54,6 +55,8 @@ def configure(work, gc=None):
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
     guichet406.configure(work, zone154, pnj317._value, classes=classes, gc_dir=gc)   # phase 406 ; phase 499 : 12 PNJ avec les classes GC
     connexion495.configure(work, zone154)          # phase 495 : --connexion-rapide off | LISTE, --connexion-fai auto | 1 | 2
+    zone154.INCLUDES.append(EP2 / "ext" / "octets503" / "core.json")    # phase 503 : ext_rd16/32, ext_wr16/32 pour les tampons d'octets
+    filet503.configure(work, zone154)              # phase 503 : --filet-alignement
 
 
 if __name__ == "__main__":

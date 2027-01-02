@@ -141,6 +141,21 @@ def elf_read(raw):
     return secs, syms, rels
 
 
+DATA_ALIGN = 4                        # phase 503 : alignement minimal des données de l'extension et des modules
+DATA_LABELS = set()                   # étiquettes de données vues par object_to_asm (sections et symboles globaux)
+
+
+def misaligned_data(nm, lo=0, hi=1 << 32):
+    """Étiquettes de données liées à une adresse qui n'est pas un multiple de DATA_ALIGN, dans [lo, hi)."""
+    return sorted((v, n) for n, v in nm.items() if n in DATA_LABELS and lo <= v < hi and v % DATA_ALIGN)
+
+
+def refuse_misaligned(what, bad):
+    if bad:
+        fail(f"{what} : données mal alignées (multiple de {DATA_ALIGN} attendu) : "
+             + ", ".join(f"{n} {v:08X}" for v, n in bad[:8]) + (f" … ({len(bad)})" if len(bad) > 8 else ""))
+
+
 def asm_name(n):
     return n if re.fullmatch(r"[A-Za-z_.$][A-Za-z0-9_.$]*", n) else '"' + n + '"'
 
@@ -163,10 +178,14 @@ def object_to_asm(raw, tag):
         kind = "text" if x["flags"] & 4 else ("bss" if x["type"] == 8 else ("data" if x["flags"] & 1 else "rodata"))
         attr = {"text": '"ax",@progbits', "data": '"aw",@progbits', "rodata": '"a",@progbits', "bss": '"aw",@nobits'}[kind]
         out.append(f"\t.section .{kind}.{tag}.{i},{attr}")
-        out.append(f"\t.balign {x['align']}")
+        # Phase 503 (docs/dc/649) : mwshc aligne un tableau d'octets sur 1 ; lu par mots, il gèlerait la console.
+        out.append(f"\t.balign {x['align'] if kind == 'text' else max(x['align'], DATA_ALIGN)}")
         out.append(f"\t.global _ext_s_{tag}_{i}")
         out.append(f"_ext_s_{tag}_{i}:")
         lab = labels.get(i, {})
+        if kind != "text":
+            DATA_LABELS.add(f"_ext_s_{tag}_{i}")
+            DATA_LABELS.update(n for names in lab.values() for n in names)
         if kind == "bss":
             pos = 0
             for off in sorted(lab):
@@ -293,6 +312,7 @@ def build_modules(work, out, mod_asm, called, syms, nm, base, ext_end, say):
             run(["sh-elf-ld", "-EL", "-T", str(work / f"m_{name}.ld"), "-o", str(elf), *objs])
             run(["sh-elf-objcopy", "-O", "binary", "-j", ".mod", str(elf), str(elf) + ".bin"])
             mnm = {l.split()[2]: int(l.split()[0], 16) for l in run(["sh-elf-nm", str(elf)]).splitlines()}
+            refuse_misaligned(f"module {name}", misaligned_data(mnm, at, at + 0x1000000))
             imgs.append(((pathlib.Path(str(elf) + ".bin")).read_bytes(), mnm))
         (a, na), (b, _nb) = imgs
         if len(a) != len(b) or len(a) != na["__mod_load_end"] - MOD_A:
@@ -728,6 +748,7 @@ def main():
         fail(f"taille de ext.bin {len(payload)} != {load_end - base}")
     if ext_end > limit:
         fail(f"extension {base:08X}..{ext_end:08X} : dépasse la limite {limit:08X}")
+    refuse_misaligned("extension", misaligned_data(nm, base, ext_end))
     (out / "ext.map").write_text("".join(f"{v:08X} {n}\n" for n, v in sorted(nm.items(), key=lambda kv: kv[1])
                                          if base <= v <= ext_end) +
                                  "".join(f"{v:08X} {n} (jeu)\n" for n, v in sorted(defs.items())))

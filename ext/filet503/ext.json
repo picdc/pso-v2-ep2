@@ -1,0 +1,19 @@
+{
+ "name": "filet503",
+ "comment": "Phase 503 (docs/dc/649-garde-fous-alignement.md) : filet à l'exécution, option --filet-alignement de tools/dc/filet503.py. Jamais dans l'image par défaut.",
+ "base": "8CF80000",
+ "limit": "8CFFFC00",
+ "stub_at": "8C296D00",
+ "sources": [
+  "filet503.cpp"
+ ],
+ "hooks": [
+  {
+   "kind": "word",
+   "at": "8C01BFB8",
+   "expect": "8C01C268",
+   "target": "ext503_vsync",
+   "comment": "game_system_init : rappel de njSetVSyncFunction ; pose les traitants 0x0E0 et 0x100 dans la table du SDK"
+  }
+ ]
+}

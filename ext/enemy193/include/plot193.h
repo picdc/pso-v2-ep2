@@ -37,11 +37,11 @@ struct OlgaEnemy {                  // partie commune aux TObjEneDD du DC (joueu
 
 struct OlgaTube {                   // TBoss6Tube (GC 0x30)
     OlgaObj o;
-    long mode;                      // +0x1C : 0 attente, 1 descente, 2 freinage
-    long count;                     // +0x20
-    long speed;                     // +0x24
-    long scroll;                    // +0x28
-    void *plot;                     // +0x2C
+    long mode;                      // GC +0x1C : 0 attente, 1 descente, 2 freinage
+    long count;                     // GC +0x20
+    long speed;                     // GC +0x24
+    long scroll;                    // GC +0x28
+    void *plot;                     // GC +0x2C
 };
 
 struct OlgaPlot {

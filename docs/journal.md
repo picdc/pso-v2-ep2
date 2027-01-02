@@ -2687,3 +2687,15 @@ Doc : `docs/dc/647-alignement-statique.md`. Spec : `specs/501-alignement-statiqu
 - Un défaut : l'opcode F841 (fiche de PNJ) lit par mots une étiquette quelconque. QUEST22 gelait dès son acceptation (Flycast strict).
 - Correctif : `ext/quest501`, copie à toute adresse ; quêtes identiques à l'octet. Banc `tests/jeu/fiche501.py`.
 - Contrôle automatique à chaque construction d'image et dans la suite ; le traducteur refuse une étiquette mal alignée pour F892 à F895.
+
+## Phase 503 — Garde-fous contre les accès mal alignés (2027-01-02)
+
+Doc : `docs/dc/649-garde-fous-alignement.md`. Spec : `specs/503-garde-fous-alignement/spec.md`. Étude : `docs/dc/648-recompiler-extensions.md`.
+- Étude 648 : recompiler les extensions avec le jeu n'aligne rien (mwshc ne protège pas) ; six mesures proposées.
+- Liaison : données de l'extension et des modules sur un multiple de 4, refus sinon (`tools/dc/extension.py`).
+- `ext/octets503` : `ext_rd16/32`, `ext_wr16/32`, octet par octet ; règle de revue dans le doc.
+- `tools/dc/decalages503.py` : 1 801 décalages écrits dans `ext/` comparés à `offsetof`, 0 écart ; dans la suite.
+- `tools/convert/alignement.py` : nœuds, modèles, sommets, polygones, mouvements, pointeurs de `.rel` ; un nœud mal aligné est une faute.
+- Filet à l'exécution (`ext/filet503`, `--filet-alignement`, absent par défaut) : l'accès est refait, le jeu continue, un compteur.
+  Prouvé sous `qemu-system-sh4` avec le traitant du SDK, puis en jeu sur le Flycast strict. Pas d'essai sur console.
+- Sites : phase 501. Noté pour elle : 2 091 noms de textures non alignés dans nos `n.rel`.

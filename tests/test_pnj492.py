@@ -91,7 +91,8 @@ class Menu(unittest.TestCase):
         cls.noms = {G.MENU: "menu", G.AJOUT: "ligne", G.DEFIL: "", G.CURSEUR: "", G.FICHE: "fiche", G.FTEXTE: "description",
                     G.FERMER: "fermer", G.TEXTE: "texte", G.GUILDE: "guilde", G.LIBRE: "", G.CHAT: "envoi",
                     G.OUVRIR: "origine:ouvrir", G.LISTE: "origine:liste", G.ANNULER: "origine:annuler", G.NOM: "",
-                    G.HL_OUVRIR: "hl:ouvrir", G.HL_LISTE: "hl:liste", HL_ANNULER: "hl:annuler", G.ENVOI: "6x69"}
+                    G.HL_OUVRIR: "hl:ouvrir", G.HL_LISTE: "hl:liste", HL_ANNULER: "hl:annuler", G.ENVOI: "6x69",
+                    G.GAINS: "", G.PMT: "", G.RARE: ""}
         rend = {G.MENU: G.WIN, G.FICHE: G.WIN + 0x200, G.LIBRE: 1}
         cls.m, cls.sym = machine(N, {a: (rend.get(a, 0), a in (G.CHAT, G.FTEXTE)) for a in cls.noms})
 

@@ -16,6 +16,8 @@ MENU, AJOUT, DEFIL, CURSEUR, FICHE, FTEXTE, FERMER = (0x8C1A0080, 0x8C1A0148, 0x
 TEXTE, GUILDE, LIBRE, CHAT = 0x8C22107C, 0x8C2210D4, 0x8C221174, 0x8C02E95C
 OUVRIR, LISTE, ANNULER, JOUEUR, NOM = 0x8C208B00, 0x8C209008, 0x8C208DD0, 0x8C021EF8, 0x8C1C7C74
 HL_OUVRIR, HL_LISTE, ENVOI = 0x8C1597D4, 0x8C159A50, 0x8C036BEC
+GAINS, PMT, RARE = 0x8C025178, 0x8C1C7BC0, 0x8C1C8564          # phase 499 : stats du niveau, ItemPMT (talons : aucune entrée)
+NOMBRE = 12                                                    # phase 499 : lignes du menu (avec les classes GC)
 SEQ, WIN, MOI = USER, USER + 0x1000, USER + 0x2000
 
 
@@ -50,7 +52,8 @@ class Forme(unittest.TestCase):
         for m, c in RECRUES.items():
             nom = b[80 * m:80 * m + 16].split(b"\0")[0].decode()
             self.assertEqual(b[80 * m + 0x31], c, nom)
-            self.assertIn(f'{{{m}, "{nom.capitalize()}", "{noms[c]}"}}', src(N))
+            cf = struct.unpack_from("<I", b, 80 * m + 0x34)[0]
+            self.assertRegex(src(N), rf'{{{m}, "{nom.capitalize()}", "{noms[c]}", \d+, {c}, 0x{cf:X}}}')
 
 
 @needs_build
@@ -61,7 +64,8 @@ class Menu(unittest.TestCase):
     def setUpClass(cls):
         cls.noms = {MENU: "menu", AJOUT: "ligne", DEFIL: "", CURSEUR: "", FICHE: "fiche", FTEXTE: "description", FERMER: "fermer",
                     TEXTE: "texte", GUILDE: "guilde", LIBRE: "", CHAT: "envoi", OUVRIR: "origine:ouvrir", LISTE: "origine:liste",
-                    ANNULER: "origine:annuler", NOM: "", HL_OUVRIR: "hl:ouvrir", HL_LISTE: "hl:liste", ENVOI: "6x69"}
+                    ANNULER: "origine:annuler", NOM: "", HL_OUVRIR: "hl:ouvrir", HL_LISTE: "hl:liste", ENVOI: "6x69",
+                    GAINS: "", PMT: "", RARE: ""}
         rend = {MENU: WIN, FICHE: WIN + 0x200, LIBRE: 1}
         cls.m, cls.sym = machine(N, {a: (rend.get(a, 0), a in (CHAT, FTEXTE)) for a in cls.noms})
 
@@ -96,15 +100,18 @@ class Menu(unittest.TestCase):
     def test_recruter(self):
         for k, m in enumerate(RECRUES):
             j, t, etat, issue = self.jouer([(1, 2), (k, 0), (k, 2)])
-            self.assertEqual(j[7:7 + 12], ["menu"] + ["ligne"] * 9 + ["fiche", "description"])
+            self.assertEqual(j[7:7 + NOMBRE + 3], ["menu"] + ["ligne"] * NOMBRE + ["fiche", "description"])
             self.assertEqual(j[-4:], ["fermer", "fermer", "envoi", "texte"], j)
             self.assertEqual((t.split(" will")[1], etat, issue), ("\njoin your team.", 12, 0))
 
     def test_fiche(self):
-        """Niveau, classe, arme et technique ; niveau du joueur, puis du modèle."""
+        """Niveau, classe, arme et technique ; niveau du joueur, puis du modèle. Phase 499 : technique selon le niveau (/ 6 pour
+        une force, plafond 30 ; / 12 sinon, plafond 15)."""
         for diff, niv, k, attendu in ((0, 1, 0, "HUmar  Lv 77\n\nNo techniques"), (0, 2, 0, "HUmar  Lv 19\n\nNo techniques"),
-                                      (3, 2, 7, "FOnewm  Lv 193\n\nZonde Lv 12"), (1, 2, 8, "FOnewearl  Lv 55\n\nFoie Lv 10"),
-                                      (2, 2, 6, "FOmarl  Lv 60\n\nBarta Lv 3")):
+                                      (3, 2, 7, "FOnewm  Lv 193\n\nZonde Lv 30"), (1, 2, 8, "FOnewearl  Lv 55\n\nFoie Lv 10"),
+                                      (2, 2, 6, "FOmarl  Lv 60\n\nBarta Lv 10"), (0, 1, 1, "HUnewearl  Lv 77\n\nZonde Lv 7"),
+                                      (0, 1, 10, "RAmarl  Lv 77\n\nBarta Lv 7"), (0, 1, 11, "FOmar  Lv 77\n\nFoie Lv 13"),
+                                      (0, 1, 9, "HUcaseal  Lv 77\n\nNo techniques")):
             self.assertEqual(self.jouer([(1, 2), (k, 0)], diff=diff, niv=niv)[1], attendu)
 
     def test_refus(self):

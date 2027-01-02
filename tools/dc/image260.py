@@ -46,13 +46,13 @@ def configure(work, gc=None):
     if gc:
         equi242.configure(work, gc, zone154)        # après zone216 : --equilibrage déjà lu
     sauvegarde = sauve296.configure(work, zone154, gains_gc=bool(gc) and equi242.eq.gc_any())   # phase 296 : --sauvegarde v25 | v2
-    classes372.configure(work, gc, zone154, bool(gc) and equi242.eq.gc_any(), sauvegarde)   # phase 372
+    classes = classes372.configure(work, gc, zone154, bool(gc) and equi242.eq.gc_any(), sauvegarde)   # phase 372
     zone154.INCLUDES.append(EP2 / "ext" / "petits376" / "core.json")    # phase 376 : petits modèles relogés sans copie
     zone154.INCLUDES.append(EP2 / "ext" / "version378" / "core.json")   # phase 378 : 0x2A annoncé au serveur, toujours
     progress483.configure(zone154)                 # phase 483 : poses et effacements des scripts en ligne -> fiche sauvée
     temoin316.configure(work, zone154)             # phase 316 : --temoin-ta
     pnj317.configure(work, zone154)                # phase 317 : --pnj off | LISTE, --pnj-atomiseurs N
-    guichet406.configure(work, zone154, pnj317._value)   # phase 406 : --guichet off, --guichet-niveau joueur | modele
+    guichet406.configure(work, zone154, pnj317._value, classes=classes, gc_dir=gc)   # phase 406 ; phase 499 : 12 PNJ avec les classes GC
     connexion495.configure(work, zone154)          # phase 495 : --connexion-rapide off | LISTE, --connexion-fai auto | 1 | 2
 
 

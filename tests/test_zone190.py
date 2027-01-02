@@ -199,15 +199,16 @@ class Partie(unittest.TestCase):
         sym, m = built()[2], machine()
         code, base = next((b, a) for a, b in built()[1].items())
         for v, want in ((0, b"jungle.adx"), (5, b"jungle.adx"), (9, b"r_n.adx"), (12, b"r_n.adx"), (13, b"s_n.adx"), (16, b"s_n.adx"),
+                        (17, b"jungle.adx"), (27, b"jungle.adx"),          # Tour, Côte de nuit
+                        (23, b"r_n.adx"), (24, b"r_n.adx"), (25, b"s_n.adx"), (26, b"s_n.adx"),      # cartes _02, en quête seulement
                         (6, None), (7, None), (8, None)):
             for active in (3, 2):
                 s = ep().w32(ACTIVE, active).w32(sym["ext190_test_variant"], v)
                 s.call(sym["ext190_area_init"], keep=False).call(sym["ext190_area_release"], keep=False).dump(LOG, 0x100)
                 got = calls(m.run(s)[0])
-                play = want if active == 3 else None
-                self.assertEqual([x[0] for x in got], [PLAY, STOP] if play else [], (v, active))
-                if play:
-                    self.assertEqual(code[got[0][1] - base:].split(b"\0")[0], play)
+                self.assertEqual([x[0] for x in got], [PLAY, STOP] if want else [], (v, active))      # en quête aussi (phase 505, doc 651)
+                if want:
+                    self.assertEqual(code[got[0][1] - base:].split(b"\0")[0], want)
 
     def test_crochet_de_quete(self):
         """Phase 232 : ext190_quest_hook, s'il est posé, est appelé avec 1 au début d'une quête, avec 0 à sa fin, en premier."""

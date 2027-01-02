@@ -95,10 +95,9 @@ void ext199_area_init(void) {
         area_apply_light_params();
     area_create_common_objects();
     gsl_close_archive();
-    if (quest_floor_maps_active == FREE_EP2) {           // dans une quête, son script choisit la musique
+    if (quest_floor_maps_active == FREE_EP2)
         quest_flag_set_or_send(v < VAR_UPPER + 2 ? 0x54 : 0x55);
-        snd_play_bgm("w_n.adx");
-    }
+    snd_play_bgm("w_n.adx");                             // en quête aussi, comme au GC (phase 505, doc 651)
 }
 
 void ext199_area_release(void) {

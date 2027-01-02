@@ -2707,3 +2707,11 @@ Doc : `docs/dc/646-gel-quete-51.md`. Spec : `specs/500-gel-quete-51/spec.md`. Au
 - Réponses faussées de la carte mémoire, de la manette et du vibreur (copie de Flycast) : 23 essais, 0 gel.
 - Trouvé en route : étage 1 de q9421 sans musique ; les bancs jouaient sans vibration.
 - Hypothèses classées, essais sans les accessoires et image de diagnostic proposés.
+
+## Phase 505 — Musique de zone dans les quêtes de l'épisode 2 (2027-01-02)
+
+Doc : `docs/dc/651-musique-des-quetes.md`. Spec : `specs/505-musique-des-quetes/spec.md`. Banc : `tests/jeu/musique505.py`.
+- Cause : nos zones ne lançaient leur musique qu'en jeu libre. Au GC, l'arrivée dans la zone la lance toujours.
+- Recensement : 41 quêtes, 113 étages hors arènes, dont 108 sans rien au départ. Corrigé côté client, 64 octets, scripts inchangés.
+- Cartes `_02` du Temple et du Vaisseau (en quête seulement) : leur morceau, pas celui de la Jungle.
+- Restent trois écarts avec le GC : morceau de la Jungle, morceaux de script 13 à 17 absents, pauses de musique des scènes.

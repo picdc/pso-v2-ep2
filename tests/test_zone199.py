@@ -74,6 +74,8 @@ class Outil(unittest.TestCase):
         for k in ("#define VAR_UPPER 19", "#define VAR_LAST 22", "ext193_area_init();", "ext193_area_release();",
                   '"gsl_seabed.gsl"', '"w_n.adx"', "0x54 : 0x55"):
             self.assertIn(k, s)
+        init = s.split("void ext199_area_init(void) {")[1].split("\n}\n")[0]
+        self.assertTrue(init.endswith('    snd_play_bgm("w_n.adx");                             // en quête aussi, comme au GC (phase 505, doc 651)'))
         names = (REPO / "ext" / "zone175" / "zone175.cpp").read_text(encoding="utf-8")
         self.assertIn('"Tower", "Olga Flow",\n    "Seabed Upper", "Seabed Upper", "Seabed Lower", "Seabed Lower",', names)
 

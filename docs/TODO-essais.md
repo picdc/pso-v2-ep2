@@ -1370,3 +1370,9 @@ Image : `scratch/p485/diag-i5/gdi/disc.gdi/`. Lecture des lignes : `FICHE.md`, d
 - [ ] **Console** : même quête **sans le Bitlink**, plusieurs parties. Noter si le gel revient.
 - [ ] **Console** : même quête avec une carte mémoire Sega à la place du VMU Pro.
 - [ ] **Console** : si le gel revient, noter s'il reste un bourdonnement ou un silence, et prendre l'écran en photo.
+
+## Musique dans les quêtes de l'épisode 2 (phase 505, doc 651)
+
+- [x] Agent, Flycast strict avec le son : q9421, q9423, q9430, q9436, q9494, q9239, jeu libre des deux épisodes, retour en ville.
+- [ ] **Console, image avec la phase 505, en ligne** : quête 5-1, étage 1 : la musique du Temple joue, sans coupure, et celle de la ville revient au retour.
+- [ ] **Console** : quête 8-1 : la musique des Fonds marins joue aux deux étages.

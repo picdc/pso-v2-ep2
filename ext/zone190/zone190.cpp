@@ -318,15 +318,17 @@ static long music_on;
 void ext190_area_init(void) {
     ext184_area_init();
     music_on = 0;
-    if (!free_ep2())                                     // dans une quête, son script choisit la musique
-        return;
-    if (current_floor == 2 || current_floor == 4 || current_floor == 5)  // « atteint », comme les init de zone du GC
+    if (free_ep2() && (current_floor == 2 || current_floor == 4 || current_floor == 5))  // « atteint », comme les init de zone du GC
         quest_flag_set_or_send(current_floor == 2 ? 0x4B : current_floor == 4 ? 0x4E : 0x51);
     long v = ext166_variant();
     if (v >= 6 && v <= 8)                                // arènes : la leur
         return;
+    // Phase 505 (doc 651) : en quête aussi, comme les init de zone du GC ; le script peut ensuite lancer la sienne. 23 à 26 : cartes _02
+    // du Temple et du Vaisseau, qui ne servent qu'en quête
     music_on = 1;
-    snd_play_bgm(v < 9 || v > 16 ? "jungle.adx" : v < 13 ? "r_n.adx" : "s_n.adx");
+    snd_play_bgm((v >= 9 && v <= 12) || v == 23 || v == 24   ? "r_n.adx"
+                 : (v >= 13 && v <= 16) || v == 25 || v == 26 ? "s_n.adx"
+                                                              : "jungle.adx");
 }
 
 void ext190_area_release(void) {

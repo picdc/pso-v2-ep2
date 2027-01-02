@@ -11,15 +11,15 @@ _2027-01-02. Spec : `specs/503-garde-fous-alignement/spec.md`. Étude : `docs/dc
 
 | # | Garde-fou | Où | Dans l'image par défaut |
 |---|---|---|---|
-| 1 | Données de l'extension alignées sur 4, refus à la liaison | `tools/dc/extension.py` | oui : @@COUT_LIEN@@ octets |
-| 2 | Accesseurs octet par octet `ext_rd16/32`, `ext_wr16/32` | `ext/octets503/` | oui : 84 octets |
+| 1 | Données de l'extension alignées sur 4, refus à la liaison | `tools/dc/extension.py` | oui : 128 octets |
+| 2 | Accesseurs octet par octet `ext_rd16/32`, `ext_wr16/32` | `ext/octets503/` | oui : 96 octets |
 | 3 | Décalages des structures de `ext/` contrôlés | `tools/dc/decalages503.py`, suite | — |
 | 4 | Contrôle des données converties étendu | `tools/convert/alignement.py` | — |
-| 5 | Filet à l'exécution : l'accès est refait, le jeu continue | `ext/filet503/`, `--filet-alignement` | **non** : prototype, 2 200 octets |
+| 5 | Filet à l'exécution : l'accès est refait, le jeu continue | `ext/filet503/`, `--filet-alignement` | **non** : prototype, 2 176 octets |
 
 - Le retour propre depuis le traitant d'exception est **prouvé** : sous un SH-4 émulé complet avec le vrai traitant du SDK
   (32 cas, deux fois), puis en jeu sur le Flycast strict (§5).
-- Image d'essai : « contrôle : OK », extension @@EXT@@ sur 523 264, **marge @@MARGE@@** (16 768 avant).
+- Image d'essai : « contrôle : OK », extension 506 720 sur 523 264, **marge 16 544** (16 768 avant).
 - **Rien n'a été essayé sur une vraie console.**
 - La recherche et la correction des sites fautifs sont la phase 501. Ce que j'ai vu en passant est au §7.
 
@@ -30,8 +30,8 @@ _2027-01-02. Spec : `specs/503-garde-fous-alignement/spec.md`. Étude : `docs/dc
 - Après le lien, `refuse_misaligned` arrête la construction si une étiquette de données n'est pas à un multiple de 4.
   Même contrôle pour chaque module chargé à la demande, à ses deux adresses de lien.
 - `ext190_floors`, `ext278_specials` et `ext296_ancien` étaient en 8CFDF7F6, 8CFDFFAA et 8CFE51F6 (image i9). Adresses dans
-  l'image d'essai : @@TROIS@@.
-- Coût mesuré : @@COUT_LIEN@@ octets (l'extension est arrondie à 32).
+  l'image d'essai : 8CFDF8A4, 8CFE0058 et 8CFE52B8.
+- Coût mesuré : 128 octets.
 - Ce que cela ne couvre pas : un pointeur calculé dans un tampon (fichier, script, paquet). Voir §2.
 
 ## 2. Accesseurs et règle de revue
@@ -93,7 +93,7 @@ qui fait respecter la règle. Aucun site n'est converti ici.
 |---|---:|---:|---:|---:|---:|
 | Disque d'origine (Enhancement Pack) | 4 147 | 226 168 | 0 | 48 693 | 0 |
 | i9 (phase 498) | 5 636 | 288 716 | 0 | 75 854 | 0 |
-| Image d'essai de cette phase | @@AL_E3@@ |
+| Image d'essai de cette phase | 5 636 | 288 716 | 0 | 75 854 | 0 |
 
 - Noté, sans faute : **2 091 noms de textures** de nos `n.rel` convertis sont à une adresse non multiple de 4. Le disque
   d'origine n'en a aucun. Un nom se lit octet par octet. Voir §7.
@@ -136,7 +136,25 @@ qui fait respecter la règle. Aucun site n'est converti ici.
 
 ### 5.4 Preuve 2 : en jeu, Flycast strict
 
-@@FLYCAST@@
+`python3 -I tests/jeu/filet503.py IMAGE.gdi NOM --carte …/reloc/ext/ext.map`, sans fenêtre. Le Flycast strict lève la même
+exception que la console et entre dans le vecteur du jeu.
+
+- Image construite avec `--filet-alignement`. Ville de l'épisode 2, hors ligne. Trois fonctions **d'origine du jeu** sont appelées
+  avec une adresse impaire :
+
+| Fonction | Accès | Résultat | Compteur |
+|---|---|---|---:|
+| `ovLibGetLibIf` (8C374E2E) | `mov.l @r4,r0` dans le créneau d'un `rts` | valeur juste | 1 |
+| `SJMEM_GetUuid` (8C365AD4) | `mov.l @(8,r4),r0` dans le créneau d'un `rts` | valeur juste | 2 |
+| `mpslib_SetErrFnSub` (8C367EC4) | `mov.l r5,@r4`, puis `mov.l r6,@(4,r4)` dans le créneau | octets justes, voisins intacts | 4 |
+
+- `ext503_pc` et `ext503_adresse` donnent l'instruction et l'adresse. `ext503_refus` = 0.
+- Ensuite le jeu tourne : 300 images en ville, un changement d'étage (Jungle), 600 images. Compteur inchangé : 4.
+- Journal du Flycast strict : les quatre exceptions provoquées, rien d'autre.
+- **Témoin**, image sans le filet (`--temoin`) : au premier accès, le jeu s'arrête (« SH4 exception when blocked »).
+- Piège à connaître : les bancs posent leur propre vecteur d'exception (`tests/jeu/piege.py`, appelé par `etage440.hors_ligne`).
+  Il remplace le début de celui du jeu. Un banc qui veut voir le filet remet les 12 octets d'origine, comme `filet503.py`.
+  Avec le piège en place, le jeu se fige à la première faute, filet ou non : les autres bancs restent donc aussi sévères.
 
 ### 5.5 Mode d'emploi
 
@@ -146,18 +164,37 @@ qui fait respecter la règle. Aucun site n'est converti ici.
 - Sur la console : le **bord de l'image devient magenta** au premier rattrapage (`VO_BORDER`). `ext503_bord = 0` l'éteint.
 - **Le compteur doit valoir 0 dans tous les bancs.** Le filet n'est pas une réparation : un accès rattrapé coûte des centaines
   d'instructions, et signale un défaut à corriger. Le Flycast strict note toujours l'exception dans son journal.
+- Coût par image, compteur à 0 : le rappel vidéo d'origine, puis `stc vbr` et deux comparaisons de mots de la table. 27
+  instructions comptées dans le code lié, sans boucle ni écriture (moins d'un millionième d'une image). Hors faute, le traitant n'est jamais appelé : aucun autre code ajouté.
 - Le mot 8C01BFB8 (rappel vidéo de `game_system_init`) est pris : incompatible avec `ext/diag485`, qui prend le même.
 
 ### 5.6 Ce qui reste à décider et à faire
 
 - L'essai sur une vraie console, avec une faute provoquée. Sans lui, le filet reste un prototype.
-- Le mettre ou non dans l'image par défaut : décision de l'utilisateur. Coût : 2 200 octets sur la marge.
+- Le mettre ou non dans l'image par défaut : décision de l'utilisateur. Coût : 2 176 octets sur la marge.
 - Un affichage du compteur à l'écran, si le bord ne suffit pas.
 - Non couvert, à savoir : `mac.w`, `mac.l`, `tas.b`, `ldc.l` / `lds.l @Rm+`, `stc.l` / `sts.l @-Rn`, `movca.l`, `fmov` de 64 bits.
 
 ## 6. Contrôles
 
-@@CONTROLES@@
+| Contrôle | Résultat |
+|---|---|
+| Suite complète (`tests/run.py -j`) | 1 590 tests, 0 échec, 0 erreur, 19 sautés (voir la note) |
+| Tests lents (`--slow test_image_reconstruction test_image_gdi`) | 28 tests, 0 échec |
+| `tests/test_alignement503.py` | 16 tests : liaison, accesseurs, données, décalages, filet sous qemu |
+| Image d'essai par défaut (`../scratch/p503/e3`) | « contrôle : OK » ; 506 720 sur 523 264, **marge 16 544** ; track03 f29efb26… |
+| Image avec `--filet-alignement` (`../scratch/p503/e2`) | « contrôle : OK » ; 508 896, marge 14 368 ; track03 f28c72dc… |
+| `alignement.py` sur l'image d'essai | 0 mal aligné ; 2 091 noms notés |
+| `decalages503.py` | 1 801 décalages, 0 écart |
+| Filet, qemu-system-sh4 | 32/32 cas, deux bancs |
+| Filet, Flycast strict | RÉUSSI ; témoin RÉUSSI |
+
+Note sur la suite. Pendant la phase, les anciennes images de `../scratch` (p149, p155 à p157, p269 et d'autres) et le brouillon
+commun `p181/work-tests` ont été vidés par ailleurs. La suite verte ci-dessus date d'avant. Relancée après, avec un brouillon
+neuf : 1 590 tests, 0 échec, 108 sautés (images absentes), 1 erreur, `test_newserv_export.Reel.test_cartes_ep2`, qui cherche
+l'image de la phase 269 disparue. Rien de cette erreur ne vient de la phase.
+
+Marge : 16 768 avant (i9). Alignement : −128. Accesseurs : −96. Reste 16 544. Le filet, en option : −2 176.
 
 ## 7. Vu en passant, non corrigé (pour la phase 501)
 

@@ -2679,3 +2679,11 @@ Doc : `docs/dc/645-pnj-equipement.md`. Spec : `specs/499-pnj-equipement/spec.md`
   CASEAL, MARL, FOMAR (`--guichet-noms`). newserv inchangé (N ≤ 63).
 - Flycast strict : les 12 aux niveaux 5 et 200, combat court, 0 faute ; tas ≥ 1 578 432, 0 refus, TA ≤ 0,327. Marge 15 360.
   Image finale i10 (track03 fbe37dfe…).
+
+## Phase 501 — Accès mal alignés : analyse statique (2027-01-02)
+
+Doc : `docs/dc/647-alignement-statique.md`. Spec : `specs/501-alignement-statique/spec.md`. Outil : `tools/dc/alignement501.py`.
+- Code ajouté et modules : 0 accès faux, 5 sites à indice reçu, lus et sûrs. Données de l'image : 0 adresse interne mal alignée.
+- Un défaut : l'opcode F841 (fiche de PNJ) lit par mots une étiquette quelconque. QUEST22 gelait dès son acceptation (Flycast strict).
+- Correctif : `ext/quest501`, copie à toute adresse ; quêtes identiques à l'octet. Banc `tests/jeu/fiche501.py`.
+- Contrôle automatique à chaque construction d'image et dans la suite ; le traducteur refuse une étiquette mal alignée pour F892 à F895.
